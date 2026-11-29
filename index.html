@@ -198,6 +198,7 @@ details summary{font-size:13px;color:var(--accent-d);cursor:pointer}
 details.earn{margin:-4px 0 12px}details.earn .frow{font-size:13px}
 .jobcard{background:#fff8e6;border:2px dashed #e0b96a;border-radius:14px;padding:12px 14px;margin:10px 0;line-height:1.75;font-size:14px}.jobcard.rush{background:#ffece4;border-color:#ff8a65}.jobcard b{display:block;font-size:16px;margin-bottom:4px}.jobcard .row2{margin-top:8px}.jobmeta{color:#a07a3a;font-size:12.5px}.jdot{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:#ff6b6b;color:#fff;font-size:11px;font-style:normal;text-align:center;margin-left:4px;padding:0 4px}
 .frow{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px dashed var(--line);font-size:14px;line-height:1.4}
+.shfold{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:none;font:inherit;cursor:pointer;text-align:left}.shfold i{font-style:normal;font-size:12px;font-weight:700;color:#a0764e;display:flex;align-items:center;gap:3px;background:#fff3dc;border:1.5px solid #ecd2a0;border-radius:999px;padding:3px 10px}.shfold i img{width:14px;height:14px;transform:rotate(180deg)}.shfold.off i img{transform:none}.shfb.off{display:none}
 .rwd .frow{align-items:flex-start}.rwd .frow>span:first-child{white-space:nowrap;flex:none}.rwd .frow>span:last-child{text-align:right}.rwd .frow small{display:block;font-size:12.5px;color:#9a8670;margin-top:3px;line-height:1.5}.rwd .rnote{margin:10px 0 2px;text-align:center;font-size:13px;line-height:1.7;color:#9a8670}
 .frow .ago{color:#a08670;font-size:12px;white-space:nowrap}
 .frow.mine{background:#fff6e0;border-radius:8px;padding:9px 8px}
@@ -1705,7 +1706,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2000)}
 let modalLocked=false;
-function openModal(html,locked,theme){if(typeof CDRAFT!=='undefined'&&CDRAFT&&!closetOpening)draftCancel();const sh=$('#sheet');sh.classList.toggle('themed',!!theme);if(theme)sh.style.setProperty('--cc',ccShow(theme));else sh.style.removeProperty('--cc');sh.innerHTML=(locked?'':'<button class="xclose" data-close aria-label="關閉">✕</button>')+html;$('#modal').classList.remove('hidden');modalLocked=!!locked;$('#sheet').scrollTop=0}
+function openModal(html,locked,theme){if(typeof CDRAFT!=='undefined'&&CDRAFT&&!closetOpening)draftCancel();const sh=$('#sheet');sh.classList.toggle('themed',!!theme);if(theme)sh.style.setProperty('--cc',ccShow(theme));else sh.style.removeProperty('--cc');const HX={};sh.querySelectorAll('*').forEach(e=>{if(e.scrollLeft>0&&e.className&&typeof e.className==='string'&&!HX[e.className])HX[e.className]=e.scrollLeft});sh.innerHTML=(locked?'':'<button class="xclose" data-close aria-label="關閉">✕</button>')+html;for(const c in HX){try{const e=sh.getElementsByClassName(c.split(' ')[0])[0];if(e)e.scrollLeft=HX[c]}catch(_){}}$('#modal').classList.remove('hidden');modalLocked=!!locked;$('#sheet').scrollTop=0}
 function closeModal(){if(typeof CDRAFT!=='undefined'&&CDRAFT)draftCancel();$('#modal').classList.add('hidden');$('#sheet').innerHTML='';$('#sheet').classList.remove('themed');modalLocked=false}
 $('#modal').addEventListener('click',e=>{if((e.target.id==='modal'&&!modalLocked)||e.target.closest('[data-close]')){if(typeof draftDirty==='function'&&draftDirty())return draftAsk();closeModal()}});
 const houseRaw=id=>DB.houses.find(h=>h.id===id);
@@ -1792,9 +1793,16 @@ function draftStart(hid){if(CDRAFT&&CDRAFT.hid===hid)return;CDRAFT={hid,orig:{},
 function draftDone(){if(!CDRAFT)return;const D=CDRAFT;CDRAFT=null;D.dirty.forEach(id=>{const q=pet(id);if(q){saveWearSoon(q);rewearHome(id)}});for(const k in TRY)delete TRY[k];for(const k in TRYADJ)delete TRYADJ[k];return D.dirty.size}
 function draftCancel(){if(!CDRAFT)return;const D=CDRAFT;CDRAFT=null;for(const id in D.orig){const q=pet(id);if(q){q.wear=D.orig[id].wear;q.wadj=D.orig[id].wadj;rewearHome(id)}}for(const k in TRY)delete TRY[k];for(const k in TRYADJ)delete TRYADJ[k]}
 const draftDirty=()=>!!(CDRAFT&&(CDRAFT.dirty.size||Object.keys(TRY).some(k=>Object.keys(TRY[k]).length)));
-function draftAsk(then){const S=$('#sheet');if(S.querySelector('.cfm'))return;const d=document.createElement('div');d.className='cfm';
-  d.innerHTML=`<div class="cfmbox"><b>還沒按「完成」</b><p>要放棄這次的換裝嗎？</p><div class="row2"><button id="cfk">繼續換裝</button><button class="primary" id="cfx">放棄變更</button></div></div>`;S.appendChild(d);
-  d.querySelector('#cfk').onclick=()=>d.remove();d.querySelector('#cfx').onclick=()=>{d.remove();draftCancel();then?then():closeModal()}}const TRY={},TRYADJ={};
+let CLPID=null;
+// v3.40：關掉換裝時，如果有試穿中還沒買的，先問要不要買（防誤觸，不然角度要重調）
+function draftAsk(then,fromOk){const S=$('#sheet');if(S.querySelector('.cfm'))return;const d=document.createElement('div');d.className='cfm';const go=()=>then?then():closeModal();
+  const p=CLPID&&pet(CLPID),T=p?(TRY[p.id]||{}):{},ks=Object.keys(T).filter(s=>ACC[T[s]]),tot=ks.reduce((a,s)=>a+ACC[T[s]].p,0);
+  if(ks.length){d.innerHTML=`<div class="cfmbox"><b>試穿中的還沒買喔</b><p>${ks.map(s=>esc(ACC[T[s]].n)).join('、')}<br>一共 🪙${tot}，要買下來嗎？</p><div class="row2 r3"><button id="cfk">再看看</button><button id="cfn">不買</button><button class="primary" id="cfb">買下來</button></div></div>`;S.appendChild(d);
+    d.querySelector('#cfk').onclick=()=>d.remove();
+    d.querySelector('#cfn').onclick=()=>{d.remove();for(const k in T)delete T[k];const n=draftDone();go();if(n)toast('換好了 ✨（試穿中的沒有買）')};
+    d.querySelector('#cfb').onclick=()=>{const c=(DB.game.coins||0);if(c<tot)return toast(`金幣不夠，還差 ${tot-c} 🪙`);d.remove();let b,k=0;while((b=$('#sheet').querySelector('[data-buy]'))&&k++<20)b.click();draftDone();go();toast('買好了，也幫你穿上了 ✨')};return}
+  d.innerHTML=`<div class="cfmbox"><b>還沒按「完成」</b><p>要放棄這次的換裝嗎？</p><div class="row2"><button id="cfx">放棄變更</button><button class="primary" id="cfk">繼續換裝</button></div></div>`;S.appendChild(d);
+  d.querySelector('#cfk').onclick=()=>d.remove();d.querySelector('#cfx').onclick=()=>{d.remove();draftCancel();go()}}const TRY={},TRYADJ={};
 function tryOf(pid){return TRY[pid]||(TRY[pid]={})}
 function baseFrom(b,id){const it=ACC[id]||{},w=b.w/(it.ow||1);return {x:Math.round((b.x-(b.f?-1:1)*(it.ox||0)*w/100)*10)/10,y:Math.round((b.y-(it.oy||0)*w/100*.9)*10)/10,w:Math.round(w*10)/10,f:b.f?1:0}}
 function viewPet(p){const T=tryOf(p.id);return Object.assign({},p,{wear:Object.assign({},p.wear||{},T),wadj:Object.assign({},p.wadj||{},TRYADJ[p.id]||{})})}
@@ -1802,7 +1810,7 @@ function commitAdj(p,s,id,b){const box={x:Math.round(b.x*10)/10,y:Math.round(b.y
   if(tryOf(p.id)[s]===id){(TRYADJ[p.id]=TRYADJ[p.id]||{})[id]=box;return}
   p.wadj=Object.assign({},p.wadj||{},{[id]:box,[s]:baseFrom(box,id)});cdirty(p)}
 function closetSheet(pid,tab,o){o=o||{};const p=pet(pid);if(!p)return;if(!isFamily(p.houseId))return toast(ONLINE&&DB.me&&DB.me.houseId===p.houseId?'正在跟小島同步，等一下再試':'只能幫自己家的毛孩換裝喔');
-  if(tab)closetTab=tab;if(!o.keep){for(const k in TRY)delete TRY[k];for(const k in TRYADJ)delete TRYADJ[k];closetShop=!!o.shop;closetSel=null;CDRAFT=null}draftStart(p.houseId);
+  if(tab)closetTab=tab;if(!o.keep){for(const k in TRY)delete TRY[k];for(const k in TRYADJ)delete TRYADJ[k];closetShop=!!o.shop;closetSel=null;CDRAFT=null}draftStart(p.houseId);CLPID=pid;
   const hid=p.houseId,own=accOwn(hid),g=DB.game,w=p.wear||{},T=tryOf(pid),VP=viewPet(p),view=VP.wear,sibs=petsOf(hid);
   if(o.sel!==undefined)closetSel=o.sel;if(closetSel&&!view[closetSel])closetSel=null;if(closetSel==null&&view[closetTab])closetSel=closetTab;
   const ids=Object.keys(ACC).filter(id=>ACC[id].s===closetTab).sort((a,b)=>closetShop?((ACC[b].nw?1:0)-(ACC[a].nw?1:0))||ACC[a].p-ACC[b].p:((own.has(b)-own.has(a))||ACC[a].p-ACC[b].p));
@@ -1832,8 +1840,8 @@ function closetSheet(pid,tab,o){o=o||{};const p=pet(pid);if(!p)return;if(!isFami
     const ta=TRYADJ[pid]&&TRYADJ[pid][id];if(ta){delete TRYADJ[pid][id];commitAdj(p,s,id,ta)}cdirty(p);toast(`買了${it.n}，幫 ${p.name} 戴上了 👗`);again(s,{sel:s})});
   $('#cloff').onclick=()=>{if(!Object.keys(view).length)return toast(`${p.name} 身上沒有戴東西`);for(const k in T)delete T[k];p.wear={};cdirty(p);again(null,{sel:null});toast('都脫掉了')};
   if($('#clshop'))$('#clshop').onclick=()=>{const go=()=>shopSheet('treat');if(draftDirty())return draftAsk(go);draftCancel();go()};
-  $('#clcancel').onclick=()=>{draftCancel();closeModal()};
-  $('#clok').onclick=()=>{const tr=Object.keys(TRY[pid]||{}).length;const n=draftDone();closeModal();toast(n?`換好了 ✨${tr?'（試穿中、還沒買的已經拿掉）':''}`:(tr?'試穿中的配件沒有買，已經拿掉了':'沒有變更'))};
+  $('#clcancel').onclick=()=>{if(draftDirty())return draftAsk();draftCancel();closeModal()};
+  $('#clok').onclick=()=>{if(Object.keys(TRY[pid]||{}).length)return draftAsk(null,1);const tr=Object.keys(TRY[pid]||{}).length;const n=draftDone();closeModal();toast(n?`換好了 ✨${tr?'（試穿中、還沒買的已經拿掉）':''}`:(tr?'試穿中的配件沒有買，已經拿掉了':'沒有變更'))};
   // ---- 直接在預覽上調整 ----
   const cb=$('#clb');
   const pv=S.querySelector('.clprev');
@@ -4986,8 +4994,13 @@ function showToyPick(p,i){const L=bagList('fig').concat(bagList('toy'));
   if(!L.length)return openModal(`<div style="text-align:center"><h3>背包裡沒有玩具</h3><p class="lead">去毛二街抽盲盒、去商店買玩具，或把家裡地上的玩具收回背包，就能擺進展示櫃了</p></div><div class="row2"><button id="shbk">← 回去</button></div>`),$('#shbk').onclick=()=>showClose(p,i);
   // v2.28：分成公仔、玩具兩區（原本混在一起，公仔一多玩具就被擠到最下面）
   const F=bagList('fig'),T=bagList('toy'),grid=A=>`<div class="shopgrid">${A.map(([id,n])=>`<button class="si pick" data-t="${id}">${mkBtn(id)}${itemIcon(id,'big')}<div class="sn">${esc((ITEMS[id]||{}).name||id)}</div><div class="sf">×${n}</div></button>`).join('')}</div>`;
-  openModal(`<h3>放什麼進櫃子？</h3>${T.length?`<div class="dcsec">🧸 玩具（${T.length} 種）</div>${grid(T)}`:'<div class="dcsec">🧸 玩具</div><p class="lead" style="font-size:12px">背包裡沒有玩具・擺在家裡地上的要先「收回背包」才能放進櫃子</p>'}${F.length?`<div class="dcsec">🎁 公仔（${F.length} 種）</div>${grid(F)}`:''}<div class="row2"><button id="shbk">← 回去</button></div>`);
+  // v3.41：玩具、公仔可以收起來（記住開關），不用滑很久
+  let FD={};try{FD=JSON.parse(localStorage.getItem('mhd_shfold')||'{}')}catch(e){}
+  const sec=(k,t,A)=>`<button class="dcsec shfold${FD[k]?' off':''}" data-fold="${k}"><span>${t}</span><i><img src="assets/icon_tri_d.webp" alt="">${FD[k]?'展開':'收起'}</i></button><div class="shfb${FD[k]?' off':''}" data-fb="${k}">${grid(A)}</div>`;
+  openModal(`<h3>放什麼進櫃子？</h3>${T.length?sec('toy',`🧸 玩具（${T.length} 種）`,T):'<div class="dcsec">🧸 玩具</div><p class="lead" style="font-size:12px">背包裡沒有玩具・擺在家裡地上的要先「收回背包」才能放進櫃子</p>'}${F.length?sec('fig',`🎁 公仔（${F.length} 種）`,F):''}<div class="row2"><button id="shbk">← 回去</button></div>`);
   $('#shbk').onclick=()=>showClose(p,i);
+  $('#sheet').querySelectorAll('[data-fold]').forEach(b=>b.onclick=()=>{const k=b.dataset.fold;FD[k]=!FD[k];try{localStorage.setItem('mhd_shfold',JSON.stringify(FD))}catch(e){}
+    b.classList.toggle('off',FD[k]);b.querySelector('i').lastChild.textContent=FD[k]?'展開':'收起';$('#sheet').querySelector(`[data-fb="${k}"]`).classList.toggle('off',FD[k])});
   $('#sheet').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const id=b.dataset.t;if(!(bag()[id]>0))return;
     bagAdd(id,-1);if(showDo(SHV.hid,{op:'put',pos:p,i,item:id},()=>bagAdd(id,1))){sfx('tap');showClose(p)}else bagAdd(id,1)})}
 function showItemMenu(p,i,it){const x=ITEMS[it]||{};openModal(`<div style="text-align:center">${itemIcon(it,'huge')}<h3>${esc(x.name||it)}</h3></div><div class="row2"><button id="shbk">← 回去</button><button class="primary" id="shtake">收回背包</button></div>`);
@@ -7498,7 +7511,7 @@ function announceLetters(){if(!DB.me)return;let seen=[];try{seen=JSON.parse(loca
     sfx('gift');$('#lgopen').onclick=()=>openLetter(nw[0].id,()=>$('#bell').click())};
   setTimeout(go,1800)}
 // ================= 自動更新：發現新版本就重新載入 =================
-const APP_VER='v3.39';
+const APP_VER='v3.40';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
