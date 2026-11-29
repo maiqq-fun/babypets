@@ -1706,7 +1706,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2000)}
 let modalLocked=false;
-function openModal(html,locked,theme){if(typeof CDRAFT!=='undefined'&&CDRAFT&&!closetOpening)draftCancel();const sh=$('#sheet');sh.classList.toggle('themed',!!theme);if(theme)sh.style.setProperty('--cc',ccShow(theme));else sh.style.removeProperty('--cc');const HX={};sh.querySelectorAll('*').forEach(e=>{if(e.scrollLeft>0&&e.className&&typeof e.className==='string'&&!HX[e.className])HX[e.className]=e.scrollLeft});sh.innerHTML=(locked?'':'<button class="xclose" data-close aria-label="關閉">✕</button>')+html;for(const c in HX){try{const e=sh.getElementsByClassName(c.split(' ')[0])[0];if(e)e.scrollLeft=HX[c]}catch(_){}}$('#modal').classList.remove('hidden');modalLocked=!!locked;$('#sheet').scrollTop=0}
+function openModal(html,locked,theme){if(typeof CDRAFT!=='undefined'&&CDRAFT&&!closetOpening)draftCancel();const sh=$('#sheet');sh.classList.toggle('themed',!!theme);if(theme)sh.style.setProperty('--cc',ccShow(theme));else sh.style.removeProperty('--cc');const HX={};sh.querySelectorAll('.tcats,.sibs,.itrack').forEach(e=>{if(e.scrollLeft>0&&e.className&&typeof e.className==='string'&&!HX[e.className])HX[e.className]=e.scrollLeft});sh.innerHTML=(locked?'':'<button class="xclose" data-close aria-label="關閉">✕</button>')+html;for(const c in HX){try{const e=sh.getElementsByClassName(c.split(' ')[0])[0];if(e)e.scrollLeft=HX[c]}catch(_){}}$('#modal').classList.remove('hidden');modalLocked=!!locked;$('#sheet').scrollTop=0}
 function closeModal(){if(typeof CDRAFT!=='undefined'&&CDRAFT)draftCancel();$('#modal').classList.add('hidden');$('#sheet').innerHTML='';$('#sheet').classList.remove('themed');modalLocked=false}
 $('#modal').addEventListener('click',e=>{if((e.target.id==='modal'&&!modalLocked)||e.target.closest('[data-close]')){if(typeof draftDirty==='function'&&draftDirty())return draftAsk();closeModal()}});
 const houseRaw=id=>DB.houses.find(h=>h.id===id);
@@ -3515,7 +3515,7 @@ function shopSheet(tab){
     <div class="row2" style="margin-top:12px"><button data-close>關閉</button></div>`);
   const S=$('#sheet');
   S.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>b.dataset.tab==='acc'?shopCloset():shopSheet(b.dataset.tab));$('#sheet').querySelectorAll('[data-tc]').forEach(b=>b.onclick=()=>{toyCat=b.dataset.tc;keepScroll?keepScroll(()=>shopSheet('toy')):shopSheet('toy')});
-  S.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const it=ITEMS[b.dataset.buy];if((g.coins||0)<it.price)return;g.coins-=it.price;sfx('coin');bagAdd(b.dataset.buy,1);dmTick('buy');toast(`買了 ${it.emo} ${it.name}，放進背包了`);const st=S.scrollTop;shopSheet();$('#sheet').scrollTop=st});
+  S.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const it=ITEMS[b.dataset.buy];if((g.coins||0)<it.price)return;g.coins-=it.price;sfx('coin');bagAdd(b.dataset.buy,1);dmTick('buy');toast(`買了 ${it.emo} ${it.name}，放進背包了`);const sm=b.parentElement.querySelector('small');if(sm)sm.textContent=`背包裡有 ${bag()[b.dataset.buy]||0}`;S.querySelectorAll('[data-buy]').forEach(x=>{const p=(ITEMS[x.dataset.buy]||{}).price||0;x.disabled=(g.coins||0)<p});const cv=S.querySelector('.coinv');if(cv){const t=[...cv.childNodes].reverse().find(n=>n.nodeType===3);if(t)t.textContent=' '+(g.coins||0)}if(typeof updHud==='function')updHud()});
   if(shopTab==='kuji')kujiBind(S);
 }
 // ================= 🎪 毛很多一番賞 =================
@@ -5771,7 +5771,9 @@ const bbDex=sid=>{const d=bbData().d[sid],out=Array.isArray(d)?d.slice():[],S=bb
 const bbHas=(sid,i)=>+(bbDex(sid)[i]||0)>0;
 // v2.67：自己的（抽過的紀錄、自己背包）vs 只有家人有（家裡展示櫃、家人背包）
 const bbMine=(sid,i)=>{const d=bbData().d[sid];return (Array.isArray(d)&&+d[i]>0)||(bag()[bbId(sid,i)]||0)>0};
-const bbFam=(sid,i)=>{const id=bbId(sid,i),h=myHouse();if(!h)return false;if(houseFigs(h).includes(id))return true;return (DB.players||[]).some(p=>p.houseId===h.id&&p.id!==(DB.me&&DB.me.id)&&(p.figs||[]).includes(id))};
+let BBFC={t:0,s:null};
+function bbFamSet(){const now=Date.now();if(BBFC.s&&now-BBFC.t<1500)return BBFC.s;const h=myHouse(),S=new Set();if(h){houseFigs(h).forEach(x=>S.add(x));(DB.players||[]).forEach(p=>{if(p.houseId===h.id&&p.id!==(DB.me&&DB.me.id))(p.figs||[]).forEach(x=>S.add(x))})}BBFC={t:now,s:S};return S}
+const bbFam=(sid,i)=>bbFamSet().has(bbId(sid,i));
 function bbShop(){if(!needMe())return;const v=document.createElement('div');v.className='bbv';v.id='bbv';document.body.appendChild(v);bbShopRender()}
 function bbShopRender(){const v=$('#bbv');if(!v)return;const g=DB.game;
   v.innerHTML=`<div class="bbh"><b>🎁 MAIMINE 盲盒店<small>一盒 🪙${BB_PRICE}・每個系列 ${BB_PITY} 盒內必出隱藏版</small><small class="bblg"><i class="on"></i>你的<i class="fam"></i>只有家人有（含展示間）</small></b><span class="bbc">🪙 ${(g.coins||0).toLocaleString()}</span><button class="x">關閉</button></div>
@@ -7524,7 +7526,7 @@ function announceLetters(){if(!DB.me)return;let seen=[];try{seen=JSON.parse(loca
     sfx('gift');$('#lgopen').onclick=()=>openLetter(nw[0].id,()=>$('#bell').click())};
   setTimeout(go,1800)}
 // ================= 自動更新：發現新版本就重新載入 =================
-const APP_VER='v3.41';
+const APP_VER='v3.42';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
