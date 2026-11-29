@@ -5994,11 +5994,12 @@ function qWant(){const r=Math.random(),q={t:'want'};
   else{const T=qBuyable('toy',150).concat(qBuyable('treat')),n=2+Math.floor(Math.random()*2),need=[];while(need.length<n){const [id]=qPick(T);if(!need.some(x=>x[0]===id))need.push([id,1])}q.mode='multi';q.need=need;q.rw=Math.round(need.reduce((s,[id,k])=>s+(ITEMS[id].price||30)*k,0)*1.5)}
   if(Math.random()<.3){q.until=Date.now()+(2+Math.floor(Math.random()*4))*HOUR;if(q.rw)q.rw=Math.round(q.rw*1.3)}
   return q}
-function qNew(src,gi){const t=Math.random(),others=GUESTS.filter(x=>x.i!==gi),q=t<.35?{t:'find',tg:qPick(others).i,rw:qRw()}:t<.7?{t:'lost',it:qPick(Object.keys(Q_LOST)),rw:qRw()}:qWant();
+const qBusy=()=>{const S=new Set();qD().L.forEach(q=>{S.add(q.g);if(q.t==='find')S.add(q.tg)});return S};
+function qNew(src,gi){const t=Math.random(),bz=qBusy(),others=GUESTS.filter(x=>x.i!==gi&&!bz.has(x.i)),q=t<.35&&others.length?{t:'find',tg:qPick(others).i,rw:qRw()}:t<.7?{t:'lost',it:qPick(Object.keys(Q_LOST)),rw:qRw()}:qWant();
   if(q.t!=='want'){q.loc=qLoc();if(!q.loc)return null}
   return Object.assign(q,{id:'q'+Date.now().toString(36)+Math.floor(Math.random()*1e4),g:gi,src,st:0,at:Date.now()})}
 // 委託板補貨：板子上同時最多 3 張，貼完當天的份就沒了
-function qFill(){const D=qD();let ch=false;while(D.L.filter(x=>x.src==='b').length<Q_BOARD_MAX&&D.mb<D.nb){const used=new Set(D.L.map(x=>x.g)),G=GUESTS.filter(x=>!used.has(x.i)),q=qNew('b',qPick(G.length?G:GUESTS).i);if(!q)break;D.L.push(q);D.mb++;ch=true}if(ch)save();return D}
+function qFill(){const D=qD();let ch=false;while(D.L.filter(x=>x.src==='b').length<Q_BOARD_MAX&&D.mb<D.nb){const used=qBusy(),G=GUESTS.filter(x=>!used.has(x.i)),q=qNew('b',qPick(G.length?G:GUESTS).i);if(!q)break;D.L.push(q);D.mb++;ch=true}if(ch)save();return D}
 const qG=gi=>GUESTS[gi]||GUESTS[0];
 function qText(q){const A=qG(q.g).n;
   if(q.t==='find')return `我的朋友「${qG(q.tg).n}」不見了，可以幫我找找嗎？`;
@@ -6027,7 +6028,7 @@ function questTalk(g,where,el){if(!DB.me||!myHouse())return false;const D=qD(),m
   const ready=mine.find(q=>q.st===1);if(ready){qDone(ready,el);return true}
   const w=mine.find(q=>q.t==='want');if(w){qGive(w,el);return true}
   if(mine.length){sayOn(el,mine[0].t==='find'?`有找到「${qG(mine[0].tg).n}」嗎？`:`我的${Q_LOST[mine[0].it]}……還沒找到嗎？`);return true}
-  const nh=D.tot-D.nb-D.mh;if(nh>0&&D.L.filter(q=>q.src==='h').length<Q_HID_MAX&&Math.random()<Q_HID_P){const q=qNew('h',g.i);if(!q)return false;D.L.push(q);D.mh++;save();sfx('tap');qCard(q,true);return true}
+  const nh=D.tot-D.nb-D.mh;if(nh>0&&D.L.filter(q=>q.src==='h').length<Q_HID_MAX&&Math.random()<Q_HID_P&&!qBusy().has(g.i)){const q=qNew('h',g.i);if(!q)return false;D.L.push(q);D.mh++;save();sfx('tap');qCard(q,true);return true}
   return false}
 function qCard(q,fresh){const A=qG(q.g),lf=qLeft(q);openModal(`<div class="qcard"><img class="qnpc" src="${A.img}" alt=""><div class="mqbub">${esc(qText(q))}</div></div>
   <div class="qwant"><img src="${qPic(q)}" alt="">${q.t==='want'&&q.need&&q.need.length>1?q.need.slice(1).map(([id])=>`<img src="${ITEMS[id].img||`assets/item_${id}.webp`}" alt="">`).join(''):''}</div>
@@ -7477,7 +7478,7 @@ function announceLetters(){if(!DB.me)return;let seen=[];try{seen=JSON.parse(loca
     sfx('gift');$('#lgopen').onclick=()=>openLetter(nw[0].id,()=>$('#bell').click())};
   setTimeout(go,1800)}
 // ================= 自動更新：發現新版本就重新載入 =================
-const APP_VER='v3.32';
+const APP_VER='v3.33';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
