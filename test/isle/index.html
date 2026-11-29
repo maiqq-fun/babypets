@@ -18,11 +18,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#38c5d6;font:16px/1.4 
 @keyframes fall{from{background-position:0 0}to{background-position:0 34px}}
 .gl{position:absolute;width:46px;height:12px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,0));pointer-events:none;opacity:0;animation:gl 3.6s ease-in-out infinite}
 @keyframes gl{0%,100%{opacity:0;transform:translateX(-10px) scaleX(.6)}45%{opacity:.9;transform:translateX(6px) scaleX(1)}}
-.mk{position:absolute;pointer-events:none;transform:translate(-50%,-50%)}
+.mk{position:absolute;pointer-events:none;z-index:6;transform:translate(-50%,-50%)}
 .hole{width:104px}
 .hole::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:9px solid var(--c,transparent);opacity:.85}
 .hole img{width:100%;display:block}
-.tag{position:absolute;left:50%;top:-46px;transform:translateX(-50%);font-size:40px;font-weight:900;white-space:nowrap;padding:0 16px;border-radius:24px;background:rgba(255,255,255,.88);color:var(--c)}
+.tag{position:absolute;left:50%;top:-50px;transform:translateX(-50%);font-size:44px;font-weight:900;white-space:nowrap;padding:0 18px;border-radius:26px;background:var(--c);color:#fff;border:4px solid #fff}
 .flag{width:78px;transform:translate(-40%,-90%)}
 .spk{width:110px;animation:tw 1.2s ease-in-out infinite}
 @keyframes tw{50%{filter:brightness(1.35) drop-shadow(0 0 10px #fff6a0);transform:translate(-50%,-55%)}}
@@ -33,7 +33,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#38c5d6;font:16px/1.4 
 #pet .sh{position:absolute;width:80px;right:-26px;bottom:8px;transform-origin:20% 90%;opacity:0}
 #pet.walk img:first-child{animation:hop .32s ease-in-out infinite}
 @keyframes hop{50%{transform:translateY(-8px)}}
-#pet.dig .sh{opacity:1;animation:dig .25s ease-in-out 4}
+#pet.dig .sh{opacity:1;animation:dig .18s ease-in-out 3}
 @keyframes dig{50%{transform:rotate(-40deg)}}
 .pop{animation:pop .6s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes pop{from{transform:translate(-50%,-30%) scale(.2);opacity:0}}
@@ -121,7 +121,7 @@ function miniDot(x,y,f){const k=mini.clientWidth/MW,d=document.createElement('i'
 mini.addEventListener('pointerdown',e=>{e.stopPropagation();const r=mini.getBoundingClientRect(),k=MW/r.width;centerOn((e.clientX-r.left)*k,(e.clientY-r.top)*k)});
 /* ---------- 遊戲 ---------- */
 const LOOT=[{t:'chest',n:'大寶箱',img:A.chestOpen,big:1},{t:'coins',n:'一袋金幣',img:A.coins},{t:'coins',n:'一袋金幣',img:A.coins},{t:'coins',n:'一袋金幣',img:A.coins},{t:'fmap',n:'藏寶圖碎片',img:A.fmap},{t:'shovel',n:'多一把鏟子',img:A.shovel}];
-const HEAT=[[1,'超燙！就在旁邊','var(--hot)','燙'],[3,'熱熱的，很近了','var(--warm)','熱'],[6,'溫溫的，方向對了','var(--mild)','溫'],[99,'冷冰冰…離寶藏很遠','var(--cold)','冷']];
+const HEAT=[[1,'var(--hot)'],[3,'var(--warm)'],[6,'var(--mild)'],[99,'var(--cold)']];
 function el(cls,x,y,html){const d=document.createElement('div');d.className='mk '+cls;d.style.left=cx(x)+'px';d.style.top=cy(y)+'px';d.innerHTML=html;map.appendChild(d);return d}
 function say(h,c,sub){tip.innerHTML=`<div class="h" style="--c:${c||'#4a2f1a'}">${h}</div>${sub?`<div style="font-size:14px;font-weight:600">${sub}</div>`:''}`;tip.classList.remove('bump');void tip.offsetWidth;tip.classList.add('bump')}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -133,29 +133,29 @@ function newGame(){map.querySelectorAll('.mk,#pet').forEach(n=>n.remove());mini.
   const pet=document.createElement('div');pet.id='pet';pet.innerHTML=`<img src="${A.pet}" alt="毛孩"><img class="sh" src="${A.shovel}" alt="">`;map.appendChild(pet);
   S.pos=start;setPet(start[0],start[1],0);hud();
   centerOn(cx(start[0]),cy(start[1]),Math.max(minS(),innerWidth*1.5/MW));
-  say('寶藏就埋在這座島上！','#4a2f1a','點地面讓毛孩去挖，挖到空的會告訴你冷或熱');}
-function setPet(x,y,ms){const p=document.getElementById('pet');p.style.transitionDuration=ms+'ms';p.style.left=(cx(x)-C*.75)+'px';p.style.top=(cy(y)+C*.3)+'px'}
+  say('寶藏就埋在這座島上！','#4a2f1a','點地面讓毛孩去挖，挖到空的會告訴你離寶藏幾格');}
+function setPet(x,y,ms){const p=document.getElementById('pet');p.style.transitionDuration=ms+'ms';p.style.left=(cx(x)-C*1.25)+'px';p.style.top=(cy(y)+C*.55)+'px'}
 function hud(){document.getElementById('shn').textContent=S.sh;
   const n={coins:0,fmap:0,chest:0};S.got.forEach(g=>n[g.t]=(n[g.t]||0)+1);
   document.getElementById('bag').innerHTML=`<img src="${A.coins}" alt="金幣"><i>${S.coins}</i><img src="${A.fmap}" alt="碎片"><i>${n.fmap}</i>`}
-function heat(x,y){const left=S.T.filter(t=>!t.found);if(!left.length)return null;const d=Math.min(...left.map(t=>Math.max(Math.abs(t.x-x),Math.abs(t.y-y))));return HEAT.find(h=>d<=h[0])}
+function heat(x,y){const left=S.T.filter(t=>!t.found);if(!left.length)return null;const d=Math.min(...left.map(t=>Math.max(Math.abs(t.x-x),Math.abs(t.y-y))));const c=HEAT.find(h=>d<=h[0])[1];return {d,c,tag:d>6?'遠':String(d),msg:d===1?'寶藏就在旁邊 1 格！':d>6?'這附近都沒有，換個地方挖':`最近的寶藏離這裡 ${d} 格`}}
 function toCell(px,py){const mx=(px-tx)/s,my=(py-ty)/s;return [Math.floor(mx/C),Math.floor(my/C)]}
-function tap(px,py){if(S.busy||S.over)return;const [x,y]=toCell(px,py),k=key(x,y);
+function tap(px,py){if(S.busy||S.over)return;let [x,y]=toCell(px,py);if(S.spark){const mx=(px-tx)/s,my=(py-ty)/s;if(Math.hypot(mx-cx(S.spark.x),my-cy(S.spark.y))<C*1.1){x=S.spark.x;y=S.spark.y}}const k=key(x,y);
   if(!ok(x,y)){say('這裡挖不了','#4a2f1a','要挖草地或沙灘喔（樹、石頭、水裡不行）');return}
   if(S.dug[k]){say('這裡已經挖過了');return}
   if(S.sh<=0){end();return}
-  S.busy=true;const [ox,oy]=S.pos,dist=Math.hypot(x-ox,y-oy),ms=Math.min(2200,Math.max(250,dist*170));
+  S.busy=true;const [ox,oy]=S.pos,dist=Math.hypot(x-ox,y-oy),ms=Math.min(900,Math.max(180,dist*70));
   const p=document.getElementById('pet');p.classList.add('walk');setPet(x,y,ms);S.pos=[x,y];
-  setTimeout(()=>{p.classList.remove('walk');p.classList.add('dig');setTimeout(()=>{p.classList.remove('dig');dig(x,y)},1000)},ms)}
+  setTimeout(()=>{p.classList.remove('walk');p.classList.add('dig');setTimeout(()=>{p.classList.remove('dig');dig(x,y)},550)},ms)}
 function dig(x,y){const k=key(x,y);S.dug[k]=1;S.sh--;if(S.flags[k]){S.flags[k].remove();delete S.flags[k]}
-  if(S.spark&&S.spark.x===x&&S.spark.y===y){S.spark.el.remove();S.spark=null}
+  if(S.spark&&S.spark.x===x&&S.spark.y===y){S.spark.el.remove();S.spark=null;S.sh++;const g=10+(Math.random()*5|0)*10;S.coins+=g;S.sparkMsg=g}
   const t=S.T.find(t=>!t.found&&t.x===x&&t.y===y);
   if(t){t.found=true;S.got.push(t);el('hole',x,y,`<img src="${A.hole}" alt="">`);const l=el('loot pop',x,y,`<img src="${t.img}" alt="${t.n}" style="width:100%">`);miniDot(x,y,1);
     if(t.t==='coins')S.coins+=t.coin;if(t.t==='shovel')S.sh+=2;
     say(t.big?'挖到大寶箱了！！':'挖到'+t.n+'！','#c0560a',t.big?'今天的大寶藏是你的':(t.t==='coins'?`🪙 +${t.coin}`:t.t==='shovel'?'鏟子 +2':'集滿 4 張可以換大獎'));
-    setTimeout(()=>l.style.opacity=.9,700)}
-  else{S.miss++;const h=heat(x,y);const d=el('hole',x,y,`<img src="${A.hole}" alt="">${h?`<span class="tag">${h[3]}</span>`:''}`);if(h)d.style.setProperty('--c',h[2]);miniDot(x,y,0);
-    if(h)say(h[1],h[2],S.sh>0?`還有 ${S.sh} 把鏟子`:'');maybeSpark()}
+    setTimeout(()=>{l.style.transition='opacity .5s,transform .5s';l.style.opacity=0;l.style.transform='translate(-50%,-160%) scale(.5)';setTimeout(()=>l.remove(),520)},1300)}
+  else{S.miss++;const h=heat(x,y);const d=el('hole',x,y,`<img src="${A.hole}" alt="">${h?`<span class="tag">${h.tag}</span>`:''}`);if(h)d.style.setProperty('--c',h.c);miniDot(x,y,0);
+    if(S.sparkMsg){say(`閃亮沙堆裡有 ${S.sparkMsg} 金幣＋1 把鏟子！`,'#c0560a',h?h.msg:'');S.sparkMsg=0}else if(h){say(h.msg,h.c,(!S.ex&&h.d<=6?'洞上的數字＝離寶藏幾格，斜的也算 1 格・':'')+(S.sh>0?`還有 ${S.sh} 把鏟子`:''));S.ex=1};maybeSpark()}
   hud();S.busy=false;
   if(S.T.every(t=>t.found)){setTimeout(()=>end(true),1200);return}
   if(S.sh<=0)setTimeout(end,1400)}
@@ -175,7 +175,7 @@ function end(all){if(S.over)return;S.over=true;const chest=S.T.find(t=>t.big);
   document.getElementById('again').onclick=()=>{closeM();newGame()};document.getElementById('look').onclick=closeM}
 const M=document.getElementById('modal');function modal(h){document.getElementById('card').innerHTML=h;M.classList.add('on')}function closeM(){M.classList.remove('on')}
 function intro(){modal(`<h2>熱帶小島・挖寶</h2><p>毛孩帶著 ${SHOVELS} 把鏟子出國了！島上埋了一個大寶箱和幾樣小寶物。</p>
-  <ul><li><img src="${A.hole}" alt="">點草地或沙灘：毛孩走過去挖一格</li><li><img src="${A.spark}" alt="">挖到空的會顯示冷、溫、熱、燙</li><li><img src="${A.flag}" alt="">長按地面插旗做記號</li><li><img src="${A.shovel}" alt="">手指拖著逛，兩指放大縮小</li></ul>
+  <ul><li><img src="${A.shovel}" alt="">點草地或沙灘：毛孩走過去挖一格</li><li><img src="${A.hole}" alt="">挖到空的，洞上的數字＝離最近的寶藏幾格</li><li><img src="${A.spark}" alt="">閃亮沙堆：挖了送金幣和鏟子，大寶箱就在附近</li><li><img src="${A.flag}" alt="">長按地面插旗做記號</li><li><img src="${A.shovel}" alt="">手指拖著逛，兩指放大縮小</li></ul>
   <div class="row"><button class="btn" id="go">出發挖寶</button></div>`);document.getElementById('go').onclick=closeM}
 {const W={"fall": [1018, 141, 195, 331], "glints": [[1418, 2675], [454, 45], [1483, 116], [76, 2583], [52, 1919], [1515, 440], [23, 2243], [1437, 2424], [439, 2679], [1505, 1156], [1044, 2652], [20, 951], [42, 1135], [1495, 1638], [1342, 42], [46, 1656], [592, 2663], [1513, 922], [268, 2625], [828, 2677], [39, 371], [87, 129], [1070, 543], [219, 23], [1192, 38], [1494, 1842], [1508, 276], [1268, 2679], [1252, 2539], [1510, 673], [46, 1276], [30, 1457], [252, 211], [21, 2418], [21, 514], [1514, 1482], [153, 2312], [59, 807], [1515, 2256], [1515, 2096], [1243, 511], [20, 2102], [285, 2226]]};W.glints.forEach(([x,y],i)=>{const d=document.createElement('i');d.className='gl';d.style.left=(x-23)+'px';d.style.top=(y-6)+'px';d.style.animationDelay=(-(i*0.37)%3.6)+'s';d.style.animationDuration=(3+(i%5)*.4)+'s';map.insertBefore(d,map.children[1])})}
 newGame();intro();
