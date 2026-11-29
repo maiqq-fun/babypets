@@ -12,15 +12,12 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#38c5d6;font:16px/1.4 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink);overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
 #vp{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab}
-#map{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#map{position:absolute;left:0;top:0;transform-origin:0 0}
 #map>img.bg{display:block;width:1536px;height:2712px;pointer-events:none}
-.sea,.fall{position:absolute;left:0;top:0;width:1536px;height:2712px;pointer-events:none;-webkit-mask:url(seamask.png) 0 0/100% 100% no-repeat;mask:url(seamask.png) 0 0/100% 100% no-repeat}
-.sea{background:radial-gradient(ellipse 26px 6px at 30% 40%,rgba(255,255,255,.7),transparent 70%),radial-gradient(ellipse 18px 5px at 75% 80%,rgba(255,255,255,.6),transparent 70%);background-size:140px 70px;animation:drift 9s linear infinite,glim 3.2s ease-in-out infinite}
-.sea.s2{background-size:190px 96px;opacity:.7;animation:drift2 13s linear infinite,glim 4.4s ease-in-out infinite reverse}
-@keyframes drift{to{background-position:140px 70px}}@keyframes drift2{to{background-position:-190px 96px}}
-@keyframes glim{50%{opacity:.25}}
-.fall{-webkit-mask-image:url(fallmask.png);mask-image:url(fallmask.png);background:repeating-linear-gradient(180deg,rgba(255,255,255,0) 0 10px,rgba(255,255,255,.85) 15px,rgba(255,255,255,0) 22px,rgba(210,245,255,.0) 34px);background-size:100% 34px;animation:fall .45s linear infinite}
-@keyframes fall{to{background-position:0 34px}}
+.fall{position:absolute;left:1018px;top:141px;width:195px;height:331px;pointer-events:none;-webkit-mask:url(fallmask.png) 0 0/100% 100% no-repeat;mask:url(fallmask.png) 0 0/100% 100% no-repeat;background:repeating-linear-gradient(180deg,rgba(255,255,255,0) 0 10px,rgba(255,255,255,.85) 15px,rgba(255,255,255,0) 22px,rgba(255,255,255,0) 34px);animation:fall .45s linear infinite}
+@keyframes fall{from{background-position:0 0}to{background-position:0 34px}}
+.gl{position:absolute;width:46px;height:12px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,0));pointer-events:none;opacity:0;animation:gl 3.6s ease-in-out infinite}
+@keyframes gl{0%,100%{opacity:0;transform:translateX(-10px) scaleX(.6)}45%{opacity:.9;transform:translateX(6px) scaleX(1)}}
 .mk{position:absolute;pointer-events:none;transform:translate(-50%,-50%)}
 .hole{width:104px}
 .hole::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:9px solid var(--c,transparent);opacity:.85}
@@ -76,7 +73,7 @@ button{font:inherit;cursor:pointer}
 .note{font-size:12px;opacity:.7;margin-top:12px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<div id="vp"><div id="map"><img class="bg" src="map3.webp" alt="熱帶小島地圖"><div class="sea"></div><div class="sea s2"></div><div class="fall"></div></div></div>
+<div id="vp"><div id="map"><img class="bg" src="map3.webp" alt="熱帶小島地圖"><div class="fall"></div></div></div>
 <div id="hud">
   <div class="board" id="title">熱帶小島</div>
   <div class="board" id="shv"><img src="p_shovel.webp" alt="鏟子"><b id="shn">10</b></div>
@@ -180,6 +177,7 @@ const M=document.getElementById('modal');function modal(h){document.getElementBy
 function intro(){modal(`<h2>熱帶小島・挖寶</h2><p>毛孩帶著 ${SHOVELS} 把鏟子出國了！島上埋了一個大寶箱和幾樣小寶物。</p>
   <ul><li><img src="${A.hole}" alt="">點草地或沙灘：毛孩走過去挖一格</li><li><img src="${A.spark}" alt="">挖到空的會顯示冷、溫、熱、燙</li><li><img src="${A.flag}" alt="">長按地面插旗做記號</li><li><img src="${A.shovel}" alt="">手指拖著逛，兩指放大縮小</li></ul>
   <div class="row"><button class="btn" id="go">出發挖寶</button></div>`);document.getElementById('go').onclick=closeM}
+{const W={"fall": [1018, 141, 195, 331], "glints": [[1418, 2675], [454, 45], [1483, 116], [76, 2583], [52, 1919], [1515, 440], [23, 2243], [1437, 2424], [439, 2679], [1505, 1156], [1044, 2652], [20, 951], [42, 1135], [1495, 1638], [1342, 42], [46, 1656], [592, 2663], [1513, 922], [268, 2625], [828, 2677], [39, 371], [87, 129], [1070, 543], [219, 23], [1192, 38], [1494, 1842], [1508, 276], [1268, 2679], [1252, 2539], [1510, 673], [46, 1276], [30, 1457], [252, 211], [21, 2418], [21, 514], [1514, 1482], [153, 2312], [59, 807], [1515, 2256], [1515, 2096], [1243, 511], [20, 2102], [285, 2226]]};W.glints.forEach(([x,y],i)=>{const d=document.createElement('i');d.className='gl';d.style.left=(x-23)+'px';d.style.top=(y-6)+'px';d.style.animationDelay=(-(i*0.37)%3.6)+'s';d.style.animationDuration=(3+(i%5)*.4)+'s';map.insertBefore(d,map.children[1])})}
 newGame();intro();
 }
 </script></body></html>
