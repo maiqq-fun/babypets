@@ -4790,7 +4790,10 @@ async function plotTap(i){if(!needMe())return;const h=house(FM.hid),f=farmOf(h),
     const old=c,P=PLOTS[i],st=$('#farmv .cstage'),fk=h.id+':'+i,my=farmSeq(fk);f.p[i]=null;farmPend(h.id,i,null);bagAdd(CROP[old.c].item,1);sfx('gift');renderFarm();scenePop(st,`${itemIcon(CROP[old.c].item)} +1`,P[0],P[1]-200);
     try{const r=await farmQ(fk,()=>call('farmHarvest',Object.assign(cred(),{houseId:h.id,i}),true));if(FSEQ[fk]===my)farmDone(h.id,i,null);
       if(r.bag){grant(0,r.bag);setTimeout(()=>{scenePop(st,`<img src="assets/icon_moneyburst.webp" alt="" style="width:60px"> +${r.bag}`,P[0],P[1]-280);toast(`💰 金蘋果樹上還掛著一個錢袋：${r.bag} 金幣！`)},300)}
-      else toast(`收成了 ${CROP[old.c].n}！放進背包了`)}catch(e){if(FARM_NET(e)){const c2=await farmTruth(h.id,i);if(c2)bagAdd(CROP[old.c].item,-1);toast(c2?'網路太慢，沒收成到，再點一次':`收成了 ${CROP[old.c].n}！放進背包了`);return}
+      else toast(`收成了 ${CROP[old.c].n}！放進背包了`)}catch(e){const BZ=x=>FARM_NET(x)||/很忙/.test(String(x&&x.message||''));if(BZ(e)){
+        // v3.44：小島很忙／太慢時，第一次的收成可能還在小島排隊 → 不要馬上把作物放回去，等一下再送一次（已經收掉的話小島會說「空的」＝成功）
+        for(let k=0;k<3;k++){await new Promise(r=>setTimeout(r,2500+k*2500));try{const r2=await call('farmHarvest',Object.assign(cred(),{houseId:h.id,i}),true);farmDone(h.id,i,null);if(r2&&r2.bag)grant(0,r2.bag);toast(`收成了 ${CROP[old.c].n}！放進背包了`);return}catch(e2){if(/空的/.test(e2.message)){farmDone(h.id,i,null);toast(`收成了 ${CROP[old.c].n}！放進背包了`);return}if(!BZ(e2)){e=e2;break}}}
+        if(BZ(e)){const c2=await farmTruth(h.id,i);if(c2)bagAdd(CROP[old.c].item,-1);toast(c2?'小島太忙了，沒收成到，等一下再點一次':`收成了 ${CROP[old.c].n}！放進背包了`);return}}
       if(!/空的/.test(e.message)){farmDone(h.id,i,old);farmOf(house(h.id)).p[i]=old;bagAdd(CROP[old.c].item,-1);renderFarm()}else farmDone(h.id,i,null);toast(e.message)}return}
   if(fam&&(bag().fert||0)>0&&(c.f||[]).length<FERT_MAX&&!plotTap.water)return fertAsk(i);plotTap.water=0;
   const wn=(c.w||[]).length;if(wn>=cropWMax(c))return toast(`這格已經澆滿 ${cropWMax(c)} 次了，還要 ${fmLeft(ripeAt(c)-now)}`);
@@ -7534,7 +7537,7 @@ function announceLetters(){if(!DB.me)return;let seen=[];try{seen=JSON.parse(loca
     sfx('gift');$('#lgopen').onclick=()=>openLetter(nw[0].id,()=>$('#bell').click())};
   setTimeout(go,1800)}
 // ================= 自動更新：發現新版本就重新載入 =================
-const APP_VER='v3.43';
+const APP_VER='v3.44';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
