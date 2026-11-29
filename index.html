@@ -1322,6 +1322,7 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
 .qrow span{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.qrow small{font-size:13px;line-height:1.4}.qrow i{font-style:normal;font-size:12px;font-weight:800;color:#a0764e}.qrow i.ok{color:#2e9d5b}.qrow .qwh{font-style:normal;font-size:12px;color:#7a6a55;line-height:1.35}
 .walker .qmark{position:absolute;left:50%;top:-4%;transform:translate(-50%,-100%);width:1.5em;height:1.5em;border-radius:50%;background:#ffcf3f;color:#8a4a00;border:2px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.3);font:900 clamp(13px,3.6cqw,20px)/1.4em sans-serif;text-align:center;pointer-events:none;animation:qbob 1.2s ease-in-out infinite;z-index:2}
 .walker .qmark.rdy{background:#4cc173;color:#fff}
+.qquick{position:relative;overflow:visible!important}.qquick .badge{background:#f0a020}.qquick .badge.qok{background:#3fb56a}
 @keyframes qbob{0%,100%{transform:translate(-50%,-100%)}50%{transform:translate(-50%,-125%)}}
 .qfoot{display:flex;justify-content:space-around;margin:10px 0 2px;font-size:14px}.qfoot b{color:#c0560a}
 .qgift{text-align:center;background:#fff4f6;border:2px dashed #f2a7b8;border-radius:16px;padding:10px;margin:6px 0}.qgift .ii.big{display:inline-block}
@@ -1374,7 +1375,7 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
 </div>
   <div class="top hbar"><button class="pill" id="back">← 小島</button><div class="pill housename" id="hname"></div><button class="pill cam" id="camh" aria-label="拍照">📷</button></div>
   <div class="actions hbar"><button class="act" id="feed">🍖 餵飯</button><button class="act" id="addnote">📝 留言</button><button class="act" id="giftbtn">🎁 送禮</button><button class="act" id="walkbtn">🦮 遛遛</button><button class="act" id="sweep">🧹 打掃</button><button class="act" id="notebook">📒</button></div>
-  <div class="hrow hbar" id="hrow"><button class="circle sndb noic" id="sndH" aria-label="音效開關"></button><button class="circle musb noic" id="musH" aria-label="音樂開關"></button><span id="hudslot"></span><button class="circle gohome" id="gohome" aria-label="回我家">🏠</button></div>
+  <div class="hrow hbar" id="hrow"><button class="circle sndb noic" id="sndH" aria-label="音效開關"></button><button class="circle musb noic" id="musH" aria-label="音樂開關"></button><span id="hudslot"></span><button class="circle qquick noic" id="qbH" aria-label="委託板"><img src="assets/icon_tasks.webp" alt="" style="width:26px;height:26px"><span class="badge" id="qbHn"></span></button><button class="circle gohome" id="gohome" aria-label="回我家">🏠</button></div>
 </div>
 <div class="foot" id="foot"></div>
 <div id="modal" class="modal hidden"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
@@ -1924,8 +1925,8 @@ function onlineSheet(){const L=(DB.online||[]).slice();if(DB.me&&myHouse()&&!L.s
   openModal(`<h3>🟢 ${L.length} 人在島上</h3><p class="lead">3 分鐘內有打開毛很多的人</p>
     ${L.map(o=>`<div class="frow"><span>${onDot(o.id)} ${esc(nickOf(o.id))}${o.id===(DB.me&&DB.me.id)?'（我）':''} ${lvTag(o.id)}</span><span class="ago">${esc(o.id===(DB.me&&DB.me.id)?(curWhere()==='island'?'在島上逛逛':whereText({id:o.id,where:curWhere()})):whereText(o))}</span></div>`).join('')}
     <div class="row2"><button data-close>關閉</button></div>`)}
-function updOnline(){let r=$('#irow2');if(!r){r=document.createElement('div');r.id='irow2';r.className='irow2';r.innerHTML=`<button class="circle rankb noic" id="rankb" aria-label="排行榜"><img src="assets/icon_rank.webp" alt="" onerror="this.replaceWith('🏆')"></button><button class="circle rankb noic" id="isleb" aria-label="外島"><img src="assets/icon_island.webp" alt=""></button><button class="onpill noic" id="onpill"></button>`;$('#icol').appendChild(r);
-    $('#rankb').onclick=()=>{sfx&&sfx('tap');rankSheet()};$('#isleb').onclick=()=>goIsle(ISLE==='out'?'main':'out');$('#onpill').onclick=onlineSheet}
+function updOnline(){let r=$('#irow2');if(!r){r=document.createElement('div');r.id='irow2';r.className='irow2';r.innerHTML=`<button class="circle rankb noic" id="rankb" aria-label="排行榜"><img src="assets/icon_rank.webp" alt="" onerror="this.replaceWith('🏆')"></button><button class="circle rankb noic" id="isleb" aria-label="外島"><img src="assets/icon_island.webp" alt=""></button><button class="circle rankb qquick noic" id="qbI" aria-label="委託板"><img src="assets/icon_tasks.webp" alt=""><span class="badge" id="qbIn"></span></button><button class="onpill noic" id="onpill"></button>`;$('#icol').appendChild(r);
+    $('#rankb').onclick=()=>{sfx&&sfx('tap');rankSheet()};$('#isleb').onclick=()=>goIsle(ISLE==='out'?'main':'out');$('#qbI').onclick=()=>questBoard();qQuick();$('#onpill').onclick=onlineSheet}
   const n=ONSET().size,pl=$('#onpill');pl.style.display=ONLINE&&n?'':'none';pl.innerHTML=`<i class="ondot on"></i>${n} 人在島上`;r.classList.toggle('hidden',picking);updStarBtn();updAdminBadge()}
 // ---------- 🔑 改轉移碼 ----------
 function codeSheet(){const cur=String(DB.me.code||'').replace(/^MH-/,'');
@@ -3219,6 +3220,7 @@ function burst(ov,n){for(let i=0;i<n;i++){const s=document.createElement('div');
   const a=Math.random()*Math.PI*2,d=120+Math.random()*120;s.style.left='50%';s.style.top='50%';s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d+'px');
   s.style.animationDelay=(Math.random()*.3)+'s';ov.appendChild(s);setTimeout(()=>s.remove(),1700)}}
 $('#tix').onclick=missionsSheet;
+$('#qbH').onclick=()=>questBoard();
 
 // ================= 金幣 =================
 // ================= 家人 =================
@@ -6016,7 +6018,10 @@ function qState(q){if(q.t==='want')return `去找${qG(q.g).n}交給他`;if(q.st=
 const qLeft=q=>q.until?Math.max(0,+q.until-Date.now()):0;
 // v3.34：委託人頭上的驚嘆號（只有已經接到的委託；隱藏委託被觸發之後才會有）、委託人現在在哪
 function qRdy(q){if(q.t==='want'){if(q.mode==='riddle')return false;const b=(DB.game&&DB.game.bag)||{};return (q.need||[]).every(([id,n])=>(b[id]||0)>=n)}return q.st===1}
-setInterval(()=>{if(document.hidden)return;document.querySelectorAll('.walker').forEach(el=>{if(el._gi!=null)qMark(el,el._gi)})},1500);
+setInterval(()=>{if(document.hidden)return;document.querySelectorAll('.walker').forEach(el=>{if(el._gi!=null)qMark(el,el._gi)});qQuick()},1500);
+// v3.36：小島右上、家裡下排的委託板快捷按鈕（不用每次回島民中心）；數字＝進行中的委託，綠色＝有可以交差的
+function qQuick(){const ok=!!(DB.me&&myHouse()&&DB.game),L=ok&&DB.game.qd&&DB.game.qd.d===todayTW()?qD().L:[],r=L.some(qRdy);
+  [['#qbI','#qbIn'],['#qbH','#qbHn']].forEach(([b,n])=>{const B=$(b),N=$(n);if(!B)return;B.style.display=ok?'':'none';N.textContent=L.length||'';N.style.display=L.length?'':'none';N.classList.toggle('qok',r)})}
 function qMark(el,gi){if(el)el._gi=gi;if(!el||!DB.me||!DB.game||!DB.game.qd||DB.game.qd.d!==todayTW())return;const L=qD().L.filter(q=>q.g===gi),c=L.length?'qmark noic'+(L.some(qRdy)?' rdy':''):'',o=el.querySelector('.qmark');if(o&&o.className===c)return;if(o)o.remove();if(!c)return;
   const m=document.createElement('span');m.className=c;m.textContent='!';el.appendChild(m)}
 function qHideT(g){if(!DB.game||!DB.game.qd||DB.game.qd.d!==todayTW())return false;const L=qD().L;return L.some(q=>q.t==='find'&&q.st===0&&q.tg===g.i)&&!L.some(q=>q.g===g.i)}
@@ -7491,7 +7496,7 @@ function announceLetters(){if(!DB.me)return;let seen=[];try{seen=JSON.parse(loca
     sfx('gift');$('#lgopen').onclick=()=>openLetter(nw[0].id,()=>$('#bell').click())};
   setTimeout(go,1800)}
 // ================= 自動更新：發現新版本就重新載入 =================
-const APP_VER='v3.35';
+const APP_VER='v3.36';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
