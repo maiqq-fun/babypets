@@ -6074,7 +6074,7 @@ function questDraw(st,h,fl,FL){if(!DB.me||!DB.game||!DB.game.qd||DB.game.qd.d!==
   qD().L.filter(q=>q.st===0&&q.loc&&q.loc.hid===h.id&&(+q.loc.fl||1)===fl).forEach(q=>{const x=FL.x0+q.loc.x*(FL.x1-FL.x0),y=FL.y0+q.loc.y*(FL.y1-FL.y0);
     if(q.t==='find'){const g=qG(q.tg),el=walker(st,g.img,x,y,fl===2?250:220,'',()=>qFound(q,el));el.classList.add('f2x','qnpc');setTimeout(()=>{if(el.isConnected)sayOn(el,qPick(['這裡是哪裡啊……','我好像迷路了','有人看到我朋友嗎？','嗚嗚，找不到路']))},900)}
     else{const el=document.createElement('button');el.className='toy f2x qlost';el.innerHTML=`<span class="ii toyi"><img src="assets/q_${q.it}.webp" alt=""></span>`;el.setAttribute('aria-label','玩具');el.style.setProperty('--sz',.8);
-      Object.assign(el.style,hp(x,y),{zIndex:Math.round(y)-300});el.onclick=e=>{e.stopPropagation();qFound(q,el)};st.appendChild(el)}})}
+      Object.assign(el.style,hp(x,y),{zIndex:Math.round(y)+2});el.onclick=e=>{e.stopPropagation();qFound(q,el)};st.appendChild(el)}})}
 function qFound(q,el){if(!needMe())return;const D=qD(),x=D.L.find(y=>y.id===q.id);if(!x||x.st!==0)return;x.st=1;save();sfx('ssr');
   if(q.t==='find'){sayOn(el,`謝謝你！我先去找${qG(q.g).n}～`);setTimeout(()=>{el.classList.add('qbye');setTimeout(()=>el.remove(),600)},1400);toast(`找到「${qG(q.tg).n}」了！回去告訴「${qG(q.g).n}」吧`)}
   else{el.remove();openModal(`<div style="text-align:center"><img src="assets/q_${q.it}.webp" alt="" style="width:110px"><h3>咦？這不是這家的東西……</h3><p class="lead">是「${esc(qG(q.g).n)}」掉的${Q_LOST[q.it]}！<br>快拿回去還給他吧</p></div><div class="row2"><button data-close class="primary">收好了</button></div>`)}}
@@ -6092,7 +6092,16 @@ function questTalk(g,where,el){if(!DB.me||!myHouse())return false;const D=qD(),m
 function qCard(q,fresh){const A=qG(q.g),lf=qLeft(q);openModal(`<div class="qcard"><img class="qnpc" src="${A.img}" alt=""><div class="mqbub">${esc(qText(q))}</div></div>
   <div class="qwant"><img src="${qPic(q)}" alt="">${q.t==='want'&&q.need&&q.need.length>1?q.need.slice(1).map(([id])=>`<img src="${ITEMS[id].img||`assets/item_${id}.webp`}" alt="">`).join(''):''}</div>
   ${lf?`<p class="lead qtime">⏰ ${Math.ceil(lf/HOUR)} 小時內要喔！</p>`:''}<p class="lead" style="text-align:center">${fresh?`「${esc(A.n)}」的委託收進委託板了`:esc(qState(q))}</p>
-  <div class="row2"><button data-close class="primary">${fresh?'交給我吧！':'好'}</button></div>`)}
+  ${!fresh&&q.st===0&&q.loc?`<div class="row2"><button id="qhint">🔍 給我一點提示</button><button id="qquit">放棄這個委託</button></div>`:''}
+  <div class="row2"><button data-close class="primary">${fresh?'交給我吧！':'好'}</button></div>`);
+  // v3.45：找人／找失物卡關時：接到 1 小時後可以問大概在哪一家；也可以放棄
+  const hb=$('#qhint');if(hb)hb.onclick=()=>{let h=house(q.loc.hid);if(!h){q.loc=qLoc();save();h=q.loc&&house(q.loc.hid)}if(!h)return toast('想不起來掉在哪了……');
+    const w=HOUR-(Date.now()-(+q.at||0));if(w>0)return toast(`再找找看嘛～ ${fmLeft(w)}後還找不到，再來問我`);
+    const where=isParkH(h)?'毛毛公園':`「${h.name}」的${+q.loc.fl===2?innName(h,0):'一樓'}`;
+    $('#sheet').querySelector('.mqbub').textContent=q.t==='find'?`我記得他最後是在 ${where} 附近……`:`我記得好像是掉在 ${where}……`};
+  const qb=$('#qquit');if(qb)qb.onclick=()=>{const S=$('#sheet');if(S.querySelector('.cfm'))return;const d=document.createElement('div');d.className='cfm';
+    d.innerHTML=`<div class="cfmbox"><b>要放棄「${esc(A.n)}」的委託嗎？</b><p>放棄不會扣東西，也不會拿到謝禮</p><div class="row2"><button id="cfk">再找找看</button><button class="primary" id="cfx">放棄</button></div></div>`;S.appendChild(d);
+    d.querySelector('#cfk').onclick=()=>d.remove();d.querySelector('#cfx').onclick=()=>{const D=qD();D.L=D.L.filter(x=>x.id!==q.id);save();closeModal();toast('已經放棄這個委託了')}}}
 // 想要東西：從背包挑（猜謎的要猜對；其他的要湊齊）
 function qGive(q,el){const A=qG(q.g),b=bag();
   if(q.mode==='riddle'){const L=Object.entries(b).filter(([id,n])=>n>0&&ITEMS[id]&&ITEMS[id].kind==='toy');
@@ -7537,7 +7546,7 @@ function announceLetters(){if(!DB.me)return;let seen=[];try{seen=JSON.parse(loca
     sfx('gift');$('#lgopen').onclick=()=>openLetter(nw[0].id,()=>$('#bell').click())};
   setTimeout(go,1800)}
 // ================= 自動更新：發現新版本就重新載入 =================
-const APP_VER='v3.44';
+const APP_VER='v3.45';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
