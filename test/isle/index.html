@@ -18,17 +18,19 @@ html,body{margin:0;height:100%;overflow:hidden;background:#38c5d6;font:16px/1.4 
 @keyframes fall{from{background-position:0 0}to{background-position:0 34px}}
 .gl{position:absolute;width:46px;height:12px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,0));pointer-events:none;opacity:0;animation:gl 3.6s ease-in-out infinite}
 @keyframes gl{0%,100%{opacity:0;transform:translateX(-10px) scaleX(.6)}45%{opacity:.9;transform:translateX(6px) scaleX(1)}}
+.grid{position:absolute;left:0;top:0;pointer-events:none}.grid rect{fill:rgba(255,255,255,.07);stroke:rgba(255,255,255,.55);stroke-width:2;stroke-dasharray:6 6}
+.cand{width:56px;height:56px;border:5px dashed #ff5a3c;border-radius:12px;background:rgba(255,90,60,.15);animation:cd 1s ease-in-out infinite}@keyframes cd{50%{background:rgba(255,90,60,.35)}}
 .mk{position:absolute;pointer-events:none;z-index:6;transform:translate(-50%,-50%)}
-.hole{width:104px}
-.hole::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:9px solid var(--c,transparent);opacity:.85}
+.hole{width:60px;height:60px}.hole img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.hole::after{content:"";position:absolute;inset:-2px;border-radius:12px;border:5px solid var(--c,transparent);opacity:.85}
 .hole img{width:100%;display:block}
-.tag{position:absolute;left:50%;top:-50px;transform:translateX(-50%);font-size:44px;font-weight:900;white-space:nowrap;padding:0 18px;border-radius:26px;background:var(--c);color:#fff;border:4px solid #fff}
+.tag{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:30px;line-height:38px;font-weight:900;white-space:nowrap;min-width:38px;text-align:center;padding:0 6px;border-radius:19px;background:var(--c);color:#fff;border:3px solid #fff;z-index:2}
 .flag{width:78px;transform:translate(-40%,-90%)}
 .spk{width:110px;animation:tw 1.2s ease-in-out infinite}
 @keyframes tw{50%{filter:brightness(1.35) drop-shadow(0 0 10px #fff6a0);transform:translate(-50%,-55%)}}
-.loot{width:130px;transform:translate(-50%,-70%)}
-.ghost{width:96px}.ghost img{opacity:.6}
-#pet{position:absolute;width:150px;transform:translate(-50%,-92%);pointer-events:none;transition:left linear,top linear;z-index:5}
+.loot{width:110px;transform:translate(-50%,-70%)}
+.ghost{width:64px}.ghost img{opacity:.6}
+#pet{position:absolute;width:118px;transform:translate(-50%,-92%);pointer-events:none;transition:left linear,top linear;z-index:5}
 #pet img{width:100%;display:block;filter:drop-shadow(0 6px 4px rgba(0,0,0,.25))}
 #pet .sh{position:absolute;width:80px;right:-26px;bottom:8px;transform-origin:20% 90%;opacity:0}
 #pet.walk img:first-child{animation:hop .32s ease-in-out infinite}
@@ -128,13 +130,13 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;
 function newGame(){map.querySelectorAll('.mk,#pet').forEach(n=>n.remove());mini.querySelectorAll('.d').forEach(n=>n.remove());
   const pool=shuffle(cells.slice()),T=[];
   for(const it of LOOT){const c=pool.find(([x,y])=>T.every(t=>Math.max(Math.abs(t.x-x),Math.abs(t.y-y))>=4));pool.splice(pool.indexOf(c),1);T.push({...it,x:c[0],y:c[1],found:false,coin:it.t==='coins'?50+(Math.random()*16|0)*10:0})}
-  S={T,dug:{},flags:{},sh:SHOVELS,got:[],miss:0,spark:null,busy:false,coins:0,over:false};
+  S={T,dug:{},cand:{},flags:{},sh:SHOVELS,got:[],miss:0,spark:null,busy:false,coins:0,over:false};
   const start=cells.reduce((b,c)=>c[1]>b[1]?c:b);
   const pet=document.createElement('div');pet.id='pet';pet.innerHTML=`<img src="${A.pet}" alt="毛孩"><img class="sh" src="${A.shovel}" alt="">`;map.appendChild(pet);
   S.pos=start;setPet(start[0],start[1],0);hud();
   centerOn(cx(start[0]),cy(start[1]),Math.max(minS(),innerWidth*1.5/MW));
   say('寶藏就埋在這座島上！','#4a2f1a','點地面讓毛孩去挖，挖到空的會告訴你離寶藏幾格');}
-function setPet(x,y,ms){const p=document.getElementById('pet');p.style.transitionDuration=ms+'ms';p.style.left=(cx(x)-C*1.25)+'px';p.style.top=(cy(y)+C*.55)+'px'}
+function setPet(x,y,ms){const p=document.getElementById('pet');p.style.transitionDuration=ms+'ms';p.style.left=(cx(x)-C*.95)+'px';p.style.top=(cy(y)+C*.6)+'px'}
 function hud(){document.getElementById('shn').textContent=S.sh;
   const n={coins:0,fmap:0,chest:0};S.got.forEach(g=>n[g.t]=(n[g.t]||0)+1);
   document.getElementById('bag').innerHTML=`<img src="${A.coins}" alt="金幣"><i>${S.coins}</i><img src="${A.fmap}" alt="碎片"><i>${n.fmap}</i>`}
@@ -147,7 +149,7 @@ function tap(px,py){if(S.busy||S.over)return;let [x,y]=toCell(px,py);if(S.spark)
   S.busy=true;const [ox,oy]=S.pos,dist=Math.hypot(x-ox,y-oy),ms=Math.min(900,Math.max(180,dist*70));
   const p=document.getElementById('pet');p.classList.add('walk');setPet(x,y,ms);S.pos=[x,y];
   setTimeout(()=>{p.classList.remove('walk');p.classList.add('dig');setTimeout(()=>{p.classList.remove('dig');dig(x,y)},550)},ms)}
-function dig(x,y){const k=key(x,y);S.dug[k]=1;S.sh--;if(S.flags[k]){S.flags[k].remove();delete S.flags[k]}
+function dig(x,y){const k=key(x,y);S.dug[k]=1;S.sh--;if(S.cand[k]){S.cand[k].remove();delete S.cand[k]}if(S.flags[k]){S.flags[k].remove();delete S.flags[k]}
   if(S.spark&&S.spark.x===x&&S.spark.y===y){S.spark.el.remove();S.spark=null;S.sh++;const g=10+(Math.random()*5|0)*10;S.coins+=g;S.sparkMsg=g}
   const t=S.T.find(t=>!t.found&&t.x===x&&t.y===y);
   if(t){t.found=true;S.got.push(t);el('hole',x,y,`<img src="${A.hole}" alt="">`);const l=el('loot pop',x,y,`<img src="${t.img}" alt="${t.n}" style="width:100%">`);miniDot(x,y,1);
@@ -155,6 +157,7 @@ function dig(x,y){const k=key(x,y);S.dug[k]=1;S.sh--;if(S.flags[k]){S.flags[k].r
     say(t.big?'挖到大寶箱了！！':'挖到'+t.n+'！','#c0560a',t.big?'今天的大寶藏是你的':(t.t==='coins'?`🪙 +${t.coin}`:t.t==='shovel'?'鏟子 +2':'集滿 4 張可以換大獎'));
     setTimeout(()=>{l.style.transition='opacity .5s,transform .5s';l.style.opacity=0;l.style.transform='translate(-50%,-160%) scale(.5)';setTimeout(()=>l.remove(),520)},1300)}
   else{S.miss++;const h=heat(x,y);const d=el('hole',x,y,`<img src="${A.hole}" alt="">${h?`<span class="tag">${h.tag}</span>`:''}`);if(h)d.style.setProperty('--c',h.c);miniDot(x,y,0);
+    if(h&&h.d===1)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=x+dx,ny=y+dy,nk=key(nx,ny);if(ok(nx,ny)&&!S.dug[nk]&&!S.cand[nk])S.cand[nk]=el('cand',nx,ny,'')}
     if(S.sparkMsg){say(`閃亮沙堆裡有 ${S.sparkMsg} 金幣＋1 把鏟子！`,'#c0560a',h?h.msg:'');S.sparkMsg=0}else if(h){say(h.msg,h.c,(!S.ex&&h.d<=6?'洞上的數字＝離寶藏幾格，斜的也算 1 格・':'')+(S.sh>0?(S.sh<=3?`只剩 ${S.sh} 把鏟子了！`:`還有 ${S.sh} 把鏟子`):''));S.ex=1};maybeSpark()}
   hud();S.busy=false;
   if(S.T.every(t=>t.found)){setTimeout(()=>end(true),1200);return}
@@ -175,9 +178,10 @@ function end(all){if(S.over)return;S.over=true;const chest=S.T.find(t=>t.big);
   document.getElementById('again').onclick=()=>{closeM();newGame()};document.getElementById('look').onclick=closeM}
 const M=document.getElementById('modal');function modal(h){document.getElementById('card').innerHTML=h;M.classList.add('on')}function closeM(){M.classList.remove('on')}
 function intro(){modal(`<h2>熱帶小島・挖寶</h2><p>毛孩帶著 ${SHOVELS} 把鏟子出國了！島上埋了一個大寶箱和幾樣小寶物。</p>
-  <ul><li><img src="${A.shovel}" alt="">點草地或沙灘：毛孩走過去挖一格</li><li><img src="${A.hole}" alt="">挖到空的，洞上的數字＝離最近的寶藏幾格</li><li><img src="${A.spark}" alt="">閃亮沙堆：挖了送金幣和鏟子，大寶箱就在附近</li><li><img src="${A.flag}" alt="">長按地面插旗做記號</li><li><img src="${A.shovel}" alt="">手指拖著逛，兩指放大縮小</li></ul>
+  <ul><li><img src="${A.shovel}" alt="">點草地或沙灘：毛孩走過去挖一格</li><li><img src="${A.hole}" alt="">挖到空的，洞上的數字＝離最近的寶藏幾格；出現 1 的時候，寶藏就在旁邊閃紅框的格子裡</li><li><img src="${A.x}" alt="">白色虛線格子＝可以挖的地方</li><li><img src="${A.spark}" alt="">閃亮沙堆：挖了送金幣和鏟子，大寶箱就在附近</li><li><img src="${A.flag}" alt="">長按地面插旗做記號</li><li><img src="${A.shovel}" alt="">手指拖著逛，兩指放大縮小</li></ul>
   <div class="row"><button class="btn" id="go">出發挖寶</button></div>`);document.getElementById('go').onclick=closeM}
 {const W={"fall": [1018, 141, 195, 331], "glints": [[1418, 2675], [454, 45], [1483, 116], [76, 2583], [52, 1919], [1515, 440], [23, 2243], [1437, 2424], [439, 2679], [1505, 1156], [1044, 2652], [20, 951], [42, 1135], [1495, 1638], [1342, 42], [46, 1656], [592, 2663], [1513, 922], [268, 2625], [828, 2677], [39, 371], [87, 129], [1070, 543], [219, 23], [1192, 38], [1494, 1842], [1508, 276], [1268, 2679], [1252, 2539], [1510, 673], [46, 1276], [30, 1457], [252, 211], [21, 2418], [21, 514], [1514, 1482], [153, 2312], [59, 807], [1515, 2256], [1515, 2096], [1243, 511], [20, 2102], [285, 2226]]};W.glints.forEach(([x,y],i)=>{const d=document.createElement('i');d.className='gl';d.style.left=(x-23)+'px';d.style.top=(y-6)+'px';d.style.animationDelay=(-(i*0.37)%3.6)+'s';d.style.animationDuration=(3+(i%5)*.4)+'s';map.insertBefore(d,map.children[1])})}
+{const ns='http://www.w3.org/2000/svg',g=document.createElementNS(ns,'svg');g.setAttribute('class','grid');g.setAttribute('width',MW);g.setAttribute('height',MH);g.innerHTML=cells.map(([x,y])=>`<rect x="${x*C+4}" y="${y*C+4}" width="${C-8}" height="${C-8}" rx="10"/>`).join('');map.insertBefore(g,map.children[1])}
 window.__S=()=>({S,tx,ty,s,C});newGame();intro();
 }
 </script></body></html>
