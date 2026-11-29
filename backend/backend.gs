@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v81
+ * 毛很多 babypets 後端・整理版 v82
+ * v82：⚡ 每次同步時「熱心好厝邊」排行改用已經讀好的玩家資料，不再把所有玩家重讀一次（減少卡頓）。
  * v81：🏅 個人榮譽榜（每週排行前三名都記下來，舊的從排行榜信件補回來；動作 honors）；「熱心助人」改名「熱心好厝邊」。
  * v80：🤝 熱心助人排行（旅客委託完成數，累積不歸零；每週前三名寄獎盃，獎盃造型每週換，快用完時寄信提醒島主）；💼 打工闖禍要賠償（前端先跳通知、按了才扣）；🌱 肥料（一批作物最多施 2 次，每次快 1 小時）。
  * v79：🖼️ 11 款新展示間裝潢（*5 結尾）、18 款新相框（*5 結尾）。
@@ -235,7 +236,7 @@ function stateView_(req, now) {
     thief: thiefView_(),
     online: P.filter(p => p.houseId && now - (Number(p.on) || 0) < ONLINE_MS_).map(p => ({ id: p.id, where: p.where || '' }))
   };
-  try { d.rank = rankView_(); } catch (e) {}
+  try { d.rank = rankView_(P); } catch (e) {}
   return d;
 }
 
@@ -761,11 +762,11 @@ function popAdd_(actorId, petId, n) {
   put_('meta', r);
 }
 // v44：只讀，不結算（結算只在排隊的 stateTick_、整點檢查裡做，不然換週時會被同時結算好幾次）
-function rankView_() {
+function rankView_(P) {
   const r0 = get_('meta', 'rank'), fresh = r0 && r0.s && r0.wk === weekKey_();
   const r = fresh ? r0 : { wk: weekKey_(), s: {}, last: null }, out = { wk: r.wk, ends: weekStart_() + 7 * DAY_, s: {}, last: r.last || null };
   Object.keys(RANK_BOARDS_).forEach(b => out.s[b] = rankTop_(r.s[b], 20));
-  try { out.help = helpView_(r.wk); } catch (e) { out.help = { all: [], wk: [] }; }
+  try { out.help = helpView_(r.wk, P); } catch (e) { out.help = { all: [], wk: [] }; }
   return out;
 }
 
@@ -3145,8 +3146,8 @@ function honMeta_() {
 // 排行：累積不歸零；每週一結算本週前三名，寄熱心助人獎盃（金銀銅，造型每週換一款，TRO_N_ 款輪流）
 const TRO_N_ = 13, TRO_BASE_ = '2026-11-23';   // 獎盃造型數（前端 assets/tro_tNN{g,s,b}.webp，00～12）；新增造型要兩邊一起改
 function helpWk_(g, wk) { const h = g && g.hw && typeof g.hw === 'object' ? g.hw : null; if (!h) return 0; return h.wk === wk ? (Number(h.n) || 0) : h.pwk === wk ? (Number(h.pn) || 0) : 0; }
-function helpView_(wk) {
-  const P = all_('players').filter(p => p.houseId), all = [], w = [];
+function helpView_(wk, P0) {
+  const P = (P0 || all_('players')).filter(p => p.houseId), all = [], w = [];
   P.forEach(p => { const g = p.game || {}, a = Number(g.help) || 0, b = helpWk_(g, wk); if (a > 0) all.push({ id: p.id, v: a }); if (b > 0) w.push({ id: p.id, v: b }); });
   const s = L => L.sort((a, b) => b.v - a.v).slice(0, 20);
   return { all: s(all), wk: s(w) };
