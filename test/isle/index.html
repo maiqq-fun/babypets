@@ -19,10 +19,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#38c5d6;font:16px/1.4 
 .sp{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}
 .sp img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block;filter:drop-shadow(0 4px 3px rgba(0,0,0,.22))}
 .sp.f img{transform:scaleX(-1)}
-.sp.walk img{animation:hop .36s ease-in-out infinite}
-.sp.f.walk img{animation:hopf .36s ease-in-out infinite}
-@keyframes hop{50%{transform:translateY(-6px)}}
-@keyframes hopf{0%,100%{transform:scaleX(-1)}50%{transform:scaleX(-1) translateY(-6px)}}
+.sp.walk img{transform-origin:50% 100%;animation:wd .7s ease-in-out infinite}
+.sp.f.walk img{animation:wdf .7s ease-in-out infinite}
+@keyframes wd{0%,100%{transform:rotate(-3deg)}25%,75%{transform:translateY(-1.5px) rotate(0)}50%{transform:rotate(3deg)}}
+@keyframes wdf{0%,100%{transform:scaleX(-1) rotate(-3deg)}25%,75%{transform:scaleX(-1) translateY(-1.5px) rotate(0)}50%{transform:scaleX(-1) rotate(3deg)}}
 .sp.got{transition:opacity .7s;opacity:0}
 .sp.got img{filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 14px var(--ok))}
 .fx{position:absolute;pointer-events:none;transform:translate(-50%,-50%);z-index:99999;font:900 40px/1 system-ui,sans-serif;-webkit-text-stroke:2px #fff;animation:up .9s ease-out forwards;white-space:nowrap}
@@ -34,12 +34,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#38c5d6;font:16px/1.4 
 .board{pointer-events:auto;background:linear-gradient(#a06a3f,var(--wood));border:3px solid var(--wood2);border-radius:14px;color:#fff6e4;box-shadow:0 3px 0 var(--wood2),0 6px 12px rgba(0,0,0,.2);padding:5px;font-weight:800}
 #goals{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
 .gt{display:flex;flex-direction:column;align-items:center;cursor:pointer}
-.gt .im{width:100%;aspect-ratio:1;max-width:56px;background:#fff4dc;border-radius:10px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;border:2px solid #e8d2a4}
-.gt .im img{max-width:92%;max-height:96%;object-fit:contain}
+.gt .im{width:100%;aspect-ratio:1;max-width:56px;background:#fff4dc;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:2px solid #e8d2a4}
+.gt .im img{width:90%;height:90%;object-fit:contain;object-position:50% 50%;margin:auto}
 .gt span{font-size:10px;line-height:1.2;margin-top:2px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .gt.new .im{animation:nw .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes nw{from{transform:scale(.3)}}
 #stat{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:62px;font-size:11px;gap:2px}
+#cd{position:fixed;inset:0;z-index:15;display:none;align-items:center;justify-content:center;pointer-events:none;font:900 110px/1 system-ui,sans-serif;color:#fff;-webkit-text-stroke:4px var(--wood2);text-shadow:0 8px 0 rgba(0,0,0,.2)}#cd.on{display:flex}#cd b{animation:cdp .9s ease-out both}@keyframes cdp{from{transform:scale(1.8);opacity:0}30%{transform:scale(1);opacity:1}}
 #tm{font-size:24px;line-height:1;font-variant-numeric:tabular-nums}
 #tm.low{color:#ffb4a8;animation:bl .5s steps(2) infinite}@keyframes bl{50%{opacity:.4}}
 #sc{font-size:13px}
@@ -67,7 +68,7 @@ button{font:inherit;cursor:pointer}
 </style></head><body>
 <div id="vp"><div id="map"><img class="bg" src="map3.webp" alt="熱帶小島地圖"><div class="fall"></div></div></div>
 <div id="hud"><div class="board" id="goals"></div><div class="board" id="stat">剩下<b id="tm">60</b><span id="sc">找到 0</span></div></div>
-<div id="toast"></div>
+<div id="toast"></div><div id="cd"></div>
 <div class="side"><button id="zout" aria-label="縮小">−</button><button id="zin" aria-label="放大">+</button><button class="h" id="radar" aria-label="雷達">雷達 −10秒</button></div>
 <div id="modal"><div class="card" id="card"></div></div>
 <script>
@@ -129,7 +130,7 @@ function newGoal(){const cur=new Set(S.goals.map(g=>g&&g.o));const pool=S.list.f
 function drawGoals(){document.getElementById('goals').innerHTML=S.goals.map((g,i)=>g?`<div class="gt${g.n?' new':''}" data-i="${i}"><div class="im"><img src="${AS+g.o.img}" alt=""></div><span>${g.o.n}</span></div>`:'<div class="gt"></div>').join('');
   S.goals.forEach(g=>{if(g)g.n=0});document.querySelectorAll('.gt[data-i]').forEach(b=>b.onclick=()=>{const g=S.goals[b.dataset.i];if(g)toast(g.o.k==='g'?`找「${g.o.n}」，他在島上走來走去`:`找「${g.o.n}」，掉在地上`)})}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(S.started&&!S.over){S.t-=dt;const T=Math.max(0,Math.ceil(S.t)),te=document.getElementById('tm');if(te.textContent!=T){te.textContent=T;te.classList.toggle('low',T<=10)}if(S.t<=0){end();return}}
+  if(S.started&&!S.over){S.t=S.end-(performance.now()-S.t0)/1000;const T=Math.max(0,Math.ceil(S.t)),te=document.getElementById('tm');if(te.textContent!=T){te.textContent=T;te.classList.toggle('low',T<=10)}if(S.t<=0){end();return}}
   for(const o of S.list){if(o.k!=='g'||o.gone)continue;
     if(o.wait>0){o.wait-=dt;if(o.wait<=0){const [x,y]=nearPt(o.x,o.y,420);o.tx=x;o.ty=y;const f=o.tx<o.x;if(f!==o.f){o.f=f;o.el.classList.toggle('f',f)}o.el.classList.add('walk')}continue}
     const dx=o.tx-o.x,dy=o.ty-o.y,d=Math.hypot(dx,dy),st=o.sp*dt;
@@ -140,12 +141,12 @@ function tap(px,py){if(!S||S.over||!S.started)return;const mx=(px-tx)/s,my=(py-t
   const hits=S.list.filter(o=>!o.gone&&mx>=o.x-o.w*.45&&mx<=o.x+o.w*.45&&my>=o.y-o.h&&my<=o.y+6);if(!hits.length)return;
   const gi=S.goals.findIndex(g=>g&&hits.includes(g.o));
   if(gi>=0){const o=S.goals[gi].o;o.gone=1;o.el.classList.remove('walk');o.el.classList.add('got');setTimeout(()=>o.el.remove(),700);
-    S.t+=ADD;S.score++;S.gotList.push(o);fx(o.x,o.y-o.h*.6,`+${ADD}秒`,'ok');
+    S.end+=ADD;S.score++;S.gotList.push(o);fx(o.x,o.y-o.h*.6,`+${ADD}秒`,'ok');
     document.getElementById('sc').textContent='找到 '+S.score;map.querySelectorAll('.radar').forEach(n=>n.remove());
     S.goals[gi]=newGoal();drawGoals();toast(`找到「${o.n}」了！`);return}
-  const o=hits.sort((a,b)=>b.y-a.y)[0];S.t-=PEN;fx(mx,my,`−${PEN}秒`,'bad');toast(`這是「${o.n}」，不在清單上`)}
+  const o=hits.sort((a,b)=>b.y-a.y)[0];S.end-=PEN;fx(mx,my,`−${PEN}秒`,'bad');toast(`這是「${o.n}」，不在清單上`)}
 document.getElementById('radar').onclick=()=>{if(!S||S.over||!S.started)return;const live=S.goals.filter(Boolean);if(!live.length)return;
-  const o=pick(live).o;S.t-=RADAR;map.querySelectorAll('.radar').forEach(n=>n.remove());const R=560,cx=o.x+(Math.random()-.5)*R*.5,cy=o.y-o.h/2+(Math.random()-.5)*R*.5;
+  const o=pick(live).o;S.end-=RADAR;map.querySelectorAll('.radar').forEach(n=>n.remove());const R=560,cx=o.x+(Math.random()-.5)*R*.5,cy=o.y-o.h/2+(Math.random()-.5)*R*.5;
   const h=document.createElement('div');h.className='radar';Object.assign(h.style,{left:cx+'px',top:cy+'px',width:R+'px',height:R+'px'});map.appendChild(h);setTimeout(()=>h.remove(),4000);
   centerOn(cx,cy,Math.max(s,innerWidth/(R*1.25)));toast(`「${o.n}」在黃色圈圈附近`)};
 function end(){S.over=true;cancelAnimationFrame(raf);let best=0;try{best=+localStorage.getItem('mh_find_best')||0;if(S.score>best)localStorage.setItem('mh_find_best',S.score)}catch(e){}
@@ -157,7 +158,8 @@ const M=document.getElementById('modal');function modal(h){document.getElementBy
 function intro(){modal(`<h2>小島大搜查</h2><p>旅客在島上走來走去，東西掉了一地！</p>
   <ul><li>・上面一直有 <b>5 個目標</b>，找到一個就換下一個</li><li>・一開始 ${START} 秒，<b>找到一個 +${ADD} 秒</b></li><li>・點錯 −${PEN} 秒；卡住可以用「雷達」（−${RADAR} 秒）</li><li>・時間到為止，看能找到幾個</li><li>・點上面的小圖可以看名字；手指拖著逛、兩指放大</li></ul>
   <div class="row"><button class="btn" id="go">開始！</button></div>`);
-  document.getElementById('go').onclick=()=>{closeM();S.started=true;toast('開始！找上面那 5 個')}}
+  document.getElementById('go').onclick=()=>{closeM();const cd=document.getElementById('cd');cd.classList.add('on');let n=3;
+    const step=()=>{if(n<0){cd.classList.remove('on');S.started=true;S.t0=performance.now();S.end=START;toast('找上面那 5 個！');return}cd.innerHTML=`<b>${n||'開始！'}</b>`;n--;setTimeout(step,n<0?600:800)};step()}}
 {const W={"fall": [1018, 141, 195, 331], "glints": [[1418, 2675], [454, 45], [1483, 116], [76, 2583], [52, 1919], [1515, 440], [23, 2243], [1437, 2424], [439, 2679], [1505, 1156], [1044, 2652], [20, 951], [42, 1135], [1495, 1638], [1342, 42], [46, 1656], [592, 2663], [1513, 922], [268, 2625], [828, 2677], [39, 371], [87, 129], [1070, 543], [219, 23], [1192, 38], [1494, 1842], [1508, 276], [1268, 2679], [1252, 2539], [1510, 673], [46, 1276], [30, 1457], [252, 211], [21, 2418], [21, 514], [1514, 1482], [153, 2312], [59, 807], [1515, 2256], [1515, 2096], [1243, 511], [20, 2102], [285, 2226]]};W.glints.forEach(([x,y],i)=>{const d=document.createElement('i');d.className='gl';d.style.left=(x-23)+'px';d.style.top=(y-6)+'px';d.style.animationDelay=(-(i*0.37)%3.6)+'s';d.style.animationDuration=(3+(i%5)*.4)+'s';map.insertBefore(d,map.children[1])})}
 
 window.__S=()=>({S,s,tx,ty});newGame();
