@@ -1322,7 +1322,8 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
 .qrow span{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.qrow small{font-size:13px;line-height:1.4}.qrow i{font-style:normal;font-size:12px;font-weight:800;color:#a0764e}.qrow i.ok{color:#2e9d5b}.qrow .qwh{font-style:normal;font-size:12px;color:#7a6a55;line-height:1.35}
 .walker .qmark{position:absolute;left:50%;top:-4%;transform:translate(-50%,-100%);width:1.5em;height:1.5em;border-radius:50%;background:#ffcf3f;color:#8a4a00;border:2px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.3);font:900 clamp(13px,3.6cqw,20px)/1.4em sans-serif;text-align:center;pointer-events:none;animation:qbob 1.2s ease-in-out infinite;z-index:2}
 .walker .qmark.rdy{background:#4cc173;color:#fff}
-.qquick{position:relative;overflow:visible!important}.qquick .badge{background:#f0a020}.qquick .badge.qok{background:#3fb56a}
+.qquick{position:relative;overflow:visible!important}
+#homewrap .hrow{gap:6px;padding:0 6px;box-sizing:border-box}#homewrap .hrow .circle{width:38px!important;height:38px!important}#homewrap .hrow .hud{min-width:0;flex:0 1 auto;gap:4px;padding:3px 8px 3px 3px}#homewrap .hrow .hud .xpw{min-width:48px}#homewrap .hrow .hud .cn{font-size:13px}#homewrap .hrow .qquick .badge{top:-5px;right:-5px}.qquick .badge{background:#f0a020}.qquick .badge.qok{background:#3fb56a}
 @keyframes qbob{0%,100%{transform:translate(-50%,-100%)}50%{transform:translate(-50%,-125%)}}
 .qfoot{display:flex;justify-content:space-around;margin:10px 0 2px;font-size:14px}.qfoot b{color:#c0560a}
 .qgift{text-align:center;background:#fff4f6;border:2px dashed #f2a7b8;border-radius:16px;padding:10px;margin:6px 0}.qgift .ii.big{display:inline-block}
@@ -7496,7 +7497,7 @@ function announceLetters(){if(!DB.me)return;let seen=[];try{seen=JSON.parse(loca
     sfx('gift');$('#lgopen').onclick=()=>openLetter(nw[0].id,()=>$('#bell').click())};
   setTimeout(go,1800)}
 // ================= 自動更新：發現新版本就重新載入 =================
-const APP_VER='v3.36';
+const APP_VER='v3.37';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
