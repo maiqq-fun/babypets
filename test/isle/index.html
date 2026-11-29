@@ -40,7 +40,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#38c5d6;font:16px/1.4 
 .gt span{font-size:10px;line-height:1.2;margin-top:2px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .gt.new .im{animation:nw .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes nw{from{transform:scale(.3)}}
-#stat{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:62px;font-size:11px;gap:2px}
+#stat{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:66px;font-size:11px;gap:1px;line-height:1.2}#el{font-variant-numeric:tabular-nums}#sc{font-size:13px;color:#ffe08a}
+.res{background:#fff;border-radius:14px;padding:8px 12px;margin:8px 0;text-align:left;font-size:14px}.res div{display:flex;justify-content:space-between;padding:2px 0}.res .tot{border-top:2px dashed #e8d2a4;margin-top:4px;padding-top:6px;font-weight:900;font-size:17px}
+.rk{background:#fff;border-radius:14px;padding:6px 12px;margin:8px 0;font-size:14px;text-align:left}.rk div{display:flex;gap:8px;padding:3px 0}.rk div.me{color:#c0560a;font-weight:900}.rk b{width:22px}.rk span{flex:1}
 #cd{position:fixed;inset:0;z-index:15;display:none;align-items:center;justify-content:center;pointer-events:none;font:900 110px/1 system-ui,sans-serif;color:#fff;-webkit-text-stroke:4px var(--wood2);text-shadow:0 8px 0 rgba(0,0,0,.2)}#cd.on{display:flex}#cd b{animation:cdp .9s ease-out both}@keyframes cdp{from{transform:scale(1.8);opacity:0}30%{transform:scale(1);opacity:1}}
 #tm{font-size:24px;line-height:1;font-variant-numeric:tabular-nums}
 #tm.low{color:#ffb4a8;animation:bl .5s steps(2) infinite}@keyframes bl{50%{opacity:.4}}
@@ -81,7 +83,7 @@ button{font:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.sp.walk img,.sp.f.walk img{animation:none}}
 </style></head><body>
 <div id="vp"><div id="map"><img class="bg" src="disco.webp" alt="遊戲地圖"><div class="fall"></div><div class="dz spot a"></div><div class="dz spot b"></div><div class="dz spot c"></div><i class="dz twk" style="left:690px;top:60px"></i><i class="dz twk" style="left:820px;top:150px;animation-delay:-.5s"></i><i class="dz twk" style="left:720px;top:230px;animation-delay:-1s"></i><i class="dz twk" style="left:860px;top:40px;animation-delay:-1.3s"></i></div></div>
-<div id="hud"><div class="board" id="goals"></div><div class="board" id="stat">剩下<b id="tm">60</b><span id="sc">找到 0</span></div></div>
+<div id="hud"><div class="board" id="goals"></div><div class="board" id="stat"><span>倒數</span><b id="tm">60</b><span id="el">計時 0:00</span><span id="sc">0/20</span></div></div>
 <div id="toast"></div><div id="cd"></div>
 <div class="side"><button id="zout" aria-label="縮小">−</button><button id="zin" aria-label="放大">+</button><button class="h" id="radar" aria-label="雷達">雷達 −10秒</button></div>
 <div id="modal"><div class="card" id="card"></div></div>
@@ -93,7 +95,7 @@ const SCN={disco:{n:'Disco 舞廳',img:'disco.webp',W:1536,H:2729,poly:[[294,705
   isle:{n:'熱帶小島',img:'map3.webp',W:1536,H:2712}};
 let scn='disco';try{scn=localStorage.getItem('mh_find_scn')||'disco'}catch(e){}if(!SCN[scn])scn='disco';
 let MW=SCN[scn].W,MH=SCN[scn].H;
-const START=60,ADD=8,PEN=3,RADAR=10,DUP=6,TOYS=16,NG=46,GOALS=5,BIG=1.65;
+const START=60,ADD=8,PEN=3,RADAR=10,DUP=6,TOYS=16,NG=46,GOALS=5,BIG=1.65,TOTAL=20;
 const vp=document.getElementById('vp'),map=document.getElementById('map');
 const cells=[];WK.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='1')cells.push([x,y])}));
 const rnd=n=>Math.random()*n|0,pick=a=>a[rnd(a.length)];
@@ -142,17 +144,18 @@ function newGame(){
   list.forEach(o=>{if(dupG.some(g=>g[0]===o.n))o.dup=1});
   DATA.L.forEach(l=>list.push({k:'l',n:l[0],img:l[1]}));
   shuffle(DATA.T.slice()).slice(0,TOYS).forEach(t=>list.push({k:'t',n:t[0],img:t[1]}));
-  list.forEach(o=>{const [x,y]=cellPt();o.x=x;o.y=y;const pk=perK(y)*BIG;if(o.k==='g'){o.h=(96+rnd(14))*pk;o.w=o.h*.8;o.f=Math.random()<.5;o.sp=70+Math.random()*20;o.wait=Math.random()*2;o.tx=x;o.ty=y}else{o.h=(o.k==='l'?52:60+rnd(12))*pk;o.w=o.h}mk(o)});
-  S={list,t:START,score:0,goals:[],gotList:[],over:false,started:false};
+  list.forEach(o=>{const [x,y]=cellPt();o.x=x;o.y=y;const pk=perK(y)*BIG;const sz=.82+Math.random()*.4;if(o.k==='g'){o.h=(96+rnd(10))*pk*sz;o.w=o.h*.8;o.f=Math.random()<.5;o.sp=Math.random()<.45?62+Math.random()*16:30+Math.random()*28;o.wait=Math.random()*2;o.tx=x;o.ty=y}else{o.h=(o.k==='l'?52:60+rnd(12))*pk;o.w=o.h}mk(o)});
+  S={list,t:START,score:0,goals:[],gotList:[],over:false,started:false,miss:0,rad:0,q:shuffle(list.filter(o=>!o.dup)).slice(0,TOTAL),qi:0};
   for(let i=0;i<GOALS;i++)S.goals.push(newGoal());
-  drawGoals();document.getElementById('tm').textContent=START;document.getElementById('sc').textContent='找到 0';
+  drawGoals();document.getElementById('tm').textContent=START;document.getElementById('sc').textContent=`0/${TOTAL}`;document.getElementById('el').textContent='計時 0:00';
   centerOn(MW/2,MH*.55,Math.max(minS(),innerWidth/1000));
   last=performance.now();raf=requestAnimationFrame(loop);intro()}
-function newGoal(){const cur=new Set(S.goals.map(g=>g&&g.o));const pool=S.list.filter(o=>!o.dup&&!o.gone&&!cur.has(o));return pool.length?{o:pick(pool),n:1}:null}
+function newGoal(){return S.qi<S.q.length?{o:S.q[S.qi++],n:1}:null}
+const fmt=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 function drawGoals(){document.getElementById('goals').innerHTML=S.goals.map((g,i)=>g?`<div class="gt${g.n?' new':''}" data-i="${i}"><div class="im"><img src="${AS+g.o.img}" alt=""></div><span>${g.o.n}</span></div>`:'<div class="gt"></div>').join('');
   S.goals.forEach(g=>{if(g)g.n=0});document.querySelectorAll('.gt[data-i]').forEach(b=>b.onclick=()=>{const g=S.goals[b.dataset.i];if(g)toast(g.o.k==='g'?`找「${g.o.n}」，他在島上走來走去`:`找「${g.o.n}」，掉在地上`)})}
 function loop(now){const dt=Math.min(.25,(now-last)/1000);last=now;
-  if(S.started&&!S.over){S.t=S.end-(performance.now()-S.t0)/1000;const T=Math.max(0,Math.ceil(S.t)),te=document.getElementById('tm');if(te.textContent!=T){te.textContent=T;te.classList.toggle('low',T<=10)}if(S.t<=0){end();return}}
+  if(S.started&&!S.over){S.t=S.end-(performance.now()-S.t0)/1000;const T=Math.max(0,Math.ceil(S.t)),te=document.getElementById('tm');if(te.textContent!=T){te.textContent=T;te.classList.toggle('low',T<=10)}const E='計時 '+fmt((performance.now()-S.t0)/1000),ee=document.getElementById('el');if(ee.textContent!==E)ee.textContent=E;if(S.t<=0){end(false);return}}
   for(const o of S.list){if(o.k!=='g'||o.gone)continue;
     if(o.wait>0){o.wait-=dt;if(o.wait<=0){const [x,y]=nearPt(o.x,o.y,380);o.tx=x;o.ty=y;const f=o.tx<o.x;if(f!==o.f){o.f=f;o.el.classList.toggle('f',f)}o.el.classList.add('walk')}continue}
     const dx=o.tx-o.x,dy=o.ty-o.y,d=Math.hypot(dx,dy),st=o.sp*dt;
@@ -164,21 +167,30 @@ function tap(px,py){if(!S||S.over||!S.started)return;const mx=(px-tx)/s,my=(py-t
   const gi=S.goals.findIndex(g=>g&&hits.includes(g.o));
   if(gi>=0){const o=S.goals[gi].o;o.gone=1;o.el.classList.remove('walk');o.el.classList.add('got');setTimeout(()=>o.el.remove(),700);
     S.end+=ADD;S.score++;S.gotList.push(o);fx(o.x,o.y-o.h*.6,`+${ADD}秒`,'ok');
-    document.getElementById('sc').textContent='找到 '+S.score;map.querySelectorAll('.radar').forEach(n=>n.remove());
-    S.goals[gi]=newGoal();drawGoals();toast(`找到「${o.n}」了！`);return}
-  const o=hits.sort((a,b)=>b.y-a.y)[0];S.end-=PEN;fx(mx,my,`−${PEN}秒`,'bad');toast(`這是「${o.n}」，不在清單上`)}
+    document.getElementById('sc').textContent=`${S.score}/${TOTAL}`;map.querySelectorAll('.radar').forEach(n=>n.remove());
+    S.goals[gi]=newGoal();drawGoals();if(S.score>=TOTAL){end(true);return}toast(`找到「${o.n}」了！`);return}
+  const o=hits.sort((a,b)=>b.y-a.y)[0];S.end-=PEN;S.miss++;fx(mx,my,`−${PEN}秒`,'bad');toast(`這是「${o.n}」，不在清單上`)}
 document.getElementById('radar').onclick=()=>{if(!S||S.over||!S.started)return;const live=S.goals.filter(Boolean);if(!live.length)return;
-  const o=pick(live).o;S.end-=RADAR;map.querySelectorAll('.radar').forEach(n=>n.remove());const R=560,cx=o.x+(Math.random()-.5)*R*.5,cy=o.y-o.h/2+(Math.random()-.5)*R*.5;
+  const o=pick(live).o;S.end-=RADAR;S.rad++;map.querySelectorAll('.radar').forEach(n=>n.remove());const R=560,cx=o.x+(Math.random()-.5)*R*.5,cy=o.y-o.h/2+(Math.random()-.5)*R*.5;
   const h=document.createElement('div');h.className='radar';Object.assign(h.style,{left:cx+'px',top:cy+'px',width:R+'px',height:R+'px'});map.appendChild(h);setTimeout(()=>h.remove(),4000);
   centerOn(cx,cy,Math.max(s,innerWidth/(R*1.25)));toast(`「${o.n}」在黃色圈圈附近`)};
-function end(){S.over=true;cancelAnimationFrame(raf);let best=0;try{best=+localStorage.getItem('mh_find_best')||0;if(S.score>best)localStorage.setItem('mh_find_best',S.score)}catch(e){}
-  modal(`<h2>時間到！</h2><p>這次找到</p><div class="big">${S.score} 個</div>${S.score>best?'<p style="color:#c0560a;font-weight:900">新紀錄！</p>':`<p>最高紀錄 ${best} 個</p>`}
-    <div class="got">${S.gotList.map(o=>`<img src="${AS+o.img}" alt="${o.n}" title="${o.n}">`).join('')}</div>
-    <div class="row"><button class="btn" id="again">再玩一局</button></div><div class="note">試玩版：不會存檔到遊戲，獎勵不會進遊戲。</div>`);
+function end(win){S.over=true;cancelAnimationFrame(raf);const el=(performance.now()-S.t0)/1000,left=Math.max(0,S.t);
+  const got=`<div class="got">${S.gotList.map(o=>`<img src="${AS+o.img}" alt="${o.n}" title="${o.n}">`).join('')}</div>`;
+  if(!win){modal(`<h2>時間到，任務失敗</h2><p>清單上 ${TOTAL} 個，找到了</p><div class="big">${S.score} 個</div>${got}
+    <div class="row"><button class="btn" id="again">再挑戰一次</button></div><div class="note">試玩版：排行榜只存在這支手機。</div>`);document.getElementById('again').onclick=()=>{closeM();newGame()};return}
+  const a=TOTAL*50,b=Math.round(left)*10,c=Math.max(0,Math.round((300-el)*3)),d=S.miss*20,e=S.rad*50,tot=Math.max(0,a+b+c-d-e);
+  const key='mh_find_rk_'+scn;let R=[];try{R=JSON.parse(localStorage.getItem(key)||'[]')}catch(x){}
+  const me={sc:tot,t:Math.round(el),d:new Date().toLocaleDateString('zh-TW',{month:'numeric',day:'numeric'}),id:Date.now()};R.push(me);R.sort((x,y)=>y.sc-x.sc);R=R.slice(0,10);try{localStorage.setItem(key,JSON.stringify(R))}catch(x){}
+  const rank=R.findIndex(x=>x.id===me.id);
+  modal(`<h2>任務完成！</h2><p>${TOTAL} 個全部找到，用了 ${fmt(el)}</p>
+    <div class="res"><div><span>找到 ${TOTAL} 個 × 50</span><b>+${a}</b></div><div><span>剩下 ${Math.round(left)} 秒 × 10</span><b>+${b}</b></div><div><span>速度獎勵（5 分鐘內越快越多）</span><b>+${c}</b></div>${d?`<div><span>點錯 ${S.miss} 次 × 20</span><b>−${d}</b></div>`:''}${e?`<div><span>雷達 ${S.rad} 次 × 50</span><b>−${e}</b></div>`:''}<div class="tot"><span>總分</span><b>${tot}</b></div></div>
+    ${rank>=0?`<p style="color:#c0560a;font-weight:900">${rank===0?'新紀錄！排行第 1 名':`排行第 ${rank+1} 名`}</p>`:''}
+    <div class="rk">${R.slice(0,5).map((x,i)=>`<div class="${x.id===me.id?'me':''}"><b>${i+1}</b><span>${x.d}・${fmt(x.t)}</span>${x.sc}</div>`).join('')}</div>
+    <div class="row"><button class="btn" id="again">再玩一局</button></div><div class="note">試玩版：排行榜只存在這支手機；放進遊戲後會變成全島排行。</div>`);
   document.getElementById('again').onclick=()=>{closeM();newGame()}}
 const M=document.getElementById('modal');function modal(h){document.getElementById('card').innerHTML=h;M.classList.add('on')}function closeM(){M.classList.remove('on')}
 function intro(){modal(`<h2>${scn==='disco'?'舞廳大搜查':'小島大搜查'}</h2><div class="lv">${Object.entries(SCN).map(([k,z])=>`<button data-sc="${k}" class="${k===scn?'on':''}">${z.n}</button>`).join('')}</div><p>${scn==='disco'?'旅客在舞池裡跳來跳去，東西掉了一地！':'旅客在島上走來走去，東西掉了一地！'}</p>
-  <ul><li>・上面一直有 <b>5 個目標</b>，找到一個就換下一個</li><li>・一開始 ${START} 秒，<b>找到一個 +${ADD} 秒</b></li><li>・點錯 −${PEN} 秒；卡住可以用「雷達」（−${RADAR} 秒）</li><li>・時間到為止，看能找到幾個</li><li>・點上面的小圖可以看名字；手指拖著逛、兩指放大</li></ul>
+  <ul><li>・任務清單共 <b>${TOTAL} 個</b>，上面一次顯示 5 個，找到一個就換下一個</li><li>・倒數 ${START} 秒，<b>找到一個 +${ADD} 秒</b>；倒數歸零＝任務失敗</li><li>・點錯 −${PEN} 秒；卡住可以用「雷達」（−${RADAR} 秒）</li><li>・${TOTAL} 個全部找到＝任務完成，越快分數越高</li><li>・點上面的小圖可以看名字；手指拖著逛、兩指放大</li></ul>
   <div class="row"><button class="btn" id="go">開始！</button></div>`);
   document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{if(b.dataset.sc!==scn){setScene(b.dataset.sc);closeM();newGame()}});
   document.getElementById('go').onclick=()=>{closeM();const cd=document.getElementById('cd');cd.classList.add('on');let n=3;
