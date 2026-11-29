@@ -144,7 +144,7 @@ function newGame(){
   list.forEach(o=>{if(dupG.some(g=>g[0]===o.n))o.dup=1});
   DATA.L.forEach(l=>list.push({k:'l',n:l[0],img:l[1]}));
   shuffle(DATA.T.slice()).slice(0,TOYS).forEach(t=>list.push({k:'t',n:t[0],img:t[1]}));
-  list.forEach(o=>{const [x,y]=cellPt();o.x=x;o.y=y;const pk=perK(y)*BIG;const sz=o.k==='g'?1.22+Math.random()*.6:.82+Math.random()*.4;if(o.k==='g'){o.h=(96+rnd(10))*pk*sz;o.w=o.h*.8;o.f=Math.random()<.5;o.sp=Math.random()<.45?62+Math.random()*16:30+Math.random()*28;o.wait=Math.random()*2;o.tx=x;o.ty=y}else{o.h=(o.k==='l'?52:60+rnd(12))*pk;o.w=o.h}mk(o)});
+  list.forEach(o=>{const [x,y]=cellPt();o.x=x;o.y=y;const pk=perK(y)*BIG;const sz=o.k==='g'?1.6+Math.random()*.5:.82+Math.random()*.4;if(o.k==='g'){o.h=(96+rnd(10))*pk*sz;o.w=o.h*.8;o.f=Math.random()<.5;o.sp=Math.random()<.45?62+Math.random()*16:30+Math.random()*28;o.wait=Math.random()*2;o.tx=x;o.ty=y}else{o.h=(o.k==='l'?52:60+rnd(12))*pk;o.w=o.h}mk(o)});
   S={list,t:START,score:0,goals:[],gotList:[],over:false,started:false,miss:0,rad:0,q:shuffle(list.filter(o=>!o.dup)).slice(0,TOTAL),qi:0};
   for(let i=0;i<GOALS;i++)S.goals.push(newGoal());
   drawGoals();document.getElementById('tm').textContent=START;document.getElementById('sc').textContent=`0/${TOTAL}`;document.getElementById('el').textContent='計時 0:00';
