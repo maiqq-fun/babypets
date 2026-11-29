@@ -1,187 +1,178 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>熱帶小島挖寶試玩</title>
+<title>毛很多・小島大搜查（試玩）</title>
 <style>
-/* VOICE: 輕鬆、可愛，像在度假的小遊戲
-   IDEA: 一張可以拖著逛的度假島地圖，毛孩拿鏟子到處挖
-   PICTURE: 整個畫面就是地圖本身，HUD 像木頭告示牌貼在上面
-   COLOUR and TYPE: 海水藍綠、沙灘奶油、木頭棕；圓潤系統字
-   LAYOUT: 全螢幕地圖，上方木牌狀態列、下方提示泡泡、右下小地圖 */
-:root{--wood:#8a5a34;--wood2:#6e4426;--sand:#fff4dc;--ink:#4a2f1a;--sea:#2bb6c9;--hot:#ff5a3c;--warm:#ffb020;--mild:#d99a00;--cold:#3d9be6}
+/* VOICE: 輕鬆、熱鬧，像在度假島上找朋友
+   IDEA: 「威利在哪裡」式的找找看：滿島旅客和東西，找出指定的那幾個
+   LAYOUT: 全螢幕可拖動地圖，上方木牌（要找的目標＋計時），右下小地圖，左下放大縮小／提示 */
+:root{--wood:#8a5a34;--wood2:#6e4426;--sand:#fff4dc;--ink:#4a2f1a;--ok:#3fb56a;--bad:#e0453a}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#38c5d6;font:16px/1.4 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink);overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
 #vp{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab}
-#map{position:absolute;left:0;top:0;transform-origin:0 0}
+#map{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 #map>img.bg{display:block;width:1536px;height:2712px;pointer-events:none}
 .fall{position:absolute;left:1018px;top:141px;width:195px;height:331px;pointer-events:none;-webkit-mask:url(fallmask.png) 0 0/100% 100% no-repeat;mask:url(fallmask.png) 0 0/100% 100% no-repeat;background:repeating-linear-gradient(180deg,rgba(255,255,255,0) 0 10px,rgba(255,255,255,.85) 15px,rgba(255,255,255,0) 22px,rgba(255,255,255,0) 34px);animation:fall .45s linear infinite}
 @keyframes fall{from{background-position:0 0}to{background-position:0 34px}}
 .gl{position:absolute;width:46px;height:12px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,0));pointer-events:none;opacity:0;animation:gl 3.6s ease-in-out infinite}
 @keyframes gl{0%,100%{opacity:0;transform:translateX(-10px) scaleX(.6)}45%{opacity:.9;transform:translateX(6px) scaleX(1)}}
-.grid{position:absolute;left:0;top:0;pointer-events:none}.grid rect{fill:rgba(255,255,255,.07);stroke:rgba(255,255,255,.55);stroke-width:2;stroke-dasharray:6 6}
-.cand{width:56px;height:56px;border:5px dashed #ff5a3c;border-radius:12px;background:rgba(255,90,60,.15);animation:cd 1s ease-in-out infinite}@keyframes cd{50%{background:rgba(255,90,60,.35)}}
-.mk{position:absolute;pointer-events:none;z-index:6;transform:translate(-50%,-50%)}
-.hole{width:60px;height:60px}.hole img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.hole::after{content:"";position:absolute;inset:-2px;border-radius:12px;border:5px solid var(--c,transparent);opacity:.85}
-.hole img{width:100%;display:block}
-.tag{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:30px;line-height:38px;font-weight:900;white-space:nowrap;min-width:38px;text-align:center;padding:0 6px;border-radius:19px;background:var(--c);color:#fff;border:3px solid #fff;z-index:2}
-.flag{width:78px;transform:translate(-40%,-90%)}
-.spk{width:110px;animation:tw 1.2s ease-in-out infinite}
-@keyframes tw{50%{filter:brightness(1.35) drop-shadow(0 0 10px #fff6a0);transform:translate(-50%,-55%)}}
-.loot{width:110px;transform:translate(-50%,-70%)}
-.ghost{width:64px}.ghost img{opacity:.6}
-#pet{position:absolute;width:118px;transform:translate(-50%,-92%);pointer-events:none;transition:left linear,top linear;z-index:5}
-#pet img{width:100%;display:block;filter:drop-shadow(0 6px 4px rgba(0,0,0,.25))}
-#pet .sh{position:absolute;width:80px;right:-26px;bottom:8px;transform-origin:20% 90%;opacity:0}
-#pet.walk img:first-child{animation:hop .32s ease-in-out infinite}
-@keyframes hop{50%{transform:translateY(-8px)}}
-#pet.dig .sh{opacity:1;animation:dig .18s ease-in-out 3}
-@keyframes dig{50%{transform:rotate(-40deg)}}
-.pop{animation:pop .6s cubic-bezier(.2,1.6,.4,1) both}
-@keyframes pop{from{transform:translate(-50%,-30%) scale(.2);opacity:0}}
-/* 告示牌 */
-#hud{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));display:flex;gap:8px;align-items:center;z-index:10;pointer-events:none}
-.board{pointer-events:auto;background:linear-gradient(#a06a3f,var(--wood));border:3px solid var(--wood2);border-radius:16px;color:#fff6e4;box-shadow:0 4px 0 var(--wood2),0 8px 16px rgba(0,0,0,.2);padding:6px 12px;display:flex;align-items:center;gap:6px;font-weight:800}
-.board img{width:30px;height:30px;object-fit:contain}
-#title{flex:1;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#shv b{font-size:20px}
-#bag{display:flex;gap:2px;align-items:center}
-#bag i{font-style:normal;font-size:14px}
+.sp{position:absolute;pointer-events:none;display:block}
+.sp img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block;filter:drop-shadow(0 4px 3px rgba(0,0,0,.22))}
+.sp.f img{transform:scaleX(-1)}
+.sp.bob{animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.sp.got img{filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 10px var(--ok))}
+.ring{position:absolute;border:8px solid var(--ok);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);animation:rg .5s cubic-bezier(.2,1.6,.4,1) both;z-index:99999;box-shadow:0 0 0 4px #fff}
+@keyframes rg{from{transform:translate(-50%,-50%) scale(.3);opacity:0}}
+.xx{position:absolute;font:900 64px/1 sans-serif;color:var(--bad);-webkit-text-stroke:3px #fff;pointer-events:none;transform:translate(-50%,-50%);animation:xx .8s ease-out forwards;z-index:99999}
+@keyframes xx{to{opacity:0;transform:translate(-50%,-90%) scale(1.3)}}
+.hint{position:absolute;border:10px dashed #ffb020;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);z-index:99998;animation:hn 1s ease-in-out infinite;background:rgba(255,176,32,.12)}
+@keyframes hn{50%{border-color:#fff3c0}}
+#hud{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));display:flex;gap:8px;align-items:stretch;z-index:10;pointer-events:none}
+.board{pointer-events:auto;background:linear-gradient(#a06a3f,var(--wood));border:3px solid var(--wood2);border-radius:16px;color:#fff6e4;box-shadow:0 4px 0 var(--wood2),0 8px 16px rgba(0,0,0,.2);padding:6px 8px;display:flex;align-items:center;gap:6px;font-weight:800}
+#goals{flex:1;justify-content:space-around}
+.gt{position:relative;display:flex;flex-direction:column;align-items:center;width:33%;cursor:pointer}
+.gt .im{width:54px;height:54px;background:#fff4dc;border-radius:12px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;border:2px solid #e8d2a4}
+.gt .im img{max-width:92%;max-height:96%;object-fit:contain}
+.gt span{font-size:11px;line-height:1.2;margin-top:3px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.gt.ok .im{border-color:var(--ok);background:#e3f7e9}
+.gt.ok::after{content:"✔";position:absolute;right:2px;top:-4px;width:22px;height:22px;border-radius:50%;background:var(--ok);color:#fff;font-size:14px;line-height:22px;text-align:center;border:2px solid #fff}
+#clock{flex-direction:column;justify-content:center;min-width:70px;font-size:12px}
+#clock b{font-size:22px;font-variant-numeric:tabular-nums;line-height:1.1}
 button{font:inherit;cursor:pointer}
 .btn{border:0;border-radius:14px;padding:10px 16px;min-height:44px;font-weight:800;background:#ffb35a;color:#4a2400;box-shadow:0 4px 0 #c97a26}
 .btn.g{background:#fff4dc;box-shadow:0 4px 0 #d9c39c}
-#tip{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10;background:var(--sand);border:3px solid #e8d2a4;border-radius:18px;padding:10px 16px;font-weight:700;max-width:min(92vw,440px);text-align:center;box-shadow:0 6px 16px rgba(0,0,0,.18);pointer-events:none;transition:transform .2s}
+#tip{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10;background:var(--sand);border:3px solid #e8d2a4;border-radius:18px;padding:8px 16px;font-weight:700;max-width:min(92vw,440px);text-align:center;box-shadow:0 6px 16px rgba(0,0,0,.18);pointer-events:none;transition:transform .2s}
 #tip.bump{transform:translateX(-50%) scale(1.06)}
-#tip .h{color:var(--c,#4a2f1a);font-size:18px}
-#mini{position:fixed;right:10px;bottom:calc(86px + env(safe-area-inset-bottom));width:74px;border:3px solid var(--wood2);border-radius:10px;overflow:hidden;z-index:10;box-shadow:0 4px 12px rgba(0,0,0,.25);background:#38c5d6}
+#mini{position:fixed;right:8px;bottom:calc(76px + env(safe-area-inset-bottom));width:70px;border:3px solid var(--wood2);border-radius:10px;overflow:hidden;z-index:10;box-shadow:0 4px 12px rgba(0,0,0,.25);background:#38c5d6}
 #mini img{display:block;width:100%}
 #mini .v{position:absolute;border:2px solid #fff;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
-#mini .d{position:absolute;width:4px;height:4px;border-radius:50%;background:#7a3b10;transform:translate(-50%,-50%)}
-#mini .d.f{background:#ffd800;width:6px;height:6px;box-shadow:0 0 0 1px #7a3b10}
-.zoom{position:fixed;left:10px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:10;display:flex;flex-direction:column;gap:8px}
-.zoom button{width:44px;height:44px;border-radius:12px;border:3px solid var(--wood2);background:var(--sand);font-size:24px;font-weight:900;color:var(--wood2);line-height:1}
+#mini .d{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--ok);border:1px solid #fff;transform:translate(-50%,-50%)}
+.side{position:fixed;left:8px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:10;display:flex;flex-direction:column;gap:8px}
+.side button{width:46px;height:46px;border-radius:12px;border:3px solid var(--wood2);background:var(--sand);font-size:24px;font-weight:900;color:var(--wood2);line-height:1;padding:0}
+.side button.h{font-size:12px;line-height:1.15;letter-spacing:-.5px}
 #modal{position:fixed;inset:0;background:rgba(20,40,50,.45);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
 #modal.on{display:flex}
-.card{background:var(--sand);border:4px solid #e8d2a4;border-radius:22px;padding:20px;width:min(100%,380px);text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.card{background:var(--sand);border:4px solid #e8d2a4;border-radius:22px;padding:20px;width:min(100%,380px);text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.3);max-height:92vh;overflow:auto}
 .card h2{margin:0 0 6px;font-size:24px}
-.card p{margin:6px 0 14px;font-size:15px}
+.card p{margin:6px 0 12px;font-size:15px}
 .card ul{list-style:none;padding:0;margin:0 0 14px;text-align:left;font-size:15px}
-.card li{display:flex;gap:10px;align-items:center;padding:4px 0}
-.card li img{width:34px;height:34px;object-fit:contain}
-.loots{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:8px 0 14px}
-.loots div{background:#fff;border-radius:12px;padding:6px 8px;font-size:13px;font-weight:700;width:84px}
-.loots img{width:48px;height:48px;object-fit:contain;display:block;margin:0 auto 2px}
+.card li{padding:4px 0}
+.tgts{display:flex;justify-content:center;gap:10px;margin:8px 0 14px}
+.tgts div{background:#fff;border-radius:14px;padding:6px;width:96px;font-size:13px;font-weight:800}
+.tgts img{height:80px;max-width:84px;object-fit:contain;display:block;margin:0 auto 4px}
+.stars{font-size:34px;letter-spacing:4px;color:#ffb020;margin:4px 0}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.lv{display:flex;gap:6px;justify-content:center;margin:4px 0 12px}
+.lv button{border:2px solid #e8d2a4;background:#fff;border-radius:12px;padding:6px 12px;font-weight:800;color:var(--ink)}
+.lv button.on{background:#ffb35a;border-color:#c97a26}
 .note{font-size:12px;opacity:.7;margin-top:12px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="vp"><div id="map"><img class="bg" src="map3.webp" alt="熱帶小島地圖"><div class="fall"></div></div></div>
-<div id="hud">
-  <div class="board" id="title">熱帶小島</div>
-  <div class="board" id="shv"><img src="p_shovel.webp" alt="鏟子"><b id="shn">10</b></div>
-  <div class="board" id="bag"></div>
-</div>
-<div class="zoom"><button id="zin" aria-label="放大">+</button><button id="zout" aria-label="縮小">−</button></div>
+<div id="hud"><div class="board" id="goals"></div><div class="board" id="clock">時間<b id="tm">0:00</b></div></div>
+<div class="side"><button id="zin" aria-label="放大">+</button><button id="zout" aria-label="縮小">−</button><button class="h" id="hintb" aria-label="提示">提示<br>+20秒</button></div>
 <div id="mini"><img src="map3.webp" alt=""></div>
 <div id="tip"></div>
 <div id="modal"><div class="card" id="card"></div></div>
 <script>
+const DATA={"G":[["珍奶學長","guest_bunny.webp"],["珍珠美鳳","guest_cat.webp"],["泳圈仔阿彬","guest_duck.webp"],["秀英阿嬤","guest_bear.webp"],["外星人 Bobo","guest_alpaca.webp"],["河豚師傅","guest_otter.webp"],["燈泡哥","guest_fox.webp"],["名媛 Vivian","guest_sloth.webp"],["貝斯手阿翔","guest_dog.webp"],["女僕咪咪","guest_penguin.webp"],["MC 阿傑","guest_horse.webp"],["太空人陳大明","guest_sheep.webp"],["打工仔小胖","guest_monkey.webp"],["刺青雄哥","guest_cow.webp"],["郵差伯伯","guest_lion.webp"],["王課長","guest_zebra.webp"],["菸斗船長","guest_captain.webp"],["二十三號","guest_hoops.webp"],["鬍子主廚","guest_chef.webp"],["豹紋阿姨","guest_leopard.webp"],["泡泡糖少年","guest_bubble.webp"],["魚骨爺爺","guest_grandpa.webp"],["龐克刺刺","guest_punk.webp"],["冰淇淋小妹","guest_icecream.webp"],["咕嚕潛水員","guest_diver.webp"],["迷路機長阿德","guest_n2_a00.webp"],["打針護士阿芳","guest_n2_a01.webp"],["單片眼鏡伯爵","guest_n2_a02.webp"],["刺蝟頭阿雷","guest_n2_a03.webp"],["退休艦長老王","guest_n2_a04.webp"],["嚼嚼耳機妹","guest_n2_a10.webp"],["拿鐵店長阿綠","guest_n2_a11.webp"],["魔法阿公","guest_n2_a12.webp"],["旱鴨子小黃","guest_n2_a13.webp"],["八爪主廚","guest_n2_a14.webp"],["刺刺大哥","guest_n2_a20.webp"],["澆花阿桃","guest_n2_a21.webp"],["畢卡魚","guest_n2_a22.webp"],["狗仔阿亮","guest_n2_a23.webp"],["舞王美玲","guest_n2_a24.webp"],["夜燈大嘴","guest_n2_a30.webp"],["貴婦珍珠姐","guest_n2_a31.webp"],["水母教授","guest_n2_a32.webp"],["熱炒阿嬤","guest_n2_a33.webp"],["探險家阿郎","guest_n2_a34.webp"],["衝浪仙女","guest_n2_a40.webp"],["機長阿鴨","guest_n2_a41.webp"],["歡癲尬電","guest_n2_a42.webp"],["爆炸實驗室","guest_n2_a43.webp"],["駭客貓貓","guest_n2_a44.webp"],["海盜阿彪","guest_n2_b00.webp"],["握壽司阿河","guest_n2_b01.webp"],["度假貴婦","guest_n2_b02.webp"],["尬電","guest_n2_b10.webp"],["深海保全","guest_n2_b11.webp"],["牙醫鱷魚","guest_n2_b12.webp"],["雷鬼阿嘛","guest_n2_b20.webp"],["機器魚 X-9","guest_n2_b21.webp"],["唱歌美人魚","guest_n2_b22.webp"]],"T":[["玩具球","item_ball.webp"],["毛線球","item_yarn.webp"],["逗貓棒","item_wand.webp"],["骨頭玩具","item_bone.webp"],["小魚玩偶","item_fishdoll.webp"],["小鴨玩偶","item_duck.webp"],["紙箱","item_box.webp"],["軟墊","item_cushion.webp"],["貓耳小窩","item_t_cattent.webp"],["小丑魚窩","item_t_fishbed.webp"],["雲朵貓跳台","item_t_cattower.webp"],["貓耳沙發床","item_t_catsofa.webp"],["吊籃鞦韆","item_t_swing.webp"],["貓掌冰箱","item_t_fridge.webp"],["夾娃娃機","item_t_claw.webp"],["貓咪大型電玩","item_t_arcade.webp"],["盆栽小推車","item_t_cart.webp"],["旅行箱","item_t_suitcase.webp"],["貓耳電視","item_t_cattv.webp"],["唱片機","item_t_record.webp"],["唱片收納箱","item_t_vinyls.webp"],["DJ 音響組","item_t_dj.webp"],["貓咪電腦","item_t_pc.webp"],["天文望遠鏡","item_t_scope.webp"],["拍立得","item_t_polaroid.webp"],["貓耳電風扇","item_t_fan.webp"],["小魚乾零食機","item_t_fishdisp.webp"],["檯燈","item_t_lamp.webp"],["星球儀","item_t_globe.webp"],["書堆打盹貓","item_t_bookcat.webp"],["火焰滑板","item_t_skate.webp"],["貓掌背包","item_t_backpack.webp"],["皇冠小蛇","item_t_snake.webp"],["三角龍玩偶","item_t_trike.webp"],["六角恐龍玩偶","item_t_axolotl.webp"],["鯊魚玩偶","item_t_shark.webp"],["冒險企鵝","item_t_penguin.webp"],["飛行員小鴨","item_t_duck.webp"],["掃地機器人","item_robot.webp"],["泡泡機","item_bubble.webp"],["空氣清淨機","item_purifier.webp"],["除濕機","item_dehumid.webp"],["自動飲水機","item_fountain.webp"],["小火車","item_train.webp"],["鞦韆","item_swing.webp"],["貓跳台","item_cattree.webp"],["貓抓板","item_scratch.webp"],["小豬撲滿","item_piggy.webp"],["熊熊玩偶","item_teddy.webp"],["不倒翁","item_tumbler.webp"],["小毯毯","item_blanket.webp"],["套圈圈","item_rings.webp"],["尖叫雞","item_squeaky.webp"],["垃圾堆","item_trash.webp"],["骨頭飼料碗","item_n_bowl.webp"],["黑貓耳睡床","item_n_catbed.webp"],["貓咪公寓跳台","item_n_cattree.webp"],["魚骨拉繩","item_n_fishrope.webp"],["外出提籠","item_n_carrier.webp"],["貓臉抱枕","item_n_catpillow.webp"],["肉球小夜燈","item_n_pawlamp.webp"],["貓耳加濕器","item_n_humid.webp"],["骨頭零食罐","item_n_treatjar.webp"],["貓砂屋","item_n_litter.webp"],["太空艙背包","item_n_spacepack.webp"],["星星貓窩","item_n_cavebed.webp"],["美容工具籃","item_n_groom.webp"],["骨頭收納櫃","item_n_bonecab.webp"],["懶骨頭沙發","item_n_armchair.webp"],["打盹書櫃","item_n_bookshelf.webp"],["熔岩燈","item_n_lava.webp"],["蝴蝶結香氛","item_n_diffuser.webp"],["照片網格板","item_n_memoboard.webp"],["小老鼠玩偶","item_n_mouse.webp"],["軌道球塔","item_n_balltower.webp"],["麻花拉環","item_n_ringrope.webp"],["貓咪漏食球","item_n_feeder.webp"],["貓咪隧道","item_n_tunnel.webp"],["彈簧星星","item_n_springstar.webp"],["蝴蝶結骨頭枕","item_n_bonepillow.webp"],["拔河繩結","item_n_ropeknot.webp"],["愛心狗狗玩偶","item_n_dogplush.webp"],["刺刺球","item_n_spikyball.webp"],["骨頭漏食球","item_n_puzzleball.webp"],["彩虹潔牙圈","item_n_teether.webp"],["飛盤","item_n_frisbee.webp"],["貓掌沙發","item_sofa.webp"],["地球儀","item_globe.webp"],["蘑菇檯燈","item_mushlamp.webp"],["龜背芋盆栽","item_monstera.webp"],["毛線籃","item_yarnbasket.webp"],["雙碗餐桌","item_dinerbowl.webp"],["唱片機","item_record.webp"],["南瓜燈","item_pumpkin.webp"],["金魚缸","item_fishbowl.webp"],["小暖爐","item_heater.webp"],["衣帽架","item_coatrack.webp"],["老爺鐘","item_clock.webp"],["可可小圓桌","item_cocoa.webp"],["書堆","item_books.webp"],["小鋼琴","item_piano.webp"],["花架","item_plantshelf.webp"],["溜滑梯","item_slide.webp"],["帳篷小屋","item_teepee.webp"],["彩虹大球","item_rainbowball.webp"],["電風扇","item_fan.webp"],["氣球束","item_balloons.webp"],["微波爐","item_e_micro.webp"],["氣炸鍋","item_e_fryer.webp"],["咖啡機","item_e_coffee.webp"],["烤麵包機","item_e_toast.webp"],["電子鍋","item_e_rice.webp"],["快煮壺","item_e_kettle.webp"],["果汁機","item_e_blender.webp"],["攪拌機","item_e_mixer.webp"],["燉鍋","item_e_pot.webp"],["電磁爐","item_e_ih.webp"],["鬆餅機","item_e_waffle.webp"],["蒸籠","item_e_steam.webp"],["榨汁機","item_e_juicer.webp"],["爆米花機","item_e_popcorn.webp"],["飲水機","item_e_water.webp"],["吸塵器","item_e_vacuum.webp"],["洗衣機","item_e_washer.webp"],["烘衣機","item_e_dryer.webp"],["吹風機","item_e_hairdry.webp"],["繩結球","item_p_knot.webp"],["雞腿玩具","item_p_drum.webp"],["肉球棒棒糖","item_p_lolli.webp"],["鯨魚玩偶","item_p_whale.webp"],["乳牛玩偶","item_p_cow.webp"],["啃咬布鞋","item_p_shoe.webp"],["襪子玩具","item_p_sock.webp"],["胡蘿蔔拉繩","item_p_carrot.webp"],["綿羊玩偶","item_p_sheep.webp"],["益智方塊","item_p_block.webp"],["鈴鐺甜甜圈","item_p_bellring.webp"],["起司玩具","item_p_cheese.webp"],["消防栓","item_p_hydrant.webp"],["月亮抱枕","item_p_moon.webp"],["熊熊窩","item_p_bearbed.webp"],["狗屋","item_g_dhouse.webp"],["寵物睡墊","item_g_bed.webp"],["梳毛刷","item_g_brush.webp"],["伸縮牽繩","item_g_leash.webp"],["胸背帶","item_g_harness.webp"],["項圈","item_g_collar.webp"],["小領巾","item_g_bandana.webp"],["撿便袋","item_g_poopbag.webp"],["寵物推車","item_g_stroller.webp"],["車用睡窩","item_g_carseat.webp"],["慢食碗","item_g_slowbowl.webp"],["自動餵食器","item_g_autofeed.webp"],["肉球地墊","item_g_pawmat.webp"],["面紙盒","item_g_tissue.webp"],["寵物洗毛精","item_g_shampoo.webp"],["除臭噴霧","item_g_spray.webp"],["清耳液","item_g_earclean.webp"],["黏毛滾輪","item_g_roller.webp"],["小鳥圓環鞦韆","item_b_ringswing.webp"],["鈴鐺棲木","item_b_bellperch.webp"],["藤編球","item_b_rattan.webp"],["花框鞦韆","item_b_flower.webp"],["啃咬流蘇","item_b_tassel.webp"],["串珠蛇","item_b_beads.webp"],["小鳥屋","item_b_house.webp"],["小梯子","item_b_ladder.webp"],["玉米編織","item_b_corn.webp"],["星星鈴鐺","item_b_star.webp"],["愛心積木串","item_b_hearts.webp"],["草編隧道","item_b_tunnel.webp"],["吊籃","item_b_basket.webp"],["小花磨牙板","item_b_daisy.webp"],["玄鳳棲木","item_b_cockatiel.webp"],["撕撕紙籃","item_b_shred.webp"],["浮石花疊疊","item_b_sponge.webp"],["彩虹鈴鐺","item_b_rainbow.webp"],["葉子磨牙片","item_b_leaf.webp"],["棲木小樹","item_b_tree.webp"],["鈴鐺洞洞球","item_c_bellball.webp"],["魚骨玩具","item_c_fishbone.webp"],["肉球坐墊","item_c_pawpad.webp"],["踢踢魚","item_c_kicker.webp"],["貓草袋","item_c_catnip.webp"],["羽毛鈴鐺","item_c_feather.webp"],["貓耳毛球","item_c_furball.webp"],["洞洞紙箱屋","item_c_cubehouse.webp"],["甜甜圈窩","item_c_donut.webp"],["草編籠球","item_c_cageball.webp"],["貓抓柱","item_c_post.webp"],["鮭魚壽司抱枕","item_c_sushi.webp"],["小鳥玩偶","item_c_bird.webp"],["奶茶貓耳小床","item_m_bed.webp"],["奶茶床頭燈","item_m_nlamp.webp"],["奶茶洗手台","item_m_sink.webp"],["奶茶化妝台","item_m_vanity.webp"],["奶茶衣櫃","item_m_closet.webp"],["奶茶浴袍吊架","item_m_robe.webp"],["奶茶毛巾推車","item_m_tcart.webp"],["奶茶毛巾堆","item_m_towels.webp"],["奶茶毛巾籃","item_m_tbskt.webp"],["奶茶香氛蠟燭組","item_m_aroma.webp"],["奶茶沐浴乳組","item_m_shampoo.webp"],["奶茶面紙盒","item_m_tissue.webp"],["奶茶吹風機","item_m_dryer.webp"],["奶茶離子夾","item_m_iron.webp"],["奶茶電捲棒","item_m_curl.webp"],["奶茶掛燙機","item_m_steamer.webp"],["奶茶快煮壺","item_m_kettle.webp"],["奶茶咖啡機","item_m_coffee.webp"],["奶茶微波爐","item_m_micro.webp"],["奶茶氣炸鍋","item_m_fryer.webp"],["奶茶電子鍋","item_m_rice.webp"],["奶茶冰箱","item_m_fridge.webp"],["奶茶洗衣機","item_m_washer.webp"],["奶茶吸塵器","item_m_vacuum.webp"],["奶茶空氣清淨機","item_m_purif.webp"],["奶茶加濕器","item_m_humid.webp"],["奶茶電風扇","item_m_fan.webp"],["奶茶電暖器","item_m_heater.webp"],["奶茶溫濕度計","item_m_thermo.webp"],["奶茶鬧鐘","item_m_clock.webp"],["奶茶泡澡桶","item_m_tub.webp"],["奶茶浴缸","item_m_bath.webp"],["奶茶淋浴間","item_m_shower.webp"],["奶茶馬桶","item_m_toilet.webp"],["奶茶肉球地墊","item_m_pawmat.webp"],["奶茶洗衣籃","item_m_laundry.webp"],["奶茶蝴蝶結毛巾捲","item_m_towelroll.webp"],["奶茶香氛蠟燭","item_m_candle.webp"],["奶茶乳液瓶","item_m_lotion.webp"],["奶茶噴霧瓶","item_m_spray.webp"],["奶茶乳霜","item_m_cream.webp"],["奶茶護手霜","item_m_tube.webp"],["奶茶精華液","item_m_serum.webp"],["奶茶梳子","item_m_brush.webp"],["奶茶扁梳","item_m_comb.webp"],["奶茶化妝鏡","item_m_mirror.webp"],["奶茶蘑菇燈","item_m_mlamp.webp"],["奶茶烤麵包機","item_m_toast.webp"],["奶茶果汁機","item_m_blender.webp"],["奶茶鬆餅機","item_m_waffle.webp"],["奶茶收音機","item_m_radio.webp"],["奶茶投影機","item_m_proj.webp"],["奶茶掌上遊戲機","item_m_game.webp"],["奶茶拍立得","item_m_camera.webp"],["奶茶雪花球","item_m_globe.webp"],["奶茶多肉罐","item_m_succ.webp"],["奶茶書本","item_m_books.webp"],["奶茶收納盒","item_m_sbox.webp"],["奶茶打盹貓","item_m_cat.webp"],["奶茶毛毯捲","item_m_blanket.webp"],["黑森林毛巾堆","item_k_towels.webp"],["黑森林毛巾籃","item_k_tbskt.webp"],["黑森林沐浴乳組","item_k_shampoo.webp"],["黑森林擴香瓶","item_k_diffuser.webp"],["黑森林香氛蠟燭","item_k_candle.webp"],["黑森林面紙盒","item_k_tissue.webp"],["黑森林精華液","item_k_serum.webp"],["黑森林乳霜","item_k_cream.webp"],["黑森林護手霜","item_k_tube.webp"],["黑森林香水","item_k_perfume.webp"],["黑森林噴霧瓶","item_k_spray.webp"],["黑森林吹風機","item_k_dryer.webp"],["黑森林離子夾","item_k_iron.webp"],["黑森林梳子","item_k_brush.webp"],["黑森林扁梳","item_k_comb.webp"],["黑森林化妝鏡","item_k_mirror.webp"],["黑森林耳機","item_k_phones.webp"],["黑森林咖啡機","item_k_coffee.webp"],["黑森林手沖壺","item_k_kettle.webp"],["黑森林摩卡壺","item_k_moka.webp"],["黑森林磨豆機","item_k_grinder.webp"],["黑森林電暖器","item_k_heater.webp"],["黑森林收音機","item_k_radio.webp"],["黑森林鬧鐘","item_k_clock.webp"],["黑森林相機","item_k_camera.webp"],["黑森林掌上遊戲機","item_k_game.webp"],["黑森林喇叭","item_k_speaker.webp"],["黑森林電風扇","item_k_fan.webp"],["黑森林太空貓","item_k_astro.webp"],["黑森林書本","item_k_books.webp"],["黑森林收納盒","item_k_sbox.webp"],["黑森林毛毯捲","item_k_blanket.webp"],["黑森林收納罐","item_k_jar.webp"],["黑森林露營燈","item_k_lantern.webp"],["黑森林飛碟","item_k_ufo.webp"],["黑森林苔蘚玻璃罩","item_k_terra.webp"],["黑森林打盹黑貓","item_k_cat.webp"],["薰衣草毛巾堆","item_v_towels.webp"],["薰衣草毛巾籃","item_v_tbskt.webp"],["薰衣草沐浴乳組","item_v_shampoo.webp"],["薰衣草擴香瓶","item_v_diffuser.webp"],["薰衣草香氛蠟燭","item_v_candle.webp"],["薰衣草面紙盒","item_v_tissue.webp"],["薰衣草精華液","item_v_serum.webp"],["薰衣草乳霜","item_v_cream.webp"],["薰衣草護手霜","item_v_tube.webp"],["薰衣草香水","item_v_perfume.webp"],["薰衣草噴霧瓶","item_v_spray.webp"],["薰衣草吹風機","item_v_dryer.webp"],["薰衣草離子夾","item_v_iron.webp"],["薰衣草梳子","item_v_brush.webp"],["薰衣草扁梳","item_v_comb.webp"],["薰衣草化妝鏡","item_v_mirror.webp"],["薰衣草耳機","item_v_phones.webp"],["薰衣草咖啡機","item_v_coffee.webp"],["薰衣草手沖壺","item_v_kettle.webp"],["薰衣草摩卡壺","item_v_moka.webp"],["薰衣草磨豆機","item_v_grinder.webp"],["薰衣草電暖器","item_v_heater.webp"],["薰衣草收音機","item_v_radio.webp"],["薰衣草鬧鐘","item_v_clock.webp"],["薰衣草相機","item_v_camera.webp"],["薰衣草掌上遊戲機","item_v_game.webp"],["薰衣草喇叭","item_v_speaker.webp"],["薰衣草電風扇","item_v_fan.webp"],["薰衣草太空貓","item_v_astro.webp"],["薰衣草書本","item_v_books.webp"],["薰衣草收納盒","item_v_sbox.webp"],["薰衣草毛毯捲","item_v_blanket.webp"],["薰衣草糖果罐","item_v_candy.webp"],["薰衣草提燈","item_v_lantern.webp"],["薰衣草雪花球","item_v_globe.webp"],["薰衣草蘑菇玻璃罐","item_v_terra.webp"],["薰衣草打盹貓","item_v_cat.webp"],["繽紛毛巾堆","item_r_towels.webp"],["繽紛毛巾籃","item_r_tbskt.webp"],["繽紛乳液瓶","item_r_lotion.webp"],["繽紛擴香瓶","item_r_diffuser.webp"],["繽紛香氛蠟燭","item_r_candle.webp"],["繽紛面紙盒","item_r_tissue.webp"],["繽紛噴霧瓶","item_r_spray.webp"],["繽紛乳霜","item_r_cream.webp"],["繽紛護手霜","item_r_tube.webp"],["繽紛香水","item_r_perfume.webp"],["繽紛洗手乳","item_r_pump.webp"],["繽紛糖果罐","item_r_candy.webp"],["繽紛吹風機","item_r_dryer.webp"],["繽紛離子夾","item_r_iron.webp"],["繽紛梳子","item_r_brush.webp"],["繽紛扁梳","item_r_comb.webp"],["繽紛化妝鏡","item_r_mirror.webp"],["繽紛耳機","item_r_phones.webp"],["繽紛咖啡機","item_r_coffee.webp"],["繽紛茶壺","item_r_kettle.webp"],["繽紛摩卡壺","item_r_moka.webp"],["繽紛烤麵包機","item_r_toast.webp"],["繽紛果汁機","item_r_blender.webp"],["繽紛小烤箱","item_r_oven.webp"],["繽紛收音機","item_r_radio.webp"],["繽紛鬧鐘","item_r_clock.webp"],["繽紛相機","item_r_camera.webp"],["繽紛掌上遊戲機","item_r_game.webp"],["繽紛肉球暖爐","item_r_pawheat.webp"],["繽紛電風扇","item_r_fan.webp"],["繽紛雪花球","item_r_globe.webp"],["繽紛貓臉盆栽","item_r_plant.webp"],["繽紛書本","item_r_books.webp"],["繽紛收納盒","item_r_sbox.webp"],["繽紛打盹貓","item_r_cat.webp"],["繽紛毛毯捲","item_r_blanket.webp"],["繽紛小鴨沐浴組","item_r_bathset.webp"],["繽紛貓耳時鐘","item_r_aclock.webp"],["繽紛磨豆機","item_r_grinder.webp"],["繽紛美式咖啡機","item_r_drip.webp"],["繽紛氣炸鍋","item_r_fryer.webp"],["繽紛電子鍋","item_r_rice.webp"],["繽紛微波爐","item_r_micro.webp"],["繽紛電視","item_r_tv.webp"],["繽紛招財貓","item_r_lucky.webp"],["繽紛貓耳窩","item_r_catbed.webp"],["像素貓電視","item_z1_00.webp"],["星星冰箱","item_z1_01.webp"],["星空洗衣機","item_z1_02.webp"],["肉球氣炸鍋","item_z1_03.webp"],["藍色咖啡機","item_z1_04.webp"],["暖光微波爐","item_z1_05.webp"],["肉球唱盤","item_z1_06.webp"],["像素貓筆電","item_z1_10.webp"],["掌上遊戲機","item_z1_11.webp"],["肉球拍立得","item_z1_12.webp"],["星星扭蛋機","item_z1_13.webp"],["貓咪夾娃娃機","item_z1_14.webp"],["雲朵噴泉燈","item_z1_15.webp"],["爆米花推車","item_z1_16.webp"],["小丑魚缸","item_z1_20.webp"],["水母魚缸","item_z1_21.webp"],["蘑菇玻璃罩","item_z1_22.webp"],["迷你溫室","item_z1_23.webp"],["粉紅果汁機","item_z1_24.webp"],["攪拌機","item_z1_25.webp"],["肉球電子鍋","item_z1_26.webp"],["肉球擴香瓶","item_z1_30.webp"],["月亮加濕器","item_z1_31.webp"],["月球燈","item_z1_32.webp"],["紫水晶","item_z1_33.webp"],["城堡水晶球","item_z1_34.webp"],["電漿球","item_z1_35.webp"],["迪斯可球","item_z1_36.webp"],["藍色書堆","item_z1_40.webp"],["星星果凍盒","item_z1_41.webp"],["紫色沙漏","item_z1_42.webp"],["星星糖果罐","item_z1_43.webp"],["愛心糖果罐","item_z1_44.webp"],["肉球金幣罐","item_z1_45.webp"],["紫色寶箱","item_z1_46.webp"],["蘑菇夜燈","item_z1_51.webp"],["熔岩燈","item_z1_52.webp"],["火箭水晶球","item_z1_53.webp"],["太空貓玩偶","item_z1_54.webp"],["飛碟夜燈","item_z1_55.webp"],["貓耳機器人","item_z1_56.webp"],["迷你販賣機","item_z1_60.webp"],["雙貓夾娃娃機","item_z1_61.webp"],["骨頭扭蛋機","item_z1_62.webp"],["零食桶","item_z1_63.webp"],["霜淇淋燈","item_z1_64.webp"],["發光方塊","item_z1_65.webp"],["玩具箱","item_z1_66.webp"],["睡帽雲朵","item_z2_00.webp"],["彩虹雲","item_z2_01.webp"],["星星雲朵","item_z2_02.webp"],["肉球書堆","item_z2_03.webp"],["蝴蝶結糖果罐","item_z2_04.webp"],["旋轉木馬音樂盒","item_z2_05.webp"],["粉紅城堡水晶球","item_z2_06.webp"],["冰淇淋甜筒","item_z2_10.webp"],["蝴蝶結馬卡龍","item_z2_11.webp"],["肉球禮物盒","item_z2_12.webp"],["櫻桃蛋糕","item_z2_13.webp"],["星星燈","item_z2_14.webp"],["熊熊杯子蛋糕","item_z2_15.webp"],["鬱金香馬克杯","item_z2_16.webp"],["蝴蝶結兔兔","item_z2_20.webp"],["貝雷帽小狗","item_z2_21.webp"],["耳機企鵝","item_z2_22.webp"],["小花刺蝟","item_z2_23.webp"],["嫩芽小雞","item_z2_24.webp"],["恐龍裝小熊","item_z2_25.webp"],["獨角獸玩偶","item_z2_26.webp"],["粉紅熔岩燈","item_z2_30.webp"],["蘑菇小屋","item_z2_31.webp"],["貓耳電視","item_z2_32.webp"],["貓耳遊戲機","item_z2_33.webp"],["肉球燈","item_z2_34.webp"],["月亮貓咪燈","item_z2_35.webp"],["肉球烤吐司機","item_z2_36.webp"],["粉紅收音機","item_z2_40.webp"],["奶油唱盤","item_z2_41.webp"],["復古電話","item_z2_42.webp"],["留聲機","item_z2_43.webp"],["奶油相機","item_z2_44.webp"],["拍立得印表機","item_z2_45.webp"],["愛心果汁機","item_z2_46.webp"],["龜背芋","item_z2_50.webp"],["小花仙人掌","item_z2_51.webp"],["泡泡燈","item_z2_52.webp"],["雲朵水晶","item_z2_53.webp"],["奶油擴香瓶","item_z2_54.webp"],["肉球蠟燭","item_z2_55.webp"],["粉紅沙漏","item_z2_56.webp"],["書堆睡貓","item_z2_60.webp"],["雲朵小花","item_z2_61.webp"],["發光熊熊","item_z2_63.webp"],["小熊軟糖燈","item_z2_64.webp"],["櫻桃布丁","item_z2_65.webp"],["禮物盒堆","item_z2_66.webp"],["紫點龜背芋","item_z3_00.webp"],["鬱金香盆栽","item_z3_01.webp"],["雲朵雛菊","item_z3_02.webp"],["垂吊綠蘿","item_z3_03.webp"],["薰衣草盆栽","item_z3_04.webp"],["向日葵盆栽","item_z3_05.webp"],["櫻花盆景","item_z3_06.webp"],["蘑菇臉夜燈","item_z3_10.webp"],["兔兔夜燈","item_z3_11.webp"],["閃電雲朵燈","item_z3_12.webp"],["星球夜燈","item_z3_13.webp"],["星星雲燈","item_z3_14.webp"],["肉球夜燈","item_z3_15.webp"],["粉紅轉盤電話","item_z3_20.webp"],["藍色轉盤電話","item_z3_21.webp"],["貓耳手機","item_z3_22.webp"],["貓咪手機","item_z3_23.webp"],["奶油遙控器","item_z3_24.webp"],["紫色遙控器","item_z3_25.webp"],["冷氣遙控器","item_z3_26.webp"],["肉球手提袋","item_z3_30.webp"],["蝴蝶結提袋","item_z3_31.webp"],["星星提袋","item_z3_32.webp"],["三花貓提袋","item_z3_33.webp"],["紫色旅行袋","item_z3_34.webp"],["黃色行李箱","item_z3_35.webp"],["熊熊行李箱","item_z3_36.webp"],["三花貓馬克杯","item_z3_40.webp"],["土星馬克杯","item_z3_41.webp"],["櫻桃馬克杯","item_z3_42.webp"],["格紋馬克杯","item_z3_43.webp"],["粉紅洗衣籃","item_z3_44.webp"],["藍色洗衣籃","item_z3_45.webp"],["藤編衣物籃","item_z3_46.webp"],["貓耳貓砂屋","item_z3_50.webp"],["粉紅貓砂盆","item_z3_51.webp"],["藍色尿布墊","item_z3_52.webp"],["貓草罐","item_z3_53.webp"],["藍色魚玩具","item_z3_54.webp"],["小老鼠玩具","item_z3_55.webp"],["粉紅逗貓棒","item_z3_56.webp"],["彩色麻花繩","item_z3_61.webp"],["肉球刺刺球","item_z3_62.webp"],["羽毛球","item_z3_63.webp"],["網球拍","item_z3_64.webp"],["按摩滾筒","item_z3_65.webp"],["瑜珈墊","item_z3_66.webp"],["貓耳沙發","item_z4_00.webp"],["小花單人椅","item_z4_01.webp"],["貝殼沙發","item_z4_02.webp"],["花瓣沙發","item_z4_03.webp"],["雲朵沙發","item_z4_04.webp"],["小狗沙發","item_z4_05.webp"],["乳牛沙發","item_z4_06.webp"],["蝴蝶結帳篷窩","item_z4_10.webp"],["飛碟寵物窩","item_z4_11.webp"],["草莓寵物窩","item_z4_12.webp"],["電視寵物窩","item_z4_13.webp"],["起司隧道","item_z4_14.webp"],["鯊魚寵物窩","item_z4_15.webp"],["吐司寵物窩","item_z4_16.webp"],["奶油貓跳台","item_z4_20.webp"],["蘑菇貓跳台","item_z4_21.webp"],["仙人掌貓抓柱","item_z4_22.webp"],["櫻花貓跳台","item_z4_23.webp"],["火箭貓跳台","item_z4_24.webp"],["紫花貓跳台","item_z4_25.webp"],["樹屋貓跳台","item_z4_26.webp"],["奶油茶几","item_z4_30.webp"],["雛菊小桌","item_z4_31.webp"],["透明泡泡桌","item_z4_32.webp"],["格紋櫻桃桌","item_z4_33.webp"],["雲朵小桌","item_z4_34.webp"],["彩虹玻璃桌","item_z4_35.webp"],["起司桌","item_z4_36.webp"],["貓咪書櫃","item_z4_40.webp"],["公仔展示格","item_z4_41.webp"],["扭蛋櫃","item_z4_42.webp"],["貓耳娃娃機","item_z4_43.webp"],["小攤販櫃","item_z4_44.webp"],["小屋收納櫃","item_z4_45.webp"],["雙色衣櫃","item_z4_46.webp"],["粉紅蘑菇檯燈","item_z4_50.webp"],["彎頭立燈","item_z4_51.webp"],["土星燈","item_z4_52.webp"],["兔兔燈","item_z4_53.webp"],["泡泡燈柱","item_z4_54.webp"],["鬱金香燈","item_z4_55.webp"],["熔岩燈柱","item_z4_56.webp"],["雲朵吊燈","item_z4_57.webp"],["荷包蛋地毯","item_z4_61.webp"],["小花地毯","item_z4_62.webp"],["雲朵地毯","item_z4_63.webp"],["格紋地毯","item_z4_64.webp"],["愛心地毯","item_z4_65.webp"],["乳牛紋地毯","item_z4_66.webp"],["鬱金香花束","item_z5_00.webp"],["繡球花","item_z5_01.webp"],["向日葵花籃","item_z5_02.webp"],["鈴蘭","item_z5_03.webp"],["櫻花小樹","item_z5_04.webp"],["雛菊水壺","item_z5_05.webp"],["花箱","item_z5_06.webp"],["貓咪畫架","item_z5_10.webp"],["調色盤","item_z5_11.webp"],["畫筆筒","item_z5_12.webp"],["顏料管","item_z5_13.webp"],["水彩盒","item_z5_14.webp"],["蠟筆盒","item_z5_15.webp"],["貓咪素描本","item_z5_16.webp"],["奶油小鋼琴","item_z5_20.webp"],["木吉他","item_z5_21.webp"],["電吉他","item_z5_22.webp"],["爵士鼓","item_z5_23.webp"],["星星麥克風","item_z5_24.webp"],["貓耳耳機","item_z5_25.webp"],["肉球音響","item_z5_26.webp"],["草莓","item_z5_30.webp"],["櫻桃","item_z5_31.webp"],["水蜜桃","item_z5_32.webp"],["香蕉","item_z5_33.webp"],["葡萄","item_z5_34.webp"],["西瓜","item_z5_35.webp"],["鳳梨","item_z5_36.webp"],["粉紅扭蛋機","item_z5_40.webp"],["粉紅攪拌機","item_z5_42.webp"],["肉球熱水壺","item_z5_44.webp"],["奶油燉鍋","item_z5_45.webp"],["麵包機","item_z5_46.webp"],["滅火器","item_z5_50.webp"],["肉球吸塵器","item_z5_51.webp"],["圓盤掃地機","item_z5_52.webp"],["蝴蝶結掃把","item_z5_53.webp"],["肉球畚箕","item_z5_54.webp"],["小花拖把","item_z5_55.webp"],["毛巾水桶","item_z5_56.webp"],["清潔推車","item_z5_60.webp"],["紫色工具箱","item_z5_61.webp"],["清潔用品組","item_z5_62.webp"],["衣物收納籃","item_z5_63.webp"],["體重計","item_z5_64.webp"],["急救箱","item_z5_65.webp"],["澆花壺","item_z5_66.webp"],["龜背芋盆栽","item_z6_00.webp"],["垂吊吊蘭","item_z6_01.webp"],["紫繡球","item_z6_02.webp"],["仙人掌盆栽","item_z6_03.webp"],["松樹盆景","item_z6_04.webp"],["苔蘚玻璃罩","item_z6_05.webp"],["乾燥花杯","item_z6_06.webp"],["土星小夜燈","item_z6_10.webp"],["月亮睡貓","item_z6_11.webp"],["鬱金香夜燈","item_z6_12.webp"],["起司方塊","item_z6_13.webp"],["肉球提燈","item_z6_14.webp"],["燈塔","item_z6_15.webp"],["紅蘑菇小屋","item_z6_16.webp"],["復古拍立得","item_z6_20.webp"],["木頭收音機","item_z6_21.webp"],["綠色遊戲機","item_z6_22.webp"],["肉球手機","item_z6_23.webp"],["室內電話","item_z6_24.webp"],["肉球遙控器","item_z6_25.webp"],["黑貓對講機","item_z6_26.webp"],["橘貓提袋","item_z6_30.webp"],["條紋托特包","item_z6_31.webp"],["肉球束口袋","item_z6_32.webp"],["骨頭旅行袋","item_z6_33.webp"],["奶茶行李箱","item_z6_34.webp"],["奶茶外出籠","item_z6_35.webp"],["紫色外出籠","item_z6_36.webp"],["熊熊馬克杯","item_z6_40.webp"],["星空馬克杯","item_z6_41.webp"],["黑貓馬克杯","item_z6_42.webp"],["雲朵馬克杯","item_z6_43.webp"],["隨行杯","item_z6_44.webp"],["肉球吸管杯","item_z6_45.webp"],["森林保溫瓶","item_z6_46.webp"],["摺疊收納籃","item_z6_50.webp"],["藤編毛巾籃","item_z6_51.webp"],["布偶收納桶","item_z6_52.webp"],["自動餵食器","item_z6_53.webp"],["小花飲水機","item_z6_54.webp"],["奶茶貓砂屋","item_z6_55.webp"],["綠色尿布墊","item_z6_56.webp"],["貓臉零食罐","item_z6_60.webp"],["紫羽逗貓棒","item_z6_61.webp"],["斑點魚玩具","item_z6_62.webp"],["粉紅小鼠","item_z6_63.webp"],["骨頭咬咬","item_z6_64.webp"],["肉球飛盤","item_z6_65.webp"],["白羽毛球","item_z6_66.webp"],["網球","item_z6_67.webp"],["露營睡墊","item_z6_68.webp"],["貓耳VR眼鏡","item_z7_12.webp"],["小花電風扇","item_z7_16.webp"],["小屋雪花球","item_z7_25.webp"],["月亮星空燈","item_z7_26.webp"],["貓咪霓虹燈","item_z7_30.webp"],["星球霓虹燈","item_z7_31.webp"],["彩虹霓虹燈","item_z7_32.webp"],["像素愛心燈","item_z7_33.webp"],["貝殼珍珠燈","item_z7_34.webp"],["紅蘑菇燈","item_z7_36.webp"],["肉球時鐘","item_z7_40.webp"],["小花時鐘","item_z7_41.webp"],["貓耳鏡子","item_z7_42.webp"],["波浪鏡","item_z7_43.webp"],["星空舷窗","item_z7_44.webp"],["軟木留言板","item_z7_45.webp"],["洞洞板","item_z7_46.webp"],["吊掛盆栽","item_z7_50.webp"],["綠蘿層架","item_z7_51.webp"],["肉球書擋","item_z7_52.webp"],["招財貓玻璃罩","item_z7_53.webp"],["星星糖罐","item_z7_54.webp"],["像素貓掛畫","item_z7_60.webp"],["黑膠掛畫","item_z7_61.webp"],["彩色小旗子","item_z7_62.webp"],["貓咪掛毯","item_z7_63.webp"],["月亮捕夢網","item_z7_64.webp"],["水母風鈴","item_z7_65.webp"],["星球吊飾","item_z7_66.webp"]],"L":[["手錶","q_watch.webp"],["錢包","q_wallet.webp"],["眼鏡","q_glasses.webp"],["鑰匙串","q_keys.webp"],["相機","q_camera.webp"],["耳機","q_phones.webp"],["懷錶","q_pocketwatch.webp"],["雨傘","q_umbrella.webp"],["日記本","q_diary.webp"],["太陽眼鏡","q_sunglasses.webp"],["手機","q_phone.webp"],["小背包","q_backpack.webp"]],"walk":["000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000","000000010000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000","000010000000000000000000000000000000000000000000","000000000000000000000000000000000000000001101000","000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000","000000000000000000000001000000000000000000000000","000000000011111000000011110000000000000000000000","000000000011111111100010100000000000000000000000","000000000111111111110100000000000000000000000000","000000111111111111111110110000000000000000000000","000000011111111111111110110000000000000000000000","000000001111111111111100011000000000000011000000","000000011111111111111110101000111111001110000000","000000011111111111111111000000111111111111000000","000000111111111111111000001000111111111111100000","000000111111111111100000010001111111111111110000","000001111111111111000000111011111111111100010000","000010011111110010000100011111111111101000000000","000000001100000000001000011111111111000000000000","000000011000000000000100000111111111000000000000","000000010000000001000100000011111111000000000000","000000000000010001101100000111111111100000000000","000000001001100011111110000111111101100000000000","000000011000110000011110001111100000100000000000","000000010000000000001100001111000000000000000000","000000000000010000001110000110000000000000000000","000000110000111000001111001111000000000000000000","000011010000110000001111111110000000000000000000","000010000000000000001111111110000000000000000000","000000000000000000001111111100000000000000000000","000000000000000000001111111000000000000000000000","000000001000000000000111111000000000000000000000","000000001100000000000111111100000000000000000000","000000001100000001001111111111001100000000000000","000000000110000111111111111111111111000000000000","000000000111111111111111111111111111100000000000","000000000011111111111111111111111111111100000000","000000000001111111111111111111111111111101100000","000000000000011111111111111111111111111000000000","000000000000001111111111111111111111101101000000","000000000000011111111111111111111111000001100000","000000001000111111111111111111010110000000100000","000000000111111111111111101000000010000000000000","000000000011111111111100000000000000000000000000","000000010110010111111000000000000000100001000000","000000000000000011110000000000000000000001000000","000000000000000000000000000000000000000000000000","000000000000000000000000001111000000000001000000","000000000000000000000000001111111110000001100000","000000000000000000001110011111111111111000000000","000000000000000000011111111111111111111100000000","000000000000000000011111111111111111111100000000","000000000000000000000111111111111111111100001000","000000000000000000000011111111111111111100001000","000000000000000000000111111111111000001000000000","000000000000000000000011111111110000000000000000","000000000000000000000000111111100000000000000000","000000000000000000000000001010010100000000000000","000000000000000000011100000000001111000000000000","000000000000000111111111001010011111110000000000","000000000000001111111111111111111111111110000000","000000000000001111111111111111111111111000100000","000000000000000111111111111111111111110000000000","000000000000000011111111111111111110100000000000","000000000000000011111111111111111100000000000000","000000000001000001111111111111110000000000000000","000000000000110000111111111111100000000000000000","000000000000000000111111111110000000000000000000","000000011000000001111111111100000000000000000000","000000000000000111111111111110000000000000000000","000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000"],"C":32};
 {
-const A={map3:"map3.webp",pet:"pet.webp",chest:"p_chest.webp",chestOpen:"p_chest_open.webp",hole:"p_hole.webp",x:"p_x.webp",flag:"p_flag.webp",fmap:"p_map.webp",shovel:"p_shovel.webp",coins:"p_coins.webp",spark:"p_sparkle.webp"};
-const GRID={"c": 64, "g": ["000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000001111100000000000000", "000011111110000000000000", "000011111110000111001000", "000111111111000111100000", "000111111000001111000000", "000000001010111111000000", "000000000010001110000000", "000000000000000000000000", "000000000000100000000000", "000000000001000000000000", "000000000001110000000000", "000000000001110000000000", "000000000001110000000000", "000000000001111110000000", "000000111111111111100000", "000000111111111111000000", "000000011111111110000000", "000010111111110000000000", "000100110010000000000000", "000000000000001100000000", "000000000001111111100000", "000000000111111111100000", "000000000001111111110000", "000000000000111111000000", "000000000001111000000000", "000000000000000011000000", "000000011111111111100000", "000000011111111111110100", "000000001111111111100000", "000000100111111110000000", "000010100111110001000000", "000000011111010000000000", "000000000000000000000000", "000000000000000000000000"]},C=GRID.c,G=GRID.g,ROWS=G.length,COLS=G[0].length,MW=1536,MH=2712,SHOVELS=15;
+const AS='../../assets/',MW=1536,MH=2712,C=DATA.C,WK=DATA.walk;
+const LV={easy:{n:'簡單',crowd:110,toys:30},mid:{n:'普通',crowd:170,toys:50},hard:{n:'困難',crowd:240,toys:80}};
+let lv='mid';
 const vp=document.getElementById('vp'),map=document.getElementById('map'),tip=document.getElementById('tip'),mini=document.getElementById('mini');
-const ok=(x,y)=>y>=0&&y<ROWS&&x>=0&&x<COLS&&G[y][x]==='1';
-const cells=[];for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(ok(x,y))cells.push([x,y]);
-const cx=x=>(x+.5)*C,cy=y=>(y+.5)*C,key=(x,y)=>x+','+y;
-let S,st;
-/* ---------- 視角：拖、捏、滾輪 ---------- */
+const cells=[];WK.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='1')cells.push([x,y])}));
+const rnd=n=>Math.random()*n|0,pick=a=>a[rnd(a.length)];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+/* ---------- 視角 ---------- */
 let s=1,tx=0,ty=0;
-const minS=()=>Math.max(innerWidth/MW,innerHeight/MH),maxS=()=>Math.max(minS()*3.2,1.1);
+const minS=()=>Math.max(innerWidth/MW,innerHeight/MH),maxS=()=>Math.max(minS()*4,1.3);
 function clamp(){s=Math.min(maxS(),Math.max(minS(),s));tx=Math.min(0,Math.max(innerWidth-MW*s,tx));ty=Math.min(0,Math.max(innerHeight-MH*s,ty))}
 function apply(){clamp();map.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;drawMini()}
 function zoomAt(f,px,py){const ns=Math.min(maxS(),Math.max(minS(),s*f));tx=px-(px-tx)*ns/s;ty=py-(py-ty)*ns/s;s=ns;apply()}
 function centerOn(mx,my,ns){if(ns)s=ns;clamp();tx=innerWidth/2-mx*s;ty=innerHeight/2-my*s;apply()}
-const P=new Map();let down=null,lp=null,pinch=null;
+const P=new Map();let down=null,pinch=null;
 vp.addEventListener('pointerdown',e=>{vp.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(P.size===1){down={x:e.clientX,y:e.clientY,t:Date.now(),tx,ty,moved:false};clearTimeout(lp);lp=setTimeout(()=>{if(down&&!down.moved){down.long=true;longPress(e.clientX,e.clientY)}},520)}
-  else if(P.size===2){clearTimeout(lp);if(down)down.moved=true;const [a,b]=[...P.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),s}}});
+  if(P.size===1)down={x:e.clientX,y:e.clientY,t:Date.now(),tx,ty,moved:false};
+  else if(P.size===2){if(down)down.moved=true;const [a,b]=[...P.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),s}}});
 vp.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(P.size===2&&pinch){const [a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;zoomAt(pinch.s*d/pinch.d/s,mx,my);return}
-  if(down&&P.size===1){const dx=e.clientX-down.x,dy=e.clientY-down.y;if(!down.moved&&Math.hypot(dx,dy)>8){down.moved=true;clearTimeout(lp)}if(down.moved){tx=down.tx+dx;ty=down.ty+dy;apply()}}});
+  if(P.size===2&&pinch){const [a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y);zoomAt(pinch.s*d/pinch.d/s,(a.x+b.x)/2,(a.y+b.y)/2);return}
+  if(down&&P.size===1){const dx=e.clientX-down.x,dy=e.clientY-down.y;if(!down.moved&&Math.hypot(dx,dy)>8)down.moved=true;if(down.moved){tx=down.tx+dx;ty=down.ty+dy;apply()}}});
 function up(e){if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(P.size<2)pinch=null;
-  if(P.size===0&&down){clearTimeout(lp);if(!down.moved&&!down.long&&Date.now()-down.t<600)tap(down.x,down.y);down=null}
+  if(P.size===0&&down){if(!down.moved&&Date.now()-down.t<600)tap(down.x,down.y);down=null}
   if(P.size===1){const [a]=[...P.values()];down={x:a.x,y:a.y,t:0,tx,ty,moved:true}}}
 vp.addEventListener('pointerup',up);vp.addEventListener('pointercancel',up);
 vp.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY<0?1.12:1/1.12,e.clientX,e.clientY)},{passive:false});
-document.getElementById('zin').onclick=()=>zoomAt(1.3,innerWidth/2,innerHeight/2);
-document.getElementById('zout').onclick=()=>zoomAt(1/1.3,innerWidth/2,innerHeight/2);
+document.getElementById('zin').onclick=()=>zoomAt(1.35,innerWidth/2,innerHeight/2);
+document.getElementById('zout').onclick=()=>zoomAt(1/1.35,innerWidth/2,innerHeight/2);
 addEventListener('resize',apply);
-/* ---------- 小地圖 ---------- */
 function drawMini(){const w=mini.clientWidth,k=w/MW;let v=mini.querySelector('.v');if(!v){v=document.createElement('div');v.className='v';mini.appendChild(v)}
   v.style.left=(-tx/s*k)+'px';v.style.top=(-ty/s*k)+'px';v.style.width=(innerWidth/s*k)+'px';v.style.height=(innerHeight/s*k)+'px'}
-function miniDot(x,y,f){const k=mini.clientWidth/MW,d=document.createElement('i');d.className='d'+(f?' f':'');d.style.left=cx(x)*k+'px';d.style.top=cy(y)*k+'px';mini.appendChild(d)}
 mini.addEventListener('pointerdown',e=>{e.stopPropagation();const r=mini.getBoundingClientRect(),k=MW/r.width;centerOn((e.clientX-r.left)*k,(e.clientY-r.top)*k)});
 /* ---------- 遊戲 ---------- */
-const LOOT=[{t:'chest',n:'大寶箱',img:A.chestOpen,big:1},{t:'coins',n:'一袋金幣',img:A.coins},{t:'coins',n:'一袋金幣',img:A.coins},{t:'coins',n:'一袋金幣',img:A.coins},{t:'fmap',n:'藏寶圖碎片',img:A.fmap},{t:'shovel',n:'多一把鏟子',img:A.shovel}];
-const HEAT=[[1,'var(--hot)'],[3,'var(--warm)'],[6,'var(--mild)'],[99,'var(--cold)']];
-function el(cls,x,y,html){const d=document.createElement('div');d.className='mk '+cls;d.style.left=cx(x)+'px';d.style.top=cy(y)+'px';d.innerHTML=html;map.appendChild(d);return d}
-function say(h,c,sub){tip.innerHTML=`<div class="h" style="--c:${c||'#4a2f1a'}">${h}</div>${sub?`<div style="font-size:14px;font-weight:600">${sub}</div>`:''}`;tip.classList.remove('bump');void tip.offsetWidth;tip.classList.add('bump')}
-function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
-function newGame(){map.querySelectorAll('.mk,#pet').forEach(n=>n.remove());mini.querySelectorAll('.d').forEach(n=>n.remove());
-  const pool=shuffle(cells.slice()),T=[];
-  for(const it of LOOT){const c=pool.find(([x,y])=>T.every(t=>Math.max(Math.abs(t.x-x),Math.abs(t.y-y))>=4));pool.splice(pool.indexOf(c),1);T.push({...it,x:c[0],y:c[1],found:false,coin:it.t==='coins'?50+(Math.random()*16|0)*10:0})}
-  S={T,dug:{},cand:{},flags:{},sh:SHOVELS,got:[],miss:0,spark:null,busy:false,coins:0,over:false};
-  const start=cells.reduce((b,c)=>c[1]>b[1]?c:b);
-  const pet=document.createElement('div');pet.id='pet';pet.innerHTML=`<img src="${A.pet}" alt="毛孩"><img class="sh" src="${A.shovel}" alt="">`;map.appendChild(pet);
-  S.pos=start;setPet(start[0],start[1],0);hud();
-  centerOn(cx(start[0]),cy(start[1]),Math.max(minS(),innerWidth*1.5/MW));
-  say('寶藏就埋在這座島上！','#4a2f1a','點地面讓毛孩去挖，挖到空的會告訴你離寶藏幾格');}
-function setPet(x,y,ms){const p=document.getElementById('pet');p.style.transitionDuration=ms+'ms';p.style.left=(cx(x)-C*.95)+'px';p.style.top=(cy(y)+C*.6)+'px'}
-function hud(){document.getElementById('shn').textContent=S.sh;
-  const n={coins:0,fmap:0,chest:0};S.got.forEach(g=>n[g.t]=(n[g.t]||0)+1);
-  document.getElementById('bag').innerHTML=`<img src="${A.coins}" alt="金幣"><i>${S.coins}</i><img src="${A.fmap}" alt="碎片"><i>${n.fmap}</i>`}
-function heat(x,y){const left=S.T.filter(t=>!t.found);if(!left.length)return null;const d=Math.min(...left.map(t=>Math.max(Math.abs(t.x-x),Math.abs(t.y-y))));const c=HEAT.find(h=>d<=h[0])[1];return {d,c,tag:d>6?'遠':String(d),msg:d===1?'寶藏就在旁邊 1 格！':d>6?'這附近都沒有，換個地方挖':`最近的寶藏離這裡 ${d} 格`}}
-function toCell(px,py){const mx=(px-tx)/s,my=(py-ty)/s;return [Math.floor(mx/C),Math.floor(my/C)]}
-function tap(px,py){if(S.busy||S.over)return;let [x,y]=toCell(px,py);if(S.spark){const mx=(px-tx)/s,my=(py-ty)/s;if(Math.hypot(mx-cx(S.spark.x),my-cy(S.spark.y))<C*1.1){x=S.spark.x;y=S.spark.y}}const k=key(x,y);
-  if(!ok(x,y)){say('這裡挖不了','#4a2f1a','要挖草地或沙灘喔（樹、石頭、水裡不行）');return}
-  if(S.dug[k]){say('這裡已經挖過了');return}
-  if(S.sh<=0){end();return}
-  S.busy=true;const [ox,oy]=S.pos,dist=Math.hypot(x-ox,y-oy),ms=Math.min(900,Math.max(180,dist*70));
-  const p=document.getElementById('pet');p.classList.add('walk');setPet(x,y,ms);S.pos=[x,y];
-  setTimeout(()=>{p.classList.remove('walk');p.classList.add('dig');setTimeout(()=>{p.classList.remove('dig');dig(x,y)},550)},ms)}
-function dig(x,y){const k=key(x,y);S.dug[k]=1;S.sh--;if(S.cand[k]){S.cand[k].remove();delete S.cand[k]}if(S.flags[k]){S.flags[k].remove();delete S.flags[k]}
-  if(S.spark&&S.spark.x===x&&S.spark.y===y){S.spark.el.remove();S.spark=null;S.sh++;const g=10+(Math.random()*5|0)*10;S.coins+=g;S.sparkMsg=g}
-  const t=S.T.find(t=>!t.found&&t.x===x&&t.y===y);
-  if(t){t.found=true;S.got.push(t);el('hole',x,y,`<img src="${A.hole}" alt="">`);const l=el('loot pop',x,y,`<img src="${t.img}" alt="${t.n}" style="width:100%">`);miniDot(x,y,1);
-    if(t.t==='coins')S.coins+=t.coin;if(t.t==='shovel')S.sh+=2;
-    say(t.big?'挖到大寶箱了！！':'挖到'+t.n+'！','#c0560a',t.big?'今天的大寶藏是你的':(t.t==='coins'?`🪙 +${t.coin}`:t.t==='shovel'?'鏟子 +2':'集滿 4 張可以換大獎'));
-    setTimeout(()=>{l.style.transition='opacity .5s,transform .5s';l.style.opacity=0;l.style.transform='translate(-50%,-160%) scale(.5)';setTimeout(()=>l.remove(),520)},1300)}
-  else{S.miss++;const h=heat(x,y);const d=el('hole',x,y,`<img src="${A.hole}" alt="">${h?`<span class="tag">${h.tag}</span>`:''}`);if(h)d.style.setProperty('--c',h.c);miniDot(x,y,0);
-    if(h&&h.d===1)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=x+dx,ny=y+dy,nk=key(nx,ny);if(ok(nx,ny)&&!S.dug[nk]&&!S.cand[nk])S.cand[nk]=el('cand',nx,ny,'')}
-    if(S.sparkMsg){say(`閃亮沙堆裡有 ${S.sparkMsg} 金幣＋1 把鏟子！`,'#c0560a',h?h.msg:'');S.sparkMsg=0}else if(h){say(h.msg,h.c,(!S.ex&&h.d<=6?'洞上的數字＝離寶藏幾格，斜的也算 1 格・':'')+(S.sh>0?(S.sh<=3?`只剩 ${S.sh} 把鏟子了！`:`還有 ${S.sh} 把鏟子`):''));S.ex=1};maybeSpark()}
-  hud();S.busy=false;
-  if(S.T.every(t=>t.found)){setTimeout(()=>end(true),1200);return}
-  if(S.sh<=0)setTimeout(end,1400)}
-function maybeSpark(){const c=S.T.find(t=>t.big&&!t.found);if(!c||S.spark||S.miss<4)return;
-  const near=cells.filter(([x,y])=>!S.dug[key(x,y)]&&Math.max(Math.abs(x-c.x),Math.abs(y-c.y))<=2);if(!near.length)return;
-  const [x,y]=near[Math.random()*near.length|0];S.spark={x,y,el:el('spk',x,y,`<img src="${A.spark}" alt="" style="width:100%">`)};
-  setTimeout(()=>say('咦？有個地方在發亮…','#c0560a','大寶箱可能就在附近'),900)}
-function longPress(px,py){if(S.over)return;const [x,y]=toCell(px,py),k=key(x,y);if(!ok(x,y)||S.dug[k])return;
-  if(S.flags[k]){S.flags[k].remove();delete S.flags[k];say('拔掉旗子了')}else{S.flags[k]=el('flag',x,y,`<img src="${A.flag}" alt="" style="width:100%">`);say('插了一支旗子','#4a2f1a','記號用的，長按可以拔掉')}}
-function end(all){if(S.over)return;S.over=true;const chest=S.T.find(t=>t.big);
-  S.T.filter(t=>!t.found).forEach(t=>el('ghost',t.x,t.y,`<img src="${t.img}" alt="" style="width:100%"><span class="tag" style="--c:#7a5a3a">在這</span>`));
-  const L=S.got.map(g=>`<div><img src="${g.img}" alt="">${g.t==='coins'?'🪙'+g.coin:g.n}</div>`).join('')||'<div style="width:auto">這次空手而回…</div>';
-  modal(`<h2>${all?'全部挖到了！':chest.found?'挖到大寶箱了！':'鏟子用完了'}</h2><p>這次帶回來的東西：</p><div class="loots">${L}</div>
-    <p style="font-size:14px">沒挖到的寶藏，地圖上用「在這」標出來了（這次已經不能挖了）。</p>
-    <div class="row"><button class="btn" id="again">再出國一次</button><button class="btn g" id="look">看地圖</button></div>
-    <div class="note">試玩版：寶藏位置每次隨機、不會存檔，獎勵不會進遊戲。</div>`);
+let S=null;
+function say(h,sub){tip.innerHTML=`<div>${h}</div>${sub?`<div style="font-size:13px;font-weight:600;opacity:.8">${sub}</div>`:''}`;tip.classList.remove('bump');void tip.offsetWidth;tip.classList.add('bump')}
+function spot(used){for(let k=0;k<60;k++){const [cx,cy]=pick(cells),x=cx*C+8+rnd(C-16),y=cy*C+C-4;if(used.every(([a,b])=>Math.abs(a-x)>34||Math.abs(b-y)>22))return [x,y]}const [cx,cy]=pick(cells);return [cx*C+C/2,cy*C+C]}
+function newGame(){
+  map.querySelectorAll('.sp,.ring,.hint,.xx').forEach(n=>n.remove());mini.querySelectorAll('.d').forEach(n=>n.remove());
+  const L=LV[lv],G=shuffle(DATA.G.slice()),tg=G.slice(0,2),rest=G.slice(2),lost=shuffle(DATA.L.slice()),tl=lost[0];
+  const goals=[{k:'g',n:tg[0][0],img:tg[0][1]},{k:'g',n:tg[1][0],img:tg[1][1]},{k:'l',n:tl[0],img:tl[1]}];
+  const list=[],used=[];
+  goals.forEach((g,i)=>{const [x,y]=spot(used);used.push([x,y]);list.push({...g,x,y,goal:i})});
+  for(let i=0;i<L.crowd;i++){const g=rest[i%rest.length],[x,y]=spot(used);used.push([x,y]);list.push({k:'g',n:g[0],img:g[1],x,y})}
+  for(let i=1;i<lost.length;i++){const [x,y]=spot(used);used.push([x,y]);list.push({k:'l',n:lost[i][0],img:lost[i][1],x,y})}
+  const T=shuffle(DATA.T.slice()).slice(0,L.toys);T.forEach(t=>{const [x,y]=spot(used);used.push([x,y]);list.push({k:'t',n:t[0],img:t[1],x,y})});
+  list.sort((a,b)=>a.y-b.y);
+  const frag=document.createDocumentFragment();
+  list.forEach(o=>{const h=o.k==='g'?100+rnd(14):o.k==='l'?50:58+rnd(16),w=o.k==='g'?h*.8:h;o.w=w;o.h=h;
+    const d=document.createElement('div');d.className='sp'+(Math.random()<.5?' f':'')+(o.k==='g'&&Math.random()<.25?' bob':'');
+    Object.assign(d.style,{left:(o.x-w/2)+'px',top:(o.y-h)+'px',width:w+'px',height:h+'px',zIndex:Math.round(o.y),animationDelay:(-Math.random()*1.6)+'s'});
+    d.innerHTML=`<img src="${AS+o.img}" alt="" loading="eager" decoding="async">`;o.el=d;frag.appendChild(d)});
+  map.appendChild(frag);
+  S={list,goals:goals.map((g,i)=>({...g,o:list.find(o=>o.goal===i),ok:false})),t0:0,pen:0,miss:0,hints:0,over:false};
+  drawGoals();clearInterval(S.tick);
+  centerOn(MW/2,MH*.55,minS()*1.6);
+  showIntro();
+}
+function drawGoals(){document.getElementById('goals').innerHTML=S.goals.map((g,i)=>`<div class="gt${g.ok?' ok':''}" data-i="${i}"><div class="im"><img src="${AS+g.img}" alt=""></div><span>${g.n}</span></div>`).join('');
+  document.querySelectorAll('.gt').forEach(b=>b.onclick=()=>{const g=S.goals[b.dataset.i];modal(`<h2>${g.ok?'找到了':'要找的是'}</h2><div class="tgts"><div><img src="${AS+g.img}" alt="">${g.n}</div></div><p>${g.k==='l'?'掉在島上某個地方的小東西，跟其他掉落物長得不一樣喔':'島上只有一位，其他旅客都有好幾個分身'}</p><div class="row"><button class="btn" id="cm">繼續找</button></div>`);document.getElementById('cm').onclick=closeM})}
+const fmt=sec=>`${Math.floor(sec/60)}:${String(Math.floor(sec%60)).padStart(2,'0')}`;
+function elapsed(){return S.t0?(Date.now()-S.t0)/1000+S.pen:0}
+function start(){S.t0=Date.now();S.tick=setInterval(()=>{document.getElementById('tm').textContent=fmt(elapsed())},250);say('拖動地圖、兩指放大，找到就點它！','點上面的圖片可以再看一次要找誰')}
+function tap(px,py){if(!S||S.over||!S.t0)return;const mx=(px-tx)/s,my=(py-ty)/s;
+  const hit=S.list.filter(o=>mx>=o.x-o.w*.42&&mx<=o.x+o.w*.42&&my>=o.y-o.h*.95&&my<=o.y+4).sort((a,b)=>(b.goal!=null&&!S.goals[b.goal].ok)-(a.goal!=null&&!S.goals[a.goal].ok)||b.y-a.y)[0];
+  if(!hit)return;
+  if(hit.goal!=null){const g=S.goals[hit.goal];if(g.ok)return;g.ok=true;hit.el.classList.add('got');
+    const r=document.createElement('div');r.className='ring';Object.assign(r.style,{left:hit.x+'px',top:(hit.y-hit.h/2)+'px',width:(hit.h*1.35)+'px',height:(hit.h*1.35)+'px'});map.appendChild(r);
+    map.querySelectorAll('.hint').forEach(n=>n.remove());
+    const k=mini.clientWidth/MW,dd=document.createElement('i');dd.className='d';dd.style.left=hit.x*k+'px';dd.style.top=hit.y*k+'px';mini.appendChild(dd);
+    drawGoals();const left=S.goals.filter(g=>!g.ok).length;say(`找到「${g.n}」了！`,left?`還有 ${left} 個`:'');
+    if(!left)setTimeout(end,700);return}
+  S.pen+=5;S.miss++;const x=document.createElement('div');x.className='xx';x.textContent='✕';Object.assign(x.style,{left:mx+'px',top:my+'px'});map.appendChild(x);setTimeout(()=>x.remove(),800);
+  say(`不是這個，是「${hit.n}」`,'點錯 +5 秒')}
+document.getElementById('hintb').onclick=()=>{if(!S||S.over||!S.t0)return;const g=S.goals.find(g=>!g.ok);if(!g)return;S.pen+=20;S.hints++;
+  map.querySelectorAll('.hint').forEach(n=>n.remove());const o=g.o,R=520,cx=o.x+(Math.random()-.5)*R*.6,cy=o.y-o.h/2+(Math.random()-.5)*R*.6;
+  const h=document.createElement('div');h.className='hint';Object.assign(h.style,{left:cx+'px',top:cy+'px',width:R+'px',height:R+'px'});map.appendChild(h);
+  centerOn(cx,cy,Math.max(s,innerWidth/(R*1.3)));say(`「${g.n}」就在黃色圈圈裡`,'提示 +20 秒')};
+function end(){S.over=true;clearInterval(S.tick);const t=elapsed();const st=t<60?3:t<120?2:1;
+  modal(`<h2>全部找到了！</h2><div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p style="font-size:20px;font-weight:900">${fmt(t)}</p>
+    <p style="font-size:14px">點錯 ${S.miss} 次・用了 ${S.hints} 次提示<br>（1 分鐘內三顆星、2 分鐘內兩顆星）</p>
+    <div class="lv">${Object.entries(LV).map(([k,v])=>`<button data-lv="${k}" class="${k===lv?'on':''}">${v.n}</button>`).join('')}</div>
+    <div class="row"><button class="btn" id="again">再玩一局</button><button class="btn g" id="look">看地圖</button></div>
+    <div class="note">試玩版：不會存檔，獎勵不會進遊戲。</div>`);lvBtns();
   document.getElementById('again').onclick=()=>{closeM();newGame()};document.getElementById('look').onclick=closeM}
+function lvBtns(){document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{lv=b.dataset.lv;document.querySelectorAll('[data-lv]').forEach(x=>x.classList.toggle('on',x===b))})}
 const M=document.getElementById('modal');function modal(h){document.getElementById('card').innerHTML=h;M.classList.add('on')}function closeM(){M.classList.remove('on')}
-function intro(){modal(`<h2>熱帶小島・挖寶</h2><p>毛孩帶著 ${SHOVELS} 把鏟子出國了！島上埋了一個大寶箱和幾樣小寶物。</p>
-  <ul><li><img src="${A.shovel}" alt="">點草地或沙灘：毛孩走過去挖一格</li><li><img src="${A.hole}" alt="">挖到空的，洞上的數字＝離最近的寶藏幾格；出現 1 的時候，寶藏就在旁邊閃紅框的格子裡</li><li><img src="${A.x}" alt="">白色虛線格子＝可以挖的地方</li><li><img src="${A.spark}" alt="">閃亮沙堆：挖了送金幣和鏟子，大寶箱就在附近</li><li><img src="${A.flag}" alt="">長按地面插旗做記號</li><li><img src="${A.shovel}" alt="">手指拖著逛，兩指放大縮小</li></ul>
-  <div class="row"><button class="btn" id="go">出發挖寶</button></div>`);document.getElementById('go').onclick=closeM}
+function showIntro(){modal(`<h2>小島大搜查</h2><p>島上擠滿了度假的旅客！幫忙找出這 3 個：</p>
+  <div class="tgts">${S.goals.map(g=>`<div><img src="${AS+g.img}" alt="">${g.n}</div>`).join('')}</div>
+  <ul><li>・旅客只有這一位，其他人都有好幾個分身</li><li>・東西是掉在地上的小物，跟別的掉落物不一樣</li><li>・手指拖著逛、兩指放大，找到就點它</li><li>・點錯 +5 秒；卡住可以按「提示」（+20 秒）</li></ul>
+  <div class="lv">${Object.entries(LV).map(([k,v])=>`<button data-lv="${k}" class="${k===lv?'on':''}">${v.n}</button>`).join('')}</div>
+  <div class="row"><button class="btn" id="go">開始！</button></div>`);
+  document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{if(b.dataset.lv!==lv){lv=b.dataset.lv;closeM();newGame()}});
+  document.getElementById('go').onclick=()=>{closeM();start()}}
 {const W={"fall": [1018, 141, 195, 331], "glints": [[1418, 2675], [454, 45], [1483, 116], [76, 2583], [52, 1919], [1515, 440], [23, 2243], [1437, 2424], [439, 2679], [1505, 1156], [1044, 2652], [20, 951], [42, 1135], [1495, 1638], [1342, 42], [46, 1656], [592, 2663], [1513, 922], [268, 2625], [828, 2677], [39, 371], [87, 129], [1070, 543], [219, 23], [1192, 38], [1494, 1842], [1508, 276], [1268, 2679], [1252, 2539], [1510, 673], [46, 1276], [30, 1457], [252, 211], [21, 2418], [21, 514], [1514, 1482], [153, 2312], [59, 807], [1515, 2256], [1515, 2096], [1243, 511], [20, 2102], [285, 2226]]};W.glints.forEach(([x,y],i)=>{const d=document.createElement('i');d.className='gl';d.style.left=(x-23)+'px';d.style.top=(y-6)+'px';d.style.animationDelay=(-(i*0.37)%3.6)+'s';d.style.animationDuration=(3+(i%5)*.4)+'s';map.insertBefore(d,map.children[1])})}
-{const ns='http://www.w3.org/2000/svg',g=document.createElementNS(ns,'svg');g.setAttribute('class','grid');g.setAttribute('width',MW);g.setAttribute('height',MH);g.innerHTML=cells.map(([x,y])=>`<rect x="${x*C+4}" y="${y*C+4}" width="${C-8}" height="${C-8}" rx="10"/>`).join('');map.insertBefore(g,map.children[1])}
-window.__S=()=>({S,tx,ty,s,C});newGame();intro();
+
+window.__S=()=>({S,s,tx,ty});newGame();
 }
 </script></body></html>
