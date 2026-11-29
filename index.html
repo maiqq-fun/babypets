@@ -199,6 +199,7 @@ details.earn{margin:-4px 0 12px}details.earn .frow{font-size:13px}
 .jobcard{background:#fff8e6;border:2px dashed #e0b96a;border-radius:14px;padding:12px 14px;margin:10px 0;line-height:1.75;font-size:14px}.jobcard.rush{background:#ffece4;border-color:#ff8a65}.jobcard b{display:block;font-size:16px;margin-bottom:4px}.jobcard .row2{margin-top:8px}.jobmeta{color:#a07a3a;font-size:12.5px}.jdot{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:#ff6b6b;color:#fff;font-size:11px;font-style:normal;text-align:center;margin-left:4px;padding:0 4px}
 .frow{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px dashed var(--line);font-size:14px;line-height:1.4}
 .shfold{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:none;font:inherit;cursor:pointer;text-align:left}.shfold i{font-style:normal;font-size:12px;font-weight:700;color:#a0764e;display:flex;align-items:center;gap:3px;background:#fff3dc;border:1.5px solid #ecd2a0;border-radius:999px;padding:3px 10px}.shfold i img{width:14px;height:14px;transform:rotate(180deg)}.shfold.off i img{transform:none}.shfb.off{display:none}
+.shmore{margin:10px 0;padding:10px;text-align:center;font-size:13px;color:#a0764e;background:#fff7e8;border:1.5px dashed #ecd2a0;border-radius:14px;cursor:pointer}
 .rwd .frow{align-items:flex-start}.hmed{white-space:nowrap}.hrec small{display:block;font-size:11.5px;color:#a08670}.hrec>span:last-child{white-space:nowrap}.rwd .frow>span:first-child{white-space:nowrap;flex:none}.rwd .frow>span:last-child{text-align:right}.rwd .frow small{display:block;font-size:12.5px;color:#9a8670;margin-top:3px;line-height:1.5}.rwd .rnote{margin:10px 0 2px;text-align:center;font-size:13px;line-height:1.7;color:#9a8670}
 .frow .ago{color:#a08670;font-size:12px;white-space:nowrap}
 .frow.mine{background:#fff6e0;border-radius:8px;padding:9px 8px}
@@ -3487,7 +3488,7 @@ function applyCatalog(){
 applyCatalog();
 let catLoading=false;
 async function loadCatalog(ver){if(catLoading||!ONLINE)return;catLoading=true;try{const c=await api('getCatalog',{});CAT={ver:+c.ver||+ver||0,styles:c.styles||[],items:c.items||[]};try{localStorage.setItem(OKEY+'_cat',JSON.stringify(CAT))}catch(e){}applyCatalog();rerender()}catch(e){}finally{catLoading=false}}
-function itemIcon(id,cls){const it=ITEMS[id]||{emo:'❓'};return `<span class="ii ${cls||''}"><img src="${it.img||`assets/item_${id}.webp`}" alt="" onerror="this.remove()"><b>${it.emo||''}</b></span>`}
+function itemIcon(id,cls){const it=ITEMS[id]||{emo:'❓'};return `<span class="ii ${cls||''}"><img src="${it.img||`assets/item_${id}.webp`}" alt="" loading="lazy" decoding="async" onerror="this.remove()"><b>${it.emo||''}</b></span>`}
 const bag=()=>DB.game.bag||(DB.game.bag={});
 function bagAdd(id,n){const b=bag();b[id]=(b[id]||0)+n;if(b[id]<=0)delete b[id];save()}
 // v2.53／2.55：公仔、玩具格子右上角的星星記號（玩家自己用：重複、不能賣……），存在 DB.game.mk
@@ -3497,6 +3498,13 @@ const bagList=kind=>Object.entries(bag()).filter(([id,n])=>n>0&&ITEMS[id]&&(!kin
 function treatsToday(p){return p.treatDay===todayTW()?(+p.treatN||0):0}
 // ---------- 商店 ----------
 let shopTab='treat';
+// v3.43：玩具一千多樣，一次全畫手機會卡 → 先畫 SHOP_PG 樣，往下滑再一批批加；圖片 lazy；買東西用事件委派
+const SHOP_PG=45;let SHOPL=[];
+function shopCard(id,it,coins){return `<div class="si">${itemIcon(id,'big')}<div class="sn">${it.name}</div>
+      ${it.fav&&it.fav.length?`<div class="sf">${it.fav.join('、')}最愛</div>`:it.bday?'<div class="sf">今天有毛孩生日限定</div>':'<div class="sf">&nbsp;</div>'}
+      <button data-buy="${id}" ${coins>=it.price?'':'disabled'}>🪙 ${it.price}</button><small>${bag()[id]?`背包裡有 ${bag()[id]}`:''}</small></div>`}
+function shopMore(S){const m=S.querySelector('.shmore'),G=S.querySelector('#shopg');if(!m||!G)return;const n=+m.dataset.n,c=(DB.game&&DB.game.coins)||0;
+  G.insertAdjacentHTML('beforeend',SHOPL.slice(n,n+SHOP_PG).map(([id,it])=>shopCard(id,it,c)).join(''));m.dataset.n=n+SHOP_PG;if(n+SHOP_PG>=SHOPL.length)m.remove()}
 function shopSheet(tab){
   if(!DB.me)return onboarding();if(tab)shopTab=tab;
   const g=DB.game,coins=g.coins||0,bd=DB.pets.some(p=>isBirthday(p.birthday));
@@ -3504,9 +3512,8 @@ function shopSheet(tab){
   let body='';
   if(shopTab==='treat'||shopTab==='toy'||shopTab==='seed'){
     const list=Object.entries(ITEMS).filter(([id,it])=>it.kind===shopTab&&!it.limited&&!it.off&&(!it.bday||bd)&&(shopTab!=='toy'||toyCatOk(it,toyCat)));
-    body=`${shopTab==='toy'?toyCatBar(toyCat,'data-tc'):''}<div class="shopgrid">${list.map(([id,it])=>`<div class="si">${itemIcon(id,'big')}<div class="sn">${it.name}</div>
-      ${it.fav&&it.fav.length?`<div class="sf">${it.fav.join('、')}最愛</div>`:it.bday?'<div class="sf">今天有毛孩生日限定</div>':'<div class="sf">&nbsp;</div>'}
-      <button data-buy="${id}" ${coins>=it.price?'':'disabled'}>🪙 ${it.price}</button><small>${bag()[id]?`背包裡有 ${bag()[id]}`:''}</small></div>`).join('')}</div>
+    SHOPL=list;
+    body=`${shopTab==='toy'?toyCatBar(toyCat,'data-tc'):''}<div class="shopgrid" id="shopg">${list.slice(0,SHOP_PG).map(([id,it])=>shopCard(id,it,coins)).join('')}</div>${list.length>SHOP_PG?`<div class="shmore" data-n="${SHOP_PG}">往下滑看更多（共 ${list.length} 樣）</div>`:''}
       <div class="hint">${shopTab==='seed'?'種子要種在農田裡（在島民中心申請擴建農田），小番茄 4 小時、南瓜和金蘋果 8 小時成熟，收成拿去毛二街賣':shopTab==='treat'?`零食可以去任何人家餵毛孩，每隻毛孩一天最多吃 ${TREAT_MAX} 個；也可以包成禮物送人`:'玩具可以擺在自己家，也可以送給朋友，會放在他們家的地上'}</div>`}
   if(shopTab==='kuji')body=kujiBody(coins);
   if(shopTab==='bag'){const L=bagList(),SB=starEv()&&starG().n&&!starDone()?`<div class="sbbag"><img src="assets/sb_happy.webp" alt=""><div><b>⭐ 星寶 × ${starG().n}</b><small>毛球的好朋友，不能送也不能賣・集滿 ${STAR_GOAL} 次去找毛球</small></div></div>`:'';body=SB+(L.length?`<div class="shopgrid">${L.map(([id,n])=>`<div class="si">${mkBtn(id)}${itemIcon(id,'big')}<div class="sn">${ITEMS[id].name}</div><div class="sf">× ${n}</div></div>`).join('')}</div><div class="hint">零食：在別人家點毛孩 →「🍤 零食」。玩具：自己家點「🧸 玩具」擺出來，或在朋友家點「🎁 送禮」</div>`:(SB?'':'<div class="locked">背包是空的，買點東西吧</div>'))}
@@ -3515,7 +3522,8 @@ function shopSheet(tab){
     <div class="row2" style="margin-top:12px"><button data-close>關閉</button></div>`);
   const S=$('#sheet');
   S.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>b.dataset.tab==='acc'?shopCloset():shopSheet(b.dataset.tab));$('#sheet').querySelectorAll('[data-tc]').forEach(b=>b.onclick=()=>{toyCat=b.dataset.tc;keepScroll?keepScroll(()=>shopSheet('toy')):shopSheet('toy')});
-  S.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const it=ITEMS[b.dataset.buy];if((g.coins||0)<it.price)return;g.coins-=it.price;sfx('coin');bagAdd(b.dataset.buy,1);dmTick('buy');toast(`買了 ${it.emo} ${it.name}，放進背包了`);const sm=b.parentElement.querySelector('small');if(sm)sm.textContent=`背包裡有 ${bag()[b.dataset.buy]||0}`;S.querySelectorAll('[data-buy]').forEach(x=>{const p=(ITEMS[x.dataset.buy]||{}).price||0;x.disabled=(g.coins||0)<p});const cv=S.querySelector('.coinv');if(cv){const t=[...cv.childNodes].reverse().find(n=>n.nodeType===3);if(t)t.textContent=' '+(g.coins||0)}if(typeof updHud==='function')updHud()});
+  {const m=S.querySelector('.shmore');if(m){const chk=()=>{const mm=S.querySelector('.shmore');if(!mm){S.removeEventListener('scroll',chk);return}const r=mm.getBoundingClientRect();if(r.top<window.innerHeight+600)shopMore(S)};S.addEventListener('scroll',chk,{passive:true});m.onclick=()=>shopMore(S);setTimeout(chk,50)}}
+  const G=S.querySelector('#shopg');if(G)G.onclick=e=>{const b=e.target.closest('[data-buy]');if(!b||b.disabled)return;const it=ITEMS[b.dataset.buy];if((g.coins||0)<it.price)return;g.coins-=it.price;sfx('coin');bagAdd(b.dataset.buy,1);dmTick('buy');toast(`買了 ${it.emo} ${it.name}，放進背包了`);const sm=b.parentElement.querySelector('small');if(sm)sm.textContent=`背包裡有 ${bag()[b.dataset.buy]||0}`;S.querySelectorAll('[data-buy]').forEach(x=>{const p=(ITEMS[x.dataset.buy]||{}).price||0;x.disabled=(g.coins||0)<p});const cv=S.querySelector('.coinv');if(cv){const t=[...cv.childNodes].reverse().find(n=>n.nodeType===3);if(t)t.textContent=' '+(g.coins||0)}if(typeof updHud==='function')updHud()};
   if(shopTab==='kuji')kujiBind(S);
 }
 // ================= 🎪 毛很多一番賞 =================
@@ -7526,7 +7534,7 @@ function announceLetters(){if(!DB.me)return;let seen=[];try{seen=JSON.parse(loca
     sfx('gift');$('#lgopen').onclick=()=>openLetter(nw[0].id,()=>$('#bell').click())};
   setTimeout(go,1800)}
 // ================= 自動更新：發現新版本就重新載入 =================
-const APP_VER='v3.42';
+const APP_VER='v3.43';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
