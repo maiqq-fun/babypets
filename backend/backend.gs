@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v80
+ * 毛很多 babypets 後端・整理版 v81
+ * v81：🏅 個人榮譽榜（每週排行前三名都記下來，舊的從排行榜信件補回來；動作 honors）；「熱心助人」改名「熱心好厝邊」。
  * v80：🤝 熱心助人排行（旅客委託完成數，累積不歸零；每週前三名寄獎盃，獎盃造型每週換，快用完時寄信提醒島主）；💼 打工闖禍要賠償（前端先跳通知、按了才扣）；🌱 肥料（一批作物最多施 2 次，每次快 1 小時）。
  * v79：🖼️ 11 款新展示間裝潢（*5 結尾）、18 款新相框（*5 結尾）。
  * v78：🛏️ 島主可以上傳「民宿裝潢」背景（rooms 類別 F2，訂價錢，在裝潢目錄的民宿分類賣）；抽卡／一番賞／訂製款背景也可以勾「民宿專用」。
@@ -722,6 +723,7 @@ function rankSettle_(r) {
     });
   });
   try { win.help = helpSettle_(r.wk, P, now); } catch (e) { win.help = []; }
+  try { honAdd_(r.wk, win, pets); } catch (e) {}
   const nr = rankNew_({ wk: r.wk, win: win });
   put_('meta', nr);
   if (Object.keys(win).some(b => win[b].length)) {
@@ -1989,6 +1991,7 @@ const ACTIONS = {
     w.push({ t: now, by: req.playerId }); c.w = w; farmLog_(f, req, 'water', i, c.c); h.farm = f; put_('houses', h);
     return c;
   },
+  honors(req) { return { L: honList_() }; },   // v81：🏅 榮譽榜（大家的，前端自己挑）
   farmFert(req) {   // v80：🌱 施肥（家人才能施，肥料在前端背包扣）
     const h = mustFam_(req), f = farm_(h), i = plot_(f, req.i), c = f.p[i], now = Date.now();
     if (!c) throw new Error('這格還沒種東西');
@@ -3102,7 +3105,42 @@ Object.assign(ACTIONS, {
 });
 
 
-// ================= 🤝 熱心助人（v80） =================
+// ================= 🏅 個人榮譽榜（v81） =================
+// meta 'honors'：L＝[{wk 那週週一, b 排行榜, i 名次 0～2, id 玩家（pop＝毛孩 id）, v 分數, hid 毛孩的家, n 毛孩名字}]
+function honAdd_(wk, win, pets) {
+  const m = honMeta_(), L = m.L;
+  Object.keys(win).forEach(b => (win[b] || []).forEach((w, i) => {
+    const e = { wk: wk, b: b, i: i, id: w.id, v: w.v };
+    if (b === 'pop') { const p = (pets || []).find(x => x.id === w.id); if (p) { e.hid = p.houseId; e.n = p.name; } }
+    if (!L.some(x => x.wk === wk && x.b === b && x.i === i)) L.push(e);
+  }));
+  put_('meta', m);
+}
+function honList_() { return honMeta_().L; }
+// 第一次用：從以前寄出的排行榜信件把舊紀錄補回來
+function honMeta_() {
+  let m = get_('meta', 'honors');
+  if (m && Array.isArray(m.L)) return m;
+  m = { id: 'honors', L: [] };
+  const B = {}; Object.keys(RANK_BOARDS_).forEach(k => B[RANK_BOARDS_[k]] = k);
+  const pets = all_('pets'), seen = {};
+  all_('letters').forEach(l => {
+    const t = String(l.title || ''), wk = weekKey_(Number(l.at) - DAY_);
+    let e = null, a;
+    if ((a = t.match(/^🏆 上週排行榜「(.+)」第 (\d) 名/)) && B[a[1]]) e = { wk: wk, b: B[a[1]], i: +a[2] - 1, id: String(l.to || '') };
+    else if ((a = t.match(/^🏆 (.+) 拿到上週「(.+)」第 (\d) 名/)) && B[a[2]]) {
+      const hid = String(l.to || '').replace(/^h:/, ''), p = pets.find(x => x.houseId === hid && x.name === a[1]);
+      e = { wk: wk, b: 'pop', i: +a[3] - 1, id: p ? p.id : '', hid: hid, n: a[1] };
+    } else if ((a = t.match(/^🏆 熱心(?:助人|好厝邊)・上週第 (\d) 名/))) e = { wk: wk, b: 'help', i: +a[1] - 1, id: String(l.to || '') };
+    if (!e) return;
+    const k = e.wk + '|' + e.b + '|' + e.i;
+    if (!seen[k]) { seen[k] = 1; m.L.push(e); }
+  });
+  put_('meta', m);
+  return m;
+}
+
+// ================= 🤝 熱心好厝邊（v80，v81 改名） =================
 // 旅客委託是前端算的（每人每天不同），完成數存在玩家的 game：help＝累積，hw＝{wk,n,pwk,pn}＝本週／上週
 // 排行：累積不歸零；每週一結算本週前三名，寄熱心助人獎盃（金銀銅，造型每週換一款，TRO_N_ 款輪流）
 const TRO_N_ = 13, TRO_BASE_ = '2026-11-23';   // 獎盃造型數（前端 assets/tro_tNN{g,s,b}.webp，00～12）；新增造型要兩邊一起改
@@ -3118,14 +3156,14 @@ function troId_(wk, i) { return 'tw' + String(wk).replace(/-/g, '').slice(2) + [
 function helpSettle_(wk, P, now) {
   const L = P.filter(p => p.houseId).map(p => ({ id: p.id, v: helpWk_(p.game || {}, wk) })).filter(x => x.v > 0).sort((a, b) => b.v - a.v).slice(0, 3);
   const nm = ['金', '銀', '銅'];
-  L.forEach((w, i) => put_('letters', { id: uid_(), to: w.id, title: `🏆 熱心助人・上週第 ${i + 1} 名`,
-    body: `上週你幫旅客完成了 ${w.v} 件委託，是全島第 ${i + 1} 熱心的島民！\n這座「熱心助人${nm[i]}獎盃」每週造型都不一樣，可以擺進展示間收藏 🏆`,
+  L.forEach((w, i) => put_('letters', { id: uid_(), to: w.id, title: `🏆 熱心好厝邊・上週第 ${i + 1} 名`,
+    body: `上週你幫旅客完成了 ${w.v} 件委託，是全島第 ${i + 1} 熱心的島民！\n這座「熱心好厝邊${nm[i]}獎盃」每週造型都不一樣，可以擺進展示間收藏 🏆`,
     at: now, coins: 0, tickets: 0, item: troId_(wk, i), n: 1, read: [], claimed: [], hidden: [] }));
   if (L.length) { const c = P.find(p => p.id === L[0].id); feed_(`🙋 上週最熱心的島民是 ${c ? c.nick : '神秘人'}，幫旅客完成了 ${L[0].v} 件委託！`); }
   // 獎盃造型快用完：剩 2 週以內寄信給島主（每一輪只寄一次）
   const next = troIdx_(wk) + 1, left = TRO_N_ - (next % TRO_N_), round = Math.floor(next / TRO_N_), m = meta_('trophy');
   if (left <= 2 && m.warned !== round) {
-    put_('adminmail', { id: uid_(), fromId: 'system', nick: '系統通知', house: '', anon: '', type: 'idea', text: `熱心助人獎盃的造型只剩 ${left} 週就輪完一輪了，請準備新的獎盃素材（用完會從第一款重新輪）。`, img: '', at: now, day: twDay_(), read: '', replied: '' });
+    put_('adminmail', { id: uid_(), fromId: 'system', nick: '系統通知', house: '', anon: '', type: 'idea', text: `熱心好厝邊獎盃的造型只剩 ${left} 週就輪完一輪了，請準備新的獎盃素材（用完會從第一款重新輪）。`, img: '', at: now, day: twDay_(), read: '', replied: '' });
     m.warned = round; put_('meta', m);
   }
   return L;
