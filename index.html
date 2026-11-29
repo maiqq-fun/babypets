@@ -198,6 +198,7 @@ details summary{font-size:13px;color:var(--accent-d);cursor:pointer}
 details.earn{margin:-4px 0 12px}details.earn .frow{font-size:13px}
 .jobcard{background:#fff8e6;border:2px dashed #e0b96a;border-radius:14px;padding:12px 14px;margin:10px 0;line-height:1.75;font-size:14px}.jobcard.rush{background:#ffece4;border-color:#ff8a65}.jobcard b{display:block;font-size:16px;margin-bottom:4px}.jobcard .row2{margin-top:8px}.jobmeta{color:#a07a3a;font-size:12.5px}.jdot{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:#ff6b6b;color:#fff;font-size:11px;font-style:normal;text-align:center;margin-left:4px;padding:0 4px}
 .frow{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px dashed var(--line);font-size:14px;line-height:1.4}
+.rwd .frow{align-items:flex-start}.rwd .frow>span:first-child{white-space:nowrap;flex:none}.rwd .frow>span:last-child{text-align:right}.rwd .frow small{display:block;font-size:12.5px;color:#9a8670;margin-top:3px;line-height:1.5}.rwd .rnote{margin:10px 0 2px;text-align:center;font-size:13px;line-height:1.7;color:#9a8670}
 .frow .ago{color:#a08670;font-size:12px;white-space:nowrap}
 .frow.mine{background:#fff6e0;border-radius:8px;padding:9px 8px}
 .flist{background:#fff;border:2px solid var(--line);border-radius:16px;padding:2px 10px;margin-top:8px}
@@ -1906,7 +1907,7 @@ function rankSheet(tab){if(tab)rankTab=tab;const R=DB.rank,b=rankTab,B=RB[b];
     <p class="lead" style="margin:4px 0 6px">${B.d}</p>${b==='help'?`<div class="rtabs hm"><button data-hm="all" class="${helpMode==='all'?'on':''}">累積（不歸零）</button><button data-hm="wk" class="${helpMode==='wk'?'on':''}">本週</button></div>`:''}
     <div class="rlist">${L.length?L.slice(0,10).map((x,i)=>`<div class="rrow r${i+1}${DB.me&&(x.id===DB.me.id||(b==='pop'&&pet(x.id)&&isFamily(pet(x.id).houseId)))?' me':''}"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="rn">${rankName(b,x.id)}</span><span class="rv">${B.u(x.v)}</span></div>`).join(''):'<div class="locked">這週還沒有人上榜，搶第一！</div>'}</div>
     ${mine?`<div class="rmine">${mine}</div>`:''}
-    ${b==='help'?`<div class="sec"><h4>🎁 獎勵</h4><div class="frow"><span>累積前 3 名</span><span>名字旁掛「🙋熱心島民」</span></div><div class="frow"><span>本週前 3 名</span><span>🏆 金、銀、銅獎盃（每週造型不一樣，可以擺展示間）</span></div><p class="lead" style="margin-top:6px">每週一 00:00 結算本週，獎盃寄到 ✉️ 信箱；累積的不會歸零</p></div>`:`<div class="sec"><h4>🎁 獎勵</h4><div class="frow"><span>🥇 第 1 名</span><span>稱號掛一週・🪙1000・🎟️1</span></div><div class="frow"><span>🥈 第 2 名</span><span>🪙600</span></div><div class="frow"><span>🥉 第 3 名</span><span>🪙300</span></div><p class="lead" style="margin-top:6px">獎勵會寄到 ✉️ 信箱；人氣王的獎勵寄給毛孩的全家，冠軍毛孩頭上會有 🏅</p></div>`}
+    ${b==='help'?`<div class="sec rwd"><h4>🎁 獎勵</h4><div class="frow"><span>累積前 3 名</span><span>名字旁掛「🙋熱心島民」</span></div><div class="frow"><span>本週前 3 名</span><span>🏆 金、銀、銅獎盃<small>每週造型都不一樣<br>可以擺在展示間</small></span></div><p class="rnote">每週一 00:00 結算本週<br>獎盃會寄到 ✉️ 信箱<br>累積的件數不會歸零</p></div>`:`<div class="sec"><h4>🎁 獎勵</h4><div class="frow"><span>🥇 第 1 名</span><span>稱號掛一週・🪙1000・🎟️1</span></div><div class="frow"><span>🥈 第 2 名</span><span>🪙600</span></div><div class="frow"><span>🥉 第 3 名</span><span>🪙300</span></div><p class="lead" style="margin-top:6px">獎勵會寄到 ✉️ 信箱；人氣王的獎勵寄給毛孩的全家，冠軍毛孩頭上會有 🏅</p></div>`}
     ${W&&Object.keys(RB).some(k=>W[k]&&W[k][0])?`<div class="sec"><h4>👑 上週冠軍</h4>${Object.keys(RB).filter(k=>W[k]&&W[k][0]).map(k=>`<div class="frow"><span>${RB[k].t}</span><span>${k==='pop'?esc(W[k][0].name||(pet(W[k][0].id)||{}).name||''):esc(nickOf(W[k][0].id))}</span></div>`).join('')}</div>`:''}
     <div class="row2"><button data-close>關閉</button></div>`);
   $('#sheet').querySelectorAll('[data-rt]').forEach(x=>x.onclick=()=>{const st=$('#sheet').scrollTop;rankSheet(x.dataset.rt);$('#sheet').scrollTop=st});
@@ -7497,7 +7498,7 @@ function announceLetters(){if(!DB.me)return;let seen=[];try{seen=JSON.parse(loca
     sfx('gift');$('#lgopen').onclick=()=>openLetter(nw[0].id,()=>$('#bell').click())};
   setTimeout(go,1800)}
 // ================= 自動更新：發現新版本就重新載入 =================
-const APP_VER='v3.38';
+const APP_VER='v3.39';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
