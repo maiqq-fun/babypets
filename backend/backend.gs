@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v79
+ * 毛很多 babypets 後端・整理版 v80
+ * v80：🤝 熱心助人排行（旅客委託完成數，累積不歸零；每週前三名寄獎盃，獎盃造型每週換，快用完時寄信提醒島主）；💼 打工闖禍要賠償（前端先跳通知、按了才扣）；🌱 肥料（一批作物最多施 2 次，每次快 1 小時）。
  * v79：🖼️ 11 款新展示間裝潢（*5 結尾）、18 款新相框（*5 結尾）。
  * v78：🛏️ 島主可以上傳「民宿裝潢」背景（rooms 類別 F2，訂價錢，在裝潢目錄的民宿分類賣）；抽卡／一番賞／訂製款背景也可以勾「民宿專用」。
  * v77：🗄️ 24 款新展示櫃（*4 結尾，🪙1000～2000）；🪵 30 款新層板（*4 結尾，🪙1000／1500）；🎁 20 個新盲盒系列（29～48，每系列 2 隻隱藏版）。
@@ -720,6 +721,7 @@ function rankSettle_(r) {
       } else if (P.some(p => p.id === w.id)) put_('letters', Object.assign(base, { to: w.id }));
     });
   });
+  try { win.help = helpSettle_(r.wk, P, now); } catch (e) { win.help = []; }
   const nr = rankNew_({ wk: r.wk, win: win });
   put_('meta', nr);
   if (Object.keys(win).some(b => win[b].length)) {
@@ -761,6 +763,7 @@ function rankView_() {
   const r0 = get_('meta', 'rank'), fresh = r0 && r0.s && r0.wk === weekKey_();
   const r = fresh ? r0 : { wk: weekKey_(), s: {}, last: null }, out = { wk: r.wk, ends: weekStart_() + 7 * DAY_, s: {}, last: r.last || null };
   Object.keys(RANK_BOARDS_).forEach(b => out.s[b] = rankTop_(r.s[b], 20));
+  try { out.help = helpView_(r.wk); } catch (e) { out.help = { all: [], wk: [] }; }
   return out;
 }
 
@@ -1986,6 +1989,15 @@ const ACTIONS = {
     w.push({ t: now, by: req.playerId }); c.w = w; farmLog_(f, req, 'water', i, c.c); h.farm = f; put_('houses', h);
     return c;
   },
+  farmFert(req) {   // v80：🌱 施肥（家人才能施，肥料在前端背包扣）
+    const h = mustFam_(req), f = farm_(h), i = plot_(f, req.i), c = f.p[i], now = Date.now();
+    if (!c) throw new Error('這格還沒種東西');
+    if (now >= ripeAt_(c)) throw new Error('已經可以收成了，不用施肥');
+    const fl = Array.isArray(c.f) ? c.f : [];
+    if (fl.length >= FERT_MAX_) throw new Error(`這批已經施肥 ${FERT_MAX_} 次了`);
+    fl.push({ t: now, by: req.playerId }); c.f = fl; farmLog_(f, req, 'fert', i, c.c); h.farm = f; put_('houses', h);
+    return c;
+  },
   farmHarvest(req) {
     const h = mustFam_(req), f = farm_(h), i = plot_(f, req.i), c = f.p[i], now = Date.now();
     if (!c) throw new Error('這格是空的');
@@ -2092,7 +2104,8 @@ function farm_(h) { const f = h.farm && typeof h.farm === 'object' ? h.farm : nu
 // v57：小番茄長得快（4 小時、澆水最多快 1 小時），南瓜、金蘋果 8 小時（澆 3 次快 3 小時）
 const FARM_GROW_ = { tomato: 4, pumpkin: 8, apple: 8 }, FARM_WMAX_ = { tomato: 1, pumpkin: 3, apple: 3 };
 const cropGrow_ = c => FARM_GROW_[c.c] || FARM_GROW_H_, cropWMax_ = c => FARM_WMAX_[c.c] || FARM_WATER_MAX_;
-const ripeAt_ = c => Number(c.at) + (cropGrow_(c) - Math.min(cropWMax_(c), (Array.isArray(c.w) ? c.w : []).length)) * HOUR_;
+const FERT_MAX_ = 2;   // v80：一批作物最多施肥 2 次，每次快 1 小時
+const ripeAt_ = c => Number(c.at) + (cropGrow_(c) - Math.min(cropWMax_(c), (Array.isArray(c.w) ? c.w : []).length) - Math.min(FERT_MAX_, (Array.isArray(c.f) ? c.f : []).length)) * HOUR_;
 function plot_(f, i) { i = Math.floor(Number(i)); if (!(i >= 0 && i < f.n)) throw new Error('這格還沒開放'); return i; }
 
 
@@ -2366,7 +2379,8 @@ Object.assign(ACTIONS, {
         const coins = code === 's' || code === 'f' ? 0 : code === 'l' ? base - JOB_LATE_ : base;
         paid++;
         const last = paid === len, bonus = last && Number(c.days) >= 3 && len === Number(c.days) && !/[sf]/.test(res) ? JOB_BONUS_ : 0;
-        out.push({ petId: c.petId, place: c.place, slot: Number(c.slot), day: dAdd_(c.from, paid - 1), code: code, coins: coins + bonus, bonus: bonus, gift: code === 'p' ? 1 : 0, last: last ? 1 : 0, days: Number(c.days) });
+        const brk = code !== 's' && code !== 'f' ? jobBreak_(c.id + ':' + paid, req.playerId) : null;   // v80：闖禍要賠償
+        out.push({ petId: c.petId, place: c.place, slot: Number(c.slot), day: dAdd_(c.from, paid - 1), code: code, coins: coins + bonus, bonus: bonus, gift: code === 'p' ? 1 : 0, last: last ? 1 : 0, days: Number(c.days), brk: brk });
         if (code === 'f') { const p = pets.find(x => x.id === c.petId); feed_(`🍪 ${p ? p.name : '毛孩'} 在${JOB_PLACE_NAME_[c.place]}偷吃餅乾，被開除了……`); }
       }
       if (paid !== (Number(c.paid) || 0)) c.paid = paid;
@@ -3086,3 +3100,46 @@ Object.assign(ACTIONS, {
     return { cam: cam };
   }
 });
+
+
+// ================= 🤝 熱心助人（v80） =================
+// 旅客委託是前端算的（每人每天不同），完成數存在玩家的 game：help＝累積，hw＝{wk,n,pwk,pn}＝本週／上週
+// 排行：累積不歸零；每週一結算本週前三名，寄熱心助人獎盃（金銀銅，造型每週換一款，TRO_N_ 款輪流）
+const TRO_N_ = 13, TRO_BASE_ = '2026-11-23';   // 獎盃造型數（前端 assets/tro_tNN{g,s,b}.webp，00～12）；新增造型要兩邊一起改
+function helpWk_(g, wk) { const h = g && g.hw && typeof g.hw === 'object' ? g.hw : null; if (!h) return 0; return h.wk === wk ? (Number(h.n) || 0) : h.pwk === wk ? (Number(h.pn) || 0) : 0; }
+function helpView_(wk) {
+  const P = all_('players').filter(p => p.houseId), all = [], w = [];
+  P.forEach(p => { const g = p.game || {}, a = Number(g.help) || 0, b = helpWk_(g, wk); if (a > 0) all.push({ id: p.id, v: a }); if (b > 0) w.push({ id: p.id, v: b }); });
+  const s = L => L.sort((a, b) => b.v - a.v).slice(0, 20);
+  return { all: s(all), wk: s(w) };
+}
+function troIdx_(wk) { return Math.max(0, Math.round((Date.parse(wk + 'T00:00:00Z') - Date.parse(TRO_BASE_ + 'T00:00:00Z')) / (7 * DAY_))); }
+function troId_(wk, i) { return 'tw' + String(wk).replace(/-/g, '').slice(2) + ['g', 's', 'b'][i]; }
+function helpSettle_(wk, P, now) {
+  const L = P.filter(p => p.houseId).map(p => ({ id: p.id, v: helpWk_(p.game || {}, wk) })).filter(x => x.v > 0).sort((a, b) => b.v - a.v).slice(0, 3);
+  const nm = ['金', '銀', '銅'];
+  L.forEach((w, i) => put_('letters', { id: uid_(), to: w.id, title: `🏆 熱心助人・上週第 ${i + 1} 名`,
+    body: `上週你幫旅客完成了 ${w.v} 件委託，是全島第 ${i + 1} 熱心的島民！\n這座「熱心助人${nm[i]}獎盃」每週造型都不一樣，可以擺進展示間收藏 🏆`,
+    at: now, coins: 0, tickets: 0, item: troId_(wk, i), n: 1, read: [], claimed: [], hidden: [] }));
+  if (L.length) { const c = P.find(p => p.id === L[0].id); feed_(`🙋 上週最熱心的島民是 ${c ? c.nick : '神秘人'}，幫旅客完成了 ${L[0].v} 件委託！`); }
+  // 獎盃造型快用完：剩 2 週以內寄信給島主（每一輪只寄一次）
+  const next = troIdx_(wk) + 1, left = TRO_N_ - (next % TRO_N_), round = Math.floor(next / TRO_N_), m = meta_('trophy');
+  if (left <= 2 && m.warned !== round) {
+    put_('adminmail', { id: uid_(), fromId: 'system', nick: '系統通知', house: '', anon: '', type: 'idea', text: `熱心助人獎盃的造型只剩 ${left} 週就輪完一輪了，請準備新的獎盃素材（用完會從第一款重新輪）。`, img: '', at: now, day: twDay_(), read: '', replied: '' });
+    m.warned = round; put_('meta', m);
+  }
+  return L;
+}
+
+// ================= 💼 打工闖禍（v80） =================
+// 每個班約 1／10 會闖禍；賠償金額看領薪水的家人身上有多少錢（最少 66、最多 888，不會扣超過身上的錢）
+const JOB_BREAK_P_ = 0.1, JOB_BREAK_MIN_ = 66, JOB_BREAK_MAX_ = 888;
+const JOB_BREAK_WHAT_ = ['店裡的花瓶', '客人的咖啡', '整排餅乾罐', '店長的眼鏡', '展示用的蛋糕', '一大箱玻璃杯', '客人的新手機', '店門口的招牌'];
+function jobBreak_(key, pid) {
+  let h = 0; for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+  if ((h % 1000) / 1000 >= JOB_BREAK_P_) return null;
+  const me = pid && get_('players', pid), coins = Math.max(0, Math.floor(Number(me && me.game && me.game.coins) || 0));
+  if (coins <= 0) return null;
+  const amt = Math.min(coins, JOB_BREAK_MIN_ + Math.floor(Math.random() * (JOB_BREAK_MAX_ - JOB_BREAK_MIN_ + 1)));
+  return { amt: amt, what: JOB_BREAK_WHAT_[h % JOB_BREAK_WHAT_.length] };
+}
