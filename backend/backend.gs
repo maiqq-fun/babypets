@@ -1,5 +1,7 @@
 /*
- * 毛很多 babypets 後端・整理版 v84
+ * 毛很多 babypets 後端・整理版 v86
+ * v86：🪩 練舞室兩個遊戲每週排行（danceScore／danceTop），每週一結算，各自前三名 🪙1000／750／500。
+ * v85：🏷️ 寄賣可以一次上架好幾隻（consListN），價錢 🪙200～3000 隨便打（不用 200 一跳）。
  * v84：🧱 展示間牆面樣式（show.wm：''＝相框牆、s2＝兩排層板 4 塊、s3＝三排層板 6 塊；層板 2～5 的玩具放在 it[8～11]）。
  * v83：🌱 農田最多 10 格；🗄️ 第三間展示間（擴建 show3，🪙9000，slot sh3＝show.c）；🏷️ 毛二街公仔寄賣（shop.cons：每人最多 20 隻、🪙200～3000、賣掉寄信給賣家附金幣、放超過兩週可以 🪙100 賣給店家／改價／繼續放）。
  * v82：⚡ 每次同步時「熱心好厝邊」排行改用已經讀好的玩家資料，不再把所有玩家重讀一次（減少卡頓）。
@@ -785,9 +787,9 @@ function shop_() {
 }
 function isMgr_(pid) { const s = get_('houses', SHOP_ID_); return !!(s && pid && Array.isArray(s.mgr) && s.mgr.indexOf(String(pid)) >= 0); }
 function mustMgr_(req) { if (!isMgr_(req.playerId)) throw new Error('只有毛二街店長可以這樣做'); return shop_(); }
-const CONS_MIN_ = 200, CONS_MAX_ = 3000, CONS_STEP_ = 200, CONS_PER_ = 20, CONS_OLD_ = 14 * 86400000, CONS_SHOP_P_ = 100;
+const CONS_MIN_ = 200, CONS_MAX_ = 3000, CONS_STEP_ = 1, CONS_PER_ = 20, CONS_OLD_ = 14 * 86400000, CONS_SHOP_P_ = 100;
 function consL_(s) { return Array.isArray(s.cons) ? s.cons.filter(x => x && x.id) : []; }
-function consPriceOk_(p) { if (!(p >= CONS_MIN_ && p <= CONS_MAX_ && p % CONS_STEP_ === 0)) throw new Error('價錢要在 🪙200～3000 之間（200 一跳）'); }
+function consPriceOk_(p) { if (!(p >= CONS_MIN_ && p <= CONS_MAX_ && p % CONS_STEP_ === 0)) throw new Error('價錢要在 🪙200～3000 之間'); }
 function shopItemOk_(t, item) { return (t === 'acc' || t === 'item') && /^[a-z0-9_]{1,20}$/i.test(String(item || '')); }
 const CLR_N_ = 6, CLR_Q_MAX_ = 30;
 function shopTrim_(stock, s) {   // 架上最多 40 樣，滿了先移掉最舊的「店家補貨」；v72：擠下來的放進出清候補
@@ -1550,6 +1552,20 @@ const ACTIONS = {
     const x = { id: uid_(), item: item, p: p, pid: me.id, nick: me.nick, at: Date.now() };
     L.push(x); s.cons = L; put_('houses', s);
     return x;
+  },
+  consListN(req) {
+    const me = resident_(req), s = shop_(), L = consL_(s), A = Array.isArray(req.items) ? req.items : [];
+    if (!A.length) throw new Error('沒有選公仔');
+    const mine = L.filter(x => x.pid === me.id).length;
+    if (mine + A.length > CONS_PER_) throw new Error(`每個人最多寄賣 ${CONS_PER_} 隻，現在還能放 ${Math.max(0, CONS_PER_ - mine)} 隻`);
+    const bag = (me.game && me.game.bag && typeof me.game.bag === 'object') ? me.game.bag : {}, need = {};
+    const R = A.map(a => { const item = String(a && a.item || ''), p = Math.floor(Number(a && a.p));
+      if (!/^bb\d+_\d{2}$/.test(item)) throw new Error('只能寄賣盲盒公仔');
+      consPriceOk_(p); need[item] = (need[item] || 0) + 1; return { item: item, p: p }; });
+    Object.keys(need).forEach(k => { if (!(Number(bag[k]) >= need[k])) throw new Error('背包裡的公仔數量不夠（剛拿到的話等幾秒再試）'); });
+    const t = Date.now(), out = R.map((r, i) => ({ id: uid_(), item: r.item, p: r.p, pid: me.id, nick: me.nick, at: t + i }));
+    s.cons = L.concat(out); put_('houses', s);
+    return out;
   },
   consBuy(req) {
     const me = resident_(req), s = shop_(), L = consL_(s), x = L.find(y => y.id === String(req.id || ''));
@@ -3041,6 +3057,59 @@ Object.assign(ACTIONS, {
     resident_(req);
     const m = arcade_();
     return { top: arcTop_(m).map(x => ({ nick: x.nick, v: x.v })), last: m.last || null };
+  }
+});
+
+// ================= 🪩 練舞室：跳舞救援隊／舞池尋寶王 每週排行（v86） =================
+// 門票 🪙199 在 App 裡扣；這裡只記每個人這週兩個遊戲各自的最高分，每週一結算前三名 🪙1000／750／500
+const DANCE_MODES_ = { rescue: { n: '跳舞救援隊', max: 6000, u: '分' }, king: { n: '舞池尋寶王', max: 300, u: '個' } }, DANCE_GAP_ = 25000, DANCE_WIN_ = [1000, 750, 500];
+function dance_() {
+  const m = meta_('dance'), wk = weekKey_();
+  m.s = m.s && typeof m.s === 'object' ? m.s : {}; m.last = m.last && typeof m.last === 'object' ? m.last : {};
+  Object.keys(DANCE_MODES_).forEach(k => { if (!m.s[k] || typeof m.s[k] !== 'object') m.s[k] = {}; });
+  if (m.wk !== wk) {
+    if (m.wk) {
+      const MED = ['🥇 冠軍', '🥈 第二名', '🥉 第三名'];
+      Object.keys(DANCE_MODES_).forEach(mode => {
+        const D = DANCE_MODES_[mode], S = m.s[mode];
+        const tops = Object.keys(S).map(k => ({ id: k, v: Number(S[k]) || 0 })).filter(x => x.v > 0).sort((a, b) => b.v - a.v).slice(0, DANCE_WIN_.length);
+        tops.forEach((top, i) => {
+          const p = get_('players', top.id), nick = p ? p.nick : '', win = DANCE_WIN_[i];
+          if (i === 0) m.last[mode] = { nick: nick, v: top.v, wk: m.wk };
+          if (!p) return;
+          put_('letters', { id: uid_(), to: p.id, title: `${MED[i].slice(0, 2)} ${D.n}週${MED[i].slice(3)}！`, body: `上週你在練舞室的${D.n}拿到 ${top.v} ${D.u}，是全島${MED[i].slice(3)}！這是獎金 🎉`,
+            at: Date.now(), coins: win, tickets: 0, item: '', n: 0, read: [], claimed: [], hidden: [] });
+          if (i === 0) feed_(`🪩 ${nick} 是上週練舞室${D.n}冠軍（${top.v} ${D.u}），拿走 🪙${win}！`);
+          notify_([p.id], 'letter', `🪩 你是上週${D.n}${MED[i].slice(3)}！獎金 🪙${win} 寄給你了`);
+        });
+        m.s[mode] = {};
+      });
+    }
+    m.wk = wk; put_('meta', m);
+  }
+  return m;
+}
+Object.assign(ACTIONS, {
+  danceScore(req) {
+    const me = resident_(req), mode = String(req.mode || ''), D = DANCE_MODES_[mode], sc = Math.floor(Number(req.score));
+    if (!D) throw new Error('沒有這個遊戲');
+    if (!(sc >= 0 && sc <= D.max)) throw new Error('分數怪怪的');
+    const now = Date.now();
+    if (now - (Number(me.danceAt) || 0) < DANCE_GAP_) throw new Error('跳太快了，休息一下');
+    me.danceAt = now; put_('players', me);
+    const m = dance_(), S = m.s[mode], old = Number(S[me.id]) || 0, best = Math.max(old, sc);
+    if (best !== old) { S[me.id] = best; put_('meta', m); }
+    const rank = Object.keys(S).filter(k => (Number(S[k]) || 0) > best).length + 1;
+    if (sc > old && rank === 1 && Object.keys(S).length > 1) feed_(`🪩 ${me.nick} 在練舞室的${D.n}拿到 ${sc} ${D.u}，登上本週第一！`);
+    return { best: best, rank: rank, newBest: sc > old };
+  },
+  danceTop(req) {
+    resident_(req);
+    const mode = String(req.mode || ''); if (!DANCE_MODES_[mode]) throw new Error('沒有這個遊戲');
+    const m = dance_(), S = m.s[mode], P = all_('players');
+    const top = Object.keys(S).map(k => ({ id: k, v: Number(S[k]) || 0 })).filter(x => x.v > 0).sort((a, b) => b.v - a.v).slice(0, 10)
+      .map(x => ({ nick: (P.find(p => p.id === x.id) || {}).nick || '島民', v: x.v }));
+    return { top: top, last: m.last[mode] || null };
   }
 });
 
