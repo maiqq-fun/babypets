@@ -6068,7 +6068,7 @@ function guestTalk(g,where,el){if(!needMe())return;if(questTalk(g,where,el))retu
 // 找到人或東西之後，要回去找發委託的旅客才算完成。完成：金幣、好感度 +1、熱心助人 +1（DB.game.help 累積、hw 本週）
 const Q_RW=[[100,15],[200,15],[666,30],[888,15],[1000,15],[2000,10]];
 const Q_LOST={watch:'手錶',wallet:'錢包',glasses:'眼鏡',keys:'鑰匙串',camera:'相機',phones:'耳機',pocketwatch:'懷錶',umbrella:'雨傘',diary:'日記本',sunglasses:'太陽眼鏡',phone:'手機',backpack:'小背包'};
-const Q_LV=[3,8,15,25,40],Q_BOARD_MAX=3,Q_HID_MAX=3,Q_HID_P=.35;
+const Q_LV=[3,8,15,25,40],Q_BOARD_MAX=2,Q_HID_MAX=1,Q_HID_P=.25,Q_ALL_MAX=3,Q_HID_GAP=30*60000;
 let QCAT=null;const Q_CAT=new Proxy({},{get:(o,k)=>{if(!QCAT)QCAT=Object.fromEntries(TOY_CATS.filter(([c])=>!['all','new'].includes(c)).map(([c,n])=>[c,n.replace(/^\S+\s/,'')]));return QCAT[k]}});   // TOY_CATS 在後面才定義，用到時再算
 const qPick=a=>a[Math.floor(Math.random()*a.length)];
 function qRw(){let r=Math.random()*100;for(const [v,p] of Q_RW){if((r-=p)<0)return v}return 666}
@@ -6092,7 +6092,7 @@ function qNew(src,gi){const t=Math.random(),bz=qBusy(),others=GUESTS.filter(x=>x
   return Object.assign(q,{id:'q'+Date.now().toString(36)+Math.floor(Math.random()*1e4),g:gi,src,st:0,at:Date.now()})}
 // 委託板補貨：板子上同時最多 3 張，貼完當天的份就沒了
 // v3.54：不設每天總數。板子最多 3 張，有一張做完（或放棄、過期）就排一個 30～60 分鐘後補上的時間（D.bq）；空位沒有排時間的（新的一天）馬上補
-function qFill(){const D=qD(),now=Date.now();let ch=false;const ids=D.L.filter(x=>x.src==='b').map(x=>x.id);D.bq=(Array.isArray(D.bq)?D.bq:[]).filter(t=>+t>now);(D.bids||[]).forEach(id=>{if(!ids.includes(id)){D.bq.push(now+(30+Math.random()*30)*60000);ch=true}});
+function qFill(){const D=qD(),now=Date.now();let ch=false;const ids=D.L.filter(x=>x.src==='b').map(x=>x.id);D.bq=(Array.isArray(D.bq)?D.bq:[]).filter(t=>+t>now);(D.bids||[]).forEach(id=>{if(!ids.includes(id)){D.bq.push(now+(45+Math.random()*45)*60000);ch=true}});
   while(D.L.filter(x=>x.src==='b').length+D.bq.length<Q_BOARD_MAX){const used=qBusy(),G=GUESTS.filter(x=>!used.has(x.i)),q=qNew('b',qPick(G.length?G:GUESTS).i);if(!q)break;D.L.push(q);D.mb++;ch=true}const nb=D.L.filter(x=>x.src==='b').map(x=>x.id);if((D.bids||[]).join()!==nb.join()){D.bids=nb;ch=true}D.bq=D.bq.slice(0,Q_BOARD_MAX);if(ch)save();return D}
 const qG=gi=>GUESTS[gi]||GUESTS[0];
 function qText(q){const A=qG(q.g).n;
@@ -6135,7 +6135,7 @@ function questTalk(g,where,el){if(!DB.me||!myHouse())return false;const D=qD(),m
   const ready=mine.find(q=>q.st===1);if(ready){qDone(ready,el);return true}
   const w=mine.find(q=>q.t==='want');if(w){qGive(w,el);return true}
   if(mine.length){sayOn(el,mine[0].t==='find'?`有找到「${qG(mine[0].tg).n}」嗎？`:`我的${Q_LOST[mine[0].it]}……還沒找到嗎？`);return true}
-  if(D.L.filter(q=>q.src==='h').length<Q_HID_MAX&&Math.random()<Q_HID_P&&!qBusy().has(g.i)){const q=qNew('h',g.i);if(!q)return false;D.L.push(q);D.mh++;save();sfx('tap');qCard(q,true);return true}
+  if(D.L.filter(q=>q.src==='h').length<Q_HID_MAX&&D.L.length<Q_ALL_MAX&&Date.now()-(+D.ht||0)>Q_HID_GAP&&Math.random()<Q_HID_P&&!qBusy().has(g.i)){const q=qNew('h',g.i);if(!q)return false;D.L.push(q);D.mh++;D.ht=Date.now();save();sfx('tap');qCard(q,true);return true}
   return false}
 function qCard(q,fresh){const A=qG(q.g),lf=qLeft(q);openModal(`<div class="qcard"><img class="qnpc" src="${A.img}" alt=""><div class="mqbub">${esc(qText(q))}</div></div>
   <div class="qwant"><img src="${qPic(q)}" alt="">${q.t==='want'&&q.need&&q.need.length>1?q.need.slice(1).map(([id])=>`<img src="${ITEMS[id].img||`assets/item_${id}.webp`}" alt="">`).join(''):''}</div>
@@ -7716,7 +7716,7 @@ function announceLetters(){if(!DB.me)return;let seen=[];try{seen=JSON.parse(loca
     sfx('gift');$('#lgopen').onclick=()=>openLetter(nw[0].id,()=>$('#bell').click())};
   setTimeout(go,1800)}
 // ================= 自動更新：發現新版本就重新載入 =================
-const APP_VER='v3.54';
+const APP_VER='v3.55';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
