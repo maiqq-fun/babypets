@@ -31,7 +31,8 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
-- 前端 v3.67（只在分支 claude/center-ui，等後端 v85）、後端 v85（等島主部署，島主說要跟練舞室一起改）。上線的是前端 v3.66、後端 v84。
+- 前端 v3.69（只在分支 claude/center-ui，等後端 v85）、後端 v85（等島主部署，島主說要跟練舞室一起改）。上線的是前端 v3.68、後端 v84。
+- v3.68（分支 claude/xmas-deco 直接上線）：🎄 聖誕佈置，`XMS()`＝台灣時間 12 月（測試可設 `window.XMS_FORCE`）。小島背景換 `island3_<時段>`（島主用 GPT 生白天／夜晚雪景，清晨／日落是我用白天雪景＋原圖的 LAB 色差做的），12 月整月下雪（`wxKind`）、12 月放 `bgm_xmas`（`bgmWant`；島主給的 mp3 跟原本的 bgm_xmas 是同一首）。招牌上掛燈串 `.sign>img.xlt`（`xm_lights_c`，商店／中心類用暖白 `xm_lights_w`，閃爍 `xtw`）。小島擺設 `XISLE`（things 座標、底部置中、寬）→ `xmIsleDeco`，圖 `assets/xmd_<snowman|gifts|candy|lamp|tree|sleigh|lantern|snowball>.webp`。公園：地圖換 `park_map_snow.webp`（我用程式把草地色調刷白，scratchpad /home/claude/xmas/psnow.py），擺設 `XPARK.deco`＋大聖誕樹 `XPARK.tree`（`xm_bigtree0～3`，`xtStage` 照聖誕活動全島送禮數 `xmEv().total`：0／20／60／100 份換階段，最後一階會發光），點樹 `xtSheet`。公園擺設 class 只用 `xdeco`（不要加 pkit／pkdec，`pkItems`、`pkDecoys` 會把它們刪掉）。花圈 `xm_wreath_s/b` 已去背還沒用。旅客聖誕帽沒做（每個旅客頭的位置不同）。
 - v3.66（hotfix 分支 claude/hotfix-onpill 直接上線）：小島上排「N 人在島上」不換行（`.irow2 .onpill` nowrap、字 12、irow2 gap 6）；多了聖誕活動按鈕後太擠。
 - v3.67／v85：寄賣可以一次選好幾隻（`consPick`：點一下 +1，到背包數量再點歸零，`CPK`）→ 下一步清單逐一打價錢（`consPriceList`，上面「統一價格」全部套用），一次送 `consListN`（後端檢查每款數量 ≤ 背包、總數 ≤ 20）。價錢改成自己打字，🪙200～3000 任何整數（`CONS_STEP_`=1，`consPOk`）；改價也是打字。
 - v3.65：寄賣選價錢從下拉選單改成按鈕格（`consPriceSel` 產生 hidden input＋`.cpg` 3 欄按鈕、`consPV`），因為 iPhone 下拉選單裡的 🪙 會變成系統的銀色硬幣，按鈕才用得到遊戲的黃色金幣圖。
