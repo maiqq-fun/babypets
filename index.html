@@ -842,7 +842,9 @@ img{-webkit-user-drag:none}
 /* v1.58 🪧 木頭名牌 */
 .imap{container-type:inline-size}
 .sign{position:absolute;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 2px 2px rgba(80,45,15,.3))}
-.sign>img{display:block;width:100%;height:auto}.sign>img.xlt{position:absolute;left:-5%;width:110%;top:-16%;z-index:1;animation:xtw 1.4s steps(1) infinite}@keyframes xtw{50%{filter:brightness(1.4) saturate(1.4)}}.xdeco{position:absolute;transform:translate(-50%,-100%);pointer-events:none}.xdeco img{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 2px rgba(60,40,30,.25))}.pkl .xdeco{pointer-events:none}.pkl .xtree{pointer-events:auto;border:0;background:none;padding:0;cursor:pointer}.pkl .xdeco>img{width:100%;height:auto}.xtree.lit img{animation:xtglow 2s ease-in-out infinite}@keyframes xtglow{50%{filter:brightness(1.15) drop-shadow(0 0 10px rgba(255,220,120,.8))}}
+.sign>img{display:block;width:100%;height:auto}.sign>img.xlt{position:absolute;left:-5%;width:110%;top:-16%;z-index:1;animation:xtw 1.4s steps(1) infinite}@keyframes xtw{50%{filter:brightness(1.4) saturate(1.4)}}.xdeco{position:absolute;transform:translate(-50%,-100%);pointer-events:none}.xdeco img{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 2px rgba(60,40,30,.25))}.pkl .xdeco{pointer-events:none}#pksnow{position:absolute;inset:0;pointer-events:none;z-index:6;overflow:hidden}#pksnow i{position:absolute;top:-3%;border-radius:50%;background:#fff;box-shadow:0 0 3px rgba(255,255,255,.9);animation:pksn linear infinite}@keyframes pksn{to{transform:translate(-38vh,105vh)}}
+#dancev{position:fixed;inset:0;z-index:99990;background:#140a24}#dancev iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.pkl .xtree{pointer-events:auto;border:0;background:none;padding:0;cursor:pointer}.pkl .xdeco>img{width:100%;height:auto}.xtree.lit img{animation:xtglow 2s ease-in-out infinite}@keyframes xtglow{50%{filter:brightness(1.15) drop-shadow(0 0 10px rgba(255,220,120,.8))}}
 .sign>span{position:absolute;left:7%;right:7%;top:6%;height:60%;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.12;color:#6b3f1d;font-weight:bold;white-space:nowrap;overflow:hidden;text-shadow:0 1px 0 rgba(255,240,215,.7)}
 .sign.mine{filter:drop-shadow(0 0 5px rgba(255,140,80,.95)) drop-shadow(0 2px 2px rgba(80,45,15,.3))}.sign.mine>span{color:#b4401a}
 .sign.shop>span{color:#7a4a00}.sign.shop2>span{color:#5a3a8a}.sign.center>span{color:#3f6b2a}
@@ -2277,6 +2279,7 @@ function xmParkDeco(){const L=$('#pkv .pkl');if(!L)return;L.querySelectorAll('.x
   XPARK.deco.forEach(([k,x,y,w])=>{const el=document.createElement('div');el.className='xdeco';el.innerHTML=`<img src="assets/xmd_${k}.webp" alt="" draggable="false">`;Object.assign(el.style,pkPct(x,y),{width:w/PKM.W*100+'%',zIndex:y});L.appendChild(el)});
   const [x,y,w]=XPARK.tree,st=xtStage(),t=document.createElement('button');t.className='xdeco xtree noic'+(st===3?' lit':'');t.setAttribute('aria-label','大聖誕樹');t.innerHTML=`<img src="assets/xm_bigtree${st}.webp" alt="" draggable="false">`;
   Object.assign(t.style,pkPct(x,y),{width:w/PKM.W*100+'%',zIndex:y});t.onclick=e=>{e.stopPropagation();xtSheet()};L.appendChild(t)}
+function pkSnow(){if(!XMS()||$('#pksnow'))return;const d=document.createElement('div');d.id='pksnow';d.className='pksnow';let h='';for(let i=0;i<55;i++){const z=2+Math.random()*2.5;h+=`<i style="left:${Math.random()*130}%;width:${z}px;height:${z}px;animation-duration:${5+Math.random()*5}s;animation-delay:${-Math.random()*10}s;opacity:${.55+Math.random()*.4}"></i>`}d.innerHTML=h;$('#home').appendChild(d)}
 function xtSheet(){const E=typeof xmEv==='function'&&xmEv(),n=E?E.total:0,st=xtStage(),nx=XT_STAGE[st+1];
   openModal(`<div style="text-align:center"><img src="assets/xm_bigtree${st}.webp" alt="" style="width:150px"><h3>公園的大聖誕樹</h3><p class="lead">${E?`全島已經送出 <b>${n}</b> 份聖誕禮物`:'聖誕送禮活動還沒開始'}<br>${nx!=null?`送到 ${nx} 份，樹會${st===2?'亮起來':'多掛一些裝飾'}`:'樹已經全部亮起來了！謝謝大家'}</p></div><div class="row2"><button class="primary" data-close>好</button></div>`)}
 
@@ -5573,7 +5576,7 @@ function renderArcade(){const v=$('#arcv');if(!v)return;const st=v.querySelector
   put('mole_machine',425,1205,230,'<img class="mic" src="assets/icon_mole.webp" alt="">打地鼠',moleGame);
   put('pusher',655,1195,185,'<img class="mic" src="assets/icon_pusher.webp" alt="">推幣機',pusherGame);   // 手機上舞台左右會被裁掉，三台往中間靠
   const d=document.createElement('button');d.className='arcdoor';d.innerHTML='<img src="assets/dance_door.webp" alt="">';Object.assign(d.style,hp(250,732),{width:(250/RW*100)+'%',height:(250*520/412/RH*100)+'%',zIndex:700});   // 門底貼著牆和地板的交界，看起來像牆後面的房間
-  d.onclick=e=>{e.stopPropagation();openModal(`<div style="text-align:center"><div style="font-size:56px">🚧</div><h3>練舞室還在蓋</h3><p class="lead">工人正在趕工中……<br>之後這裡會有跟朋友 PK 的遊戲，敬請期待！</p></div><div class="row2"><button data-close class="primary">好期待</button></div>`)};st.appendChild(d);
+  d.onclick=e=>{e.stopPropagation();danceOpen()};st.appendChild(d);
   v.querySelector('.cbtns').innerHTML=`<button class="act" id="arctok">${tokIcon} ${a.tok}</button><button class="act" id="arcbuy">買代幣</button><button class="act" id="arcrk">🏆 排行</button>`;
   $('#arctok').onclick=$('#arcbuy').onclick=arcBuy;$('#arcrk').onclick=arcRank;if($('#arcpp'))$('#arcpp').onclick=ppGame;jobScene(st,'arcade',v.querySelector('.cbtns'))}
 function arcBuy(){const g=DB.game,a=arcG();openModal(`<h3>${tokIcon} 買代幣</h3><p class="lead">你有 🪙${g.coins||0}・代幣 ${a.tok} 枚<br>代幣只有<b>推幣機</b>用（1 枚 = 🪙10）<br>娃娃機、打地鼠、彈珠台直接付金幣</p>
@@ -6412,10 +6415,10 @@ function pkOn(h){const home_=$('#home');pkTick();
     const ui=document.createElement('div');ui.id='pkui';ui.className='pkui noic';home_.appendChild(ui);
     const zm=document.createElement('div');zm.id='pkzm';zm.className='pkzm noic';zm.innerHTML='<button data-z="1.25" aria-label="放大">＋</button><button data-z="0.8" aria-label="縮小">－</button>';home_.appendChild(zm);
     zm.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();const r=v.getBoundingClientRect();pkZoom(PKV.z*+b.dataset.z,r.width/2,r.height/2)});
-    pkPinch(v);PKV.z=0;PKV.vw=0;PKV.sig='';pkLayout(1);pkPeople();pkDecoys();xmParkDeco()}
+    pkPinch(v);PKV.z=0;PKV.vw=0;PKV.sig='';pkLayout(1);pkPeople();pkDecoys();xmParkDeco();pkSnow()}
   else pkLayout();
   pkItems();pkUI()}
-function pkOff(){const v=$('#pkv');if(!v)return;const f=$('#floor');f.removeAttribute('style');$('#emptyhome').before(f);v.remove();['#pkui','#pkzm'].forEach(s=>{const e=$(s);if(e)e.remove()});$('#home').classList.remove('pkmode')}
+function pkOff(){const v=$('#pkv');if(!v)return;const f=$('#floor');f.removeAttribute('style');$('#emptyhome').before(f);v.remove();['#pkui','#pkzm','#pksnow'].forEach(s=>{const e=$(s);if(e)e.remove()});$('#home').classList.remove('pkmode')}
 function pkZmin(){const v=$('#pkv'),b=pkBox(pkS().u);return Math.max(v.clientWidth/(b[2]-b[0]),v.clientHeight/(b[3]-b[1]))}
 function pkLayout(first){const v=$('#pkv');if(!v)return;const s=pkS(),b=pkBox(s.u),w=v.querySelector('.pkw'),i=v.querySelector('.pki');
   if(!v.clientWidth||!v.clientHeight)return;PKV.vw=v.clientWidth;PKV.vh=v.clientHeight;if(!PKV.z){PKV.z=Math.max(pkZmin(),v.clientWidth/600)}PKV.z=Math.max(pkZmin(),Math.min(1.3,PKV.z));const z=PKV.z;
@@ -7634,6 +7637,19 @@ setInterval(()=>{if(!home||$('#home').classList.contains('hidden')||document.hid
   nextSayGap=(25+Math.random()*30)*1000},2000);
 
 
+
+// ================= 🪩 v3.70 練舞室（dance/index.html 用 iframe 開，透過 window.danceAPI 跟遊戲溝通）=================
+const DANCE_TIX=199;let DANCE_ON=false;
+window.danceAPI={coins:()=>(DB.game&&DB.game.coins)||0,nick:()=>(DB.me&&DB.me.nick)||'',mus:()=>!!musOn,
+  ticket(){const g=DB.game;if(!g)return '請先登入';if((g.coins||0)<DANCE_TIX)return `金幣不夠，門票要 ${DANCE_TIX}`;g.coins-=DANCE_TIX;save();try{updHud&&updHud();updTix&&updTix()}catch(e){}return true},
+  pets(){const hr=Math.floor(Date.now()/HOUR);return (DB.pets||[]).filter(p=>!outAt(p.id)).sort((a,b)=>hash01(hr+'dc'+a.id)-hash01(hr+'dc'+b.id)).slice(0,8).map(p=>{const h=house(p.houseId);let img='';try{img=new URL(petBody(p),location.href).href}catch(e){}return {n:(h?h.name+'的 ':'')+p.name,img}}).filter(x=>x.img)},
+  submit:(mode,score)=>call('danceScore',Object.assign(cred(),{mode,score})),
+  top:mode=>call('danceTop',Object.assign(cred(),{mode})),
+  close(){danceClose()}};
+function danceOpen(){if(!needMe())return;if($('#dancev'))return;DANCE_ON=true;try{bgm.pause()}catch(e){}
+  const v=document.createElement('div');v.id='dancev';v.innerHTML=`<iframe src="dance/index.html?v=${APP_VER}" title="練舞室" allow="autoplay"></iframe>`;document.body.appendChild(v);sfx&&sfx('tap')}
+function danceClose(){const v=$('#dancev');if(v)v.remove();DANCE_ON=false;try{updHud&&updHud()}catch(e){}bgmSync()}
+
 // ================= 🌧️❄️ 小島天氣 =================
 let wxNow=null;
 function wxKind(){const d=new Date(Date.now()+8*3600e3),m=d.getUTCMonth()+1,day=d.getUTCDate();
@@ -7783,7 +7799,7 @@ updSndBtns();
 const BGM={normal:['assets/bgm_n1.mp3','assets/bgm_n2.mp3','assets/bgm_n3.mp3'],xmas:['assets/bgm_xmas.mp3']};let bgmList='',bgmCur='';
 let musOn=avPref('mus');
 const bgm=new Audio();bgm.loop=false;bgm.preload='none';bgm.volume=.45;let bgmUnlocked=false,bgmFade=0;
-function bgmWant(){const E=typeof xmEv==='function'&&xmEv();return (E&&E.on||XMS())&&BGM.xmas.length?'xmas':BGM.normal.length?'normal':''}
+function bgmWant(){if(typeof DANCE_ON!=='undefined'&&DANCE_ON)return '';const E=typeof xmEv==='function'&&xmEv();return (E&&E.on||XMS())&&BGM.xmas.length?'xmas':BGM.normal.length?'normal':''}
 function bgmNext(){const L=BGM[bgmList]||[];if(!L.length)return '';const C=L.length>1?L.filter(x=>x!==bgmCur):L;return C[Math.floor(Math.random()*C.length)]}
 bgm.addEventListener('ended',()=>{bgmCur=bgmNext();bgm.src=bgmCur;bgm.play().catch(()=>{})});
 function bgmSync(){const want=bgmWant();document.querySelectorAll('.musb').forEach(b=>b.classList.toggle('nobgm',!want));
@@ -7848,7 +7864,7 @@ function announceLetters(){if(!DB.me)return;let seen=[];try{seen=JSON.parse(loca
     sfx('gift');$('#lgopen').onclick=()=>openLetter(nw[0].id,()=>$('#bell').click())};
   setTimeout(go,1800)}
 // ================= 自動更新：發現新版本就重新載入 =================
-const APP_VER='v3.69';
+const APP_VER='v3.70';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
