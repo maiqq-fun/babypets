@@ -4798,7 +4798,7 @@ function renderFarm(){const v=$('#farmv');if(!v||!FM)return;const h=house(FM.hid
     if(lock)lab=fam?`🔒 加開 🪙${PLOT_COST}`:'🔒';
     else if(!c)lab=fam?'＋ 種東西':'空地';
     else{const ra=ripeAt(c),ripe=now>=ra,prog=1-(ra-now)/(cropGrow(c)*HOUR),stg=ripe?3:prog<.35?1:2;crop=`<img class="crop c${stg}" src="assets/crop_${c.c}_${stg}.webp" alt="">`;
-      const wn=(c.w||[]).length,can=!ripe&&wn<cropWMax(c)&&now-lastW(c)>=HOUR;lab=ripe?(fam?'✨ 可以收成！':'✨ 成熟了'):`${fmLeft(ra-now)}${can?'・💧可澆水':wn>=cropWMax(c)?'・💧滿了':''}`}
+      const wn=(c.w||[]).length,can=!ripe&&wn<cropWMax(c)&&now-lastW(c)>=HOUR;lab=ripe?(fam?'✨ 可以收成！':'✨ 成熟了'):`${fmLeft(ra-now)}${can?(wn?`・💧可以再澆（${wn}/${cropWMax(c)}）`:'・💧可澆水'):wn>=cropWMax(c)?'・💧滿了':''}`}
     const wet=c&&now-lastW(c)<HOUR;
     el.innerHTML=`<img class="soil" src="assets/plot_${lock?'lock':wet?'wet':'dry'}.webp" alt="">${crop}`;
     Object.assign(el.style,hp(x,y),{zIndex:y});el.onclick=e=>{e.stopPropagation();plotTap(i)};st.appendChild(el);
@@ -4844,7 +4844,9 @@ async function plotTap(i){if(!needMe())return;const h=house(FM.hid),f=farmOf(h),
   // v1.82：先在畫面上澆水，小島在背後確認；失敗才退回
   const old=JSON.parse(JSON.stringify(c)),P=PLOTS[i],fk=h.id+':'+i,my=farmSeq(fk);c.w=(c.w||[]).concat({t:now,by:DB.me.id});farmPend(h.id,i,c);sfx('sweep');renderFarm();scenePop($('#farmv .cstage'),'<img src="assets/icon_water.webp" alt="" style="width:56px"> 快 1 小時！',P[0],P[1]-200);
   try{const r=await farmQ(fk,()=>call('farmWater',{playerId:DB.me.id,houseId:h.id,i},true));if(FSEQ[fk]===my){farmDone(h.id,i,r);farmOf(house(h.id)).p[i]=r}if(!fam)earn('water');renderFarm();
-    if(!fam&&ONLINE)feedPush(`${DB.me.nick} 幫「${h.name}」的田澆水 💧`)}catch(e){if(FARM_NET(e)){const c2=await farmTruth(h.id,i);toast(c2&&(c2.w||[]).length>(old.w||[]).length?'澆好了 💧':'網路太慢，沒澆到，再點一次');return}if(FSEQ[fk]===my){await farmTruth(h.id,i)}toast(e.message)}}
+    if(!fam&&ONLINE)feedPush(`${DB.me.nick} 幫「${h.name}」的田澆水 💧`)}catch(e){
+    if(/很忙/.test(String(e&&e.message||''))){for(let k=0;k<3;k++){await new Promise(r=>setTimeout(r,2500+k*2500));if(FSEQ[fk]!==my)return;try{const r2=await farmQ(fk,()=>call('farmWater',{playerId:DB.me.id,houseId:h.id,i},true));farmDone(h.id,i,r2);farmOf(house(h.id)).p[i]=r2;renderFarm();return}catch(e2){if(/剛剛才澆過|澆滿/.test(e2.message)){const o=FARMP[h.id];if(o)delete o[i];sync(true);return}e=e2;if(!/很忙/.test(e2.message))break}}}
+    if(FARM_NET(e)){const c2=await farmTruth(h.id,i);toast(c2&&(c2.w||[]).length>(old.w||[]).length?'澆好了 💧':'網路太慢，沒澆到，再點一次');return}if(FSEQ[fk]===my){await farmTruth(h.id,i)}toast(e.message)}}
 function seedPick(i){const g=DB.game;
   openModal(`<h3>🌱 要種什麼？</h3><div class="shopgrid">${Object.entries(CROP).map(([k,c])=>{const s=ITEMS[c.seed],n=bag()[c.seed]||0;return `<div class="si">${itemIcon(c.seed,'big')}<div class="sn">${c.n}</div><div class="sf">賣 🪙${ITEMS[c.item].price}${k==='apple'?'・可能有錢袋':''}</div>
     ${n?`<button data-pl="${k}">種下（有 ${n}）</button>`:`<button data-pb="${k}" ${(g.coins||0)>=s.price?'':'disabled'}>🪙${s.price} 買來種</button>`}</div>`}).join('')}</div>
@@ -7710,7 +7712,7 @@ function announceLetters(){if(!DB.me)return;let seen=[];try{seen=JSON.parse(loca
     sfx('gift');$('#lgopen').onclick=()=>openLetter(nw[0].id,()=>$('#bell').click())};
   setTimeout(go,1800)}
 // ================= 自動更新：發現新版本就重新載入 =================
-const APP_VER='v3.52';
+const APP_VER='v3.53';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
