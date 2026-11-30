@@ -1337,7 +1337,7 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
 
 /* v3.48 毛毛公園大地圖 */
 .pkmode #roombg{display:none}
-.pkv{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none;z-index:0;background:#bfe39a}
+.pkv{position:absolute;inset:0;overflow:auto;overscroll-behavior:none;scrollbar-width:none;z-index:0;background:#f3dcc0}
 .pkv::-webkit-scrollbar{display:none}
 .pkw{position:relative;overflow:hidden}
 .pki{position:absolute;left:0;top:0}
@@ -6226,7 +6226,7 @@ function renderParkHome(h){const ad=!!adminPw();
 // ================= 🌳 毛毛公園大地圖・找東西（v3.48） =================
 // 地圖 2135×2472（6 塊拼起來），3 欄 × 2 排 6 區，照 ord 的順序解鎖。原本的家畫面（#floor，848×1264）當成一個框，放在地圖左上（fx,fy），毛孩、打工、委託失物照舊在裡面。
 // 旅客、小動物、大家的毛孩、要找的東西畫在 .pkl（地圖座標）。進度存在 DB.game.pk（不用改後端）。
-const PKM={W:2135,H:2472,C:24,img:'assets/park_map.webp?v=1',cols:[0,760,1440,2135],rows:[0,1330,2472],ord:[[0,0],[1,0],[0,1],[1,1],[2,0],[2,1]],fx:0,fy:40,TH:[30,80,150,150,150],CAP:12,MAXON:6,SLOT:3*3600e3};
+const PKM={W:2135,H:2472,C:24,img:'assets/park_map.webp?v=1',cols:[0,1050,1600,2135],rows:[0,1420,2472],ord:[[0,0],[1,0],[0,1],[1,1],[2,0],[2,1]],fx:0,fy:40,TH:[30,80,150,150,150],CAP:12,MAXON:6,SLOT:3*3600e3};
 const PKG_HEX=['0000000000000000000000','0000000000000000000000','0000000000000000000000','0000000000000000000000','0000000000000000000000','0000000000000000000000','0000000000000000000000','0000000000000000000000','0000000000000000000000','0000000000000000000000','0000000000000000000000','0003000000000000000000','0006000000000000000000','0006000000000000000000','0002000000000000000000','0003001000000000000000','0083001c00000000000000','03a1001c00000000000000','03e1800c00000000000000','00f3000bd8000000000000','007f000ff8000000002000','003e000df800000000e000','001e000660000bf000c000','000e000cc0007fc003e000','03ce001c80003f0003c000','007e100c00007e00010000','01f9f3e700007c00000000','00f9ffe700003800000000','0049bf3700001c00020000','000c3f0700080000060000','000c1f0480080000020000','00080e04c018000003e780','00080207e03e0000038f00','00006183003c00000303f0','0001e1c3003c0000030180','000b8063003c0000070300','001f0033003c00001c0600','001f001a003e00001c0400','00370018007e0100080000','00630011804407d8000000','00e38039e00007b0000000','0027c0f9dd000330000000','0031ffe3ffc003f0020000','0020ffc1ff0003f0020000','00203f01ff0003f8070000','00403f00fa0003bc03c000','1fe17f81f800079c00f000','0ff9f3c3c0000700007000','077fc09f00000000007800','0379000300000800003a00','00f0000300000c00003e00','0012000000000400203f00','00023f000000c700207400','000e7f800000c78060f800','00067f800001ffc0e0f000','00067f8000001ff3e78000','0002168000000fff3f8000','00007f80000007f81e8000','00003f80000003f00e0000','00003fc0000003f18e0000','0000f9e0000001fde70000','00fffbc000000040ff8000','0033e1f0000000c0028000','0030f7b800000080078000','00111ec0000000000c0000','00071cf000000000380000','0001fbc000000000180000','00007fd80000000f100000','00001df00000003b800000','00001cc00000003f800000','0000388000000020000000','0000078000000000000000','00000c0000000000000000','0000300000000000000000','00003e0000000030010000','00002e0000000073818000','00003c000000003fff8000','0000fc000000001fdf0000','000070000000000b9fc1e0','000078000000000fb800f0','000f700000000007b803e0','000790000000000ff80780','0007f00000000003f80300','0006500000000001a00000','0007c00000000f80200000','0007e00000001f80660000','0027e00000381f002b0000','016730000078bc001d8000','01fdfc000018f80007c000','03881e000009b000030000','03801f000019f000000000','00073f000039bc00000000','00013fe000381800000000','00011ff0001007ff800000','00030ff800001ffe000000','00071ff000000ffe000000','001f3e1000000878000000','0004360c00001030000000','000073be0003700000a000','00001e7c0003e00002e000','00003e780007c0001fc000','00003ee0000f00000fc000','0000ff80000700000f8000'];
 let PKGRID=null,PKCELL=null;
 function pkGrid(){if(PKGRID)return PKGRID;PKGRID=PKG_HEX.map(r=>{const a=[];for(const ch of r){const v=parseInt(ch,16);for(let b=3;b>=0;b--)a.push((v>>b)&1)}return a});
@@ -6272,13 +6272,13 @@ function pkOn(h){const home_=$('#home');pkTick();
     const ui=document.createElement('div');ui.id='pkui';ui.className='pkui noic';home_.appendChild(ui);
     const zm=document.createElement('div');zm.id='pkzm';zm.className='pkzm noic';zm.innerHTML='<button data-z="1.25" aria-label="放大">＋</button><button data-z="0.8" aria-label="縮小">－</button>';home_.appendChild(zm);
     zm.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();const r=v.getBoundingClientRect();pkZoom(PKV.z*+b.dataset.z,r.width/2,r.height/2)});
-    pkPinch(v);PKV.z=0;PKV.sig='';pkLayout(1);pkPeople();pkDecoys()}
+    pkPinch(v);PKV.z=0;PKV.vw=0;PKV.sig='';pkLayout(1);pkPeople();pkDecoys()}
   else pkLayout();
   pkItems();pkUI()}
 function pkOff(){const v=$('#pkv');if(!v)return;const f=$('#floor');f.removeAttribute('style');$('#emptyhome').before(f);v.remove();['#pkui','#pkzm'].forEach(s=>{const e=$(s);if(e)e.remove()});$('#home').classList.remove('pkmode')}
 function pkZmin(){const v=$('#pkv'),b=pkBox(pkS().u);return Math.max(v.clientWidth/(b[2]-b[0]),v.clientHeight/(b[3]-b[1]))}
 function pkLayout(first){const v=$('#pkv');if(!v)return;const s=pkS(),b=pkBox(s.u),w=v.querySelector('.pkw'),i=v.querySelector('.pki');
-  if(!PKV.z){PKV.z=Math.max(pkZmin(),v.clientWidth/(PKM.cols[1]-PKM.cols[0]))}PKV.z=Math.max(pkZmin(),Math.min(1.3,PKV.z));const z=PKV.z;
+  if(!v.clientWidth||!v.clientHeight)return;PKV.vw=v.clientWidth;PKV.vh=v.clientHeight;if(!PKV.z){PKV.z=Math.max(pkZmin(),v.clientWidth/760)}PKV.z=Math.max(pkZmin(),Math.min(1.3,PKV.z));const z=PKV.z;
   Object.assign(w.style,{width:(b[2]-b[0])*z+'px',height:(b[3]-b[1])*z+'px'});Object.assign(i.style,{left:-b[0]*z+'px',top:-b[1]*z+'px',width:PKM.W*z+'px',height:PKM.H*z+'px'});
   const sig=s.u+'';if(PKV.sig!==sig){PKV.sig=sig;i.querySelectorAll('.pkmist').forEach(e=>e.remove());
     for(let k=s.u;k<6;k++){const r=pkZR(k);if(r[0]<b[0]||r[1]<b[1]||r[2]>b[2]||r[3]>b[3])continue;const m=document.createElement('div');m.className='pkmist';m.dataset.z=k;
@@ -6337,7 +6337,7 @@ function pkWander(){const v=$('#pkv');if(!v)return;const s=pkS(),cells=pkCells(s
     const im=el.querySelector('img');if(an){im.src='assets/an_'+an+'_walk.webp';el.classList.toggle('flip',tx>el._x)}else el.classList.toggle('flip',tx<el._x);
     el.classList.add('walking');el.style.zIndex=Math.round(Math.max(el._y,ty));el.style.transition='left '+dur+'s linear,top '+dur+'s linear';Object.assign(el.style,pkPct(tx,ty));el._x=tx;el._y=ty;
     setTimeout(()=>{el._busy=0;el.classList.remove('walking');el.style.zIndex=Math.round(ty);if(an){im.src='assets/an_'+an+'_'+(Math.random()<.55?'eat':'idle')+'.webp';el._rest=Date.now()+3000+Math.random()*7000}else el._rest=Date.now()+2000+Math.random()*4000},dur*1000)})}
-setInterval(()=>{if(!$('#pkv')||!home||$('#home').classList.contains('hidden')||document.hidden)return;pkWander();
+setInterval(()=>{const v=$('#pkv');if(!v||!home||$('#home').classList.contains('hidden')||document.hidden)return;if(v.clientWidth!==PKV.vw||v.clientHeight!==PKV.vh)pkLayout(!PKV.vw);pkWander();
   if(PKV.gsig!==guestPlan().sig)pkPeople();if(pkTick()){pkItems();pkUI()}},900);
 
 
@@ -7707,7 +7707,7 @@ function announceLetters(){if(!DB.me)return;let seen=[];try{seen=JSON.parse(loca
     sfx('gift');$('#lgopen').onclick=()=>openLetter(nw[0].id,()=>$('#bell').click())};
   setTimeout(go,1800)}
 // ================= 自動更新：發現新版本就重新載入 =================
-const APP_VER='v3.49';
+const APP_VER='v3.50';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
