@@ -1365,13 +1365,13 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
 @keyframes pksp{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}}
 .pkui{position:absolute;right:8px;bottom:8px;z-index:30;display:flex;flex-direction:column;align-items:flex-end;gap:4px;max-width:62%}
 .pkui .pkh{display:flex;align-items:center;gap:4px;border:0;border-radius:999px;background:rgba(255,252,240,.72);color:#6b4a2a;padding:3px 9px 3px 4px;font:700 clamp(11px,3cqw,13px)/1.2 sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.12);white-space:nowrap}
-.pkui .pkh>span:only-child{padding-left:5px;opacity:.8}
+.pkui .pkh>span{padding:1px 4px}
 .pkui img{width:22px;height:22px;object-fit:contain}
 .pkui .pkh b{color:#b0772f}.pkui .pkh i{font-style:normal;opacity:.6;font-size:.9em}
-.pkui .pkp{order:-1;background:rgba(255,252,240,.92);border-radius:12px;padding:6px 8px;box-shadow:0 2px 6px rgba(0,0,0,.15);font:600 clamp(11px,3cqw,13px)/1.3 sans-serif;color:#6b4a2a;min-width:150px}
-.pkui .pkr{display:flex;align-items:center;gap:6px;padding:2px 0}.pkui .pkr span{flex:1}.pkui .pkr b{color:#b0772f}.pkui .pkr.ok{opacity:.45}
-.pkui .pkr img{width:26px;height:26px}
-.pkui .pkn{margin-top:4px;padding-top:4px;border-top:1px dashed #d9c3a0;font-size:.85em;opacity:.7;text-align:right}
+.pkui .pkp{order:-1;background:rgba(255,252,240,.62);border-radius:10px;padding:3px 6px;box-shadow:0 1px 3px rgba(0,0,0,.1);font:600 clamp(10px,2.7cqw,12px)/1.2 sans-serif;color:#5e4024;min-width:118px}
+.pkui .pkr{display:flex;align-items:center;gap:4px;padding:1px 0}.pkui .pkr span{flex:1}.pkui .pkr b{color:#b0772f}.pkui .pkr.ok{opacity:.45}
+.pkui .pkr img{width:20px;height:20px;object-fit:contain}
+.pkui .pkn{margin-top:2px;font-size:.9em;opacity:.7;text-align:center}
 .pkzm{position:absolute;left:8px;bottom:8px;z-index:30;display:flex;gap:4px}
 .pkzm button{width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,252,240,.72);color:#6b4a2a;font:900 17px/1 sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 </style>
@@ -6323,10 +6323,10 @@ function pkUnlock(k){const v=$('#pkv');if(!v)return;sfx('levelup');const m=v.que
   setTimeout(()=>{pkPeople();pkDecoys();toast('公園好像變大了，可以往旁邊逛逛')},1400)}
 // 角落的小提示（不顯眼，點開才看清單）
 let PKOPEN=false;
-function pkUI(){const ui=$('#pkui');if(!ui)return;const s=pkS(),L=s.L.filter(e=>pkLeft(e)),f=L[0]&&pkInfo(L[0].k);
+function pkUI(){const ui=$('#pkui');if(!ui)return;const s=pkS(),L=s.L.filter(e=>pkLeft(e));
   const row=e=>{const i=pkInfo(e.k);return '<div class="pkr'+(pkLeft(e)?'':' ok')+'"><img src="'+i.img+'" alt=""><span>'+esc(i.name)+'</span><b>'+(i.g?(e.g?'找到了':'找人'):e.g+'/'+e.n)+'</b></div>'};
-  const head=!s.it.length&&!L.some(e=>/^g:/.test(e.k))?'<span>'+(s.dn>=PKM.CAP?'今天的東西都找到了':'晚點再來看看')+'</span>':(f?'<img src="'+f.img+'" alt=""><span>'+esc(f.name)+'</span><b>'+(f.g?'':L[0].g+'/'+L[0].n)+'</b>'+(L.length>1?'<i>+'+(L.length-1)+'</i>':''):'');
-  ui.innerHTML='<button class="pkh">'+head+'</button>'+(PKOPEN?'<div class="pkp">'+s.L.map(row).join('')+'<div class="pkn">'+(s.u<6?'公園探索 '+s.c+'/'+PKM.TH[s.u-1]:'已經找到 '+s.n+' 樣')+'</div></div>':'');
+  const head='<span>公園探索（'+(s.u<6?s.c+'/'+PKM.TH[s.u-1]:s.n)+'）</span>',none=!s.it.length&&!L.some(e=>/^g:/.test(e.k));
+  ui.innerHTML='<button class="pkh">'+head+'</button>'+(PKOPEN?'<div class="pkp">'+s.L.map(row).join('')+(none?'<div class="pkn">'+(s.dn>=PKM.CAP?'今天的東西都找到了':'晚點再來看看')+'</div>':'')+'</div>':'');
   ui.classList.toggle('open',PKOPEN);ui.querySelector('.pkh').onclick=e=>{e.stopPropagation();PKOPEN=!PKOPEN;pkUI()}}
 // 走路：慢慢走、走完停一陣子（跟原本公園一樣快）；小動物走一小段，停下來吃東西或東張西望
 function pkWander(){const v=$('#pkv');if(!v)return;const s=pkS(),cells=pkCells(s.u);if(!cells.length)return;const now=Date.now();
@@ -7707,7 +7707,7 @@ function announceLetters(){if(!DB.me)return;let seen=[];try{seen=JSON.parse(loca
     sfx('gift');$('#lgopen').onclick=()=>openLetter(nw[0].id,()=>$('#bell').click())};
   setTimeout(go,1800)}
 // ================= 自動更新：發現新版本就重新載入 =================
-const APP_VER='v3.48';
+const APP_VER='v3.49';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
