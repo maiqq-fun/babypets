@@ -981,7 +981,7 @@ img{-webkit-user-drag:none}
 #island .camtop{top:calc(122px - var(--idrop))}
 .izreset{top:calc(118px - var(--idrop))}
 .irow2{right:74px;pointer-events:none}.irow2>*{pointer-events:auto}
-.irow2 .onpill{margin-left:auto}
+.irow2 .onpill{margin-left:auto;flex:none;white-space:nowrap;font-size:12px;padding:4px 9px;gap:4px}.irow2{gap:6px}.irow2>.circle{flex:none}
 /* v1.83 新手圖卡 */
 .intro{position:relative;display:flex;flex-direction:column;margin:-6px -4px 0;height:min(640px,calc(100dvh - 120px))}
 .iskip{position:absolute;top:0;right:0;z-index:3;border:2px solid var(--line);background:#fffaf0;color:var(--soft);font:inherit;font-weight:700;font-size:13px;border-radius:999px;padding:5px 12px;cursor:pointer}
@@ -7820,7 +7820,7 @@ function announceLetters(){if(!DB.me)return;let seen=[];try{seen=JSON.parse(loca
     sfx('gift');$('#lgopen').onclick=()=>openLetter(nw[0].id,()=>$('#bell').click())};
   setTimeout(go,1800)}
 // ================= 自動更新：發現新版本就重新載入 =================
-const APP_VER='v3.65';
+const APP_VER='v3.66';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
