@@ -1340,7 +1340,7 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
 .consg .si>.ii{width:72px;height:72px;font-size:40px}
 .csort{display:flex;gap:6px;justify-content:center;margin:0 0 10px}.csort button{border:0;border-radius:999px;padding:4px 10px;font-size:12px;background:#f6eee2;color:#7a5a40}.csort button.on{background:#7a5a40;color:#fff}
 .si .cbt{display:flex;flex-direction:column;gap:4px;width:100%}.si .cbt button{font-size:12px;padding:5px 4px}.si.cold{box-shadow:0 0 0 2px #f0b35a inset}
-.csel{font-size:17px;padding:8px 12px;border-radius:10px;border:1px solid #d9c3a0;background:#fffaf2;color:#5a4030;margin-top:4px}
+.cpg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.cpg button{padding:7px 0;border-radius:10px;border:1.5px solid #e6d3b3;background:#fffaf2;color:#5a4030;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:3px}.cpg button.on{background:#ffe7b8;border-color:#f0a54a;color:#8a4a10;box-shadow:0 0 0 2px #f6c36d}.csel{font-size:17px;padding:8px 12px;border-radius:10px;border:1px solid #d9c3a0;background:#fffaf2;color:#5a4030;margin-top:4px}
 .si .swh{font-size:10.5px;line-height:1.25;color:#b0772f;background:#fff3dd;border-radius:6px;padding:1px 4px;margin-top:2px}
 .qnext{text-align:center;font-size:12px;opacity:.65;margin:6px 0 0}
 .pkmode #roombg{display:none}
@@ -4318,7 +4318,7 @@ function consSheet(tab,sort){if(!needMe())return;const s=house(SHOP_ID);if(!s)re
   S.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>consPrice(b.dataset.cp));
   S.querySelectorAll('[data-cb2]').forEach(b=>b.onclick=()=>consEdit(b.dataset.cb2,'back'));
   S.querySelectorAll('[data-cshop]').forEach(b=>b.onclick=()=>consEdit(b.dataset.cshop,'shop'))}
-const consPriceSel=(id,cur)=>`<select id="${id}" class="csel">${CONS_PRICES.map(p=>`<option value="${p}" ${p===cur?'selected':''}>🪙 ${p}</option>`).join('')}</select>`;
+const consPriceSel=(id,cur)=>`<input type="hidden" id="${id}" value="${cur}"><div class="cpg" data-for="${id}">${CONS_PRICES.map(p=>`<button type="button" class="${p===cur?'on':''}" data-v="${p}" onclick="consPV(this)">🪙${p}</button>`).join('')}</div>`,consPV=b=>{const g=b.parentNode;g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('#'+g.dataset.for).value=b.dataset.v;sfx&&sfx('tap')};
 // 從背包挑一隻公仔、選價錢
 function consPick(){const b=bag(),F=Object.keys(b).filter(id=>(b[id]||0)>0&&ITEMS[id]&&ITEMS[id].kind==='fig'&&/^bb\d+_\d{2}$/.test(id)).sort();
   if(!F.length)return toast('背包裡沒有可以寄賣的盲盒公仔');
@@ -7820,7 +7820,7 @@ function announceLetters(){if(!DB.me)return;let seen=[];try{seen=JSON.parse(loca
     sfx('gift');$('#lgopen').onclick=()=>openLetter(nw[0].id,()=>$('#bell').click())};
   setTimeout(go,1800)}
 // ================= 自動更新：發現新版本就重新載入 =================
-const APP_VER='v3.64';
+const APP_VER='v3.65';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
