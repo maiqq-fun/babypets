@@ -6068,7 +6068,9 @@ function guestTalk(g,where,el){if(!needMe())return;if(questTalk(g,where,el))retu
 // 找到人或東西之後，要回去找發委託的旅客才算完成。完成：金幣、好感度 +1、熱心助人 +1（DB.game.help 累積、hw 本週）
 const Q_RW=[[100,15],[200,15],[666,30],[888,15],[1000,15],[2000,10]];
 const Q_LOST={watch:'手錶',wallet:'錢包',glasses:'眼鏡',keys:'鑰匙串',camera:'相機',phones:'耳機',pocketwatch:'懷錶',umbrella:'雨傘',diary:'日記本',sunglasses:'太陽眼鏡',phone:'手機',backpack:'小背包'};
-const Q_LV=[3,8,15,25,40],Q_BOARD_MAX=2,Q_HID_MAX=1,Q_HID_P=.25,Q_ALL_MAX=3,Q_HID_GAP=30*60000;
+const Q_LV=[3,8,15,25,40],Q_BOARD_MAX=3,Q_HID_MAX=2,Q_HID_P=.25,Q_ALL_MAX=5,Q_HID_GAP=15*60000;
+// v3.56：連續做了 8～12 則以後，旅客們休息 2～4 小時（不貼新委託、點旅客也不冒），存在 DB.game.qc={sr,th,until}
+function qCool(){const g=DB.game;let c=g.qc;if(!c||typeof c!=='object')c=g.qc={sr:0,th:8+Math.floor(Math.random()*5),until:0};return +c.until>Date.now()?+c.until:0}
 let QCAT=null;const Q_CAT=new Proxy({},{get:(o,k)=>{if(!QCAT)QCAT=Object.fromEntries(TOY_CATS.filter(([c])=>!['all','new'].includes(c)).map(([c,n])=>[c,n.replace(/^\S+\s/,'')]));return QCAT[k]}});   // TOY_CATS 在後面才定義，用到時再算
 const qPick=a=>a[Math.floor(Math.random()*a.length)];
 function qRw(){let r=Math.random()*100;for(const [v,p] of Q_RW){if((r-=p)<0)return v}return 666}
@@ -6093,7 +6095,7 @@ function qNew(src,gi){const t=Math.random(),bz=qBusy(),others=GUESTS.filter(x=>x
 // 委託板補貨：板子上同時最多 3 張，貼完當天的份就沒了
 // v3.54：不設每天總數。板子最多 3 張，有一張做完（或放棄、過期）就排一個 30～60 分鐘後補上的時間（D.bq）；空位沒有排時間的（新的一天）馬上補
 function qFill(){const D=qD(),now=Date.now();let ch=false;const ids=D.L.filter(x=>x.src==='b').map(x=>x.id);D.bq=(Array.isArray(D.bq)?D.bq:[]).filter(t=>+t>now);(D.bids||[]).forEach(id=>{if(!ids.includes(id)){D.bq.push(now+(45+Math.random()*45)*60000);ch=true}});
-  while(D.L.filter(x=>x.src==='b').length+D.bq.length<Q_BOARD_MAX){const used=qBusy(),G=GUESTS.filter(x=>!used.has(x.i)),q=qNew('b',qPick(G.length?G:GUESTS).i);if(!q)break;D.L.push(q);D.mb++;ch=true}const nb=D.L.filter(x=>x.src==='b').map(x=>x.id);if((D.bids||[]).join()!==nb.join()){D.bids=nb;ch=true}D.bq=D.bq.slice(0,Q_BOARD_MAX);if(ch)save();return D}
+  while(!qCool()&&D.L.filter(x=>x.src==='b').length+D.bq.length<Q_BOARD_MAX){const used=qBusy(),G=GUESTS.filter(x=>!used.has(x.i)),q=qNew('b',qPick(G.length?G:GUESTS).i);if(!q)break;D.L.push(q);D.mb++;ch=true}const nb=D.L.filter(x=>x.src==='b').map(x=>x.id);if((D.bids||[]).join()!==nb.join()){D.bids=nb;ch=true}D.bq=D.bq.slice(0,Q_BOARD_MAX);if(ch)save();return D}
 const qG=gi=>GUESTS[gi]||GUESTS[0];
 function qText(q){const A=qG(q.g).n;
   if(q.t==='find')return `我的朋友「${qG(q.tg).n}」不見了，可以幫我找找嗎？`;
@@ -6135,7 +6137,7 @@ function questTalk(g,where,el){if(!DB.me||!myHouse())return false;const D=qD(),m
   const ready=mine.find(q=>q.st===1);if(ready){qDone(ready,el);return true}
   const w=mine.find(q=>q.t==='want');if(w){qGive(w,el);return true}
   if(mine.length){sayOn(el,mine[0].t==='find'?`有找到「${qG(mine[0].tg).n}」嗎？`:`我的${Q_LOST[mine[0].it]}……還沒找到嗎？`);return true}
-  if(D.L.filter(q=>q.src==='h').length<Q_HID_MAX&&D.L.length<Q_ALL_MAX&&Date.now()-(+D.ht||0)>Q_HID_GAP&&Math.random()<Q_HID_P&&!qBusy().has(g.i)){const q=qNew('h',g.i);if(!q)return false;D.L.push(q);D.mh++;D.ht=Date.now();save();sfx('tap');qCard(q,true);return true}
+  if(!qCool()&&D.L.filter(q=>q.src==='h').length<Q_HID_MAX&&D.L.length<Q_ALL_MAX&&Date.now()-(+D.ht||0)>Q_HID_GAP&&Math.random()<Q_HID_P&&!qBusy().has(g.i)){const q=qNew('h',g.i);if(!q)return false;D.L.push(q);D.mh++;D.ht=Date.now();save();sfx('tap');qCard(q,true);return true}
   return false}
 function qCard(q,fresh){const A=qG(q.g),lf=qLeft(q);openModal(`<div class="qcard"><img class="qnpc" src="${A.img}" alt=""><div class="mqbub">${esc(qText(q))}</div></div>
   <div class="qwant"><img src="${qPic(q)}" alt="">${q.t==='want'&&q.need&&q.need.length>1?q.need.slice(1).map(([id])=>`<img src="${ITEMS[id].img||`assets/item_${id}.webp`}" alt="">`).join(''):''}</div>
@@ -6163,7 +6165,7 @@ function qGive(q,el){const A=qG(q.g),b=bag();
     ${qLeft(q)?`<p class="lead qtime">⏰ 還剩 ${Math.ceil(qLeft(q)/HOUR)} 小時</p>`:''}
     <div class="row2"><button data-close>再等等</button><button class="primary" id="qgv" ${ok?'':'disabled'}>交給他</button></div>`);
   if(ok)$('#qgv').onclick=()=>{q.need.forEach(([id,n])=>bagAdd(id,-n));closeModal();qDone(q,el)}}
-function qDone(q,el){const D=qD(),g=DB.game;D.L=D.L.filter(x=>x.id!==q.id);D.done=(D.done||0)+1;
+function qDone(q,el){const D=qD(),g=DB.game;D.L=D.L.filter(x=>x.id!==q.id);D.done=(D.done||0)+1;qCool();g.qc.sr=(+g.qc.sr||0)+1;if(g.qc.sr>=(+g.qc.th||10)){g.qc={sr:0,th:8+Math.floor(Math.random()*5),until:Date.now()+(2+Math.random()*2)*HOUR}}
   g.help=(+g.help||0)+1;const wk=wkTW();if(!g.hw||g.hw.wk!==wk)g.hw={wk,n:0,pwk:g.hw&&g.hw.wk||'',pn:g.hw&&+g.hw.n||0};g.hw.n++;
   g.gf=g.gf&&typeof g.gf==='object'?g.gf:{};g.gf[q.g]=(+g.gf[q.g]||0)+1;const lv=Q_LV.filter(t=>g.gf[q.g]>=t).length;g.gfl=g.gfl&&typeof g.gfl==='object'?g.gfl:{};
   const up=lv>(+g.gfl[q.g]||0)?lv:0;if(up)g.gfl[q.g]=lv;
@@ -6187,7 +6189,7 @@ function questBoard(){if(!needMe())return;const D=qFill(),B=D.L.filter(q=>q.src=
   const card=q=>`<button class="qrow" data-q="${q.id}"><img class="qa" src="${qG(q.g).img}" alt=""><span><b>${esc(qG(q.g).n)}</b><small>${esc(qText(q))}</small><i class="${q.st===1?'ok':''}">${esc(qState(q))}${qLeft(q)?`・⏰ 剩 ${Math.ceil(qLeft(q)/HOUR)} 小時`:''}</i><em class="qwh">${esc(qG(q.g).n)}現在在：${esc(qWhere(q.g))}</em></span><img class="qp" src="${qPic(q)}" alt=""></button>`;
   openModal(`<h3 class="mh3">📋 委託板</h3><p class="lead" style="text-align:center">旅客們遇到麻煩了！找到人或東西之後，要回去找那位旅客才算完成</p>
     ${B.length?B.map(card).join(''):'<div class="locked">板子上的委託都做完了～<br>去島上逛逛、跟旅客聊聊，說不定還有人需要幫忙</div>'}
-    ${(D.bq||[]).length?`<p class="qnext">下一張委託大約 ${Math.max(1,Math.ceil((Math.min(...D.bq)-Date.now())/60000))} 分鐘後貼上來</p>`:''}
+    ${qCool()?`<p class="qnext">旅客們都跑去休息了，大約 ${Math.max(1,Math.ceil((qCool()-Date.now())/HOUR))} 小時後才會再貼新委託</p>`:(D.bq||[]).length?`<p class="qnext">下一張委託大約 ${Math.max(1,Math.ceil((Math.min(...D.bq)-Date.now())/60000))} 分鐘後貼上來</p>`:''}
     ${H.length?`<div class="dcsec">🙋 旅客私下拜託你的</div>${H.map(card).join('')}`:''}
     <div class="qfoot"><span>今天完成 <b>${D.done||0}</b> 件</span><span>熱心好厝邊累積 <b>${+g.help||0}</b> 件</span></div>
     <div class="row2"><button id="qbook">📖 旅客圖鑑</button><button data-close>關閉</button></div>`);
@@ -7716,7 +7718,7 @@ function announceLetters(){if(!DB.me)return;let seen=[];try{seen=JSON.parse(loca
     sfx('gift');$('#lgopen').onclick=()=>openLetter(nw[0].id,()=>$('#bell').click())};
   setTimeout(go,1800)}
 // ================= 自動更新：發現新版本就重新載入 =================
-const APP_VER='v3.55';
+const APP_VER='v3.56';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
