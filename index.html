@@ -5132,7 +5132,7 @@ function renderShow(){const v=$('#shv');if(!v||!SHV)return;const h=house(SHV.hid
   if($('#shrn2'))$('#shrn2').onclick=()=>roomRename(h.id,SHV.b===2?'sh3':SHV.b?'sh2':'sh');if($('#shedit'))$('#shedit').onclick=()=>{SHV.edit=true;sfx('tap');renderShow()};if($('#shview'))$('#shview').onclick=()=>{SHV.edit=false;sfx('tap');renderShow()};
   if($('#shcabs'))$('#shcabs').onclick=()=>showCabShop();if($('#shwall'))$('#shwall').onclick=()=>decoShop('wall');if($('#shroom'))$('#shroom').onclick=()=>showRoomShop();if($('#shinfo'))$('#shinfo').onclick=()=>{if(!own)return toast(`${h.name} 的${showName(h,SHV.b)}擺了 ${n} 件收藏`);openModal(`<div style="text-align:center"><h3>🗄️ ${esc(showName(h,SHV.b))}</h3><p class="lead">擺了 ${n} 件收藏</p></div><div class="row2"><button id="shrn">✏️ 改名字</button><button data-close class="primary">好</button></div>`);$('#shrn').onclick=()=>roomRename(h.id,SHV.b===2?'sh3':SHV.b?'sh2':'sh')}}
 // 近看一個櫃子
-function showClose(p,sel){if(p>=3&&p<6)return wallClose(p,sel);const h=house(SHV.hid),s=showNorm(h.show),cid=s.pos[itCab(p)],fam=isFamily(h.id)&&!!SHV.edit;if(!cid)return;const C=SHOW_CABS[cid],n=s.it[p].filter(Boolean).length;
+function showClose(p,sel){if(p===5||itSh(p)>=0)return wallClose(p,sel);const h=house(SHV.hid),s=showNorm(h.show),cid=s.pos[itCab(p)],fam=isFamily(h.id)&&!!SHV.edit;if(!cid)return;const C=SHOW_CABS[cid],n=s.it[p].filter(Boolean).length;
   openModal(`<h3>🗄️ ${esc(C.n)}<small style="font-weight:normal;font-size:13px;color:var(--soft)">　${n}/${SHOW_N}</small></h3>
     <div class="cabwrap">${cabHTML(cid,s.it[p],true,fam,sel)}</div>
     <p class="lead" style="font-size:12px;margin:6px 0 0">${fam?'點空格放玩具，點玩具可以收回背包':'點玩具看看是什麼'}</p>
@@ -7820,7 +7820,7 @@ function announceLetters(){if(!DB.me)return;let seen=[];try{seen=JSON.parse(loca
     sfx('gift');$('#lgopen').onclick=()=>openLetter(nw[0].id,()=>$('#bell').click())};
   setTimeout(go,1800)}
 // ================= 自動更新：發現新版本就重新載入 =================
-const APP_VER='v3.63';
+const APP_VER='v3.64';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
