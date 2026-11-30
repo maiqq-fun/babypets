@@ -7641,7 +7641,7 @@ setInterval(()=>{if(!home||$('#home').classList.contains('hidden')||document.hid
 // ================= 🪩 v3.70 練舞室（dance/index.html 用 iframe 開，透過 window.danceAPI 跟遊戲溝通）=================
 const DANCE_TIX=199,DANCE_WIN_N=5,DANCE_KING_OK=15;let DANCE_ON=false;
 window.DANCE_KING_OK=DANCE_KING_OK;
-window.danceAPI={coins:()=>(DB.game&&DB.game.coins)||0,nick:()=>(DB.me&&DB.me.nick)||'',mus:()=>!!musOn,
+window.danceAPI={coins:()=>(DB.game&&DB.game.coins)||0,sfx:n=>{try{sfx(n)}catch(e){}},nick:()=>(DB.me&&DB.me.nick)||'',mus:()=>!!musOn,
   ticket(){const g=DB.game;if(!g)return '請先登入';if((g.coins||0)<DANCE_TIX)return `金幣不夠，門票要 ${DANCE_TIX}`;g.coins-=DANCE_TIX;save();try{updHud&&updHud();updTix&&updTix()}catch(e){}return true},
   pets(){const hr=Math.floor(Date.now()/HOUR);return (DB.pets||[]).filter(p=>!outAt(p.id)).sort((a,b)=>hash01(hr+'dc'+a.id)-hash01(hr+'dc'+b.id)).slice(0,8).map(p=>{const h=house(p.houseId);let img='';try{img=new URL(petBody(p),location.href).href}catch(e){}return {n:(h?h.name+'的 ':'')+p.name,img}}).filter(x=>x.img)},
   submit:(mode,score)=>call('danceScore',Object.assign(cred(),{mode,score})),
@@ -7868,7 +7868,7 @@ function announceLetters(){if(!DB.me)return;let seen=[];try{seen=JSON.parse(loca
     sfx('gift');$('#lgopen').onclick=()=>openLetter(nw[0].id,()=>$('#bell').click())};
   setTimeout(go,1800)}
 // ================= 自動更新：發現新版本就重新載入 =================
-const APP_VER='v3.72';
+const APP_VER='v3.73';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
