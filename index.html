@@ -2270,7 +2270,7 @@ function hungryOnIsland(){
 // ================= 🎄 v3.68 聖誕佈置（台灣時間 12 月整個月）=================
 const XMS=()=>{if(window.XMS_FORCE!=null)return !!window.XMS_FORCE;const d=new Date(Date.now()+8*3600e3);return d.getUTCMonth()===11};
 const XT_STAGE=[0,20,60,100],xtStage=()=>{const E=typeof xmEv==='function'&&xmEv(),n=E?E.total:0;let k=0;XT_STAGE.forEach((t,i)=>{if(n>=t)k=i});return k};
-const XISLE=[['snowman',586,830,75],['gifts',483,895,65],['tree',845,905,65],['lamp',802,455,45],['snowball',466,360,58],['candy',259,720,50],['sleigh',750,1265,112],['lantern',129,1205,42]];
+const XISLE=[['snowman',618,840,75],['gifts',483,895,65],['tree',845,905,65],['lamp',802,455,45],['snowball',466,360,58],['candy',259,720,50],['sleigh',750,1265,112],['lantern',129,1205,42]];
 function xmIsleDeco(box){if(!XMS()||ISLE==='out')return;XISLE.forEach(([k,x,y,w])=>{const el=document.createElement('div');el.className='xdeco';el.innerHTML=`<img src="assets/xmd_${k}.webp" alt="">`;Object.assign(el.style,ipct(x,y),{width:(w/1024*100)+'%',zIndex:y});box.appendChild(el)})}
 const XPARK={tree:[845,1255,210],deco:[['snowman',360,1210,64],['lamp',650,760,40],['gifts',300,700,58],['snowball',980,1300,50],['candy',140,1170,44],['sleigh',1400,1340,96],['lantern',1180,900,36]]};
 function xmParkDeco(){const L=$('#pkv .pkl');if(!L)return;L.querySelectorAll('.xdeco').forEach(e=>e.remove());if(!XMS())return;
