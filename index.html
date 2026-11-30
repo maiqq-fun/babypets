@@ -5406,7 +5406,7 @@ function xcFromShow(hid,id){const h=house(hid),it=ITEMS[id]||{};const M=(DB.play
     $('#sheet').querySelectorAll('[data-xm]').forEach(b=>b.onclick=()=>xcPickGive(b.dataset.xm,id))}}
 
 // ================= 🧱 展示間牆面（v2.07）=================
-const WL={neonY:20,shY:[34.5,47.5],shW:40,wmX:[29,71],wmW:38,wmY2:[31,42.5],wmY3:[26.5,35.5,44.5],wmNeon:15.5,cbB:53,cbW:36,frX:[19.5,19.5,80.5,80.5],frY:[27.5,43.5,27.5,43.5],frW:21,bdX:[78.5,88.5],bdY:[27,36,45],bdW:9};   // v2.26：牆上的東西放大約 1.25 倍   // 手機上舞台左右會被裁掉約 7%，兩側的東西往內靠
+const WL={neonY:20,shY:[34.5,47.5],shW:40,wmX:[29,71],wmW:38,wmY2:[31,42.5],wmY3:[27,35.5,44],wmNeon:15.5,cbB:53,cbW:36,frX:[19.5,19.5,80.5,80.5],frY:[27.5,43.5,27.5,43.5],frW:21,bdX:[78.5,88.5],bdY:[27,36,45],bdW:9};   // v2.26：牆上的東西放大約 1.25 倍   // 手機上舞台左右會被裁掉約 7%，兩側的東西往內靠
 const stagePct=(w,a)=>w*(RW/RH)/a;   // 寬 w% 的圖，在舞台上是幾 % 高
 const HON_N=k=>{const m=/^set:(\d+)$/.exec(k);if(m){const S=bbSer(+m[1]);return `集滿「${S?S.n:'盲盒'}」全系列`}return {hid:'抽到過隱藏版',star:'幫毛球找回星寶',xmas:'幫豆豆送完聖誕禮物',lv20:'Lv.20 資深島民',lv40:'Lv.40 傳奇島民',trade:'完成過公仔交換'}[k]||k};
 const HON_IN=k=>{const m=/^set:(\d+)$/.exec(k);if(m)return `<img src="${bbBox(+m[1])}" alt="">`;return {hid:'<img src="assets/fx_star.webp" alt="">',star:'<img src="assets/sb_happy.webp" alt="">',xmas:'<img src="assets/xm_icon.webp" alt="">',lv20:'20',lv40:'40',trade:'🔄'}[k]||'🏅'};
@@ -5417,7 +5417,7 @@ function renderWall(st,s,fam){const add=(el,css,fn)=>{Object.assign(el.style,css
   if(s.neon){const n=document.createElement('div');n.className='shneon';n.textContent=s.neon.t;n.style.setProperty('--nc',NEON_C[s.neon.c]);add(n,{left:'50%',top:(s.wm?WL.wmNeon:WL.neonY)+'%',zIndex:4},()=>fam?neonEdit():toast(`✨ ${s.neon.t}`))}
   else ghost('＋ 霓虹招牌',50,s.wm?WL.wmNeon:WL.neonY,30,4.5,()=>neonEdit());
   // 🪵 v3.58：層板牆（兩排／三排，每排左右兩塊），沒有相框和壁櫃
-  if(s.wm){const n=shN(s),rows=n/2,Y=rows===3?WL.wmY3:WL.wmY2;
+  if(s.wm){const n=shN(s),rows=n/2,fl=showRoomDef(s.room).f/1536*100,dy=2+Math.max(-4,Math.min(10,(fl-67.7)*.9)),Y=(rows===3?WL.wmY3:WL.wmY2).map(y=>y+dy);   // v3.59：跟著這間裝潢的牆地交界往下移
     for(let k=0;k<n;k++){const r=Math.floor(k/2),cx=WL.wmX[k%2],y=Y[r],id=s.wsh[k];
       if(!id){ghost('＋ 層板',cx,y-3,WL.wmW*.7,5,()=>wallPick('sh',k));continue}
       const S=WSH[id],h=stagePct(WL.wmW,S.a),top=y-h*S.y/100,x0=cx-WL.wmW/2,el=document.createElement('button');el.className='shw';el.innerHTML=`<img class="wimg" src="assets/wsh_${id}.webp" alt="">`;
@@ -7809,7 +7809,7 @@ function announceLetters(){if(!DB.me)return;let seen=[];try{seen=JSON.parse(loca
     sfx('gift');$('#lgopen').onclick=()=>openLetter(nw[0].id,()=>$('#bell').click())};
   setTimeout(go,1800)}
 // ================= 自動更新：發現新版本就重新載入 =================
-const APP_VER='v3.58';
+const APP_VER='v3.59';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
