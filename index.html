@@ -1340,7 +1340,7 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
 .consg .si>.ii{width:72px;height:72px;font-size:40px}
 .csort{display:flex;gap:6px;justify-content:center;margin:0 0 10px}.csort button{border:0;border-radius:999px;padding:4px 10px;font-size:12px;background:#f6eee2;color:#7a5a40}.csort button.on{background:#7a5a40;color:#fff}
 .si .cbt{display:flex;flex-direction:column;gap:4px;width:100%}.si .cbt button{font-size:12px;padding:5px 4px}.si.cold{box-shadow:0 0 0 2px #f0b35a inset}
-.cpg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.cpg button{padding:7px 0;border-radius:10px;border:1.5px solid #e6d3b3;background:#fffaf2;color:#5a4030;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:3px}.cpg button.on{background:#ffe7b8;border-color:#f0a54a;color:#8a4a10;box-shadow:0 0 0 2px #f6c36d}.csel{font-size:17px;padding:8px 12px;border-radius:10px;border:1px solid #d9c3a0;background:#fffaf2;color:#5a4030;margin-top:4px}
+.consg .cpk{position:relative;border:2px solid transparent}.consg .cpk.on{border-color:#f0a54a;background:#fff1d6}.consg .cpn{position:absolute;top:4px;right:6px;color:#c2620e;font-size:15px}.cpall{display:flex;align-items:center;gap:6px;margin:8px 0;padding:8px 10px;background:#fff3dd;border-radius:12px}.cpall span{font-weight:700;color:#8a5a20;white-space:nowrap}.cpall input,.cpin{width:100%;min-width:0;font-size:17px;padding:7px 10px;border-radius:10px;border:1.5px solid #e6d3b3;background:#fff;color:#5a4030}.cpall input{flex:1}.cpall button{white-space:nowrap;padding:7px 10px}.cplist{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto}.cprow{display:flex;align-items:center;gap:8px;padding:4px 8px;background:#fffaf2;border-radius:12px;border:1px solid #f0e2c8}.cprow .ii{width:44px;height:44px;flex:none}.cprow .cpnm{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cprow .cpc{flex:none;display:flex;align-items:center}.cprow .cpc img,.cprow .cpc .ic{width:22px!important;height:22px!important}.cpall button{border-radius:10px;border:1.5px solid #f0a54a;background:#ffe7b8;color:#8a4a10;font-weight:700}.cprow .cpin{width:96px;flex:none}.cpin.bad{border-color:#e05a4a;background:#fff0ee}.csel{font-size:17px;padding:8px 12px;border-radius:10px;border:1px solid #d9c3a0;background:#fffaf2;color:#5a4030;margin-top:4px}
 .si .swh{font-size:10.5px;line-height:1.25;color:#b0772f;background:#fff3dd;border-radius:6px;padding:1px 4px;margin-top:2px}
 .qnext{text-align:center;font-size:12px;opacity:.65;margin:6px 0 0}
 .pkmode #roombg{display:none}
@@ -4288,7 +4288,7 @@ function clrSheet(){if(!needMe())return;const s=house(SHOP_ID);if(!s)return toas
     save();updTix();toast(`出清撿到寶！${nm} 只要 🪙${pr}`);clrSheet();if(home&&isShopH(house(home.id)))renderFloor();shopBuyBg(x,pr,nm,1)})}
 // ================= 🏷️ v3.57：毛二街公仔寄賣（shop.cons，後端 v83） =================
 // 賣家自己定價 🪙200～3000（200 一跳），賣掉才進帳（寄信附金幣）；每人最多 20 隻；放滿兩週毛二街會問要不要 🪙100 賣給店家／改價／繼續放
-const CONS_PER=20,CONS_OLD=14*86400000,CONS_SHOP_P=100,CONS_PRICES=Array.from({length:15},(_,i)=>200+i*200);
+const CONS_PER=20,CONS_OLD=14*86400000,CONS_SHOP_P=100,CONS_MIN=200,CONS_MAX=3000;
 let CONSV={tab:'all',sort:'new'},CONS_ASKED=false;
 const consL=()=>{const s=house(SHOP_ID);return s&&Array.isArray(s.cons)?s.cons.filter(x=>x&&x.id&&ITEMS[x.item]):[]};
 const consNm=id=>(ITEMS[id]&&ITEMS[id].name)||'公仔';
@@ -4318,21 +4318,35 @@ function consSheet(tab,sort){if(!needMe())return;const s=house(SHOP_ID);if(!s)re
   S.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>consPrice(b.dataset.cp));
   S.querySelectorAll('[data-cb2]').forEach(b=>b.onclick=()=>consEdit(b.dataset.cb2,'back'));
   S.querySelectorAll('[data-cshop]').forEach(b=>b.onclick=()=>consEdit(b.dataset.cshop,'shop'))}
-const consPriceSel=(id,cur)=>`<input type="hidden" id="${id}" value="${cur}"><div class="cpg" data-for="${id}">${CONS_PRICES.map(p=>`<button type="button" class="${p===cur?'on':''}" data-v="${p}" onclick="consPV(this)">🪙${p}</button>`).join('')}</div>`,consPV=b=>{const g=b.parentNode;g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('#'+g.dataset.for).value=b.dataset.v;sfx&&sfx('tap')};
-// 從背包挑一隻公仔、選價錢
-function consPick(){const b=bag(),F=Object.keys(b).filter(id=>(b[id]||0)>0&&ITEMS[id]&&ITEMS[id].kind==='fig'&&/^bb\d+_\d{2}$/.test(id)).sort();
+// v3.66：可以一次選好幾隻（點一下 +1、到背包數量再點歸零），下一步變成清單逐一打價錢，上面有「統一價格」
+const consPriceSel=(id,cur)=>`<input type="number" inputmode="numeric" min="${CONS_MIN}" max="${CONS_MAX}" id="${id}" class="cpin" value="${cur||''}" placeholder="${CONS_MIN}～${CONS_MAX}">`,consPOk=v=>{const p=Math.floor(+v);return p>=CONS_MIN&&p<=CONS_MAX&&String(v).trim()!==''?p:0};
+let CPK={};
+function consPick(keep){const b=bag(),F=Object.keys(b).filter(id=>(b[id]||0)>0&&ITEMS[id]&&ITEMS[id].kind==='fig'&&/^bb\d+_\d{2}$/.test(id)).sort();
   if(!F.length)return toast('背包裡沒有可以寄賣的盲盒公仔');
-  openModal(`<h3 class="mh3">要寄賣哪一隻？</h3><p class="lead" style="text-align:center">只能寄賣背包裡的盲盒公仔（擺在家裡的要先收回背包）</p>
-    <div class="shopgrid consg">${F.map(id=>`<div class="si">${itemIcon(id)}<div class="sn">${esc(consNm(id))}</div><div class="sf">背包 ${b[id]}</div><button data-cpk="${id}">選這隻</button></div>`).join('')}</div>
-    <div class="row2" style="margin-top:12px"><button id="consbk">返回</button></div>`);
+  if(!keep)CPK={};const left=CONS_PER-consL().filter(x=>x.pid===DB.me.id).length,tot=()=>Object.values(CPK).reduce((a,n)=>a+n,0);
+  if(left<=0)return toast(`每個人最多寄賣 ${CONS_PER} 隻，先收回或等賣掉`);
+  openModal(`<h3 class="mh3">要寄賣哪些？</h3><p class="lead" style="text-align:center">點一下選一隻，同一款可以點好幾下<br><small>只能寄賣背包裡的盲盒公仔・還可以寄賣 ${left} 隻</small></p>
+    <div class="shopgrid consg">${F.map(id=>`<button class="si cpk${CPK[id]?' on':''}" data-cpk="${id}">${itemIcon(id)}<div class="sn">${esc(consNm(id))}</div><div class="sf">背包 ${b[id]}</div><b class="cpn">${CPK[id]?'×'+CPK[id]:''}</b></button>`).join('')}</div>
+    <div class="row2" style="margin-top:12px"><button id="consbk">返回</button><button class="primary" id="consnx">下一步（<span id="cpt">${tot()}</span> 隻）</button></div>`);
   $('#consbk').onclick=()=>consSheet();
-  $('#sheet').querySelectorAll('[data-cpk]').forEach(x=>x.onclick=()=>{const id=x.dataset.cpk;
-    openModal(`<div style="text-align:center">${itemIcon(id)}<h3>${esc(consNm(id))}</h3><p class="lead">要賣多少？賣掉了錢才會寄給你<br><small>放滿兩週沒賣掉，毛二街會問你要不要處理</small></p>${consPriceSel('cpp',1000)}</div>
-      <div class="row2" style="margin-top:12px"><button id="consbk2">返回</button><button class="primary" id="consok">放上去賣</button></div>`);
-    $('#consbk2').onclick=consPick;
-    $('#consok').onclick=async e=>{const p=+$('#cpp').value;e.target.disabled=true;
-      try{save();await new Promise(r=>setTimeout(r,1600));const x=await call('consList',Object.assign(cred(),{item:id,p}));bagAdd(id,-1);consSet(consL().concat([x]));sfx('coin');toast(`「${consNm(id)}」放上架了，🪙${p}`);CONSV.tab='mine';consSheet()}
-      catch(er){toast(er.message);e.target.disabled=false}}})}
+  $('#sheet').querySelectorAll('[data-cpk]').forEach(x=>x.onclick=()=>{const id=x.dataset.cpk,n=CPK[id]||0;
+    if(n>=b[id])delete CPK[id];else if(tot()>=left){toast(`最多只能再寄賣 ${left} 隻`);return}else CPK[id]=n+1;
+    x.classList.toggle('on',!!CPK[id]);x.querySelector('.cpn').textContent=CPK[id]?'×'+CPK[id]:'';$('#cpt').textContent=tot();sfx('tap')});
+  $('#consnx').onclick=()=>{if(!tot())return toast('先點要寄賣的公仔');consPriceList()}}
+function consPriceList(){const R=[];Object.keys(CPK).forEach(id=>{for(let k=0;k<CPK[id];k++)R.push(id)});
+  openModal(`<h3 class="mh3">幫每隻定價</h3><p class="lead" style="text-align:center">🪙${CONS_MIN}～${CONS_MAX}，自己打數字・賣掉了錢才會寄給你<br><small>放滿兩週沒賣掉，毛二街會問你要不要處理</small></p>
+    <div class="cpall"><span>統一價格</span><input type="number" inputmode="numeric" id="cpall" placeholder="${CONS_MIN}～${CONS_MAX}"><button id="cpallb">全部套用</button></div>
+    <div class="cplist">${R.map((id,k)=>`<div class="cprow">${itemIcon(id)}<div class="cpnm">${esc(consNm(id))}</div><span class="cpc">🪙</span><input type="number" inputmode="numeric" class="cpin" data-k="${k}" placeholder="價錢"></div>`).join('')}</div>
+    <div class="row2" style="margin-top:12px"><button id="consbk2">← 重選</button><button class="primary" id="consok">放上去賣（${R.length} 隻）</button></div>`);
+  $('#consbk2').onclick=()=>consPick(1);
+  const ins=[...$('#sheet').querySelectorAll('.cplist .cpin')];
+  $('#cpallb').onclick=()=>{const p=consPOk($('#cpall').value);if(!p)return toast(`統一價格要打 ${CONS_MIN}～${CONS_MAX}`);ins.forEach(i=>{i.value=p;i.classList.remove('bad')});sfx('tap')};
+  ins.forEach(i=>i.oninput=()=>i.classList.remove('bad'));
+  $('#consok').onclick=async e=>{let bad=0;const items=R.map((id,k)=>{const p=consPOk(ins[k].value);if(!p){bad++;ins[k].classList.add('bad')}return {item:id,p}});
+    if(bad)return toast(`還有 ${bad} 隻的價錢沒打好（${CONS_MIN}～${CONS_MAX}）`);
+    const bt=e.currentTarget;bt.disabled=true;bt.textContent='上架中…';
+    try{save();await new Promise(r=>setTimeout(r,1600));const L=await call('consListN',Object.assign(cred(),{items}));L.forEach(x=>bagAdd(x.item,-1));consSet(consL().concat(L));CPK={};sfx('coin');toast(`放上架了，共 ${L.length} 隻`);CONSV.tab='mine';consSheet()}
+    catch(er){toast(er.message);bt.disabled=false;bt.textContent=`放上去賣（${R.length} 隻）`}}}
 async function consBuy(id){const x=consL().find(y=>y.id===id),g=DB.game;if(!x)return consSheet();if((g.coins||0)<x.p)return toast('金幣不夠喔');
   const nm=consNm(x.item);
   openModal(`<div style="text-align:center">${itemIcon(x.item)}<h3>${esc(nm)}</h3><p class="lead">${esc(x.nick)} 寄賣的・🪙${x.p}<br>我的金幣：🪙${g.coins||0}</p></div><div class="row2"><button id="cbn">再想想</button><button class="primary" id="cby">買下來</button></div>`);
@@ -4341,8 +4355,8 @@ async function consBuy(id){const x=consL().find(y=>y.id===id),g=DB.game;if(!x)re
     try{await call('consBuy',Object.assign(cred(),{id,p:x.p,name:nm}));g.coins=Math.max(0,(g.coins||0)-x.p);bagAdd(x.item,1);consSet(consL().filter(y=>y.id!==id));save();updTix&&updTix();sfx('coin');toast(`買到「${nm}」了，放進背包囉`);consSheet()}
     catch(er){toast(er.message);sync(true).then(()=>consSheet()).catch(()=>{})}}}
 function consPrice(id){const x=consL().find(y=>y.id===id);if(!x)return consSheet();
-  openModal(`<div style="text-align:center">${itemIcon(x.item)}<h3>${esc(consNm(x.item))}</h3><p class="lead">改成多少？（改價後重新算兩週）</p>${consPriceSel('cpp2',x.p)}</div><div class="row2" style="margin-top:12px"><button id="cpb">返回</button><button class="primary" id="cpo">改好了</button></div>`);
-  $('#cpb').onclick=()=>consSheet();$('#cpo').onclick=()=>consEdit(id,'price',+$('#cpp2').value)}
+  openModal(`<div style="text-align:center">${itemIcon(x.item)}<h3>${esc(consNm(x.item))}</h3><p class="lead">改成多少？（改價後重新算兩週）</p><div class="cpall" style="justify-content:center"><span>🪙</span>${consPriceSel('cpp2',x.p)}</div></div><div class="row2" style="margin-top:12px"><button id="cpb">返回</button><button class="primary" id="cpo">改好了</button></div>`);
+  $('#cpb').onclick=()=>consSheet();$('#cpo').onclick=()=>{const p=consPOk($('#cpp2').value);if(!p)return toast(`價錢要打 ${CONS_MIN}～${CONS_MAX}`);consEdit(id,'price',p)}}
 async function consEdit(id,op,p){const x=consL().find(y=>y.id===id);if(!x)return consSheet();
   try{const r=await call('consEdit',Object.assign(cred(),{id,op,p}));
     if(op==='back'||op==='shop'){consSet(consL().filter(y=>y.id!==id));if(op==='back'){bagAdd(x.item,1);toast(`「${consNm(x.item)}」收回背包了`)}else{DB.game.coins=(DB.game.coins||0)+(+r.p||CONS_SHOP_P);save();updTix&&updTix();sfx('coin');toast(`賣給毛二街，拿到 🪙${r.p||CONS_SHOP_P}`)}}
@@ -7820,7 +7834,7 @@ function announceLetters(){if(!DB.me)return;let seen=[];try{seen=JSON.parse(loca
     sfx('gift');$('#lgopen').onclick=()=>openLetter(nw[0].id,()=>$('#bell').click())};
   setTimeout(go,1800)}
 // ================= 自動更新：發現新版本就重新載入 =================
-const APP_VER='v3.65';
+const APP_VER='v3.66';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
