@@ -1341,6 +1341,7 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
 .csort{display:flex;gap:6px;justify-content:center;margin:0 0 10px}.csort button{border:0;border-radius:999px;padding:4px 10px;font-size:12px;background:#f6eee2;color:#7a5a40}.csort button.on{background:#7a5a40;color:#fff}
 .si .cbt{display:flex;flex-direction:column;gap:4px;width:100%}.si .cbt button{font-size:12px;padding:5px 4px}.si.cold{box-shadow:0 0 0 2px #f0b35a inset}
 .csel{font-size:17px;padding:8px 12px;border-radius:10px;border:1px solid #d9c3a0;background:#fffaf2;color:#5a4030;margin-top:4px}
+.si .swh{font-size:10.5px;line-height:1.25;color:#b0772f;background:#fff3dd;border-radius:6px;padding:1px 4px;margin-top:2px}
 .qnext{text-align:center;font-size:12px;opacity:.65;margin:6px 0 0}
 .pkmode #roombg{display:none}
 #homewrap .home.pkmode{aspect-ratio:auto!important;width:100%;max-width:520px!important;flex:1 1 0!important;min-height:0;margin:0 auto}
@@ -5143,7 +5144,9 @@ function showClose(p,sel){if(p>=3&&p<6)return wallClose(p,sel);const h=house(SHV
 function showToyPick(p,i){const L=bagList('fig').concat(bagList('toy'));
   if(!L.length)return openModal(`<div style="text-align:center"><h3>背包裡沒有玩具</h3><p class="lead">去毛二街抽盲盒、去商店買玩具，或把家裡地上的玩具收回背包，就能擺進展示櫃了</p></div><div class="row2"><button id="shbk">← 回去</button></div>`),$('#shbk').onclick=()=>showClose(p,i);
   // v2.28：分成公仔、玩具兩區（原本混在一起，公仔一多玩具就被擠到最下面）
-  const F=bagList('fig'),T=bagList('toy'),grid=A=>`<div class="shopgrid">${A.map(([id,n])=>`<button class="si pick" data-t="${id}">${mkBtn(id)}${itemIcon(id,'big')}<div class="sn">${esc((ITEMS[id]||{}).name||id)}</div><div class="sf">×${n}</div></button>`).join('')}</div>`;
+  // v3.63：每款寫已經擺在哪一間展示間（展示間1／2／3）
+  const HS=(()=>{const h=houseRaw(SHV.hid),s=h&&showNorm(h.show),M={};if(!s)return M;[s,s.b,s.c].forEach((x,r)=>{if(!x||!Array.isArray(x.it))return;x.it.forEach(a=>(a||[]).forEach(id=>{if(!id)return;(M[id]=M[id]||[0,0,0])[r]++}))});return M})(),where=id=>{const c=HS[id];if(!c)return '';const t=c.map((n,r)=>n?`展示間${r+1}${n>1?'×'+n:''}`:'').filter(Boolean);return t.length?`<div class="swh">${t.join('・')}</div>`:''};
+  const F=bagList('fig'),T=bagList('toy'),grid=A=>`<div class="shopgrid">${A.map(([id,n])=>`<button class="si pick" data-t="${id}">${mkBtn(id)}${itemIcon(id,'big')}<div class="sn">${esc((ITEMS[id]||{}).name||id)}</div><div class="sf">×${n}</div>${where(id)}</button>`).join('')}</div>`;
   // v3.41：玩具、公仔可以收起來（記住開關），不用滑很久
   let FD={};try{FD=JSON.parse(localStorage.getItem('mhd_shfold')||'{}')}catch(e){}
   const sec=(k,t,A)=>`<button class="dcsec shfold${FD[k]?' off':''}" data-fold="${k}"><span>${t}</span><i><img src="assets/icon_tri_d.webp" alt="">${FD[k]?'展開':'收起'}</i></button><div class="shfb${FD[k]?' off':''}" data-fb="${k}">${grid(A)}</div>`;
@@ -7817,7 +7820,7 @@ function announceLetters(){if(!DB.me)return;let seen=[];try{seen=JSON.parse(loca
     sfx('gift');$('#lgopen').onclick=()=>openLetter(nw[0].id,()=>$('#bell').click())};
   setTimeout(go,1800)}
 // ================= 自動更新：發現新版本就重新載入 =================
-const APP_VER='v3.62';
+const APP_VER='v3.63';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
