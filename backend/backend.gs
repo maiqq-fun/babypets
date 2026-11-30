@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v82
+ * 毛很多 babypets 後端・整理版 v83
+ * v83：🌱 農田最多 10 格；🗄️ 第三間展示間（擴建 show3，🪙9000，slot sh3＝show.c）；🏷️ 毛二街公仔寄賣（shop.cons：每人最多 20 隻、🪙200～3000、賣掉寄信給賣家附金幣、放超過兩週可以 🪙100 賣給店家／改價／繼續放）。
  * v82：⚡ 每次同步時「熱心好厝邊」排行改用已經讀好的玩家資料，不再把所有玩家重讀一次（減少卡頓）。
  * v81：🏅 個人榮譽榜（每週排行前三名都記下來，舊的從排行榜信件補回來；動作 honors）；「熱心助人」改名「熱心好厝邊」。
  * v80：🤝 熱心助人排行（旅客委託完成數，累積不歸零；每週前三名寄獎盃，獎盃造型每週換，快用完時寄信提醒島主）；💼 打工闖禍要賠償（前端先跳通知、按了才扣）；🌱 肥料（一批作物最多施 2 次，每次快 1 小時）。
@@ -145,7 +146,7 @@ function doPost(e) {
     } else {
       lock.waitLock(25000); got = true;
       resetCache_();
-      if ((req.slot === 'f3' || req.slot === 'sh2') && req.houseId) SLOT_ = { k: req.slot, hid: String(req.houseId) };
+      if ((req.slot === 'f3' || req.slot === 'sh2' || req.slot === 'sh3') && req.houseId) SLOT_ = { k: req.slot, hid: String(req.houseId) };
       const fn = ACTIONS[req.action];
       if (!fn) throw new Error('不認識的動作：' + req.action);
       out = { ok: true, data: fn(req) };
@@ -250,7 +251,7 @@ const SHOW_RK_ = ['room', 'pos', 'it', 'wsh', 'wcb', 'wfr', 'wfp', 'wfa', 'neon'
 function slotSwap_(h, k) {
   const sw = (o, a, b) => { const t = o[a]; o[a] = o[b]; o[b] = t; if (o[a] === undefined) delete o[a]; if (o[b] === undefined) delete o[b]; };
   if (k === 'f3') { sw(h, 'room2', 'room3'); sw(h, 'toys2', 'toys3'); sw(h, 'inn', 'innb'); sw(h, 'floor2', 'inn2'); if (h.show && typeof h.show === 'object') sw(h.show, 'f2', 'f2b'); }
-  else if (k === 'sh2' && h.show && typeof h.show === 'object' && h.show.b && typeof h.show.b === 'object') { const s = h.show, b = s.b; SHOW_RK_.forEach(x => { const t = s[x]; s[x] = b[x]; b[x] = t; if (s[x] === undefined) delete s[x]; if (b[x] === undefined) delete b[x]; }); }
+  else if ((k === 'sh2' || k === 'sh3') && h.show && typeof h.show === 'object') { const F = k === 'sh3' ? 'c' : 'b', s = h.show, b = s[F]; if (b && typeof b === 'object') SHOW_RK_.forEach(x => { const t = s[x]; s[x] = b[x]; b[x] = t; if (s[x] === undefined) delete s[x]; if (b[x] === undefined) delete b[x]; }); }   // v83：sh3＝第三間（show.c）
   return h;
 }
 // v68：放掉排隊鎖之前，先把這次寫的東西真的存進試算表（不然下一個人可能讀到舊的，再整列蓋回去）
@@ -783,6 +784,9 @@ function shop_() {
 }
 function isMgr_(pid) { const s = get_('houses', SHOP_ID_); return !!(s && pid && Array.isArray(s.mgr) && s.mgr.indexOf(String(pid)) >= 0); }
 function mustMgr_(req) { if (!isMgr_(req.playerId)) throw new Error('只有毛二街店長可以這樣做'); return shop_(); }
+const CONS_MIN_ = 200, CONS_MAX_ = 3000, CONS_STEP_ = 200, CONS_PER_ = 20, CONS_OLD_ = 14 * 86400000, CONS_SHOP_P_ = 100;
+function consL_(s) { return Array.isArray(s.cons) ? s.cons.filter(x => x && x.id) : []; }
+function consPriceOk_(p) { if (!(p >= CONS_MIN_ && p <= CONS_MAX_ && p % CONS_STEP_ === 0)) throw new Error('價錢要在 🪙200～3000 之間（200 一跳）'); }
 function shopItemOk_(t, item) { return (t === 'acc' || t === 'item') && /^[a-z0-9_]{1,20}$/i.test(String(item || '')); }
 const CLR_N_ = 6, CLR_Q_MAX_ = 30;
 function shopTrim_(stock, s) {   // 架上最多 40 樣，滿了先移掉最舊的「店家補貨」；v72：擠下來的放進出清候補
@@ -990,7 +994,7 @@ const ACTIONS = {
     if (p.room2 && Number(h.floor2)) h.room2 = accId_(p.room2) || h.room2;
     if (p.rn && typeof p.rn === 'object') {   // v76：民宿、展示間的名字（f2／f3／sh／sh2，空白＝用原本的名字）
       const rn = h.rn && typeof h.rn === 'object' ? h.rn : {};
-      ['f2', 'f3', 'sh', 'sh2'].forEach(k => { if (p.rn[k] !== undefined) { const v = String(p.rn[k] || '').trim().slice(0, 8); if (v) rn[k] = v; else delete rn[k]; } });
+      ['f2', 'f3', 'sh', 'sh2', 'sh3'].forEach(k => { if (p.rn[k] !== undefined) { const v = String(p.rn[k] || '').trim().slice(0, 8); if (v) rn[k] = v; else delete rn[k]; } });
       h.rn = rn;
     }
     if (p.newPw) h.pw = p.newPw;
@@ -1534,6 +1538,43 @@ const ACTIONS = {
     feed_(`💎 ${me.nick} 把公仔高價賣給毛二街，拿到 🪙${it.p}！`);
     return { p: it.p };
   },
+  // ---------- 🏷️ v83：公仔寄賣（毛二街）：賣家自己定價，賣掉寄信附金幣給賣家 ----------
+  consList(req) {
+    const me = resident_(req), s = shop_(), item = String(req.item || ''), p = Math.floor(Number(req.p)), L = consL_(s);
+    if (!/^bb\d+_\d{2}$/.test(item)) throw new Error('只能寄賣盲盒公仔');
+    consPriceOk_(p);
+    if (L.filter(x => x.pid === me.id).length >= CONS_PER_) throw new Error(`每個人最多寄賣 ${CONS_PER_} 隻，先收回或等賣掉`);
+    const bag = (me.game && me.game.bag && typeof me.game.bag === 'object') ? me.game.bag : {};
+    if (!(Number(bag[item]) > 0)) throw new Error('背包裡沒有這隻公仔（剛拿到的話等幾秒再試）');
+    const x = { id: uid_(), item: item, p: p, pid: me.id, nick: me.nick, at: Date.now() };
+    L.push(x); s.cons = L; put_('houses', s);
+    return x;
+  },
+  consBuy(req) {
+    const me = resident_(req), s = shop_(), L = consL_(s), x = L.find(y => y.id === String(req.id || ''));
+    if (!x) throw new Error('慢了一步，這隻已經被買走或收回了');
+    if (x.pid === me.id) throw new Error('這是你自己寄賣的，可以按「收回」');
+    if (Number(req.p) !== x.p) throw new Error('賣家剛剛改了價錢，重新看看');
+    s.cons = L.filter(y => y.id !== x.id); put_('houses', s);
+    const nm = String(req.name || '公仔').slice(0, 20);
+    put_('letters', { id: uid_(), to: x.pid, title: '🏷️ 寄賣的公仔賣掉了', body: `你在毛二街寄賣的「${nm}」被 ${me.nick} 用 🪙${x.p} 買走了，錢在這封信裡，記得領喔！`,
+      at: Date.now(), coins: x.p, tickets: 0, item: '', n: 0, read: [], claimed: [], hidden: [] });
+    notify_([x.pid], 'letter', `🏷️ 你寄賣的「${nm}」賣掉了！`);
+    return { item: x.item, p: x.p };
+  },
+  consEdit(req) {   // op：back 收回／price 改價／keep 繼續放／shop 放超過兩週賣給店家 🪙100
+    const me = resident_(req), s = shop_(), L = consL_(s), x = L.find(y => y.id === String(req.id || '')), op = String(req.op || '');
+    if (!x) throw new Error('這隻已經賣掉或收回了');
+    if (x.pid !== me.id) throw new Error('這不是你寄賣的');
+    let out = { item: x.item };
+    if (op === 'back') s.cons = L.filter(y => y.id !== x.id);
+    else if (op === 'price') { const p = Math.floor(Number(req.p)); consPriceOk_(p); x.p = p; x.at = Date.now(); s.cons = L; out.p = p; }
+    else if (op === 'keep') { x.at = Date.now(); s.cons = L; }
+    else if (op === 'shop') { if (Date.now() - Number(x.at) < CONS_OLD_) throw new Error('放滿兩週才能賣給毛二街'); s.cons = L.filter(y => y.id !== x.id); out.p = CONS_SHOP_P_; }
+    else throw new Error('不知道要做什麼');
+    put_('houses', s);
+    return out;
+  },
   // 每天補貨：當天第一個進店的人帶 3 樣上來，一天只收一次
   shopRestock(req) {
     resident_(req);
@@ -1907,6 +1948,7 @@ const ACTIONS = {
     if (kind === 'show' && h.show && typeof h.show === 'object') throw new Error('你家已經有展示間了');
     if (kind === 'inn2') { if (!Number(h.floor2)) throw new Error('要先有民宿才能蓋第二間'); if (Number(h.inn2)) throw new Error('你家已經有第二間民宿了'); }
     if (kind === 'show2') { if (!h.show || typeof h.show !== 'object') throw new Error('要先有展示間才能蓋第二間'); if (h.show.b) throw new Error('你家已經有第二間展示間了'); }
+    if (kind === 'show3') { if (!h.show || typeof h.show !== 'object' || !h.show.b) throw new Error('要先有第二間展示間才能蓋第三間'); if (h.show.c) throw new Error('你家已經有第三間展示間了'); }
     const APL = all_('apply');
     if (APL.some(a => a.houseId === h.id && a.st === 'wait' && (kind === 'renew' || a.kind === kind))) throw new Error('你家已經有一張申請在等島主看了');
     let style = 0;
@@ -1924,6 +1966,7 @@ const ACTIONS = {
       else if (kind === 'show') h.show = showNorm_(null);
       else if (kind === 'inn2') { h.inn2 = 1; h.room3 = h.room3 || 'basic1'; h.toys3 = Array.isArray(h.toys3) ? h.toys3 : []; h.innb = { at: now }; }
       else if (kind === 'show2') { const s = showNorm_(h.show); s.b = { room: 'basic' }; h.show = showNorm_(s); }
+      else if (kind === 'show3') { const s = showNorm_(h.show); s.c = { room: 'basic' }; h.show = showNorm_(s); }
       else h.farm = { n: FARM_N0_, p: [] };
       put_('houses', h);
       a.st = 'ok'; a.doneAt = now; a.reply = '';
@@ -2085,14 +2128,15 @@ const ACTIONS = {
 
 
 // ================= 📐 擴建：民宿＋農田（v33） =================
-const EXP_COST_ = 1000, EXP_LV_ = 7, INN_CAP_H_ = 12, FARM_N0_ = 4, FARM_MAX_ = 6, FARM_GROW_H_ = 8, FARM_WATER_MAX_ = 3;
+const EXP_COST_ = 1000, EXP_LV_ = 7, INN_CAP_H_ = 12, FARM_N0_ = 4, FARM_MAX_ = 10, FARM_GROW_H_ = 8, FARM_WATER_MAX_ = 3;
 const CROPS_ = { tomato: 1, pumpkin: 1, apple: 1 };
-const EXP_NAME_ = { floor2: '民宿', farm: '農田', show: '展示間', renew: '都更・外牆整修', inn2: '第二間民宿', show2: '第二間展示間' };
+const EXP_NAME_ = { floor2: '民宿', farm: '農田', show: '展示間', renew: '都更・外牆整修', inn2: '第二間民宿', show2: '第二間展示間', show3: '第三間展示間' };
 const EXP2_COST_ = [3000, 6000];   // v76：第二間民宿／展示間，這個家第 1 次加蓋 3000、第 2 次 6000
 const exp2N_ = h => (Number(h.inn2) ? 1 : 0) + (h.show && typeof h.show === 'object' && h.show.b ? 1 : 0);
 const SHOW_COST_ = 1500;
 const RENEW_COST_ = 500, RENEW_LV_ = 7, RENEW_DAYS_ = 30;
-const expCost_ = (k, h) => k === 'renew' ? RENEW_COST_ : k === 'show' ? SHOW_COST_ : (k === 'inn2' || k === 'show2') ? EXP2_COST_[Math.min(1, h ? exp2N_(h) : 0)] : EXP_COST_;
+const SHOW3_COST_ = 9000;
+const expCost_ = (k, h) => k === 'show3' ? SHOW3_COST_ : k === 'renew' ? RENEW_COST_ : k === 'show' ? SHOW_COST_ : (k === 'inn2' || k === 'show2') ? EXP2_COST_[Math.min(1, h ? exp2N_(h) : 0)] : EXP_COST_;
 const expLv_ = k => k === 'renew' ? RENEW_LV_ : EXP_LV_;
 // 都更要換的款式：1～42、不是現在的、島上沒人用、也沒有別家正在申請
 function renewStyleOk_(h, style) {
@@ -2531,10 +2575,12 @@ function showNorm_(s) {
     s.f2 = { w: arr(f.w, ok), fp: arr(f.fp, x => String(x || '').slice(0, 40)), fa: arr(f.fa, x => Number(x) || 0) };
     if (s.f2b && typeof s.f2b === 'object') { const g = s.f2b; s.f2b = { w: arr(g.w, ok), fp: arr(g.fp, x => String(x || '').slice(0, 40)), fa: arr(g.fa, x => Number(x) || 0) }; } else delete s.f2b;
   }
-  if (s.b && typeof s.b === 'object') {   // v76：第二間展示間只存擺設（裝潢、櫃子、牆面），倉庫共用
-    const t = showNorm_(Object.assign({}, s.b, { rooms: s.rooms, cabs: s.cabs, wo: s.wo, f2: null, b: null, f2b: null, hon: null })), b = {};
-    SHOW_RK_.forEach(k => { b[k] = t[k]; }); s.b = b;
-  } else delete s.b;
+  ['b', 'c'].forEach(F => {   // v76：第二間展示間（b）、v83：第三間（c）只存擺設（裝潢、櫃子、牆面），倉庫共用
+    if (s[F] && typeof s[F] === 'object') {
+      const t = showNorm_(Object.assign({}, s[F], { rooms: s.rooms, cabs: s.cabs, wo: s.wo, f2: null, b: null, c: null, f2b: null, hon: null })), b = {};
+      SHOW_RK_.forEach(k => { b[k] = t[k]; }); s[F] = b;
+    } else delete s[F];
+  });
   s.neon = s.neon && typeof s.neon === 'object' && s.neon.t ? { t: String(s.neon.t).slice(0, 12), c: NEON_C_.indexOf(s.neon.c) >= 0 ? s.neon.c : 'pink' } : null;
   s.hon = Array.isArray(s.hon) ? s.hon.slice(0, 30) : [];
   return s;
@@ -2573,9 +2619,9 @@ Object.assign(ACTIONS, {
     const okSlot = () => { if (!(pos >= 0 && pos < SHOW_IT_)) throw new Error('沒有這個位置'); const cap = wallCap_(s, pos); if (!cap) throw new Error(pos < 3 ? '這裡還沒有櫃子' : '這裡還沒有層板'); if (!(i >= 0 && i < cap)) throw new Error('沒有這一格'); };
     const W = { sh: WSH_P_, cb: WCB_P_, fr: WFR_P_ }, kind = String(req.kind || ''), row = Math.floor(Number(req.row)), busy = p => s.it[p].some(Boolean);
     const wFree = (k, wid, ex, exF2) => (Number(s.wo[k + ':' + wid]) || 0) - (k === 'sh' ? s.wsh : k === 'fr' ? s.wfr : [s.wcb]).filter((x, r) => x === wid && r !== ex).length - s.f2.w.filter((x, r) => x === k + ':' + wid && r !== exF2).length
-      - (s.b ? (k === 'sh' ? s.b.wsh : k === 'fr' ? s.b.wfr : [s.b.wcb]).filter(x => x === wid).length : 0) - (s.f2b ? s.f2b.w.filter(x => x === k + ':' + wid).length : 0);   // v76：另一間展示間、另一間民宿掛著的也算
+      - ['b', 'c'].reduce((n, F) => n + (s[F] ? (k === 'sh' ? s[F].wsh : k === 'fr' ? s[F].wfr : [s[F].wcb]).filter(x => x === wid).length : 0), 0) - (s.f2b ? s.f2b.w.filter(x => x === k + ':' + wid).length : 0);   // v76：另一間展示間、另一間民宿掛著的也算
     const shBusy2 = r => (Array.isArray(h.toys2) ? h.toys2 : []).some(t => t.w !== undefined && t.w !== null && t.w !== '' && Number(t.w) === r);
-    const free = (cid, except) => (Number(s.cabs[cid]) || 0) - s.pos.filter((c, k) => c === cid && k !== except).length - (s.b ? s.b.pos.filter(c => c === cid).length : 0);
+    const free = (cid, except) => (Number(s.cabs[cid]) || 0) - s.pos.filter((c, k) => c === cid && k !== except).length - ['b', 'c'].reduce((n, F) => n + (s[F] ? s[F].pos.filter(c => c === cid).length : 0), 0);
     let brag = '', shelf = null;
     if (op === 'buyRoom') {
       const cr = shRoom_(id);
