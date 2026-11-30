@@ -4768,8 +4768,8 @@ function renderF2(){const v=$('#f2v');if(!v||!F2)return;const h=house(F2.hid),st
   (F2.b?[]:petsOf(h.id).filter(up2)).forEach((p,i)=>{const key='f2p:'+h.id+':'+(p.id||p.name),P0=GPOS[key]||(GPOS[key]={x:300+i*160,y:1080});f2w(walker(st,petBody(p),P0.x,P0.y,200,p.name,el=>{sayOn(el,['民宿好好玩！','這裡是我的秘密基地','旅客好多喔～',`${p.name} 在民宿玩～`][Math.floor(Math.random()*4)]);if(DB.me&&Math.random()<.5)earn('pat')},wearHTML(p)),key)});
   if(!gn&&!(h.toys2||[]).length){const tip=document.createElement('div');tip.className='f2hint';tip.textContent=fam?'民宿空空的，擺些玩具家具，旅客就會來住了':'民宿還在布置中';st.appendChild(tip)}
   const j=document.createElement('button');j.className='rentjar noic';j.id='rentjar';st.appendChild(j);j.onclick=e=>{e.stopPropagation();fam?collectRent():innInfo()};updRent();
-  if(F2.placing){v.querySelector('.cbtns').innerHTML='<button class="act" id="f2x">✕ 取消擺放</button>';$('#f2x').onclick=()=>{F2.placing=null;renderF2()};return}
-  v.querySelector('.cbtns').innerHTML=fam?`<button class="act" id="f2toy">🧸 擺設</button><button class="act" id="f2bg">🎨 背景</button><button class="act" id="f2rent"><img class="mic" src="assets/icon_rent.webp" alt="">收租</button><div class="cbpair"><button class="act" id="f2info"><img class="mic" src="assets/icon_comfort.webp" alt="">${c}</button><button class="act cbrn" id="f2rn" aria-label="改名字">✏️</button></div>`
+  const f2cb=v.querySelector('.cbtns');if(F2.placing){if(!f2cb.style.minHeight)f2cb.style.minHeight=f2cb.offsetHeight+'px';f2cb.innerHTML='<button class="act" id="f2x">✕ 取消擺放</button>';$('#f2x').onclick=()=>{F2.placing=null;renderF2()};return}
+  f2cb.style.minHeight='';v.querySelector('.cbtns').innerHTML=fam?`<button class="act" id="f2toy">🧸 擺設</button><button class="act" id="f2bg">🎨 背景</button><button class="act" id="f2rent"><img class="mic" src="assets/icon_rent.webp" alt="">收租</button><div class="cbpair"><button class="act" id="f2info"><img class="mic" src="assets/icon_comfort.webp" alt="">${c}</button><button class="act cbrn" id="f2rn" aria-label="改名字">✏️</button></div>`
     :`<button class="act" id="f2info"><img class="mic" src="assets/icon_comfort.webp" alt="">舒適度 ${c}</button>`;
   if($('#f2toy'))$('#f2toy').onclick=f2Placer;if($('#f2bg'))$('#f2bg').onclick=f2Bg;if($('#f2rent'))$('#f2rent').onclick=collectRent;if($('#f2rn'))$('#f2rn').onclick=()=>roomRename(h.id,F2.b?'f3':'f2');$('#f2info').onclick=innInfo}
 function updRent(){const j=$('#rentjar');if(!j||!F2)return;const h=house(F2.hid),n=rentNow(h),full=n>=Math.floor(INN_CAP_H*rentRate(h))&&n>0;
@@ -7868,7 +7868,7 @@ function announceLetters(){if(!DB.me)return;let seen=[];try{seen=JSON.parse(loca
     sfx('gift');$('#lgopen').onclick=()=>openLetter(nw[0].id,()=>$('#bell').click())};
   setTimeout(go,1800)}
 // ================= 自動更新：發現新版本就重新載入 =================
-const APP_VER='v3.71';
+const APP_VER='v3.72';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
