@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v83
+ * 毛很多 babypets 後端・整理版 v84
+ * v84：🧱 展示間牆面樣式（show.wm：''＝相框牆、s2＝兩排層板 4 塊、s3＝三排層板 6 塊；層板 2～5 的玩具放在 it[8～11]）。
  * v83：🌱 農田最多 10 格；🗄️ 第三間展示間（擴建 show3，🪙9000，slot sh3＝show.c）；🏷️ 毛二街公仔寄賣（shop.cons：每人最多 20 隻、🪙200～3000、賣掉寄信給賣家附金幣、放超過兩週可以 🪙100 賣給店家／改價／繼續放）。
  * v82：⚡ 每次同步時「熱心好厝邊」排行改用已經讀好的玩家資料，不再把所有玩家重讀一次（減少卡頓）。
  * v81：🏅 個人榮譽榜（每週排行前三名都記下來，舊的從排行榜信件補回來；動作 honors）；「熱心助人」改名「熱心好厝邊」。
@@ -247,7 +248,7 @@ let SS_ = null, C_ = {};
 function resetCache_() { C_ = {}; }
 // v76：第二間民宿／展示間。SLOT_ = { k:'f3'|'sh2', hid }；讀這個家時把第二間換到原本的欄位，存回去前換回來（換兩次＝原樣）
 let SLOT_ = null, SLOTW_ = [];
-const SHOW_RK_ = ['room', 'pos', 'it', 'wsh', 'wcb', 'wfr', 'wfp', 'wfa', 'neon'];
+const SHOW_RK_ = ['room', 'pos', 'it', 'wsh', 'wcb', 'wfr', 'wfp', 'wfa', 'neon', 'wm'];
 function slotSwap_(h, k) {
   const sw = (o, a, b) => { const t = o[a]; o[a] = o[b]; o[b] = t; if (o[a] === undefined) delete o[a]; if (o[b] === undefined) delete o[b]; };
   if (k === 'f3') { sw(h, 'room2', 'room3'); sw(h, 'toys2', 'toys3'); sw(h, 'inn', 'innb'); sw(h, 'floor2', 'inn2'); if (h.show && typeof h.show === 'object') sw(h.show, 'f2', 'f2b'); }
@@ -2543,13 +2544,14 @@ const SHOW_CABS_ = { wood: 300, plain: 600, butter: 600, sky: 600, peach: 600, l
 const SHOW_ROOM_N_ = { basic: '溫馨木地板', lilac: '薰衣草', mint: '薄荷條紋', steel: '工業風', space: '星空宇宙', pink: '粉紅公主', stone: '奶茶石屋', latte: '拿鐵格紋', ufo: '紫色太空喵', moonblue: '藍色月光', sunny: '奶油黃小舖', holo5: '夢幻鐳射', drip5: '紫綠奶油', bluecafe5: '藍格咖啡', gingham5: '格子窗簾', retro5: '復古花朵', bowpink5: '粉紅蝴蝶結', popart5: '普普色塊', pastel5: '粉彩花毯', mcm5: '復古唱片行', mintdot5: '薄荷點點', skydot5: '天空雲朵' };
 const SHOW_CAB_N_ = { wood: '木頭腳掌', plain: '簡約原木', butter: '奶油黃', sky: '天空藍', peach: '蜜桃粉', lilac: '薰衣草紫', steel: '不鏽鋼', cat: '貓咪薄荷', princess: '公主蝴蝶結', noir: '黑金星球', pearl: '珍珠白金' , star2: '星星薄荷', bow2: '粉紅蝴蝶結', catlilac2: '紫色貓耳', cloud2: '天空雲朵', royal2: '皇家粉金', angel2: '天使雲朵', catshop2: '貓咪小舖', garden2: '花園小屋', blackcat2: '黑貓', space2: '太空艙', bat2: '蝙蝠骷髏', game2: '遊戲機', robocat4: '機械貓', moonstage4: '月亮舞台', whale4: '鯨魚海洋', carousel4: '旋轉木馬', planet4: '星球太空', cake4: '草莓蛋糕', logcat4: '森林貓窩', pearl4: '貝殼珍珠', torii4: '和風神社', witch4: '魔法學院', snow4: '冰雪北極熊', tiki4: '夏日海灘', castle4: '萬聖城堡', candy4: '糖果屋', rainbow4: '彩虹雲朵', steam4: '蒸氣齒輪', garage4: '工具車庫', astro4: '太空貓', gamer4: '電競玩家', camp4: '露營小屋', band4: '搖滾樂團', street4: '街頭滑板', lab4: '實驗室', study4: '星象書房'};
 // v60：櫃子 3 → 5 個。it 的位置：0～2 原本的櫃子、3～4 層板、5 壁櫃、6～7 新的兩個櫃子（櫃子位置 3、4）
-const SHOW_N_ = 20, SHOW_POS_ = 5, SHOW_CAB_MAX_ = 30, SHOW_IT_ = 8;
+const SHOW_N_ = 20, SHOW_POS_ = 5, SHOW_CAB_MAX_ = 30, SHOW_IT_ = 12;
+const shN_ = s => s.wm === 's3' ? 6 : s.wm === 's2' ? 4 : 2, shIt_ = k => k < 2 ? 3 + k : 6 + k, itSh_ = p => p === 3 || p === 4 ? p - 3 : p >= 8 && p <= 11 ? p - 6 : -1;   // v84
 const cabIt_ = p => p < 3 ? p : p + 3;
 const WSH_P_ = {"wood": 1000, "white": 1000, "metal": 1000, "checker": 1500, "cherry": 1500, "cloud": 1500, "drip": 1500, "holo": 1500, "lamp": 1500, "moon": 1500, "mushroom": 1500, "navy": 1500, "neon": 1500, "pinkbow": 1500, "pinkglass": 1500, "pipe": 1500, "planet": 1500, "rail": 1500, "scallop": 1500, "snow": 1500, "ufo": 1500, "cloud2": 1000, "bow2": 1000, "bear2": 1000, "skycloud2": 1000, "star2": 1000, "blackcat2": 1000, "creampaw3": 1500, "sagebow3": 1500, "terrazzo3": 1000, "gingham3": 1500, "creammoon3": 1500, "sprinkle3": 1000, "pinkdrip3": 1000, "redpaw3": 1500, "rainbow3": 1500, "saturn3": 1500, "angelcat3": 1500, "cherrymint3": 1500, "angelheart3": 1500, "catawning4": 1000, "planetarch4": 1000, "torii4": 1500, "castle4": 1500, "snowarch4": 1000, "tiki4": 1500, "catwood4": 1500, "galaxy4": 1500, "cafe4": 1500, "metal4": 1500, "ice4": 1500, "forest4": 1500, "mooncloud4": 1000, "vine4": 1000, "cyber4": 1000, "circus4": 1500, "wave4": 1000, "steam4": 1500, "witch4": 1500, "shell4": 1500, "fort4": 1500, "cake4": 1500, "gamepad4": 1500, "ruins4": 1500, "factory4": 1500, "camp4": 1500, "lab4": 1500, "moonbase4": 1500, "dj4": 1500, "pirate4": 1500}, WFR_P_ = {"wood": 300, "gold": 300, "moon": 800, "game": 800, "catring": 800, "calico": 800, "game2": 800, "globe": 800, "mecha": 800, "polaroid": 800, "chainheart": 800, "cattv": 800, "starchain": 800, "clapper": 800, "navybow": 800, "navywave": 800, "porthole": 800, "creamwave": 800, "creamarch": 800, "creamring": 800, "pinkarch": 800, "pinkcat": 800, "pinkheart": 800, "cloud2": 800, "wings2": 800, "catlilac2": 800, "space2": 800, "star2": 800, "gamer2": 800, "tabby2": 800, "moon2": 800, "headset2": 800, "ufo2": 800, "rainbow2": 800, "tv2": 800, "cake5": 800, "space5": 800, "forest5": 800, "ocean5": 800, "xmas5": 800, "daisy5": 800, "cat5": 800, "rainbow5": 800, "tv5": 800, "cow5": 800, "gameboy5": 800, "tulip5": 800, "astro5": 1000, "toast5": 800, "dolphin5": 800, "circus5": 1000, "curtain5": 1000, "movie5": 1000}, WCB_P_ = {"cat": 1500, "purple": 1500, "shop": 1500}, WCB_N_ = {"cat": 9, "purple": 6, "shop": 6};
 const NEON_C_ = ['pink', 'blue', 'yellow', 'purple', 'mint', 'white'];
 // 島主上傳的展示間背景（rooms 裡類別 SH）
 function shRoom_(id) { return roomsView_().find(r => r.id === id && r.r === 'SH') || null; }
-const wallCap_ = (s, p) => p >= 6 ? (s.pos[p - 3] ? SHOW_N_ : 0) : p < 3 ? (s.pos[p] ? SHOW_N_ : 0) : p < 5 ? (s.wsh[p - 3] ? 5 : 0) : (s.wcb ? WCB_N_[s.wcb] : 0);
+const wallCap_ = (s, p) => { const k = itSh_(p); return k >= 0 ? (k < shN_(s) && s.wsh[k] ? 5 : 0) : (p === 6 || p === 7) ? (s.pos[p - 3] ? SHOW_N_ : 0) : p < 3 ? (s.pos[p] ? SHOW_N_ : 0) : p === 5 ? (s.wcb && !s.wm ? WCB_N_[s.wcb] : 0) : 0; };
 const has_ = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 function showNorm_(s) {
   s = s && typeof s === 'object' ? s : {};
@@ -2565,7 +2567,7 @@ function showNorm_(s) {
   s.wo = s.wo && typeof s.wo === 'object' && !Array.isArray(s.wo) ? s.wo : {};
   const two = (a, D, n) => { n = n || 2; a = Array.isArray(a) ? a.slice(0, n) : []; while (a.length < n) a.push('');   // v63：相框 2 → 4 個（右半邊也能掛）
   return a.map(x => has_(D, x) ? x : ''); };
-  s.wsh = two(s.wsh, WSH_P_); s.wcb = has_(WCB_P_, s.wcb) ? s.wcb : ''; s.wfr = two(s.wfr, WFR_P_, 4);
+  s.wsh = two(s.wsh, WSH_P_, 6); s.wm = s.wm === 's2' || s.wm === 's3' ? s.wm : ''; s.wcb = has_(WCB_P_, s.wcb) ? s.wcb : ''; s.wfr = two(s.wfr, WFR_P_, 4);
   s.wfp = Array.isArray(s.wfp) ? s.wfp.slice(0, 4).map(x => String(x || '')) : []; while (s.wfp.length < 4) s.wfp.push('');
   s.wfa = Array.isArray(s.wfa) ? s.wfa.slice(0, 4).map(x => Number(x) || 0) : []; while (s.wfa.length < 4) s.wfa.push(0);
   {  // v70：民宿牆面，每個位置是 'sh:款式' 或 'fr:款式' 或空的
@@ -2616,7 +2618,7 @@ Object.assign(ACTIONS, {
     if (!h.show || typeof h.show !== 'object') throw new Error('這個家還沒有展示間');
     const s = showNorm_(h.show), op = String(req.op || ''), id = String(req.id || ''), pos = Math.floor(Number(req.pos)), i = Math.floor(Number(req.i));
     const okPos = () => { if (!(pos >= 0 && pos < SHOW_POS_)) throw new Error('沒有這個位置'); };
-    const okSlot = () => { if (!(pos >= 0 && pos < SHOW_IT_)) throw new Error('沒有這個位置'); const cap = wallCap_(s, pos); if (!cap) throw new Error(pos < 3 ? '這裡還沒有櫃子' : '這裡還沒有層板'); if (!(i >= 0 && i < cap)) throw new Error('沒有這一格'); };
+    const okSlot = () => { if (!(pos >= 0 && pos < SHOW_IT_)) throw new Error('沒有這個位置'); const cap = wallCap_(s, pos); if (!cap) throw new Error(itSh_(pos) < 0 && pos !== 5 ? '這裡還沒有櫃子' : '這裡還沒有層板'); if (!(i >= 0 && i < cap)) throw new Error('沒有這一格'); };
     const W = { sh: WSH_P_, cb: WCB_P_, fr: WFR_P_ }, kind = String(req.kind || ''), row = Math.floor(Number(req.row)), busy = p => s.it[p].some(Boolean);
     const wFree = (k, wid, ex, exF2) => (Number(s.wo[k + ':' + wid]) || 0) - (k === 'sh' ? s.wsh : k === 'fr' ? s.wfr : [s.wcb]).filter((x, r) => x === wid && r !== ex).length - s.f2.w.filter((x, r) => x === k + ':' + wid && r !== exF2).length
       - ['b', 'c'].reduce((n, F) => n + (s[F] ? (k === 'sh' ? s[F].wsh : k === 'fr' ? s[F].wfr : [s[F].wcb]).filter(x => x === wid).length : 0), 0) - (s.f2b ? s.f2b.w.filter(x => x === k + ':' + wid).length : 0);   // v76：另一間展示間、另一間民宿掛著的也算
@@ -2665,16 +2667,16 @@ Object.assign(ACTIONS, {
       if (!W[kind] || !has_(W[kind], id)) throw new Error('沒有這個商品');
       if (Object.keys(s.wo).reduce((a, k) => a + (Number(s.wo[k]) || 0), 0) >= 60) throw new Error('倉庫放不下了');
       s.wo[kind + ':' + id] = (Number(s.wo[kind + ':' + id]) || 0) + 1;
-      if (kind === 'sh' && !s.wcb) { const e = s.wsh.indexOf(''); if (e >= 0) s.wsh[e] = id; }
-      else if (kind === 'cb' && !s.wcb && !busy(3) && !busy(4)) { s.wsh = ['', '']; s.wcb = id; }
-      else if (kind === 'fr') { const e = s.wfr.indexOf(''); if (e >= 0) s.wfr[e] = id; }
+      if (kind === 'sh' && !s.wcb) { const e = s.wsh.slice(0, shN_(s)).indexOf(''); if (e >= 0) s.wsh[e] = id; }
+      else if (kind === 'cb' && !s.wm && !s.wcb && !busy(3) && !busy(4)) { s.wsh[0] = s.wsh[1] = ''; s.wcb = id; }
+      else if (kind === 'fr' && !s.wm) { const e = s.wfr.indexOf(''); if (e >= 0) s.wfr[e] = id; }
       if (W[kind][id] >= 1500) brag = `✨ 「${h.name}」的展示間牆上多了新裝飾！`;
     } else if (op === 'setW') {
       if (!W[kind]) throw new Error('不知道要放什麼');
       if (id && !has_(W[kind], id)) throw new Error('沒有這一款');
       if (kind === 'sh') {
-        if (!(row === 0 || row === 1)) throw new Error('沒有這一排');
-        if (!id) { if (busy(3 + row)) throw new Error('層板上還有東西，先收回背包'); s.wsh[row] = ''; }
+        if (!(row >= 0 && row < shN_(s))) throw new Error('沒有這一排');
+        if (!id) { if (busy(shIt_(row))) throw new Error('層板上還有東西，先收回背包'); s.wsh[row] = ''; }
         else {
           if (wFree('sh', id, row) <= 0) throw new Error('這款層板都掛出去了');
           if (s.wcb) { if (busy(5)) throw new Error('壁櫃裡還有東西，先收回背包才能換成層板'); s.wcb = ''; }
@@ -2683,16 +2685,23 @@ Object.assign(ACTIONS, {
       } else if (kind === 'cb') {
         if (!id) { if (busy(5)) throw new Error('壁櫃裡還有東西，先收回背包'); s.wcb = ''; }
         else {
+          if (s.wm) throw new Error('層板牆不能掛壁櫃，先換回相框牆');
           if (wFree('cb', id, 0) <= 0) throw new Error('你還沒有這款壁櫃');
           if (busy(3) || busy(4)) throw new Error('層板上還有東西，先收回背包才能換成壁櫃');
           if (s.wcb !== id && busy(5)) throw new Error('壁櫃裡還有東西，先收回背包');
-          s.wsh = ['', '']; s.wcb = id;
+          s.wsh[0] = s.wsh[1] = ''; s.wcb = id;
         }
       } else {
         if (!(row >= 0 && row < 4)) throw new Error('沒有這個位置');
+        if (id && s.wm) throw new Error('層板牆沒有相框位置，先換回相框牆');
         if (id && wFree('fr', id, row) <= 0) throw new Error('這款相框都掛出去了');
         s.wfr[row] = id; if (!id) { s.wfp[row] = ''; s.wfa[row] = 0; }
       }
+    } else if (op === 'wmode') {   // v84：牆面樣式
+      const m = id === 's2' || id === 's3' ? id : '', n = m === 's3' ? 6 : m === 's2' ? 4 : 2;
+      for (let k = n; k < 6; k++) { if (s.wsh[k] && busy(shIt_(k))) throw new Error('要拿掉的層板上還有東西，先收回背包'); s.wsh[k] = ''; }
+      if (m) { if (s.wcb) { if (busy(5)) throw new Error('壁櫃裡還有東西，先收回背包'); s.wcb = ''; } s.wfr = ['', '', '', '']; s.wfp = ['', '', '', '']; s.wfa = [0, 0, 0, 0]; }
+      s.wm = m;
     } else if (op === 'f2W') {   // v70：民宿牆面的一個位置掛層板或相框（id 空的＝收起來）
       if (!Number(h.floor2)) throw new Error('這個家還沒有民宿');
       if (!(row >= 0 && row < F2_N_)) throw new Error('沒有這個位置');
