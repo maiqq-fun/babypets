@@ -842,7 +842,7 @@ img{-webkit-user-drag:none}
 /* v1.58 🪧 木頭名牌 */
 .imap{container-type:inline-size}
 .sign{position:absolute;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 2px 2px rgba(80,45,15,.3))}
-.sign>img{display:block;width:100%;height:auto}
+.sign>img{display:block;width:100%;height:auto}.sign>img.xlt{position:absolute;left:-5%;width:110%;top:-16%;z-index:1;animation:xtw 1.4s steps(1) infinite}@keyframes xtw{50%{filter:brightness(1.4) saturate(1.4)}}.xdeco{position:absolute;transform:translate(-50%,-100%);pointer-events:none}.xdeco img{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 2px rgba(60,40,30,.25))}.pkl .xdeco{pointer-events:none}.pkl .xtree{pointer-events:auto;border:0;background:none;padding:0;cursor:pointer}.pkl .xdeco>img{width:100%;height:auto}.xtree.lit img{animation:xtglow 2s ease-in-out infinite}@keyframes xtglow{50%{filter:brightness(1.15) drop-shadow(0 0 10px rgba(255,220,120,.8))}}
 .sign>span{position:absolute;left:7%;right:7%;top:6%;height:60%;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.12;color:#6b3f1d;font-weight:bold;white-space:nowrap;overflow:hidden;text-shadow:0 1px 0 rgba(255,240,215,.7)}
 .sign.mine{filter:drop-shadow(0 0 5px rgba(255,140,80,.95)) drop-shadow(0 2px 2px rgba(80,45,15,.3))}.sign.mine>span{color:#b4401a}
 .sign.shop>span{color:#7a4a00}.sign.shop2>span{color:#5a3a8a}.sign.center>span{color:#3f6b2a}
@@ -2267,11 +2267,24 @@ function hungryOnIsland(){
   DB.houses.forEach(h=>{if(isSpecialH(h)||demonShown(h))return;const ps=petsOf(h.id).filter(isHungry);if(!ps.length)return;ps.sort((a,b)=>hungerH(b)-hungerH(a));L.push({h,p:ps[0],mine:isFamily(h.id)})});
   const mine=L.filter(o=>o.mine),oth=quiet?[]:L.filter(o=>!o.mine).sort((a,b)=>hungerH(b.p)-hungerH(a.p)).slice(0,Math.max(0,HUNGRY_ISLAND_MAX-mine.length));
   return new Map(mine.concat(oth).map(o=>[o.h.id,o.p]))}
+// ================= 🎄 v3.68 聖誕佈置（台灣時間 12 月整個月）=================
+const XMS=()=>{if(window.XMS_FORCE!=null)return !!window.XMS_FORCE;const d=new Date(Date.now()+8*3600e3);return d.getUTCMonth()===11};
+const XT_STAGE=[0,20,60,100],xtStage=()=>{const E=typeof xmEv==='function'&&xmEv(),n=E?E.total:0;let k=0;XT_STAGE.forEach((t,i)=>{if(n>=t)k=i});return k};
+const XISLE=[['snowman',618,840,75],['gifts',483,895,65],['tree',845,905,65],['lamp',802,455,45],['snowball',466,360,58],['candy',259,720,50],['sleigh',750,1265,112],['lantern',129,1205,42]];
+function xmIsleDeco(box){if(!XMS()||ISLE==='out')return;XISLE.forEach(([k,x,y,w])=>{const el=document.createElement('div');el.className='xdeco';el.innerHTML=`<img src="assets/xmd_${k}.webp" alt="">`;Object.assign(el.style,ipct(x,y),{width:(w/1024*100)+'%',zIndex:y});box.appendChild(el)})}
+const XPARK={tree:[845,1255,210],deco:[['snowman',360,1210,64],['lamp',650,760,40],['gifts',300,700,58],['snowball',980,1300,50],['candy',140,1170,44],['sleigh',1400,1340,96],['lantern',1180,900,36]]};
+function xmParkDeco(){const L=$('#pkv .pkl');if(!L)return;L.querySelectorAll('.xdeco').forEach(e=>e.remove());if(!XMS())return;
+  XPARK.deco.forEach(([k,x,y,w])=>{const el=document.createElement('div');el.className='xdeco';el.innerHTML=`<img src="assets/xmd_${k}.webp" alt="" draggable="false">`;Object.assign(el.style,pkPct(x,y),{width:w/PKM.W*100+'%',zIndex:y});L.appendChild(el)});
+  const [x,y,w]=XPARK.tree,st=xtStage(),t=document.createElement('button');t.className='xdeco xtree noic'+(st===3?' lit':'');t.setAttribute('aria-label','大聖誕樹');t.innerHTML=`<img src="assets/xm_bigtree${st}.webp" alt="" draggable="false">`;
+  Object.assign(t.style,pkPct(x,y),{width:w/PKM.W*100+'%',zIndex:y});t.onclick=e=>{e.stopPropagation();xtSheet()};L.appendChild(t)}
+function xtSheet(){const E=typeof xmEv==='function'&&xmEv(),n=E?E.total:0,st=xtStage(),nx=XT_STAGE[st+1];
+  openModal(`<div style="text-align:center"><img src="assets/xm_bigtree${st}.webp" alt="" style="width:150px"><h3>公園的大聖誕樹</h3><p class="lead">${E?`全島已經送出 <b>${n}</b> 份聖誕禮物`:'聖誕送禮活動還沒開始'}<br>${nx!=null?`送到 ${nx} 份，樹會${st===2?'亮起來':'多掛一些裝飾'}`:'樹已經全部亮起來了！謝謝大家'}</p></div><div class="row2"><button class="primary" data-close>好</button></div>`)}
+
 function renderIsland(){
-  const p=period(),IB=ISLE==='out'?'isle2':'island2';
+  const p=period(),IB=ISLE==='out'?'isle2':XMS()?'island3':'island2';
   document.querySelectorAll('#island .bg').forEach(b=>{const s=`assets/${IB}_${b.dataset.p}.webp`;if(b.getAttribute('src')!==s)b.setAttribute('src',s);b.classList.toggle('on',b.dataset.p===p)});$('#iback').style.backgroundImage=`url(assets/${IB}_${p}.webp)`;$('#isea').style.backgroundImage=`url(assets/${IB}_${p}.webp)`;
   document.querySelectorAll('#bar button').forEach(b=>b.classList.toggle('on',b.dataset.p===mode));
-  const box=$('#things');box.innerHTML='';if(ISLE==='out')renderOuter(box,p);else{const used=new Map(DB.houses.filter(h=>!isSpecialH(h)).map(h=>[h.slot,h]));const hungry=hungryOnIsland();
+  const box=$('#things');box.innerHTML='';xmIsleDeco(box);if(ISLE==='out')renderOuter(box,p);else{const used=new Map(DB.houses.filter(h=>!isSpecialH(h)).map(h=>[h.slot,h]));const hungry=hungryOnIsland();
   SLOTS.map((s,i)=>({s,i})).filter(o=>(o.i!==SHOP_SLOT&&o.i!==CENTER_SLOT)||used.has(o.i)).sort((a,b)=>a.s[1]-b.s[1]).forEach(({s:[x,y],i})=>{
     const h=used.get(i);const el=document.createElement('div');el.className='thing'+(!h&&picking?' pick':'');
     el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label',h?h.name:'空地，可以蓋房子');
@@ -2318,7 +2331,7 @@ const SIGN_W=122,SIGN_UP=22;
 function signLines(t){const c=[...String(t)],n=c.length;if(n<=5)return [t];const k=Math.ceil(n/2);return [c.slice(0,k).join(''),c.slice(k).join('')]}
 function signFs(t){const n=[...String(t)].length;return n<=4?2.35:n===5?1.95:n<=8?2.15:1.9}
 function signEl(name,x,y,cls){const el=document.createElement('div');el.className='sign'+(cls?' '+cls:'');
-  el.innerHTML=`<img src="assets/sign.webp" alt=""><span style="font-size:${signFs(name)}cqw">${signLines(name).map(esc).join('<br>')}</span>`;
+  el.innerHTML=`${XMS()?`<img class="xlt" src="assets/xm_lights_${cls==='shop'||cls==='shop2'||cls==='center'?'w':'c'}.webp" alt="">`:''}<img src="assets/sign.webp" alt=""><span style="font-size:${signFs(name)}cqw">${signLines(name).map(esc).join('<br>')}</span>`;
   Object.assign(el.style,ipct(x,y-SIGN_UP),{width:(SIGN_W/1024*100)+'%',zIndex:y+1});return el}
 function renderMe(){
   const h=myHouse();const p=h&&petsOf(h.id)[0];
@@ -4145,7 +4158,7 @@ async function snapshot(){
     if(isNight()){x.fillStyle='rgba(20,25,60,.3)';x.fillRect(0,0,W,H)}
   }else{
     title='毛毛島';const pr=period(),sx=W/1024,sy=H/1536;const lb0=document.querySelector('.label'),kk=W/((lb0&&lb0.parentElement&&lb0.parentElement.clientWidth)||390),fsI=Math.min(13,Math.max(10,(document.documentElement.clientWidth||390)*0.027))*kk;
-    const bg=await loadImg(`assets/island2_${pr}.webp`);if(bg)x.drawImage(bg,0,bg.naturalHeight*0.12524,bg.naturalWidth,bg.naturalHeight*0.73988,0,0,W,H);const signImg=await loadImg('assets/sign.webp');
+    const bg=await loadImg(`assets/${XMS()?'island3':'island2'}_${pr}.webp`);if(bg)x.drawImage(bg,0,bg.naturalHeight*0.12524,bg.naturalWidth,bg.naturalHeight*0.73988,0,0,W,H);const signImg=await loadImg('assets/sign.webp');
     const used=new Map(DB.houses.filter(hh=>!isSpecialH(hh)).map(hh=>[hh.slot,hh])),items=SLOTS.map((s,i)=>({s,h:used.get(i)})).filter(o=>o.h).concat([{s:[SHOP_POS.x,SHOP_POS.y],shop:true}]).concat(house(SHOP_ID)?[{s:[SHOP2_POS.x,SHOP2_POS.y],shop2:true}]:[]).concat([{s:[centerPos().x,centerPos().y],ctr:true},{s:[PARK_POS.x,PARK_POS.y],park:true},{s:[ARC_POS.x,ARC_POS.y],arc:true}]).sort((a,b)=>a.s[1]-b.s[1]);
     for(const o of items){const [hx,hy]=o.s,im=await loadImg(o.arc?`assets/arcade_${pr}.webp`:o.park?`assets/park_${pr}.webp`:o.ctr?`assets/center_${pr}.webp`:o.shop2?`assets/shop2_${pr}.webp`:o.shop?`assets/${SHOP_IMG?'shop':'house'+SHOP_POS.style}_${pr}.webp`:hsrc(o.h.style,pr));drawFit(im,hx*sx,hy*sy,HOUSE_W*(o.arc?ARC_SC:o.park?PARK_SC:o.shop||o.shop2||o.ctr?SHOP_SC:1)*sx);
       {const nm=o.arc?'玩個毛':o.park?'毛毛公園':o.ctr?'島民中心':o.shop2?'毛二街':o.shop?'毛毛商店':o.h.name,mine=!o.shop&&!o.shop2&&!o.ctr&&!o.park&&!o.arc&&isFamily(o.h.id),sw=SIGN_W*sx,sh2=signImg?sw*signImg.naturalHeight/signImg.naturalWidth:sw*.64,top=(hy-SIGN_UP)*sy;
@@ -6379,13 +6392,13 @@ function pkTick(){if(!DB.me||!DB.game)return false;const s=pkS(),d=todayTW();let
 // ---- 畫面 ----
 const PKV={z:0,sig:''};
 function pkOn(h){const home_=$('#home');pkTick();
-  if(!$('#pkv')){home_.classList.add('pkmode');const v=document.createElement('div');v.id='pkv';v.className='pkv';v.innerHTML='<div class="pkw"><div class="pki"><img class="pkmap" src="'+PKM.img+'" alt="" draggable="false"><div class="pkl"></div></div></div>';
+  if(!$('#pkv')){home_.classList.add('pkmode');const v=document.createElement('div');v.id='pkv';v.className='pkv';v.innerHTML='<div class="pkw"><div class="pki"><img class="pkmap" src="'+(XMS()?'assets/park_map_snow.webp?v=1':PKM.img)+'" alt="" draggable="false"><div class="pkl"></div></div></div>';
     $('#roombg').after(v);const f=$('#floor');v.querySelector('.pki').appendChild(f);
     Object.assign(f.style,{left:(PKM.fx/PKM.W*100)+'%',top:(PKM.fy/PKM.H*100)+'%',width:(RW*PKM.k/PKM.W*100)+'%',height:(RH*PKM.k/PKM.H*100)+'%'});
     const ui=document.createElement('div');ui.id='pkui';ui.className='pkui noic';home_.appendChild(ui);
     const zm=document.createElement('div');zm.id='pkzm';zm.className='pkzm noic';zm.innerHTML='<button data-z="1.25" aria-label="放大">＋</button><button data-z="0.8" aria-label="縮小">－</button>';home_.appendChild(zm);
     zm.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();const r=v.getBoundingClientRect();pkZoom(PKV.z*+b.dataset.z,r.width/2,r.height/2)});
-    pkPinch(v);PKV.z=0;PKV.vw=0;PKV.sig='';pkLayout(1);pkPeople();pkDecoys()}
+    pkPinch(v);PKV.z=0;PKV.vw=0;PKV.sig='';pkLayout(1);pkPeople();pkDecoys();xmParkDeco()}
   else pkLayout();
   pkItems();pkUI()}
 function pkOff(){const v=$('#pkv');if(!v)return;const f=$('#floor');f.removeAttribute('style');$('#emptyhome').before(f);v.remove();['#pkui','#pkzm'].forEach(s=>{const e=$(s);if(e)e.remove()});$('#home').classList.remove('pkmode')}
@@ -7606,10 +7619,11 @@ setInterval(()=>{if(!home||$('#home').classList.contains('hidden')||document.hid
   if(own.length&&Math.random()<0.5)petSay(r,null,own[Math.floor(Math.random()*own.length)]);else petSay(r,situation(r,p));
   nextSayGap=(25+Math.random()*30)*1000},2000);
 
+
 // ================= 🌧️❄️ 小島天氣 =================
 let wxNow=null;
 function wxKind(){const d=new Date(Date.now()+8*3600e3),m=d.getUTCMonth()+1,day=d.getUTCDate();
-  if(wxNow==='snow')return 'snow';if(m===12&&day>=15||m===1&&day<=1)return 'snow';return wxNow==='rain'?'rain':''}
+  if(wxNow==='snow'||XMS())return 'snow';if(m===12&&day>=15||m===1&&day<=1)return 'snow';return wxNow==='rain'?'rain':''}
 function drawWx(){const el=$('#wx');if(!el)return;const k=wxKind();if(el.dataset.k===k)return;el.dataset.k=k;el.innerHTML='';el.className='wx '+k;if(!k)return;
   const n=k==='rain'?70:70;let h='';for(let i=0;i<n;i++){const x=Math.random()*100,dl=-Math.random()*(k==='rain'?1:12),du=k==='rain'?0.5+Math.random()*0.4:6+Math.random()*6,sz=k==='rain'?'':(()=>{const z=4+Math.random()*6;return `width:${z}px;height:${z}px;`})();
     h+=`<i style="left:${x}%;animation-delay:${dl}s;animation-duration:${du}s;${sz}--dx:${(Math.random()*40-20)}px"></i>`}el.innerHTML=h}
@@ -7755,7 +7769,7 @@ updSndBtns();
 const BGM={normal:['assets/bgm_n1.mp3','assets/bgm_n2.mp3','assets/bgm_n3.mp3'],xmas:['assets/bgm_xmas.mp3']};let bgmList='',bgmCur='';
 let musOn=avPref('mus');
 const bgm=new Audio();bgm.loop=false;bgm.preload='none';bgm.volume=.45;let bgmUnlocked=false,bgmFade=0;
-function bgmWant(){const E=typeof xmEv==='function'&&xmEv();return E&&E.on&&BGM.xmas.length?'xmas':BGM.normal.length?'normal':''}
+function bgmWant(){const E=typeof xmEv==='function'&&xmEv();return (E&&E.on||XMS())&&BGM.xmas.length?'xmas':BGM.normal.length?'normal':''}
 function bgmNext(){const L=BGM[bgmList]||[];if(!L.length)return '';const C=L.length>1?L.filter(x=>x!==bgmCur):L;return C[Math.floor(Math.random()*C.length)]}
 bgm.addEventListener('ended',()=>{bgmCur=bgmNext();bgm.src=bgmCur;bgm.play().catch(()=>{})});
 function bgmSync(){const want=bgmWant();document.querySelectorAll('.musb').forEach(b=>b.classList.toggle('nobgm',!want));
@@ -7820,7 +7834,7 @@ function announceLetters(){if(!DB.me)return;let seen=[];try{seen=JSON.parse(loca
     sfx('gift');$('#lgopen').onclick=()=>openLetter(nw[0].id,()=>$('#bell').click())};
   setTimeout(go,1800)}
 // ================= 自動更新：發現新版本就重新載入 =================
-const APP_VER='v3.66';
+const APP_VER='v3.68';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
