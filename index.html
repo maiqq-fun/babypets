@@ -5417,12 +5417,20 @@ function renderWall(st,s,fam){const add=(el,css,fn)=>{Object.assign(el.style,css
   if(s.neon){const n=document.createElement('div');n.className='shneon';n.textContent=s.neon.t;n.style.setProperty('--nc',NEON_C[s.neon.c]);add(n,{left:'50%',top:(s.wm?WL.wmNeon:WL.neonY)+'%',zIndex:4},()=>fam?neonEdit():toast(`✨ ${s.neon.t}`))}
   else ghost('＋ 霓虹招牌',50,s.wm?WL.wmNeon:WL.neonY,30,4.5,()=>neonEdit());
   // 🪵 v3.58：層板牆（兩排／三排，每排左右兩塊），沒有相框和壁櫃
-  if(s.wm){const n=shN(s),rows=n/2,fl=showRoomDef(s.room).f/1536*100,dy=2+Math.max(-4,Math.min(10,(fl-67.7)*.9)),Y=(rows===3?WL.wmY3:WL.wmY2).map(y=>y+dy);   // v3.59：跟著這間裝潢的牆地交界往下移
+  if(s.wm){const n=shN(s),rows=n/2,fl=showRoomDef(s.room).f/1536*100,dy=2+Math.max(-4,Math.min(10,(fl-67.7)*.9));   // v3.59：跟著這間裝潢的牆地交界往下移
+    // v3.62：上面不碰到霓虹、下面不被櫃子擋到、兩排不疊在一起；空間不夠就把層板縮小一點（最小 7 成）
+    const D=100-fl,stA=RW/RH,cabTop=Math.min(100,...s.pos.map((cid,p)=>{if(!cid||!SHOW_CABS[cid])return 100;const C=SHOW_CABS[cid],front=p>=3,cw=front?30:26,w=Math.min(cw,C.a*(cw*.98)/stA);return fl+D*(front?.74:.14)-stagePct(w,C.a)}))-.8;
+    const lim=s.neon?WL.wmNeon+4.5:21,rowG=(r,W)=>{const L=[0,1].map(c=>r*2+c).filter(k=>k<n&&s.wsh[k]).map(k=>{const S=WSH[s.wsh[k]],h=stagePct(W,S.a);return {up:h*S.y/100,dn:h*(1-S.y/100)}});return {up:L.length?Math.max(...L.map(g=>g.up)):4,dn:L.length?Math.max(...L.map(g=>g.dn)):2}};
+    let W=WL.wmW,G=[],Y=[];
+    for(let t=0;t<7;t++){G=Array.from({length:rows},(_,r)=>rowG(r,W));const need=G.reduce((a,g)=>a+g.up+g.dn,0)+.8*(rows-1);if(need<=cabTop-lim||W<=WL.wmW*.7)break;W=Math.max(WL.wmW*.7,W*(cabTop-lim)/need)}
+    Y=(rows===3?WL.wmY3:WL.wmY2).map(y=>y+dy);
+    for(let r=0;r<rows;r++){const mn=r?Y[r-1]+G[r-1].dn+G[r].up+.8:lim+G[0].up;if(Y[r]<mn)Y[r]=mn}
+    const over=Y[rows-1]+G[rows-1].dn-cabTop;if(over>0){Y[rows-1]-=over;for(let r=rows-2;r>=0;r--){const mx=Y[r+1]-G[r+1].up-G[r].dn-.8;if(Y[r]>mx)Y[r]=mx}}
     for(let k=0;k<n;k++){const r=Math.floor(k/2),cx=WL.wmX[k%2],y=Y[r],id=s.wsh[k];
-      if(!id){ghost('＋ 層板',cx,y-3,WL.wmW*.7,5,()=>wallPick('sh',k));continue}
-      const S=WSH[id],h=stagePct(WL.wmW,S.a),top=y-h*S.y/100,x0=cx-WL.wmW/2,el=document.createElement('button');el.className='shw';el.innerHTML=`<img class="wimg" src="assets/wsh_${id}.webp" alt="">`;
-      add(el,{left:x0+'%',top:top+'%',width:WL.wmW+'%',zIndex:5+r*2},()=>wallClose(shIt(k)));
-      const sw=WL.wmW*.76/5,I=[];for(let c=0;c<5;c++){const it=s.it[shIt(k)][c];if(it)I.push({it,x:x0+WL.wmW*.12+sw*c,w:sw,y:y-6.5,h:6.5,z:6+r*2})}wallItems(st,null,I)}}
+      if(!id){ghost('＋ 層板',cx,y-3,W*.7,5,()=>wallPick('sh',k));continue}
+      const S=WSH[id],h=stagePct(W,S.a),top=y-h*S.y/100,x0=cx-W/2,el=document.createElement('button');el.className='shw';el.innerHTML=`<img class="wimg" src="assets/wsh_${id}.webp" alt="">`;
+      add(el,{left:x0+'%',top:top+'%',width:W+'%',zIndex:5+r*2},()=>wallClose(shIt(k)));
+      const sw=W*.76/5,ih=6.5*W/WL.wmW,I=[];for(let c=0;c<5;c++){const it=s.it[shIt(k)][c];if(it)I.push({it,x:x0+W*.12+sw*c,w:sw,y:y-ih,h:ih,z:6+r*2})}wallItems(st,null,I)}}
   // 🪵 層板 or 🏠 壁櫃
   else if(s.wcb){const C=WCB[s.wcb],h=stagePct(WL.cbW,C.a),top=WL.cbB-h,x0=50-WL.cbW/2,el=document.createElement('button');el.className='shw';el.innerHTML=`<img class="wimg" src="assets/wcb_${s.wcb}.webp" alt="">`;
     add(el,{left:x0+'%',top:top+'%',width:WL.cbW+'%',zIndex:5},()=>wallClose(5));
@@ -7809,7 +7817,7 @@ function announceLetters(){if(!DB.me)return;let seen=[];try{seen=JSON.parse(loca
     sfx('gift');$('#lgopen').onclick=()=>openLetter(nw[0].id,()=>$('#bell').click())};
   setTimeout(go,1800)}
 // ================= 自動更新：發現新版本就重新載入 =================
-const APP_VER='v3.61';
+const APP_VER='v3.62';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
