@@ -117,6 +117,7 @@ button{font:inherit;cursor:pointer}
 .gm.soon{border-style:dashed;border-color:rgba(255,255,255,.35);box-shadow:none;opacity:.6}
 .lbb{display:flex;gap:8px;justify-content:center}.lbb button,.side.r button{height:36px;border-radius:12px;border:2px solid rgba(255,255,255,.5);background:rgba(30,10,50,.55);color:#fff;font-size:13px;font-weight:800;padding:0 10px}
 .lbn{text-align:center;color:#d9c8ff;font-size:12px;margin:0}body:not(.game) .gonly{display:none}.lbexit{align-self:center;height:40px;border-radius:14px;border:2px solid rgba(255,255,255,.6);background:rgba(255,255,255,.14);color:#fff;font-weight:800;padding:0 22px}
+.dwin{margin:8px 0;padding:8px 10px;border-radius:14px;background:#fff1d6;border:2px dashed #f0a54a;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}.dwin img{width:84px;height:84px;object-fit:contain}.dwin b{color:#b5581a}.dwin small{font-size:12px;color:#7a5a3a}
 .tabs{display:flex;gap:6px;justify-content:center;margin:6px 0}.tabs button{border:2px solid #e8d2a4;background:#fff;border-radius:12px;padding:5px 12px;font-weight:800;color:var(--ink)}.tabs button.on{background:#ffb35a;border-color:#c97a26}
 </style></head><body>
 <div id="vp"><div id="map"><img class="bg" src="../assets/dance_disco.webp" alt="遊戲地圖"><div class="fall"></div><div class="dz spot a"></div><div class="dz spot b"></div><div class="dz spot c"></div><i class="dz twk" style="left:690px;top:60px"></i><i class="dz twk" style="left:820px;top:150px;animation-delay:-.5s"></i><i class="dz twk" style="left:720px;top:230px;animation-delay:-1s"></i><i class="dz twk" style="left:860px;top:40px;animation-delay:-1.3s"></i></div></div>
@@ -227,7 +228,7 @@ document.getElementById('radar').onclick=()=>{if(!S||S.over||!S.started)return;c
 function end(win){S.over=true;cancelAnimationFrame(raf);const el=(performance.now()-S.t0)/1000,left=Math.max(0,S.t);
   const got=`<div class="got">${S.gotList.map(o=>`<img src="${AS+o.img}" alt="${o.n}" title="${o.n}">`).join('')}</div>`;
   if(!win){modal(`<h2>時間到！</h2><p>清單上 ${TOTAL} 個，找到了</p><div class="big">${S.score} 個</div>${got}
-    <div class="row"><button class="btn g" id="tolobby">回練舞室</button><button class="btn" id="again">再挑戰一次</button></div><div class="note">試玩版：排行榜只存在這支手機。</div>`);document.getElementById('again').onclick=()=>{closeM();startGame()};document.getElementById('tolobby').onclick=()=>{closeM();lobby()};gameRank('rescue',Math.max(0,S.score*50-S.miss*20-S.rad*50));return}
+    <div class="row"><button class="btn g" id="tolobby">回練舞室</button><button class="btn" id="again">再挑戰一次</button></div><div class="note">試玩版：排行榜只存在這支手機。</div>`);document.getElementById('again').onclick=()=>{closeM();startGame()};document.getElementById('tolobby').onclick=()=>{closeM();lobby()};gameRank('rescue',Math.max(0,S.score*50-S.miss*20-S.rad*50),false);return}
   const a=TOTAL*50,b=Math.round(left)*10,c=Math.max(0,Math.round((300-el)*3)),d=S.miss*20,e=S.rad*50,tot=Math.max(0,a+b+c-d-e);
   const key='mh_dance_rk_rescue';let R=[];try{R=JSON.parse(localStorage.getItem(key)||'[]')}catch(x){}
   const me={sc:tot,t:Math.round(el),d:new Date().toLocaleDateString('zh-TW',{month:'numeric',day:'numeric'}),id:Date.now()};R.push(me);R.sort((x,y)=>y.sc-x.sc);R=R.slice(0,10);try{localStorage.setItem(key,JSON.stringify(R))}catch(x){}
@@ -237,7 +238,7 @@ function end(win){S.over=true;cancelAnimationFrame(raf);const el=(performance.no
     ${rank>=0?`<p style="color:#c0560a;font-weight:900">${rank===0?'新紀錄！排行第 1 名':`排行第 ${rank+1} 名`}</p>`:''}
     <div class="rk">${R.slice(0,5).map((x,i)=>`<div class="${x.id===me.id?'me':''}"><b>${i+1}</b><span>${x.d}・${fmt(x.t)}</span>${x.sc}</div>`).join('')}</div>
     <div class="row"><button class="btn g" id="tolobby">回練舞室</button><button class="btn" id="again">再玩一局</button></div><div class="note">試玩版：排行榜只存在這支手機；放進遊戲後會變成全島排行。</div>`);
-  document.getElementById('again').onclick=()=>{closeM();startGame()};document.getElementById('tolobby').onclick=()=>{closeM();lobby()};gameRank('rescue',tot)}
+  document.getElementById('again').onclick=()=>{closeM();startGame()};document.getElementById('tolobby').onclick=()=>{closeM();lobby()};gameRank('rescue',tot,true)}
 const M=document.getElementById('modal');function modal(h){document.getElementById('card').innerHTML=h;M.classList.add('on')}function closeM(){M.classList.remove('on')}
 function intro(){const k=isK();modal(`<h2>${k?'舞池尋寶王':'跳舞救援隊'}</h2><p>${k?'舞池裡的人跳得忽快忽慢，東西掉了一地！':'旅客在舞池裡跳來跳去，有人走丟了！'}</p>
   <ul>${k?`<li>・倒數 <b>3 分鐘</b>，上面一次顯示 5 個，找到一個就換下一個</li><li>・找越多越好；點錯要等一下才能再點</li><li>・時間到，會把還沒找到的亮出來給你看</li>`:`<li>・倒數 <b>${START} 秒</b>，找到一個 <b>+${ADD} 秒</b>，點錯 −${PEN} 秒</li><li>・清單共 ${TOTAL} 個，全部找到就過關</li><li>・倒數歸零就結束；卡住可以用雷達（−${RADAR} 秒）</li>`}</ul>
@@ -255,7 +256,7 @@ function kingEnd(){S.over=true;const left=S.goals.filter(Boolean).map(g=>g.o).fi
       ${left.length?`<p>地圖上亮黃圈的是還沒找到的 ${left.length} 個</p>`:''}${rank>=0?`<p style="color:#c0560a;font-weight:900">${rank===0?'新紀錄！排行第 1 名':`排行第 ${rank+1} 名`}</p>`:''}
       <div class="rk">${R.slice(0,5).map((x,i)=>`<div class="${x.id===me.id?'me':''}"><b>${i+1}</b><span>${x.d}・點錯 ${x.m} 次</span>${x.sc} 個</div>`).join('')}</div>
       <div class="row"><button class="btn g" id="tolobby">回練舞室</button><button class="btn" id="again">再玩一局</button></div><div class="note">試玩版：排行榜只存在這支手機；放進遊戲後會變成全島每週排行。</div>`);
-    document.getElementById('again').onclick=()=>{closeM();startGame()};document.getElementById('tolobby').onclick=()=>{closeM();lobby()};gameRank('king',S.score)},3200)}
+    document.getElementById('again').onclick=()=>{closeM();startGame()};document.getElementById('tolobby').onclick=()=>{closeM();lobby()};gameRank('king',S.score,S.score>=KOK)},3200)}
 /* ---------- 練舞室大廳、音樂、燈光 ---------- */
 const TR={lobby:[['bgm_dl1',92]],rescue:[['bgm_dr1',144],['bgm_dr2',136]],king:[['bgm_dk1',117],['bgm_dk2',123],['bgm_dk3',103]]};
 const au=new Audio();au.volume=.6;let musOn=true,grp='',cur='';try{musOn=localStorage.getItem('mh_dance_mus')!=='0'}catch(e){}if(GAME)try{musOn=GAME.mus()}catch(e){}
@@ -277,7 +278,8 @@ document.getElementById('quit').onclick=()=>{if(!S||S.over)return lobby();modal(
 musBtn();ltBtn();
 const MNM={rescue:'跳舞救援隊',king:'舞池尋寶王'},UNIT={rescue:'分',king:'個'};
 function rkHtml(L,me){return L.length?L.slice(0,10).map((x,i)=>`<div class="${me&&x.nick===me?'me':''}"><b>${i+1}</b><span>${x.nick}</span>${x.v}</div>`).join(''):'<div><span>這週還沒有人上榜</span></div>'}
-function gameRank(mode,score){if(!GAME)return;const c=document.getElementById('card');let el=c.querySelector('.rk');if(!el){el=document.createElement('div');el.className='rk';const r=c.querySelector('.row');c.insertBefore(el,r)}
+const KOK=(()=>{try{return parent.DANCE_KING_OK||15}catch(e){return 15}})();
+function gameRank(mode,score,ok){if(!GAME)return;const c=document.getElementById('card');try{const w=GAME.win(ok);if(w){const d=document.createElement('div');d.className='dwin';d.innerHTML=w.prize?`<img src="${w.prize.img}" alt=""><b>成功 5 場！送你「${w.prize.name}」</b><small>放進背包了，可以擺進展示間</small>`:`<b>${ok?'成功！':'這場沒有算成功'}</b><small>累積成功 ${w.n}/${w.need} 場，滿 ${w.need} 場送一隻隨機居民公仔${mode==='king'?`（尋寶王找到 ${KOK} 個以上算成功）`:'（救援隊要全部找到才算成功）'}</small>`;c.insertBefore(d,c.querySelector('.row'))}}catch(e){}let el=c.querySelector('.rk');if(!el){el=document.createElement('div');el.className='rk';const r=c.querySelector('.row');c.insertBefore(el,r)}
   c.querySelectorAll('.note').forEach(n=>n.textContent='每週一結算，兩個遊戲各自前三名有獎金 1000／750／500 金幣');c.querySelectorAll('p[style*="c0560a"]').forEach(n=>n.remove());
   el.innerHTML='<div><span>上傳成績中…</span></div>';
   GAME.submit(mode,score).then(r=>GAME.top(mode).then(t=>{el.innerHTML=`<div class="me"><span>這局 ${score} ${UNIT[mode]}・本週最佳 ${r.best}・第 ${r.rank} 名${r.newBest?'（新紀錄）':''}</span></div>`+rkHtml(t.top||[],GAME.nick())})).catch(e=>{el.innerHTML=`<div><span>${e&&e.message||'成績沒傳上去'}</span></div>`})}
