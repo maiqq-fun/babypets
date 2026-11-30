@@ -5406,7 +5406,7 @@ function xcFromShow(hid,id){const h=house(hid),it=ITEMS[id]||{};const M=(DB.play
     $('#sheet').querySelectorAll('[data-xm]').forEach(b=>b.onclick=()=>xcPickGive(b.dataset.xm,id))}}
 
 // ================= 🧱 展示間牆面（v2.07）=================
-const WL={neonY:20,shY:[34.5,47.5],shW:40,wmX:[29,71],wmW:38,wmY2:[30.5,45.5],wmY3:[27,35.5,44],wmNeon:15.5,cbB:53,cbW:36,frX:[19.5,19.5,80.5,80.5],frY:[27.5,43.5,27.5,43.5],frW:21,bdX:[78.5,88.5],bdY:[27,36,45],bdW:9};   // v2.26：牆上的東西放大約 1.25 倍   // 手機上舞台左右會被裁掉約 7%，兩側的東西往內靠
+const WL={neonY:20,shY:[34.5,47.5],shW:40,wmX:[29,71],wmW:38,wmY2:[30.5,45.5],wmY3:[27,35.5,44],wmNeon:20,cbB:53,cbW:36,frX:[19.5,19.5,80.5,80.5],frY:[27.5,43.5,27.5,43.5],frW:21,bdX:[78.5,88.5],bdY:[27,36,45],bdW:9};   // v2.26：牆上的東西放大約 1.25 倍   // 手機上舞台左右會被裁掉約 7%，兩側的東西往內靠
 const stagePct=(w,a)=>w*(RW/RH)/a;   // 寬 w% 的圖，在舞台上是幾 % 高
 const HON_N=k=>{const m=/^set:(\d+)$/.exec(k);if(m){const S=bbSer(+m[1]);return `集滿「${S?S.n:'盲盒'}」全系列`}return {hid:'抽到過隱藏版',star:'幫毛球找回星寶',xmas:'幫豆豆送完聖誕禮物',lv20:'Lv.20 資深島民',lv40:'Lv.40 傳奇島民',trade:'完成過公仔交換'}[k]||k};
 const HON_IN=k=>{const m=/^set:(\d+)$/.exec(k);if(m)return `<img src="${bbBox(+m[1])}" alt="">`;return {hid:'<img src="assets/fx_star.webp" alt="">',star:'<img src="assets/sb_happy.webp" alt="">',xmas:'<img src="assets/xm_icon.webp" alt="">',lv20:'20',lv40:'40',trade:'🔄'}[k]||'🏅'};
@@ -7809,7 +7809,7 @@ function announceLetters(){if(!DB.me)return;let seen=[];try{seen=JSON.parse(loca
     sfx('gift');$('#lgopen').onclick=()=>openLetter(nw[0].id,()=>$('#bell').click())};
   setTimeout(go,1800)}
 // ================= 自動更新：發現新版本就重新載入 =================
-const APP_VER='v3.60';
+const APP_VER='v3.61';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
