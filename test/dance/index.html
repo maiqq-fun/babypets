@@ -82,7 +82,13 @@ button{font:inherit;cursor:pointer}
 @keyframes tw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.sp.walk img,.sp.f.walk img{animation:none}}
 .side.r{left:auto;right:6px;flex-direction:column;align-items:flex-end}
-#lights{position:fixed;inset:0;pointer-events:none;z-index:9;overflow:hidden;--bt:.5s}body.inlobby #lights{z-index:31}#lights.off{display:none}
+#lights{position:fixed;inset:0;pointer-events:none;z-index:9;overflow:hidden}:root{--bt:.5s}
+.sp.dance img{transform-origin:50% 100%;animation:dz1 var(--bt) ease-in-out infinite}.sp.f.dance img{animation-name:dz1f}
+.sp.dance.d2 img{animation:dz2 calc(var(--bt)*2) ease-in-out infinite}.sp.f.dance.d2 img{animation-name:dz2f}
+.sp.dance.d3 img{animation:dz3 calc(var(--bt)*2) linear infinite}
+@keyframes dz1{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-14px) scale(1.04,.96)}}@keyframes dz1f{0%,100%{transform:scaleX(-1) translateY(0)}50%{transform:scaleX(-1.04) translateY(-14px) scaleY(.96)}}
+@keyframes dz2{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg) translateY(-6px)}}@keyframes dz2f{0%,100%{transform:scaleX(-1) rotate(-8deg)}50%{transform:scaleX(-1) rotate(8deg) translateY(-6px)}}
+@keyframes dz3{0%,49%{transform:scaleX(1) translateY(0)}25%{transform:scaleX(1) translateY(-10px)}50%,99%{transform:scaleX(-1) translateY(0)}75%{transform:scaleX(-1) translateY(-10px)}}body.inlobby #lights{z-index:31}#lights.off{display:none}
 #lights .beams{position:absolute;left:50%;top:6%;width:260vmax;height:260vmax;margin:-130vmax 0 0 -130vmax;mix-blend-mode:screen;opacity:.45;
   background:repeating-conic-gradient(from 0deg,rgba(255,90,210,.0) 0deg,rgba(255,90,210,.55) 4deg,rgba(255,90,210,0) 9deg,rgba(0,0,0,0) 30deg,rgba(90,200,255,.0) 30deg,rgba(90,200,255,.55) 34deg,rgba(90,200,255,0) 39deg,rgba(0,0,0,0) 60deg,rgba(255,220,90,0) 60deg,rgba(255,220,90,.5) 64deg,rgba(255,220,90,0) 69deg,rgba(0,0,0,0) 90deg);
   -webkit-mask:radial-gradient(circle,transparent 1%,#000 6%,#000 28%,transparent 42%);mask:radial-gradient(circle,transparent 1%,#000 6%,#000 28%,transparent 42%);
@@ -132,7 +138,9 @@ const AS='../../assets/',C=DATA.C,WK=DATA.walk;
 const SCN={disco:{n:'Disco 舞廳',img:'disco.webp',W:1536,H:2729,poly:[[294,705],[1241,705],[1355,1012],[1477,1404],[1536,1632],[1536,2163],[0,2163],[0,1632],[59,1404],[183,1012]],per:[705,2163,.78,1.12]}};
 let scn='disco';
 let MW=SCN[scn].W,MH=SCN[scn].H;
-let MODE='rescue',START=30,TOTAL=20;const ADD=8,PEN=3,RADAR=10,DUP=6,TOYS=16,NG=46,GOALS=5,BIG=1.65,isK=()=>MODE==='king';
+let MODE='rescue',START=30,TOTAL=20;
+/* 舞池尋寶王的旅客個性：r 一次走多遠、v 速度、w 停下來多久、dp 停下來跳舞的機率、dv 舞步 */
+const KST={walk:{r:650,v:[70,110],w:[.3,1.6],dp:.5,dv:['d1','d2']},dance:{r:320,v:[60,90],w:[2,5],dp:1,dv:['d1','d2','d3']},run:{r:1000,v:[140,200],w:[.2,.8],dp:.3,dv:['d1']},spin:{r:600,v:[90,130],w:[1,2.5],dp:1,dv:['d3']}};const ADD=8,PEN=3,RADAR=10,DUP=6,TOYS=16,NG=46,GOALS=5,BIG=1.65,isK=()=>MODE==='king';
 function setMode(m){MODE=m;START=m==='king'?180:30;TOTAL=m==='king'?999:20;document.getElementById('radar').style.display=m==='king'?'none':''}
 const vp=document.getElementById('vp'),map=document.getElementById('map');
 const cells=[];WK.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='1')cells.push([x,y])}));
@@ -183,7 +191,7 @@ function newGame(){
   DATA.L.forEach(l=>list.push({k:'l',n:l[0],img:l[1]}));
   shuffle(DATA.T.slice()).slice(0,TOYS).forEach(t=>list.push({k:'t',n:t[0],img:t[1]}));
   list.forEach(o=>{const [x,y]=cellPt();o.x=x;o.y=y;const pk=perK(y)*BIG;const sz=o.k==='g'?1.6+Math.random()*.5:.82+Math.random()*.4;if(o.k==='g'){o.h=(96+rnd(10))*pk*sz;o.w=o.h*.8;o.f=Math.random()<.5;o.sp=Math.random()<.45?62+Math.random()*16:30+Math.random()*28;o.wait=Math.random()*2;o.tx=x;o.ty=y}else{o.h=(o.k==='l'?52:60+rnd(12))*pk;o.w=o.h}mk(o)});
-  S={list,t:START,score:0,goals:[],gotList:[],over:false,started:false,miss:0,rad:0,q:shuffle(list.filter(o=>!o.dup)).slice(0,TOTAL),qi:0};
+  if(isK())list.forEach(o=>{if(o.k==='g'){o.st=pick(['walk','walk','dance','dance','run','spin']);o.sp=KST[o.st].v[0]}});S={list,t:START,score:0,goals:[],gotList:[],over:false,started:false,miss:0,rad:0,q:shuffle(list.filter(o=>!o.dup)).slice(0,TOTAL),qi:0};
   for(let i=0;i<GOALS;i++)S.goals.push(newGoal());
   drawGoals();document.getElementById('tm').textContent=isK()?fmt(START):START;document.getElementById('sc').textContent=isK()?'找到 0':`0/${TOTAL}`;document.getElementById('el').textContent='計時 0:00';
   centerOn(MW/2,MH*.55,Math.max(minS(),innerWidth/1000));
@@ -195,9 +203,9 @@ function drawGoals(){document.getElementById('goals').innerHTML=S.goals.map((g,i
 function loop(now){const dt=Math.min(.25,(now-last)/1000);last=now;
   if(S.started&&!S.over){S.t=S.end-(performance.now()-S.t0)/1000;const T=Math.max(0,Math.ceil(S.t)),te=document.getElementById('tm'),Ts=isK()?fmt(T):String(T);if(te.textContent!==Ts){te.textContent=Ts;te.classList.toggle('low',T<=10)}const E='計時 '+fmt((performance.now()-S.t0)/1000),ee=document.getElementById('el');if(ee.textContent!==E)ee.textContent=E;if(S.t<=0){if(isK())kingEnd();else end(false);return}}
   for(const o of S.list){if(o.k!=='g'||o.gone)continue;
-    if(o.wait>0){o.wait-=dt;if(o.wait<=0){const [x,y]=nearPt(o.x,o.y,380);o.tx=x;o.ty=y;if(isK())o.sp=Math.random()<.3?95+Math.random()*55:14+Math.random()*46;const f=o.tx<o.x;if(f!==o.f){o.f=f;o.el.classList.toggle('f',f)}o.el.classList.add('walk')}continue}
+    if(o.wait>0){o.wait-=dt;if(o.wait<=0){const K=isK()&&o.st?KST[o.st]:null,[x,y]=nearPt(o.x,o.y,K?K.r:380);o.tx=x;o.ty=y;if(K)o.sp=(K.v[0]+Math.random()*(K.v[1]-K.v[0]))*(Math.random()<.2?1.6:1);const f=o.tx<o.x;if(f!==o.f){o.f=f;o.el.classList.toggle('f',f)}o.el.classList.remove('dance','d1','d2','d3');o.el.classList.add('walk')}continue}
     const dx=o.tx-o.x,dy=o.ty-o.y,d=Math.hypot(dx,dy),st=o.sp*dt;
-    if(d<=st){o.x=o.tx;o.y=o.ty;o.wait=Math.random()<.6?.2+Math.random()*.6:1.5+Math.random()*2;o.el.classList.remove('walk')}else{o.x+=dx/d*st;o.y+=dy/d*st}
+    if(d<=st){o.x=o.tx;o.y=o.ty;o.el.classList.remove('walk');if(isK()&&o.st){const K=KST[o.st];o.wait=K.w[0]+Math.random()*(K.w[1]-K.w[0]);if(Math.random()<K.dp)o.el.classList.add('dance',pick(K.dv))}else o.wait=Math.random()<.6?.2+Math.random()*.6:1.5+Math.random()*2}else{o.x+=dx/d*st;o.y+=dy/d*st}
     place(o)}
   raf=requestAnimationFrame(loop)}
 function tap(px,py){if(!S||S.over||!S.started)return;if(S.lock&&performance.now()<S.lock)return;const mx=(px-tx)/s,my=(py-ty)/s;
@@ -249,7 +257,7 @@ const TR={lobby:[['bgm_dl1',92]],rescue:[['bgm_dr1',144],['bgm_dr2',136]],king:[
 const au=new Audio();au.volume=.6;let musOn=true,grp='',cur='';try{musOn=localStorage.getItem('mh_dance_mus')!=='0'}catch(e){}
 const LT=document.getElementById('lights');
 function playGrp(g){grp=g;nextTrack()}
-function nextTrack(){const L=TR[grp]||[];if(!L.length)return;const c=L.length>1?L.filter(t=>t[0]!==cur):L,t=pick(c);cur=t[0];au.src=AS+t[0]+'.mp3';LT.style.setProperty('--bt',(60/t[1]).toFixed(3)+'s');if(musOn)au.play().catch(()=>{})}
+function nextTrack(){const L=TR[grp]||[];if(!L.length)return;const c=L.length>1?L.filter(t=>t[0]!==cur):L,t=pick(c);cur=t[0];au.src=AS+t[0]+'.mp3';document.documentElement.style.setProperty('--bt',(60/t[1]).toFixed(3)+'s');if(musOn)au.play().catch(()=>{})}
 au.addEventListener('ended',nextTrack);
 addEventListener('pointerdown',()=>{if(musOn&&au.paused&&au.src)au.play().catch(()=>{})},true);
 function musBtn(){document.querySelectorAll('.musb').forEach(b=>b.textContent=musOn?'音樂：開':'音樂：關')}
