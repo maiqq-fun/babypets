@@ -947,6 +947,7 @@ img{-webkit-user-drag:none}
 .spop{position:absolute;transform:translate(-50%,-100%);background:#fff;border-radius:999px;padding:3px 10px;font-weight:700;color:#7a4a00;z-index:4000;display:flex;align-items:center;gap:4px;animation:spopup 1.6s ease-out forwards;white-space:nowrap;font-size:clamp(11px,3.4cqw,15px)}
 .spop .ii{width:1.8em;height:1.8em}
 @keyframes spopup{0%{opacity:0;margin-top:10px}15%{opacity:1;margin-top:0}80%{opacity:1}100%{opacity:0;margin-top:-30px}}
+.f10 .plot{width:24%}
 .plot{position:absolute;width:30%;transform:translate(-50%,-100%);border:0;background:none;padding:0;cursor:pointer}
 .plot .soil{display:block;width:100%;filter:drop-shadow(0 4px 3px rgba(60,35,15,.25))}
 .plot .crop{position:absolute;left:0;right:0;margin:0 auto;bottom:38%;width:50%;transform-origin:50% 100%;animation:sway 3.6s ease-in-out infinite;pointer-events:auto;cursor:pointer}
@@ -1336,6 +1337,10 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
 .rtabs.hm{margin-top:4px}
 
 /* v3.48 毛毛公園大地圖 */
+.consg .si>.ii{width:72px;height:72px;font-size:40px}
+.csort{display:flex;gap:6px;justify-content:center;margin:0 0 10px}.csort button{border:0;border-radius:999px;padding:4px 10px;font-size:12px;background:#f6eee2;color:#7a5a40}.csort button.on{background:#7a5a40;color:#fff}
+.si .cbt{display:flex;flex-direction:column;gap:4px;width:100%}.si .cbt button{font-size:12px;padding:5px 4px}.si.cold{box-shadow:0 0 0 2px #f0b35a inset}
+.csel{font-size:17px;padding:8px 12px;border-radius:10px;border:1px solid #d9c3a0;background:#fffaf2;color:#5a4030;margin-top:4px}
 .qnext{text-align:center;font-size:12px;opacity:.65;margin:6px 0 0}
 .pkmode #roombg{display:none}
 #homewrap .home.pkmode{aspect-ratio:auto!important;width:100%;max-width:520px!important;flex:1 1 0!important;min-height:0;margin:0 auto}
@@ -1756,14 +1761,14 @@ function closeModal(){if(typeof CDRAFT!=='undefined'&&CDRAFT)draftCancel();$('#m
 $('#modal').addEventListener('click',e=>{if((e.target.id==='modal'&&!modalLocked)||e.target.closest('[data-close]')){if(typeof draftDirty==='function'&&draftDirty())return draftAsk();closeModal()}});
 const houseRaw=id=>DB.houses.find(h=>h.id===id);
 // v3.10：第二間民宿／展示間。ALTV＝現在開著的是哪個家的第二間；house() 在那個畫面裡回傳「換過欄位」的家（Proxy），原本的程式都不用改；送出的請求帶 slot，後端也照樣換
-let ALTV=null;const SHOW_RK=['room','pos','it','wsh','wcb','wfr','wfp','wfa','neon'],ALT_MAP={f3:{room2:'room3',toys2:'toys3',inn:'innb',floor2:'inn2'},sh2:{}},ALTC=new WeakMap();
+let ALTV=null;const SHOW_RK=['room','pos','it','wsh','wcb','wfr','wfp','wfa','neon'],ALT_MAP={f3:{room2:'room3',toys2:'toys3',inn:'innb',floor2:'inn2'},sh2:{},sh3:{}},ALTC=new WeakMap();
 function showConv(k,s){if(!k||!s||typeof s!=='object')return s;const c=Object.assign({},s);if(k==='f3'){c.f2=s.f2b;c.f2b=s.f2;if(c.f2===undefined)delete c.f2;if(c.f2b===undefined)delete c.f2b;return c}
-  if(!s.b||typeof s.b!=='object')return s;const b=Object.assign({},s.b);SHOW_RK.forEach(x=>{c[x]=s.b[x];b[x]=s[x]});c.b=b;return c}
+  const F=k==='sh3'?'c':'b';if(!s[F]||typeof s[F]!=='object')return s;const b=Object.assign({},s[F]);SHOW_RK.forEach(x=>{c[x]=s[F][x];b[x]=s[x]});c[F]=b;return c}
 const altOn=()=>ALTV&&document.getElementById(ALTV.k==='f3'?'f2v':'shv')?ALTV:null;
 function altView(h,k){let m=ALTC.get(h);if(!m)ALTC.set(h,m={});if(m[k])return m[k];const M=ALT_MAP[k];
   return m[k]=new Proxy(h,{get(t,p){if(p==='_alt')return k;if(p==='show')return showConv(k,t.show);const q=M[p];return q?t[q]:t[p]},set(t,p,v){if(p==='show'){t.show=showConv(k,v);return true}const q=M[p];t[q||p]=v;return true}})}
 const house=id=>{const h=houseRaw(id),a=h&&ALTV&&ALTV.hid===id&&altOn();return a?altView(h,a.k):h};
-const innName=(h,b)=>(h&&h.rn&&h.rn[b?'f3':'f2'])||(b?'民宿2':'民宿'),showName=(h,b)=>(h&&h.rn&&h.rn[b?'sh2':'sh'])||(b?'展示間2':'展示間');
+const innName=(h,b)=>(h&&h.rn&&h.rn[b?'f3':'f2'])||(b?'民宿2':'民宿'),showName=(h,b)=>(h&&h.rn&&h.rn[b===2?'sh3':b?'sh2':'sh'])||(b===2?'展示間3':b?'展示間2':'展示間');
 const pet=id=>DB.pets.find(p=>p.id===id);
 const petsOf=hid=>DB.pets.filter(p=>p.houseId===hid).sort((a,b)=>a.no-b.no);
 const myHouse=()=>DB.me&&DB.me.houseId?house(DB.me.houseId):null;
@@ -2651,8 +2656,8 @@ function renderHome(){
   if(isShopH(h))return renderShopHome(h);
   $('#feed').textContent='🍖 餵飯';$('#feed').onclick=()=>feedNow();$('#sweep').style.display='';$('#giftbtn').style.display='';
   $('#famtools').innerHTML=isFamily(h.id)?`<button class="act" id="ft1">＋ 毛孩</button><button class="act" id="ft2">⚙️ 家</button><button class="act" id="ftcam">📹 監視器</button>`:(DB.me&&!DB.me.houseId?`<button class="act" id="ft3">🔑 我是家人</button>`:'');
-  if(hasF2(h)||hasFarm(h)||hasShow(h)){$('#famtools').insertAdjacentHTML('beforeend',(hasFarm(h)?'<button class="act" id="ftfarm"><img class="mic" src="assets/icon_farm.webp" alt="">農田</button>':'')+(hasF2(h)?`<button class="act ib" id="ftup"><img class="mic" src="assets/icon_inn.webp" alt="">${esc(innName(h))}</button>`:'')+(hasF2(h)&&+h.inn2?`<button class="act ib" id="ftup2"><img class="mic" src="assets/icon_inn.webp" alt="">${esc(innName(h,1))}</button>`:'')+(hasShow(h)?`<button class="act sb" id="ftshow">🗄️ ${esc(showName(h))}</button>`:'')+(hasShow(h)&&h.show.b?`<button class="act sb" id="ftshow2">🗄️ ${esc(showName(h,1))}</button>`:''));
-    if($('#ftup'))$('#ftup').onclick=()=>openFloor2(h.id);if($('#ftup2'))$('#ftup2').onclick=()=>openFloor2(h.id,1);if($('#ftfarm'))$('#ftfarm').onclick=()=>openFarm(h.id);if($('#ftshow'))$('#ftshow').onclick=()=>openShow(h.id);if($('#ftshow2'))$('#ftshow2').onclick=()=>openShow(h.id,1)}
+  if(hasF2(h)||hasFarm(h)||hasShow(h)){$('#famtools').insertAdjacentHTML('beforeend',(hasFarm(h)?'<button class="act" id="ftfarm"><img class="mic" src="assets/icon_farm.webp" alt="">農田</button>':'')+(hasF2(h)?`<button class="act ib" id="ftup"><img class="mic" src="assets/icon_inn.webp" alt="">${esc(innName(h))}</button>`:'')+(hasF2(h)&&+h.inn2?`<button class="act ib" id="ftup2"><img class="mic" src="assets/icon_inn.webp" alt="">${esc(innName(h,1))}</button>`:'')+(hasShow(h)?`<button class="act sb" id="ftshow">🗄️ ${esc(showName(h))}</button>`:'')+(hasShow(h)&&h.show.b?`<button class="act sb" id="ftshow2">🗄️ ${esc(showName(h,1))}</button>`:'')+(hasShow(h)&&h.show.c?`<button class="act sb" id="ftshow3">🗄️ ${esc(showName(h,2))}</button>`:''));
+    if($('#ftup'))$('#ftup').onclick=()=>openFloor2(h.id);if($('#ftup2'))$('#ftup2').onclick=()=>openFloor2(h.id,1);if($('#ftfarm'))$('#ftfarm').onclick=()=>openFarm(h.id);if($('#ftshow'))$('#ftshow').onclick=()=>openShow(h.id);if($('#ftshow2'))$('#ftshow2').onclick=()=>openShow(h.id,1);if($('#ftshow3'))$('#ftshow3').onclick=()=>openShow(h.id,2)}
   if(xmCan()&&!isFamily(h.id)&&!isSpecialH(h)&&xmG().hand.length){$('#famtools').insertAdjacentHTML('beforeend','<button class="act" id="ftxm">🎁 送禮</button>');$('#ftxm').onclick=()=>xmGiveSheet(h.id)}
   if($('#ft1'))$('#ft1').onclick=()=>petForm(h.id);
   if($('#ft2'))$('#ft2').onclick=()=>houseSettings(h.id);if($('#ftcam'))$('#ftcam').onclick=camSheet;
@@ -4207,7 +4212,7 @@ function wantSheet(){if(!needMe())return;const s=house(SHOP_ID);if(!s)return;con
 function renderShopHome(h){const mg=isMgr(h.id);
   $('#famtools').innerHTML=mg?`<button class="act" id="fs1">👔 店員</button><button class="act" id="fs2">⚙️ 店</button><button class="act" id="fs3">🧸 擺設</button>`:'';
   if(mg){$('#fs1').onclick=()=>shopMgrSheet('staff');$('#fs2').onclick=()=>shopMgrSheet('shop');$('#fs3').onclick=toyPlacer}
-  $('#famtools').insertAdjacentHTML('afterbegin','<button class="act" id="fsbb">🎁 盲盒</button><button class="act" id="fsdc">🛋️ 裝潢</button><button class="act" id="fsxc">🔄 交換</button><button class="act" id="fsclr"><img class="mic" src="assets/icon_tag.webp" alt="">出清</button>');$('#fsclr').onclick=clrSheet;$('#fsbb').onclick=bbShop;$('#fsdc').onclick=()=>decoShop();$('#fsxc').onclick=()=>xcSheet();xcSync();
+  $('#famtools').insertAdjacentHTML('afterbegin','<button class="act" id="fsbb">🎁 盲盒</button><button class="act" id="fsdc">🛋️ 裝潢</button><button class="act" id="fsxc">🔄 交換</button><button class="act" id="fsclr"><img class="mic" src="assets/icon_tag.webp" alt="">出清</button><button class="act" id="fscons"><img class="mic" src="assets/icon_tag.webp" alt="">寄賣</button>');$('#fsclr').onclick=clrSheet;$('#fscons').onclick=()=>consSheet();setTimeout(consAsk,1200);$('#fsbb').onclick=bbShop;$('#fsdc').onclick=()=>decoShop();$('#fsxc').onclick=()=>xcSheet();xcSync();
   jobBtn('shop');
   $('#feed').textContent='🛍️ 買二手';$('#feed').onclick=()=>tradeSheet('buy');
   $('#giftbtn').textContent='💰 賣東西';$('#giftbtn').onclick=()=>tradeSheet('sell');$('#giftbtn').style.display='';
@@ -4280,6 +4285,73 @@ function clrSheet(){if(!needMe())return;const s=house(SHOP_ID);if(!s)return toas
     x.sold=1;g.coins=Math.max(0,(g.coins||0)-pr);sfx('coin');
     if(x.t==='acc'){const hid=myHouse().id,hh=house(hid);hh.acc=[...new Set([...(hh.acc||[]),x.item])];const a=APEND[hid]||(APEND[hid]={ids:[],t:0});a.ids=[...new Set(a.ids.concat([x.item]))];a.t=Date.now()}else if(x.t==='cab'||x.t==='w')showStore(myHouse().id,x,1);else bagAdd(x.item,1);
     save();updTix();toast(`出清撿到寶！${nm} 只要 🪙${pr}`);clrSheet();if(home&&isShopH(house(home.id)))renderFloor();shopBuyBg(x,pr,nm,1)})}
+// ================= 🏷️ v3.57：毛二街公仔寄賣（shop.cons，後端 v83） =================
+// 賣家自己定價 🪙200～3000（200 一跳），賣掉才進帳（寄信附金幣）；每人最多 20 隻；放滿兩週毛二街會問要不要 🪙100 賣給店家／改價／繼續放
+const CONS_PER=20,CONS_OLD=14*86400000,CONS_SHOP_P=100,CONS_PRICES=Array.from({length:15},(_,i)=>200+i*200);
+let CONSV={tab:'all',sort:'new'},CONS_ASKED=false;
+const consL=()=>{const s=house(SHOP_ID);return s&&Array.isArray(s.cons)?s.cons.filter(x=>x&&x.id&&ITEMS[x.item]):[]};
+const consNm=id=>(ITEMS[id]&&ITEMS[id].name)||'公仔';
+const consOld=x=>Date.now()-(+x.at||0)>=CONS_OLD;
+function consSet(L){const s=house(SHOP_ID);if(s)s.cons=L}
+function consSheet(tab,sort){if(!needMe())return;const s=house(SHOP_ID);if(!s)return toast('毛二街還在裝潢中');if(tab)CONSV.tab=tab;if(sort)CONSV.sort=sort;
+  const me=DB.me.id,g=DB.game,coins=g.coins||0,L=consL(),mine=L.filter(x=>x.pid===me);
+  const sellers=[...new Map(L.filter(x=>x.pid!==me).map(x=>[x.pid,x.nick])).entries()].map(([pid,nick])=>({pid,nick,n:L.filter(x=>x.pid===pid).length})).sort((a,b)=>b.n-a.n);
+  if(CONSV.tab!=='all'&&CONSV.tab!=='mine'&&!sellers.some(x=>x.pid===CONSV.tab))CONSV.tab='all';
+  let V=CONSV.tab==='all'?L:CONSV.tab==='mine'?mine:L.filter(x=>x.pid===CONSV.tab);
+  V=V.slice().sort(CONSV.sort==='lo'?(a,b)=>a.p-b.p||b.at-a.at:CONSV.sort==='hi'?(a,b)=>b.p-a.p||b.at-a.at:(a,b)=>(+b.at||0)-(+a.at||0));
+  const tabs=`<div class="tcats">${[['all',`全部 ${L.length}`],['mine',`我的 ${mine.length}`]].concat(sellers.map(x=>[x.pid,`${x.nick} ${x.n}`])).map(([k,n])=>`<button data-ct="${esc(k)}" class="${k===CONSV.tab?'on':''}">${esc(n)}</button>`).join('')}</div>`;
+  const sorts=`<div class="csort">${[['new','最新'],['lo','價錢低→高'],['hi','價錢高→低']].map(([k,n])=>`<button data-cs="${k}" class="${k===CONSV.sort?'on':''}">${n}</button>`).join('')}</div>`;
+  const card=x=>{const own=x.pid===me,old=own&&consOld(x);
+    return `<div class="si${old?' cold':''}">${itemIcon(x.item)}<div class="sn">${esc(consNm(x.item))}</div><div class="sf">${own?(old?'放兩週了':'我寄賣的'):esc(x.nick)}</div>${own?`<div class="cbt"><button data-cp="${x.id}">🪙 ${x.p}・改價</button><button data-cb2="${x.id}">收回</button>${old?`<button data-cshop="${x.id}">賣給店家 🪙${CONS_SHOP_P}</button>`:''}</div>`:`<button data-cbuy="${x.id}" ${coins>=x.p?'':'disabled'}>🪙 ${x.p}</button>`}</div>`};
+  openModal(`<div id="conssh"><h3 class="mh3"><img class="mic" src="assets/icon_tag.webp" alt="" style="width:34px;height:34px">公仔寄賣</h3>
+    <p class="lead" style="text-align:center">大家把多的公仔放在這裡賣，價錢賣家自己定<br><small>我的金幣：<b class="coinv">🪙 ${coins}</b>・賣掉的錢會寄信給賣家</small></p>
+    <div class="row2" style="margin-bottom:8px"><button class="primary" id="consadd" ${mine.length>=CONS_PER?'disabled':''}>＋ 我要寄賣（${mine.length}/${CONS_PER}）</button></div>
+    ${tabs}${sorts}
+    ${V.length?`<div class="shopgrid consg">${V.map(card).join('')}</div>`:`<div class="locked">${CONSV.tab==='mine'?'你還沒有寄賣的公仔':'現在沒有人寄賣公仔'}</div>`}
+    <div class="row2" style="margin-top:12px"><button data-close>關閉</button></div></div>`);
+  const S=$('#sheet');
+  S.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>consSheet(b.dataset.ct));
+  S.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>consSheet(null,b.dataset.cs));
+  $('#consadd').onclick=consPick;
+  S.querySelectorAll('[data-cbuy]').forEach(b=>b.onclick=()=>consBuy(b.dataset.cbuy));
+  S.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>consPrice(b.dataset.cp));
+  S.querySelectorAll('[data-cb2]').forEach(b=>b.onclick=()=>consEdit(b.dataset.cb2,'back'));
+  S.querySelectorAll('[data-cshop]').forEach(b=>b.onclick=()=>consEdit(b.dataset.cshop,'shop'))}
+const consPriceSel=(id,cur)=>`<select id="${id}" class="csel">${CONS_PRICES.map(p=>`<option value="${p}" ${p===cur?'selected':''}>🪙 ${p}</option>`).join('')}</select>`;
+// 從背包挑一隻公仔、選價錢
+function consPick(){const b=bag(),F=Object.keys(b).filter(id=>(b[id]||0)>0&&ITEMS[id]&&ITEMS[id].kind==='fig'&&/^bb\d+_\d{2}$/.test(id)).sort();
+  if(!F.length)return toast('背包裡沒有可以寄賣的盲盒公仔');
+  openModal(`<h3 class="mh3">要寄賣哪一隻？</h3><p class="lead" style="text-align:center">只能寄賣背包裡的盲盒公仔（擺在家裡的要先收回背包）</p>
+    <div class="shopgrid consg">${F.map(id=>`<div class="si">${itemIcon(id)}<div class="sn">${esc(consNm(id))}</div><div class="sf">背包 ${b[id]}</div><button data-cpk="${id}">選這隻</button></div>`).join('')}</div>
+    <div class="row2" style="margin-top:12px"><button id="consbk">返回</button></div>`);
+  $('#consbk').onclick=()=>consSheet();
+  $('#sheet').querySelectorAll('[data-cpk]').forEach(x=>x.onclick=()=>{const id=x.dataset.cpk;
+    openModal(`<div style="text-align:center">${itemIcon(id)}<h3>${esc(consNm(id))}</h3><p class="lead">要賣多少？賣掉了錢才會寄給你<br><small>放滿兩週沒賣掉，毛二街會問你要不要處理</small></p>${consPriceSel('cpp',1000)}</div>
+      <div class="row2" style="margin-top:12px"><button id="consbk2">返回</button><button class="primary" id="consok">放上去賣</button></div>`);
+    $('#consbk2').onclick=consPick;
+    $('#consok').onclick=async e=>{const p=+$('#cpp').value;e.target.disabled=true;
+      try{save();await new Promise(r=>setTimeout(r,1600));const x=await call('consList',Object.assign(cred(),{item:id,p}));bagAdd(id,-1);consSet(consL().concat([x]));sfx('coin');toast(`「${consNm(id)}」放上架了，🪙${p}`);CONSV.tab='mine';consSheet()}
+      catch(er){toast(er.message);e.target.disabled=false}}})}
+async function consBuy(id){const x=consL().find(y=>y.id===id),g=DB.game;if(!x)return consSheet();if((g.coins||0)<x.p)return toast('金幣不夠喔');
+  const nm=consNm(x.item);
+  openModal(`<div style="text-align:center">${itemIcon(x.item)}<h3>${esc(nm)}</h3><p class="lead">${esc(x.nick)} 寄賣的・🪙${x.p}<br>我的金幣：🪙${g.coins||0}</p></div><div class="row2"><button id="cbn">再想想</button><button class="primary" id="cby">買下來</button></div>`);
+  $('#cbn').onclick=()=>consSheet();
+  $('#cby').onclick=async e=>{e.target.disabled=true;
+    try{await call('consBuy',Object.assign(cred(),{id,p:x.p,name:nm}));g.coins=Math.max(0,(g.coins||0)-x.p);bagAdd(x.item,1);consSet(consL().filter(y=>y.id!==id));save();updTix&&updTix();sfx('coin');toast(`買到「${nm}」了，放進背包囉`);consSheet()}
+    catch(er){toast(er.message);sync(true).then(()=>consSheet()).catch(()=>{})}}}
+function consPrice(id){const x=consL().find(y=>y.id===id);if(!x)return consSheet();
+  openModal(`<div style="text-align:center">${itemIcon(x.item)}<h3>${esc(consNm(x.item))}</h3><p class="lead">改成多少？（改價後重新算兩週）</p>${consPriceSel('cpp2',x.p)}</div><div class="row2" style="margin-top:12px"><button id="cpb">返回</button><button class="primary" id="cpo">改好了</button></div>`);
+  $('#cpb').onclick=()=>consSheet();$('#cpo').onclick=()=>consEdit(id,'price',+$('#cpp2').value)}
+async function consEdit(id,op,p){const x=consL().find(y=>y.id===id);if(!x)return consSheet();
+  try{const r=await call('consEdit',Object.assign(cred(),{id,op,p}));
+    if(op==='back'||op==='shop'){consSet(consL().filter(y=>y.id!==id));if(op==='back'){bagAdd(x.item,1);toast(`「${consNm(x.item)}」收回背包了`)}else{DB.game.coins=(DB.game.coins||0)+(+r.p||CONS_SHOP_P);save();updTix&&updTix();sfx('coin');toast(`賣給毛二街，拿到 🪙${r.p||CONS_SHOP_P}`)}}
+    else{x.at=Date.now();if(op==='price'){x.p=+r.p;toast(`改成 🪙${x.p} 了`)}else toast('好，再放兩週看看')}
+    consSheet()}catch(er){toast(er.message);sync(true).then(()=>consSheet()).catch(()=>{})}}
+// 進毛二街時：放滿兩週的寄賣，店家問一下（一次開遊戲問一次）
+function consAsk(){if(CONS_ASKED||!DB.me)return;const old=consL().filter(x=>x.pid===DB.me.id&&consOld(x));if(!old.length)return;CONS_ASKED=true;const x=old[0];
+  openModal(`<div style="text-align:center">${itemIcon(x.item)}<h3>「${esc(consNm(x.item))}」放兩週了</h3><p class="lead">店長：這隻寄賣 🪙${x.p} 放兩個禮拜還沒人買耶～<br>要用 🪙${CONS_SHOP_P} 賣給我們、改個價錢，還是再放放看？${old.length>1?`<br><small>還有 ${old.length-1} 隻也放滿兩週了，可以在「寄賣」裡看</small>`:''}</p></div>
+    <div class="row2"><button id="cnkeep">繼續放</button><button id="cnprice">改價</button></div><div class="row2"><button class="primary" id="cnshop">🪙${CONS_SHOP_P} 賣給毛二街</button></div>`);
+  $('#cnkeep').onclick=()=>{closeModal();consEdit(x.id,'keep')};$('#cnprice').onclick=()=>consPrice(x.id);$('#cnshop').onclick=()=>consEdit(x.id,'shop')}
 function tradeSheet(tab,sub){if(!needMe())return;if(tab)tradeTab=tab;if(sub)sellSub=sub;const s=house(SHOP_ID);if(!s)return toast('毛二街還在裝潢中');
   const g=DB.game,coins=g.coins||0,mh=myHouse(),own=mh?accOwn(mh.id):new Set();let body='';
   if(tradeTab==='buy'){const L=(Array.isArray(s.stock)?s.stock:[]).filter(x=>x&&!(S2BUY[x.id]&&Date.now()-S2BUY[x.id]<12e4)&&(x.t==='acc'?ACC[x.item]:x.t==='cab'?SHOW_CABS[x.item]:x.t==='w'?wDef(x.item):ITEMS[x.item])).slice().sort((a,b)=>(+b.at||0)-(+a.at||0));
@@ -4597,10 +4669,11 @@ setInterval(()=>{const n=DB.notice;if(n&&+n.until&&Date.now()>+n.until){DB.notic
 
 // ================= 📐 擴建：民宿＋農田（v1.67） =================
 // 在島民中心申請（Lv7 以上、各 🪙1000、島主審核，駁回會寄信退錢）
-const EXP_COST=1000,EXP_LV=7,INN_CAP_H=12,FARM_N0=4,FARM_MAX=6,FARM_GROW_H=8,FARM_WMAX=3,PLOT_COST=500;
-const EXPN={floor2:'民宿',farm:'農田',show:'展示間',renew:'都更・外牆整修',inn2:'第二間民宿',show2:'第二間展示間'};
+const EXP_COST=1000,EXP_LV=7,INN_CAP_H=12,FARM_N0=4,FARM_MAX=10,FARM_GROW_H=8,FARM_WMAX=3;
+const plotCost=n=>n<6?500:n<8?2000:3000;   // v3.57：第 5、6 格 500，7、8 格 2000，9、10 格 3000
+const EXPN={floor2:'民宿',farm:'農田',show:'展示間',renew:'都更・外牆整修',inn2:'第二間民宿',show2:'第二間展示間',show3:'第三間展示間'};
 const exp2N=h=>(h&&+h.inn2?1:0)+(h&&h.show&&typeof h.show==='object'&&h.show.b?1:0);
-const expCostOf=(k,h)=>k==='show'?SHOW_COST:k==='renew'?RENEW_COST:(k==='inn2'||k==='show2')?[3000,6000][Math.min(1,exp2N(h||myHouse()))]:EXP_COST;   // v3.10：第二間，第 1 次加蓋 3000、第 2 次 6000
+const SHOW3_COST=9000;const expCostOf=(k,h)=>k==='show3'?SHOW3_COST:k==='show'?SHOW_COST:k==='renew'?RENEW_COST:(k==='inn2'||k==='show2')?[3000,6000][Math.min(1,exp2N(h||myHouse()))]:EXP_COST;   // v3.10：第二間，第 1 次加蓋 3000、第 2 次 6000
 const RENEW_COST=500,RENEW_LV=7,RENEW_DAYS=30;
 const CROP={tomato:{n:'小番茄',seed:'seed_tomato',item:'c_tomato'},pumpkin:{n:'南瓜',seed:'seed_pumpkin',item:'c_pumpkin'},apple:{n:'金蘋果',seed:'seed_apple',item:'c_apple'}};
 Object.assign(ITEMS,{
@@ -4674,7 +4747,7 @@ function innInfo(){const h=house(F2.hid),c=comfortOf(h);openModal(`<div style="t
   <p class="lead">舒適度 <b>${c}</b>（民宿每擺一個玩具 +2，層板上的也算，最多 ${TOY2_MAX*2}）<br>現在有 ${guestN(c)} 位旅客・每小時租金 🪙${rentRate(h).toFixed(1)}</p>
   <p class="lead" style="font-size:13px">租金會存在存錢筒，最多存 ${INN_CAP_H} 小時，家人回來按「收租」就能拿到<br>舒適度 4 以上有 1 位旅客、14 以上 2 位、28 以上 3 位${F2.b?'<br>第二間民宿的房租是第一間的一半':''}</p></div><div class="row2">${isFamily(h.id)?'<button id="innrn">✏️ 改名字</button>':''}<button data-close class="primary">好</button></div>`);if($('#innrn'))$('#innrn').onclick=()=>roomRename(h.id,F2.b?'f3':'f2')}
 // v3.10：民宿、展示間改名字（存在 h.rn，空白＝預設名字）
-function roomRename(hid,k){const h=houseRaw(hid),cur=(h.rn&&h.rn[k])||'',def={f2:'民宿',f3:'民宿2',sh:'展示間',sh2:'展示間2'}[k];
+function roomRename(hid,k){const h=houseRaw(hid),cur=(h.rn&&h.rn[k])||'',def={f2:'民宿',f3:'民宿2',sh:'展示間',sh2:'展示間2',sh3:'展示間3'}[k];
   openModal(`<h3>✏️ 改名字</h3><p class="lead">最多 8 個字，例如：客房、書房、艾里的收藏<br>空白＝用「${def}」</p><div class="field"><input id="rnin" maxlength="8" value="${esc(cur)}" placeholder="${def}"></div><div class="row2"><button data-close>取消</button><button class="primary" id="rnok">好</button></div>`);
   $('#rnok').onclick=async e=>{const v=$('#rnin').value.trim().slice(0,8);e.currentTarget.disabled=true;try{await call('updateHouse',Object.assign(cred(),{patch:{rn:{[k]:v}}}));const hh=houseRaw(hid);hh.rn=Object.assign({},hh.rn||{});if(v)hh.rn[k]=v;else delete hh.rn[k];closeModal();toast('改好了');
     const t=document.querySelector((k[0]==='f'?'#f2v':'#shv')+' .ctitle small');if(t)t.textContent=(k[0]==='f'?'🛏️ ':'🗄️ ')+(v||def)}catch(x){toast(x.message);const b=$('#rnok');if(b)b.disabled=false}}}
@@ -4770,7 +4843,9 @@ function f2Click(e){if(!F2||!F2.placing)return;const st=$('#f2v .cstage'),h=hous
   const tmp={id:'tmp'+uid(),item:P.item,x,y};bagAdd(P.item,-1);(h.toys2=h.toys2||[]).push(tmp);renderF2();toast('擺好了 🧸');
   toyPend(h.id+F2K()).add.push(tmp);call('placeToy',Object.assign(cred(),{item:P.item,x,y,floor:2}),true).then(t=>f2Placed(tmp,t,h.id+F2K())).catch((K=>er=>toyFail(h.id,K,tmp,()=>bagAdd(P.item,1),renderF2,er))(h.id+F2K()))}
 // ================= 🌱 農田 =================
-const PLOTS=[[255,650],[595,650],[255,895],[595,895],[255,1140],[595,1140]];
+const PLOTS6=[[255,650],[595,650],[255,895],[595,895],[255,1140],[595,1140]],PLOTS10=[[185,640],[424,640],[663,640],[305,805],[543,805],[185,970],[424,970],[663,970],[305,1135],[543,1135]];let PLOTS=PLOTS6;
+// v3.57：開到 6 格以上（看得到第 7 格）就換成小一點的 10 格排法
+const plotShow=f=>Math.max(6,Math.min(FARM_MAX,f.n+1));
 // v2.22：小番茄 4 小時（澆水最多快 1 小時），南瓜、金蘋果 8 小時（澆 3 次快 3 小時）
 const FARM_GROW={tomato:4,pumpkin:8,apple:8},FARM_WM={tomato:1,pumpkin:3,apple:3},cropGrow=c=>FARM_GROW[c.c]||FARM_GROW_H,cropWMax=c=>FARM_WM[c.c]||FARM_WMAX;
 const FERT_MAX=2;   // v3.31：一批作物最多施肥 2 次，每次快 1 小時（後端 FERT_MAX_）
@@ -4782,10 +4857,10 @@ let FM=null,fmTick=0;
 // v3.21：同一個家的房間一鍵切換（一樓、農田、民宿、民宿2、展示間、展示間2，照右邊按鈕的順序）。左上＝上一間、右上＝下一間，名字用改過的
 function roomSeq(hid){const h=houseRaw(hid);if(!h)return [];const L=[{k:'home',n:'一樓'}];if(hasFarm(h))L.push({k:'farm',n:'農田'});
   if(hasF2(h))L.push({k:'f2',n:innName(h)});if(hasF2(h)&&+h.inn2)L.push({k:'f3',n:innName(h,1)});
-  if(hasShow(h)){L.push({k:'sh',n:showName(h)});if(h.show&&h.show.b)L.push({k:'sh2',n:showName(h,1)})}return L}
+  if(hasShow(h)){L.push({k:'sh',n:showName(h)});if(h.show&&h.show.b)L.push({k:'sh2',n:showName(h,1)});if(h.show&&h.show.c)L.push({k:'sh3',n:showName(h,2)})}return L}
 function roomGo(hid,k){document.querySelectorAll('.centerv.scene').forEach(x=>x.remove());ALTV=null;
   if(k==='home'){if(home&&!$('#home').classList.contains('hidden'))openHome(home.id,true);else openHome(hid);return}
-  if(k==='farm')openFarm(hid);else if(k==='f2')openFloor2(hid);else if(k==='f3')openFloor2(hid,1);else if(k==='sh')openShow(hid);else if(k==='sh2')openShow(hid,1)}
+  if(k==='farm')openFarm(hid);else if(k==='f2')openFloor2(hid);else if(k==='f3')openFloor2(hid,1);else if(k==='sh')openShow(hid);else if(k==='sh2')openShow(hid,1);else if(k==='sh3')openShow(hid,2)}
 function roomNav(id,hid,k){const v=$('#'+id);if(!v)return;const L=roomSeq(hid),i=L.findIndex(x=>x.k===k);if(i<0)return;const pv=L[i-1],nx=L[i+1],hd=v.querySelector('.chead');
   if(pv.k!=='home'){const hb=document.createElement('button');hb.className='pill rhome';hb.setAttribute('aria-label','回一樓');hb.innerHTML='<img src="assets/icon_home.webp" alt="">';hb.onclick=()=>{sfx&&sfx('tap');roomGo(hid,'home')};hd.insertBefore(hb,hd.firstChild)}   // v3.22：一鍵回一樓
   const b=hd.querySelector('[data-back]');b.classList.add('rnav');b.innerHTML=`<span class="noic">‹</span><span class="rnt">${esc(pv.n)}</span>`;b.onclick=()=>{sfx&&sfx('tap');roomGo(hid,pv.k)};
@@ -4795,8 +4870,9 @@ function openFarm(hid){const h=house(hid);if(!hasFarm(h))return;sfx&&sfx('tap');
   clearInterval(fmTick);fmTick=setInterval(()=>{if(!$('#farmv'))return clearInterval(fmTick);renderFarm()},30000)}
 function renderFarm(){const v=$('#farmv');if(!v||!FM)return;const h=house(FM.hid),f=farmOf(h),st=v.querySelector('.cstage'),fam=isFamily(h.id),now=sNow();
   st.querySelectorAll('.plot,.plab').forEach(x=>x.remove());
-  PLOTS.forEach(([x,y],i)=>{const el=document.createElement('button');el.className='plot noic';const c=f.p[i],lock=i>=f.n;let crop='',lab='';
-    if(lock)lab=fam?`🔒 加開 🪙${PLOT_COST}`:'🔒';
+  const ns=plotShow(f);PLOTS=ns>6?PLOTS10:PLOTS6;st.classList.toggle('f10',ns>6);
+  PLOTS.slice(0,ns).forEach(([x,y],i)=>{const el=document.createElement('button');el.className='plot noic';const c=f.p[i],lock=i>=f.n;let crop='',lab='';
+    if(lock)lab=fam&&i===f.n?`🔒 加開 🪙${plotCost(f.n)}`:'🔒';
     else if(!c)lab=fam?'＋ 種東西':'空地';
     else{const ra=ripeAt(c),ripe=now>=ra,prog=1-(ra-now)/(cropGrow(c)*HOUR),stg=ripe?3:prog<.35?1:2;crop=`<img class="crop c${stg}" src="assets/crop_${c.c}_${stg}.webp" alt="">`;
       const wn=(c.w||[]).length,can=!ripe&&wn<cropWMax(c)&&now-lastW(c)>=HOUR;lab=ripe?(fam?'✨ 可以收成！':'✨ 成熟了'):`${fmLeft(ra-now)}${can?(wn?`・💧可以再澆（${wn}/${cropWMax(c)}）`:'・💧可澆水'):wn>=cropWMax(c)?'・💧滿了':''}`}
@@ -4825,9 +4901,9 @@ function fertAsk(i){const h=house(FM.hid),f=farmOf(h),c=f.p[i];if(!c)return;cons
     try{const r=await farmQ(fk,()=>call('farmFert',Object.assign(cred(),{houseId:h.id,i}),true));if(FSEQ[fk]===my)farmDone(h.id,i,r)}
     catch(e){if(FARM_NET(e)){const c2=await farmTruth(h.id,i);if(!c2||(c2.f||[]).length<=(old.f||[]).length)bagAdd('fert',1);return}farmDone(h.id,i,old);farmOf(house(h.id)).p[i]=old;bagAdd('fert',1);renderFarm();toast(e.message)}}}
 async function plotTap(i){if(!needMe())return;const h=house(FM.hid),f=farmOf(h),fam=isFamily(h.id),c=f.p[i],now=sNow();
-  if(i>=f.n){if(!fam)return toast('這格還沒開放');const g=DB.game;
-    return openModal(`<div style="text-align:center"><img src="assets/plot_lock.webp" alt="" style="width:110px"><h3>加開一格田？</h3><p class="lead">花 🪙${PLOT_COST} 多開一格（最多 ${FARM_MAX} 格）<br>我的金幣：🪙${g.coins||0}</p></div><div class="row2"><button data-close>取消</button><button class="primary" id="pbuy" ${(g.coins||0)>=PLOT_COST?'':'disabled'}>🪙 ${PLOT_COST} 開墾</button></div>`)||($('#pbuy').onclick=async()=>{
-      try{const r=await call('farmBuyPlot',Object.assign(cred(),{houseId:h.id}));g.coins-=PLOT_COST;save();sfx('coin');updTix&&updTix();f.n=r.n;closeModal();renderFarm();toast('開墾好了 🌱')}catch(e){toast(e.message)}})}
+  if(i>=f.n){if(!fam)return toast('這格還沒開放');if(i>f.n)return toast('先開前面那一格');const g=DB.game,cost=plotCost(f.n);
+    return openModal(`<div style="text-align:center"><img src="assets/plot_lock.webp" alt="" style="width:110px"><h3>加開一格田？</h3><p class="lead">花 🪙${plotCost(f.n)} 多開一格（最多 ${FARM_MAX} 格）<br>我的金幣：🪙${g.coins||0}</p></div><div class="row2"><button data-close>取消</button><button class="primary" id="pbuy" ${(g.coins||0)>=cost?'':'disabled'}>🪙 ${cost} 開墾</button></div>`)||($('#pbuy').onclick=async()=>{
+      try{const r=await call('farmBuyPlot',Object.assign(cred(),{houseId:h.id}));g.coins-=cost;save();sfx('coin');updTix&&updTix();f.n=r.n;closeModal();renderFarm();toast('開墾好了 🌱')}catch(e){toast(e.message)}})}
   if(!c){if(!fam)return toast('這格還沒種東西');return seedPick(i)}
   if(now>=ripeAt(c)){if(!fam)return toast('成熟了！等主人來收成');
     // v1.82：先在畫面上收成（不用等小島），小島回來再補錢袋；失敗就放回去
@@ -4966,12 +5042,12 @@ function showNorm(s){s=s&&typeof s==='object'?s:{};const okR=r=>!!(SHOW_ROOMS[r]
   s.wsh=two(s.wsh,WSH);s.wcb=WCB[s.wcb]?s.wcb:'';s.wfr=two(s.wfr,WFR,4);s.wfp=Array.isArray(s.wfp)?s.wfp.slice(0,4).map(x=>String(x||'')):[];while(s.wfp.length<4)s.wfp.push('');while(s.wfp.length<2)s.wfp.push('');
   s.wfa=Array.isArray(s.wfa)?s.wfa.slice(0,4).map(x=>+x||0):[];while(s.wfa.length<4)s.wfa.push(0);
   {const f=s.f2&&typeof s.f2==='object'?s.f2:{},ok=x=>{const [k,id]=String(x||'').split(':');return k==='sh'&&WSH[id]?k+':'+id:''},arr=(a,fn)=>{a=Array.isArray(a)?a.slice(0,F2_N):[];while(a.length<F2_N)a.push('');return a.map(fn)};s.f2={w:arr(f.w,ok),fp:arr(f.fp,x=>String(x||'').slice(0,40)),fa:arr(f.fa,x=>+x||0)};if(s.f2b&&typeof s.f2b==='object'){const g=s.f2b;s.f2b={w:arr(g.w,ok),fp:arr(g.fp,x=>String(x||'').slice(0,40)),fa:arr(g.fa,x=>+x||0)}}else delete s.f2b}
-  if(s.b&&typeof s.b==='object'){const t=showNorm(Object.assign({},s.b,{rooms:s.rooms,cabs:s.cabs,wo:s.wo,f2:null,b:null,f2b:null,hon:null})),b={};SHOW_RK.forEach(k=>{b[k]=t[k]});s.b=b}else delete s.b;
+  ['b','c'].forEach(F=>{if(s[F]&&typeof s[F]==='object'){const t=showNorm(Object.assign({},s[F],{rooms:s.rooms,cabs:s.cabs,wo:s.wo,f2:null,b:null,c:null,f2b:null,hon:null})),b={};SHOW_RK.forEach(k=>{b[k]=t[k]});s[F]=b}else delete s[F]});
   s.neon=s.neon&&typeof s.neon==='object'&&s.neon.t?{t:String(s.neon.t).slice(0,12),c:NEON_C[s.neon.c]?s.neon.c:'pink'}:null;s.hon=Array.isArray(s.hon)?s.hon.slice(0,30):[];return s}
 const wallCap=(s,p)=>p>=6?(s.pos[p-3]?SHOW_N:0):p<3?(s.pos[p]?SHOW_N:0):p<5?(s.wsh[p-3]?5:0):(s.wcb?WCB[s.wcb].y.length*3:0);
 const wFree=(s,k,id,exRow,exF2)=>(+s.wo[k+':'+id]||0)-(k==='sh'?s.wsh:k==='fr'?s.wfr:[s.wcb]).filter((x,r)=>x===id&&r!==exRow).length-((s.f2&&s.f2.w)||[]).filter((x,r)=>x===k+':'+id&&r!==exF2).length
-  -(s.b?(k==='sh'?s.b.wsh:k==='fr'?s.b.wfr:[s.b.wcb]).filter(x=>x===id).length:0)-((s.f2b&&s.f2b.w)||[]).filter(x=>x===k+':'+id).length;   // v3.10：另一間展示間、另一間民宿掛著的也算
-const showFree=(s,id,exceptPos)=>(+s.cabs[id]||0)-s.pos.filter((c,i)=>c===id&&i!==exceptPos).length-(s.b?s.b.pos.filter(c=>c===id).length:0);
+  -['b','c'].reduce((n,F)=>n+(s[F]?(k==='sh'?s[F].wsh:k==='fr'?s[F].wfr:[s[F].wcb]).filter(x=>x===id).length:0),0)-((s.f2b&&s.f2b.w)||[]).filter(x=>x===k+':'+id).length;   // v3.10：另一間展示間、另一間民宿掛著的也算
+const showFree=(s,id,exceptPos)=>(+s.cabs[id]||0)-s.pos.filter((c,i)=>c===id&&i!==exceptPos).length-['b','c'].reduce((n,F)=>n+(s[F]?s[F].pos.filter(c=>c===id).length:0),0);
 // 前後端同一套規則（後端 showEdit 也照這個檢查）
 function showOp(s,{op,id,pos,i,item}){s=showNorm(s);pos=+pos;i=+i;
   const okPos=()=>{if(!(pos>=0&&pos<SHOW_POS))throw new Error('沒有這個位置')},okSlot=()=>{if(!(pos>=0&&pos<SHOW_IT))throw new Error('沒有這個位置');const cap=wallCap(s,pos);if(!cap)throw new Error(pos<3||pos>=6?'這裡還沒有櫃子':'這裡還沒有層板');if(!(i>=0&&i<cap))throw new Error('沒有這一格')};
@@ -5031,8 +5107,8 @@ function cabHTML(cid,items,big,can,sel){const C=SHOW_CABS[cid];if(!C)return '';c
       h+=`<${big?'button':'span'} class="shs${it?'':' empty'}${can?' can':''}${sel===i?' sel':''}" data-i="${i}" style="left:${x0+cw*c}%;width:${cw}%;top:${yb-hh}%;height:${hh}%">${it?`<img src="${itemSrc(it)}" alt="" onerror="this.outerHTML='<b>${(ITEMS[it]||{}).emo||'❓'}</b>'">`:''}</${big?'button':'span'}>`}}
   return `<div class="cabv${big?' cabbig':''}" style="--a:${C.a}"><img class="cabimg" src="${showCabImg(cid)}" alt="">${h}</div>`}
 let SHV=null;
-function openShow(hid,b){const h=houseRaw(hid);if(!hasShow(h))return;h.show=showNorm(h.show);if(b&&!h.show.b)return;sfx&&sfx('tap');ALTV=b?{hid,k:'sh2'}:null;
-  sceneOpen('shv',esc(h.name),'🗄️ '+esc(showName(h,b)),showRoomImg((b?h.show.b:h.show).room),'<img class="mic" src="assets/icon_down.webp" alt="">一樓');SHV={hid,edit:false,b:!!b};renderShow();roomNav('shv',hid,b?'sh2':'sh')}   // v2.26：先用客人的角度欣賞，按「布置」才編輯
+function openShow(hid,b){b=+b||0;const h=houseRaw(hid);if(!hasShow(h))return;h.show=showNorm(h.show);if((b===1&&!h.show.b)||(b===2&&!h.show.c))return;sfx&&sfx('tap');ALTV=b?{hid,k:b===2?'sh3':'sh2'}:null;
+  sceneOpen('shv',esc(h.name),'🗄️ '+esc(showName(h,b)),showRoomImg((b===2?h.show.c:b?h.show.b:h.show).room),'<img class="mic" src="assets/icon_down.webp" alt="">一樓');SHV={hid,edit:false,b};renderShow();roomNav('shv',hid,b===2?'sh3':b?'sh2':'sh')}   // v2.26：先用客人的角度欣賞，按「布置」才編輯
 function renderShow(){const v=$('#shv');if(!v||!SHV)return;const h=house(SHV.hid);if(!hasShow(h))return;const own=isFamily(h.id),s=showNorm(h.show),fam=own&&!!SHV.edit,st=v.querySelector('.cstage');
   st.querySelector('.cbg').src=showRoomImg(s.room);st.querySelectorAll('.shcab,.shghost,.f2hint,.shw,.shwit,.shneon,.shframe,.shbadge,.shwghost,.shedtag').forEach(x=>x.remove());st.classList.toggle('shediting',fam);
   if(fam){const t=document.createElement('div');t.className='shedtag';t.textContent='✏️ 編輯模式・點虛線框擺東西，好了按「👀 完成」';st.appendChild(t)}
@@ -5048,8 +5124,8 @@ function renderShow(){const v=$('#shv');if(!v||!SHV)return;const h=house(SHV.hid
   v.querySelector('.cbtns').innerHTML=fam?`<button class="act" id="shcabs">🗄️ 櫃子</button><button class="act" id="shwall">🧱 牆面</button><button class="act" id="shroom">🎨 裝潢</button><button class="act" id="shview">👀 完成</button>`
     :`${own?'<button class="act" id="shedit">✏️ 編輯</button>':''}${own?`<div class="cbpair"><button class="act" id="shinfo">🧸 收藏 ${n} 件</button><button class="act cbrn" id="shrn2" aria-label="改名字">✏️</button></div>`:`<button class="act" id="shinfo">🧸 收藏 ${n} 件</button>`}<button class="act" id="shhon">🏆 榮譽牆</button><button class="act" id="shxc">🔄 公仔交換</button>`;
   if($('#shhon'))$('#shhon').onclick=()=>honorSheet(s);if($('#shxc'))$('#shxc').onclick=()=>xcSheet(own?undefined:'new');
-  if($('#shrn2'))$('#shrn2').onclick=()=>roomRename(h.id,SHV.b?'sh2':'sh');if($('#shedit'))$('#shedit').onclick=()=>{SHV.edit=true;sfx('tap');renderShow()};if($('#shview'))$('#shview').onclick=()=>{SHV.edit=false;sfx('tap');renderShow()};
-  if($('#shcabs'))$('#shcabs').onclick=()=>showCabShop();if($('#shwall'))$('#shwall').onclick=()=>decoShop('wall');if($('#shroom'))$('#shroom').onclick=()=>showRoomShop();if($('#shinfo'))$('#shinfo').onclick=()=>{if(!own)return toast(`${h.name} 的${showName(h,SHV.b)}擺了 ${n} 件收藏`);openModal(`<div style="text-align:center"><h3>🗄️ ${esc(showName(h,SHV.b))}</h3><p class="lead">擺了 ${n} 件收藏</p></div><div class="row2"><button id="shrn">✏️ 改名字</button><button data-close class="primary">好</button></div>`);$('#shrn').onclick=()=>roomRename(h.id,SHV.b?'sh2':'sh')}}
+  if($('#shrn2'))$('#shrn2').onclick=()=>roomRename(h.id,SHV.b===2?'sh3':SHV.b?'sh2':'sh');if($('#shedit'))$('#shedit').onclick=()=>{SHV.edit=true;sfx('tap');renderShow()};if($('#shview'))$('#shview').onclick=()=>{SHV.edit=false;sfx('tap');renderShow()};
+  if($('#shcabs'))$('#shcabs').onclick=()=>showCabShop();if($('#shwall'))$('#shwall').onclick=()=>decoShop('wall');if($('#shroom'))$('#shroom').onclick=()=>showRoomShop();if($('#shinfo'))$('#shinfo').onclick=()=>{if(!own)return toast(`${h.name} 的${showName(h,SHV.b)}擺了 ${n} 件收藏`);openModal(`<div style="text-align:center"><h3>🗄️ ${esc(showName(h,SHV.b))}</h3><p class="lead">擺了 ${n} 件收藏</p></div><div class="row2"><button id="shrn">✏️ 改名字</button><button data-close class="primary">好</button></div>`);$('#shrn').onclick=()=>roomRename(h.id,SHV.b===2?'sh3':SHV.b?'sh2':'sh')}}
 // 近看一個櫃子
 function showClose(p,sel){if(p>=3&&p<6)return wallClose(p,sel);const h=house(SHV.hid),s=showNorm(h.show),cid=s.pos[itCab(p)],fam=isFamily(h.id)&&!!SHV.edit;if(!cid)return;const C=SHOW_CABS[cid],n=s.it[p].filter(Boolean).length;
   openModal(`<h3>🗄️ ${esc(C.n)}<small style="font-weight:normal;font-size:13px;color:var(--soft)">　${n}/${SHOW_N}</small></h3>
@@ -5284,7 +5360,7 @@ function xcSheet(tab){if(!needMe())return;tab=tab||(xcIn().length?'in':'new');co
   $('#sheet').querySelectorAll('[data-xcy]').forEach(b=>b.onclick=()=>xcAnswer(b.dataset.xcy,true))}
 // 對方有的公仔：背包＋他家展示櫃
 // v2.24：每一款有幾隻（背包＋展示櫃）。後端舊版沒給背包數量時，背包算 1 隻
-function showAllIt(h){if(!h||!hasShow(h))return [];const s=showNorm(h.show),L=s.it.slice();if(s.b&&Array.isArray(s.b.it))L.push(...s.b.it);return L}
+function showAllIt(h){if(!h||!hasShow(h))return [];const s=showNorm(h.show),L=s.it.slice();['b','c'].forEach(F=>{if(s[F]&&Array.isArray(s[F].it))L.push(...s[F].it)});return L}
 function houseFigs(h){const L=[];showAllIt(h).forEach(a=>a.forEach(x=>{if(x)L.push(x)}));if(h)['toys','toys2','toys3'].forEach(k=>(Array.isArray(h[k])?h[k]:[]).forEach(t=>{if(t&&t.item)L.push(t.item)}));return L}
 function xcShowN(h,id){let n=0;houseFigs(h).forEach(x=>{if(x===id)n++});return n}
 function xcCnt(p,id){const b=(p.figs||[]).includes(id)?(p.figN&&p.figN[id]!=null?+p.figN[id]||0:1):0;return {b,s:xcShowN(house(p.houseId),id),t:b+xcShowN(house(p.houseId),id)}}
@@ -5891,8 +5967,8 @@ function decoShop(tab){if(!needMe())return;const h=myHouse();if(!h)return toast(
       catch(x){g.coins+=r.p;save();updTix&&updTix();bt.disabled=false;toast(x.message)}}})}
 function decoTabs(){$('#sheet').querySelectorAll('[data-dt]').forEach(b=>b.onclick=()=>decoShop(b.dataset.dt))}
 // ================= 🏛️ 島民中心：擴建申請 =================
-function expBuilt(h,k){if(k==='floor2'){h.floor2=1;h.room2=h.room2||'basic1';h.toys2=Array.isArray(h.toys2)?h.toys2:[];h.inn={at:Date.now()}}else if(k==='farm')h.farm={n:FARM_N0,p:[]};else if(k==='show')h.show=showNorm(null);else if(k==='inn2')Object.assign(h,{inn2:1,room3:h.room3||'basic1',toys3:h.toys3||[],innb:{at:Date.now()}});else if(k==='show2'){const s=showNorm(h.show);s.b={room:'basic'};h.show=showNorm(s)}}
-function expStatus(h,k){if(k==='floor2'&&hasF2(h))return 'done';if(k==='farm'&&hasFarm(h))return 'done';if(k==='show'&&hasShow(h))return 'done';if(k==='inn2'&&+h.inn2)return 'done';if(k==='show2'&&hasShow(h)&&h.show.b)return 'done';const a=(DB.applies||[]).find(x=>x.houseId===h.id&&x.kind===k&&x.st==='wait');return a?'wait':''}
+function expBuilt(h,k){if(k==='floor2'){h.floor2=1;h.room2=h.room2||'basic1';h.toys2=Array.isArray(h.toys2)?h.toys2:[];h.inn={at:Date.now()}}else if(k==='farm')h.farm={n:FARM_N0,p:[]};else if(k==='show')h.show=showNorm(null);else if(k==='inn2')Object.assign(h,{inn2:1,room3:h.room3||'basic1',toys3:h.toys3||[],innb:{at:Date.now()}});else if(k==='show2'){const s=showNorm(h.show);s.b={room:'basic'};h.show=showNorm(s)}else if(k==='show3'){const s=showNorm(h.show);s.c={room:'basic'};h.show=showNorm(s)}}
+function expStatus(h,k){if(k==='floor2'&&hasF2(h))return 'done';if(k==='farm'&&hasFarm(h))return 'done';if(k==='show'&&hasShow(h))return 'done';if(k==='inn2'&&+h.inn2)return 'done';if(k==='show2'&&hasShow(h)&&h.show.b)return 'done';if(k==='show3'&&hasShow(h)&&h.show.c)return 'done';const a=(DB.applies||[]).find(x=>x.houseId===h.id&&x.kind===k&&x.st==='wait');return a?'wait':''}
 function centerExpand(){const h=myHouse();if(!h)return toast('要有家才能擴建');const g=DB.game,lv=g.lv||1,wait=false;
   const card=(k,ic,desc)=>{const s=expStatus(h,k);return `<div class="expc"><img src="assets/icon_${ic}.webp" alt=""><div><b>${EXPN[k]}</b><small>${desc}・🪙${expCostOf(k,h)}</small></div>${s==='done'?'<span class="ok">已擴建</span>':s==='wait'?'<span>審核中</span>':`<button data-ap="${k}" ${wait?'disabled':''}>擴建</button>`}</div>`};
   openModal(`<h3 class="mh3"><img class="mic" src="assets/icon_expand.webp" alt="" style="width:34px;height:34px">擴建</h3>
@@ -5902,6 +5978,7 @@ function centerExpand(){const h=myHouse();if(!h)return toast('要有家才能擴
     ${card('show','expand','加蓋展示間：買櫃子和裝潢，把收藏的玩具擺出來給大家看')}
     ${hasF2(h)?card('inn2','inn','再蓋一間民宿：可以取名（客房、書房…），房租是第一間的一半'):''}
     ${hasShow(h)?card('show2','expand','再蓋一間展示間：可以取名（艾里的收藏…），櫃子和層板跟第一間共用倉庫'):''}
+    ${hasShow(h)&&h.show.b?card('show3','expand','第三間展示間：一樣可以取名，櫃子和層板三間共用倉庫'):''}
     ${hasF2(h)||hasShow(h)?'<p class="lead" style="font-size:12px">第二間民宿、展示間：先蓋的那間 🪙3000，再蓋另一間 🪙6000</p>':''}
     <div class="row2"><button id="myap">📋 我的申請</button><button data-close>關閉</button></div>`);
   $('#myap').onclick=myApplies;
@@ -7718,7 +7795,7 @@ function announceLetters(){if(!DB.me)return;let seen=[];try{seen=JSON.parse(loca
     sfx('gift');$('#lgopen').onclick=()=>openLetter(nw[0].id,()=>$('#bell').click())};
   setTimeout(go,1800)}
 // ================= 自動更新：發現新版本就重新載入 =================
-const APP_VER='v3.56';
+const APP_VER='v3.57';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
