@@ -3605,7 +3605,7 @@ function roomPosPick(){const L=builtinRooms(),P=DB.roompos||{};
   openModal(`<h3>📐 調整內建背景</h3><p class="lead" style="font-size:12px">點一張背景，拉黃色框（${'佈告欄／民宿是層板'}）和藍線（地板最上緣，玩具能放的範圍）</p>
     <div class="upgrid">${L.map(r=>`<button class="upit" data-rp="${r.id}"><img src="${r.img}" alt="" loading="lazy"><b>${esc(r.n)}</b><small>${r.f2?'民宿':'一樓'}${P[r.id]?'・調過':''}</small></button>`).join('')}</div><div class="row2"><button id="rpback">← 後台</button></div>`);
   $('#rpback').onclick=adminSheet;$('#sheet').querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>roomPosEdit(L.find(r=>r.id===b.dataset.rp)))}
-function roomPosEdit(r){const G=roomGrid(r.id),B=BOARDS[r.id],has=!!B||!r.f2||true,POS={board:(B||[470,240,780,440]).slice(),floor:{y0:G.y0,t:G.t.slice()}};
+function roomPosEdit(r){const G=roomGrid(r.id),B=BOARDS[r.id],has=!!B||!r.f2||true,W2=typeof WALL2!=='undefined'&&WALL2[r.id]&&WALL2[r.id].length?[Math.min(...WALL2[r.id].map(a=>a[0])),Math.min(...WALL2[r.id].map(a=>a[1])),Math.max(...WALL2[r.id].map(a=>a[2])),Math.max(...WALL2[r.id].map(a=>a[3]))]:null,POS={board:(B||W2||[470,240,780,440]).slice(),floor:{y0:G.y0,t:G.t.slice()}};
   openModal(`<h3>📐 ${esc(r.n)}</h3><div id="rpe"></div><div class="err" id="rperr"></div>
     <div class="row2"><button id="rpcan">← 背景列表</button><button class="primary" id="rpok">儲存</button></div>${(DB.roompos||{})[r.id]?'<div class="row2"><button id="rpreset">恢復原本的位置</button></div>':''}`);
   posEditor($('#rpe'),r.img,POS,r.f2?'w':'b');$('#rpcan').onclick=roomPosPick;
@@ -4997,7 +4997,7 @@ const WALL2={f2shop_pig:[],f2shop_xmas:[],f2shop_ghost:[],f2shop_space:[],f2shop
   f2shop_princess2:[[245,270,605,420],[245,440,605,590],[245,605,605,745]],f2shop_crystal2:[[245,270,605,420],[245,440,605,590],[245,605,605,745]],
   f2shop_mine:[[260,250,700,420],[260,440,700,610],[260,630,700,790]]};
 // 沒特別設定的背景：有佈告欄就在佈告欄上排 1～2 排層板（手機上舞台左右會被裁掉，兩邊留 62）
-function f2Spots(room){if(WALL2[room])return WALL2[room].slice(0,F2_N);const B0=BOARDS[room];if(!B0)return [];const x0=Math.max(B0[0],62)+8,x1=Math.min(B0[2],786)-8,y0=B0[1]+8,y1=B0[3]-8,n=y1-y0>300?2:1,h=(y1-y0)/n;return Array.from({length:n},(_,i)=>[x0,Math.round(y0+h*i),x1,Math.round(y0+h*(i+1))])}   // 手機上舞台左右會被裁掉，兩邊留 62 不要掛出畫面
+function f2Spots(room){const adj=!!(DB.roompos&&DB.roompos[room]&&DB.roompos[room].board);if(WALL2[room]&&!adj)return WALL2[room].slice(0,F2_N);const B0=BOARDS[room];if(!B0)return [];const x0=Math.max(B0[0],62)+8,x1=Math.min(B0[2],786)-8,y0=B0[1]+8,y1=B0[3]-8,n=adj&&WALL2[room]&&WALL2[room].length?Math.min(WALL2[room].length,F2_N):y1-y0>300?2:1,h=(y1-y0)/n;return Array.from({length:n},(_,i)=>[x0,Math.round(y0+h*i),x1,Math.round(y0+h*(i+1))])}   // 手機上舞台左右會被裁掉，兩邊留 62 不要掛出畫面
 const NEON_C={pink:'#ff5fa2',blue:'#4fc3ff',yellow:'#ffd23f',purple:'#b46bff',mint:'#3ee8b5',white:'#ffffff'},NEON_P=1500;
 // f：牆和地板交界的高度（原圖 1536 高裡的位置）
 const SHOW_ROOMS={basic:{n:'溫馨木地板',p:0,f:1040},lilac:{n:'薰衣草',p:800,f:1050},mint:{n:'薄荷條紋',p:800,f:1075},
@@ -7868,7 +7868,7 @@ function announceLetters(){if(!DB.me)return;let seen=[];try{seen=JSON.parse(loca
     sfx('gift');$('#lgopen').onclick=()=>openLetter(nw[0].id,()=>$('#bell').click())};
   setTimeout(go,1800)}
 // ================= 自動更新：發現新版本就重新載入 =================
-const APP_VER='v3.74';
+const APP_VER='v3.75';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
