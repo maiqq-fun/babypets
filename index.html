@@ -6291,6 +6291,7 @@ const Q_LV=[3,8,15,25,40],Q_BOARD_MAX=3,Q_HID_MAX=2,Q_HID_P=.25,Q_ALL_MAX=5,Q_HI
 function qCool(){const g=DB.game;let c=g.qc;if(!c||typeof c!=='object')c=g.qc={sr:0,th:8+Math.floor(Math.random()*5),until:0};return +c.until>Date.now()?+c.until:0}
 let QCAT=null;const Q_CAT=new Proxy({},{get:(o,k)=>{if(!QCAT)QCAT=Object.fromEntries(TOY_CATS.filter(([c])=>!['all','new'].includes(c)).map(([c,n])=>[c,n.replace(/^\S+\s/,'')]));return QCAT[k]}});   // TOY_CATS 在後面才定義，用到時再算
 const qPick=a=>a[Math.floor(Math.random()*a.length)];
+function qPcPick(){const L=Object.keys(ITEMS).filter(k=>/^qpc_/.test(k)),g=DB.game,got=new Set(Array.isArray(g.pcs)?g.pcs:[]),b=bag(),h=myHouse&&myHouse();let hf=[];try{hf=h?houseFigs(h):[]}catch(e){}L.forEach(k=>{if(b[k]>0||hf.includes(k))got.add(k)});const N=L.filter(k=>!got.has(k)),id=qPick(N.length?N:L);got.add(id);g.pcs=[...got];return id}
 function qRw(){let r=Math.random()*100;for(const [v,p] of Q_RW){if((r-=p)<0)return v}return 666}
 function wkTW(t){const d=new Date((t||Date.now())+8*HOUR),dow=(d.getUTCDay()+6)%7;return new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()-dow)).toISOString().slice(0,10)}
 function qD(){const g=DB.game,d=todayTW();if(!g.qd||typeof g.qd!=='object'||g.qd.d!==d){const tot=8+Math.floor(Math.random()*8),nb=Math.round(tot*(.4+Math.random()*.2));g.qd={d,tot,nb,mb:0,mh:0,done:0,L:[]};save()}
@@ -6396,7 +6397,7 @@ function qDone(q,el){const D=qD(),g=DB.game;D.L=D.L.filter(x=>x.id!==q.id);D.don
 function qHearts(gi){const n=+((DB.game.gf||{})[gi])||0,lv=Q_LV.filter(t=>n>=t).length;return '♥'.repeat(lv)+'♡'.repeat(5-lv)}
 // 好感升級的謝禮：1 明信片、2 小禮物、3 感謝狀、4 🪙1000、5 旅客公仔
 function qGift(gi,lv){const A=qG(gi);let id='',txt='';
-  if(lv===1){id=qPick(['qpc_beach','qpc_snow','qpc_sakura']);txt='寄給你一張旅行明信片'}
+  if(lv===1){id=qPcPick();txt='寄給你一張旅行明信片'}
   else if(lv===2){const T=qBuyable('toy',150);id=qPick(T)[0];txt='送你一個小禮物'}
   else if(lv===3){id='qcert_'+gi;txt='頒給你一張感謝狀'}
   else if(lv===4){grant(0,1000);return `<div class="qgift"><b>💗 好感升到 ${lv} 級！</b><p>「${esc(A.n)}」偷偷塞給你一個紅包：🪙1000</p></div>`}
@@ -6417,7 +6418,7 @@ function guestBook(){const gf=DB.game.gf||{},n=Object.keys(gf).filter(k=>+gf[k]>
     <div class="gbook">${GUESTS.map(g=>{const c=+gf[g.i]||0;return `<div class="gb${c?'':' no'}"><img src="${g.img}" alt=""><b>${esc(g.n)}</b><small>${qHearts(g.i)}</small><small>${c?`幫過 ${c} 次`:'還不熟'}</small></div>`}).join('')}</div>
     <div class="row2"><button id="gbb">← 委託板</button><button data-close>關閉</button></div>`);$('#gbb').onclick=questBoard}
 // ---------- 謝禮、獎盃 ----------
-Object.assign(ITEMS,{qpc_beach:{name:'海灘明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_beach.webp',cat:'deco',honor:1,sz:.9},qpc_snow:{name:'雪山明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_snow.webp',cat:'deco',honor:1,sz:.9},qpc_sakura:{name:'櫻花明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_sakura.webp',cat:'deco',honor:1,sz:.9},
+Object.assign(ITEMS,{qpc_fireworks:{name:'煙火港灣明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_fireworks.webp',cat:'deco',honor:1,sz:.9},qpc_maple:{name:'楓葉山谷明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_maple.webp',cat:'deco',honor:1,sz:.9},qpc_lavender:{name:'薰衣草花田明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_lavender.webp',cat:'deco',honor:1,sz:.9},qpc_balloon:{name:'熱氣球峽谷明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_balloon.webp',cat:'deco',honor:1,sz:.9},qpc_nightmkt:{name:'燈籠夜市明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_nightmkt.webp',cat:'deco',honor:1,sz:.9},qpc_oasis:{name:'沙漠綠洲明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_oasis.webp',cat:'deco',honor:1,sz:.9},qpc_aurora:{name:'極光小屋明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_aurora.webp',cat:'deco',honor:1,sz:.9},qpc_windmill:{name:'鬱金香風車明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_windmill.webp',cat:'deco',honor:1,sz:.9},qpc_coral:{name:'珊瑚海底明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_coral.webp',cat:'deco',honor:1,sz:.9},qpc_paris:{name:'巴黎鐵塔明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_paris.webp',cat:'deco',honor:1,sz:.9},qpc_santorini:{name:'希臘藍頂明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_santorini.webp',cat:'deco',honor:1,sz:.9},qpc_london:{name:'倫敦大笨鐘明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_london.webp',cat:'deco',honor:1,sz:.9},qpc_pyramid:{name:'埃及金字塔明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_pyramid.webp',cat:'deco',honor:1,sz:.9},qpc_fuji:{name:'富士山櫻花明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_fuji.webp',cat:'deco',honor:1,sz:.9},qpc_venice:{name:'威尼斯水都明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_venice.webp',cat:'deco',honor:1,sz:.9},qpc_machu:{name:'天空之城明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_machu.webp',cat:'deco',honor:1,sz:.9},qpc_beach:{name:'海灘明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_beach.webp',cat:'deco',honor:1,sz:.9},qpc_snow:{name:'雪山明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_snow.webp',cat:'deco',honor:1,sz:.9},qpc_sakura:{name:'櫻花明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_sakura.webp',cat:'deco',honor:1,sz:.9},
   fert:{name:'肥料',emo:'',kind:'seed',price:50,img:'assets/q_fert.webp'}});
 GUESTS.forEach(g=>{ITEMS['qcert_'+g.i]={name:`${g.n}的感謝狀`,emo:'',kind:'toy',price:0,limited:1,img:['assets/q_cert_wood.webp','assets/q_cert_gold.webp','assets/q_cert_pink.webp'][g.i%3],cat:'deco',honor:1,sz:.95};
   ITEMS['qfig_'+g.i]={name:`${g.n}公仔`,emo:'',kind:'toy',price:0,limited:1,img:g.img,cat:'deco',honor:1,sz:1}});
@@ -8135,7 +8136,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v3.83';
+const APP_VER='v3.84';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
