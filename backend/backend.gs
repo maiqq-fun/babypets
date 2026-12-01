@@ -1,5 +1,7 @@
 /*
- * 毛很多 babypets 後端・整理版 v86
+ * 毛很多 babypets 後端・整理版 v88
+ * v88：🧹 每天清一次舊信（超過 60 天、已領或沒附東西的；全島／全家的有附東西的 90 天），拿掉沒在用的 checkJoin、consList。
+ * v87：🎄 可佈置的大聖誕樹（xtree：lv／place／size／deco／pack），12/26 起可以收樹換紀念照＋隨機盲盒，12/31 過完自動收。
  * v86：🪩 練舞室兩個遊戲每週排行（danceScore／danceTop），每週一結算，各自前三名 🪙1000／750／500。
  * v85：🏷️ 寄賣可以一次上架好幾隻（consListN），價錢 🪙200～3000 隨便打（不用 200 一跳）。
  * v84：🧱 展示間牆面樣式（show.wm：''＝相框牆、s2＝兩排層板 4 塊、s3＝三排層板 6 塊；層板 2～5 的玩具放在 it[8～11]）。
@@ -187,6 +189,8 @@ function stateTick_(req, now) {
   try { econFix_(); } catch (e) {}
   try { keysTick_(); } catch (e) {}
   try { thiefTick_(now); } catch (e) {}
+  try { xtAuto_(now); } catch (e) {}
+  try { letterTidy_(now); } catch (e) {}
 }
 // 第二段：只讀資料、組成畫面要的樣子（不用排隊）
 function stateView_(req, now) {
@@ -966,13 +970,6 @@ const ACTIONS = {
     return { player: p, pw: h.pw };
   },
   getCatalog() { const c = catalog_(); return { ver: c.ver, styles: c.styles, items: c.items }; },
-  checkJoin(req) {
-    noShop_(req.houseId);
-    const h = get_('houses', req.houseId);
-    if (!h || h.pw !== req.pw) throw new Error('密碼不對喔，再問一下家人');
-    if (all_('players').filter(p => p.houseId === h.id).length >= MAX_MEMBERS_) throw new Error('這個家已經滿 5 個家人了');
-    return true;
-  },
   joinHouse(req) {
     noShop_(req.houseId);
     const me = mustPlayer_(req.playerId), h = get_('houses', req.houseId);
@@ -1542,17 +1539,6 @@ const ACTIONS = {
     return { p: it.p };
   },
   // ---------- 🏷️ v83：公仔寄賣（毛二街）：賣家自己定價，賣掉寄信附金幣給賣家 ----------
-  consList(req) {
-    const me = resident_(req), s = shop_(), item = String(req.item || ''), p = Math.floor(Number(req.p)), L = consL_(s);
-    if (!/^bb\d+_\d{2}$/.test(item)) throw new Error('只能寄賣盲盒公仔');
-    consPriceOk_(p);
-    if (L.filter(x => x.pid === me.id).length >= CONS_PER_) throw new Error(`每個人最多寄賣 ${CONS_PER_} 隻，先收回或等賣掉`);
-    const bag = (me.game && me.game.bag && typeof me.game.bag === 'object') ? me.game.bag : {};
-    if (!(Number(bag[item]) > 0)) throw new Error('背包裡沒有這隻公仔（剛拿到的話等幾秒再試）');
-    const x = { id: uid_(), item: item, p: p, pid: me.id, nick: me.nick, at: Date.now() };
-    L.push(x); s.cons = L; put_('houses', s);
-    return x;
-  },
   consListN(req) {
     const me = resident_(req), s = shop_(), L = consL_(s), A = Array.isArray(req.items) ? req.items : [];
     if (!A.length) throw new Error('沒有選公仔');
@@ -3306,3 +3292,132 @@ function jobBreak_(key, pid) {
   const amt = Math.min(coins, JOB_BREAK_MIN_ + Math.floor(Math.random() * (JOB_BREAK_MAX_ - JOB_BREAK_MIN_ + 1)));
   return { amt: amt, what: JOB_BREAK_WHAT_[h % JOB_BREAK_WHAT_.length] };
 }
+
+// ================= v88：🧹 清舊信 =================
+// 每次打開遊戲都會把全島的信讀一遍，信越多越慢。每天清一次：
+// 超過 60 天＋（沒附東西 或 是寄給一個人且他已經領了）；寄給全島／全家而且有附東西的放 90 天。
+const TIDY_DAYS_ = 60, TIDY_ALL_DAYS_ = 90;
+function letterTidy_(now) {
+  const m = meta_('tidy'), day = twDay_(now); if (m.day === day) return;
+  m.day = day; put_('meta', m);
+  const c = tab_('letters'), s = c.s, h = c.h, keep = [], old = now - TIDY_DAYS_ * DAY_, old2 = now - TIDY_ALL_DAYS_ * DAY_;
+  let n = 0;
+  c.rows.forEach(r => {
+    if (r[0] === '') return;
+    const l = decode_(h, r), at = Number(l.at) || 0, to = String(l.to || '');
+    const has = Number(l.coins) > 0 || Number(l.tickets) > 0 || !!l.item || !!l.room;
+    const cl = Array.isArray(l.claimed) ? l.claimed : [];
+    let rm = false;
+    if (at < old) {
+      if (!has) rm = true;
+      else if (to !== '*' && to.indexOf('h:') !== 0) rm = cl.indexOf(to) >= 0;
+      else rm = at < old2;
+    }
+    if (rm) n++; else keep.push(r);
+  });
+  if (!n) return;
+  // 一次寫回（不要一列一列刪，很慢）
+  if (keep.length) s.getRange(2, 1, keep.length, h.length).setValues(keep.map(r => { const x = r.slice(0, h.length); while (x.length < h.length) x.push(''); return x; }));
+  s.deleteRows(2 + keep.length, c.rows.length - keep.length);
+  delete C_.letters;
+  m.n = n; m.left = keep.length; put_('meta', m);
+}
+
+// ================= v87：🎄 可佈置的大聖誕樹（公園解鎖送） =================
+// house.xt = {lv, f(1 一樓／2 民宿／3 民宿2), r0, c0, s(大小), d:[{t,k,x,y,s,r,f,p}], done}
+// house.xtm = {'26': {yr, fr, pets, d, s, room, name, at}}（收樹時的紀念照快照，前端用畫布畫）
+const XT_YR_ = 2026, XT_FIN_ = Date.UTC(2026, 11, 25, 16), XT_END_ = Date.UTC(2026, 11, 31, 16), XT_MAX_ = 30;
+function xtOf_(h) { const x = h.xt && typeof h.xt === 'object' ? h.xt : null; if (x && !Array.isArray(x.d)) x.d = []; return x; }
+function xtClean_(L) {
+  const out = []; let tops = 0;
+  (Array.isArray(L) ? L : []).forEach(d => {
+    if (!d || typeof d !== 'object') return;
+    const t = String(d.t || ''), k = String(d.k || '').slice(0, 40);
+    if (!/^[ogsf]$/.test(t) || !/^[a-z0-9_]+$/.test(k)) return;
+    if (t === 's') { if (tops) return; tops++; }
+    else if (out.filter(x => x.t !== 's').length >= XT_MAX_) return;
+    const n = (v, a, b, z) => { v = Number(v); return isFinite(v) ? Math.max(a, Math.min(b, Math.round(v * 100) / 100)) : z; };
+    out.push({ t, k, x: n(d.x, -20, 120, 50), y: n(d.y, -30, 105, 50), s: n(d.s, 0.3, 3, 1), r: n(d.r, -720, 720, 0), f: d.f ? 1 : 0, p: t === 'f' ? String(d.p || '').slice(0, 20) : '' });
+  });
+  return out;
+}
+function xtBB_() {
+  const L = BB_SERIES_.filter(S => !S.off); const S = L[Math.floor(Math.random() * L.length)];
+  const R = S.r.split(''), X = S.x || [], odds = (typeof BB_ODDS_ !== 'undefined' && (BB_ODDS_[S.o] || BB_ODDS_.h2)) || { N: 8, R: 4, S: 2, H: 1 };
+  const w = R.map((r, k) => X.indexOf(k) >= 0 ? 0 : (odds[r] || 0)), sum = w.reduce((a, b) => a + b, 0);
+  let x = Math.random() * sum, i = 0; while (i < w.length - 1 && x >= w[i]) { x -= w[i]; i++; }
+  return 'bb' + S.id + '_' + String(i + 1).padStart(2, '0');
+}
+function xtLetter_(to, title, body, item, n) {
+  put_('letters', { id: uid_(), to: to, title: title, body: body, at: Date.now(), coins: 0, tickets: 0, item: item || '', n: n || 0, read: [], claimed: [], hidden: [] });
+}
+// 收樹：存快照、寄紀念照＋隨機盲盒給全家、公仔退給掛的人
+function xtPack_(h, petIds, fr, auto) {
+  const x = xtOf_(h); if (!x || x.done) return x;
+  const yy = String(XT_YR_ % 100), pets = all_('pets').filter(p => p.houseId === h.id).map(p => p.id);
+  const pick = Array.isArray(petIds) && petIds.length ? petIds.map(String).slice(0, 8) : pets.slice(0, 8);
+  const room = x.f === 3 ? h.room3 : x.f === 2 ? h.room2 : h.room;
+  const M = h.xtm && typeof h.xtm === 'object' ? h.xtm : {};
+  M[yy] = { yr: XT_YR_, fr: Math.max(1, Math.min(4, Number(fr) || 1)), pets: pick, d: x.d.slice(), s: x.s || 1.15, room: room || 'basic1', name: h.name || '', at: Date.now(), auto: auto ? 1 : 0 };
+  h.xtm = M;
+  const figs = {}; x.d.filter(d => d.t === 'f' && d.p).forEach(d => { (figs[d.p] = figs[d.p] || {})[d.k] = (figs[d.p][d.k] || 0) + 1; });
+  const hadOrn = x.d.some(d => d.t !== 'f');
+  x.d = []; x.done = Date.now(); h.xt = x; put_('houses', h);
+  const fam = all_('players').filter(p => p.houseId === h.id);
+  fam.forEach(p => {
+    xtLetter_(p.id, `🎄 ${XT_YR_} 聖誕全家福`, `${auto ? '聖誕節結束了，小島幫你們家拍了一張全家福，' : ''}聖誕樹收起來囉！這張紀念照可以擺在家裡或展示櫃。`, 'xtm' + yy + '_' + h.id, 1);
+    if (hadOrn) xtLetter_(p.id, '🎁 聖誕樹掛飾換成盲盒', '收樹時樹上的掛飾變成了一個驚喜盲盒公仔，送給你！', xtBB_(), 1);
+  });
+  Object.keys(figs).forEach(pid => Object.keys(figs[pid]).forEach(k => xtLetter_(pid, '🎄 聖誕樹上的公仔回來了', `收樹了，你掛在${h.name || ''}聖誕樹上的公仔退回給你。`, k, figs[pid][k])));
+  try { notify_(fam.map(p => p.id), 'xtree', '聖誕樹收好了，紀念照寄到信箱囉'); } catch (e) {}
+  return x;
+}
+// 12/31 過完還沒收的自動收（每天最多跑一次）
+function xtAuto_(now) {
+  if (now < XT_END_) return;
+  const m = meta_('xtree'); if (m.auto) return;
+  all_('houses').forEach(h => { const x = xtOf_(h); if (x && +x.lv && !x.done) { try { xtPack_(h, null, 1, true); } catch (e) {} } });
+  m.auto = now; put_('meta', m);
+}
+Object.assign(ACTIONS, {
+  xtree(req) {
+    const h = mustFam_(req), op = String(req.op || ''), now = Date.now();
+    let x = xtOf_(h);
+    if (op === 'lv') {
+      if (now >= XT_END_) throw new Error('聖誕節已經結束囉');
+      const lv = Math.max(0, Math.min(3, Math.floor(Number(req.lv) || 0)));
+      if (!x) { if (!lv) return { xt: null }; x = { lv: 0, f: 1, r0: 1, c0: 2, s: 1.15, d: [] }; }
+      if (x.done) return { xt: x };
+      if (lv > (+x.lv || 0)) { x.lv = lv; h.xt = x; put_('houses', h); }
+      return { xt: x };
+    }
+    if (!x || !+x.lv) throw new Error('你家還沒有聖誕樹（公園解鎖第一區就會送）');
+    if (x.done) throw new Error('聖誕樹已經收起來了');
+    if (op === 'place') {
+      const f = Number(req.f), r0 = Math.floor(Number(req.r0)), c0 = Math.floor(Number(req.c0));
+      if ([1, 2, 3].indexOf(f) < 0) throw new Error('位置不對');
+      if (f === 2 && !+h.floor2) throw new Error('還沒有民宿');
+      if (f === 3 && !h.inn2) throw new Error('還沒有民宿2');
+      if (!(r0 >= 0 && r0 <= 3 && c0 >= 0 && c0 <= 4)) throw new Error('位置不對');
+      x.f = f; x.r0 = r0; x.c0 = c0;
+    } else if (op === 'size') {
+      const s = Number(req.s); if (!isFinite(s)) throw new Error('大小不對');
+      x.s = Math.max(0.7, Math.min(1.6, Math.round(s * 100) / 100));
+    } else if (op === 'deco') {
+      if ((+x.lv || 0) < 2) throw new Error('公園解鎖第 2 區才能佈置');
+      const me = String(req.playerId || ''), old = x.d.filter(d => d.t === 'f' && d.p && d.p !== me), D = xtClean_(req.d);
+      if ((+x.lv || 0) < 3 && D.some(d => d.t === 'f')) throw new Error('公園解鎖第 3 區才能掛公仔');
+      // 別人掛的公仔只有本人可以拿下來
+      const cnt = (L, k, p) => L.filter(d => d.t === 'f' && d.k === k && d.p === p).length;
+      old.forEach(o => { if (cnt(D, o.k, o.p) < cnt(old, o.k, o.p)) throw new Error('別人掛的公仔要請他自己拿下來'); });
+      D.forEach(d => { if (d.t === 'f' && d.p !== me && !old.some(o => o.k === d.k && o.p === d.p)) d.p = me; });
+      x.d = D;
+    } else if (op === 'pack') {
+      if (now < XT_FIN_) throw new Error('12/26 之後才能收樹');
+      x = xtPack_(h, req.pets, req.fr, false);
+      return { xt: x, xtm: h.xtm };
+    } else throw new Error('不認識的動作');
+    h.xt = x; put_('houses', h);
+    return { xt: x };
+  },
+});
