@@ -31,7 +31,8 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
-- 前端 v3.82、後端 v87 已上線（12/2）；後端 v88 已給島主（等更新）。
+- 前端 v3.83、後端 v88 已上線（12/2）。
+- v3.83：練舞室圖片偶爾載入失敗（島主看到肉球束口袋 z6_32 變成破圖，檔案本身沒問題，是手機網路一時沒載到）→ dance/index.html 加全頁圖片自動重抓（error 事件 capture，最多 3 次，加 `?rt=n`）。
 - v88：🧹 `letterTidy_`（stateTick_，每天一次，meta 'tidy'）清舊信：超過 60 天且沒附東西、或寄給一個人且已領；寄給全島 `*`／全家 `h:` 有附東西的 90 天。一次 setValues 寫回＋deleteRows（不一列一列刪）。拿掉沒在用的 `checkJoin`、`consList`（前端用 consListN）。島主同意 60 天。原因：`lettersFor_` 每次 getState 讀全部信，玩家只看得到最新 50 封。
 - v3.82／v87（分支 claude/xmas-tree2）：🎄 可佈置大聖誕樹。資料 `house.xt={lv,f(1一樓/2民宿/3民宿2),r0,c0,s,d:[{t:o|g|s|f,k,x,y,s,r,f,p}],done}`；`xtLvMine()`＝公園解鎖次數−1（最多 3），`xtSync` 送 op lv（開遊戲、`pkUnlock` 後）。後端 `xtree` op lv／place／size／deco（公仔 lv3、別人掛的公仔只能本人拿）／pack（12/26 後）；`xtPack_` 存 `house.xtm['26']` 快照、寄全家紀念照 `xtm26_<家>`＋（有掛飾的話）隨機盲盒 `xtBB_`、公仔寄回掛的人；`xtAuto_`（stateTick_）2027/1/1 台灣時間後自動收。前端：`xtDraw` 畫在一樓 renderFloor／民宿 renderF2（佔 3×2 格，`xtOccAdd` 加進 gOcc／f2Occ）、`xtMenu`（佈置／寫真／移動／大小滑桿／放一樓或民宿／12/26 起收樹）、`xtDecorate`（全螢幕 #xtdec，拖／縮放／旋轉／翻轉／前後）、商店「聖誕樹」分頁 kind `xdeco`（`xtShopOn` lv≥2 才有）、`xtPhoto` 畫布拍照、`xtShoot`（選毛孩含來玩的、最後一張選相框 xf_1～4）、紀念照擺飾 `xtMemoDefs`／`xtMemoMake`（相框合成縮圖當 img）、點擺飾 `xtMemoView`。測試用 `window.XT_NOW`。掛飾價錢：彩球 80、鈴鐺／蝴蝶結／拐杖糖／雪花／松果／愛心 120、薑餅／禮物／貓掌／小魚／骨頭 150、燈串彩帶 300、樹頂 600。
 - v3.81：層板上的東西底下加接觸影子（`.shwit::before`、放大視窗 `.shs.shd`），島主說浮起來。
