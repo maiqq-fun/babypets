@@ -31,7 +31,8 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
-- 前端 v3.78、後端 v86（都已上線，12/1）。
+- 前端 v3.79、後端 v86（都已上線，12/1）。
+- v3.79：木吉他 z5_21、電吉他 z5_22 邊緣有綠色殘邊（島主說去背沒去好）→ 邊緣 2px 內 g 壓到 max(r,b)、最外 1px alpha×0.55（scratchpad /home/claude/fix/despill.py），`?v=2`。
 - v3.78：①島主可以調整每款層板上東西的位置（後台「📐 調整內建背景」最上面「🪵 調整層板上的東西」→ `wshPick`／`wshEdit`：高度 y、大小 s、間距 g、左右 x，有即時預覽）。不用改後端：借用 `adminRoomPos` 存成 roompos 的 `wsh_<款式>`，board＝[y×10, s×1000, (x+0.5)×1000, g×1000]；`applyRoomPos` 先 `wshApply`（改 `WSH[k].y`、`WSH0` 記原本的、`WADJ` 放其他三個），`wshJ(k)` 給民宿 `f2Wall` 和展示間兩種層板排法用（預設 s1、x0、g.76）。②換背景清單的「2F專用」標籤、後台背景列表「・2F」改成「民宿」。
 - v3.77：更多玩具會動（島主要求）。CATFIX 後面一段 `A` 對照表直接改 `ITEMS[id].an`：roam 圓盤掃地機 z5_52、聖誕機器人 xm_b45、吸塵器 e_vacuum／m_vacuum／z5_51；train 聖誕小火車 xm_b42；新 `roll`（左右滾＋轉，`troll`）各種球 ball／yarn／z6_67／p_knot／b_rattan／c_bellball／c_furball／c_cageball／z3_62；tumble 麻花繩 z3_61；新 `rock`（搖搖馬 ±7°，`trock`）xm_a24／xm_b40／b_ringswing／b_flower；新 `bob`（旋轉木馬上下晃，`tbob`）xm_b55；唱盤 z1_06 wob＋fxk notes；float 聖誕小飛機 xm_b43。
 - v3.76：彩色麻花繩（z3_61）左邊、下面被切到（原圖切壞、沒有原始表），用邊緣往外鏡射＋半圓收尾補成圓頭（scratchpad /home/claude/fix/cap.py），`img:'…?v=2'`。
