@@ -31,7 +31,8 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
-- 前端 v3.75、後端 v86（都已上線，12/1）。
+- 前端 v3.76、後端 v86（都已上線，12/1）。
+- v3.76：彩色麻花繩（z3_61）左邊、下面被切到（原圖切壞、沒有原始表），用邊緣往外鏡射＋半圓收尾補成圓頭（scratchpad /home/claude/fix/cap.py），`img:'…?v=2'`。
 - v3.75：島主在後台「調整內建背景」拉民宿層板框沒用：`f2Spots` 先看寫死的 `WALL2`（10 款 f2shop_*），根本沒讀 BOARDS。改成島主調過（`DB.roompos[id].board`）就用調過的框，排數照 WALL2 原本的排數（沒有就照高度 1～2 排）；`roomPosEdit` 一打開就用 WALL2 目前的範圍當黃框起點。
 - v3.74：練舞室大廳按「本週排行」被大廳蓋住（`#modal` z-index 20 < `#lobby` 30）→ `#modal` 改 36。
 - v3.73：練舞室 ①變順（燈光層拿掉 mix-blend-mode／hue-rotate 濾鏡、光束縮小；旅客 `.sp` 加 will-change 自己一層；loop 只 place 畫面內的（其他標 dirty）；z-index 改 y/12；回大廳停 raf）。手機 6 倍慢模擬：尋寶王 31→57fps、救援隊 25→57fps。②第二局黃圈 `.reveal` 殘留、計時 `.low` 閃爍殘留 → newGame 清掉；kingEnd 的結算 timer 存 `KT`。③按開始付門票播錢錢音效（`danceAPI.sfx`→parent `sfx('coin')`，沒 GAME 時用 iframe 自己的 Audio）。④門票 199 前面加金幣圖 `img.coin`（大廳卡、大廳說明、開始說明）。⑤開始說明重新設計 `intro()`：`modal(h,cls)` 可帶 class，`.card.intro`（深紫霓虹，尋寶王 `.bl` 藍色）、大圓章、`.rule` 四條規則彩色標籤、`.tix` 門票欄（你有多少，不夠變紅）、`.btn.go`。

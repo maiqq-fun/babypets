@@ -7071,7 +7071,7 @@ z3_53:{name:'貓草罐',emo:'🧸',kind:'toy',price:40,sz:0.8,cat:'pet',nw:1},
 z3_54:{name:'藍色魚玩具',emo:'🧸',kind:'toy',price:30,sz:0.8,cat:'pet',nw:1},
 z3_55:{name:'小老鼠玩具',emo:'🧸',kind:'toy',price:30,sz:0.8,cat:'pet',nw:1},
 z3_56:{name:'粉紅逗貓棒',emo:'🧸',kind:'toy',price:30,sz:0.9,cat:'pet',nw:1},
-z3_61:{name:'彩色麻花繩',emo:'🧸',kind:'toy',price:30,sz:0.8,cat:'pet',nw:1},
+z3_61:{name:'彩色麻花繩',emo:'🧸',kind:'toy',price:30,sz:0.8,cat:'pet',nw:1,img:'assets/item_z3_61.webp?v=2'},
 z3_62:{name:'肉球刺刺球',emo:'🧸',kind:'toy',price:30,sz:0.8,cat:'pet',nw:1},
 z3_63:{name:'羽毛球',emo:'🧸',kind:'toy',price:30,sz:0.7,cat:'hobby',nw:1},
 z3_64:{name:'網球拍',emo:'🧸',kind:'toy',img:'assets/item_z3_64.webp?v=2',price:40,sz:0.9,cat:'hobby',nw:1},
@@ -7868,7 +7868,7 @@ function announceLetters(){if(!DB.me)return;let seen=[];try{seen=JSON.parse(loca
     sfx('gift');$('#lgopen').onclick=()=>openLetter(nw[0].id,()=>$('#bell').click())};
   setTimeout(go,1800)}
 // ================= 自動更新：發現新版本就重新載入 =================
-const APP_VER='v3.75';
+const APP_VER='v3.76';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
