@@ -31,7 +31,9 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
-- 前端 v3.80、後端 v86（都已上線，12/2）。
+- 前端 v3.81、後端 v86 已上線；分支 claude/xmas-tree2＝前端 v3.82＋後端 v87（聖誕樹，等島主更新後端才合併；舊的 claude/xmas-tree 不用了）。
+- v3.82／v87（分支 claude/xmas-tree2）：🎄 可佈置大聖誕樹。資料 `house.xt={lv,f(1一樓/2民宿/3民宿2),r0,c0,s,d:[{t:o|g|s|f,k,x,y,s,r,f,p}],done}`；`xtLvMine()`＝公園解鎖次數−1（最多 3），`xtSync` 送 op lv（開遊戲、`pkUnlock` 後）。後端 `xtree` op lv／place／size／deco（公仔 lv3、別人掛的公仔只能本人拿）／pack（12/26 後）；`xtPack_` 存 `house.xtm['26']` 快照、寄全家紀念照 `xtm26_<家>`＋（有掛飾的話）隨機盲盒 `xtBB_`、公仔寄回掛的人；`xtAuto_`（stateTick_）2027/1/1 台灣時間後自動收。前端：`xtDraw` 畫在一樓 renderFloor／民宿 renderF2（佔 3×2 格，`xtOccAdd` 加進 gOcc／f2Occ）、`xtMenu`（佈置／寫真／移動／大小滑桿／放一樓或民宿／12/26 起收樹）、`xtDecorate`（全螢幕 #xtdec，拖／縮放／旋轉／翻轉／前後）、商店「聖誕樹」分頁 kind `xdeco`（`xtShopOn` lv≥2 才有）、`xtPhoto` 畫布拍照、`xtShoot`（選毛孩含來玩的、最後一張選相框 xf_1～4）、紀念照擺飾 `xtMemoDefs`／`xtMemoMake`（相框合成縮圖當 img）、點擺飾 `xtMemoView`。測試用 `window.XT_NOW`。掛飾價錢：彩球 80、鈴鐺／蝴蝶結／拐杖糖／雪花／松果／愛心 120、薑餅／禮物／貓掌／小魚／骨頭 150、燈串彩帶 300、樹頂 600。
+- v3.81：層板上的東西底下加接觸影子（`.shwit::before`、放大視窗 `.shs.shd`），島主說浮起來。
 - v3.80：公園解鎖門檻 `PKM.TH` 改 [30,20,10,40,60]（島主：認真玩的人一週拿到完整聖誕樹＝解鎖 3 次共 60 個）。每 3 小時 2～4 樣、地圖最多 6 樣、一天 12 樣沒改。
 - v3.79：木吉他 z5_21、電吉他 z5_22 邊緣有綠色殘邊（島主說去背沒去好）→ 邊緣 2px 內 g 壓到 max(r,b)、最外 1px alpha×0.55（scratchpad /home/claude/fix/despill.py），`?v=2`。
 - v3.78：①島主可以調整每款層板上東西的位置（後台「📐 調整內建背景」最上面「🪵 調整層板上的東西」→ `wshPick`／`wshEdit`：高度 y、大小 s、間距 g、左右 x，有即時預覽）。不用改後端：借用 `adminRoomPos` 存成 roompos 的 `wsh_<款式>`，board＝[y×10, s×1000, (x+0.5)×1000, g×1000]；`applyRoomPos` 先 `wshApply`（改 `WSH[k].y`、`WSH0` 記原本的、`WADJ` 放其他三個），`wshJ(k)` 給民宿 `f2Wall` 和展示間兩種層板排法用（預設 s1、x0、g.76）。②換背景清單的「2F專用」標籤、後台背景列表「・2F」改成「民宿」。
