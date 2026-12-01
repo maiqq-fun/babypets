@@ -31,7 +31,8 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
-- 前端 v3.76、後端 v86（都已上線，12/1）。
+- 前端 v3.77、後端 v86（都已上線，12/1）。
+- v3.77：更多玩具會動（島主要求）。CATFIX 後面一段 `A` 對照表直接改 `ITEMS[id].an`：roam 圓盤掃地機 z5_52、聖誕機器人 xm_b45、吸塵器 e_vacuum／m_vacuum／z5_51；train 聖誕小火車 xm_b42；新 `roll`（左右滾＋轉，`troll`）各種球 ball／yarn／z6_67／p_knot／b_rattan／c_bellball／c_furball／c_cageball／z3_62；tumble 麻花繩 z3_61；新 `rock`（搖搖馬 ±7°，`trock`）xm_a24／xm_b40／b_ringswing／b_flower；新 `bob`（旋轉木馬上下晃，`tbob`）xm_b55；唱盤 z1_06 wob＋fxk notes；float 聖誕小飛機 xm_b43。
 - v3.76：彩色麻花繩（z3_61）左邊、下面被切到（原圖切壞、沒有原始表），用邊緣往外鏡射＋半圓收尾補成圓頭（scratchpad /home/claude/fix/cap.py），`img:'…?v=2'`。
 - v3.75：島主在後台「調整內建背景」拉民宿層板框沒用：`f2Spots` 先看寫死的 `WALL2`（10 款 f2shop_*），根本沒讀 BOARDS。改成島主調過（`DB.roompos[id].board`）就用調過的框，排數照 WALL2 原本的排數（沒有就照高度 1～2 排）；`roomPosEdit` 一打開就用 WALL2 目前的範圍當黃框起點。
 - v3.74：練舞室大廳按「本週排行」被大廳蓋住（`#modal` z-index 20 < `#lobby` 30）→ `#modal` 改 36。

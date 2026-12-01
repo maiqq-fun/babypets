@@ -654,6 +654,12 @@ html,body,button,.island,.imap,.logo{touch-action:manipulation}
 .gacha .stage-area,.gacha .hint2{transition:opacity .35s}
 .toy.an-wob .ii img{transform-origin:50% 100%;animation:sway 2.2s ease-in-out infinite}
 .toy.an-float .ii img{animation:tfloat 3.4s ease-in-out infinite}
+.toy.an-roll .ii img{transform-origin:50% 50%;animation:troll 3.6s ease-in-out infinite}
+@keyframes troll{0%,100%{transform:translateX(-22%) rotate(-50deg)}50%{transform:translateX(22%) rotate(50deg)}}
+.toy.an-rock .ii img{transform-origin:50% 100%;animation:trock 1.8s ease-in-out infinite}
+@keyframes trock{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+.toy.an-bob .ii img{transform-origin:50% 100%;animation:tbob 2s ease-in-out infinite}
+@keyframes tbob{0%,100%{transform:translateY(0) rotate(-2deg)}25%{transform:translateY(-6%) rotate(0)}50%{transform:translateY(0) rotate(2deg)}75%{transform:translateY(-6%) rotate(0)}}
 /* v1.37 相機移到右上、跑馬燈拉長 */
 .irows .trow{width:calc(100% - 62px)!important}
 #island .camtop{position:absolute;right:12px;top:122px;width:50px;height:50px;font-size:24px;z-index:3000}
@@ -7260,6 +7266,8 @@ z7_66:{name:'星球吊飾',emo:'🧸',kind:'toy',price:70,sz:0.9,cat:'deco',an:'
     if(n.includes('燈')&&['deco','furn','appl','toy'].includes(c))c2='lamp';else if((c==='appl'||c==='hobby')&&TE.test(n))c2='tech';else if(c==='appl'&&K.test(n))c2='kitch';
     else if(c==='pet'&&PT.test(n))c2='toy';else if(c==='deco'&&/收納|毛毯捲/.test(n))c2='daily';else if(c==='deco'&&n.includes('溫濕度'))c2='appl';else if(n==='消防栓')c2='deco';
     if(c2!==c)it.cat=c2}}
+{const A={roam:'z5_52 xm_b45 e_vacuum m_vacuum z5_51',train:'xm_b42',roll:'ball yarn z6_67 p_knot b_rattan c_bellball c_furball c_cageball z3_62',tumble:'z3_61',rock:'xm_a24 xm_b40 b_ringswing b_flower',bob:'xm_b55',wob:'z1_06',float:'xm_b43'};
+  for(const a in A)A[a].split(' ').forEach(id=>{if(ITEMS[id])ITEMS[id].an=a});if(ITEMS.z1_06&&!ITEMS.z1_06.fxk)ITEMS.z1_06.fxk='notes'}
 const TOY_CATS=[['all','全部'],['new','🆕 新品'],['xmas','🎄 聖誕節'],['toy','🧸 玩具'],['pet','🐾 寵物用品'],['furn','🛋️ 家具'],['lamp','💡 燈具'],['deco','🌸 擺飾'],['kitch','☕ 廚房家電'],['tech','📺 3C 影音'],['appl','🏠 生活家電'],['plant','🪴 植物'],['food','🍰 甜點水果'],['hobby','🎨 興趣'],['daily','🧹 生活雜貨'],['bath','🧴 盥洗保養']];let toyCat='all';
 const toyCatOk=(it,c)=>c==='all'||(c==='new'?!!it.nw:(it.cat||'toy')===c);
 function toyCatBar(cur,attr){return `<div class="tcats">${TOY_CATS.map(([k,n])=>`<button ${attr}="${k}" class="${k===cur?'on':''}">${n}</button>`).join('')}</div>`}
@@ -7868,7 +7876,7 @@ function announceLetters(){if(!DB.me)return;let seen=[];try{seen=JSON.parse(loca
     sfx('gift');$('#lgopen').onclick=()=>openLetter(nw[0].id,()=>$('#bell').click())};
   setTimeout(go,1800)}
 // ================= 自動更新：發現新版本就重新載入 =================
-const APP_VER='v3.76';
+const APP_VER='v3.77';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
