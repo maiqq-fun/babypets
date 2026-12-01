@@ -31,7 +31,8 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
-- 前端 v3.72、後端 v86（都已上線，12/1）。
+- 前端 v3.73、後端 v86（都已上線，12/1）。
+- v3.73：練舞室 ①變順（燈光層拿掉 mix-blend-mode／hue-rotate 濾鏡、光束縮小；旅客 `.sp` 加 will-change 自己一層；loop 只 place 畫面內的（其他標 dirty）；z-index 改 y/12；回大廳停 raf）。手機 6 倍慢模擬：尋寶王 31→57fps、救援隊 25→57fps。②第二局黃圈 `.reveal` 殘留、計時 `.low` 閃爍殘留 → newGame 清掉；kingEnd 的結算 timer 存 `KT`。③按開始付門票播錢錢音效（`danceAPI.sfx`→parent `sfx('coin')`，沒 GAME 時用 iframe 自己的 Audio）。④門票 199 前面加金幣圖 `img.coin`（大廳卡、大廳說明、開始說明）。⑤開始說明重新設計 `intro()`：`modal(h,cls)` 可帶 class，`.card.intro`（深紫霓虹，尋寶王 `.bl` 藍色）、大圓章、`.rule` 四條規則彩色標籤、`.tix` 門票欄（你有多少，不夠變紅）、`.btn.go`。
 - v3.72：民宿擺玩具時背景縮放跳動：擺放中 `.cbtns` 只剩一顆「取消擺放」→ 下排變矮 → 房間（cstage 照剩下的高度）變大。修：擺放中把 `.cbtns` 的 min-height 固定成原本高度（`f2cb`），取消後清掉。
 - v3.71：①練舞室的門換成開放中 `dance_door_open.webp`。②練舞室累積成功 5 場送隨機居民公仔（`danceAPI.win(ok)`，`DB.game.dw={n,tot}`，先挑背包沒有的 `qfig_*`；救援隊＝全部找到、尋寶王＝找到 ≥15 個 `DANCE_KING_OK`；結算畫面 `.dwin` 顯示進度／獎品）。③農田標籤改兩行（時間＋小字澆水狀態「💧可再澆 1/3」），10 格不會疊在一起。
 - v3.70／v86：🪩 練舞室上線版。①遊戲在 `dance/index.html`（從 test/dance 複製，`AS='../assets/'`，背景 `assets/dance_disco.webp`、`dance_roof.webp`），玩個毛裡的練舞室門 → `danceOpen()` 用全螢幕 iframe `#dancev` 開；iframe 透過 `parent.danceAPI`（`GAME`）拿金幣／暱稱／音樂開關、付門票 `ticket()`（🪙199，按「開始」才扣，前端扣＋save）、大家的毛孩 `pets()`（最多 8 隻，k:'p'，會走路跳舞、點到不扣分）、`submit`／`top`（後端 `danceScore`／`danceTop`）、`close()`。開練舞室時遊戲 BGM 停（`DANCE_ON`，`bgmWant` 回空）。救援隊分數＝找到×50−點錯×20−雷達×50＋過關時（剩秒×10＋速度獎勵）；尋寶王分數＝找到個數。大廳多「本週排行」（兩個分頁、上週冠軍）、「離開練舞室」。後端 meta 'dance'＝{wk,s:{rescue,king},last}，每週一結算各自前三 🪙1000／750／500（信＋推播），同一人兩局至少隔 25 秒（`DANCE_GAP_`）。測試要用 http（file:// 不能讀 parent）：/home/claude/test/shot2.py 開 python http.server 8800。②公園 12 月下雪 `pkSnow`（`#pksnow` 斜斜小雪花，pkOff 移除）。
