@@ -16,7 +16,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#38c5d6;font:16px/1.4 
 @keyframes fall{from{background-position:0 0}to{background-position:0 34px}}
 .gl{position:absolute;width:46px;height:12px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,0));pointer-events:none;opacity:0;animation:gl 3.6s ease-in-out infinite}
 @keyframes gl{0%,100%{opacity:0;transform:translateX(-10px) scaleX(.6)}45%{opacity:.9;transform:translateX(6px) scaleX(1)}}
-.sp{position:absolute;left:0;top:0;pointer-events:none}
+.sp{position:absolute;left:0;top:0;pointer-events:none;will-change:transform;contain:layout style}
 .sp img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block}
 .sp::before{content:"";position:absolute;left:18%;right:18%;bottom:-3%;height:9%;border-radius:50%;background:rgba(40,0,40,.22)}
 .sp.f img{transform:scaleX(-1)}
@@ -89,18 +89,18 @@ button{font:inherit;cursor:pointer}
 @keyframes dz1{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-14px) scale(1.04,.96)}}@keyframes dz1f{0%,100%{transform:scaleX(-1) translateY(0)}50%{transform:scaleX(-1.04) translateY(-14px) scaleY(.96)}}
 @keyframes dz2{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg) translateY(-6px)}}@keyframes dz2f{0%,100%{transform:scaleX(-1) rotate(-8deg)}50%{transform:scaleX(-1) rotate(8deg) translateY(-6px)}}
 @keyframes dz3{0%,49%{transform:scaleX(1) translateY(0)}25%{transform:scaleX(1) translateY(-10px)}50%,99%{transform:scaleX(-1) translateY(0)}75%{transform:scaleX(-1) translateY(-10px)}}body.inlobby #lights{z-index:31}#lights.off{display:none}
-#lights .beams{position:absolute;left:50%;top:6%;width:260vmax;height:260vmax;margin:-130vmax 0 0 -130vmax;mix-blend-mode:screen;opacity:.45;
+#lights .beams{position:absolute;left:50%;top:6%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;opacity:.3;will-change:transform,opacity;
   background:repeating-conic-gradient(from 0deg,rgba(255,90,210,.0) 0deg,rgba(255,90,210,.55) 4deg,rgba(255,90,210,0) 9deg,rgba(0,0,0,0) 30deg,rgba(90,200,255,.0) 30deg,rgba(90,200,255,.55) 34deg,rgba(90,200,255,0) 39deg,rgba(0,0,0,0) 60deg,rgba(255,220,90,0) 60deg,rgba(255,220,90,.5) 64deg,rgba(255,220,90,0) 69deg,rgba(0,0,0,0) 90deg);
   -webkit-mask:radial-gradient(circle,transparent 1%,#000 6%,#000 28%,transparent 42%);mask:radial-gradient(circle,transparent 1%,#000 6%,#000 28%,transparent 42%);
   animation:lspin 16s linear infinite,lbeat var(--bt) ease-out infinite}
 @keyframes lspin{to{transform:rotate(360deg)}}
-@keyframes lbeat{0%{opacity:.6}100%{opacity:.36}}
-#lights .wash{position:absolute;inset:0;mix-blend-mode:soft-light;background:radial-gradient(60% 40% at 25% 70%,rgba(255,60,190,.9),transparent 70%),radial-gradient(55% 40% at 78% 55%,rgba(60,170,255,.9),transparent 70%);opacity:.35;animation:lhue calc(var(--bt)*8) steps(4) infinite}
-@keyframes lhue{to{filter:hue-rotate(360deg)}}
-#lights .flash{position:absolute;inset:0;background:#fff;opacity:0;mix-blend-mode:overlay;animation:lflash calc(var(--bt)*8) ease-out infinite}
-@keyframes lflash{0%{opacity:.16}12%,100%{opacity:0}}
+@keyframes lbeat{0%{opacity:.4}100%{opacity:.24}}
+#lights .wash{position:absolute;inset:0;background:radial-gradient(60% 40% at 25% 70%,rgba(255,60,190,.5),transparent 70%),radial-gradient(55% 40% at 78% 55%,rgba(60,170,255,.5),transparent 70%);opacity:.16;will-change:opacity;animation:lhue calc(var(--bt)*8) ease-in-out infinite alternate}
+@keyframes lhue{to{opacity:.3}}
+#lights .flash{position:absolute;inset:0;background:#fff;opacity:0;will-change:opacity;animation:lflash calc(var(--bt)*8) ease-out infinite}
+@keyframes lflash{0%{opacity:.07}12%,100%{opacity:0}}
 #lights.hit .flash{animation:lhit .45s ease-out}
-@keyframes lhit{0%{opacity:.35}100%{opacity:0}}
+@keyframes lhit{0%{opacity:.18}100%{opacity:0}}
 .reveal{position:absolute;transform:translate(-50%,-50%);border:10px solid #ffe066;border-radius:50%;box-shadow:0 0 24px #ffe066,inset 0 0 24px #ffe066;pointer-events:none;z-index:99997;animation:rvl .8s ease-in-out infinite alternate}
 @keyframes rvl{to{transform:translate(-50%,-50%) scale(1.12);border-color:#fff7c2}}
 .sp.glow img{filter:drop-shadow(0 0 14px #ffe066) brightness(1.15)}
@@ -118,6 +118,31 @@ button{font:inherit;cursor:pointer}
 .lbb{display:flex;gap:8px;justify-content:center}.lbb button,.side.r button{height:36px;border-radius:12px;border:2px solid rgba(255,255,255,.5);background:rgba(30,10,50,.55);color:#fff;font-size:13px;font-weight:800;padding:0 10px}
 .lbn{text-align:center;color:#d9c8ff;font-size:12px;margin:0}body:not(.game) .gonly{display:none}.lbexit{align-self:center;height:40px;border-radius:14px;border:2px solid rgba(255,255,255,.6);background:rgba(255,255,255,.14);color:#fff;font-weight:800;padding:0 22px}
 .dwin{margin:8px 0;padding:8px 10px;border-radius:14px;background:#fff1d6;border:2px dashed #f0a54a;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}.dwin img{width:84px;height:84px;object-fit:contain}.dwin b{color:#b5581a}.dwin small{font-size:12px;color:#7a5a3a}
+img.coin{width:1.15em;height:1.15em;object-fit:contain;vertical-align:-.2em;margin-right:2px}
+.card.intro{position:relative;overflow:hidden;color:#fff;padding:22px 16px 16px;background:linear-gradient(165deg,#43176e,#200c40 55%,#140828);border:2px solid rgba(255,150,225,.85);box-shadow:0 0 26px rgba(255,110,210,.45),0 16px 40px rgba(0,0,0,.5)}
+.card.intro.bl{border-color:rgba(120,190,255,.9);box-shadow:0 0 26px rgba(90,170,255,.45),0 16px 40px rgba(0,0,0,.5)}
+.card.intro::before{content:"";position:absolute;left:-30%;right:-30%;top:-55%;height:95%;background:radial-gradient(closest-side,rgba(255,120,220,.38),transparent);pointer-events:none}
+.card.intro.bl::before{background:radial-gradient(closest-side,rgba(90,170,255,.4),transparent)}
+.card.intro>*{position:relative}
+.ih{display:flex;flex-direction:column;align-items:center;gap:4px}
+.ih .gb{width:76px;height:76px;font-size:30px;margin-bottom:4px}
+.ih small{font-size:12px;letter-spacing:.25em;color:#ffc6ee}.card.intro.bl .ih small{color:#bfe0ff}
+.card.intro h2{margin:0;font-size:27px;text-shadow:0 0 12px rgba(255,120,220,.85)}.card.intro.bl h2{text-shadow:0 0 12px rgba(90,170,255,.9)}
+.card.intro .tag{margin:2px 0 0;font-size:14px;opacity:.85}
+.rules{display:flex;flex-direction:column;gap:7px;margin:14px 0 12px;text-align:left}
+.rule{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:7px 10px;font-size:14px;line-height:1.35}
+.rule i{flex:none;min-width:46px;height:30px;padding:0 6px;border-radius:10px;display:flex;align-items:center;justify-content:center;font:900 14px/1 system-ui,sans-serif;font-style:normal;color:#fff;background:linear-gradient(135deg,#ff6fc8,#ff9a5a)}
+.rule i.b{background:linear-gradient(135deg,#5ab8ff,#8f6bff)}.rule i.g{background:linear-gradient(135deg,#3fcf86,#2aa86a)}.rule i.r{background:linear-gradient(135deg,#ff7a6b,#e0453a)}.rule i.y{background:linear-gradient(135deg,#ffd45a,#f0a020);color:#5a3500}
+.rule b{color:#ffe27a}
+.tix{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff4dc;color:#4a2f1a;border-radius:16px;padding:8px 12px;margin:0 0 14px;box-shadow:inset 0 -3px 0 #e8d2a4}
+.tix .lb{font-size:13px;font-weight:800;color:#a0602a}
+.tix .amt{display:flex;align-items:center;font:900 24px/1 system-ui,sans-serif}.tix .amt img.coin{width:26px;height:26px;margin-right:4px;vertical-align:0}
+.tix .have{font-size:12px;font-weight:700;text-align:right;color:#7a5a3a;line-height:1.3}.tix.no .have{color:#d0352a}
+.card.intro .row{flex-wrap:nowrap}
+.card.intro .btn.g{background:rgba(255,255,255,.12);color:#fff;border:2px solid rgba(255,255,255,.35);box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.btn.go{flex:1;font-size:18px;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.25);background:linear-gradient(135deg,#ff6fc8,#ffa05a);box-shadow:0 4px 0 #b03a83,0 0 18px rgba(255,111,200,.55)}
+.card.intro.bl .btn.go{background:linear-gradient(135deg,#5ab8ff,#8f6bff);box-shadow:0 4px 0 #4a3aa8,0 0 18px rgba(90,170,255,.55)}
+.btn.go:active,.card.intro .btn.g:active{transform:translateY(2px)}
 .tabs{display:flex;gap:6px;justify-content:center;margin:6px 0}.tabs button{border:2px solid #e8d2a4;background:#fff;border-radius:12px;padding:5px 12px;font-weight:800;color:var(--ink)}.tabs button.on{background:#ffb35a;border-color:#c97a26}
 </style></head><body>
 <div id="vp"><div id="map"><img class="bg" src="../assets/dance_disco.webp" alt="遊戲地圖"><div class="fall"></div><div class="dz spot a"></div><div class="dz spot b"></div><div class="dz spot c"></div><i class="dz twk" style="left:690px;top:60px"></i><i class="dz twk" style="left:820px;top:150px;animation-delay:-.5s"></i><i class="dz twk" style="left:720px;top:230px;animation-delay:-1s"></i><i class="dz twk" style="left:860px;top:40px;animation-delay:-1.3s"></i></div></div>
@@ -127,8 +152,8 @@ button{font:inherit;cursor:pointer}
 <div class="side r"><button class="h ltb">燈光：開</button><button class="h musb">音樂：開</button><button class="h" id="quit">離開</button></div>
 <div id="lights"><div class="beams"></div><div class="wash"></div><div class="flash"></div></div>
 <div id="lobby"><div class="lbx"><div class="lbt"><small>毛很多・練舞室</small><h1>今天要玩什麼？</h1></div>
-  <button class="gm" data-m="rescue"><i class="gb pk">30<small>秒</small></i><span><b>跳舞救援隊</b><em>倒數 30 秒，找到 +8 秒、點錯 −3 秒，看你能撐多久</em><u>門票 199 金幣</u></span></button>
-  <button class="gm" data-m="king"><i class="gb bl">3<small>分鐘</small></i><span><b>舞池尋寶王</b><em>3 分鐘找越多越好，時間到會把沒找到的亮出來</em><u>門票 199 金幣</u></span></button>
+  <button class="gm" data-m="rescue"><i class="gb pk">30<small>秒</small></i><span><b>跳舞救援隊</b><em>倒數 30 秒，找到 +8 秒、點錯 −3 秒，看你能撐多久</em><u>門票 <img class="coin" src="../assets/icon_coin.webp" alt="金幣">199</u></span></button>
+  <button class="gm" data-m="king"><i class="gb bl">3<small>分鐘</small></i><span><b>舞池尋寶王</b><em>3 分鐘找越多越好，時間到會把沒找到的亮出來</em><u>門票 <img class="coin" src="../assets/icon_coin.webp" alt="金幣">199</u></span></button>
   <div class="gm soon"><i class="gb">？</i><span><b>更多遊戲準備中</b><em>敬請期待</em></span></div>
   <div class="lbb"><button class="h ltb">燈光：開</button><button class="h musb">音樂：開</button><button class="h gonly" id="lbrank">本週排行</button></div><button class="h gonly lbexit" id="lbexit">離開練舞室</button>
   <p class="lbn" id="lbn">試玩：門票先不扣、排行榜只存在這支手機</p></div></div>
@@ -151,7 +176,7 @@ const cells=[];WK.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='1')cells.push([x
 const rnd=n=>Math.random()*n|0,pick=a=>a[rnd(a.length)];
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 function inPoly(x,y,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,yi]=P[i],[xj,yj]=P[j];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c}
-const cellPt=()=>{const Z=SCN[scn];if(Z.poly){const xs=Z.poly.map(p=>p[0]),ys=Z.poly.map(p=>p[1]),x0=Math.min(...xs)+40,x1=Math.max(...xs)-40,y0=Math.min(...ys)+60,y1=Math.max(...ys)-10;for(let k=0;k<50;k++){const x=x0+Math.random()*(x1-x0),y=y0+Math.random()*(y1-y0);if(inPoly(x,y,Z.poly)&&inPoly(x-40,y,Z.poly)&&inPoly(x+40,y,Z.poly))return [x,y]}return [(x0+x1)/2,(y0+y1)/2]}
+const cellPt=()=>{const Z=SCN[scn];if(Z.poly){if(!Z.bb){const xs=Z.poly.map(p=>p[0]),ys=Z.poly.map(p=>p[1]);Z.bb=[Math.min(...xs)+40,Math.max(...xs)-40,Math.min(...ys)+60,Math.max(...ys)-10]}const [x0,x1,y0,y1]=Z.bb;for(let k=0;k<50;k++){const x=x0+Math.random()*(x1-x0),y=y0+Math.random()*(y1-y0);if(inPoly(x,y,Z.poly)&&inPoly(x-40,y,Z.poly)&&inPoly(x+40,y,Z.poly))return [x,y]}return [(x0+x1)/2,(y0+y1)/2]}
   const [x,y]=pick(cells);return [x*C+4+Math.random()*(C-8),y*C+C*.5+Math.random()*C*.4]};
 const perK=y=>{const p=SCN[scn].per;if(!p)return 1;const t=Math.max(0,Math.min(1,(y-p[0])/(p[1]-p[0])));return p[2]+(p[3]-p[2])*t};
 function setScene(k){scn=k;const Z=SCN[k];MW=Z.W;MH=Z.H;const bg=map.querySelector('img.bg');bg.src=Z.img;bg.style.width=MW+'px';bg.style.height=MH+'px';map.className=k}
@@ -179,14 +204,14 @@ document.getElementById('zin').onclick=()=>zoomAt(1.35,innerWidth/2,innerHeight/
 document.getElementById('zout').onclick=()=>zoomAt(1/1.35,innerWidth/2,innerHeight/2);
 addEventListener('resize',apply);
 /* ---------- 遊戲 ---------- */
-let S=null,raf=0,last=0;
+let S=null,raf=0,last=0,KT=0;
 const toastEl=document.getElementById('toast');let tt=0;
 function toast(t){toastEl.textContent=t;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),1400)}
 function fx(x,y,t,c){const d=document.createElement('div');d.className='fx '+c;d.textContent=t;d.style.left=x+'px';d.style.top=y+'px';map.appendChild(d);setTimeout(()=>d.remove(),900)}
 function mk(o){const d=document.createElement('div');d.className='sp'+(o.f?' f':'');d.style.width=o.w+'px';d.style.height=o.h+'px';d.innerHTML=`<img src="${o.abs?o.img:AS+o.img}" alt="" decoding="async">`;o.el=d;place(o);map.appendChild(d)}
-function place(o){o.el.style.transform=`translate(${Math.round(o.x-o.w/2)}px,${Math.round(o.y-o.h)}px)`;const z=Math.round(o.y/6);if(z!==o.z){o.z=z;o.el.style.zIndex=z}}
+function place(o){o.dirty=0;o.el.style.transform=`translate3d(${Math.round(o.x-o.w/2)}px,${Math.round(o.y-o.h)}px,0)`;const z=Math.round(o.y/12);if(z!==o.z){o.z=z;o.el.style.zIndex=z}}
 function newGame(){
-  cancelAnimationFrame(raf);map.querySelectorAll('.sp,.fx,.radar').forEach(n=>n.remove());
+  cancelAnimationFrame(raf);clearTimeout(KT);map.querySelectorAll('.sp,.fx,.radar,.reveal').forEach(n=>n.remove());document.getElementById('tm').classList.remove('low');
   const G=shuffle(DATA.G.slice()).slice(0,NG),dupG=G.slice(0,6),list=[];
   // 每位旅客 1 個；其中 12 位多幾個分身（分身不會當目標）
   G.forEach(g=>list.push({k:'g',n:g[0],img:g[1]}));
@@ -207,11 +232,13 @@ function drawGoals(){document.getElementById('goals').innerHTML=S.goals.map((g,i
   S.goals.forEach(g=>{if(g)g.n=0});document.querySelectorAll('.gt[data-i]').forEach(b=>b.onclick=()=>{const g=S.goals[b.dataset.i];if(g)toast(g.o.k==='g'?`找「${g.o.n}」，他在島上走來走去`:`找「${g.o.n}」，掉在地上`)})}
 function loop(now){const dt=Math.min(.25,(now-last)/1000);last=now;
   if(S.started&&!S.over){S.t=S.end-(performance.now()-S.t0)/1000;const T=Math.max(0,Math.ceil(S.t)),te=document.getElementById('tm'),Ts=isK()?fmt(T):String(T);if(te.textContent!==Ts){te.textContent=Ts;te.classList.toggle('low',T<=10)}const E='計時 '+fmt((performance.now()-S.t0)/1000),ee=document.getElementById('el');if(ee.textContent!==E)ee.textContent=E;if(S.t<=0){if(isK())kingEnd();else end(false);return}}
+  const vx0=-tx/s-160,vy0=-ty/s-60,vx1=vx0+innerWidth/s+320,vy1=vy0+innerHeight/s+480,vis=o=>o.x>vx0&&o.x<vx1&&o.y>vy0&&o.y<vy1;
   for(const o of S.list){if((o.k!=='g'&&o.k!=='p')||o.gone)continue;
+    if(o.dirty&&vis(o))place(o);
     if(o.wait>0){o.wait-=dt;if(o.wait<=0){const K=isK()&&o.st?KST[o.st]:null,[x,y]=nearPt(o.x,o.y,K?K.r:380);o.tx=x;o.ty=y;if(K)o.sp=(K.v[0]+Math.random()*(K.v[1]-K.v[0]))*(Math.random()<.2?1.6:1);const f=o.tx<o.x;if(f!==o.f){o.f=f;o.el.classList.toggle('f',f)}o.el.classList.remove('dance','d1','d2','d3');o.el.classList.add('walk')}continue}
     const dx=o.tx-o.x,dy=o.ty-o.y,d=Math.hypot(dx,dy),st=o.sp*dt;
     if(d<=st){o.x=o.tx;o.y=o.ty;o.el.classList.remove('walk');if(isK()&&o.st){const K=KST[o.st];o.wait=K.w[0]+Math.random()*(K.w[1]-K.w[0]);if(Math.random()<K.dp)o.el.classList.add('dance',pick(K.dv))}else o.wait=Math.random()<.6?.2+Math.random()*.6:1.5+Math.random()*2}else{o.x+=dx/d*st;o.y+=dy/d*st}
-    place(o)}
+    if(vis(o))place(o);else o.dirty=1}
   raf=requestAnimationFrame(loop)}
 function tap(px,py){if(!S||S.over||!S.started)return;if(S.lock&&performance.now()<S.lock)return;const mx=(px-tx)/s,my=(py-ty)/s;
   const hits=S.list.filter(o=>!o.gone&&mx>=o.x-o.w*.45&&mx<=o.x+o.w*.45&&my>=o.y-o.h&&my<=o.y+6);if(!hits.length)return;
@@ -239,18 +266,24 @@ function end(win){S.over=true;cancelAnimationFrame(raf);const el=(performance.no
     <div class="rk">${R.slice(0,5).map((x,i)=>`<div class="${x.id===me.id?'me':''}"><b>${i+1}</b><span>${x.d}・${fmt(x.t)}</span>${x.sc}</div>`).join('')}</div>
     <div class="row"><button class="btn g" id="tolobby">回練舞室</button><button class="btn" id="again">再玩一局</button></div><div class="note">試玩版：排行榜只存在這支手機；放進遊戲後會變成全島排行。</div>`);
   document.getElementById('again').onclick=()=>{closeM();startGame()};document.getElementById('tolobby').onclick=()=>{closeM();lobby()};gameRank('rescue',tot,true)}
-const M=document.getElementById('modal');function modal(h){document.getElementById('card').innerHTML=h;M.classList.add('on')}function closeM(){M.classList.remove('on')}
-function intro(){const k=isK();modal(`<h2>${k?'舞池尋寶王':'跳舞救援隊'}</h2><p>${k?'舞池裡的人跳得忽快忽慢，東西掉了一地！':'旅客在舞池裡跳來跳去，有人走丟了！'}</p>
-  <ul>${k?`<li>・倒數 <b>3 分鐘</b>，上面一次顯示 5 個，找到一個就換下一個</li><li>・找越多越好；點錯要等一下才能再點</li><li>・時間到，會把還沒找到的亮出來給你看</li>`:`<li>・倒數 <b>${START} 秒</b>，找到一個 <b>+${ADD} 秒</b>，點錯 −${PEN} 秒</li><li>・清單共 ${TOTAL} 個，全部找到就過關</li><li>・倒數歸零就結束；卡住可以用雷達（−${RADAR} 秒）</li>`}</ul>
-  ${GAME?`<p style="font-size:13px;color:#a0602a">按開始會付門票 199 金幣（你有 ${GAME.coins()}）</p>`:''}<div class="row"><button class="btn g" id="back">回練舞室</button><button class="btn" id="go">開始！</button></div>`);
+const M=document.getElementById('modal');function modal(h,cls){const c=document.getElementById('card');c.className='card'+(cls?' '+cls:'');c.innerHTML=h;M.classList.add('on')}function closeM(){M.classList.remove('on')}
+const TIX=199,COIN='<img class=\"coin\" src=\"../assets/icon_coin.webp\" alt=\"金幣\">',n3=n=>Number(n).toLocaleString('en-US');
+function intro(){const k=isK(),R=(c,i,t)=>`<div class="rule"><i class="${c}">${i}</i><span>${t}</span></div>`,have=GAME?GAME.coins():null;
+  modal(`<div class="ih"><i class="gb ${k?'bl':'pk'}">${k?'3<small>分鐘</small>':START+'<small>秒</small>'}</i><small>練舞室・小遊戲</small><h2>${k?'舞池尋寶王':'跳舞救援隊'}</h2><p class="tag">${k?'舞池裡的人跳得忽快忽慢，東西掉了一地！':'旅客在舞池裡跳來跳去，有人走丟了！'}</p></div>
+  <div class="rules">${k?R('b','5','上面一次 <b>5 個</b>，找到就換下一個')+R('g','+1','<b>3 分鐘</b>裡找越多越好')+R('r','等等','點錯要等一下才能再點')+R('y','亮','時間到，會把還沒找到的亮出來')
+    :R('pk',START+'秒','倒數開始，清單共 <b>'+TOTAL+' 個</b>')+R('g','+'+ADD,'找到一個 <b>+'+ADD+' 秒</b>')+R('r','−'+PEN,'點錯扣 '+PEN+' 秒，歸零就結束')+R('y','雷達','卡住可以用雷達（−'+RADAR+' 秒）')}</div>
+  <div class="tix${have!==null&&have<TIX?' no':''}"><span class="lb">門票</span><span class="amt">${COIN}${TIX}</span><span class="have">${have===null?'試玩不扣錢':have<TIX?'金幣不夠<br>':'按開始才付<br>'}${have===null?'':`你有 ${COIN}${n3(have)}`}</span></div>
+  <div class="row"><button class="btn g" id="back">回練舞室</button><button class="btn go" id="go">開始！</button></div>`,'intro'+(k?' bl':''));
   document.getElementById('back').onclick=()=>{closeM();lobby()};
-  document.getElementById('go').onclick=()=>{if(GAME){const t=GAME.ticket();if(t!==true){toast(t);return}}closeM();playGrp(MODE);const cd=document.getElementById('cd');cd.classList.add('on');let n=3;
+  document.getElementById('go').onclick=()=>{if(GAME){const t=GAME.ticket();if(t!==true){toast(t);return}}paySnd();closeM();playGrp(MODE);const cd=document.getElementById('cd');cd.classList.add('on');let n=3;
     const step=()=>{if(n<0){cd.classList.remove('on');S.started=true;S.t0=performance.now();S.end=START;toast('找上面那 5 個！');return}cd.innerHTML=`<b>${n||'開始！'}</b>`;n--;setTimeout(step,n<0?600:800)};step()}}
+const PAY=new Audio(AS+'sfx_coin.mp3');PAY.preload='auto';
+function paySnd(){try{if(GAME&&GAME.sfx){GAME.sfx('coin');return}}catch(e){}try{PAY.currentTime=0;PAY.play().catch(()=>{})}catch(e){}}
 function startGame(){newGame();intro()}
 function kingEnd(){S.over=true;const left=S.goals.filter(Boolean).map(g=>g.o).filter(o=>!o.gone);
   left.forEach(o=>{const h=document.createElement('div');h.className='reveal';const r=Math.max(o.w,o.h)*1.25;Object.assign(h.style,{left:o.x+'px',top:(o.y-o.h/2)+'px',width:r+'px',height:r+'px'});map.appendChild(h);o.el.classList.remove('walk');o.el.classList.add('glow')});
   centerOn(MW/2,MH*.58,minS());toast(left.length?'時間到！還沒找到的在這裡':'時間到！');lightHit();
-  setTimeout(()=>{cancelAnimationFrame(raf);const key='mh_dance_rk_king';let R=[];try{R=JSON.parse(localStorage.getItem(key)||'[]')}catch(x){}
+  clearTimeout(KT);KT=setTimeout(()=>{cancelAnimationFrame(raf);const key='mh_dance_rk_king';let R=[];try{R=JSON.parse(localStorage.getItem(key)||'[]')}catch(x){}
     const me={sc:S.score,m:S.miss,d:new Date().toLocaleDateString('zh-TW',{month:'numeric',day:'numeric'}),id:Date.now()};R.push(me);R.sort((x,y)=>y.sc-x.sc||x.m-y.m);R=R.slice(0,10);try{localStorage.setItem(key,JSON.stringify(R))}catch(x){}const rank=R.findIndex(x=>x.id===me.id);
     modal(`<h2>時間到！</h2><p>3 分鐘裡找到</p><div class="big">${S.score} 個</div><div class="got">${S.gotList.map(o=>`<img src="${AS+o.img}" alt="${o.n}" title="${o.n}">`).join('')}</div>
       ${left.length?`<p>地圖上亮黃圈的是還沒找到的 ${left.length} 個</p>`:''}${rank>=0?`<p style="color:#c0560a;font-weight:900">${rank===0?'新紀錄！排行第 1 名':`排行第 ${rank+1} 名`}</p>`:''}
@@ -271,7 +304,7 @@ let lightOn=!matchMedia('(prefers-reduced-motion: reduce)').matches;try{const v=
 function ltBtn(){LT.classList.toggle('off',!lightOn);document.querySelectorAll('.ltb').forEach(b=>b.textContent=lightOn?'燈光：開':'燈光：關')}
 function ltTog(){lightOn=!lightOn;try{localStorage.setItem('mh_dance_lt',lightOn?'1':'0')}catch(e){}ltBtn()}
 function lightHit(){LT.classList.remove('hit');void LT.offsetWidth;LT.classList.add('hit')}
-function lobby(){if(S){S.over=true}document.body.classList.add('inlobby');document.getElementById('lobby').classList.add('on');playGrp('lobby')}
+function lobby(){if(S){S.over=true;cancelAnimationFrame(raf)}document.body.classList.add('inlobby');document.getElementById('lobby').classList.add('on');playGrp('lobby')}
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{setMode(b.dataset.m);setScene(b.dataset.m==='king'?'roof':'disco');document.getElementById('lobby').classList.remove('on');document.body.classList.remove('inlobby');startGame()});
 document.querySelectorAll('.musb').forEach(b=>b.onclick=musTog);document.querySelectorAll('.ltb').forEach(b=>b.onclick=ltTog);
 document.getElementById('quit').onclick=()=>{if(!S||S.over)return lobby();modal(`<h2>離開這一局？</h2><p>這局不會算分</p><div class="row"><button class="btn g" id="qn">繼續玩</button><button class="btn" id="qy">回練舞室</button></div>`);document.getElementById('qn').onclick=closeM;document.getElementById('qy').onclick=()=>{closeM();lobby()}};
@@ -286,8 +319,8 @@ function gameRank(mode,score,ok){if(!GAME)return;const c=document.getElementById
 function rankSheet(mode){mode=mode||'rescue';modal(`<h2>本週排行</h2><div class="tabs">${Object.keys(MNM).map(k=>`<button data-rt="${k}" class="${k===mode?'on':''}">${MNM[k]}</button>`).join('')}</div><div class="rk" id="rkb"><div><span>讀取中…</span></div></div><div class="note">每週一結算，前三名有獎金 1000／750／500 金幣</div><div class="row"><button class="btn" id="rkok">好</button></div>`);
   document.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>rankSheet(b.dataset.rt));document.getElementById('rkok').onclick=closeM;
   GAME.top(mode).then(t=>{const b=document.getElementById('rkb');if(!b)return;b.innerHTML=rkHtml(t.top||[],GAME.nick())+(t.last?`<div><span>上週冠軍：${t.last.nick}（${t.last.v} ${UNIT[mode]}）</span></div>`:'')}).catch(e=>{const b=document.getElementById('rkb');if(b)b.innerHTML=`<div><span>${e&&e.message||'讀不到排行'}</span></div>`})}
-if(GAME){document.body.classList.add('game');document.getElementById('lbn').textContent='按開始才會付門票，每局 199 金幣';document.getElementById('lbrank').onclick=()=>rankSheet();document.getElementById('lbexit').onclick=()=>{au.pause();GAME.close()};
-  document.querySelectorAll('.gm u').forEach(u=>u.textContent='門票 199 金幣');}
+if(GAME){document.body.classList.add('game');document.getElementById('lbn').innerHTML='按開始才會付門票，每局 '+COIN+'199';document.getElementById('lbrank').onclick=()=>rankSheet();document.getElementById('lbexit').onclick=()=>{au.pause();GAME.close()};
+  }
 {const W={"fall": [1018, 141, 195, 331], "glints": [[1418, 2675], [454, 45], [1483, 116], [76, 2583], [52, 1919], [1515, 440], [23, 2243], [1437, 2424], [439, 2679], [1505, 1156], [1044, 2652], [20, 951], [42, 1135], [1495, 1638], [1342, 42], [46, 1656], [592, 2663], [1513, 922], [268, 2625], [828, 2677], [39, 371], [87, 129], [1070, 543], [219, 23], [1192, 38], [1494, 1842], [1508, 276], [1268, 2679], [1252, 2539], [1510, 673], [46, 1276], [30, 1457], [252, 211], [21, 2418], [21, 514], [1514, 1482], [153, 2312], [59, 807], [1515, 2256], [1515, 2096], [1243, 511], [20, 2102], [285, 2226]]};W.glints.forEach(([x,y],i)=>{const d=document.createElement('i');d.className='gl';d.style.left=(x-23)+'px';d.style.top=(y-6)+'px';d.style.animationDelay=(-(i*0.37)%3.6)+'s';d.style.animationDuration=(3+(i%5)*.4)+'s';map.insertBefore(d,map.children[1])})}
 
 window.__S=()=>({S,s,tx,ty});setScene(scn);setMode('rescue');newGame();lobby();
