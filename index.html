@@ -1191,6 +1191,8 @@ img{-webkit-user-drag:none}
 .shw{position:absolute;border:0;background:none;padding:0;cursor:pointer}
 .shw>img.wimg{display:block;width:100%;height:auto;pointer-events:none;filter:drop-shadow(0 4px 3px rgba(40,25,15,.3))}
 .shwit{position:absolute;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+.shwit::before{content:'';position:absolute;left:14%;right:14%;bottom:-2px;height:7px;border-radius:50%;background:radial-gradient(closest-side,rgba(50,30,15,.42),rgba(50,30,15,0))}
+.shs.shd:not(.empty)::before{content:'';position:absolute;left:16%;right:16%;bottom:-3px;height:12px;border-radius:50%;background:radial-gradient(closest-side,rgba(50,30,15,.4),rgba(50,30,15,0));pointer-events:none}
 .shwit img{max-width:92%;max-height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(40,25,15,.35))}
 .shneon{position:absolute;transform:translate(-50%,-50%);font-weight:900;white-space:nowrap;letter-spacing:.06em;font-size:clamp(16px,6.2cqw,34px);color:#fff;padding:.15em .5em;border-radius:.4em;border:2px solid currentColor;
   text-shadow:0 0 4px #fff,0 0 10px var(--nc),0 0 22px var(--nc),0 0 40px var(--nc);box-shadow:0 0 10px var(--nc),inset 0 0 10px var(--nc);border-color:var(--nc);background:rgba(20,10,30,.25);cursor:pointer;animation:neonflick 6s infinite}
@@ -5528,7 +5530,7 @@ function wallClose(p,sel){const h=house(SHV.hid),s=showNorm(h.show),fam=isFamily
   const isSh=itSh(p)>=0;
   if(isSh){const k=s.wsh[itSh(p)],S=WSH[k];img=`assets/wsh_${k}.webp`;const sw=76/5,hi=1/S.a,ht=.17,pad=Math.max(0,ht-S.y/100*hi),H=pad+hi;   // 扁的層板上面多留空間放公仔
     bigA=1/H;imgTop=pad/H*100;imgH=hi/H*100;const sb=(pad+S.y/100*hi)/H*100,sh=ht/H*100;
-    for(let c=0;c<5;c++){const it=s.it[p][c];slots+=`<button class="shs${it?'':' empty'}${fam?' can':''}${sel===c?' sel':''}" data-i="${c}" style="left:${12+sw*c}%;width:${sw}%;top:${sb-sh}%;height:${sh}%">${it?`<img src="${itemSrc(it)}" alt="">`:''}</button>`}}
+    for(let c=0;c<5;c++){const it=s.it[p][c];slots+=`<button class="shs shd${it?'':' empty'}${fam?' can':''}${sel===c?' sel':''}" data-i="${c}" style="left:${12+sw*c}%;width:${sw}%;top:${sb-sh}%;height:${sh}%">${it?`<img src="${itemSrc(it)}" alt="">`:''}</button>`}}
   else{const C=WCB[s.wcb];img=`assets/wcb_${s.wcb}.webp`;bigA=C.a;const cw=(C.x[1]-C.x[0])/3;C.y.forEach((yb,r)=>{const prev=r?C.y[r-1]:yb-(C.y[1]-C.y[0]),hh=(yb-prev)*.86;
     for(let c=0;c<3;c++){const i=r*3+c,it=s.it[5][i];slots+=`<button class="shs${it?'':' empty'}${fam?' can':''}${sel===i?' sel':''}" data-i="${i}" style="left:${C.x[0]+cw*c}%;width:${cw}%;top:${yb-hh}%;height:${hh}%">${it?`<img src="${itemSrc(it)}" alt="">`:''}</button>`}})}
   const nm=isSh?WSH[s.wsh[itSh(p)]].n:WCB[s.wcb].n,n=s.it[p].filter(Boolean).length;
@@ -7902,7 +7904,7 @@ function announceLetters(){if(!DB.me)return;let seen=[];try{seen=JSON.parse(loca
     sfx('gift');$('#lgopen').onclick=()=>openLetter(nw[0].id,()=>$('#bell').click())};
   setTimeout(go,1800)}
 // ================= 自動更新：發現新版本就重新載入 =================
-const APP_VER='v3.80';
+const APP_VER='v3.81';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
