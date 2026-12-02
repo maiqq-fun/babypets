@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v88
+ * 毛很多 babypets 後端・整理版 v89
+ * v89：清舊信不再在玩家請求裡跑（信太多時整個小島卡住），改成島主在 Apps Script 編輯器手動執行「清舊信」。
  * v88：🧹 每天清一次舊信（超過 60 天、已領或沒附東西的；全島／全家的有附東西的 90 天），拿掉沒在用的 checkJoin、consList。
  * v87：🎄 可佈置的大聖誕樹（xtree：lv／place／size／deco／pack），12/26 起可以收樹換紀念照＋隨機盲盒，12/31 過完自動收。
  * v86：🪩 練舞室兩個遊戲每週排行（danceScore／danceTop），每週一結算，各自前三名 🪙1000／750／500。
@@ -190,7 +191,6 @@ function stateTick_(req, now) {
   try { keysTick_(); } catch (e) {}
   try { thiefTick_(now); } catch (e) {}
   try { xtAuto_(now); } catch (e) {}
-  try { letterTidy_(now); } catch (e) {}
 }
 // 第二段：只讀資料、組成畫面要的樣子（不用排隊）
 function stateView_(req, now) {
@@ -3297,8 +3297,10 @@ function jobBreak_(key, pid) {
 // 每次打開遊戲都會把全島的信讀一遍，信越多越慢。每天清一次：
 // 超過 60 天＋（沒附東西 或 是寄給一個人且他已經領了）；寄給全島／全家而且有附東西的放 90 天。
 const TIDY_DAYS_ = 60, TIDY_ALL_DAYS_ = 90;
-function letterTidy_(now) {
-  const m = meta_('tidy'), day = twDay_(now); if (m.day === day) return;
+// 島主在 Apps Script 編輯器上方選「清舊信」→ 執行（不會卡到玩家）
+function 清舊信() { const n = letterTidy_(Date.now(), true); SpreadsheetApp.flush(); Logger.log('清掉 ' + n + ' 封舊信'); }
+function letterTidy_(now, force) {
+  const m = meta_('tidy'), day = twDay_(now); if (m.day === day && !force) return 0;
   m.day = day; put_('meta', m);
   const c = tab_('letters'), s = c.s, h = c.h, keep = [], old = now - TIDY_DAYS_ * DAY_, old2 = now - TIDY_ALL_DAYS_ * DAY_;
   let n = 0;
@@ -3315,12 +3317,13 @@ function letterTidy_(now) {
     }
     if (rm) n++; else keep.push(r);
   });
-  if (!n) return;
+  if (!n) return 0;
   // 一次寫回（不要一列一列刪，很慢）
   if (keep.length) s.getRange(2, 1, keep.length, h.length).setValues(keep.map(r => { const x = r.slice(0, h.length); while (x.length < h.length) x.push(''); return x; }));
   s.deleteRows(2 + keep.length, c.rows.length - keep.length);
   delete C_.letters;
   m.n = n; m.left = keep.length; put_('meta', m);
+  return n;
 }
 
 // ================= v87：🎄 可佈置的大聖誕樹（公園解鎖送） =================
