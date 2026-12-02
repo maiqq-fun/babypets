@@ -5125,7 +5125,7 @@ const SHOW_CABS={
   blackcat2:{n:'黑貓',p:1000,a:400/511,x:[10, 90],y:[38.5, 57.6, 76.7, 93.3]},
   space2:{n:'太空艙',p:2000,a:437/512,x:[11, 89],y:[38.6, 57.7, 77.2, 92.9]},
   bat2:{n:'蝙蝠骷髏',p:1000,a:489/504,x:[14, 86],y:[38.6, 57.8, 77.3, 92.2]},
-  game2:{n:'遊戲機',p:1000,a:399/509,x:[9, 91],y:[38.8, 57.9, 77.6, 93.3]},
+  game2:{n:'遊戲機',p:1000,a:399/509,x:[9, 91],y:[36.6, 53.8, 72.1, 84.6],v:2},
   robocat4:{n:'機械貓',p:1500,a:517/550,x:[17, 82],y:[37.2, 54.4, 71.9, 88.8],nw:1},
   moonstage4:{n:'月亮舞台',p:2000,a:519/561,x:[22, 79],y:[38.5, 55.1, 71.1, 87.2],nw:1},
   whale4:{n:'鯨魚海洋',p:1500,a:540/581,x:[20, 82],y:[37.5, 53.5, 69.5, 85.5],nw:1},
@@ -5153,7 +5153,7 @@ const SHOW_CABS={
 const hasShow=h=>!!(h&&h.show&&typeof h.show==='object');
 const shCustom=()=>(DB.rooms||[]).filter(r=>r.r==='SH');
 function showRoomDef(id){if(SHOW_ROOMS[id])return SHOW_ROOMS[id];const r=shCustom().find(x=>x.id===id);return r?{n:r.name,p:+r.p||0,f:Math.round((r.floor&&+r.floor.y0||800)*1536/1264),img:r.img,off:!!r.off}:SHOW_ROOMS.basic}
-const showRoomImg=id=>SHOW_ROOMS[id]?`assets/show_room_${id}.webp`:(shCustom().find(x=>x.id===id)||{}).img||'assets/show_room_basic.webp',showCabImg=id=>`assets/show_cab_${id}.webp`;
+const showRoomImg=id=>SHOW_ROOMS[id]?`assets/show_room_${id}.webp`:(shCustom().find(x=>x.id===id)||{}).img||'assets/show_room_basic.webp',showCabImg=id=>`assets/show_cab_${id}.webp`+((SHOW_CABS[id]||{}).v?'?v='+SHOW_CABS[id].v:'');
 const clone=o=>JSON.parse(JSON.stringify(o==null?null:o));
 function showNorm(s){s=s&&typeof s==='object'?s:{};const okR=r=>!!(SHOW_ROOMS[r]||shCustom().some(x=>x.id===r));if(!okR(s.room))s.room='basic';s.rooms=Array.isArray(s.rooms)?s.rooms.filter(okR):[];if(s.rooms.indexOf('basic')<0)s.rooms.unshift('basic');
   s.cabs=s.cabs&&typeof s.cabs==='object'&&!Array.isArray(s.cabs)?s.cabs:{};s.pos=Array.isArray(s.pos)?s.pos.slice(0,SHOW_POS):[];while(s.pos.length<SHOW_POS)s.pos.push('');s.pos=s.pos.map(c=>SHOW_CABS[c]?c:'');
@@ -8140,7 +8140,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v3.85';
+const APP_VER='v3.86';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
