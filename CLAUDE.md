@@ -31,7 +31,8 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
-- 前端 v3.85、後端 v88 已上線（12/2）。
+- 前端 v3.86、後端 v88 已上線（12/2）。
+- v3.86：遊戲機展示櫃 `game2` 最下層太擠（第 4 層公仔站在底座按鈕上）→ 圖片裡三片層板往上移（−11／−21／−25 px，各隔間平均 62px，scratchpad /home/claude/cab），y 改 [36.6,53.8,72.1,84.6]；`SHOW_CABS` 可以帶 `v`（`showCabImg` 加 `?v=`）讓手機重抓新圖。
 - v3.85：聖誕樹「移動位置」的說明卡原本在房間上方，蓋到家人列和右邊選單（展開鈕擋住「完成」）→ 改成 body 裡的 `#xtgtip`（`xtTip(fl)`），蓋在下排按鈕（一樓 `.actions.hbar`／民宿 `.cbtns`）上；`xtTipOff()` 在完成、回小島、換家、`roomGo` 時清掉。
 - v3.84：明信片從 3 張變 19 張（島主 GPT 生 2 張綠幕表，極光、風車重複的各留第一張那版）：`assets/q_pc_<fireworks|maple|lavender|balloon|nightmkt|oasis|aurora|windmill|coral|paris|santorini|london|pyramid|fuji|venice|machu>.webp`（寬 260，scratchpad /home/claude/pc/cut.py）。好感 1 級謝禮改 `qPcPick()`：優先挑沒收過的（`DB.game.pcs` 記收過的＋背包＋家裡擺的都算），全收齊才隨機。注意舊的 3 張檔名是 `q_pc_*`（不是 qpc），ITEMS id 才是 `qpc_*`。
 - v3.83：練舞室圖片偶爾載入失敗（島主看到肉球束口袋 z6_32 變成破圖，檔案本身沒問題，是手機網路一時沒載到）→ dance/index.html 加全頁圖片自動重抓（error 事件 capture，最多 3 次，加 `?rt=n`）。
