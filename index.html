@@ -1203,7 +1203,7 @@ img{-webkit-user-drag:none}
 .xtgrid svg{position:absolute;inset:0;width:100%;height:100%}
 .xtgrid polygon{fill:rgba(120,220,140,.22);stroke:rgba(255,255,255,.8);stroke-width:2;cursor:pointer}
 .xtgrid polygon.occ{fill:rgba(240,90,90,.25)}.xtgrid polygon.cur{fill:rgba(255,210,80,.45)}
-.xtgtip{position:absolute;left:4%;right:4%;top:3%;background:rgba(255,250,240,.95);border-radius:14px;padding:8px 10px;font-size:12px;display:flex;gap:8px;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.xtgtip{position:fixed;left:12px;right:12px;bottom:90px;transform:translateY(-50%);z-index:4100;max-width:460px;margin:0 auto;background:rgba(255,250,240,.95);border-radius:14px;padding:8px 10px;font-size:12px;display:flex;gap:8px;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 .xtgtip button{flex:none;border:0;border-radius:10px;background:#ff9a6b;color:#fff;padding:6px 12px;font-weight:700}
 .xtmi{width:1.3em;height:1.3em;vertical-align:-4px;object-fit:contain}
 .xtlv{display:flex;gap:4px;margin:4px 0 6px}.xtlv span{flex:1;text-align:center;font-size:11px;padding:5px 2px;border-radius:10px;background:#eee3d2;color:#a8957d}
@@ -2688,6 +2688,7 @@ function giftVisible(g,h){if(g.admin&&CLAIMED['g:'+g.id+':'+(DB.me&&DB.me.id)])r
 // ---------- 開門 ----------
 function openHome(hid,keep){
   const h=house(hid);if(!h)return;
+  if(XTMV&&XTMV.hid!==hid)xtTipOff();
   if(placing&&(!home||home.id!==hid||!canEdit(hid))){placing=null;$('#home').classList.remove('placing');if($('#gcancel'))$('#gcancel').remove()}
   $('#island').classList.add('hidden');$('#home').classList.remove('hidden');
   setHname(h);useRoom(h);$('#roombg').src=roomImg(h.room);$('#hback').style.backgroundImage=`url(${roomImg(h.room)})`;if(!ONLINE)spawnPoops(h);
@@ -2744,7 +2745,7 @@ function renderHome(){
   if($('#eh'))$('#eh').onclick=()=>petForm(h.id);
   renderBoard();renderFloor();renderFoot2();
 }
-$('#back').onclick=()=>{cancelAnimationFrame(raf);pkOff();home=null;placing=null;$('#home').classList.remove('placing');if($('#gcancel'))$('#gcancel').remove();if(ONLINE){sync(true);pingWhere()}$('#home').classList.add('hidden');$('#island').classList.remove('hidden');renderIsland();renderFoot();window.scrollTo(0,0)};
+$('#back').onclick=()=>{cancelAnimationFrame(raf);pkOff();xtTipOff();home=null;placing=null;$('#home').classList.remove('placing');if($('#gcancel'))$('#gcancel').remove();if(ONLINE){sync(true);pingWhere()}$('#home').classList.add('hidden');$('#island').classList.remove('hidden');renderIsland();renderFoot();window.scrollTo(0,0)};
 // ---------- 留言板 ----------
 // v2.74：右邊那排按鈕上面加一個三角形，可以整排收起來看完整的便條（平常是開著的，換一個家就再打開）
 const FT={fold:false,hid:null};
@@ -4974,7 +4975,7 @@ let FM=null,fmTick=0;
 function roomSeq(hid){const h=houseRaw(hid);if(!h)return [];const L=[{k:'home',n:'一樓'}];if(hasFarm(h))L.push({k:'farm',n:'農田'});
   if(hasF2(h))L.push({k:'f2',n:innName(h)});if(hasF2(h)&&+h.inn2)L.push({k:'f3',n:innName(h,1)});
   if(hasShow(h)){L.push({k:'sh',n:showName(h)});if(h.show&&h.show.b)L.push({k:'sh2',n:showName(h,1)});if(h.show&&h.show.c)L.push({k:'sh3',n:showName(h,2)})}return L}
-function roomGo(hid,k){document.querySelectorAll('.centerv.scene').forEach(x=>x.remove());ALTV=null;
+function roomGo(hid,k){xtTipOff();document.querySelectorAll('.centerv.scene').forEach(x=>x.remove());ALTV=null;
   if(k==='home'){if(home&&!$('#home').classList.contains('hidden'))openHome(home.id,true);else openHome(hid);return}
   if(k==='farm')openFarm(hid);else if(k==='f2')openFloor2(hid);else if(k==='f3')openFloor2(hid,1);else if(k==='sh')openShow(hid);else if(k==='sh2')openShow(hid,1);else if(k==='sh3')openShow(hid,2)}
 function roomNav(id,hid,k){const v=$('#'+id);if(!v)return;const L=roomSeq(hid),i=L.findIndex(x=>x.k===k);if(i<0)return;const pv=L[i-1],nx=L[i+1],hd=v.querySelector('.chead');
@@ -8011,10 +8012,13 @@ async function xtFixSpot(h){const fl=xtFl(h);if(xtFits(h,fl,+h.xt.r0||0,+h.xt.c0
 async function xtPlace(h,fl,r0,c0,quiet){const old=JSON.parse(JSON.stringify(h.xt));const nx=Object.assign({},h.xt,{f:fl,r0,c0});xtSet(h,nx);xtRerender();
   try{const r=await call('xtree',Object.assign(cred(),{op:'place',f:fl,r0,c0}),quiet);if(r&&r.xt)xtSet(h,r.xt)}catch(e){xtSet(h,old);xtRerender();toast(e.message)}}
 let XTMV=null;
+function xtTipOff(){XTMV=null;const t=document.getElementById('xtgtip');if(t)t.remove()}
+function xtTip(fl){let t=document.getElementById('xtgtip');if(!t){t=document.createElement('div');t.id='xtgtip';t.className='xtgtip';t.innerHTML='<span>點地板的格子換聖誕樹的位置</span><button class="xtgx">完成</button>';t.querySelector('.xtgx').onclick=e=>{e.stopPropagation();xtTipOff();xtRerender()};document.body.appendChild(t)}
+  const bar=fl===1?document.querySelector('#homewrap .actions.hbar'):document.querySelector('#f2v .cbtns');if(bar){const r=bar.getBoundingClientRect();if(r.height>0)Object.assign(t.style,{top:(r.top+r.height/2)+'px',bottom:'auto'})}}
 function xtGrid(par,h,fl){par.querySelectorAll('.xtgrid').forEach(e=>e.remove());xtG(h,fl,()=>{const occ=xtOccNoTree(h,fl),cur=new Set(xtCells(h).map(a=>a.join(',')));let p='';
   for(let r=0;r<GR;r++)for(let c=0;c<GC;c++){const k=r+','+c;p+=`<polygon data-r="${r}" data-c="${c}" points="${gPoly(r,c,1)}" class="${occ.has(k)?'occ':cur.has(k)?'cur':''}"/>`}
-  const g=document.createElement('div');g.className='xtgrid f2x';g.innerHTML=`<svg viewBox="0 0 ${RW} ${RH}" preserveAspectRatio="none">${p}</svg><div class="xtgtip">點一格：樹會以那一格為正前方擺過去（佔 3 格寬 × 2 格深）<button class="xtgx">完成</button></div>`;
-  g.querySelector('.xtgx').onclick=e=>{e.stopPropagation();XTMV=null;xtRerender()};
+  const g=document.createElement('div');g.className='xtgrid f2x';g.innerHTML=`<svg viewBox="0 0 ${RW} ${RH}" preserveAspectRatio="none">${p}</svg>`;
+  xtTip(fl);
   g.querySelector('svg').addEventListener('click',e=>{const q=e.target.closest('polygon');if(!q)return;e.stopPropagation();const r=+q.dataset.r,c=+q.dataset.c,r0=clamp(r-1,0,GR-2),c0=clamp(c-1,0,GC-3);
     if(!xtFits(h,fl,r0,c0))return toast('這裡有家具擋住了，換個地方，或先把玩具收起來');xtPlace(h,fl,r0,c0)});par.appendChild(g)})}
 // ---------- 樹的選單 ----------
@@ -8136,7 +8140,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v3.84';
+const APP_VER='v3.85';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
