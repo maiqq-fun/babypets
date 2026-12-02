@@ -1192,7 +1192,8 @@ img{-webkit-user-drag:none}
 .shw{position:absolute;border:0;background:none;padding:0;cursor:pointer}
 .shw>img.wimg{display:block;width:100%;height:auto;pointer-events:none;filter:drop-shadow(0 4px 3px rgba(40,25,15,.3))}
 .shwit{position:absolute;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
-.xtree{position:absolute;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.xtree{position:absolute;pointer-events:none;-webkit-tap-highlight-color:transparent}
+.xtree .xthit{position:absolute;left:25%;right:25%;bottom:0;height:30%;pointer-events:auto;cursor:pointer;border-radius:40% 40% 20% 20%}
 .xtree .xtt{display:block;width:100%;pointer-events:none;filter:drop-shadow(0 6px 6px rgba(60,35,15,.3))}
 .xtdl{position:absolute;inset:0;pointer-events:none}
 .xtd{position:absolute;transform-origin:50% 50%}
@@ -6342,7 +6343,9 @@ function qWhere(gi){const P=guestPlan();for(const k in P.inn){if((P.inn[k]||[]).
   for(const k in P.visit){if(P.visit[k]&&P.visit[k].i===gi){const h=house(k);if(h)return `${h.name}（一樓）`}}return '毛毛公園'}
 // ---------- 畫面上：迷路的旅客、偽裝成玩具的失物（只有自己看得到） ----------
 function questDraw(st,h,fl,FL){if(!DB.me||!DB.game||!DB.game.qd||DB.game.qd.d!==todayTW())return;
-  qD().L.filter(q=>q.st===0&&q.loc&&q.loc.hid===h.id&&(+q.loc.fl||1)===fl).forEach(q=>{const x=FL.x0+q.loc.x*(FL.x1-FL.x0),y=FL.y0+q.loc.y*(FL.y1-FL.y0);
+  const XH=houseRaw(h.id)||h,XG=(typeof xtHere==='function'&&xtHere(XH,fl===2&&F2&&F2.b?3:fl))?xtG(XH,fl===2&&F2&&F2.b?3:fl,()=>xtGeo(XH)):null;
+  qD().L.filter(q=>q.st===0&&q.loc&&q.loc.hid===h.id&&(+q.loc.fl||1)===fl).forEach(q=>{let x=FL.x0+q.loc.x*(FL.x1-FL.x0);const y=FL.y0+q.loc.y*(FL.y1-FL.y0);
+    if(XG&&y>XG.yb-XG.h&&y<XG.yb+60&&Math.abs(x-XG.cx)<XG.w/2+50){const L=XG.cx-XG.w/2-60,R=XG.cx+XG.w/2+60;x=(L>FL.x0+20&&(x<XG.cx||R>FL.x1-20))?L:Math.min(R,FL.x1-20)}
     if(q.t==='find'){const g=qG(q.tg),el=walker(st,g.img,x,y,fl===2?250:220,'',()=>qFound(q,el));el.classList.add('f2x','qnpc');setTimeout(()=>{if(el.isConnected)sayOn(el,qPick(['這裡是哪裡啊……','我好像迷路了','有人看到我朋友嗎？','嗚嗚，找不到路']))},900)}
     else{const el=document.createElement('button');el.className='toy f2x qlost';el.innerHTML=`<span class="ii toyi"><img src="assets/q_${q.it}.webp" alt=""></span>`;el.setAttribute('aria-label','玩具');el.style.setProperty('--sz',.8);
       Object.assign(el.style,hp(x,y),{zIndex:Math.round(y)+2});el.onclick=e=>{e.stopPropagation();qFound(q,el)};st.appendChild(el)}})}
@@ -7985,7 +7988,7 @@ function xtGeo(h){const x=h.xt,r0=+x.r0||0,c0=+x.c0||0,yb=gRowY(r0+2),ym=gRowY(r
 const xtTf=d=>`translate(-50%,-50%) rotate(${d.r||0}deg) scaleX(${d.f?-1:1})`;
 function xtDecoHTML(L,sel){return (L||[]).map((d,i)=>`<div class="xtd${i===sel?' sel':''}" data-i="${i}" style="left:${d.x}%;top:${d.y}%;width:${XT_BASE[d.t]*d.s}%;transform:${xtTf(d)}"><img src="${xtSrc(d)}" alt="" draggable="false">${i===sel?'<i class="xth rt" data-h="rt"></i><i class="xth sz" data-h="sz"></i>':''}</div>`).join('')}
 function xtDraw(par,h,fl){if(!xtHere(h,fl))return;const g=xtG(h,fl,()=>xtGeo(h)),e=document.createElement('div');e.className='xtree';
-  e.innerHTML=`<img class="xtt" src="assets/xt_tree.webp" alt="大聖誕樹" draggable="false"><div class="xtdl">${xtDecoHTML(h.xt.d)}</div>`;
+  e.innerHTML=`<img class="xtt" src="assets/xt_tree.webp" alt="大聖誕樹" draggable="false"><div class="xtdl">${xtDecoHTML(h.xt.d)}</div><i class="xthit"></i>`;
   Object.assign(e.style,{left:(g.cx-g.w/2)/RW*100+'%',top:(g.yb-g.h+4)/RH*100+'%',width:g.w/RW*100+'%',zIndex:Math.round(g.yb)-40});
   e.onclick=ev=>{ev.stopPropagation();if(placing||(typeof F2!=='undefined'&&F2&&F2.placing)||XTMV)return;xtMenu(h,fl)};par.appendChild(e);
   if(XTMV&&XTMV.hid===h.id&&XTMV.fl===fl)xtGrid(par,h,fl)}
@@ -8141,7 +8144,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v3.88';
+const APP_VER='v3.89';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
