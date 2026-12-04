@@ -1597,6 +1597,8 @@ function save(){
   // v1.82：遊戲資料真的有變才送到小島（原本每次 save 都送，連每 45 秒同步一次也送 → 小島很忙）
   if(ONLINE&&DB.me){clearTimeout(pushT);pushT=setTimeout(()=>{const j=JSON.stringify([DB.me.nick,DB.game]);if(j===lastPush)return;api('savePlayer',{player:{id:DB.me.id,nick:DB.me.nick,game:DB.game}}).then(()=>{lastPush=j}).catch(()=>{})},1500)}
 }
+// v3.93：馬上把背包送到小島、等小島收到才繼續（寄賣、高價收購前用；原本等 1.6 秒，小島忙的時候背包還沒到 → 「背包裡的公仔數量不夠」）
+async function savePush(){save();if(!ONLINE||!DB.me)return;clearTimeout(pushT);const j=JSON.stringify([DB.me.nick,DB.game]);if(j===lastPush)return;await apiRetry('savePlayer',{player:{id:DB.me.id,nick:DB.me.nick,game:DB.game}});lastPush=j}
 // ---------- 連線 ----------
 async function api(action,payload){
   // 最多等 30 秒（上傳照片 60 秒），不會一直卡在「處理中」
@@ -4313,7 +4315,7 @@ function wantSheet(){if(!needMe())return;const s=house(SHOP_ID);if(!s)return;con
     ${L.length?`<div class="shopgrid">${L.map((x,i)=>{const it=ITEMS[x.id],S=bbSer(it.bb),n=+bg[x.id]||0;return `<div class="si${x.by?' clrsold':''}">${itemIcon(x.id,'big')}<div class="sn">${esc(it.name)}</div><div class="sf">${S?esc(S.n):''}${n?`・你有 ${n} 隻`:''}</div><button data-ws="${i}" ${!x.by&&n>0?'':'disabled'}>${x.by?(x.byId===DB.me.id||x.by===DB.me.nick?'你賣掉了':'已經有人賣了'):n>0?'賣 🪙 '+x.p:'🪙 '+x.p}</button></div>`}).join('')}</div>`:'<div class="locked">今天的收購單還沒貼出來，等一下再來看看</div>'}
     <div class="row2" style="margin-top:12px"><button data-close>關閉</button></div>`);
   $('#sheet').querySelectorAll('[data-ws]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.ws,x=L[i];if(!x||x.by||!(bag()[x.id]>0))return;if(!armBtn(b,`確定賣？🪙${x.p}`))return;
-    save();await new Promise(r=>setTimeout(r,1600));   // 先讓背包同步到小島（小島會檢查背包裡有沒有）
+    try{await savePush()}catch(e){}   // 先讓背包同步到小島（小島會檢查背包裡有沒有）
     try{const r=await call('shopWantSell',{playerId:DB.me.id,i,id:x.id});x.by=DB.me.nick;x.byId=DB.me.id;bagAdd(x.id,-1);const rc=b.getBoundingClientRect();sfx('levelup');grant(0,r.p||x.p,{x:rc.left+rc.width/2,y:rc.top});save();toast(`賣給店家，拿到 🪙${r.p||x.p}！`);wantSheet();if(home&&isShopH(house(home.id)))renderBoard()}
     catch(e){toast(e.message);if(/慢了一步/.test(e.message)){x.by='別人';wantSheet()}}})}
 // ---------- 店裡的畫面 ----------
@@ -4454,7 +4456,7 @@ function consPriceList(){const R=[];Object.keys(CPK).forEach(id=>{for(let k=0;k<
   $('#consok').onclick=async e=>{let bad=0;const items=R.map((id,k)=>{const p=consPOk(ins[k].value);if(!p){bad++;ins[k].classList.add('bad')}return {item:id,p}});
     if(bad)return toast(`還有 ${bad} 隻的價錢沒打好（${CONS_MIN}～${CONS_MAX}）`);
     const bt=e.currentTarget;bt.disabled=true;bt.textContent='上架中…';
-    try{save();await new Promise(r=>setTimeout(r,1600));const L=await call('consListN',Object.assign(cred(),{items}));L.forEach(x=>bagAdd(x.item,-1));consSet(consL().concat(L));CPK={};sfx('coin');toast(`放上架了，共 ${L.length} 隻`);CONSV.tab='mine';consSheet()}
+    try{busy(true);try{await savePush()}finally{busy(false)}const L=await call('consListN',Object.assign(cred(),{items}));L.forEach(x=>bagAdd(x.item,-1));consSet(consL().concat(L));CPK={};sfx('coin');toast(`放上架了，共 ${L.length} 隻`);CONSV.tab='mine';consSheet()}
     catch(er){toast(er.message);bt.disabled=false;bt.textContent=`放上去賣（${R.length} 隻）`}}}
 async function consBuy(id){const x=consL().find(y=>y.id===id),g=DB.game;if(!x)return consSheet();if((g.coins||0)<x.p)return toast('金幣不夠喔');
   const nm=consNm(x.item);
@@ -8165,7 +8167,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v3.92';
+const APP_VER='v3.93';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
