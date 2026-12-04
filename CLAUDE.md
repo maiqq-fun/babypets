@@ -31,7 +31,8 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
-- 前端 v3.90、後端 v89 已上線（12/3）。
+- 前端 v3.91、後端 v89 已上線（12/4）。
+- v3.91：①農田一鍵澆水／一鍵收成（`farmWaterAll`／`farmHarvestAll`，就是對每格依序呼叫 `plotTap`，間隔 350ms；`farmWaterable`／`farmRipe` 算格子，按鈕上紅色數字 `.fmn`）。家人下排 6 欄格線 `.cbtns.fm6`：買種子｜作物拿去賣，第二排 一鍵澆水｜一鍵收成｜農田紀錄；朋友家：一鍵澆水｜怎麼玩。朋友一鍵澆水只發一則動態（`FWA` 30 秒內不重複發）。②公仔寄賣每張卡（別人的）顯示「你有 N 隻」（背包＋家裡 `xcShowN`）／「家人有」（`bbFamSet`）／「你還沒有」（`.chave`）。③聖誕寫真照片樹頂被切：`xtPhoto` 先算所有掛飾最高點，放不下就把樹縮小（th≤ih×0.93/(1−最高點)）。
 - v3.90：展示櫃第三輪（島主圈了 14 張）。①每一排自己的左右範圍 `SHOW_CABS[k].xr[r]`（`cabHTML` 有 xr 就用），算法：偵測每排後牆的左右角（垂直邊），範圍＝後角往櫃子前緣走一半；再檢查 5 格公仔框（82% 格寬×整排高）不能碰到前景圖，碰到就縮範圍或壓低天花板 t（scratchpad /home/claude/cab3/fit.py、detect2.py）。手動：steel 第 1 排右邊到 78.5（掛的星星）、snow4 第 4 排右邊 68（企鵝）、lab4 第 4 排右邊 74（試管）。②前景圖拿掉誤判的燈光塊（noir 頂燈光暈、plain、steel、garden2 柵欄），吊飾類（moonstage4 星星、carousel4 三角旗、tiki4 燈泡、rainbow4 小雲）也拿掉改成公仔畫在前面（clean.py／clean2.py），v 都 +1。③站立線改成「層板上表面從後緣往前 7 成」：plain [32.2,48.9,66.1,84.2]、game2 [34.7,52,69.8,86.6]（原本站在層板正面下緣／後緣，看起來浮著）。檢查用 /home/claude/cab3/shot.py（Playwright 直接畫 cabHTML）。
 - v89：島主回報抽盲盒卡在「打開中…」（後端太慢）。懷疑 v88 的 `letterTidy_` 放在 stateTick_（排隊鎖裡）第一次清信太久、被中斷沒記到 day，結果每個請求都重跑。改成不在請求裡跑，島主在 Apps Script 編輯器手動執行 `清舊信()`（force）。
 - v3.89：聖誕樹擋住後面的毛孩（點不到、叫不醒）→ `.xtree` pointer-events:none，只有花盆附近 `.xthit`（下方 30%、中間一半寬）能點開樹的選單；`questDraw` 迷路旅客／失物如果落在樹後面，自動往樹的左邊或右邊移出去（`XG`＝xtGeo）。
