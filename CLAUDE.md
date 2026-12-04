@@ -31,7 +31,8 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
-- 前端 v3.91、後端 v89 已上線（12/4）。
+- 前端 v3.92、後端 v90 已上線（12/4）。
+- v3.92／v90：毛二街寄賣改版。①店裡地上放「公仔寄賣」櫃 `assets/cons_shelf.webp`（島主做的洋紅底，`CONS_POS` x165 y1195 w240，左下角），點了開 `consSheet`。②寄賣不限數量（`CONS_PER`/`CONS_PER_`=1e9），放滿三週（`CONS_OLD` 21 天）`consAsk` 只問「退回背包／🪙100 賣斷給店家」。③不顯示賣家名字：寄賣分頁只剩 全部／我的／毛二街，卡片寫「我寄賣的／玩家寄賣／毛二街寄賣」；高價收購寫「你賣掉了／已經有人賣了」；二手貨寫「我賣的／島民賣的／店家補貨」（後端 shopSell 多存 `byId`）；後端信件、動態、錯誤訊息拿掉名字（資料裡 nick 還在）。④毛二街自己寄賣：`wantRollMaybe` 產生收購單時順便挑 `CONS_SHOP_N`=3 隻（從剩下的池子挑＝不會跟收購單同款；普通 200～4000、隱藏版 2000～8000），一起送 `shopWantRoll`（req.cons），後端換掉前一天 pid:'shop' 的、回傳 cons；`consBuy` 遇到 pid shop 不寄信。
 - v3.91：①農田一鍵澆水／一鍵收成（`farmWaterAll`／`farmHarvestAll`，就是對每格依序呼叫 `plotTap`，間隔 350ms；`farmWaterable`／`farmRipe` 算格子，按鈕上紅色數字 `.fmn`）。家人下排 6 欄格線 `.cbtns.fm6`：買種子｜作物拿去賣，第二排 一鍵澆水｜一鍵收成｜農田紀錄；朋友家：一鍵澆水｜怎麼玩。朋友一鍵澆水只發一則動態（`FWA` 30 秒內不重複發）。②公仔寄賣每張卡（別人的）顯示「你有 N 隻」（背包＋家裡 `xcShowN`）／「家人有」（`bbFamSet`）／「你還沒有」（`.chave`）。③聖誕寫真照片樹頂被切：`xtPhoto` 先算所有掛飾最高點，放不下就把樹縮小（th≤ih×0.93/(1−最高點)）。
 - v3.90：展示櫃第三輪（島主圈了 14 張）。①每一排自己的左右範圍 `SHOW_CABS[k].xr[r]`（`cabHTML` 有 xr 就用），算法：偵測每排後牆的左右角（垂直邊），範圍＝後角往櫃子前緣走一半；再檢查 5 格公仔框（82% 格寬×整排高）不能碰到前景圖，碰到就縮範圍或壓低天花板 t（scratchpad /home/claude/cab3/fit.py、detect2.py）。手動：steel 第 1 排右邊到 78.5（掛的星星）、snow4 第 4 排右邊 68（企鵝）、lab4 第 4 排右邊 74（試管）。②前景圖拿掉誤判的燈光塊（noir 頂燈光暈、plain、steel、garden2 柵欄），吊飾類（moonstage4 星星、carousel4 三角旗、tiki4 燈泡、rainbow4 小雲）也拿掉改成公仔畫在前面（clean.py／clean2.py），v 都 +1。③站立線改成「層板上表面從後緣往前 7 成」：plain [32.2,48.9,66.1,84.2]、game2 [34.7,52,69.8,86.6]（原本站在層板正面下緣／後緣，看起來浮著）。檢查用 /home/claude/cab3/shot.py（Playwright 直接畫 cabHTML）。
 - v89：島主回報抽盲盒卡在「打開中…」（後端太慢）。懷疑 v88 的 `letterTidy_` 放在 stateTick_（排隊鎖裡）第一次清信太久、被中斷沒記到 day，結果每個請求都重跑。改成不在請求裡跑，島主在 Apps Script 編輯器手動執行 `清舊信()`（force）。

@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v89
+ * 毛很多 babypets 後端・整理版 v90
+ * v90：🏷️ 寄賣不限數量、放滿三週才問（賣斷給店家／退回背包）；毛二街自己每天也寄賣 3 隻（跟收購單不同款，跟著收購單一起產生）；信件、動態不再寫出賣家／買家名字；二手貨記 byId 讓前端標「我賣的」。
  * v89：清舊信不再在玩家請求裡跑（信太多時整個小島卡住），改成島主在 Apps Script 編輯器手動執行「清舊信」。
  * v88：🧹 每天清一次舊信（超過 60 天、已領或沒附東西的；全島／全家的有附東西的 90 天），拿掉沒在用的 checkJoin、consList。
  * v87：🎄 可佈置的大聖誕樹（xtree：lv／place／size／deco／pack），12/26 起可以收樹換紀念照＋隨機盲盒，12/31 過完自動收。
@@ -791,7 +792,7 @@ function shop_() {
 }
 function isMgr_(pid) { const s = get_('houses', SHOP_ID_); return !!(s && pid && Array.isArray(s.mgr) && s.mgr.indexOf(String(pid)) >= 0); }
 function mustMgr_(req) { if (!isMgr_(req.playerId)) throw new Error('只有毛二街店長可以這樣做'); return shop_(); }
-const CONS_MIN_ = 200, CONS_MAX_ = 3000, CONS_STEP_ = 1, CONS_PER_ = 20, CONS_OLD_ = 14 * 86400000, CONS_SHOP_P_ = 100;
+const CONS_MIN_ = 200, CONS_MAX_ = 3000, CONS_STEP_ = 1, CONS_PER_ = 1e9, CONS_OLD_ = 21 * 86400000, CONS_SHOP_P_ = 100;
 function consL_(s) { return Array.isArray(s.cons) ? s.cons.filter(x => x && x.id) : []; }
 function consPriceOk_(p) { if (!(p >= CONS_MIN_ && p <= CONS_MAX_ && p % CONS_STEP_ === 0)) throw new Error('價錢要在 🪙200～3000 之間'); }
 function shopItemOk_(t, item) { return (t === 'acc' || t === 'item') && /^[a-z0-9_]{1,20}$/i.test(String(item || '')); }
@@ -1509,21 +1510,28 @@ const ACTIONS = {
         if (ch) put_('pets', p);
       });
     } else me = resident_(req);
-    const s = shop_(), stock = Array.isArray(s.stock) ? s.stock : [], it = { id: uid_(), item: item, t: t, at: Date.now(), src: 'p', by: me.nick };
+    const s = shop_(), stock = Array.isArray(s.stock) ? s.stock : [], it = { id: uid_(), item: item, t: t, at: Date.now(), src: 'p', by: me.nick, byId: me.id };
     stock.push(it); s.stock = shopTrim_(stock, s); put_('houses', s);
-    feed_(`💰 ${me.nick} 把 ${String(req.name || item).slice(0, 14)} 賣給毛二街`);
+    feed_(`💰 有島民把 ${String(req.name || item).slice(0, 14)} 賣給毛二街`);
     return { ok: true, it: it };
   },
   // v73：高價收購公仔。當天第一個進店的人帶 3 款上來（前端照系列挑），一天只收一次
   shopWantRoll(req) {
     resident_(req);
     const s = shop_(), day = twDay_();
-    if (s.want && s.want.day === day) return { want: s.want };
+    if (s.want && s.want.day === day) return { want: s.want, cons: consL_(s) };
     const L = (Array.isArray(req.items) ? req.items : []).slice(0, 3)
       .filter(x => x && /^bb\d+_\d{2}$/.test(String(x.id || '')) && Number(x.p) >= 1200 && Number(x.p) <= 6000)
       .map(x => ({ id: String(x.id), p: Math.round(Number(x.p) / 100) * 100, by: '', at: 0 }));
-    s.want = { day: day, list: L }; put_('houses', s);
-    return { want: s.want };
+    s.want = { day: day, list: L };
+    // v90：毛二街自己寄賣（換掉昨天沒賣掉的），不能跟收購單同款
+    const wid = L.map(x => x.id), t0 = Date.now();
+    const SC = (Array.isArray(req.cons) ? req.cons : []).slice(0, 5)
+      .filter(x => x && /^bb\d+_\d{2}$/.test(String(x.item || '')) && wid.indexOf(String(x.item)) < 0 && Number(x.p) >= 100 && Number(x.p) <= 9999)
+      .map((x, i) => ({ id: uid_(), item: String(x.item), p: Math.floor(Number(x.p)), pid: 'shop', nick: '毛二街', at: t0 + i }));
+    s.cons = consL_(s).filter(x => x.pid !== 'shop').concat(SC);
+    put_('houses', s);
+    return { want: s.want, cons: s.cons };
   },
   // 賣公仔給店家：每一款只收一隻，先賣先贏（公仔在前端背包扣、金幣在前端加）
   shopWantSell(req) {
@@ -1531,19 +1539,17 @@ const ACTIONS = {
     if (!w || w.day !== twDay_() || !Array.isArray(w.list) || !w.list[i]) throw new Error('今天的收購已經換了，重新整理看看');
     const it = w.list[i];
     if (it.id !== String(req.id || '')) throw new Error('收購的款式換了，重新整理看看');
-    if (it.by) throw new Error(`慢了一步，${it.by} 已經賣給店家了`);
+    if (it.by) throw new Error('慢了一步，已經有人賣給店家了');
     const g = me.game || {}, bag = g.bag && typeof g.bag === 'object' ? g.bag : {};
     if (!(Number(bag[it.id]) > 0)) throw new Error('背包裡沒有這隻公仔（剛拿到的話等幾秒再試）');
     it.by = me.nick; it.byId = me.id; it.at = Date.now(); s.want = w; put_('houses', s);
-    feed_(`💎 ${me.nick} 把公仔高價賣給毛二街，拿到 🪙${it.p}！`);
+    feed_(`💎 有島民把公仔高價賣給毛二街，拿到 🪙${it.p}！`);
     return { p: it.p };
   },
   // ---------- 🏷️ v83：公仔寄賣（毛二街）：賣家自己定價，賣掉寄信附金幣給賣家 ----------
   consListN(req) {
     const me = resident_(req), s = shop_(), L = consL_(s), A = Array.isArray(req.items) ? req.items : [];
     if (!A.length) throw new Error('沒有選公仔');
-    const mine = L.filter(x => x.pid === me.id).length;
-    if (mine + A.length > CONS_PER_) throw new Error(`每個人最多寄賣 ${CONS_PER_} 隻，現在還能放 ${Math.max(0, CONS_PER_ - mine)} 隻`);
     const bag = (me.game && me.game.bag && typeof me.game.bag === 'object') ? me.game.bag : {}, need = {};
     const R = A.map(a => { const item = String(a && a.item || ''), p = Math.floor(Number(a && a.p));
       if (!/^bb\d+_\d{2}$/.test(item)) throw new Error('只能寄賣盲盒公仔');
@@ -1559,8 +1565,9 @@ const ACTIONS = {
     if (x.pid === me.id) throw new Error('這是你自己寄賣的，可以按「收回」');
     if (Number(req.p) !== x.p) throw new Error('賣家剛剛改了價錢，重新看看');
     s.cons = L.filter(y => y.id !== x.id); put_('houses', s);
+    if (x.pid === 'shop') return { item: x.item, p: x.p };
     const nm = String(req.name || '公仔').slice(0, 20);
-    put_('letters', { id: uid_(), to: x.pid, title: '🏷️ 寄賣的公仔賣掉了', body: `你在毛二街寄賣的「${nm}」被 ${me.nick} 用 🪙${x.p} 買走了，錢在這封信裡，記得領喔！`,
+    put_('letters', { id: uid_(), to: x.pid, title: '🏷️ 寄賣的公仔賣掉了', body: `你在毛二街寄賣的「${nm}」用 🪙${x.p} 賣掉了，錢在這封信裡，記得領喔！`,
       at: Date.now(), coins: x.p, tickets: 0, item: '', n: 0, read: [], claimed: [], hidden: [] });
     notify_([x.pid], 'letter', `🏷️ 你寄賣的「${nm}」賣掉了！`);
     return { item: x.item, p: x.p };
@@ -1573,7 +1580,7 @@ const ACTIONS = {
     if (op === 'back') s.cons = L.filter(y => y.id !== x.id);
     else if (op === 'price') { const p = Math.floor(Number(req.p)); consPriceOk_(p); x.p = p; x.at = Date.now(); s.cons = L; out.p = p; }
     else if (op === 'keep') { x.at = Date.now(); s.cons = L; }
-    else if (op === 'shop') { if (Date.now() - Number(x.at) < CONS_OLD_) throw new Error('放滿兩週才能賣給毛二街'); s.cons = L.filter(y => y.id !== x.id); out.p = CONS_SHOP_P_; }
+    else if (op === 'shop') { if (Date.now() - Number(x.at) < CONS_OLD_) throw new Error('放滿三週才能賣斷給毛二街'); s.cons = L.filter(y => y.id !== x.id); out.p = CONS_SHOP_P_; }
     else throw new Error('不知道要做什麼');
     put_('houses', s);
     return out;
