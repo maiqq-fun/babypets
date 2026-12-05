@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v90
+ * 毛很多 babypets 後端・整理版 v91
+ * v91：展示間地上櫃子 5 → 6 個（SHOW_POS_ 6、SHOW_IT_ 13，第 6 個櫃子的公仔放 it[12]）。
  * v90：🏷️ 寄賣不限數量、放滿三週才問（賣斷給店家／退回背包）；毛二街自己每天也寄賣 3 隻（跟收購單不同款，跟著收購單一起產生）；信件、動態不再寫出賣家／買家名字；二手貨記 byId 讓前端標「我賣的」。
  * v89：清舊信不再在玩家請求裡跑（信太多時整個小島卡住），改成島主在 Apps Script 編輯器手動執行「清舊信」。
  * v88：🧹 每天清一次舊信（超過 60 天、已領或沒附東西的；全島／全家的有附東西的 90 天），拿掉沒在用的 checkJoin、consList。
@@ -2553,14 +2554,14 @@ const SHOW_CABS_ = { wood: 300, plain: 600, butter: 600, sky: 600, peach: 600, l
 const SHOW_ROOM_N_ = { basic: '溫馨木地板', lilac: '薰衣草', mint: '薄荷條紋', steel: '工業風', space: '星空宇宙', pink: '粉紅公主', stone: '奶茶石屋', latte: '拿鐵格紋', ufo: '紫色太空喵', moonblue: '藍色月光', sunny: '奶油黃小舖', holo5: '夢幻鐳射', drip5: '紫綠奶油', bluecafe5: '藍格咖啡', gingham5: '格子窗簾', retro5: '復古花朵', bowpink5: '粉紅蝴蝶結', popart5: '普普色塊', pastel5: '粉彩花毯', mcm5: '復古唱片行', mintdot5: '薄荷點點', skydot5: '天空雲朵' };
 const SHOW_CAB_N_ = { wood: '木頭腳掌', plain: '簡約原木', butter: '奶油黃', sky: '天空藍', peach: '蜜桃粉', lilac: '薰衣草紫', steel: '不鏽鋼', cat: '貓咪薄荷', princess: '公主蝴蝶結', noir: '黑金星球', pearl: '珍珠白金' , star2: '星星薄荷', bow2: '粉紅蝴蝶結', catlilac2: '紫色貓耳', cloud2: '天空雲朵', royal2: '皇家粉金', angel2: '天使雲朵', catshop2: '貓咪小舖', garden2: '花園小屋', blackcat2: '黑貓', space2: '太空艙', bat2: '蝙蝠骷髏', game2: '遊戲機', robocat4: '機械貓', moonstage4: '月亮舞台', whale4: '鯨魚海洋', carousel4: '旋轉木馬', planet4: '星球太空', cake4: '草莓蛋糕', logcat4: '森林貓窩', pearl4: '貝殼珍珠', torii4: '和風神社', witch4: '魔法學院', snow4: '冰雪北極熊', tiki4: '夏日海灘', castle4: '萬聖城堡', candy4: '糖果屋', rainbow4: '彩虹雲朵', steam4: '蒸氣齒輪', garage4: '工具車庫', astro4: '太空貓', gamer4: '電競玩家', camp4: '露營小屋', band4: '搖滾樂團', street4: '街頭滑板', lab4: '實驗室', study4: '星象書房'};
 // v60：櫃子 3 → 5 個。it 的位置：0～2 原本的櫃子、3～4 層板、5 壁櫃、6～7 新的兩個櫃子（櫃子位置 3、4）
-const SHOW_N_ = 20, SHOW_POS_ = 5, SHOW_CAB_MAX_ = 30, SHOW_IT_ = 12;
+const SHOW_N_ = 20, SHOW_POS_ = 6, SHOW_CAB_MAX_ = 30, SHOW_IT_ = 13;
 const shN_ = s => s.wm === 's3' ? 6 : s.wm === 's2' ? 4 : 2, shIt_ = k => k < 2 ? 3 + k : 6 + k, itSh_ = p => p === 3 || p === 4 ? p - 3 : p >= 8 && p <= 11 ? p - 6 : -1;   // v84
-const cabIt_ = p => p < 3 ? p : p + 3;
+const cabIt_ = p => p < 3 ? p : p < 5 ? p + 3 : p + 7;
 const WSH_P_ = {"wood": 1000, "white": 1000, "metal": 1000, "checker": 1500, "cherry": 1500, "cloud": 1500, "drip": 1500, "holo": 1500, "lamp": 1500, "moon": 1500, "mushroom": 1500, "navy": 1500, "neon": 1500, "pinkbow": 1500, "pinkglass": 1500, "pipe": 1500, "planet": 1500, "rail": 1500, "scallop": 1500, "snow": 1500, "ufo": 1500, "cloud2": 1000, "bow2": 1000, "bear2": 1000, "skycloud2": 1000, "star2": 1000, "blackcat2": 1000, "creampaw3": 1500, "sagebow3": 1500, "terrazzo3": 1000, "gingham3": 1500, "creammoon3": 1500, "sprinkle3": 1000, "pinkdrip3": 1000, "redpaw3": 1500, "rainbow3": 1500, "saturn3": 1500, "angelcat3": 1500, "cherrymint3": 1500, "angelheart3": 1500, "catawning4": 1000, "planetarch4": 1000, "torii4": 1500, "castle4": 1500, "snowarch4": 1000, "tiki4": 1500, "catwood4": 1500, "galaxy4": 1500, "cafe4": 1500, "metal4": 1500, "ice4": 1500, "forest4": 1500, "mooncloud4": 1000, "vine4": 1000, "cyber4": 1000, "circus4": 1500, "wave4": 1000, "steam4": 1500, "witch4": 1500, "shell4": 1500, "fort4": 1500, "cake4": 1500, "gamepad4": 1500, "ruins4": 1500, "factory4": 1500, "camp4": 1500, "lab4": 1500, "moonbase4": 1500, "dj4": 1500, "pirate4": 1500}, WFR_P_ = {"wood": 300, "gold": 300, "moon": 800, "game": 800, "catring": 800, "calico": 800, "game2": 800, "globe": 800, "mecha": 800, "polaroid": 800, "chainheart": 800, "cattv": 800, "starchain": 800, "clapper": 800, "navybow": 800, "navywave": 800, "porthole": 800, "creamwave": 800, "creamarch": 800, "creamring": 800, "pinkarch": 800, "pinkcat": 800, "pinkheart": 800, "cloud2": 800, "wings2": 800, "catlilac2": 800, "space2": 800, "star2": 800, "gamer2": 800, "tabby2": 800, "moon2": 800, "headset2": 800, "ufo2": 800, "rainbow2": 800, "tv2": 800, "cake5": 800, "space5": 800, "forest5": 800, "ocean5": 800, "xmas5": 800, "daisy5": 800, "cat5": 800, "rainbow5": 800, "tv5": 800, "cow5": 800, "gameboy5": 800, "tulip5": 800, "astro5": 1000, "toast5": 800, "dolphin5": 800, "circus5": 1000, "curtain5": 1000, "movie5": 1000}, WCB_P_ = {"cat": 1500, "purple": 1500, "shop": 1500}, WCB_N_ = {"cat": 9, "purple": 6, "shop": 6};
 const NEON_C_ = ['pink', 'blue', 'yellow', 'purple', 'mint', 'white'];
 // 島主上傳的展示間背景（rooms 裡類別 SH）
 function shRoom_(id) { return roomsView_().find(r => r.id === id && r.r === 'SH') || null; }
-const wallCap_ = (s, p) => { const k = itSh_(p); return k >= 0 ? (k < shN_(s) && s.wsh[k] ? 5 : 0) : (p === 6 || p === 7) ? (s.pos[p - 3] ? SHOW_N_ : 0) : p < 3 ? (s.pos[p] ? SHOW_N_ : 0) : p === 5 ? (s.wcb && !s.wm ? WCB_N_[s.wcb] : 0) : 0; };
+const wallCap_ = (s, p) => { const k = itSh_(p); return k >= 0 ? (k < shN_(s) && s.wsh[k] ? 5 : 0) : (p === 6 || p === 7) ? (s.pos[p - 3] ? SHOW_N_ : 0) : p === 12 ? (s.pos[5] ? SHOW_N_ : 0) : p < 3 ? (s.pos[p] ? SHOW_N_ : 0) : p === 5 ? (s.wcb && !s.wm ? WCB_N_[s.wcb] : 0) : 0; };
 const has_ = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 function showNorm_(s) {
   s = s && typeof s === 'object' ? s : {};
