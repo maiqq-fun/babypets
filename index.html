@@ -66,7 +66,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 /* home */
 .pill{border:2px solid var(--wood);background:rgba(255,250,238,.94);border-radius:999px;padding:6px 14px;font-size:15px;box-shadow:0 2px 0 rgba(0,0,0,.12);white-space:nowrap}
 .housename{font-size:clamp(15px,4.4vw,19px);padding:6px 14px;max-width:48%;overflow:hidden;text-overflow:ellipsis;text-align:center}
-.pet{position:absolute;transform-origin:50% 100%;cursor:pointer}
+.pet{position:absolute;transform-origin:50% 100%;cursor:pointer;will-change:transform}.walker,.gnpc{will-change:transform}
 .pet .body{display:block;transform-origin:50% 100%}
 .pet img{display:block;width:100%;height:auto;pointer-events:none}
 .pet .emoji{display:block;text-align:center;line-height:1;pointer-events:none}
@@ -2071,14 +2071,6 @@ function updOnline(){let r=$('#irow2');if(!r){r=document.createElement('div');r.
     $('#rankb').onclick=()=>{sfx&&sfx('tap');rankSheet()};$('#isleb').onclick=()=>goIsle(ISLE==='out'?'main':'out');$('#qbI').onclick=()=>questBoard();qQuick();$('#onpill').onclick=onlineSheet}
   const n=ONSET().size,pl=$('#onpill');pl.style.display=ONLINE&&n?'':'none';pl.innerHTML=`<i class="ondot on"></i>${n} 人在島上`;r.classList.toggle('hidden',picking);updStarBtn();updAdminBadge()}
 // ---------- 🔑 改轉移碼 ----------
-function codeSheet(){const cur=String(DB.me.code||'').replace(/^MH-/,'');
-  openModal(`<h3>🔑 改我的轉移碼</h3><p class="lead">改成好記的，換手機時比較方便。改完之後舊的轉移碼就不能用了</p>
-    ${fld('cc','新的轉移碼',`<div class="codein"><span>MH-</span><input id="cc" maxlength="12" value="${esc(cur)}" autocapitalize="characters" autocomplete="off"></div>`,'6～12 個字，要同時有英文和數字，例如 MAIMAI88')}<div class="err" id="cerr"></div>
-    <div class="row2"><button data-close>取消</button><button class="primary" id="cgo">儲存</button></div>`);
-  const ip=$('#cc');ip.oninput=()=>{ip.value=ip.value.toUpperCase().replace(/[^A-Z0-9]/g,'');$('#cerr').textContent=''};
-  $('#cgo').onclick=async()=>{const v=ip.value.trim();if(!/^[A-Z0-9]{6,12}$/.test(v))return $('#cerr').textContent='要 6～12 個英文或數字';if(!/[A-Z]/.test(v)||!/[0-9]/.test(v))return $('#cerr').textContent='要同時有英文和數字';
-    try{const r=await call('setCode',{playerId:DB.me.id,code:v});DB.me.code=r.code;save();closeModal();toast('轉移碼改好了：'+r.code+' 🔑')}catch(e){$('#cerr').textContent=e.message}};
-  setTimeout(()=>ip.isConnected&&ip.focus(),60)}
 // ---------- 🔔 推播通知（OneSignal） ----------
 const OS_APP='d95f593b-a072-4dd2-a00c-a057b8467137',OS_ON=ONLINE&&/github\.io$/.test(location.hostname);let osLogged='';
 if(OS_ON){window.OneSignalDeferred=window.OneSignalDeferred||[];const sc=document.createElement('script');sc.src='https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';sc.defer=true;document.head.appendChild(sc);
@@ -4212,7 +4204,6 @@ async function snapshot(){
   // 先把畫面上會用到的字載入（中文網路字體是分段載入的，畫布上的字沒載入就會退回系統字體）
   try{const txt=[(document.body.innerText||'').replace(/\s+/g,'').slice(0,3000),(DB.pets||[]).map(q=>q.name).join(''),(DB.houses||[]).map(q=>q.name).join(''),(DB.notes||[]).map(q=>q.text).join(''),'0123456789.:　🐾毛很多毛毛島毛毛商店餓魔'].join('');
     await Promise.race([document.fonts.load('20px "Huninn"',txt),new Promise(r=>setTimeout(r,2500))]);await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))])}catch(e){}
-  const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   // 跟遊戲裡一樣的名牌：可有邊框，字級與內距由呼叫端依畫面比例算好
   const lbl=(t,cx,top,fs,o)=>{x.font=`${fs}px ${FONT}`;const w=x.measureText(t).width+o.px*2,h=fs*1.4+o.py*2;x.fillStyle=o.bg;x.beginPath();x.roundRect?x.roundRect(cx-w/2,top,w,h,h/2):x.rect(cx-w/2,top,w,h);x.fill();if(o.bd){x.strokeStyle=o.bd;x.lineWidth=o.bw||2;x.stroke()}x.fillStyle=o.fg;x.textAlign='center';x.textBaseline='middle';x.fillText(t,cx,top+h/2+fs*0.04)};
   // 毛孩身上的配件：位置、大小、旋轉、翻轉都照遊戲裡的算法（左右翻轉時一起翻）
@@ -4716,7 +4707,6 @@ function centerPos(){const taken=DB.houses.some(h=>!isSpecialH(h)&&+h.slot===CEN
 const centerStaff=()=>{const L=DB.center&&Array.isArray(DB.center.staff)?DB.center.staff.filter(x=>x&&x.name):[];return (L.length?L:CENTER_STAFF0).slice(0,CENTER_STAFF_MAX)};
 const noticeLeft=n=>{if(!n||!+n.until)return '';const m=Math.max(0,Math.floor((+n.until-Date.now())/60000)),d=Math.floor(m/1440),h=Math.floor(m%1440/60);return d?`${d} 天 ${h} 小時`:h?`${h} 小時`:`${m%60} 分鐘`};
 let cEls=[];
-const pinSeen=()=>{try{return +(localStorage.getItem('mhd_pinseen')||0)}catch(e){return 0}};
 function openCenter(){sfx&&sfx('tap');try{if(DB.notice&&DB.notice.at)localStorage.setItem('mhd_pinseen',String(DB.notice.at))}catch(e){}let v=$('#centerv');if(v)v.remove();v=document.createElement('div');v.id='centerv';v.className='centerv';
   const n=DB.notice&&DB.notice.t?DB.notice:null;
   v.innerHTML=`<div class="chead"><button class="pill" id="cback">← 小島</button><div class="ctitle">島民中心<small>大家的服務處</small></div><span class="cpad"></span></div>
@@ -4754,7 +4744,6 @@ function centerMenu(s){openModal(`<div class="mqd"><img src="${esc(s.img2||s.img
     <button id="cm4"><span class="mic">📌</span><span><b>看公告</b><small>${DB.notice&&DB.notice.t?'島主有新公告喔':'目前沒有公告'}</small></span></button></div>
   <div class="row2"><button data-close>掰掰</button></div>`);
   $('#cm7').onclick=questBoard;$('#cm1').onclick=()=>mailAdminSheet();$('#cm2').onclick=centerRenew;$('#cm3').onclick=centerExpand;$('#cm5').onclick=decoForm;$('#cm6').onclick=()=>introCards('help');$('#cm4').onclick=()=>{closeModal();$('#cboard')&&$('#cboard').click()}}
-function centerLocked(k){openModal(`<div style="text-align:center"><img src="assets/icon_${k==='擴建'?'expand':'renew'}.webp" alt="" style="width:90px"><h3>🔒 ${k}還在準備中</h3><p class="lead">${k==='擴建'?'之後可以加蓋民宿（Lv15 以上、🪙1000、島主審核）':'之後可以換房子的外觀（Lv7 以上、🪙300、島主審核）'}<br>敬請期待！</p></div><div class="row2"><button data-close class="primary">好</button></div>`)}
 // 工讀生在島民中心走來走去（跟毛二街店員一樣）
 setInterval(()=>{if(!$('#centerv')||document.hidden)return;cEls.forEach((el,i)=>{if(!el||!el.isConnected||el._busy||Math.random()<.45)return;const P=CSTAFF_POS[i]||CSTAFF_POS[0],cx=el._x==null?P.x:el._x,cy=el._y==null?P.y:el._y;let tx,ty;
   if(el._away&&Math.random()<.6){tx=P.x;ty=P.y;el._away=0}else if(i===0){tx=250+Math.random()*350;ty=P.y;el._away=1}else{tx=140+Math.random()*560;ty=1060+Math.random()*130;el._away=1}
@@ -4826,9 +4815,6 @@ function scenePop(st,txt,x,y){const el=document.createElement('div');el.classNam
 // 會走來走去的角色（毛孩、旅客）
 function walker(st,img,x,y,h,name,onTap,wear){const el=document.createElement('button');el.className='staff walker noic';el.innerHTML=`${wear!=null?`<span class="wbody"><img src="${img}" alt="">${wear}</span>`:`<img src="${img}" alt="">`}${name?`<span class="snm">${esc(name)}</span>`:''}`;
   Object.assign(el.style,hp(x,y),{height:(h/RH*100)+'%',zIndex:Math.round(y)});el._x=x;el._y=y;el.onclick=e=>{e.stopPropagation();onTap&&onTap(el)};st.appendChild(el);return el}
-function walkTick(st){st.querySelectorAll('.walker').forEach(el=>{if(el._busy||Math.random()<.5)return;const tx=FLOOR.x0+40+Math.random()*(FLOOR.x1-FLOOR.x0-80),ty=FLOOR.y0+30+Math.random()*(FLOOR.y1-FLOOR.y0-40);
-  const d=Math.hypot(tx-el._x,ty-el._y);if(d<40)return;const dur=d/100;el._busy=1;el.classList.toggle('flip',tx<el._x);el.classList.add('walking');el.style.transition=`left ${dur}s linear,top ${dur}s linear`;
-  el.style.zIndex=Math.round(Math.max(el._y,ty));Object.assign(el.style,hp(tx,ty));el._x=tx;el._y=ty;setTimeout(()=>{el._busy=0;el.classList.remove('walking');el.style.zIndex=Math.round(ty)},dur*1000)})}
 function sayOn(el,t){el.querySelectorAll('.say').forEach(x=>x.remove());const b=document.createElement('div');b.className='say';b.textContent=t;el.appendChild(b);setTimeout(()=>{b.classList.add('out');setTimeout(()=>b.remove(),400)},3000)}
 // ================= 🛏️ 民宿 =================
 const GUESTS=[{img:'assets/guest_bunny.webp',n:'珍奶學長'},{img:'assets/guest_cat.webp',n:'珍珠美鳳'},{img:'assets/guest_duck.webp',n:'泳圈仔阿彬'},{img:'assets/guest_bear.webp',n:'秀英阿嬤'}];   // v2.22：素材換過了，名字跟著換
@@ -5487,8 +5473,6 @@ function xcSync(){if(!DB.me||!ONLINE)return;
     setTimeout(()=>topPop(`🔄 ${fresh[0].fromNick} 想用「${xcName(fresh[0].give)}」換你的「${xcName(fresh[0].want)}」${fresh.length>1?`（還有 ${fresh.length-1} 個邀請）`:''}`,()=>xcSheet('in')),1200)}
   const b=$('#fsxc');if(b)b.innerHTML='🔄 交換'+(xcIn().length?`<span class="bdot">${xcIn().length}</span>`:'')}
 // 自己有沒有這隻（背包或自己家的展示櫃）
-function xcHave(id){if((bag()[id]||0)>0)return {bag:1};const h=myHouse();if(!h||!hasShow(h))return null;const s=showNorm(h.show);
-  for(let p=0;p<s.it.length;p++){const i=s.it[p].indexOf(id);if(i>=0)return {pos:p,i}}return null}
 // v2.66：交換卡片上直接寫「你有幾隻」（背包＋展示櫃）
 function xcHave(id){const b=+(bag()[id]||0),s=xcShowN(myHouse(),id),n=b+s;return `<small class="xchave${n?'':' none'}">${n?`背包 ${b}・家裡 ${s}`:'你家還沒有'}</small>`}
 function xcCard(t,mine){const other=mine?t.toNick:t.fromNick,a=mine?t.give:t.want,b=mine?t.want:t.give;
@@ -6078,7 +6062,6 @@ function bbData(){const b=DB.bb&&typeof DB.bb==='object'?DB.bb:(DB.bb={});b.p=b.
 // v2.34：收集紀錄＝後端紀錄＋背包、展示櫃裡有的公仔（後端紀錄不見時也算得回來）
 const bbDex=sid=>{const d=bbData().d[sid],out=Array.isArray(d)?d.slice():[],S=bbSer(sid),n=S?S.f.length:10,b=bag(),h=myHouse(),sv=h&&hasShow(h)?showNorm(h.show):null,inShow=id=>!!(sv&&sv.it.some(a=>a.includes(id)));
   for(let i=0;i<n;i++){const id=bbId(sid,i);if(!(+out[i]>0)&&((b[id]||0)>0||inShow(id)))out[i]=1}return out};
-const bbHas=(sid,i)=>+(bbDex(sid)[i]||0)>0;
 // v2.67：自己的（抽過的紀錄、自己背包）vs 只有家人有（家裡展示櫃、家人背包）
 const bbMine=(sid,i)=>{const d=bbData().d[sid];return (Array.isArray(d)&&+d[i]>0)||(bag()[bbId(sid,i)]||0)>0};
 let BBFC={t:0,s:null};
@@ -6122,7 +6105,6 @@ function bbSpark(el,n,emo){const r=el.getBoundingClientRect();for(let k=0;k<n;k+
   s.style.left=(r.left+r.width/2)+'px';s.style.top=(r.top+r.height/2)+'px';const a=Math.random()*6.28,d=60+Math.random()*120;s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),1200)}}
 // ================= 🛋️ 裝潢目錄（毛二街裝潢專櫃）=================
 const F2SHOP=[{id:'f2shop_loftblack',n:'黑貓工業閣樓',p:2000},{id:'f2shop_loftgreen',n:'森林綠閣樓',p:2000},{id:'f2shop_daisy',n:'奶油小雛菊',p:1500},{id:'f2shop_creampaw',n:'奶油貓掌房',p:1500},{id:'f2shop_spacewhite',n:'白色太空艙',p:2000},{id:'f2shop_spacemint',n:'薄荷太空站',p:2000},{id:'f2shop_princess2',n:'粉紅愛心城堡',p:2000},{id:'f2shop_crystal2',n:'水晶月光房',p:2000},{id:'f2shop_mine',n:'寶石礦坑',p:2000},{id:'f2shop_fairyforest',n:'蘑菇森林小徑',p:2000},{id:'f2shop_pig',n:'粉紅小豬房',p:1500},{id:'f2shop_xmas',n:'聖誕小屋',p:2000},{id:'f2shop_ghost',n:'萬聖節幽靈屋',p:2000},{id:'f2shop_space',n:'星空太空房',p:2000}];
-const f2Shop=id=>F2SHOP.find(x=>x.id===id);
 const shHid=()=>(SHV&&$('#shv'))?SHV.hid:((myHouse()||{}).id);
 // v3.13：民宿背景＝內建的 F2SHOP＋島主上傳的「民宿裝潢」（rooms 類別 F2，新的排前面）
 const f2List=()=>(DB.rooms||[]).filter(r=>r.r==='F2'&&!r.off).slice().reverse().map(r=>({id:r.id,n:r.name,p:+r.p||0,img:r.img})).concat(F2SHOP.map(r=>Object.assign({},r,{img:`assets/room_${r.id}.webp?v=2`})));
@@ -8182,7 +8164,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v3.95';
+const APP_VER='v3.96';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
