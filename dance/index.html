@@ -80,7 +80,7 @@ button{font:inherit;cursor:pointer}
 .twk{width:34px;height:34px;background:radial-gradient(closest-side,#fff,rgba(255,255,255,0));animation:tw 1.6s ease-in-out infinite;opacity:0;z-index:2}
 .twk::before,.twk::after{content:"";position:absolute;left:50%;top:50%;width:46px;height:4px;margin:-2px 0 0 -23px;background:linear-gradient(90deg,transparent,#fff,transparent);border-radius:2px}.twk::after{transform:rotate(90deg)}
 @keyframes tw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){.sp.walk img,.sp.f.walk img{animation:none}}
+@media (prefers-reduced-motion:reduce){.sp.walk img,.sp.f.walk img{animation:none}.sp.off{visibility:hidden}.sp.off img{animation:none!important}}
 .side.r{left:auto;right:6px;flex-direction:column;align-items:flex-end}
 #lights{position:fixed;inset:0;pointer-events:none;z-index:9;overflow:hidden}:root{--bt:.5s}
 .sp.dance img{transform-origin:50% 100%;animation:dz1 var(--bt) ease-in-out infinite}.sp.f.dance img{animation-name:dz1f}
@@ -89,15 +89,15 @@ button{font:inherit;cursor:pointer}
 @keyframes dz1{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-14px) scale(1.04,.96)}}@keyframes dz1f{0%,100%{transform:scaleX(-1) translateY(0)}50%{transform:scaleX(-1.04) translateY(-14px) scaleY(.96)}}
 @keyframes dz2{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg) translateY(-6px)}}@keyframes dz2f{0%,100%{transform:scaleX(-1) rotate(-8deg)}50%{transform:scaleX(-1) rotate(8deg) translateY(-6px)}}
 @keyframes dz3{0%,49%{transform:scaleX(1) translateY(0)}25%{transform:scaleX(1) translateY(-10px)}50%,99%{transform:scaleX(-1) translateY(0)}75%{transform:scaleX(-1) translateY(-10px)}}body.inlobby #lights{z-index:31}#lights.off{display:none}
-#lights .beams{position:absolute;left:50%;top:6%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;opacity:.3;will-change:transform,opacity;
+#lights .beams{position:absolute;left:50%;top:6%;width:110vmax;height:110vmax;margin:-55vmax 0 0 -55vmax;   /* v3.95：原本 170vmax（手機上超大一張圖一直轉，最燙），縮小 */opacity:.3;will-change:transform,opacity;
   background:repeating-conic-gradient(from 0deg,rgba(255,90,210,.0) 0deg,rgba(255,90,210,.55) 4deg,rgba(255,90,210,0) 9deg,rgba(0,0,0,0) 30deg,rgba(90,200,255,.0) 30deg,rgba(90,200,255,.55) 34deg,rgba(90,200,255,0) 39deg,rgba(0,0,0,0) 60deg,rgba(255,220,90,0) 60deg,rgba(255,220,90,.5) 64deg,rgba(255,220,90,0) 69deg,rgba(0,0,0,0) 90deg);
   -webkit-mask:radial-gradient(circle,transparent 1%,#000 6%,#000 28%,transparent 42%);mask:radial-gradient(circle,transparent 1%,#000 6%,#000 28%,transparent 42%);
   animation:lspin 16s linear infinite,lbeat var(--bt) ease-out infinite}
 @keyframes lspin{to{transform:rotate(360deg)}}
 @keyframes lbeat{0%{opacity:.4}100%{opacity:.24}}
-#lights .wash{position:absolute;inset:0;background:radial-gradient(60% 40% at 25% 70%,rgba(255,60,190,.5),transparent 70%),radial-gradient(55% 40% at 78% 55%,rgba(60,170,255,.5),transparent 70%);opacity:.16;will-change:opacity;animation:lhue calc(var(--bt)*8) ease-in-out infinite alternate}
+#lights .wash{position:absolute;inset:0;background:radial-gradient(60% 40% at 25% 70%,rgba(255,60,190,.5),transparent 70%),radial-gradient(55% 40% at 78% 55%,rgba(60,170,255,.5),transparent 70%);opacity:.2}
 @keyframes lhue{to{opacity:.3}}
-#lights .flash{position:absolute;inset:0;background:#fff;opacity:0;will-change:opacity;animation:lflash calc(var(--bt)*8) ease-out infinite}
+#lights .flash{position:absolute;inset:0;background:#fff;opacity:0;display:none}#lights.hit .flash{display:block}
 @keyframes lflash{0%{opacity:.07}12%,100%{opacity:0}}
 #lights.hit .flash{animation:lhit .45s ease-out}
 @keyframes lhit{0%{opacity:.18}100%{opacity:0}}
@@ -231,10 +231,12 @@ function newGoal(){return S.qi<S.q.length?{o:S.q[S.qi++],n:1}:null}
 const fmt=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 function drawGoals(){document.getElementById('goals').innerHTML=S.goals.map((g,i)=>g?`<div class="gt${g.n?' new':''}" data-i="${i}"><div class="im"><img src="${AS+g.o.img}" alt=""></div><span>${g.o.n}</span></div>`:'<div class="gt"></div>').join('');
   S.goals.forEach(g=>{if(g)g.n=0});document.querySelectorAll('.gt[data-i]').forEach(b=>b.onclick=()=>{const g=S.goals[b.dataset.i];if(g)toast(g.o.k==='g'?`找「${g.o.n}」，他在島上走來走去`:`找「${g.o.n}」，掉在地上`)})}
-function loop(now){const dt=Math.min(.25,(now-last)/1000);last=now;
+function loop(now){if(now-last<30){raf=requestAnimationFrame(loop);return}   // v3.95：最多每秒 30 次，手機比較不燙
+  const dt=Math.min(.25,(now-last)/1000);last=now;
   if(S.started&&!S.over){S.t=S.end-(performance.now()-S.t0)/1000;const T=Math.max(0,Math.ceil(S.t)),te=document.getElementById('tm'),Ts=isK()?fmt(T):String(T);if(te.textContent!==Ts){te.textContent=Ts;te.classList.toggle('low',T<=10)}const E='計時 '+fmt((performance.now()-S.t0)/1000),ee=document.getElementById('el');if(ee.textContent!==E)ee.textContent=E;if(S.t<=0){if(isK())kingEnd();else end(false);return}}
   const vx0=-tx/s-160,vy0=-ty/s-60,vx1=vx0+innerWidth/s+320,vy1=vy0+innerHeight/s+480,vis=o=>o.x>vx0&&o.x<vx1&&o.y>vy0&&o.y<vy1;
   for(const o of S.list){if((o.k!=='g'&&o.k!=='p')||o.gone)continue;
+    {const v=vis(o);if(o.v!==v){o.v=v;o.el.classList.toggle('off',!v)}}   // v3.95：畫面外的不畫、不跳舞
     if(o.dirty&&vis(o))place(o);
     if(o.wait>0){o.wait-=dt;if(o.wait<=0){const K=isK()&&o.st?KST[o.st]:null,[x,y]=nearPt(o.x,o.y,K?K.r:380);o.tx=x;o.ty=y;if(K)o.sp=(K.v[0]+Math.random()*(K.v[1]-K.v[0]))*(Math.random()<.2?1.6:1);const f=o.tx<o.x;if(f!==o.f){o.f=f;o.el.classList.toggle('f',f)}o.el.classList.remove('dance','d1','d2','d3');o.el.classList.add('walk')}continue}
     const dx=o.tx-o.x,dy=o.ty-o.y,d=Math.hypot(dx,dy),st=o.sp*dt;
