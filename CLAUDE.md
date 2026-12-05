@@ -31,7 +31,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
-- 前端 v3.97、後端 v90 已上線（12/5）。v3.98／v91（分支 claude/cab6）等島主更新後端。
+- 前端 v3.98、後端 v91 已上線（12/6）。
 - v3.98／v91：展示間地上櫃子 5 → 6 個（島主要求）。`SHOW_POS` 6、`SHOW_IT` 13，第 6 個（pos 5）的公仔放 it[12]（`cabIt`/`itCab`/`wallCap` 前後端都改）。排法：第 6 個有放或在編輯時，前排變三個（cx 22／50／78、寬 24），沒放就照舊前排兩個（31／69、寬 30）。測試 /home/claude/xtt/cab6.py。
 - v3.97：v3.94 的「值沒變就不寫 style」把記錄存在毛孩資料 r 上（r._pk 等），房間重畫時換了新的元素但 r 還在、位置沒變 → 新元素沒寫寬度 → 毛孩變超巨大（島主回報）。改成記在元素自己身上（el._pk、bd._tf、tentEl._ts…）。以後做「沒變就不寫」一律記在 DOM 元素上。
 - v3.96：島主要求整理前後端、刪用不到的。掃描結果：前端 723 個函式只有 3 個沒人用（centerLocked、codeSheet、walkTick）＋重複定義的舊 xcHave＋4 個沒用的變數（bbHas、f2Shop、pinSeen、cssv），已刪；後端 172 個函式、133 個動作全部都有被用到（doGet/doPost/setup/testPush 是入口），沒東西可刪＝後端不用更新。CSS 1851 條規則只有約 20 個 class 沒找到使用處（an-* 是程式組出來的不能刪），收益太小沒動。另外 `.pet`、`.walker`、`.gnpc` 加 will-change:transform（走路時不用重畫底下一堆有陰影的玩具，模擬約 −30%）。
