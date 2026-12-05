@@ -31,7 +31,8 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
-- 前端 v3.97、後端 v90 已上線（12/5）。
+- 前端 v3.98、後端 v91 已上線（12/6）。
+- v3.98／v91：展示間地上櫃子 5 → 6 個（島主要求）。`SHOW_POS` 6、`SHOW_IT` 13，第 6 個（pos 5）的公仔放 it[12]（`cabIt`/`itCab`/`wallCap` 前後端都改）。排法：第 6 個有放或在編輯時，前排變三個（cx 22／50／78、寬 24），沒放就照舊前排兩個（31／69、寬 30）。測試 /home/claude/xtt/cab6.py。
 - v3.97：v3.94 的「值沒變就不寫 style」把記錄存在毛孩資料 r 上（r._pk 等），房間重畫時換了新的元素但 r 還在、位置沒變 → 新元素沒寫寬度 → 毛孩變超巨大（島主回報）。改成記在元素自己身上（el._pk、bd._tf、tentEl._ts…）。以後做「沒變就不寫」一律記在 DOM 元素上。
 - v3.96：島主要求整理前後端、刪用不到的。掃描結果：前端 723 個函式只有 3 個沒人用（centerLocked、codeSheet、walkTick）＋重複定義的舊 xcHave＋4 個沒用的變數（bbHas、f2Shop、pinSeen、cssv），已刪；後端 172 個函式、133 個動作全部都有被用到（doGet/doPost/setup/testPush 是入口），沒東西可刪＝後端不用更新。CSS 1851 條規則只有約 20 個 class 沒找到使用處（an-* 是程式組出來的不能刪），收益太小沒動。另外 `.pet`、`.walker`、`.gnpc` 加 will-change:transform（走路時不用重畫底下一堆有陰影的玩具，模擬約 −30%）。
 - v3.95：島主說練舞室、推幣機最燙。①推幣機（`pusherGame`）：不會動的檯面先畫進離屏 canvas `bgc` 每格貼上；代幣連影子先畫成 sprite `spr(k)`；畫面最多 30fps（物理照經過時間補步，`DT` 給特效用）。主執行緒 46%→23%。②練舞室（dance/index.html）：loop 最多 30fps；畫面外的旅客加 `.off`（隱藏＋停跳舞動畫）；旋轉光束 `.beams` 從 170vmax 縮成 110vmax（手機上一大張圖一直轉＝GPU 最吃重）；`.wash` 不再動、`.flash` 平常 display:none 只在找到時閃。
