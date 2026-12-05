@@ -31,7 +31,8 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
-- 前端 v3.93、後端 v90 已上線（12/4）。
+- 前端 v3.94、後端 v90 已上線（12/5）。
+- v3.94：玩家反應手機過熱（12 月開始）。量測（Playwright＋CDP Performance，主執行緒佔用）：小島 21.7%→約 11%、公園 26%→約 16%、家 19%→約 15%。改：①雪、雨從 70／55 顆各自一層改成兩層「整片會動的背景」`skyLayers(t,L)`（`.skl` radial-gradient 點、背景格 w×h、往下斜移一格無接縫、steps 約 30fps）。②招牌燈串 `xtw` 從 filter 改 opacity＋will-change。③`bob`／`sbbob` 從 margin-top 改 `translate`（原本每格重排版，最耗）。④會一直發光的 filter 動畫（glowb、glowp、shine2、pulse、gpulse、xtglow、gshine）改 steps(N) 降格數。⑤`placePet` 值沒變不寫 style，`homeK()` 每秒才量一次 #home 高度（原本每格寫完又讀 clientHeight＝強制排版）。⑥`todayTW` 15 秒快取（公園每格重算 Intl）。新增無限動畫請用 transform／opacity，不要動 margin／top／filter。
 - v3.93：島主一次寄賣 44 隻跳「背包裡的公仔數量不夠」：原本 save() 後等 1.6 秒就送 consListN，但背包是 1.5 秒防抖後才送 savePlayer，小島忙時還沒到。新增 `savePush()`（馬上送 savePlayer 並等小島回覆），寄賣、高價收購賣出前改用它。
 - v3.92／v90：毛二街寄賣改版。①店裡地上放「公仔寄賣」櫃 `assets/cons_shelf.webp`（島主做的洋紅底，`CONS_POS` x165 y1195 w240，左下角），點了開 `consSheet`。②寄賣不限數量（`CONS_PER`/`CONS_PER_`=1e9），放滿三週（`CONS_OLD` 21 天）`consAsk` 只問「退回背包／🪙100 賣斷給店家」。③不顯示賣家名字：寄賣分頁只剩 全部／我的／毛二街，卡片寫「我寄賣的／玩家寄賣／毛二街寄賣」；高價收購寫「你賣掉了／已經有人賣了」；二手貨寫「我賣的／島民賣的／店家補貨」（後端 shopSell 多存 `byId`）；後端信件、動態、錯誤訊息拿掉名字（資料裡 nick 還在）。④毛二街自己寄賣：`wantRollMaybe` 產生收購單時順便挑 `CONS_SHOP_N`=3 隻（從剩下的池子挑＝不會跟收購單同款；普通 200～4000、隱藏版 2000～8000），一起送 `shopWantRoll`（req.cons），後端換掉前一天 pid:'shop' 的、回傳 cons；`consBuy` 遇到 pid shop 不寄信。
 - v3.91：①農田一鍵澆水／一鍵收成（`farmWaterAll`／`farmHarvestAll`，就是對每格依序呼叫 `plotTap`，間隔 350ms；`farmWaterable`／`farmRipe` 算格子，按鈕上紅色數字 `.fmn`）。家人下排 6 欄格線 `.cbtns.fm6`：買種子｜作物拿去賣，第二排 一鍵澆水｜一鍵收成｜農田紀錄；朋友家：一鍵澆水｜怎麼玩。朋友一鍵澆水只發一則動態（`FWA` 30 秒內不重複發）。②公仔寄賣每張卡（別人的）顯示「你有 N 隻」（背包＋家裡 `xcShowN`）／「家人有」（`bbFamSet`）／「你還沒有」（`.chave`）。③聖誕寫真照片樹頂被切：`xtPhoto` 先算所有掛飾最高點，放不下就把樹縮小（th≤ih×0.93/(1−最高點)）。
