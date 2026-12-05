@@ -31,7 +31,8 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
-- 前端 v3.96、後端 v90 已上線（12/5）。
+- 前端 v3.97、後端 v90 已上線（12/5）。
+- v3.97：v3.94 的「值沒變就不寫 style」把記錄存在毛孩資料 r 上（r._pk 等），房間重畫時換了新的元素但 r 還在、位置沒變 → 新元素沒寫寬度 → 毛孩變超巨大（島主回報）。改成記在元素自己身上（el._pk、bd._tf、tentEl._ts…）。以後做「沒變就不寫」一律記在 DOM 元素上。
 - v3.96：島主要求整理前後端、刪用不到的。掃描結果：前端 723 個函式只有 3 個沒人用（centerLocked、codeSheet、walkTick）＋重複定義的舊 xcHave＋4 個沒用的變數（bbHas、f2Shop、pinSeen、cssv），已刪；後端 172 個函式、133 個動作全部都有被用到（doGet/doPost/setup/testPush 是入口），沒東西可刪＝後端不用更新。CSS 1851 條規則只有約 20 個 class 沒找到使用處（an-* 是程式組出來的不能刪），收益太小沒動。另外 `.pet`、`.walker`、`.gnpc` 加 will-change:transform（走路時不用重畫底下一堆有陰影的玩具，模擬約 −30%）。
 - v3.95：島主說練舞室、推幣機最燙。①推幣機（`pusherGame`）：不會動的檯面先畫進離屏 canvas `bgc` 每格貼上；代幣連影子先畫成 sprite `spr(k)`；畫面最多 30fps（物理照經過時間補步，`DT` 給特效用）。主執行緒 46%→23%。②練舞室（dance/index.html）：loop 最多 30fps；畫面外的旅客加 `.off`（隱藏＋停跳舞動畫）；旋轉光束 `.beams` 從 170vmax 縮成 110vmax（手機上一大張圖一直轉＝GPU 最吃重）；`.wash` 不再動、`.flash` 平常 display:none 只在找到時閃。
 - v3.94：玩家反應手機過熱（12 月開始）。量測（Playwright＋CDP Performance，主執行緒佔用）：小島 21.7%→約 11%、公園 26%→約 16%、家 19%→約 15%。改：①雪、雨從 70／55 顆各自一層改成兩層「整片會動的背景」`skyLayers(t,L)`（`.skl` radial-gradient 點、背景格 w×h、往下斜移一格無接縫、steps 約 30fps）。②招牌燈串 `xtw` 從 filter 改 opacity＋will-change。③`bob`／`sbbob` 從 margin-top 改 `translate`（原本每格重排版，最耗）。④會一直發光的 filter 動畫（glowb、glowp、shine2、pulse、gpulse、xtglow、gshine）改 steps(N) 降格數。⑤`placePet` 值沒變不寫 style，`homeK()` 每秒才量一次 #home 高度（原本每格寫完又讀 clientHeight＝強制排版）。⑥`todayTW` 15 秒快取（公園每格重算 Intl）。新增無限動畫請用 transform／opacity，不要動 margin／top／filter。
