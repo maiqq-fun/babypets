@@ -2886,15 +2886,15 @@ function placePet(r){
   if(!r.el)return;const p=pet(r.id);if(!p)return;
   if(r.sleep===undefined||Math.random()<0.01){const s=sleepState(p);const was=r.sleep;r.sleep=s;
     if(was&&!s){r.x=r.tent.x+40;r.y=r.tent.y+20;startAnim(r,'pop');r.state='idle';r.until=performance.now()+1200}}
-  const asleep=!!r.sleep;if(r._as!==asleep){r._as=asleep;r.el.style.display=asleep?'none':'';r.tentEl.style.display=asleep?'':'none'}
-  if(asleep){const lb=$('#tl_'+r.id),tx=`${p.name}・${r.sleep.label} ${r.sleep.icon}`;if(lb&&lb.textContent!==tx)lb.textContent=tx;const ts=(r.hs||1)<0.995?`scale(${r.hs})`:'';if(r.tentEl&&r._ts!==ts){r._ts=ts;r.tentEl.style.transform=ts}return}
+  const asleep=!!r.sleep;if(r.el._as!==asleep||(r.tentEl&&r.tentEl._as!==asleep)){r.el._as=asleep;if(r.tentEl)r.tentEl._as=asleep;r.el.style.display=asleep?'none':'';if(r.tentEl)r.tentEl.style.display=asleep?'':'none'}
+  if(asleep){const lb=$('#tl_'+r.id),tx=`${p.name}・${r.sleep.label} ${r.sleep.icon}`;if(lb&&lb.textContent!==tx)lb.textContent=tx;const ts=(r.hs||1)<0.995?`scale(${r.hs})`:'';if(r.tentEl&&r.tentEl._ts!==ts){r.tentEl._ts=ts;r.tentEl.style.transform=ts}return}
   if(r.demon){const want=r.state==='walk'?r.dw:r.di,im=r.el.querySelector('.body img');if(im&&r.dsrc!==want){r.dsrc=want;im.src=want}}
   const hs=r.keepS!=null?r.keepS:(r.hs||1),s=petScale(r.y)*hs,w=215*s*Math.sqrt(1.1/Math.min(1.8,Math.max(.6,r.ar||1.1)));   // v2.58：照面積算，瘦高、寬扁的照片看起來一樣大
-  {const L=((r.x-w/2)/RW*100).toFixed(2)+'%',T=((r.y-w*(r.ar||1))/RH*100).toFixed(2)+'%',W=(w/RW*100).toFixed(2)+'%',Z=''+Math.round(r.y),key=L+T+W+Z;if(r._pk!==key){r._pk=key;Object.assign(r.el.style,{left:L,top:T,width:W,zIndex:Z})}}   // v3.94：值沒變就不寫，手機才不會每一格都重畫
+  {const L=((r.x-w/2)/RW*100).toFixed(2)+'%',T=((r.y-w*(r.ar||1))/RH*100).toFixed(2)+'%',W=(w/RW*100).toFixed(2)+'%',Z=''+Math.round(r.y),key=L+T+W+Z;if(r.el._pk!==key){r.el._pk=key;Object.assign(r.el.style,{left:L,top:T,width:W,zIndex:Z})}}   // v3.94：值沒變就不寫，手機才不會每一格都重畫
   let dy=r.state==='walk'?-Math.abs(Math.sin(r.hop))*(r.fast?20:14)*s:0,dx=0,sq=r.state==='happy'?1+Math.sin(r.hop*2)*0.06:1,sx=1,rot=r.fast?r.facing*8:0;
   let ctr=0;if(r.anim){const A=ACTS[r.anim.type],t=(performance.now()-r.anim.t0)/A.dur;if(t>=1)r.anim=null;else{const o=A.f(t);dy+=(o.dy||0)*s;dx+=(o.dx||0)*s;rot+=(o.rot||0)*r.facing;if(o.sq)sq=o.sq;if(o.sx)sx=o.sx;if(o.c)ctr=1}}
   const k=homeK(),bd=r._bd&&r._bd.isConnected?r._bd:(r._bd=r.el.querySelector('.body')),to=ctr?'50% 50%':'',tf=`translate(${(dx*k).toFixed(1)}px,${(dy*k).toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scaleX(${(r.facing*sq*sx).toFixed(3)}) scaleY(${(2-sq).toFixed(3)})`;
-  if(r._to!==to){r._to=to;bd.style.transformOrigin=to}if(r._tf!==tf){r._tf=tf;bd.style.transform=tf}
+  if(bd._to!==to){bd._to=to;bd.style.transformOrigin=to}if(bd._tf!==tf){bd._tf=tf;bd.style.transform=tf}
 }
 function tick(now){
   const dt=Math.min(0.05,(now-last)/1000);last=now;
@@ -8164,7 +8164,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v3.96';
+const APP_VER='v3.97';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
