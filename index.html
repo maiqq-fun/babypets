@@ -32,7 +32,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .thing{position:absolute;transform:translate(-50%,-100%);cursor:pointer;transition:transform .15s}
 .thing img{display:block;width:100%;height:auto;pointer-events:none}
 .thing:active{transform:translate(-50%,-100%) scale(.94)}
-.thing.pick{animation:pulse 1s ease-in-out infinite}
+.thing.pick{animation:pulse 1s steps(6) infinite}
 @keyframes pulse{0%,100%{filter:drop-shadow(0 0 0 #fff)}50%{filter:drop-shadow(0 0 10px #fff) brightness(1.15)}}
 .label{position:absolute;transform:translate(-50%,0);white-space:nowrap;pointer-events:none;
   font-size:clamp(10px,2.7vw,13px);padding:2px 9px;border-radius:999px;background:rgba(255,250,238,.93);
@@ -413,7 +413,7 @@ b.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff
 .si.sending,button.sending{opacity:.6;position:relative;pointer-events:none}
 .si.sending::after,button.sending::after{content:'送出中…';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(255,250,238,.8);border-radius:inherit;font-size:13px;color:#7a5a40}
 .gift.coin{animation:bob 2.4s ease-in-out infinite}
-@keyframes bob{0%,100%{margin-top:0}50%{margin-top:-6px}}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -6px}}
 .hud{position:absolute;right:12px;top:66px;z-index:3000;display:flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;border:2px solid var(--wood);border-radius:999px;background:rgba(255,250,238,.94);box-shadow:0 2px 0 rgba(0,0,0,.12);font-size:12px;color:#6b4b33;font-family:inherit}
 .hud img{display:block}
 .hud .hlv{position:relative;width:30px;height:34px;flex:none}.hud .hlv img{width:100%;height:100%;object-fit:contain}
@@ -430,8 +430,8 @@ b.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff
 .plist .frow small{display:block;color:var(--soft);font-size:11px}.mini{border:1.5px solid var(--wood);background:#fff;border-radius:10px;padding:4px 8px;font-size:12px;letter-spacing:1px;flex:none}
 .sheet select,.sheet input[type=number]{border:1.5px solid #e6d3bd;border-radius:12px;padding:8px;font-size:16px;background:#fff;min-width:0;flex:1}
 button.danger{color:#d0453a!important;border-color:#f0b8b0!important}
-.card.gold .back{background-image:url(assets/card_back_gold.webp);border-color:#ffe9a8;box-shadow:0 0 0 3px #f5c542,0 0 40px rgba(255,210,80,.9);animation:gpulse 1.4s ease-in-out infinite}
-.card.gold .back::after,.card.gold .front::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.75) 45%,rgba(255,255,255,0) 60%);background-size:250% 100%;animation:gshine 1.8s linear infinite;pointer-events:none}
+.card.gold .back{background-image:url(assets/card_back_gold.webp);border-color:#ffe9a8;box-shadow:0 0 0 3px #f5c542,0 0 40px rgba(255,210,80,.9);animation:gpulse 1.4s steps(6) infinite}
+.card.gold .back::after,.card.gold .front::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.75) 45%,rgba(255,255,255,0) 60%);background-size:250% 100%;animation:gshine 1.8s steps(18) infinite;pointer-events:none}
 .card.gold .front{box-shadow:0 0 0 2px #fff,0 0 50px rgba(255,215,90,1),0 0 90px rgba(255,180,220,.8)}
 @keyframes gshine{from{background-position:150% 0}to{background-position:-100% 0}}
 @keyframes gpulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.15)}}
@@ -501,13 +501,13 @@ html,body,button,.island,.imap,.logo{touch-action:manipulation}
 @keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 .toy.an-tumble .ii img{transform-origin:50% 92%;animation:tumble 2.4s ease-in-out infinite}
 @keyframes tumble{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
-.toy.an-glowb .ii img{animation:glowb 2.8s ease-in-out infinite}
+.toy.an-glowb .ii img{animation:glowb 2.8s steps(10) infinite}
 @keyframes glowb{0%,100%{filter:drop-shadow(0 0 0 rgba(120,200,255,0))}50%{filter:drop-shadow(0 0 8px rgba(120,200,255,.95))}}
-.toy.an-glowp .ii img{animation:glowp 2.6s ease-in-out infinite}
+.toy.an-glowp .ii img{animation:glowp 2.6s steps(10) infinite}
 @keyframes glowp{0%,100%{filter:drop-shadow(0 0 2px rgba(220,150,255,.4))}50%{filter:drop-shadow(0 0 12px rgba(230,160,255,1)) brightness(1.08)}}
 .toy.an-twinkle .ii img{animation:twinkle 1.6s steps(2) infinite}
 @keyframes twinkle{0%{filter:brightness(1)}50%{filter:brightness(1.18) drop-shadow(0 0 6px rgba(255,230,120,.9))}}
-.toy.an-shine .ii img{animation:shine2 4s ease-in-out infinite}
+.toy.an-shine .ii img{animation:shine2 4s steps(16) infinite}
 @keyframes shine2{0%,80%,100%{filter:brightness(1)}88%{filter:brightness(1.25) drop-shadow(0 0 6px rgba(255,210,90,.9))}}
 .toy.an-ripple .ii img{animation:ripple 2s ease-in-out infinite}
 @keyframes ripple{0%,100%{transform:scale(1,1)}50%{transform:scale(1.02,.98)}}
@@ -532,6 +532,8 @@ html,body,button,.island,.imap,.logo{touch-action:manipulation}
 .wx.rain{background:linear-gradient(rgba(60,80,110,.18),rgba(60,80,110,.08))}
 .wx.rain i{position:absolute;top:-10%;width:1.5px;height:18px;background:linear-gradient(rgba(255,255,255,0),rgba(220,235,255,.75));transform:rotate(12deg);animation:rainf linear infinite}
 @keyframes rainf{to{transform:translate(-90px,115vh) rotate(12deg)}}
+.skl{position:absolute;left:calc(-1*var(--w));top:calc(-1*var(--h));width:calc(100% + 2*var(--w));height:calc(100% + var(--h));will-change:transform;animation:skf linear infinite}.skl.sn{animation-name:skf}.skl.rn{animation-name:skr}
+@keyframes skf{from{transform:translate3d(0,0,0)}to{transform:translate3d(calc(-1*var(--w)),var(--h),0)}}@keyframes skr{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,var(--h),0)}}
 .wx.snow i{position:absolute;top:-5%;border-radius:50%;background:#fff;opacity:.9;box-shadow:0 0 4px rgba(255,255,255,.8);animation:snowf linear infinite}
 @keyframes snowf{0%{transform:translate(0,0)}50%{transform:translate(var(--dx),55vh)}100%{transform:translate(0,110vh)}}
 @media (prefers-reduced-motion:reduce){.wx i{animation:none;display:none}}
@@ -848,9 +850,9 @@ img{-webkit-user-drag:none}
 /* v1.58 🪧 木頭名牌 */
 .imap{container-type:inline-size}
 .sign{position:absolute;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 2px 2px rgba(80,45,15,.3))}
-.sign>img{display:block;width:100%;height:auto}.sign>img.xlt{position:absolute;left:-5%;width:110%;top:-16%;z-index:1;animation:xtw 1.4s steps(1) infinite}@keyframes xtw{50%{filter:brightness(1.4) saturate(1.4)}}.xdeco{position:absolute;transform:translate(-50%,-100%);pointer-events:none}.xdeco img{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 2px rgba(60,40,30,.25))}.pkl .xdeco{pointer-events:none}#pksnow{position:absolute;inset:0;pointer-events:none;z-index:6;overflow:hidden}#pksnow i{position:absolute;top:-3%;border-radius:50%;background:#fff;box-shadow:0 0 3px rgba(255,255,255,.9);animation:pksn linear infinite}@keyframes pksn{to{transform:translate(-38vh,105vh)}}
+.sign>img{display:block;width:100%;height:auto}.sign>img.xlt{position:absolute;left:-5%;width:110%;top:-16%;z-index:1;will-change:opacity;animation:xtw 1.4s steps(1) infinite}@keyframes xtw{50%{opacity:.55}}.xdeco{position:absolute;transform:translate(-50%,-100%);pointer-events:none}.xdeco img{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 2px rgba(60,40,30,.25))}.pkl .xdeco{pointer-events:none}#pksnow{position:absolute;inset:0;pointer-events:none;z-index:6;overflow:hidden}#pksnow i{position:absolute;top:-3%;border-radius:50%;background:#fff;box-shadow:0 0 3px rgba(255,255,255,.9);animation:pksn linear infinite}@keyframes pksn{to{transform:translate(-38vh,105vh)}}
 #dancev{position:fixed;inset:0;z-index:99990;background:#140a24}#dancev iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
-.pkl .xtree{pointer-events:auto;border:0;background:none;padding:0;cursor:pointer}.pkl .xdeco>img{width:100%;height:auto}.xtree.lit img{animation:xtglow 2s ease-in-out infinite}@keyframes xtglow{50%{filter:brightness(1.15) drop-shadow(0 0 10px rgba(255,220,120,.8))}}
+.pkl .xtree{pointer-events:auto;border:0;background:none;padding:0;cursor:pointer}.pkl .xdeco>img{width:100%;height:auto}.xtree.lit img{animation:xtglow 2s steps(8) infinite}@keyframes xtglow{50%{filter:brightness(1.15) drop-shadow(0 0 10px rgba(255,220,120,.8))}}
 .sign>span{position:absolute;left:7%;right:7%;top:6%;height:60%;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.12;color:#6b3f1d;font-weight:bold;white-space:nowrap;overflow:hidden;text-shadow:0 1px 0 rgba(255,240,215,.7)}
 .sign.mine{filter:drop-shadow(0 0 5px rgba(255,140,80,.95)) drop-shadow(0 2px 2px rgba(80,45,15,.3))}.sign.mine>span{color:#b4401a}
 .sign.shop>span{color:#7a4a00}.sign.shop2>span{color:#5a3a8a}.sign.center>span{color:#3f6b2a}
@@ -877,7 +879,7 @@ img{-webkit-user-drag:none}
 .sbstar{position:absolute;width:12%;transform:translate(-50%,-100%);border:0;background:none;padding:0;cursor:pointer;animation:sbbob 1.6s ease-in-out infinite}
 .sbstar img{display:block;width:100%;pointer-events:none;filter:drop-shadow(0 0 8px rgba(255,225,90,.95)) drop-shadow(0 4px 3px rgba(60,35,15,.25))}
 .sbstar.picked{animation:sbgone .7s ease-in forwards;pointer-events:none}
-@keyframes sbbob{0%,100%{margin-top:0}50%{margin-top:-1.6%}}
+@keyframes sbbob{0%,100%{translate:0 0}50%{translate:0 -6px}}
 @keyframes sbgone{to{transform:translate(-50%,-160%) scale(.3) rotate(200deg);opacity:0}}
 .mqnpc{position:absolute;width:21%;transform:translate(-50%,-100%);border:0;background:none;padding:0;cursor:pointer}
 .mqnpc>img{display:block;width:100%;transform-origin:50% 100%;animation:breathe 3s ease-in-out infinite;filter:drop-shadow(0 4px 3px rgba(60,35,15,.25));pointer-events:none}
@@ -1554,7 +1556,7 @@ function sha256(str){
   return h.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('');
 }
 function hashPw(pw){return sha256('mhd:'+pw)}
-function todayTW(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date())}catch(e){return new Date().toISOString().slice(0,10)}}
+let TDW='',TDWt=0,TDWF=null;function todayTW(){const n=Date.now();if(TDW&&n-TDWt<15000&&!window.XT_NOW&&!window.XMS_FORCE)return TDW;TDWt=n;try{TDWF=TDWF||new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'});TDW=TDWF.format(new Date())}catch(e){TDW=new Date().toISOString().slice(0,10)}return TDW}   // v3.94：15 秒內直接用上次算的（原本公園每一格都重算，很耗電）
 function seed(){
   const now=Date.now();const H=(slot,style,name,motto,pets)=>({id:uid(),slot,style,name,motto,pw:hashPw('1234'),room:'basic1',owned:[],createdAt:now-86400e3*5,poops:[{id:uid(),x:220,y:1080},{id:uid(),x:640,y:990}],poopAt:now,_pets:pets});
   const houses=[
@@ -2343,7 +2345,7 @@ function xmParkDeco(){const L=$('#pkv .pkl');if(!L)return;L.querySelectorAll('.x
   XPARK.deco.forEach(([k,x,y,w])=>{const el=document.createElement('div');el.className='xdeco';el.innerHTML=`<img src="assets/xmd_${k}.webp" alt="" draggable="false">`;Object.assign(el.style,pkPct(x,y),{width:w/PKM.W*100+'%',zIndex:y});L.appendChild(el)});
   const [x,y,w]=XPARK.tree,st=xtStage(),t=document.createElement('button');t.className='xdeco xtree noic'+(st===3?' lit':'');t.setAttribute('aria-label','大聖誕樹');t.innerHTML=`<img src="assets/xm_bigtree${st}.webp" alt="" draggable="false">`;
   Object.assign(t.style,pkPct(x,y),{width:w/PKM.W*100+'%',zIndex:y});t.onclick=e=>{e.stopPropagation();xtSheet()};L.appendChild(t)}
-function pkSnow(){if(!XMS()||$('#pksnow'))return;const d=document.createElement('div');d.id='pksnow';d.className='pksnow';let h='';for(let i=0;i<55;i++){const z=2+Math.random()*2.5;h+=`<i style="left:${Math.random()*130}%;width:${z}px;height:${z}px;animation-duration:${5+Math.random()*5}s;animation-delay:${-Math.random()*10}s;opacity:${.55+Math.random()*.4}"></i>`}d.innerHTML=h;$('#home').appendChild(d)}
+function pkSnow(){if(!XMS()||$('#pksnow'))return;const d=document.createElement('div');d.id='pksnow';d.className='pksnow';d.innerHTML=skyLayers('sn',[[200,520,12,5,9],[150,400,10,4,7]]);$('#home').appendChild(d)}
 function xtSheet(){const E=typeof xmEv==='function'&&xmEv(),n=E?E.total:0,st=xtStage(),nx=XT_STAGE[st+1];
   openModal(`<div style="text-align:center"><img src="assets/xm_bigtree${st}.webp" alt="" style="width:150px"><h3>公園的大聖誕樹</h3><p class="lead">${E?`全島已經送出 <b>${n}</b> 份聖誕禮物`:'聖誕送禮活動還沒開始'}<br>${nx!=null?`送到 ${nx} 份，樹會${st===2?'亮起來':'多掛一些裝飾'}`:'樹已經全部亮起來了！謝謝大家'}</p></div><div class="row2"><button class="primary" data-close>好</button></div>`)}
 
@@ -2887,19 +2889,20 @@ const ACTS={
 function actWeights(p){const t=p.trait;const mates=home?home.pets.filter(x=>x.id!==p.id&&x.el&&!x.sleep).length:0;const play=mates?(home.pets.some(x=>x.guest)?3:1):0;const toys=home&&(house(home.id).toys||[]).length?(t==='活潑'?3:1.5):0;return {play,toy:toys,walk:5,zoom:t==='活潑'?3:1,flip:t==='活潑'?1.5:0.8,chase:t==='活潑'?1.5:0.8,jump:t==='活潑'?2:1,stretch:t==='愛睡'?3:1,roll:t==='黏人'?2:0.6,stare:t==='貪吃'?2:0.5}}
 function pickAct(p){const w=actWeights(p),tot=Object.values(w).reduce((a,b)=>a+b,0);let x=Math.random()*tot;for(const k in w){if((x-=w[k])<0)return k}return 'walk'}
 function startAnim(r,type){r.anim={type,t0:performance.now()}}
+let HK=0,HKt=0;function homeK(){const n=performance.now();if(n-HKt>1000||!HK){HKt=n;HK=$('#home').clientHeight/RH}return HK}   // v3.94：不要每一格都量畫面高度（會逼瀏覽器重排版）
 function placePet(r){
   if(!r.el)return;const p=pet(r.id);if(!p)return;
   if(r.sleep===undefined||Math.random()<0.01){const s=sleepState(p);const was=r.sleep;r.sleep=s;
     if(was&&!s){r.x=r.tent.x+40;r.y=r.tent.y+20;startAnim(r,'pop');r.state='idle';r.until=performance.now()+1200}}
-  const asleep=!!r.sleep;r.el.style.display=asleep?'none':'';r.tentEl.style.display=asleep?'':'none';
-  if(asleep){const lb=$('#tl_'+r.id);if(lb)lb.textContent=`${p.name}・${r.sleep.label} ${r.sleep.icon}`;if(r.tentEl)r.tentEl.style.transform=(r.hs||1)<0.995?`scale(${r.hs})`:'';return}
+  const asleep=!!r.sleep;if(r._as!==asleep){r._as=asleep;r.el.style.display=asleep?'none':'';r.tentEl.style.display=asleep?'':'none'}
+  if(asleep){const lb=$('#tl_'+r.id),tx=`${p.name}・${r.sleep.label} ${r.sleep.icon}`;if(lb&&lb.textContent!==tx)lb.textContent=tx;const ts=(r.hs||1)<0.995?`scale(${r.hs})`:'';if(r.tentEl&&r._ts!==ts){r._ts=ts;r.tentEl.style.transform=ts}return}
   if(r.demon){const want=r.state==='walk'?r.dw:r.di,im=r.el.querySelector('.body img');if(im&&r.dsrc!==want){r.dsrc=want;im.src=want}}
   const hs=r.keepS!=null?r.keepS:(r.hs||1),s=petScale(r.y)*hs,w=215*s*Math.sqrt(1.1/Math.min(1.8,Math.max(.6,r.ar||1.1)));   // v2.58：照面積算，瘦高、寬扁的照片看起來一樣大
-  Object.assign(r.el.style,{left:((r.x-w/2)/RW*100)+'%',top:((r.y-w*(r.ar||1))/RH*100)+'%',width:(w/RW*100)+'%',zIndex:Math.round(r.y)});
+  {const L=((r.x-w/2)/RW*100).toFixed(2)+'%',T=((r.y-w*(r.ar||1))/RH*100).toFixed(2)+'%',W=(w/RW*100).toFixed(2)+'%',Z=''+Math.round(r.y),key=L+T+W+Z;if(r._pk!==key){r._pk=key;Object.assign(r.el.style,{left:L,top:T,width:W,zIndex:Z})}}   // v3.94：值沒變就不寫，手機才不會每一格都重畫
   let dy=r.state==='walk'?-Math.abs(Math.sin(r.hop))*(r.fast?20:14)*s:0,dx=0,sq=r.state==='happy'?1+Math.sin(r.hop*2)*0.06:1,sx=1,rot=r.fast?r.facing*8:0;
   let ctr=0;if(r.anim){const A=ACTS[r.anim.type],t=(performance.now()-r.anim.t0)/A.dur;if(t>=1)r.anim=null;else{const o=A.f(t);dy+=(o.dy||0)*s;dx+=(o.dx||0)*s;rot+=(o.rot||0)*r.facing;if(o.sq)sq=o.sq;if(o.sx)sx=o.sx;if(o.c)ctr=1}}
-  const k=$('#home').clientHeight/RH,bd=r.el.querySelector('.body');bd.style.transformOrigin=ctr?'50% 50%':'';
-  bd.style.transform=`translate(${dx*k}px,${dy*k}px) rotate(${rot}deg) scaleX(${r.facing*sq*sx}) scaleY(${2-sq})`;
+  const k=homeK(),bd=r._bd&&r._bd.isConnected?r._bd:(r._bd=r.el.querySelector('.body')),to=ctr?'50% 50%':'',tf=`translate(${(dx*k).toFixed(1)}px,${(dy*k).toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scaleX(${(r.facing*sq*sx).toFixed(3)}) scaleY(${(2-sq).toFixed(3)})`;
+  if(r._to!==to){r._to=to;bd.style.transformOrigin=to}if(r._tf!==tf){r._tf=tf;bd.style.transform=tf}
 }
 function tick(now){
   const dt=Math.min(0.05,(now-last)/1000);last=now;
@@ -7775,8 +7778,12 @@ let wxNow=null;
 function wxKind(){const d=new Date(Date.now()+8*3600e3),m=d.getUTCMonth()+1,day=d.getUTCDate();
   if(wxNow==='snow'||XMS())return 'snow';if(m===12&&day>=15||m===1&&day<=1)return 'snow';return wxNow==='rain'?'rain':''}
 function drawWx(){const el=$('#wx');if(!el)return;const k=wxKind();if(el.dataset.k===k)return;el.dataset.k=k;el.innerHTML='';el.className='wx '+k;if(!k)return;
-  const n=k==='rain'?70:70;let h='';for(let i=0;i<n;i++){const x=Math.random()*100,dl=-Math.random()*(k==='rain'?1:12),du=k==='rain'?0.5+Math.random()*0.4:6+Math.random()*6,sz=k==='rain'?'':(()=>{const z=4+Math.random()*6;return `width:${z}px;height:${z}px;`})();
-    h+=`<i style="left:${x}%;animation-delay:${dl}s;animation-duration:${du}s;${sz}--dx:${(Math.random()*40-20)}px"></i>`}el.innerHTML=h}
+  el.innerHTML=k==='rain'?skyLayers('rn',[[150,260,9,.6,1.6],[110,190,7,.45,1.1]]):skyLayers('sn',[[150,480,9,5,12],[110,340,9,3.5,8]])}
+// v3.94：雪、雨改成兩層「整片會動的圖」（原本 70 顆各自一層，手機很燙）
+// 每層 [格寬px, 格高px, 每格幾顆, 粒大小, 秒數]；往下（斜）移動剛好一格，看不出接縫
+function skyLayers(t,L){const rnd=(a,b)=>a+Math.random()*(b-a);return L.map(([w,h,n,z,s],j)=>{const g=[];for(let i=0;i<n;i++){const x=rnd(0,100).toFixed(1),y=rnd(0,100).toFixed(1),r=t==='sn'?rnd(z*.55,z):z;
+    g.push(t==='sn'?`radial-gradient(circle at ${x}% ${y}%,rgba(255,255,255,${rnd(.75,.95).toFixed(2)}) ${(r*.55).toFixed(1)}px,rgba(255,255,255,0) ${r.toFixed(1)}px)`:`radial-gradient(1px ${r.toFixed(1)}px at ${x}% ${y}%,rgba(225,238,255,.75),rgba(225,238,255,0))`)}
+  return `<div class="skl ${t}" style="--w:${w}px;--h:${h}px;background-image:${g.join(',')};background-size:${w}px ${h}px;animation-duration:${s}s;animation-timing-function:steps(${Math.round(s*30)});opacity:${j?.75:1}"></div>`}).join('')}
 async function loadWx(){try{const c=JSON.parse(localStorage.getItem('mhd_wx')||'null');if(c&&Date.now()-c.t<30*60e3){wxNow=c.k;drawWx();return}}catch(e){}
   try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=25.04&longitude=121.56&current=precipitation,weather_code&timezone=Asia%2FTaipei');const j=await r.json();const wc=+(j.current&&j.current.weather_code),pr=+(j.current&&j.current.precipitation);
     wxNow=(wc>=71&&wc<=77||wc===85||wc===86)?'snow':((wc>=51&&wc<=67)||(wc>=80&&wc<=82)||wc>=95||pr>0.1)?'rain':'';try{localStorage.setItem('mhd_wx',JSON.stringify({t:Date.now(),k:wxNow}))}catch(e){}}catch(e){wxNow=null}
@@ -8167,7 +8174,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v3.93';
+const APP_VER='v3.94';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
