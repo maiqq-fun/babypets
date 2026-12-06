@@ -4867,9 +4867,16 @@ function roomRename(hid,k){const h=houseRaw(hid),cur=(h.rn&&h.rn[k])||'',def={f2
   openModal(`<h3>✏️ 改名字</h3><p class="lead">最多 8 個字，例如：客房、書房、艾里的收藏<br>空白＝用「${def}」</p><div class="field"><input id="rnin" maxlength="8" value="${esc(cur)}" placeholder="${def}"></div><div class="row2"><button data-close>取消</button><button class="primary" id="rnok">好</button></div>`);
   $('#rnok').onclick=async e=>{const v=$('#rnin').value.trim().slice(0,8);e.currentTarget.disabled=true;try{await call('updateHouse',Object.assign(cred(),{patch:{rn:{[k]:v}}}));const hh=houseRaw(hid);hh.rn=Object.assign({},hh.rn||{});if(v)hh.rn[k]=v;else delete hh.rn[k];closeModal();toast('改好了');
     const t=document.querySelector((k[0]==='f'?'#f2v':'#shv')+' .ctitle small');if(t)t.textContent=(k[0]==='f'?'🛏️ ':'🗄️ ')+(v||def)}catch(x){toast(x.message);const b=$('#rnok');if(b)b.disabled=false}}}
-async function collectRent(){const h=house(F2.hid);if(!isFamily(h.id))return innInfo();const est=rentNow(h);if(est<=0)return toast(comfortOf(h)?'存錢筒還是空的，晚點再來收':'民宿還沒有玩具，旅客不會來住喔');
-  try{const r=await call('innCollect',Object.assign(cred(),{houseId:h.id}));if(!r.coins)return toast('存錢筒還是空的');h.inn={at:Date.now(),last:r.coins};
-    const j=$('#rentjar'),b=j?j.getBoundingClientRect():null;grant(0,r.coins,b?{x:b.left+b.width/2,y:b.top}:null);sfx('coin');toast(`💰 收到 ${r.coins} 金幣租金！`);updRent()}catch(e){toast(e.message)}}
+// v3.99：收租先在畫面上給錢（不用等小島回覆），小島算出來的數字不一樣再補差額；很忙自動重送；真的失敗才收回
+let RENTING=0;
+async function collectRent(){const h=house(F2.hid);if(!isFamily(h.id))return innInfo();if(RENTING)return;const est=rentNow(h);if(est<=0)return toast(comfortOf(h)?'存錢筒還是空的，晚點再來收':'民宿還沒有玩具，旅客不會來住喔');
+  RENTING=1;const hid=h.id,old=h.inn&&typeof h.inn==='object'?Object.assign({},h.inn):h.inn,t0=Date.now();h.inn={at:t0,last:est};
+  const j=$('#rentjar'),b=j?j.getBoundingClientRect():null;grant(0,est,b?{x:b.left+b.width/2,y:b.top}:null);toast(`💰 收到 ${est} 金幣租金！`);updRent();
+  const fix=d=>{if(!d)return;const g=DB.game;g.coins=Math.max(0,(g.coins||0)+d);save();updTix()},back=m=>{fix(-est);const x=house(hid);if(x)x.inn=old;updRent();if(m)toast(m)};
+  try{let r,k=0;for(;;){try{r=await call('innCollect',Object.assign(cred(),{houseId:hid}));break}catch(e){if(/很忙/.test(e.message)&&k++<3){await new Promise(z=>setTimeout(z,2500*k));continue}throw e}}
+    const c=+r.coins||0;fix(c-est);const x=house(hid);if(x)x.inn={at:Date.now(),last:c}}
+  catch(e){if(FARM_NET(e)){try{await sync(true)}catch(_){}const x=house(hid),at=x&&x.inn?+x.inn.at||0:0;if(at<t0-60000)back('網路不穩，租金沒收到，等一下再按一次')}else back(e.message)}
+  finally{RENTING=0;updRent()}}
 function f2Bg(){const h=house(F2.hid);openModal(`<h3>🎨 民宿的背景</h3><p class="lead">從你家收集到的房間裡選一個</p><div class="field">${roomPicker('f2rm',h.room2||'basic1',h.id,2)}</div><div class="row2"><button data-close>取消</button><button class="primary" id="f2rok">換上</button></div>`);
   let room=h.room2||'basic1';bindRoom('f2rm',v=>room=v);
   $('#f2rok').onclick=async()=>{try{await call('updateHouse',Object.assign(cred(),{patch:{room2:room}}));h.room2=room;closeModal();renderF2();toast('換好了 🎨');f2WallFit(h)}catch(e){toast(e.message)}}}
@@ -8165,7 +8172,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v3.98';
+const APP_VER='v3.99';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
