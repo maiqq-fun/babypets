@@ -31,6 +31,13 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- 🏰 豪宅正式版（前端 v4.00、後端 v92）：分支 `claude/mansion`（還沒合併，等島主更新後端 v92 才合併上線）。
+  - 檔案：`mansion.js`（index.html 最後用 <script src> 載入，IIFE，對外 `window.MH`）、`assets/mh/`（537 張，素材原檔／切圖 scratchpad /home/claude/mansion/b2～b11，表格 /home/claude/mansion/mhdata.json 已內嵌進 mansion.js 的 `D`）。規格 /home/claude/mansion/SPEC.md，測試 /home/claude/mhtest（srv.js＝mockback＋靜態檔 8811；t1～t5.py）。
+  - 資料：`house.mh`＝{st,rev,r:[一樓格,二樓格],own:{w,f,c,pl,bg,st 買過的款式},inn:{'樓:格':{at}}}，物件 `mi0`／`mi1`（{i,k,x,y,o,dx,dy,tr,s,z,tp,fp,v,fd,wt,ld,ph,cf}）。後端 mhUp（Lv.40、外觀 1001～1027 不重複、舊 toys/toys2/toys3/show 搬進來、備份 mhOld、h.show=null）、mhSave（rev 對不上＝家人剛改過）、mhRent、mhRenew（30 天、只能豪宅外觀）；豪宅不能用舊擴建／都更。
+  - 前端：renderHome 最後 `MH.open`（#mhv 蓋在舊家上面，z 4000），舊家的動畫 raf 停掉；舊房間框 `oldBox`（客廳、前兩間民宿）裡用舊程式畫便便、錢袋、禮物、聖誕樹（xtDraw）、委託（questDraw）、來玩的旅客。毛孩自己的 AI（吃飯碗、喝水碗、上貓砂盆、上下樓、坐沙發），點毛孩用舊的 doPat／treatPicker／idCard。牆地板天花板畫好轉成一張 jpg（canvas 直接放會一直重畫，主執行緒 25%→12%）。
+  - 價錢（前端扣）：升級 20000、擴建一格 5000、都更 1000；裝潢款式買一次：牆 800、地板 800、天花板 400、菜圃 300、農田背景 800、樓梯 1200；豪宅限定家具 300～600（`price()`）。一般商店也賣的 134 件（MH_GEN：小 120／中 180／大 300，含地毯 180），豪宅限定 188 件＋展示櫃 cab_*＋層板 wsh_* 都登記成 ITEMS（`mho:1` 商店不賣，在豪宅「加東西」試擺→結帳）。
+  - 改了 index.html：hsrc（1001+ 用 mh_*）、comfortOf／hasF2／guestPlan c3（豪宅民宿）、houseFigs（算豪宅物件和櫃子裡的公仔）、shopSheet 過濾 mho、centerExpand 多「升級成豪宅」、centerRenew 豪宅走 MH.renewSheet、keepPending→MH.keep、#back 關豪宅。
+  - 沒做／待補：小偷、監視器、相機截圖、音效開關不在豪宅畫面；舊展示間的相框、霓虹、壁櫃沒搬（留在 mhOld）；聖誕樹在豪宅裡不能「移動位置」。
 - 前端 v3.99、後端 v91 已上線（12/6）。
 - v3.99：島主說收租按了卡卡的（要等小島回覆 1～3 秒）。`collectRent` 改成先在畫面上給錢（rentNow 估的數字），小島回來數字不同補差額；很忙自動重送 3 次；網路太慢先 sync 看存錢筒有沒有被收，沒有才收回錢；`RENTING` 防連按。測試 /home/claude/xtt/rent.py。
 - v3.98／v91：展示間地上櫃子 5 → 6 個（島主要求）。`SHOW_POS` 6、`SHOW_IT` 13，第 6 個（pos 5）的公仔放 it[12]（`cabIt`/`itCab`/`wallCap` 前後端都改）。排法：第 6 個有放或在編輯時，前排變三個（cx 22／50／78、寬 24），沒放就照舊前排兩個（31／69、寬 30）。測試 /home/claude/xtt/cab6.py。
