@@ -1,4 +1,4 @@
-/* 毛很多・豪宅（v4.18）
+/* 毛很多・豪宅（v4.19）
  * 家升級成豪宅後，進家會開這個畫面（#mhv，蓋在原本的家上面）。一樓、二樓各是一排「格」（每格寬 750），左右滑動。
  * 資料：house.mh＝{st,rev,r:[一樓格子,二樓格子],own,inn}；物件 house.mi0（一樓）、house.mi1（二樓）。後端動作 mhUp／mhSave／mhRent／mhRenew。
  * 原本家裡的功能（餵飯、便便、錢袋、禮物、聖誕樹、委託、來玩的毛孩…）沿用 index.html 的程式：
@@ -189,7 +189,7 @@ function open(hid){const h=houseRaw(hid);if(!on(h))return;const same=M&&M.hid===
   const world=$m('#mhworld');M.F.forEach((Fl,fi)=>{Fl.div=document.createElement('div');Fl.div.className='flr'+(fi===0?' on':'');Fl.cv=document.createElement('canvas');Fl.cv.height=H;Fl.bg=new Image();Fl.bg.alt='';Fl.bg.style.cssText='position:absolute;left:0;top:0;pointer-events:none';Fl.div.appendChild(Fl.bg);
     const n=document.createElement('div');n.className='nt';Fl.div.appendChild(n);world.appendChild(Fl.div)});
   M.F.forEach((Fl,fi)=>{fixLanding(fi);paint(fi).catch(e=>console.warn('paint',e));Fl.it.forEach(drawItem)});{const M0=M;setTimeout(()=>{if(M!==M0)return;M.F.forEach((Fl,fi)=>{if(!(Fl.bg.naturalWidth>0)&&!Fl.cv.parentNode)paint(fi).catch(()=>{})})},5000)}
-  xtEnsure();bindUI();fit();petsInit();live();go(0,0);$m('#mhview').scrollLeft=0;bar();menu();top();if(isFamily(hid)){let tf=0;try{tf=localStorage.getItem('mh_tidy_'+hid)}catch(e){}if(tf){try{localStorage.removeItem('mh_tidy_'+hid)}catch(e){}setTimeout(()=>{if(M&&M.hid===hid){tidyAll(true);toast('東西都幫你排整齊了；之後想重排可以按「擺設」→「一鍵整理」')}},500)}}nightSet();
+  xtEnsure();bindUI();fit();petsInit();live();go(0,0);$m('#mhview').scrollLeft=0;bar();menu();top();if(isFamily(hid))setTimeout(()=>recoverAsk(hid),1200);if(isFamily(hid)){let tf=0;try{tf=localStorage.getItem('mh_tidy_'+hid)}catch(e){}if(tf){try{localStorage.removeItem('mh_tidy_'+hid)}catch(e){}setTimeout(()=>{if(M&&M.hid===hid){tidyAll(true);toast('東西都幫你排整齊了；之後想重排可以按「擺設」→「一鍵整理」')}},500)}}nightSet();
   clearInterval(M.fk);let fkT=0;M.fk=setInterval(()=>{if(!$m('#mhv')||!M)return clearInterval(M&&M.fk);if(document.hidden||M.edit)return;fkT++;if(fkT%60===0)nightSet();const fi=M.cur,F=M.F[fi];(F.it||[]).forEach((t,i)=>{const k=(ITEMS[t.k]||{}).fxk;if(!k||!t.el)return;const w=itemW(t),x=t.x,y=t.y-w*.8;if(k==='bubble'){if(fkT%2)return;for(let n=0;n<2;n++){const b=document.createElement('div');b.className='bub';const s=(10+Math.random()*14)*1.6;Object.assign(b.style,{left:(x+Math.random()*60-20)+'px',top:y+'px',width:s+'px',height:s+'px',zIndex:9400});b.style.setProperty('--dx',(Math.random()*80-40)+'px');F.div.appendChild(b);setTimeout(()=>b.remove(),3200)}}else if(k==='cloud'&&(fkT+i)%6===0)fx(fi,'☁️',x,y);else if(k==='heart'&&(fkT+i)%8===0)fx(fi,'💕',x,y);else if(k==='squawk'&&(fkT+i)%9===0)fx(fi,'嘎！',x,y);else if(k==='notes'&&(fkT+i)%5===0)fx(fi,'🎵',x+10,y);else if(k==='tick'&&(fkT+i)%10===0)fx(fi,'噹～',x,y-30)})},1000);
   clearInterval(M.tk);M.tk=setInterval(()=>{if(!$m('#mhv'))return clearInterval(M&&M.tk);live();bar();top()},20000);
   cancelAnimationFrame(LOOP);LAST=performance.now();LOOP=requestAnimationFrame(loop);stopHome()}
@@ -673,6 +673,22 @@ function upSheet(){const h=myHouse(),g=DB.game,lv=g.lv||1;if(!h)return toast('�
       openModal(`<div style="text-align:center"><img src="${mhLookImg(pick)}" alt="" style="width:160px"><h3>豪宅蓋好了！</h3><p class="lead">原本的玩具、家具、展示櫃都搬進來了。<br>放不下的東西在背包裡，按「擺設」→「加東西」→「背包」可以拿出來擺。</p></div><div class="row2"><button class="primary" id="mhGo">進去看看</button></div>`);
       try{localStorage.setItem('mh_tidy_'+h.id,'1')}catch(e){}$m('#mhGo').onclick=()=>{closeModal();openHome(h.id)}}catch(x){$m('#mhUE').textContent=x.message;btn.disabled=false}}}
 // 舊的東西搬進豪宅：舊房間 x 110～750、y 840～1170 → 一格的地板
+// 12/7 下午 v4.00 那一版升級的家：展示間牆上的相框、壁櫃（和裡面的東西）、霓虹燈、民宿牆上的層板／相框、展示間倉庫裡的層板／相框／壁櫃沒有搬過來。
+// 後端把舊資料（mhOld）給一次（mhOld 動作），這裡照現在的搬家規則補回去：牆上的東西放回二樓，倉庫的回背包
+function recoverOld(old){const out=[],bag=[],I=o=>{const t=Object.assign({i:nid()},o);out.push(t);return t};const S0=old&&old.show&&typeof old.show==='object'?showNorm(JSON.parse(JSON.stringify(old.show))):null;if(!S0)return {out,bag};
+  [[S0.f2,0],[S0.f2b,1]].forEach(([W,cell])=>{if(!W||!Array.isArray(W.w))return;W.w.forEach((w,i)=>{if(!w)return;const [kk,id]=String(w).split(':'),x=cell*RW+200+(i%2)*350,y=CH+120+Math.floor(i/2)*130;if(kk==='sh'&&WSH[id])I({k:'wsh_'+id,x,y});else if(kk==='fr'&&WFR[id])I({k:'wfr_'+id,x,y,ph:wallPhoto((W.fp||[])[i],i,null)||''})})});
+  [S0,S0.b,S0.c].forEach((S,si)=>{if(!S)return;const bx=2*RW+Math.min(si,1)*RW;
+    (S.wfr||[]).forEach((fid,r)=>{if(fid&&WFR[fid])I({k:'wfr_'+fid,x:bx+90+(r%2)*570,y:CH+120+Math.floor(r/2)*170,ph:wallPhoto((S.wfp||[])[r],r,S)||''})});
+    if(S.wcb&&WCB[S.wcb]){const c=I({k:'wcb_'+S.wcb,x:bx+375,y:CH+210}),n=WCB[S.wcb].y.length;((S.it||[])[5]||[]).forEach((x,j)=>{if(!x)return;const r=Math.floor(j/3);if(r<n)I({k:x,x:c.x,y:0,o:c.i,tr:r,dx:((j%3)-1)*55});else bag.push([x,1])})}
+    if(S.neon&&S.neon.t)I({k:'neon',x:bx+375,y:CH+50,nt:S.neon.t,nc:S.neon.c})});
+  const s=S0;Object.keys(s.wo||{}).forEach(key=>{const [kk,id]=key.split(':'),pre={sh:'wsh_',fr:'wfr_',cb:'wcb_'}[kk];if(!pre||!ITEMS[pre+id])return;
+    const used=[s,s.b,s.c].filter(Boolean).reduce((a,S)=>a+(kk==='sh'?(S.wsh||[]):kk==='fr'?(S.wfr||[]):[S.wcb]).filter(x=>x===id).length,0)+[s.f2,s.f2b].filter(Boolean).reduce((a,W)=>a+(W.w||[]).filter(x=>x===key).length,0),left=(+s.wo[key]||0)-used;if(left>0)bag.push([pre+id,left])});
+  return {out,bag}}
+async function recoverAsk(hid){const h=houseRaw(hid);if(!h||!h.mhNeed||!isFamily(hid)||recoverAsk[hid])return;recoverAsk[hid]=1;let r;try{r=await call('mhOld',Object.assign(cred(),{houseId:hid}),true)}catch(e){recoverAsk[hid]=0;return}delete h.mhNeed;if(!r||!r.old||!M||M.hid!==hid)return;
+  const {out,bag}=recoverOld(r.old),F=M.F[1],byI={};out.forEach(o=>{const t=Object.assign({},o,{fl:1});delete t.o;byI[o.i]=t;F.it.push(t)});out.forEach(o=>{if(o.o&&byI[o.o])byI[o.i].o=byI[o.o]});out.forEach(o=>drawItem(byI[o.i]));
+  bag.forEach(([k,n])=>{if(typeof bagAdd==='function')bagAdd(k,n)});if(bag.length&&typeof save==='function')save();if(out.length)saveSoon(100);const nm=k=>k==='neon'?'霓虹燈':(ITEMS[k]||{}).name||k;
+  const L=out.filter(o=>!o.o).map(o=>nm(o.k)).concat(bag.map(([k,n])=>nm(k)+(n>1?'×'+n:'')));if(!L.length)return;
+  openModal(`<h3>找回舊展示間的東西了</h3><p class="lead" style="font-size:13px">升級豪宅那時候，舊展示間牆上的東西沒有一起搬過來，現在幫你補回來了：<br>${L.slice(0,20).map(esc).join('、')}${L.length>20?` 等 ${L.length} 樣`:''}</p><p class="lead" style="font-size:12px">牆上的放在二樓（展示間那幾格的牆上），倉庫裡的放回背包；可以按「擺設」移到喜歡的地方</p><div class="row2"><button data-close class="primary">好</button></div>`);go(1,2)}
 function migrate(h,st){const C=(u,w,f,c,wl)=>({u,w,f,c,wl:wl?1:0});
   const r=[[C('live','w3_05','f2_01','c_beam',1),C('room','w3_06','f2_05','c_beam_p',1),C('room','w3_22','f2_17','c_beam_w',1),Object.assign(C('farm','','f2_01',''),{bg:'fbg_green',pl:'pl_white'})],
     [C('inn','w3_08','f2_03','c_beam_d',1),C('inn','w3_12','f2_10','c_beam',1),C('show','w3_17','f2_09','c_beam_w',0),C('show','w3_17','f2_09','c_beam_w',1)]];

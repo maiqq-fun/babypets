@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v94
+ * 毛很多 babypets 後端・整理版 v95
+ * v95：🏰 12/7 下午 v4.00 那版升級成豪宅的家，舊展示間牆上的相框、壁櫃（含裡面的東西）、霓虹燈、民宿牆上的層板／相框、展示間倉庫沒搬過來 → 新動作 mhOld 給前端一次舊資料（getState 帶 mhNeed），前端補回二樓牆上／背包。
  * v94：🧱 豪宅壁紙、護牆板分開存（格子多存 wb）；每格菜圃款式（pp）也存得起來（原本重開會不見）。
  * v93：🦹 小偷也會去豪宅（偷一樓、二樓地上的家具玩具，抓到放回原位）；豪宅物件可以存霓虹燈的字和顏色。
  * v92：🏰 豪宅（Lv.40 升級）：mhUp 升級、mhSave 存格局和擺設、mhRent 各間民宿收租、mhRenew 豪宅都更（只能選豪宅外觀、30 天一次）；豪宅不能再用舊的擴建、都更。
@@ -205,7 +206,7 @@ function stateView_(req, now) {
   const fam = famHouse_(req), isl = meta_('island'), m = isl.dbl === twDay_() ? 2 : 1, P = all_('players');
   const d = {
     now: now,
-    houses: houses.map(h => { const c = Object.assign({}, h); delete c.pw; delete c.mhOld; if (!(fam && fam.id === h.id)) delete c.key; return c; }),
+    houses: houses.map(h => { const c = Object.assign({}, h); delete c.pw; if (mhNeed_(h)) c.mhNeed = 1; delete c.mhOld; if (!(fam && fam.id === h.id)) delete c.key; return c; }),
     pets: pets.map(p => { if (fam && p.houseId === fam.id) return p; const c = Object.assign({}, p); delete c.chip; delete c.allergy; return c; }),
     weights: all_('weights'),
     medical: fam ? all_('medical').filter(r => petHouse_(pets, r.petId) === fam.id) : [],
@@ -3519,7 +3520,16 @@ function mhComfort_(h, fi, a) {
   const n = L.filter(t => !MH_WALLK_.test(t.k) && Number(t.x) >= x0 && Number(t.x) < x1).length;
   return { comfort: Math.min(MH_INN_PER_ * (sp.b - sp.a + 1), n) * 2, sp: sp };
 }
+// v95：12/7 下午 v4.00 那版升級的家，舊展示間牆上的東西（相框、壁櫃、霓虹燈、民宿牆上層板、倉庫）沒搬過來 → 給前端一次舊資料補回去
+const MH_FIX_BEFORE_ = 1796637000000;   // 2026-12-07 17:50（台灣）之前升級的
+function mhNeed_(h) { return !!(h && h.mhOld && h.mhOld.show && Number(h.mhOld.at) < MH_FIX_BEFORE_ && !h.mhFix); }
 Object.assign(ACTIONS, {
+  mhOld(req) {   // 給一次舊展示間資料（只給一次，給完就標記）
+    const h = mustFam_(req);
+    if (!mhNeed_(h)) return { old: null };
+    h.mhFix = Date.now(); put_('houses', h);
+    return { old: { show: h.mhOld.show } };
+  },
   mhUp(req) {   // 升級成豪宅（前端已經把舊的一樓、民宿、展示間的東西排好放進 req.mh／req.mi0／req.mi1）
     const h = mustFam_(req), me = mustPlayer_(req.playerId);
     if (h.mh && typeof h.mh === 'object') throw new Error('你家已經是豪宅了');
