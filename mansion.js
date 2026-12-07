@@ -1,4 +1,4 @@
-/* 毛很多・豪宅（v4.07）
+/* 毛很多・豪宅（v4.08）
  * 家升級成豪宅後，進家會開這個畫面（#mhv，蓋在原本的家上面）。一樓、二樓各是一排「格」（每格寬 750），左右滑動。
  * 資料：house.mh＝{st,rev,r:[一樓格子,二樓格子],own,inn}；物件 house.mi0（一樓）、house.mi1（二樓）。後端動作 mhUp／mhSave／mhRent／mhRenew。
  * 原本家裡的功能（餵飯、便便、錢袋、禮物、聖誕樹、委託、來玩的毛孩…）沿用 index.html 的程式：
@@ -435,7 +435,7 @@ function roomSheet(fi,i,keep){if(!isFamily(M.hid))return;if(M.edit)setEdit(false
   else if(RTAB==='pl')h=`<div class="hs pl">${D.PLS.map(k=>`<button data-k="${k}" class="${(r.pl||DEF.pl)===k?'on':''}" style="background-image:url(${img(k)})">${tag('pl',k)}</button>`).join('')}</div>`;
   else{const L=RTAB==='w'?D.WALLS:RTAB==='wb'?[''].concat(D.WALLS.map(k=>k+'b')):RTAB==='f'?D.FLOORS:CEIL,cur=RTAB==='wb'?wbOf(r):(r[RTAB]||DEF[RTAB]);h=ubar+`<div class="hs${RTAB==='wb'?' wbs':''}">${L.map(k=>`<button data-k="${k}" class="${cur===k?'on':''}" style="${thumb(RTAB,k)}">${k?'':'<span class="nm">不要護牆板</span>'}${tag(RTAB,k)}</button>`).join('')}</div>`}
   const sx=keep&&$m('#mhSB .hs')?$m('#mhSB .hs').scrollLeft:0;$m('#mhSB').innerHTML=(ubar||RTAB==='plan'||RTAB==='ty'||RTAB==='nm'?'':'<div class="mnote" style="margin:0 0 6px">也可以直接點房間的牆、地板、天花板；換新款式要付錢的，按「完成」再一起結帳</div>')+h;if($m('#mhSB .hs'))$m('#mhSB .hs').scrollLeft=sx;
-  $m('#mhSB').querySelectorAll('.hs button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;$m('#mhSB').querySelectorAll('.hs button').forEach(x=>x.classList.toggle('on',x===b));r[RTAB]=k;if(RTAB==='pl'){farmPl().forEach((_,j)=>{const P=plPl();delete P[j]})}paint(fi);partHL();const ic=$m(`#mhTabs [data-t=${RTAB}] .ic`);if(ic)ic.style.backgroundImage=k?`url(${img(k)})`:''});
+  $m('#mhSB').querySelectorAll('.hs button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;$m('#mhSB').querySelectorAll('.hs button').forEach(x=>x.classList.toggle('on',x===b));if(RTAB==='w'&&r.wb==null)r.wb=wbOf(r);r[RTAB]=k;if(RTAB==='pl'){farmPl().forEach((_,j)=>{const P=plPl();delete P[j]})}paint(fi);partHL();const ic=$m(`#mhTabs [data-t=${RTAB}] .ic`);if(ic)ic.style.backgroundImage=k?`url(${img(k)})`:''});
   $m('#mhSB').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{RSU=Math.max(sp.a,Math.min(sp.b,RSU+ +b.dataset.u));go(fi,RSU);roomSheet(fi,RSU,1)});
   $m('#mhSB').querySelectorAll('.cell').forEach(b=>b.onclick=()=>{RSU=+b.dataset.c;roomSheet(fi,RSU)});
   $m('#mhSB').querySelectorAll('.gap').forEach(b=>b.onclick=()=>{if(b.classList.contains('lock'))return toast('農田旁邊一定有牆');const k=+b.dataset.g;setWall(fi,k,!F.r[k].wl);menu();roomSheet(fi,RSU,1);toast(F.r[k].wl?'加上牆了，分成兩個空間':'打通了，變成一個空間')});
@@ -525,7 +525,7 @@ function board(){const F=M.F[0];F.div.querySelectorAll('.mboard').forEach(e=>e.r
   const all=DB.notes.filter(n=>n.houseId===M.hid).sort((a,c)=>a.createdAt-c.createdAt),list=all.slice(-6);
   b.innerHTML=list.map((n,i)=>{const rc=(n.replies||[]).length,rot=[-4,3,-2,5,-3,2][i%6];return n.hidden?`<button class="note fold nimg" data-id="${n.id}" style="${noteBg(n.color)};--r:${rot}deg"><span>🔒<br>秘密便條</span><small>— ${esc(n.by)}</small></button>`
     :`<button class="note nimg" data-id="${n.id}" style="${noteBg(n.color)};--r:${rot}deg"><span>${n.secret?'🔒':''}${esc([...n.text].slice(0,12).join(''))}${[...n.text].length>12?'…':''}</span><small>${rc?`💬${rc} `:''}— ${esc(n.by)}</small></button>`}).join('')+(list.length?'':'<button class="note empty" id="mhNA">＋</button>');
-  const bw=Wd*.7,bh=Hh*.62,rows=list.length>3?2:1,ch=Math.min(bw/3.25*268/240,bh*.94/rows),cwid=ch*240/268,gx=(bw-3*cwid)/4,gy=(bh-rows*ch)/(rows+1);b.querySelectorAll('.note').forEach((el,i)=>{const c=list.length?i%3:1,r=Math.floor(i/3);Object.assign(el.style,{position:'absolute',left:gx+c*(cwid+gx)+'px',top:gy+r*(ch+gy)+'px',width:cwid+'px',height:ch+'px',fontSize:(ch*.13).toFixed(1)+'px',margin:0})});
+  const bw=Wd*.7,bh=Hh*.62,rows=list.length>3?2:1,ch=Math.min(bw/3.25*268/240,bh*.94/rows),cwid=ch*240/268,gx=(bw-3*cwid)/4,gy=(bh-rows*ch)/(rows+1);b.querySelectorAll('.note').forEach((el,i)=>{const c=list.length?i%3:1,r=Math.floor(i/3);Object.assign(el.style,{position:'absolute',left:gx+c*(cwid+gx)+'px',top:gy+r*(ch+gy)+'px',width:cwid+'px',height:ch+'px',fontSize:(ch*.17).toFixed(1)+'px',padding:(ch*.08).toFixed(1)+'px '+(ch*.07).toFixed(1)+'px',margin:0})});
   b.querySelectorAll('[data-id]').forEach(el=>el.onclick=e=>{e.stopPropagation();noteView(el.dataset.id)});if($m('#mhNA'))$m('#mhNA').onclick=e=>{e.stopPropagation();noteForm()};F.div.appendChild(b)}
 // ---------- 毛孩 ----------
 function petsInit(){M.pets=[];petsSync()}
@@ -669,5 +669,6 @@ async function snap(){const v=$m('#mhview');if(!v||!M)return null;const R=v.getB
   x.fillStyle='#5a4030';x.textAlign='right';x.textBaseline='alphabetic';x.font=`34px ${FONT}`;x.fillText(house(M.hid).name,Wc+PAD,Hc+PAD*2+52);
   x.fillStyle='#a08670';x.font=`22px ${FONT}`;const d=new Date(Date.now()+8*HOUR);x.fillText(`${d.getUTCFullYear()}.${d.getUTCMonth()+1}.${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2,'0')}:${String(d.getUTCMinutes()).padStart(2,'0')}　🐾 毛很多`,Wc+PAD,Hc+PAD*2+90);
   try{return cv.toDataURL('image/jpeg',.9)}catch(e){return null}}
-window.MH={snap,on,open,close,refresh,keep,comfortN,innCount,upSheet,renewSheet,lookImg:mhLookImg,isLook:n=>+n>=MH_STYLE0&&+n<MH_STYLE0+MH_LOOK.length,LV:MH_LV,COST:MH_COST,get cur(){return M},price,nm,img,D};
+const mhPop=txt=>{const v=$m('#mhv');if(!v)return;const d=document.createElement('div');d.className='mfx mpop';d.innerHTML=txt;Object.assign(d.style,{left:'50%',top:'42%',fontSize:'22px',fontWeight:'700',color:'#7a4a2a',whiteSpace:'nowrap',background:'rgba(255,250,240,.92)',borderRadius:'16px',padding:'4px 12px',display:'flex',alignItems:'center',gap:'4px'});v.appendChild(d);setTimeout(()=>d.remove(),1300)};
+window.MH={pop:mhPop,snap,on,open,close,refresh,keep,comfortN,innCount,upSheet,renewSheet,lookImg:mhLookImg,isLook:n=>+n>=MH_STYLE0&&+n<MH_STYLE0+MH_LOOK.length,LV:MH_LV,COST:MH_COST,get cur(){return M},price,nm,img,D};
 })();
