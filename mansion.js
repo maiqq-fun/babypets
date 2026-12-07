@@ -1,4 +1,4 @@
-/* 毛很多・豪宅（v4.00）
+/* 毛很多・豪宅（v4.01）
  * 家升級成豪宅後，進家會開這個畫面（#mhv，蓋在原本的家上面）。一樓、二樓各是一排「格」（每格寬 750），左右滑動。
  * 資料：house.mh＝{st,rev,r:[一樓格子,二樓格子],own,inn}；物件 house.mi0（一樓）、house.mi1（二樓）。後端動作 mhUp／mhSave／mhRent／mhRenew。
  * 原本家裡的功能（餵飯、便便、錢袋、禮物、聖誕樹、委託、來玩的毛孩…）沿用 index.html 的程式：
@@ -67,8 +67,9 @@ function innCount(h){if(!on(h))return 0;let k=0;[0,1].forEach(fi=>spaces({r:h.mh
 function load(h){const P=PEND[h.id],src=P?P:{mh:h.mh,mi0:h.mi0,mi1:h.mi1};
   return [0,1].map(fi=>{const cells=JSON.parse(JSON.stringify((src.mh.r||[])[fi]||[])),raw=(src['mi'+fi]||[]).map(o=>Object.assign({},o,{cf:Array.isArray(o.cf)?o.cf.slice():undefined})),byId={};
     raw.forEach(t=>{t.fl=fi;byId[t.i]=t});raw.forEach(t=>{if(t.o&&byId[t.o]&&byId[t.o]!==t)t.o=byId[t.o];else delete t.o});return {r:cells,it:raw}})}
-function ser(t){const o={i:t.i,k:t.k,x:Math.round(t.x),y:Math.round(t.y)};if(t.o)o.o=t.o.i;['dx','dy','tr','s','z','tp','fp','v','fd','wt','ld','ph'].forEach(k=>{if(t[k]!=null&&t[k]!==''&&t[k]!==false&&!(k==='s'&&t[k]===1))o[k]=typeof t[k]==='number'?Math.round(t[k]*10)/10:t[k]});if(t.cf)o.cf=t.cf.slice(0,20);return o}
-function snapshot(){return {mh:{st:M.st,rev:M.rev,r:M.F.map(F=>F.r.map(c=>Object.assign({},c))),own:M.own,inn:(houseRaw(M.hid).mh||{}).inn||{}},mi0:M.F[0].it.filter(t=>!t.np).map(ser),mi1:M.F[1].it.filter(t=>!t.np).map(ser)}}
+function ser(t){const o={i:t.i,k:t.k,x:Math.round(t.x),y:Math.round(t.y)};if(t.o)o.o=t.o.i;['dx','dy','tr','s','z','tp','fp','v','fd','wt','ld','ph','nt','nc'].forEach(k=>{if(t[k]!=null&&t[k]!==''&&t[k]!==false&&!(k==='s'&&t[k]===1))o[k]=typeof t[k]==='number'?Math.round(t[k]*10)/10:t[k]});if(t.cf)o.cf=t.cf.slice(0,20);return o}
+function snapshot(){return {mh:{st:M.st,rev:M.rev,r:M.F.map(F=>F.r.map(c=>Object.assign({},c))),own:M.own,inn:(houseRaw(M.hid).mh||{}).inn||{}},mi0:keepL(M.F[0]),mi1:keepL(M.F[1])}}
+const keepL=F=>F.it.filter(t=>!t.np||t.pk).map(t=>t.np?Object.assign(ser(t),{k:t.pk}):ser(t));   // 試擺換款式的（樓梯、佈告欄）先存原本那款
 let SVT=0,SAVING=false,AGAIN=false;
 function saveSoon(ms){clearTimeout(SVT);SVT=setTimeout(saveNow,ms==null?900:ms)}
 async function saveNow(){if(!M||!isFamily(M.hid))return;if(SAVING){AGAIN=true;return}const hid=M.hid,s=snapshot(),h=houseRaw(hid);
@@ -132,7 +133,7 @@ function css(){if($m('#mhcss'))return;const s=document.createElement('style');s.
 #mhv .mboard{position:absolute;z-index:3}#mhv .mboard .note{line-height:1.25;aspect-ratio:240/268;min-height:0;transform:rotate(var(--r,0deg))!important;text-align:left;overflow:hidden}#mhv .mboard .note.nimg{transform:none!important}#mhv .mboard .note span{word-break:break-all}#mhv .mboard .note small{font-size:.8em;opacity:.7;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mhv .mboard .note.empty{font-size:34px;aspect-ratio:1}
 #mhv .zhl{position:absolute;top:0;border:6px solid #ff8a3d;background:rgba(255,160,80,.07);pointer-events:none;z-index:8000}
 #mhv .zpart{position:absolute;pointer-events:none;z-index:8001;border:5px dashed #fff;box-shadow:0 0 0 4px #ff8a3d,inset 0 0 40px rgba(255,170,90,.45);border-radius:10px}
-#mhv.deco .it,#mhv.deco .mpet,#mhv.deco .plot,#mhv.deco .oldbox{pointer-events:none}
+#mhv.mdeco .it,#mhv.mdeco .mpet,#mhv.mdeco .plot,#mhv.mdeco .oldbox{pointer-events:none}
 #mhv .nt{position:absolute;inset:0;background:rgba(18,12,52,.5);pointer-events:none;z-index:9000;display:none}#mhv .night .nt{display:block}
 #mhv .glow{position:absolute;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:9001;background:radial-gradient(circle,rgba(255,224,150,.9),rgba(255,200,110,.35) 30%,rgba(255,190,100,0) 68%);mix-blend-mode:screen;display:none}#mhv .night .glow{display:block}
 #mhv .mfx{position:absolute;pointer-events:none;font-size:40px;animation:mhfx 1.2s ease-out forwards;z-index:9500}@keyframes mhfx{0%{opacity:0;transform:translate(-50%,0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-90px) scale(1.2)}}
@@ -361,7 +362,7 @@ function cabEdit(t){if(!isFamily(M.hid))return;t.cf=t.cf||[];while(t.cf.length<2
 // ---------- 加東西 ----------
 let PTAB=0;
 function sheetOpen(hd){$m('#mhv').classList.add('sh');$m('#mhSheet').classList.add('on');$m('#mhSH').innerHTML=hd;fit(1)}
-function sheetClose(){const v=$m('#mhv');if(!v)return;$m('#mhTabs').classList.remove('pal');$m('#mhSheet').classList.remove('pal');v.classList.remove('sh','deco');$m('#mhSheet').classList.remove('on');hl(-1);partHL();fit(1);bar()}
+function sheetClose(){const v=$m('#mhv');if(!v)return;$m('#mhTabs').classList.remove('pal');$m('#mhSheet').classList.remove('pal');v.classList.remove('sh','mdeco');$m('#mhSheet').classList.remove('on');hl(-1);partHL();fit(1);bar()}
 // 加東西：上面三大類（背包／毛毛商店／豪宅限定），下面小分類跟毛毛商店一樣；有的顯示「背包 N」，沒有的顯示價錢（先試擺、最後一起結帳）
 const MH_SUB=[['door','門',k=>/^door_/.test(k)],['win','窗戶',k=>/^wn_/.test(k)],['sc','壁燈',k=>/^(sc2_|sconce_)/.test(k)],['pend','吊燈・立燈',k=>/^(pend_|lamp_)/.test(k)],['nb','佈告欄',k=>/^nb_/.test(k)],['st','樓梯',null],['bowl','寵物碗',k=>/^bw[fwd]_/.test(k)],['sh','收納櫃',k=>/^sh[45]_/.test(k)],['ph','照片馬克杯・相框',k=>/^pf_/.test(k)],['wsh','牆面層板',k=>/^wsh_/.test(k)],['wfr','掛牆相框',k=>/^wfr_/.test(k)],['wcb','壁櫃',k=>/^wcb_/.test(k)],['cab','展示櫃',k=>/^cab_/.test(k)]];
 let PT='shop',PC='new',PS='door',PN=60;
@@ -404,12 +405,12 @@ function boardTry(k){const s=boardItem();if(s.k===k)return toast('現在就是�
 // ---------- 裝潢 ----------
 let RSU=0,RTAB='w';
 function hl(a,b){if(!M)return;M.F.forEach(F=>F.div.querySelectorAll('.zhl').forEach(e=>e.remove()));if(a<0)return;const d=document.createElement('div');d.className='zhl';Object.assign(d.style,{left:a*RW+'px',width:(b-a+1)*RW+'px',height:H+'px'});M.F[M.cur].div.appendChild(d)}
-function partHL(){if(!M)return;M.F.forEach(F=>F.div.querySelectorAll('.zpart').forEach(e=>e.remove()));if(!$m('#mhv.deco'))return;const F=M.F[M.cur];if(!'wfc'.includes(RTAB)||F.r[RSU].u==='farm')return;const d=document.createElement('div');d.className='zpart';const y0=RTAB==='c'?6:RTAB==='w'?CH+4:FY+4,y1=RTAB==='c'?CH-4:RTAB==='w'?FY-4:H-6;Object.assign(d.style,{left:RSU*RW+14+'px',width:RW-28+'px',top:y0+'px',height:y1-y0+'px'});F.div.appendChild(d)}
+function partHL(){if(!M)return;M.F.forEach(F=>F.div.querySelectorAll('.zpart').forEach(e=>e.remove()));if(!$m('#mhv.mdeco'))return;const F=M.F[M.cur];if(!'wfc'.includes(RTAB)||F.r[RSU].u==='farm')return;const d=document.createElement('div');d.className='zpart';const y0=RTAB==='c'?6:RTAB==='w'?CH+4:FY+4,y1=RTAB==='c'?CH-4:RTAB==='w'?FY-4:H-6;Object.assign(d.style,{left:RSU*RW+14+'px',width:RW-28+'px',top:y0+'px',height:y1-y0+'px'});F.div.appendChild(d)}
 function setWall(fi,i,v){const F=M.F[fi],L=F.r[i],R=F.r[i+1];if(!R||R.u==='farm'||L.u==='farm')return;
   if(!v){const right=spaceOf(F,i+1);if(right.u==='show'&&L.u!=='show'&&cabsSp(F,right).length)return toast('右邊展示間還有櫃子，先收起來才能打通');for(let k=right.a;k<=right.b;k++)F.r[k].u=L.u}
   L.wl=v?1:0;paint(fi)}
 function roomSheet(fi,i,keep){if(!isFamily(M.hid))return;if(M.edit)setEdit(false);if(M.edit)return;if(fi!==M.cur)go(fi);const F=M.F[fi],sp=spaceOf(F,i);RSU=Math.max(sp.a,Math.min(sp.b,RSU>=sp.a&&RSU<=sp.b?RSU:i));const r=F.r[RSU];
-  if(!M.deco){M.deco={r:M.F.map(F=>JSON.parse(JSON.stringify(F.r))),own:JSON.parse(JSON.stringify(M.own))};M.plPend=[];$m('#mhv').classList.add('deco')}
+  if(!M.deco){M.deco={r:M.F.map(F=>JSON.parse(JSON.stringify(F.r))),own:JSON.parse(JSON.stringify(M.own))};M.plPend=[];$m('#mhv').classList.add('mdeco')}
   sheetOpen(`<button class="cx" id="mhRN">取消</button><h3>${esc(sp.n)}${sp.units>1?`（${sp.units} 格打通）`:''}</h3><button class="ok" id="mhRY">完成</button>`);$m('#mhRN').onclick=()=>decoEnd(0);$m('#mhRY').onclick=()=>decoEnd(1);
   if(!keep)setTimeout(()=>go(fi,(sp.a+sp.b)/2),30);hl(sp.a,sp.b);
   const farm=sp.u==='farm',tabs=farm?[['bg','農田背景'],['pl','菜圃全部換'],['plan','格局']]:[['w','牆壁'],['f','地板'],['c','天花板'],['ty','用途'],['nm','名字'],['plan','格局']];if(!tabs.some(t=>t[0]===RTAB))RTAB=tabs[0][0];partHL();
@@ -573,7 +574,7 @@ function bindUI(){
   $m('#mhview').addEventListener('scroll',()=>{clearTimeout(M._ut);M._ut=setTimeout(()=>{const v=$m('#mhview');if(M.Z>1.15&&!M.edit){const c=(v.scrollTop+v.clientHeight/2)/M.scale;M.cur=c<H+GAP/2?1:0}top()},120)});
   $m('#mhworld').addEventListener('pointerdown',e=>{const f=e.target.closest('.flr');if(f&&!M.edit){const fi=M.F.findIndex(F=>F.div===f);if(fi>=0&&fi!==M.cur){M.cur=fi;top()}}},true);
   $m('#mhworld').addEventListener('pointerdown',e=>{if(M.edit&&!e.target.closest('.it'))select(null)});
-  $m('#mhview').addEventListener('click',e=>{if(!$m('#mhv.deco'))return;const L=loc(e.clientX,e.clientY),x=L.x,y=L.y;if(L.fi!==M.cur){M.cur=L.fi}const F=M.F[M.cur],i=Math.floor(x/RW);if(i<0||i>=F.r.length||y<0)return;
+  $m('#mhview').addEventListener('click',e=>{if(!$m('#mhv.mdeco'))return;const L=loc(e.clientX,e.clientY),x=L.x,y=L.y;if(L.fi!==M.cur){M.cur=L.fi}const F=M.F[M.cur],i=Math.floor(x/RW);if(i<0||i>=F.r.length||y<0)return;
     if(F.r[i].u!=='farm')RTAB=y<CH?'c':y<FY?'w':'f';else if(!'bg pl plan'.includes(RTAB))RTAB='bg';const same=spaceOf(F,i).a===spaceOf(F,RSU).a;RSU=i;roomSheet(M.cur,i,same?1:0)});
   addEventListener('resize',()=>{if(M)fit(1)})}
 // ---------- 升級成豪宅 ----------
