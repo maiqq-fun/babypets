@@ -1,4 +1,4 @@
-/* 毛很多・豪宅（v4.20）
+/* 毛很多・豪宅（v4.21）
  * 家升級成豪宅後，進家會開這個畫面（#mhv，蓋在原本的家上面）。一樓、二樓各是一排「格」（每格寬 750），左右滑動。
  * 資料：house.mh＝{st,rev,r:[一樓格子,二樓格子],own,inn}；物件 house.mi0（一樓）、house.mi1（二樓）。後端動作 mhUp／mhSave／mhRent／mhRenew。
  * 原本家裡的功能（餵飯、便便、錢袋、禮物、聖誕樹、委託、來玩的毛孩…）沿用 index.html 的程式：
@@ -251,7 +251,7 @@ function bandOf(q){if(isWsh(q.k))return 6;return Math.max(4,hOf(q)*(SURF[q.k]!=n
 const under=(t,q)=>{while(q){if(q===t)return true;q=q.o}return false};
 function zOf(t){const mt=mountOf(t.k);if(t.o)return zOf(t.o)+1+Math.round(t.dy||0)+(t.z||0)*3+(t.tr!=null?t.tr:0);if(mt)return (mt==='c'?6:isWsh(t.k)?4:2)+(t.z||0);if(flatOf(t.k))return 2+(t.z||0);if(isStair(t.k))return 3;return Math.round(t.y)+(t.z||0)*25}
 function drawItem(t){const F=M.F[t.fl];if(!t.el){t.el=document.createElement('div');t.el.className='it'+(flatOf(t.k)?' flat':'');F.div.appendChild(t.el);t.el.onpointerdown=e=>itemDown(e,t)}
-  const key=t.k+'|'+(t.fd?1:0)+(t.wt?1:0)+'|'+(t.ph||'')+'|'+(t.v||1)+'|'+(t.cf?t.cf.join():'')+'|'+(isXt(t.k)?xtSig():'')+(t.nt||'');if(isXt(t.k))t.el.style.display=xtOn(houseRaw(M.hid))?'':'none';if(t.el._k!==key){t.el.innerHTML=itemHTML(t);t.el._k=key;{const an=(ITEMS[t.k]||{}).an;t.el.className=t.el.className.replace(/ ?an-\w+/g,'')+(an&&!flatOf(t.k)?' an-'+an:'')}
+  const key=t.k+'|'+(t.fd?1:0)+(t.wt?1:0)+'|'+(t.ph||'')+'|'+(t.v||1)+'|'+(t.cf?t.cf.join():'')+'|'+(isXt(t.k)?xtSig():'')+(t.nt||'')+(t.nc||'');if(isXt(t.k))t.el.style.display=xtOn(houseRaw(M.hid))?'':'none';if(t.el._k!==key){t.el.innerHTML=itemHTML(t);t.el._k=key;{const an=(ITEMS[t.k]||{}).an;t.el.className=t.el.className.replace(/ ?an-\w+/g,'')+(an&&!flatOf(t.k)?' an-'+an:'')}
     const im=t.el.querySelector('img');if(im&&!D.AR[t.k]&&!isCab(t.k)&&!isWsh(t.k)&&!NAT[t.k])im.onload=()=>{if(im.naturalWidth){NAT[t.k]=im.naturalWidth/im.naturalHeight;M&&M.F.forEach(Fl=>Fl.it.forEach(q=>{if(q.k===t.k)posItem(q)}))}};
     }
   t.el.classList.toggle('np',!!t.np);let bd=t.el.querySelector(':scope>.npb');if(t.np){if(!bd){bd=document.createElement('span');bd.className='npb';t.el.appendChild(bd)}bd.innerHTML=CO+t.np}else if(bd)bd.remove();posItem(t)}
@@ -372,12 +372,12 @@ function itemDown(e,t){if(!M.edit||!isFamily(M.hid)){tapItem(t);return}
     deco(t.fl)};
   addEventListener('pointermove',mv);addEventListener('pointerup',up)}
 function select(t){if(M.sel&&M.sel.el)M.sel.el.classList.remove('sel');M.sel=t;if(t&&t.el)t.el.classList.add('sel');const st=$m('#mhSel');if(!st)return;if(!t||!M.edit){st.classList.remove('on');return}
-  const fam=famOf(t.k);st.innerHTML=[['sm','縮小'],['bg','放大'],['fw','往前'],['bk','往後'],flatOf(t.k)?['tu','躺平一點']:null,flatOf(t.k)?['td','立起來一點']:null,['fp','翻面'],(fam&&fam.length>1&&t.np)||isStair(t.k)||/^nb_/.test(t.k)?['sw','換款式']:null,/^wn_/.test(t.k)?['vw','換風景']:null,isPh(t.k)||isWfr(t.k)?['ph','換照片']:null,isXt(t.k)?['xt','佈置聖誕樹']:null,isNeon(t.k)?['nt','改字']:null,isCab(t.k)?['cf','放公仔']:null,(fixed(t.k)&&!isNeon(t.k))||t.ld?(t.np?['del','不要了']:null):['del',t.np?'不要了':'收起來']].filter(Boolean).map(([a,n])=>`<button data-a="${a}" class="${a==='del'?'del':''}">${n}</button>`).join('');st.classList.add('on');
+  const fam=famOf(t.k);st.innerHTML=[['sm','縮小'],['bg','放大'],['fw','往前'],['bk','往後'],flatOf(t.k)?['tu','躺平一點']:null,flatOf(t.k)?['td','立起來一點']:null,['fp','翻面'],(fam&&fam.length>1&&t.np)||isStair(t.k)||/^nb_/.test(t.k)?['sw','換款式']:null,/^wn_/.test(t.k)?['vw','換風景']:null,isPh(t.k)||isWfr(t.k)?['ph','換照片']:null,isXt(t.k)?['xt','佈置聖誕樹']:null,isNeon(t.k)?['nt','換款式']:null,isCab(t.k)?['cf','放公仔']:null,(fixed(t.k)&&!isNeon(t.k))||t.ld?(t.np?['del','不要了']:null):['del',t.np?'不要了':'收起來']].filter(Boolean).map(([a,n])=>`<button data-a="${a}" class="${a==='del'?'del':''}">${n}</button>`).join('');st.classList.add('on');
   st.onclick=e=>{const b=e.target.closest('button');if(!b||!M.sel)return;const s=M.sel,a=b.dataset.a;
     if(a==='sm')s.s=Math.max(.4,(s.s||1)/1.15);else if(a==='bg')s.s=Math.min(2.5,(s.s||1)*1.15);else if(a==='fw'){s.z=(s.z||0)+1;toast('往前一層')}else if(a==='bk'){s.z=(s.z||0)-1;toast('往後一層')}
     else if(a==='tu')s.tp=Math.min(72,(s.tp||0)+8);else if(a==='td')s.tp=Math.max(0,(s.tp||0)-8);else if(a==='fp')s.fp=s.fp?0:1;
     else if(a==='vw'){s.v=(s.v||1)%9+1;drawItem(s);toast(VIEWN[s.v-1])}
-    else if(a==='ph')return photoPick(s);else if(a==='xt')return xtMenu2();else if(a==='nt'){const v=prompt('霓虹燈的字（最多 12 個字）',s.nt||'');if(v!=null){s.nt=v.trim().slice(0,12);drawItem(s)}}else if(a==='cf')return cabEdit(s);
+    else if(a==='ph')return photoPick(s);else if(a==='xt')return xtMenu2();else if(a==='nt')return neonStyle(s);else if(a==='cf')return cabEdit(s);
     else if(a==='sw'){if(isStair(s.k))return palOpen('st');if(/^nb_/.test(s.k))return palOpen('nb');const f=famOf(s.k);const nk=f[(f.indexOf(s.k)+1)%f.length];if(isStair(s.k)){const own=(M.own.st||[]),pr=decoPrice('st',nk);if(pr&&!own.includes(nk)){return stairBuy(s,nk)}}s.k=nk;if(s.np)s.np=price(nk);drawItem(s);if(isStair(s.k)){fixLanding(1);M.F[1].it.forEach(q=>{if(q.ld)drawItem(q)});deco(1)}pay()}
     else if(a==='del')return removeItem(s);posItem(s)}}
 function famOf(k){if(isStair(k))return D.STAIRS;for(const g of D.GROUPS){if(g[1].includes(k)&&['門','窗戶','壁燈','地毯','佈告欄'].includes(g[0]))return g[1]}return null}
@@ -434,6 +434,15 @@ function palDraw(more){const b=bag(),seg=[['bag','背包'],['shop','毛毛商店
   const NS=PT==='bag'?(DB.game.neons||[]):[];if(NS.length){const nh=NS.map((n,i)=>`<button data-nn="${i}" class="nnb"><span class="mneon" style="--c:${(typeof NEON_C!=='undefined'&&NEON_C[n.c])||'#ff5fa2'}">${esc(n.t)}</span><span>霓虹燈</span></button>`).join('');const h2=$m('#mhSB .hs');if(h2)h2.insertAdjacentHTML('afterbegin',nh);else $m('#mhSB').innerHTML=`<div class="hs itm">${nh}</div>`}
   $m('#mhSB').querySelectorAll('[data-nn]').forEach(x=>x.onclick=()=>addNeon(+x.dataset.nn));
   $m('#mhSB').querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>add(x.dataset.k))}
+// 霓虹燈換款式：改字＋換顏色（跟舊展示間的霓虹招牌一樣），不用錢
+function neonStyle(s){let col=NEON_C&&NEON_C[s.nc]?s.nc:'pink';
+  openModal(`<h3>霓虹燈換款式</h3><div style="background:#2a2030;border-radius:14px;padding:22px 8px;text-align:center;container-type:inline-size"><span class="shneon" id="neprev" style="position:relative;transform:none;left:auto;top:auto;display:inline-block"></span></div>
+    <div class="field"><label>上面的字（最多 12 個字）</label><input id="netxt" maxlength="12" value="${esc(s.nt||'')}"></div>
+    <div class="neonchips">${Object.entries(NEON_C).map(([k,c])=>`<button data-nc="${k}" style="background:${c}" class="${k===col?'on':''}" aria-label="${k}"></button>`).join('')}</div>
+    <div class="row2"><button data-close>取消</button><button class="primary" id="nesave">好了</button></div>`);
+  const upd=()=>{const e=document.getElementById('neprev');e.textContent=document.getElementById('netxt').value.trim()||'　';e.style.setProperty('--nc',NEON_C[col])};upd();document.getElementById('netxt').oninput=upd;
+  document.querySelectorAll('#sheet [data-nc]').forEach(b=>b.onclick=()=>{col=b.dataset.nc;document.querySelectorAll('#sheet [data-nc]').forEach(x=>x.classList.toggle('on',x===b));upd()});
+  document.getElementById('nesave').onclick=()=>{const t=document.getElementById('netxt').value.trim().slice(0,12);if(!t)return toast('霓虹燈要寫字');s.nt=t;s.nc=col;drawItem(s);saveSoon();closeModal();toast('霓虹燈換好了')}}
 function addNeon(i){const g=DB.game,n=(g.neons||[])[i];if(!n)return;const v=$m('#mhview'),fi=M.cur,F=M.F[fi],cx=Math.min(W(F)-60,(v.scrollLeft+v.clientWidth/2)/M.scale);if(F.r[roomAt(F,cx)].u==='farm')return toast('農田不能放，滑到別的房間再放');
   g.neons.splice(i,1);if(typeof save==='function')save();const t={i:nid(),k:'neon',fl:fi,x:cx,y:CH+50,nt:n.t,nc:n.c};F.it.push(t);drawItem(t);select(t);deco(fi);saveSoon();if($m('#mhSheet.pal.on'))palDraw();toast('霓虹燈掛上去了，拖到想放的地方')}
 const boardItem=()=>M.F[0].it.find(t=>/^nb_/.test(t.k));
