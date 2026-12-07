@@ -1,4 +1,4 @@
-/* 毛很多・豪宅（v4.05）
+/* 毛很多・豪宅（v4.06）
  * 家升級成豪宅後，進家會開這個畫面（#mhv，蓋在原本的家上面）。一樓、二樓各是一排「格」（每格寬 750），左右滑動。
  * 資料：house.mh＝{st,rev,r:[一樓格子,二樓格子],own,inn}；物件 house.mi0（一樓）、house.mi1（二樓）。後端動作 mhUp／mhSave／mhRent／mhRenew。
  * 原本家裡的功能（餵飯、便便、錢袋、禮物、聖誕樹、委託、來玩的毛孩…）沿用 index.html 的程式：
@@ -97,7 +97,7 @@ function css(){if($m('#mhcss'))return;const s=document.createElement('style');s.
 #mhv .flr{position:absolute;left:0;top:0;display:none}#mhv .flr.on{display:block}#mhv .mzm .flr2{width:auto;border-radius:20px;padding:0 14px;font-size:14px;margin-left:auto}#mhv .mzm{right:8px}#mhv .slab{position:absolute;left:0;height:30px;background:linear-gradient(#a8805c,#7a5636);box-shadow:0 3px 6px rgba(0,0,0,.25);z-index:1}
 #mhv .mbar{flex:none;display:flex;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
 #mhv .mbar button{flex:1;min-width:0;border:2px solid #b98d62;border-radius:18px;padding:7px 2px;font-size:13px;background:rgba(255,250,238,.96);color:#5a3e2b;display:flex;align-items:center;justify-content:center;gap:3px;box-shadow:0 2px 0 rgba(0,0,0,.18);white-space:nowrap;position:relative}
-#mhv .mbar.two{flex-wrap:wrap}#mhv .mbar.two button{flex:1 1 22%}#mhv .coin{background:#fff3c4;border-color:#e0b040;color:#8a5a00;font-size:13px;padding:3px 10px}
+#mhv .mbar.two{flex-wrap:wrap}#mhv .mbar.two button{flex:1 1 22%}#mhv .mbar.five button{flex:1 1 17%;padding:6px 1px;font-size:12.5px}#mhv .mbar.five button:nth-child(n+6){flex:1 1 30%}#mhv .coin{background:#fff3c4;border-color:#e0b040;color:#8a5a00;font-size:13px;padding:3px 10px}
 #mhv .mbar button.on{background:#ffb36b;color:#fff}
 #mhv .mbar .bdg{position:absolute;right:-4px;top:-7px;min-width:18px;height:18px;border-radius:9px;background:#e8584f;color:#fff;font-size:11px;line-height:18px;padding:0 4px;font-style:normal}
 #mhv .rmenu{position:absolute;right:8px;top:72px;z-index:30;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
@@ -178,7 +178,7 @@ function build(){const old=$m('#mhv');if(old)old.remove();css();const v=document
   document.body.appendChild(v);return v}
 // ---------- 開／關 ----------
 function open(hid){const h=houseRaw(hid);if(!on(h))return;const same=M&&M.hid===hid&&$m('#mhv');
-  if(same)return refresh();const v=build(),F=load(h);M={hid,F,cur:0,edit:false,sel:null,Z:Math.max(ZMIN,Math.min(ZMAX,+(()=>{try{return localStorage.getItem('mh_z3')}catch(e){return 0}})()||.82)),scale:1,rev:+h.mh.rev||0,st:+h.mh.st||+h.style||MH_STYLE0,own:JSON.parse(JSON.stringify(h.mh.own||{})),pi:-1,pets:[],guests:[]};ownUsed();
+  if(same)return refresh();const v=build(),F=load(h);M={hid,F,cur:0,edit:false,sel:null,Z:Math.max(ZMIN,Math.min(ZMAX,+(()=>{try{return localStorage.getItem('mh_z4')}catch(e){return 0}})()||1)),scale:1,rev:+h.mh.rev||0,st:+h.mh.st||+h.style||MH_STYLE0,own:JSON.parse(JSON.stringify(h.mh.own||{})),pi:-1,pets:[],guests:[]};ownUsed();
   const world=$m('#mhworld');M.F.forEach((Fl,fi)=>{Fl.div=document.createElement('div');Fl.div.className='flr'+(fi===0?' on':'');Fl.cv=document.createElement('canvas');Fl.cv.height=H;Fl.bg=new Image();Fl.bg.alt='';Fl.bg.style.cssText='position:absolute;left:0;top:0;pointer-events:none';Fl.div.appendChild(Fl.bg);
     const n=document.createElement('div');n.className='nt';Fl.div.appendChild(n);world.appendChild(Fl.div)});
   M.F.forEach((Fl,fi)=>{fixLanding(fi);paint(fi);Fl.it.forEach(drawItem)});
@@ -261,7 +261,7 @@ const ZMIN=.5,ZMAX=1.6;
 function fit(keep,cxw,cyw,ax,ay){const v=$m('#mhview');if(!v)return;if(!$m('#mhv.sh')||!M.k0){M.k0=v.clientHeight/H;M.vh=v.clientHeight}const k0=M.k0,ox=ax!=null?ax:v.clientWidth/2,oy=ay!=null?ay:v.clientHeight/2,cx=cxw!=null?cxw:(v.scrollLeft+ox)/M.scale,cy=cyw!=null?cyw:(v.scrollTop+oy-(M.oy||0))/M.scale;
   M.scale=k0*M.Z;const w=$m('#mhworld');w.style.transform=`scale(${M.scale})`;w.style.setProperty('--k',M.scale);sizeFloor();M.oy=Math.max(0,((M.vh||v.clientHeight)-H*M.scale)/2);w.style.top=M.oy+'px';
   let sz=$m('#mhsz');if(!sz){sz=document.createElement('div');sz.id='mhsz';v.appendChild(sz)}sz.style.cssText=`width:${maxW()*M.scale}px;height:${H*M.scale+2*M.oy}px`;if(keep){v.scrollLeft=cx*M.scale-ox;v.scrollTop=cy*M.scale+M.oy-oy}
-  try{localStorage.setItem('mh_z3',String(M.Z))}catch(e){}}
+  try{localStorage.setItem('mh_z4',String(M.Z))}catch(e){}}
 function go(fi,room){const ch=fi!==M.cur;if(ch){M.cur=fi;select(null);fit();flBtn()}const v=$m('#mhview'),k=M.scale,top=Math.max(0,(H/2)*k+M.oy-v.clientHeight/2);v.scrollTo({left:room!=null?(room+.5)*RW*k-v.clientWidth/2:ch?0:v.scrollLeft,top,behavior:room!=null&&room>0&&!ch?'smooth':'auto'});setTimeout(top_,400)}
 function flBtn(){const b=$m('#mhFlr');if(b)b.textContent=M.cur?'‹ 下一樓':'上二樓 ›'}
 const top_=()=>top();
@@ -287,11 +287,11 @@ function menu(){const L=[];[0,1].forEach(fi=>spaces(M.F[fi]).forEach(sp=>{if(['f
 function bar(){if(!M||!$m('#mhBar'))return;const fam=isFamily(M.hid),sp=curSp(),farm=sp&&sp.u==='farm';let h='';
   if(M.edit)h='<button id="mhDone" class="on"><img class="mic" src="assets/icon_paws.webp" alt="">擺好了</button><button id="mhAdd"><img class="mic" src="assets/icon_stack50.webp" alt="">加東西</button>';
   else if(farm){const c=farmCnt();h=`<button id="mhFW"><img class="mic" src="assets/icon_water.webp" alt="">一鍵澆水${c.w?`<i class="bdg">${c.w}</i>`:''}</button><button id="mhFH"><img class="mic" src="assets/icon_harvest.webp" alt="">一鍵收成${c.h?`<i class="bdg">${c.h}</i>`:''}</button>`+(fam?'<button id="mhFS"><img class="mic" src="assets/icon_farm.webp" alt="">買種子</button><button id="mhFC">作物拿去賣</button><button id="mhFL">紀錄</button><button id="mhFE"><img class="mic" src="assets/icon_paws.webp" alt="">換菜圃</button>':'<button id="mhFeed">🍖 餵飯</button>')}
-  else if(fam)h='<button id="mhFeed">🍖 餵飯</button><button id="mhEdit"><img class="mic" src="assets/icon_paws.webp" alt="">擺設</button><button id="mhRoom"><img class="mic" src="assets/icon_deco.webp" alt="">裝潢</button><button id="mhExp"><img class="mic" src="assets/icon_expand.webp" alt="">擴建</button>';
-  else h='<button id="mhFeed">🍖 餵飯</button><button id="mhGift">🎁 送禮</button><button id="mhWalk">🐾 遛遛</button><button id="mhNote">📝 留言</button>';
-  const b=$m('#mhBar');b.classList.toggle('two',farm&&fam&&!M.edit);setTimeout(()=>{const z=$m('#mhv .mzm');if(z&&b.isConnected)z.style.bottom=b.offsetHeight+12+'px'},0);if(b._h===h)return;b._h=h;b.innerHTML=h;if(typeof iconize==='function')iconize(b);
+  else if(fam)h='<button id="mhFeed">🍖 餵飯</button><button id="mhNote">📝 留言</button><button id="mhSweep">🧹 打掃</button><button id="mhWalk">🦮 遛遛</button><button id="mhBook">📒 便條</button><button id="mhEdit"><img class="mic" src="assets/icon_paws.webp" alt="">擺設</button><button id="mhRoom"><img class="mic" src="assets/icon_deco.webp" alt="">裝潢</button><button id="mhExp"><img class="mic" src="assets/icon_expand.webp" alt="">擴建</button>';
+  else h='<button id="mhFeed">🍖 餵飯</button><button id="mhNote">📝 留言</button><button id="mhGift">🎁 送禮</button><button id="mhWalk">🦮 遛遛</button><button id="mhSweep">🧹 打掃</button>';
+  const b=$m('#mhBar');b.classList.toggle('two',(farm||fam)&&!M.edit);b.classList.toggle('five',fam&&!farm&&!M.edit);setTimeout(()=>{const z=$m('#mhv .mzm');if(z&&b.isConnected)z.style.bottom=b.offsetHeight+12+'px'},0);if(b._h===h)return;b._h=h;b.innerHTML=h;if(typeof iconize==='function')iconize(b);
   const B=(id,f)=>{const e=$m('#'+id);if(e)e.onclick=f};
-  B('mhFeed',()=>{feedNow();if(isFamily(M.hid)){let n=0;M.F.forEach(F=>F.it.forEach(t=>{if(isFood(t.k)&&!t.fd){t.fd=1;n++;drawItem(t)}if(isWat(t.k)&&!t.wt){t.wt=1;n++;drawItem(t)}}));if(n)saveSoon()}});B('mhGift',()=>giftForm());B('mhWalk',()=>walkForm());B('mhNote',()=>noteForm());
+  B('mhFeed',()=>{feedNow();if(isFamily(M.hid)){let n=0;M.F.forEach(F=>F.it.forEach(t=>{if(isFood(t.k)&&!t.fd){t.fd=1;n++;drawItem(t)}if(isWat(t.k)&&!t.wt){t.wt=1;n++;drawItem(t)}}));if(n)saveSoon()}});B('mhGift',()=>giftForm());B('mhSweep',()=>{const s=document.getElementById('sweep');if(s)s.click();setTimeout(()=>{if(M)live()},900)});B('mhBook',()=>{if(typeof noteBook==='function')noteBook()});B('mhWalk',()=>walkForm());B('mhNote',()=>noteForm());
   B('mhEdit',()=>setEdit(true));B('mhDone',()=>setEdit(false));B('mhAdd',()=>palOpen());B('mhRoom',()=>roomSheet(M.cur,viewRoom()));B('mhExp',expand);
   B('mhFW',()=>farmAll('w'));B('mhFH',()=>farmAll('h'));B('mhFS',()=>shopSheet('seed'));B('mhFL',()=>farmLog(house(M.hid)));B('mhFC',()=>house(SHOP_ID)?tradeSheet('sell','crop'):toast('毛二街還沒開'));B('mhFE',()=>{setEdit(true);toast('點菜圃可以換款式')})}
 // ---------- 擺設模式（試擺，最後結帳） ----------
