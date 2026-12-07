@@ -1,4 +1,4 @@
-/* 毛很多・豪宅（v4.16）
+/* 毛很多・豪宅（v4.17）
  * 家升級成豪宅後，進家會開這個畫面（#mhv，蓋在原本的家上面）。一樓、二樓各是一排「格」（每格寬 750），左右滑動。
  * 資料：house.mh＝{st,rev,r:[一樓格子,二樓格子],own,inn}；物件 house.mi0（一樓）、house.mi1（二樓）。後端動作 mhUp／mhSave／mhRent／mhRenew。
  * 原本家裡的功能（餵飯、便便、錢袋、禮物、聖誕樹、委託、來玩的毛孩…）沿用 index.html 的程式：
@@ -129,7 +129,7 @@ function css(){if($m('#mhcss'))return;const s=document.createElement('style');s.
 #mhv .mpet{position:absolute;transform:translate(-50%,-100%);cursor:pointer;will-change:transform}#mhv .mpet .b{transform-origin:50% 100%}#mhv .mpet.walk .b{animation:mhhop .36s ease-in-out infinite alternate}@keyframes mhhop{to{transform:translateY(-6%) rotate(2deg)}}
 #mhv .mpet .b>img{width:100%;display:block}#mhv .mpet.flip .b{transform:scaleX(-1)}#mhv .mpet .nm{position:absolute;left:50%;top:100%;transform:translateX(-50%);font-size:calc(11px / var(--k,.5));background:rgba(255,250,238,.88);border-radius:999px;padding:0 9px;white-space:nowrap}
 #mhv .mpet .msay{position:absolute;left:50%;top:-8%;transform:translate(-50%,-100%);background:#fff;border-radius:12px;padding:2px 9px;font-size:calc(12px / var(--k,.5));color:#8a5a3a;white-space:nowrap;box-shadow:0 2px 0 #e6cdb0;display:none}#mhv .mpet.talk .msay{display:block}
-#mhv .mpet.zz .b{filter:saturate(.8)}#mhv .mpet .b{position:relative}#mhv .mpet .b>img.bk{position:absolute;left:-10%;width:120%;bottom:-12%;display:none;pointer-events:none;z-index:5}#mhv .mpet.zz.bk .b>img.bk{display:block}#mhv .mpet.tuck .b{-webkit-mask-image:linear-gradient(#000 54%,transparent 58%);mask-image:linear-gradient(#000 54%,transparent 58%)}#mhv .mpet.tuck .nm{display:none}
+#mhv .mpet.zz .b{filter:saturate(.8)}#mhv .mpet .b{position:relative}#mhv .mpet .b>img.bk{position:absolute;left:-18%;width:136%;bottom:0;display:none;pointer-events:none;z-index:5}#mhv .mpet .b>img.bd{position:absolute;left:-22%;width:144%;bottom:-4%;display:none;pointer-events:none;z-index:5}#mhv .mpet.zz:is(.bk,.bd) .b>*:not(.bk):not(.bd){visibility:hidden}#mhv .mpet.zz.bk .b>img.bk,#mhv .mpet.zz.bd .b>img.bd{display:block;transform-origin:50% 100%;animation:breathe 3.2s ease-in-out infinite;filter:drop-shadow(0 4px 3px rgba(90,55,25,.25))}
 #mhv .mpet .zzz{position:absolute;right:-10%;top:0;font-size:26px;color:#7a68c8;display:none}#mhv .mpet.zz .zzz{display:block}
 #mhv .mpoop{position:absolute;transform:translate(-50%,-100%);border:0;background:none;padding:6px}#mhv .mpoop img{width:100%;display:block}
 #mhv .stub{position:absolute;pointer-events:none;border-radius:6px 6px 4px 4px;background:linear-gradient(90deg,#dcc3a0,#f7ead6 30%,#f3e2c8 70%,#cfb38c);box-shadow:4px 0 8px rgba(90,50,20,.18),-4px 0 8px rgba(90,50,20,.12)}
@@ -569,7 +569,7 @@ function board(){const F=M.F[0];F.div.querySelectorAll('.mboard').forEach(e=>e.r
 function petsInit(){M.pets=[];petsSync()}
 function petsSync(){if(!M)return;const own=petsOf(M.hid).filter(p=>!outAt(p.id)||outAt(p.id).id===M.hid).map(p=>p.id),vis=home&&home.id===M.hid?home.pets.filter(r=>!own.includes(r.id)).map(r=>r.id):[],ids=own.concat(vis),cur=M.pets.map(p=>p.id).join();if(ids.join()===cur){M.pets.forEach(petLook2);return}
   M.pets.forEach(p=>p.el&&p.el.remove());M.pets=ids.map((id,i)=>{const q=pet(id);if(!q)return null;const p={id,fl:0,x:200+i*230,y:Y0+80+(i%3)*90,path:[],st:'idle',wait:1+i,hun:Math.random(),thi:Math.random(),pot:Math.random(),dir:1,guest:q.houseId!==M.hid};
-    p.el=document.createElement('div');p.el.className='mpet';p.el.innerHTML=`<div class="msay"></div><div class="b"><img src="${petBody(q)}" alt="" onerror="this.src='${defBody(q.species)}'">${typeof wearHTML==='function'?wearHTML(q):''}<img class="bk" src="${A}blk_0${1+[...String(id)].reduce((a,c)=>a+c.charCodeAt(0),0)%9}.webp" alt=""></div><span class="zzz">Zz</span><span class="nm">${p.guest?'🐾 ':''}${esc(q.name)}</span>`;
+    p.el=document.createElement('div');p.el.className='mpet';p.el.innerHTML=`<div class="msay"></div><div class="b"><img src="${petBody(q)}" alt="" onerror="this.src='${defBody(q.species)}'">${typeof wearHTML==='function'?wearHTML(q):''}<img class="bk" src="${A}blk_0${1+[...String(id)].reduce((a,c)=>a+c.charCodeAt(0),0)%9}.webp" alt=""><img class="bd" src="assets/bed_${(Math.floor((typeof hash01==='function'?hash01(M.hid+'bed'):0)*6)+i)%6+1}.webp" alt=""></div><span class="zzz">Zz</span><span class="nm">${p.guest?'🐾 ':''}${esc(q.name)}</span>`;
     p.el.onclick=e=>{e.stopPropagation();petTap(p)};M.F[0].div.appendChild(p.el);return p}).filter(Boolean);M.pets.forEach(petLook2);menu()}
 function petLook2(p){const q=pet(p.id);if(!q)return;const sl=typeof sleepState==='function'&&sleepState(q);p.sleep=!!sl;p.el.classList.toggle('zz',p.sleep)}
 function say(p,t,s){const b=p.el.querySelector('.msay');b.textContent=t;p.el.classList.toggle('talk',!!t);clearTimeout(p.sayT);p.sayT=setTimeout(()=>p.el.classList.remove('talk'),s*1000)}
@@ -588,16 +588,16 @@ function goTo(p,x,y,then){p.path=[...via(p,x,y),{x,y}];p.then=then;p.st='walk'}
 function moveFloor(p,fi,x,y){p.fl=fi;p.x=x;p.y=y;M.F[fi].div.appendChild(p.el)}
 const stairOf=()=>M.F[0].it.find(t=>isStair(t.k)&&!t.ld&&!t.o);
 function okX(F,x){const sp=spaceOf(F,roomAt(F,x));return sp&&sp.u!=='show'&&sp.u!=='farm'}
-// 大床：被子上緣（從床底往上的比例），毛孩躺進去、下半身藏在被子裡（TUCK＝藏起來的比例）
-const BDL={bf_03:.41,bp_03:.42,bd_01:.55,bd_02:.55,bd_03:.55,bd_04:.57,bd_05:.52,bd_06:.55,bd_07:.5,bd_08:.55,bd_09:.44,bd_10:.55,bd_11:.55,bd_12:.57,bd_13:.52,bd_14:.5,bd_15:.55,bd_16:.5,bd_17:.55,bd_18:.55},TUCK=.42;
+// 大床：被子上緣（從床底往上的比例），睡覺時毛孩變成一團澎澎小被子放在這個高度
+const BDL={bf_03:.41,bp_03:.42,bd_01:.55,bd_02:.55,bd_03:.55,bd_04:.57,bd_05:.52,bd_06:.55,bd_07:.5,bd_08:.55,bd_09:.44,bd_10:.55,bd_11:.55,bd_12:.57,bd_13:.52,bd_14:.5,bd_15:.55,bd_16:.5,bd_17:.55,bd_18:.55};
 const isPbed=k=>(ITEMS[k]||{}).cat==='pbed',PBY={pbd_01:.3,pbd_02:.28,pbd_03:.3,pbd_04:.18,pbd_05:.42,pbd_06:.28,pbd_07:.3,pbd_08:.15,pbd_09:.32},bedY=t=>t.y-hOf(t)*(PBY[t.k]!=null?PBY[t.k]:.25);
 function sleepThink(p,F){
   if(p.sleep){if(p.slp&&p.slp.pc){p.perch=p.slp.pc;p.st='do';p.wait=6;return true}if(p.slpTry||p.slp){p.wait=6;return true}
     const taken=new Set(M.pets.filter(o=>o!==p&&o.slp).map(o=>o.slp.t)),ok=t=>!t.o&&!t.np&&!taken.has(t)&&okX(F,t.x),d=t=>Math.abs(t.x-p.x);
     const t=F.it.filter(t=>ok(t)&&isPbed(t.k)).sort((a,b)=>d(a)-d(b))[0]||F.it.filter(t=>ok(t)&&/^(bd_|bf_0[34]|bp_0[34])/.test(t.k)&&PERCH[t.k]).sort((a,b)=>d(a)-d(b))[0];
-    if(t){const pb=isPbed(t.k),bb=p.el.querySelector('.b'),ph=bb&&bb.offsetHeight||90,py=pb?bedY(t):t.y-hOf(t)*(BDL[t.k]||.52)+ph*TUCK,fx=t.x,fy=Math.min(Y1,t.y+18);p.slp={t,pc:null};goTo(p,fx,fy,()=>{if(!p.sleep||!p.slp){p.slp=null;return}jump(p,fx,py,.5,()=>{if(!p.slp)return;p.slp.pc={y:py,t,x:fx};p.perch=p.slp.pc;p.st='do';p.wait=6;p.el.classList.add(pb?'bk':'tuck')})});return true}
-    p.slpTry=1;p.el.classList.add('bk');p.wait=6;return true}
-  if(p.slp||p.slpTry){const s=p.slp;p.slp=null;p.slpTry=0;p.el.classList.remove('bk','tuck');if(s&&s.pc){p.perch=null;jump(p,s.pc.x+40,Math.min(Y1,s.t.y+18),.5,null,s.pc.y);return true}}
+    if(t){const pb=isPbed(t.k),bb=p.el.querySelector('.b'),ph=bb&&bb.offsetHeight||90,py=pb?bedY(t)+6:t.y-hOf(t)*(BDL[t.k]||.52)+ph*.12,fx=t.x,fy=Math.min(Y1,t.y+18);p.slp={t,pc:null};goTo(p,fx,fy,()=>{if(!p.sleep||!p.slp){p.slp=null;return}jump(p,fx,py,.5,()=>{if(!p.slp)return;p.slp.pc={y:py,t,x:fx};p.perch=p.slp.pc;p.st='do';p.wait=6;p.el.classList.add('bk')})});return true}
+    p.slpTry=1;p.el.classList.add('bd');p.wait=6;return true}
+  if(p.slp||p.slpTry){const s=p.slp;p.slp=null;p.slpTry=0;p.el.classList.remove('bk','bd','tuck');if(s&&s.pc){p.perch=null;jump(p,s.pc.x+40,Math.min(Y1,s.t.y+18),.5,null,s.pc.y);return true}}
   return false}
 function think(p){const F=M.F[p.fl];if(sleepThink(p,F))return;
   if(p.fl===1){if(Math.random()<.35&&F.landing){const L=F.landing;return goTo(p,L.x,L.y,()=>{const st=stairOf();if(!st){moveFloor(p,0,300,Y0+60);return}const w=itemW(st),h=w/ar(st.k),bx=st.x-w/2,by=st.y-h;moveFloor(p,0,SX(st,w,.86),by+h*.26);p.onSt=1;p.dir=st.fp?1:-1;p.path=[{x:SX(st,w,.62),y:by+h*.48},{x:SX(st,w,.3),y:by+h*.78},{x:SX(st,w,.12),y:st.y-4}];p.st='walk';p.then=()=>{p.onSt=0}})}}
