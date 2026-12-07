@@ -5028,7 +5028,7 @@ function fertAsk(i){const h=house(FM.hid),f=farmOf(h),c=f.p[i];if(!c)return;cons
   openModal(`<div style="text-align:center"><img src="assets/q_fert_pour.webp" alt="" style="width:120px"><h3>要做什麼？</h3><p class="lead">${CROP[c.c].n}・還要 ${fmLeft(ripeAt(c)-sNow())}<br>這批已經施肥 ${fn}/${FERT_MAX} 次・背包有肥料 ${n} 包</p></div>
     <div class="row2"><button id="fwa" ${wn>=cropWMax(c)?'disabled':''}>💧 澆水</button><button class="primary" id="ffe">🌱 施肥（快 1 小時）</button></div><div class="row2"><button data-close>取消</button></div>`);
   $('#fwa').onclick=()=>{closeModal();plotTap.water=1;plotTap(i)};
-  $('#ffe').onclick=async()=>{closeModal();const old=JSON.parse(JSON.stringify(c)),P=PLOTS[i],fk=h.id+':'+i,my=farmSeq(fk);c.f=(c.f||[]).concat({t:sNow(),by:DB.me.id});bagAdd('fert',-1);farmPend(h.id,i,c);sfx('sweep');renderFarm();
+  $('#ffe').onclick=async()=>{closeModal();const old=JSON.parse(JSON.stringify(c)),P=PLOTS[i]||PLOTS10[i]||[0,0],fk=h.id+':'+i,my=farmSeq(fk);c.f=(c.f||[]).concat({t:sNow(),by:DB.me.id});bagAdd('fert',-1);farmPend(h.id,i,c);sfx('sweep');renderFarm();
     scenePop($('#farmv .cstage'),'<img src="assets/q_fert_sprout.webp" alt="" style="width:64px"> 快 1 小時！',P[0],P[1]-200);
     try{const r=await farmQ(fk,()=>call('farmFert',Object.assign(cred(),{houseId:h.id,i}),true));if(FSEQ[fk]===my)farmDone(h.id,i,r)}
     catch(e){if(FARM_NET(e)){const c2=await farmTruth(h.id,i);if(!c2||(c2.f||[]).length<=(old.f||[]).length)bagAdd('fert',1);return}farmDone(h.id,i,old);farmOf(house(h.id)).p[i]=old;bagAdd('fert',1);renderFarm();toast(e.message)}}}
@@ -5039,7 +5039,7 @@ async function plotTap(i){if(!needMe())return;const h=house(FM.hid),f=farmOf(h),
   if(!c){if(!fam)return toast('這格還沒種東西');return seedPick(i)}
   if(now>=ripeAt(c)){if(!fam)return toast('成熟了！等主人來收成');
     // v1.82：先在畫面上收成（不用等小島），小島回來再補錢袋；失敗就放回去
-    const old=c,P=PLOTS[i],st=$('#farmv .cstage'),fk=h.id+':'+i,my=farmSeq(fk);f.p[i]=null;farmPend(h.id,i,null);bagAdd(CROP[old.c].item,1);sfx('gift');renderFarm();scenePop(st,`${itemIcon(CROP[old.c].item)} +1`,P[0],P[1]-200);
+    const old=c,P=PLOTS[i]||PLOTS10[i]||[0,0],st=$('#farmv .cstage'),fk=h.id+':'+i,my=farmSeq(fk);f.p[i]=null;farmPend(h.id,i,null);bagAdd(CROP[old.c].item,1);sfx('gift');renderFarm();scenePop(st,`${itemIcon(CROP[old.c].item)} +1`,P[0],P[1]-200);
     try{const r=await farmQ(fk,()=>call('farmHarvest',Object.assign(cred(),{houseId:h.id,i}),true));if(FSEQ[fk]===my)farmDone(h.id,i,null);
       if(r.bag){grant(0,r.bag);setTimeout(()=>{scenePop(st,`<img src="assets/icon_moneyburst.webp" alt="" style="width:60px"> +${r.bag}`,P[0],P[1]-280);toast(`💰 金蘋果樹上還掛著一個錢袋：${r.bag} 金幣！`)},300)}
       else toast(`收成了 ${CROP[old.c].n}！放進背包了`)}catch(e){const BZ=x=>FARM_NET(x)||/很忙/.test(String(x&&x.message||''));if(BZ(e)){
@@ -5051,7 +5051,7 @@ async function plotTap(i){if(!needMe())return;const h=house(FM.hid),f=farmOf(h),
   const wn=(c.w||[]).length;if(wn>=cropWMax(c))return toast(`這格已經澆滿 ${cropWMax(c)} 次了，還要 ${fmLeft(ripeAt(c)-now)}`);
   if(now-lastW(c)<HOUR)return toast(`剛剛才澆過，${fmLeft(HOUR-(now-lastW(c)))}後可以再澆`);
   // v1.82：先在畫面上澆水，小島在背後確認；失敗才退回
-  const old=JSON.parse(JSON.stringify(c)),P=PLOTS[i],fk=h.id+':'+i,my=farmSeq(fk);c.w=(c.w||[]).concat({t:now,by:DB.me.id});farmPend(h.id,i,c);sfx('sweep');renderFarm();scenePop($('#farmv .cstage'),'<img src="assets/icon_water.webp" alt="" style="width:56px"> 快 1 小時！',P[0],P[1]-200);
+  const old=JSON.parse(JSON.stringify(c)),P=PLOTS[i]||PLOTS10[i]||[0,0],fk=h.id+':'+i,my=farmSeq(fk);c.w=(c.w||[]).concat({t:now,by:DB.me.id});farmPend(h.id,i,c);sfx('sweep');renderFarm();scenePop($('#farmv .cstage'),'<img src="assets/icon_water.webp" alt="" style="width:56px"> 快 1 小時！',P[0],P[1]-200);
   try{const r=await farmQ(fk,()=>call('farmWater',{playerId:DB.me.id,houseId:h.id,i},true));if(FSEQ[fk]===my){farmDone(h.id,i,r);farmOf(house(h.id)).p[i]=r}if(!fam)earn('water');renderFarm();
     if(!fam&&ONLINE&&Date.now()-FWA>30000)feedPush(`${DB.me.nick} 幫「${h.name}」的田澆水 💧`)}catch(e){
     if(/很忙/.test(String(e&&e.message||''))){for(let k=0;k<3;k++){await new Promise(r=>setTimeout(r,2500+k*2500));if(FSEQ[fk]!==my)return;try{const r2=await farmQ(fk,()=>call('farmWater',{playerId:DB.me.id,houseId:h.id,i},true));farmDone(h.id,i,r2);farmOf(house(h.id)).p[i]=r2;renderFarm();return}catch(e2){if(/剛剛才澆過|澆滿/.test(e2.message)){const o=FARMP[h.id];if(o)delete o[i];sync(true);return}e=e2;if(!/很忙/.test(e2.message))break}}}
@@ -8187,7 +8187,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v4.14';
+const APP_VER='v4.15';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
