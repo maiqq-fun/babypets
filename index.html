@@ -2289,7 +2289,7 @@ function checkAdminGifts(){const L=myGiftsUnopened().filter(g=>g.admin);if(!L.le
     $('#aggo').onclick=()=>{closeModal();openHome(myHouse().id)}},1000)}
 
 // ================= 小島 =================
-const HOUSE_W=150,LOT_W=110,SHOP_IMG=true,SHOP_SC=1.25;let mode='auto',picking=false;   // SHOP_SC：毛毛商店、毛二街比一般房子大一點
+const HOUSE_W=150,LOT_W=110,SHOP_IMG=true,SHOP_SC=1.25,MH_SC=1.3,houseW=h=>HOUSE_W*(h&&+h.style>=1001?MH_SC:1);let mode='auto',picking=false;   // SHOP_SC：毛毛商店、毛二街比一般房子大一點
 function taipeiHour(){try{return +new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Taipei',hour:'numeric',hour12:false}).format(new Date())%24}catch(e){return new Date().getHours()}}
 function autoPeriod(){const h=taipeiHour();return h>=5&&h<7?'dawn':h>=7&&h<17?'day':h>=17&&h<19?'sunset':'night'}
 const period=()=>mode==='auto'?autoPeriod():mode;
@@ -2317,7 +2317,7 @@ function goIsle(w){ISLE=w;sfx&&sfx('tap');renderIsland();const z=$('#izoom');if(
 function renderOuter(box,p){const OH=DB.houses.filter(h=>!isSpecialH(h)&&isOutH(h)&&OSLOTS[+h.slot-OUT_BASE]);
   OH.sort((a,b)=>OSLOTS[a.slot-OUT_BASE][1]-OSLOTS[b.slot-OUT_BASE][1]).forEach(h=>{const [x,y]=OSLOTS[+h.slot-OUT_BASE];
     const el=document.createElement('div');el.className='thing';el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label',h.name);
-    Object.assign(el.style,ipct(x,y),{width:(HOUSE_W/1024*100)+'%',zIndex:y});el.innerHTML=`<img src="${hsrc(h.style,p)}" alt="">`;el.onclick=()=>openHome(h.id);box.appendChild(el);
+    Object.assign(el.style,ipct(x,y),{width:(houseW(h)/1024*100)+'%',zIndex:y});el.innerHTML=`<img src="${hsrc(h.style,p)}" alt="">`;el.onclick=()=>openHome(h.id);box.appendChild(el);
     box.appendChild(signEl(h.name,x,y,isFamily(h.id)?'mine':''));
     const z=document.createElement('div');z.className='bubble';z.textContent='💤';Object.assign(z.style,ipct(x+42,y-150),{zIndex:2001});box.appendChild(z)});
   const bt=document.createElement('button');bt.className='islebtn';bt.innerHTML='<img src="assets/icon_home.webp" alt="">回主島';Object.assign(bt.style,ipct(780,1265),{zIndex:3000});bt.onclick=e=>{e.stopPropagation();goIsle('main')};box.appendChild(bt);
@@ -2349,7 +2349,7 @@ function renderIsland(){
   SLOTS.map((s,i)=>({s,i})).filter(o=>(o.i!==SHOP_SLOT&&o.i!==CENTER_SLOT)||used.has(o.i)).sort((a,b)=>a.s[1]-b.s[1]).forEach(({s:[x,y],i})=>{
     const h=used.get(i);const el=document.createElement('div');el.className='thing'+(!h&&picking?' pick':'');
     el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label',h?h.name:'空地，可以蓋房子');
-    Object.assign(el.style,ipct(x,y),{width:((h?HOUSE_W:LOT_W)/1024*100)+'%',zIndex:y});
+    Object.assign(el.style,ipct(x,y),{width:((h?houseW(h):LOT_W)/1024*100)+'%',zIndex:y});
     el.innerHTML=`<img src="${h?hsrc(h.style,p):`assets/empty_lot_${p}.webp`}" alt="">`;
     el.onclick=()=>h?openHome(h.id):lotClick(i);
     box.appendChild(el);
@@ -4197,6 +4197,7 @@ function walkForm(){
 setTimeout(()=>{$('#camh').onclick=takePhoto},0);
 function loadImg(src){return new Promise(res=>{const i=new Image();if(/^https?:/.test(src)&&!src.startsWith(location.origin))i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src})}
 async function snapshot(){
+  if(window.MH&&MH.cur&&document.getElementById('mhv'))return MH.snap();
   const inHome=!$('#home').classList.contains('hidden')&&home;
   const W=848,H=inHome?1264:1272,PAD=28,FOOT=120,cv=document.createElement('canvas');cv.width=W+PAD*2;cv.height=H+PAD*2+FOOT;
   const x=cv.getContext('2d');x.fillStyle='#fffaee';x.fillRect(0,0,cv.width,cv.height);
@@ -4249,7 +4250,7 @@ async function snapshot(){
     title='毛毛島';const pr=period(),sx=W/1024,sy=H/1536;const lb0=document.querySelector('.label'),kk=W/((lb0&&lb0.parentElement&&lb0.parentElement.clientWidth)||390),fsI=Math.min(13,Math.max(10,(document.documentElement.clientWidth||390)*0.027))*kk;
     const bg=await loadImg(`assets/${XMS()?'island3':'island2'}_${pr}.webp`);if(bg)x.drawImage(bg,0,bg.naturalHeight*0.12524,bg.naturalWidth,bg.naturalHeight*0.73988,0,0,W,H);const signImg=await loadImg('assets/sign.webp');
     const used=new Map(DB.houses.filter(hh=>!isSpecialH(hh)).map(hh=>[hh.slot,hh])),items=SLOTS.map((s,i)=>({s,h:used.get(i)})).filter(o=>o.h).concat([{s:[SHOP_POS.x,SHOP_POS.y],shop:true}]).concat(house(SHOP_ID)?[{s:[SHOP2_POS.x,SHOP2_POS.y],shop2:true}]:[]).concat([{s:[centerPos().x,centerPos().y],ctr:true},{s:[PARK_POS.x,PARK_POS.y],park:true},{s:[ARC_POS.x,ARC_POS.y],arc:true}]).sort((a,b)=>a.s[1]-b.s[1]);
-    for(const o of items){const [hx,hy]=o.s,im=await loadImg(o.arc?`assets/arcade_${pr}.webp`:o.park?`assets/park_${pr}.webp`:o.ctr?`assets/center_${pr}.webp`:o.shop2?`assets/shop2_${pr}.webp`:o.shop?`assets/${SHOP_IMG?'shop':'house'+SHOP_POS.style}_${pr}.webp`:hsrc(o.h.style,pr));drawFit(im,hx*sx,hy*sy,HOUSE_W*(o.arc?ARC_SC:o.park?PARK_SC:o.shop||o.shop2||o.ctr?SHOP_SC:1)*sx);
+    for(const o of items){const [hx,hy]=o.s,im=await loadImg(o.arc?`assets/arcade_${pr}.webp`:o.park?`assets/park_${pr}.webp`:o.ctr?`assets/center_${pr}.webp`:o.shop2?`assets/shop2_${pr}.webp`:o.shop?`assets/${SHOP_IMG?'shop':'house'+SHOP_POS.style}_${pr}.webp`:hsrc(o.h.style,pr));drawFit(im,hx*sx,hy*sy,(o.h?houseW(o.h):HOUSE_W)*(o.arc?ARC_SC:o.park?PARK_SC:o.shop||o.shop2||o.ctr?SHOP_SC:1)*sx);
       {const nm=o.arc?'玩個毛':o.park?'毛毛公園':o.ctr?'島民中心':o.shop2?'毛二街':o.shop?'毛毛商店':o.h.name,mine=!o.shop&&!o.shop2&&!o.ctr&&!o.park&&!o.arc&&isFamily(o.h.id),sw=SIGN_W*sx,sh2=signImg?sw*signImg.naturalHeight/signImg.naturalWidth:sw*.64,top=(hy-SIGN_UP)*sy;
         if(signImg){x.save();if(mine){x.shadowColor='rgba(255,140,80,.95)';x.shadowBlur=10}x.drawImage(signImg,hx*sx-sw/2,top,sw,sh2);x.restore()}
         const fs=W*signFs(nm)/100;x.font=`bold ${fs}px ${FONT}`;x.fillStyle=o.arc?'#7a3f8a':o.ctr||o.park?'#3f6b2a':o.shop2?'#5a3a8a':o.shop?'#7a4a00':mine?'#b4401a':'#6b3f1d';x.textAlign='center';x.textBaseline='middle';
@@ -8175,7 +8176,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v4.00';
+const APP_VER='v4.01';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -8187,6 +8188,6 @@ function checkUpdate(){
 setTimeout(checkUpdate,2000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 </script>
-<script src="mansion.js?v=4.00"></script>
+<script src="mansion.js?v=4.01"></script>
 </body>
 </html>
