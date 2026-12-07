@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v93
+ * 毛很多 babypets 後端・整理版 v94
+ * v94：🧱 豪宅壁紙、護牆板分開存（格子多存 wb）；每格菜圃款式（pp）也存得起來（原本重開會不見）。
  * v93：🦹 小偷也會去豪宅（偷一樓、二樓地上的家具玩具，抓到放回原位）；豪宅物件可以存霓虹燈的字和顏色。
  * v92：🏰 豪宅（Lv.40 升級）：mhUp 升級、mhSave 存格局和擺設、mhRent 各間民宿收租、mhRenew 豪宅都更（只能選豪宅外觀、30 天一次）；豪宅不能再用舊的擴建、都更。
  * v91：展示間地上櫃子 5 → 6 個（SHOW_POS_ 6、SHOW_IT_ 13，第 6 個櫃子的公仔放 it[12]）。
@@ -3456,6 +3457,8 @@ function mhCell_(c) {
   if (c.n) o.n = String(c.n).slice(0, 12);
   if (c.bg) o.bg = s(c.bg);
   if (c.pl) o.pl = s(c.pl);
+  if (c.wb !== undefined && c.wb !== null) o.wb = c.wb === '' ? '' : s(c.wb);   // 護牆板（''＝不要）
+  if (c.pp && typeof c.pp === 'object') { const pp = {}; Object.keys(c.pp).slice(0, 12).forEach(k => { if (/^\d{1,2}$/.test(k) && MH_K_.test(String(c.pp[k] || ''))) pp[k] = String(c.pp[k]); }); if (Object.keys(pp).length) o.pp = pp; }   // 每格菜圃款式
   return o;
 }
 function mhItems_(L) {
