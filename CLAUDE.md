@@ -31,6 +31,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- v4.22（12/8 上線）：島主要層板、展示櫃能像舊家一樣換款式。選取工具列對 `SWP(k)`（cab_／wsh_／wfr_／wcb_／sh4_／sh5_）多「換款式」→ `swapPick(s)` 彈窗列同一類全部款式（背包有的排前面，標「背包 N／現在／🪙價」，`.swpg`）→ `swapTry(s,k)`：背包有＝直接換、舊的回背包；沒有＝試擺（`pk` 記原本那款，結帳時 pk 回背包、不要了＝unTry 換回），同一個物件換 k，所以櫃子裡的公仔 cf、層板上的東西（o）跟著。
 - v4.21（12/8 上線）：豪宅霓虹燈「換款式」（選取工具列，原本是 prompt 改字）：`neonStyle(s)` 跟舊展示間 neonEdit 一樣的面板（預覽 `.shneon`、字、6 色 `.neonchips`），免費；drawItem 的 key 多 `t.nc`（換顏色才會重畫）。
 - v4.20（12/8 上線）：豪宅霓虹燈 ①可以「收起來」：neon 不是 ITEMS，收起來存在 `DB.game.neons=[{t,c}]`（removeItem 特別處理，選取工具列 fixed 例外 isNeon），「加東西」→ 背包最前面列出霓虹燈（`.nnb`，`addNeon(i)` 掛回目前畫面中間牆上）。②放大縮小字跟著變：itemHTML 外面包 `container-type:inline-size`，字用 cqw（原本固定 px，框變大字不變）。
 - v4.19／v95（12/8 上線）：島主的霓虹燈不見。原因：12/7 15:52～17:35 上線的 v4.00 升級搬家沒搬舊展示間牆上的相框 wfr、壁櫃 wcb（含 it[5] 裡的東西）、霓虹燈 neon、民宿牆上層板／相框（f2.w／f2b.w）、展示間倉庫 wo（key 是 'sh:id'，v4.00 用 WSH[k] 判斷全部漏掉），舊資料都還在 `h.mhOld`。後端 v95：`mhNeed_(h)`＝mhOld.at < 2026-12-07 17:50 且沒 mhFix → getState 的房子帶 `mhNeed:1`；動作 `mhOld` 給一次 `{old:{show}}` 並標 `h.mhFix`。前端 `recoverAsk(hid)`（家人開豪宅 1.2 秒後）→ `recoverOld(old)` 照現在 migrate 的規則把上面那些補到二樓牆上（展示間格子 bx＝2*RW＋…），倉庫剩的回背包，跳「找回舊展示間的東西了」清單、跳到二樓第 3 格。測試 /home/claude/mhtest/s44.py（srv.js 的 /oldfix 造假舊資料）。
