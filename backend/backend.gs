@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v92
+ * 毛很多 babypets 後端・整理版 v93
+ * v93：🦹 小偷也會去豪宅（偷一樓、二樓地上的家具玩具，抓到放回原位）；豪宅物件可以存霓虹燈的字和顏色。
  * v92：🏰 豪宅（Lv.40 升級）：mhUp 升級、mhSave 存格局和擺設、mhRent 各間民宿收租、mhRenew 豪宅都更（只能選豪宅外觀、30 天一次）；豪宅不能再用舊的擴建、都更。
  * v91：展示間地上櫃子 5 → 6 個（SHOW_POS_ 6、SHOW_IT_ 13，第 6 個櫃子的公仔放 it[12]）。
  * v90：🏷️ 寄賣不限數量、放滿三週才問（賣斷給店家／退回背包）；毛二街自己每天也寄賣 3 隻（跟收購單不同款，跟著收購單一起產生）；信件、動態不再寫出賣家／買家名字；二手貨記 byId 讓前端標「我賣的」。
@@ -3144,6 +3145,7 @@ function thiefSpawn_(m, now, hops, skip) {
   const pets = all_('pets');
   const cands = [];
   all_('houses').filter(h => !isSpecialId_(h.id) && !isOut_(h) && h.id !== skip).forEach(h => {
+    if (h.mh) { [1, 2].forEach(fl => { const L = mhLootable_(h, fl - 1); if (L.length) cands.push({ h: h, fl: fl, n: L.length, mh: 1 }); }); return; }   // v93 豪宅：一樓、二樓的家具玩具
     [1, 2].forEach(fl => {
       if (fl === 2 && !Number(h.floor2)) return;
       const L = (Array.isArray(h[fl === 2 ? 'toys2' : 'toys']) ? h[fl === 2 ? 'toys2' : 'toys'] : []).filter(t => !THIEF_SAFE_.test(String(t.item || '')));
@@ -3151,12 +3153,15 @@ function thiefSpawn_(m, now, hops, skip) {
     });
   });
   if (!cands.length) { m.cur = null; return null; }
-  const c = cands[Math.floor(Math.random() * cands.length)], h = c.h, key = c.fl === 2 ? 'toys2' : 'toys';
+  const c = cands[Math.floor(Math.random() * cands.length)], h = c.h, key = c.mh ? 'mi' + (c.fl - 1) : c.fl === 2 ? 'toys2' : 'toys';
   const bark = pets.some(p => p.houseId === h.id && p.trait === '高冷');
   let k = Math.min(c.n, 2 + Math.floor(Math.random() * 3));
   if (bark) k = Math.max(1, k - 1);
-  const all = Array.isArray(h[key]) ? h[key] : [], ok = shuffle_(all.filter(t => !THIEF_SAFE_.test(String(t.item || '')))).slice(0, k), ids = ok.map(t => t.id);
-  h[key] = all.filter(t => ids.indexOf(t.id) < 0); put_('houses', h);
+  const all = Array.isArray(h[key]) ? h[key] : [];
+  let ok, ids;
+  if (c.mh) { const L = shuffle_(mhLootable_(h, c.fl - 1)).slice(0, k); ids = L.map(t => t.i); ok = L.map(t => ({ id: t.i, item: t.k, mh: c.fl - 1, raw: t })); h[key] = all.filter(t => ids.indexOf(t.i) < 0); h.mh.rev = (Number(h.mh.rev) || 0) + 1; }
+  else { ok = shuffle_(all.filter(t => !THIEF_SAFE_.test(String(t.item || '')))).slice(0, k); ids = ok.map(t => t.id); h[key] = all.filter(t => ids.indexOf(t.id) < 0); }
+  put_('houses', h);
   const stay = (camOn_(h, c.fl) ? THIEF_STAY_CAM_ : THIEF_STAY_) - (bark ? THIEF_BARK_ : 0);
   m.cur = { id: uid_(), houseId: h.id, fl: c.fl, at: now, until: now + stay, loot: ok, hops: hops, bark: bark ? 1 : 0,
     x: Math.round((0.2 + Math.random() * 0.6) * 1000) / 1000, y: Math.round((0.2 + Math.random() * 0.6) * 1000) / 1000 };
@@ -3202,8 +3207,10 @@ Object.assign(ACTIONS, {
     if (!c || c.id !== req.thiefId || now >= Number(c.until)) throw new Error('慢了一步，小偷已經跑掉了 💨');
     const h = get_('houses', c.houseId);
     if (!h) { m.cur = null; put_('meta', m); throw new Error('這個家不見了'); }
-    const key = Number(c.fl) === 2 ? 'toys2' : 'toys', loot = Array.isArray(c.loot) ? c.loot : [];
-    h[key] = (Array.isArray(h[key]) ? h[key] : []).concat(loot); put_('houses', h);
+    const loot = Array.isArray(c.loot) ? c.loot : [], mhL = loot.filter(t => t && t.raw);
+    if (mhL.length && h.mh) { const k2 = 'mi' + (Number(mhL[0].mh) === 1 ? 1 : 0); h[k2] = (Array.isArray(h[k2]) ? h[k2] : []).concat(mhL.map(t => t.raw)); h.mh.rev = (Number(h.mh.rev) || 0) + 1; }
+    else { const key = Number(c.fl) === 2 ? 'toys2' : 'toys'; h[key] = (Array.isArray(h[key]) ? h[key] : []).concat(loot); }
+    put_('houses', h);
     m.cur = null; m.last = { id: c.id, by: me.id, at: now }; put_('meta', m);
     const own = me.houseId === h.id, coins = own ? 100 + Math.floor(Math.random() * 21) * 10 : THIEF_HERO_;
     feed_(own ? `🚨 ${me.nick} 在自己家抓到小偷，${loot.length} 個玩具都拿回來了！` : `🚨 ${me.nick} 幫「${h.name}」抓到小偷！好市民 👏`);
@@ -3468,6 +3475,8 @@ function mhItems_(L) {
     if (t.wt) o.wt = 1;
     if (t.ld) o.ld = 1;
     if (Array.isArray(t.cf)) o.cf = t.cf.slice(0, 20).map(x => (MH_K_.test(String(x || '')) ? String(x) : ''));   // 展示櫃裡的公仔（20 格）
+    if (t.nt) o.nt = String(t.nt).slice(0, 12);   // 霓虹燈的字
+    if (t.nc && /^[a-z]{3,8}$/.test(String(t.nc))) o.nc = String(t.nc);
     if (t.ph && /^https:\/\/[^\s"'<>]{8,300}$/.test(String(t.ph))) o.ph = String(t.ph);
     return o;
   });
@@ -3494,7 +3503,12 @@ function mhSpaces_(cells) {   // 跟前端 spaces() 一樣：有牆（或旁邊�
   });
   return S;
 }
-const MH_WALLK_ = /^(wn_|door_|sc2_|sconce_|nb_|st_|pend_|pf_0[7-9]|pf_1[6-8])/;
+const MH_WALLK_ = /^(wn_|door_|sc2_|sconce_|nb_|st_|pend_|pf_0[7-9]|pf_1[6-8]|wfr_|wcb_|wsh_|neon)/;
+function mhLootable_(h, fi) {   // 小偷可以偷的：放在地上、上面沒有疊別的東西、不是牆上的、櫃子、樓梯、聖誕樹、公仔限定品
+  const L = Array.isArray(h['mi' + fi]) ? h['mi' + fi] : [], used = {};
+  L.forEach(t => { if (t.o) used[t.o] = 1; });
+  return L.filter(t => !used[t.i] && !t.ld && !MH_WALLK_.test(t.k) && !/^(cab_|xtree|sh4_|sh5_)/.test(t.k) && !THIEF_SAFE_.test(String(t.k)) && !(Array.isArray(t.cf) && t.cf.some(Boolean)));
+}
 function mhComfort_(h, fi, a) {
   const m = h.mh, cells = m && m.r && m.r[fi], sp = cells && mhSpaces_(cells).find(s => s.a === Number(a));
   if (!sp || sp.u !== 'inn') return null;
