@@ -1,4 +1,4 @@
-/* 毛很多・豪宅（v4.22）
+/* 毛很多・豪宅（v4.23）
  * 家升級成豪宅後，進家會開這個畫面（#mhv，蓋在原本的家上面）。一樓、二樓各是一排「格」（每格寬 750），左右滑動。
  * 資料：house.mh＝{st,rev,r:[一樓格子,二樓格子],own,inn}；物件 house.mi0（一樓）、house.mi1（二樓）。後端動作 mhUp／mhSave／mhRent／mhRenew。
  * 原本家裡的功能（餵飯、便便、錢袋、禮物、聖誕樹、委託、來玩的毛孩…）沿用 index.html 的程式：
@@ -13,7 +13,7 @@ const MH_ONLY={"bwd_3":"木頭雙碗架","bwd_6":"深木雙碗架","bwf_1":"飼�
 // 豪宅家具登記成玩具：一般商店也賣的（MH_GEN）、豪宅限定的（MH_ONLY，商店不賣，在豪宅「加東西」試擺結帳）
 Object.entries(MH_GEN).forEach(([id,[n,c,p,sz]])=>{ITEMS[id]=Object.assign({name:n,emo:'🛋️',kind:'toy',price:p,sz,cat:c,img:`assets/mh/${id}.webp`,nw:1},/^rug_/.test(id)?{flat:1}:{})});
 if(typeof catFix2==='function')Object.keys(MH_GEN).forEach(catFix2);
-Object.entries(MH_ONLY).forEach(([id,n])=>{const b=/^bw[fwd]_/.test(id)?'bw_'+id.split('_')[1]+(id[2]==='f'?'f':id[2]==='w'?'w':(D.AR['bw_'+id.split('_')[1]+'b']?'b':'f')):id;ITEMS[id]={name:n||'豪宅家具',emo:'🏰',kind:'toy',price:0,sz:1,cat:'furn',img:`assets/mh/${b}.webp`,mho:1}});
+Object.entries(MH_ONLY).forEach(([id,n])=>{const b=/^bw[fwd]_/.test(id)?'bw_'+id.split('_')[1]+(id[2]==='f'?'f':id[2]==='w'?'w':(D.AR['bw_'+id.split('_')[1]+'b']?'b':'f')):id;ITEMS[id]={name:n||'豪宅家具',emo:'🏰',kind:'toy',price:0,sz:1,cat:/^bw[fwd]_/.test(id)?'bowl':'furn',img:`assets/mh/${b}.webp`,mho:1}});
 Object.keys(SHOW_CABS).forEach(k=>{ITEMS['cab_'+k]={name:'展示櫃・'+SHOW_CABS[k].n,emo:'🗄️',kind:'toy',price:0,sz:1.5,cat:'furn',img:showCabImg(k),mho:1}});
 Object.keys(WFR).forEach(k=>{ITEMS['wfr_'+k]={name:'相框・'+WFR[k].n,emo:'🖼️',kind:'toy',price:0,sz:1,cat:'furn',img:`assets/wfr_${k}.webp`,mho:1}});
 Object.keys(WCB).forEach(k=>{ITEMS['wcb_'+k]={name:'壁櫃・'+WCB[k].n,emo:'🗄️',kind:'toy',price:0,sz:1.5,cat:'furn',img:`assets/wcb_${k}.webp`,mho:1}});
@@ -635,6 +635,9 @@ const stairOf=()=>M.F[0].it.find(t=>isStair(t.k)&&!t.ld&&!t.o);
 function okX(F,x){const sp=spaceOf(F,roomAt(F,x));return sp&&sp.u!=='show'&&sp.u!=='farm'}
 // 大床：被子上緣（從床底往上的比例），睡覺時毛孩變成一團澎澎小被子放在這個高度
 const BDL={bf_03:.41,bp_03:.42,bd_01:.55,bd_02:.55,bd_03:.55,bd_04:.57,bd_05:.52,bd_06:.55,bd_07:.5,bd_08:.55,bd_09:.44,bd_10:.55,bd_11:.55,bd_12:.57,bd_13:.52,bd_14:.5,bd_15:.55,bd_16:.5,bd_17:.55,bd_18:.55};
+// 貓跳台的平台（[左右位置 0～1, 從底往上的高度 0～1]，照爬的順序）
+const TREES={bf_05:[[.78,.5],[.18,.68],[.28,.92]],bp_05:[[.78,.4],[.8,.76],[.2,.62],[.3,.92]],cattree:[[.25,.58],[.6,.9]],t_cattower:[[.62,.5],[.2,.62],[.55,.92]],n_cattree:[[.72,.7],[.35,.93]],z4_20:[[.25,.45],[.7,.62],[.55,.97]],z4_21:[[.8,.45],[.4,.92]],z4_23:[[.7,.42],[.5,.95]],z4_24:[[.2,.45]],z4_25:[[.7,.55],[.15,.68],[.45,.97]],z4_26:[[.85,.63],[.5,.95]],xm_a34:[[.8,.42],[.2,.67],[.5,.97]]};
+const treeOf=k=>TREES[k]||(/貓跳台|貓爬架|貓樹|貓塔/.test((ITEMS[k]||{}).name||'')?[[.3,.5],[.55,.9]]:null);
 const isPbed=k=>(ITEMS[k]||{}).cat==='pbed',PBY={pbd_01:.3,pbd_02:.28,pbd_03:.3,pbd_04:.18,pbd_05:.42,pbd_06:.28,pbd_07:.3,pbd_08:.15,pbd_09:.32},bedY=t=>t.y-hOf(t)*(PBY[t.k]!=null?PBY[t.k]:.25);
 function sleepThink(p,F){
   if(p.sleep){if(p.slp&&p.slp.pc){p.perch=p.slp.pc;p.st='do';p.wait=6;return true}if(p.slpTry||p.slp){p.wait=6;return true}
@@ -651,9 +654,14 @@ function think(p){const F=M.F[p.fl];if(sleepThink(p,F))return;
     if(p.pot>1&&lit)return goTo(p,lit.x+(p.x<lit.x?-60:60),lit.y-2,()=>{p.st='do';p.wait=2.4;say(p,'嗯…',2.2);p.after=()=>{p.pot=0;say(p,'舒服～',1.2)}});
     if(p.hun>1&&bowl){if(!bowl.fd){say(p,'碗空了…',1.6);p.wait=3;p.hun=.6;return}return goTo(p,bowl.x+(p.x<bowl.x?-50:50),bowl.y-3,()=>{p.st='do';p.wait=3;say(p,'喀滋喀滋',2.8);p.dir=p.x<bowl.x?1:-1;p.after=()=>{p.hun=0;bowl.fd=0;drawItem(bowl)}})}
     if(st&&!p.guest&&Math.random()<.15&&M.F[1].landing){const w=itemW(st),h=w/ar(st.k),bx=st.x-w/2,by=st.y-h;return goTo(p,SX(st,w,.12),st.y-4,()=>{p.onSt=1;p.dir=st.fp?-1:1;p.path=[{x:SX(st,w,.3),y:by+h*.78},{x:SX(st,w,.62),y:by+h*.48},{x:SX(st,w,.86),y:by+h*.26}];p.st='walk';p.then=()=>{p.onSt=0;const L=M.F[1].landing;moveFloor(p,1,L.x+20,L.y);say(p,'上二樓～',1.5)}})}}
+  // 貓咪爬貓跳台：照每款的平台一層一層跳上去，在最上面待一下再跳下來
+  {const q=pet(p.id),trees=q&&q.species==='cat'?F.it.filter(t=>!t.o&&!t.np&&okX(F,t.x)&&treeOf(t.k)&&!M.pets.some(o=>o!==p&&(o.tree===t||(o.perch&&o.perch.t===t)))):[];
+    if(trees.length&&Math.random()<.5){const t=trees[Math.floor(Math.random()*trees.length)],R=treeOf(t.k),w=itemW(t),h=hOf(t),P=([xf,yf])=>({x:t.x+(xf-.5)*w*(t.fp?-1:1),y:t.y-h*yf}),gy=Math.min(Y1,t.y+18),p0=P(R[0]);
+      const hop=(i,y0)=>{const pt=P(R[i]);jump(p,pt.x,pt.y,.45,()=>{p.st='do';p.perch={y:pt.y,t,x:pt.x};if(i<R.length-1){p.wait=.6+Math.random()*.6;p.after=()=>hop(i+1,pt.y)}else{p.wait=5+Math.random()*7;say(p,['我是最高的！','喵～這裡看得好遠','爬上來了！','嘿咻！'][Math.floor(Math.random()*4)],2.6);p.after=()=>{p.perch=null;p.tree=null;jump(p,t.x+(Math.random()<.5?-1:1)*(w*.55),gy,.6,null,pt.y)}}},y0)};
+      p.tree=t;setTimeout(()=>{if(p.tree===t&&!p.perch)p.tree=null},20000);return goTo(p,p0.x+(p.x<t.x?-30:30),gy,()=>hop(0))}}
   // 跳上沙發、床、桌子、櫃子、牆上的層板（活潑一點）
   const spot=t=>{if(PERCH[t.k])return t.y-hOf(t)*PERCH[t.k];if(isWsh(t.k))return shelfTop(t)+4;if(SURF[t.k]!=null&&SURF[t.k]<=.6)return topOf(t)+Math.min(14,hOf(t)*.05);return null};
-  const per=F.it.filter(t=>!t.o&&!t.np&&okX(F,t.x)&&spot(t)!=null&&!F.it.some(q=>q.o===t&&!PERCH[t.k]&&Math.abs(q.x-t.x)<itemW(t)*.3));
+  const per=F.it.filter(t=>!t.o&&!t.np&&okX(F,t.x)&&spot(t)!=null&&!(treeOf(t.k)&&M.pets.some(o=>o!==p&&(o.tree===t||(o.perch&&o.perch.t===t))))&&!F.it.some(q=>q.o===t&&!PERCH[t.k]&&Math.abs(q.x-t.x)<itemW(t)*.3));
   if(per.length&&Math.random()<.45){const t=per[Math.floor(Math.random()*per.length)],w=isWsh(t.k)?szOf(t.k)*(t.s||1):itemW(t),dx=(Math.random()-.5)*w*(PERCH[t.k]?.4:.5),fx=t.x+dx,fy=isWsh(t.k)||mountOf(t.k)?Y0+25:Math.min(Y1,t.y+18);
     return goTo(p,fx,fy,()=>{const py=spot(t);if(py==null)return;jump(p,fx,py,.55,()=>{p.st='do';p.perch={y:py,t,x:fx};p.wait=4+Math.random()*6;say(p,['好軟～','Zzz','這裡看得好遠','嘿咻！','我是最高的'][Math.floor(Math.random()*5)],2.6);p.after=()=>{const ex=fx+(Math.random()<.5?-1:1)*40;p.perch=null;jump(p,ex,fy,.5,null,py)}})})}
   let x=0;for(let k=0;k<8;k++){const fiX=p.fl===0?(farmIdx()>0?farmIdx()*RW:W(F)):W(F);x=60+Math.random()*(fiX-120);if(okX(F,x))break}goTo(p,x,Y0+Math.random()*(Y1-Y0),null)}
