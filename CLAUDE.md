@@ -31,6 +31,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- v4.11（12/7 上線）：新素材 10 張（scratchpad /home/claude/mansion/b15：cut.py 照 b12 的綠幕去背＋格子切、reg.py 寫進 D／MH_GEN／MH_ONLY／GROUPS）。豪宅限定：掛畫 `wa_01～18`（新分類「掛畫」MH_SUB wa，🪙300，掛牆）、吊燈 `pend_01～09`（天花板）、佈告欄 `nb_28～45`、門 `door_p10`（工業風鐵門）、窗戶 `wn_x19～32`（遮罩 `_wm.png` 用 /home/claude/wm/mk.py 做；wn_x29 玻璃磚窗沒有透明處＝空遮罩、不顯示風景）。一般商店：浴缸 `bt_01～18`（盥洗 🪙300）、工業風 `in_01/02/03/04/06/07/08`（冰箱、洗手台、馬桶、洗衣機、層架、置物櫃、中島）。
 - v4.10（12/7 上線）：①窗景在 iPhone 上整個不見（畫布算遮罩在 iPhone 失敗）→ 不再用畫布，改成事先做好的遮罩圖 `assets/mh/wn_*_wm.png`（30 張，scratchpad /home/claude/wm/mk.py：透明處從邊緣灌水＝窗外，剩下＝窗內，外擴 2px），itemHTML 直接寫 `-webkit-mask-image`；v4.09 的 bakeWin／winMask 刪掉。新窗戶素材要記得跑 mk.py。②錢袋有淡黃底：豪宅自己的 `#mhv .coin`（金幣標籤）樣式套到錢袋 `.gift.coin` → 改 `.coin:not(.gift)`。③下排舊家「餵飯」在豪宅也會把空碗裝滿飼料、水（`feedAll`，bar() 裡把 #feed 的 onclick 換掉）。
 - v4.09（12/7 上線）：①豪宅下排改用舊家原本的選單（島主：跟一般房子一樣）：`oldBH()` 量舊家 #home 底下的高度，#mhv 加 `ob`（背景透明、不擋手指），`.mbar.pass` 透明＝直接露出底下舊家的 `.actions.hbar`／`#hrow`／`#foot`；家人的「玩具」按鈕在豪宅改成「擺設」（setEdit）。擺設模式、農田的按鈕蓋在同一塊區域（`.mbar.fix` 固定高度，畫面大小不會跳），擺設模式多 裝潢／擴建。舊家的音效／音樂鈕在下排，所以豪宅左上那兩顆藏起來。②窗景漏出窗框（iPhone 上 CSS mask 沒作用）→ 改成 `bakeWin`：用畫布把風景照窗框形狀裁好變成一張圖（日、夜各一張）當背景，`.wv` 裁好前不顯示。③進家先靠最左邊（scrollLeft 0），縮放時如果本來在最左邊就保持靠左。
 - v4.08（12/7 上線）：①豪宅農田澆水／收成「沒送到小島」：舊程式 `scenePop($('#farmv .cstage'))` 在豪宅裡找不到 #farmv 出錯，畫面先變了但請求沒送出 → 同步後作物又回來（可以一直收成）。scenePop 沒有 st 時改呼叫 `MH.pop`（豪宅畫面中間跳字）。②換壁紙時護牆板沒設定過（wb 為 null＝跟著壁紙）會一起被換 → 換壁紙前先把 wb 固定成目前的（`r.wb=wbOf(r)`）。③佈告欄便條字放大（ch×.17、小邊距）。
