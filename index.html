@@ -1837,7 +1837,8 @@ const altOn=()=>ALTV&&document.getElementById(ALTV.k==='f3'?'f2v':'shv')?ALTV:nu
 function altView(h,k){let m=ALTC.get(h);if(!m)ALTC.set(h,m={});if(m[k])return m[k];const M=ALT_MAP[k];
   return m[k]=new Proxy(h,{get(t,p){if(p==='_alt')return k;if(p==='show')return showConv(k,t.show);const q=M[p];return q?t[q]:t[p]},set(t,p,v){if(p==='show'){t.show=showConv(k,v);return true}const q=M[p];t[q||p]=v;return true}})}
 const house=id=>{const h=houseRaw(id),a=h&&ALTV&&ALTV.hid===id&&altOn();return a?altView(h,a.k):h};
-const innName=(h,b)=>(h&&h.rn&&h.rn[b?'f3':'f2'])||(b?'民宿2':'民宿'),showName=(h,b)=>(h&&h.rn&&h.rn[b===2?'sh3':b?'sh2':'sh'])||(b===2?'展示間3':b?'展示間2':'展示間');
+const innName=(h,b)=>(window.MH&&MH.spName&&MH.on(h)&&MH.spName(h,'inn',b?1:0))||(h&&h.rn&&h.rn[b?'f3':'f2'])||(b?'民宿2':'民宿'),showName=(h,b)=>(h&&h.rn&&h.rn[b===2?'sh3':b?'sh2':'sh'])||(b===2?'展示間3':b?'展示間2':'展示間');
+const flName=(h,fl)=>{if(window.MH&&MH.spName&&MH.on(h)){const n=MH.spName(h,fl===2?'inn':'live',0);if(n)return n}return fl===2?innName(h,0):'一樓'};
 const pet=id=>DB.pets.find(p=>p.id===id);
 const petsOf=hid=>DB.pets.filter(p=>p.houseId===hid).sort((a,b)=>a.no-b.no);
 const myHouse=()=>DB.me&&DB.me.houseId?house(DB.me.houseId):null;
@@ -6371,7 +6372,7 @@ function qMark(el,gi){if(el)el._gi=gi;if(!el||!DB.me||!DB.game||!DB.game.qd||DB.
 function qHideT(g){if(!DB.game||!DB.game.qd||DB.game.qd.d!==todayTW())return false;const L=qD().L;return L.some(q=>q.t==='find'&&q.st===0&&q.tg===g.i)&&!L.some(q=>q.g===g.i)}
 function qGiverFirst(L){if(!DB.game||!DB.game.qd||DB.game.qd.d!==todayTW())return L;const S=new Set(qD().L.map(q=>q.g));return L.filter(g=>S.has(g.i)).concat(L.filter(g=>!S.has(g.i)))}
 function qWhere(gi){const P=guestPlan();for(const k in P.inn){if((P.inn[k]||[]).some(g=>g.i===gi)){const id=k.replace('#3',''),h=house(id);if(h)return `${h.name}的${innName(h,k.endsWith('#3')?1:0)}`}}
-  for(const k in P.visit){if(P.visit[k]&&P.visit[k].i===gi){const h=house(k);if(h)return `${h.name}（一樓）`}}return '毛毛公園'}
+  for(const k in P.visit){if(P.visit[k]&&P.visit[k].i===gi){const h=house(k);if(h)return `${h.name}（${flName(h,1)}）`}}return '毛毛公園'}
 // ---------- 畫面上：迷路的旅客、偽裝成玩具的失物（只有自己看得到） ----------
 function questDraw(st,h,fl,FL){if(!DB.me||!DB.game||!DB.game.qd||DB.game.qd.d!==todayTW())return;
   const XH=houseRaw(h.id)||h,XG=(typeof xtHere==='function'&&xtHere(XH,fl===2&&F2&&F2.b?3:fl))?xtG(XH,fl===2&&F2&&F2.b?3:fl,()=>xtGeo(XH)):null;
@@ -6401,7 +6402,7 @@ function qCard(q,fresh){const A=qG(q.g),lf=qLeft(q);openModal(`<div class="qcard
   <div class="row2"><button data-close class="primary">${fresh?'交給我吧！':'好'}</button></div>`);
   // v3.45：找人／找失物卡關時可以問大概在哪一家（v3.47 起不用等 1 小時）；也可以放棄
   const hb=$('#qhint');if(hb)hb.onclick=()=>{let h=house(q.loc.hid);if(!h){q.loc=qLoc();save();h=q.loc&&house(q.loc.hid)}if(!h)return toast('想不起來掉在哪了……');
-    const where=isParkH(h)?'毛毛公園':`「${h.name}」的${+q.loc.fl===2?innName(h,0):'一樓'}`;
+    const where=isParkH(h)?'毛毛公園':`「${h.name}」的${flName(h,+q.loc.fl===2?2:1)}`;
     $('#sheet').querySelector('.mqbub').textContent=q.t==='find'?`我記得他最後是在 ${where} 附近……`:`我記得好像是掉在 ${where}……`};
   const qb=$('#qquit');if(qb)qb.onclick=()=>{const S=$('#sheet');if(S.querySelector('.cfm'))return;const d=document.createElement('div');d.className='cfm';
     d.innerHTML=`<div class="cfmbox"><b>要放棄「${esc(A.n)}」的委託嗎？</b><p>放棄不會扣東西，也不會拿到謝禮</p><div class="row2"><button id="cfk">再找找看</button><button class="primary" id="cfx">放棄</button></div></div>`;S.appendChild(d);
@@ -6631,13 +6632,13 @@ async function thiefCatch(t,el){if(!needMe())return;if(thiefCatch.busy)return;th
   if(ONLINE)sync(true)}
 // 📹 租監視器（一樓、民宿分開租）
 function camSheet(){const h=house(home.id);if(!h||!isFamily(h.id))return;const g=DB.game,fls=hasF2(h)?[1,2]:[1];
-  const row=fl=>{const u=camUntil(h,fl),on=u>Date.now();return `<div class="camrow"><span><b>${fl===2?'🛏️ 民宿':'🏠 一樓'}</b><small>${on?`監視中・到 ${new Date(u).toLocaleDateString('zh-TW',{month:'numeric',day:'numeric'})} ${new Date(u).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false})}`:'還沒裝'}</small></span><button class="primary" data-cam="${fl}" ${(g.coins||0)>=CAM_P?'':'disabled'}>${on?'續租':'租'} 7 天 🪙${CAM_P}</button></div>`};
+  const row=fl=>{const u=camUntil(h,fl),on=u>Date.now();return `<div class="camrow"><span><b>${fl===2?'🛏️ ':'🏠 '}${esc(flName(h,fl))}</b><small>${on?`監視中・到 ${new Date(u).toLocaleDateString('zh-TW',{month:'numeric',day:'numeric'})} ${new Date(u).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false})}`:'還沒裝'}</small></span><button class="primary" data-cam="${fl}" ${(g.coins||0)>=CAM_P?'':'disabled'}>${on?'續租':'租'} 7 天 🪙${CAM_P}</button></div>`};
   openModal(`<div style="text-align:center"><img src="${CAM_IMG}" alt="" style="width:80px"><h3>📹 毛很多寵物監視器</h3></div>
     <p class="lead">裝在天花板上，家裡<b>有小偷闖進來</b>或<b>地上掉了錢</b>都會推播通知你（每天最多 5 則，半夜 11 點到早上 8 點不吵你）。<br>有監視器的那一層，小偷會待比較久（30 分鐘），比較來得及回家報警。<br><small>⚠️ 只會通知，不會擋住小偷；對扒手、詐騙集團沒有用</small></p>
     ${fls.map(row).join('')}<div class="row2" style="margin-top:12px"><button data-close>關閉</button></div>`);
   $('#sheet').querySelectorAll('[data-cam]').forEach(b=>b.onclick=async()=>{const fl=+b.dataset.cam;if((g.coins||0)<CAM_P)return toast(`金幣不夠，要 🪙${CAM_P}`);
     g.coins-=CAM_P;save();updTix&&updTix();b.disabled=true;
-    try{const r=await call('camRent',Object.assign(cred(),{houseId:h.id,fl}));h.cam=r.cam;sfx('coin');toast(`📹 ${fl===2?'民宿':'一樓'}的監視器裝好了！`);camSheet();if($('#f2v'))renderF2();else renderFloor()}
+    try{const r=await call('camRent',Object.assign(cred(),{houseId:h.id,fl}));h.cam=r.cam;sfx('coin');toast(`📹 ${flName(h,fl)}的監視器裝好了！`);camSheet();if($('#f2v'))renderF2();else renderFloor()}
     catch(e){g.coins+=CAM_P;save();updTix&&updTix();b.disabled=false;toast(e.message)}})}
 // 👛 扒手和詐騙集團：點旅客時隨機遇到（每人每天最多 1 次），被拿走 🪙100～300，旅客馬上跑走
 //    10 分鐘內在別人家（一樓或民宿）找到牠、點牠就能抓回來：拿回被拿走的錢＋檢舉獎金 🪙100～300
@@ -8187,7 +8188,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v4.15';
+const APP_VER='v4.16';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -8199,6 +8200,6 @@ function checkUpdate(){
 setTimeout(checkUpdate,2000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 </script>
-<script src="mansion.js?v=4.14"></script>
+<script src="mansion.js?v=4.16"></script>
 </body>
 </html>
