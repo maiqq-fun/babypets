@@ -1,4 +1,4 @@
-/* 毛很多・豪宅（v4.03）
+/* 毛很多・豪宅（v4.04）
  * 家升級成豪宅後，進家會開這個畫面（#mhv，蓋在原本的家上面）。一樓、二樓各是一排「格」（每格寬 750），左右滑動。
  * 資料：house.mh＝{st,rev,r:[一樓格子,二樓格子],own,inn}；物件 house.mi0（一樓）、house.mi1（二樓）。後端動作 mhUp／mhSave／mhRent／mhRenew。
  * 原本家裡的功能（餵飯、便便、錢袋、禮物、聖誕樹、委託、來玩的毛孩…）沿用 index.html 的程式：
@@ -29,7 +29,7 @@ const isCab=k=>/^cab_/.test(k),isWsh=k=>/^wsh_/.test(k),isStair=k=>/^st_/.test(k
 const cabId=k=>k.slice(4),wshId=k=>k.slice(4),isWfr=k=>/^wfr_/.test(k),isWcb=k=>/^wcb_/.test(k),isXt=k=>k==='xtree',isNeon=k=>k==='neon',fixed=k=>isStair(k)||isXt(k)||isNeon(k)||/^nb_/.test(k);
 Object.keys(WCB).forEach(k=>{TIERS['wcb_'+k]=WCB[k].y.map(v=>v/100)});
 const NAT={};   // 遊戲玩具圖的長寬比（載入後量）
-function img(k){if(D.AR[k])return A+k+'.webp';if(isWfr(k)||isWcb(k))return `assets/${k}.webp`;if(isXt(k))return 'assets/xt_tree.webp';if(isCab(k))return showCabImg(cabId(k));if(isWsh(k))return `assets/wsh_${wshId(k)}.webp`;return itemSrc(k)}
+function img(k){if(D.AR[k])return A+k+'.webp'+(/^w3_\d+b?$/.test(k)?'?v=2':'');if(isWfr(k)||isWcb(k))return `assets/${k}.webp`;if(isXt(k))return 'assets/xt_tree.webp';if(isCab(k))return showCabImg(cabId(k));if(isWsh(k))return `assets/wsh_${wshId(k)}.webp`;return itemSrc(k)}
 function ar(k){if(isXt(k))return 1/XT_AR;if(isNeon(k))return NEONAR;if(isWfr(k))return (WFR[k.slice(4)]||{}).a||.8;if(isWcb(k))return (WCB[k.slice(4)]||{}).a||1;if(isBowl(k)){const n=k.split('_')[1];return D.AR['bw_'+n+'e']||1}if(D.AR[k])return D.AR[k];if(isCab(k))return (SHOW_CABS[cabId(k)]||{}).a||.8;if(isWsh(k))return (WSH[wshId(k)]||{}).a||3.5;return NAT[k]||1}
 function nm(k){if(NAME[k])return NAME[k];if(isCab(k))return (SHOW_CABS[cabId(k)]||{}).n||'展示櫃';if(isWsh(k))return (WSH[wshId(k)]||{}).n||'層板';return (ITEMS[k]||{}).name||'東西'}
 function szOf(k){if(isXt(k)){const h=M&&houseRaw(M.hid);return 330*((h&&h.xt&&+h.xt.s)||1.15)}if(isNeon(k))return 260;if(isWfr(k))return 150;if(isWcb(k))return 240;if(SZ[k])return SZ[k]*(OLDT(k)?.72:1);if(isCab(k))return 175;if(isWsh(k))return 230;const it=ITEMS[k]||{};return 80*(+it.sz||1)}
