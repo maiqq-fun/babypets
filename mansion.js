@@ -1,4 +1,4 @@
-/* 毛很多・豪宅（v4.06）
+/* 毛很多・豪宅（v4.07）
  * 家升級成豪宅後，進家會開這個畫面（#mhv，蓋在原本的家上面）。一樓、二樓各是一排「格」（每格寬 750），左右滑動。
  * 資料：house.mh＝{st,rev,r:[一樓格子,二樓格子],own,inn}；物件 house.mi0（一樓）、house.mi1（二樓）。後端動作 mhUp／mhSave／mhRent／mhRenew。
  * 原本家裡的功能（餵飯、便便、錢袋、禮物、聖誕樹、委託、來玩的毛孩…）沿用 index.html 的程式：
@@ -183,6 +183,7 @@ function open(hid){const h=houseRaw(hid);if(!on(h))return;const same=M&&M.hid===
     const n=document.createElement('div');n.className='nt';Fl.div.appendChild(n);world.appendChild(Fl.div)});
   M.F.forEach((Fl,fi)=>{fixLanding(fi);paint(fi);Fl.it.forEach(drawItem)});
   xtEnsure();bindUI();fit();petsInit();live();go(0,0);bar();menu();top();if(typeof isNight==='function'&&isNight())world.classList.add('night');
+  clearInterval(M.fk);let fkT=0;M.fk=setInterval(()=>{if(!$m('#mhv')||!M)return clearInterval(M&&M.fk);if(document.hidden||M.edit)return;fkT++;const fi=M.cur,F=M.F[fi];(F.it||[]).forEach((t,i)=>{const k=(ITEMS[t.k]||{}).fxk;if(!k||!t.el)return;const w=itemW(t),x=t.x,y=t.y-w*.8;if(k==='bubble'){if(fkT%2)return;for(let n=0;n<2;n++){const b=document.createElement('div');b.className='bub';const s=(10+Math.random()*14)*1.6;Object.assign(b.style,{left:(x+Math.random()*60-20)+'px',top:y+'px',width:s+'px',height:s+'px',zIndex:9400});b.style.setProperty('--dx',(Math.random()*80-40)+'px');F.div.appendChild(b);setTimeout(()=>b.remove(),3200)}}else if(k==='cloud'&&(fkT+i)%6===0)fx(fi,'☁️',x,y);else if(k==='heart'&&(fkT+i)%8===0)fx(fi,'💕',x,y);else if(k==='squawk'&&(fkT+i)%9===0)fx(fi,'嘎！',x,y);else if(k==='notes'&&(fkT+i)%5===0)fx(fi,'🎵',x+10,y);else if(k==='tick'&&(fkT+i)%10===0)fx(fi,'噹～',x,y-30)})},1000);
   clearInterval(M.tk);M.tk=setInterval(()=>{if(!$m('#mhv'))return clearInterval(M&&M.tk);live();bar();top()},20000);
   cancelAnimationFrame(LOOP);LAST=performance.now();LOOP=requestAnimationFrame(loop);stopHome()}
 function stopHome(){setTimeout(()=>{try{if(M)cancelAnimationFrame(raf)}catch(e){}},0)}   // 豪宅開著的時候，底下舊房間的動畫先停（省電）
