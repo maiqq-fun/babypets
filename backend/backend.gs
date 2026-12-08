@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v95
+ * 毛很多 babypets 後端・整理版 v96
+ * v96：🛁 毛孩洗澡：新動作 bathPet（記洗澡時間 bathAt；距離上次洗澡超過 12 小時才給 🪙300）。
  * v95：🏰 12/7 下午 v4.00 那版升級成豪宅的家，舊展示間牆上的相框、壁櫃（含裡面的東西）、霓虹燈、民宿牆上的層板／相框、展示間倉庫沒搬過來 → 新動作 mhOld 給前端一次舊資料（getState 帶 mhNeed），前端補回二樓牆上／背包。
  * v94：🧱 豪宅壁紙、護牆板分開存（格子多存 wb）；每格菜圃款式（pp）也存得起來（原本重開會不見）。
  * v93：🦹 小偷也會去豪宅（偷一樓、二樓地上的家具玩具，抓到放回原位）；豪宅物件可以存霓虹燈的字和顏色。
@@ -88,7 +89,7 @@
  */
 
 // ================= 設定 =================
-const NUM = ['slot','style','no','createdAt','poopAt','at','kg','cost','amount','nextNo','lastFed','meals','treatN','wakeUntil','until','amt','seen','on','pushAt'];
+const NUM = ['slot','style','no','createdAt','poopAt','at','kg','cost','amount','nextNo','lastFed','meals','treatN','wakeUntil','bathAt','until','amt','seen','on','pushAt'];
 const SHEET_NAMES = ['players','houses','pets','weights','medical','expenses','notes','feed','meta','tlogs','letters','adminmail'];
 const HOUR_ = 3600000, DAY_ = 86400000, TW_ = 8 * HOUR_;
 const FLOOR = { x0: 150, x1: 710, y0: 890, y1: 1170 };
@@ -1181,6 +1182,15 @@ const ACTIONS = {
     addInbox_(guestOwner_(p.id, me.id));
     popAdd_(me.id, p.id, 2);
     return true;
+  },
+  bathPet(req) {
+    const me = resident_(req), p = get_('pets', req.petId);
+    if (!p) throw new Error('找不到這隻毛孩');
+    const now = Date.now(), old = +p.bathAt || 0;
+    p.bathAt = now; put_('pets', p);
+    feed_(`${me.nick} 幫 ${p.name} 洗了香香澡 🛁`);
+    addInbox_(guestOwner_(p.id, me.id));
+    return { bathAt: now, coin: now - old > 12 * HOUR_ ? 300 : 0 };
   },
   wakePet(req) {
     resident_(req);
