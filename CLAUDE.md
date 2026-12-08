@@ -13,7 +13,9 @@
 2. **只改前端**：開 PR → 合併到 main → `git fetch origin main && git merge --ff-only origin/main && git push`。
    - PR：`gh api repos/maiqq-fun/babypets/pulls -f title=... -f head=claude/pensive-cori-8irdtv -f base=main -F body=@檔案`
    - 合併：`gh api -X PUT repos/maiqq-fun/babypets/pulls/N/merge -f merge_method=merge`（遇到 405 等幾秒再試）
-3. **有改後端**：前端先只 commit 到分支、不要合併；把新的 `backend/backend.gs` 也 commit（備份），並另存一份 `毛很多後端_vXX.gs` 傳給島主。等島主說「後端好了」才合併前端。
+3. **有改後端**：前端先只 commit 到分支、不要合併；另存一份 `毛很多後端_vXX.txt` 傳給島主貼上部署。等島主說「後端好了」才合併前端。
+   - ⚠️ 島主有兩個 Claude 帳號一起合作：後端一改好，**馬上**把新的 `backend/backend.gs` 單獨開 PR 合併到 main（不用等前端、不用等島主部署），另一個帳號才拿得到最新後端。PR／commit 寫清楚「後端 vXX（島主還沒部署）」。
+   - 開工前先 `git fetch origin main` 看 `backend/backend.gs` 開頭的版本號，有可能另一個帳號剛改過；要在最新版上改，版本號接著 +1。
 4. 島主偏好：一次想改的事先記著再一起改，減少更新後端的次數；畫面改動先給截圖確認。
 
 ## 檢查與測試
