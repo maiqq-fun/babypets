@@ -4159,7 +4159,7 @@ function missionsSheet(){
   $('#toshop').onclick=()=>shopSheet();
 }
 function rollPack(h){
-  const g=DB.game,own=owned(h.id),left=CARDS.filter(c=>c.r!=='H'&&!c.off&&!own.has(c.id));g.pity=(g.pity||0)+1;
+  const g=DB.game,own=owned(h.id),left=h.mh?[]:CARDS.filter(c=>c.r!=='H'&&!c.off&&!own.has(c.id));g.pity=(g.pity||0)+1;   // v4.30：豪宅的家抽不到房間背景
   let type;
   if(g.pity>=10)type=left.length?'room':'limited';
   else{const w={treat:42,toy:28,room:left.length?15:0,limited:5,acc:accLeft(h.id).length?12:0,coin:18,cab:hasShow(h)?10:0};let x=Math.random()*Object.values(w).reduce((a,b)=>a+b,0);for(const k in w){if((x-=w[k])<0){type=k;break}}}
@@ -4181,7 +4181,7 @@ setTimeout(preloadPack,2500);
 function packNotice(go){openModal(`<div style="text-align:center"><div style="font-size:44px">🎉</div><h3>房間都收集完了！</h3><p class="lead">這次卡包會抽到零食、玩具或配件喔</p></div><div class="row2"><button data-close>先不要</button><button class="primary" id="pkgo">好，開卡包</button></div>`);$('#pkgo').onclick=()=>{closeModal();go()}}
 function openPack(o){o=o||{};
   const h=myHouse();if(!h||(!o.free&&DB.game.tickets<1))return;
-  if(!o.ok&&CARDS.filter(c=>c.r!=='H').every(c=>owned(h.id).has(c.id)))return packNotice(()=>openPack(Object.assign({},o,{ok:1})));
+  if(!o.ok&&!h.mh&&CARDS.filter(c=>c.r!=='H').every(c=>owned(h.id).has(c.id)))return packNotice(()=>openPack(Object.assign({},o,{ok:1})));
   const R=rollPack(h);if(!o.free)DB.game.tickets--;
   let face,cap,rc,glow,ftxt='',rar='N';
   if(R.type==='room'){const c=R.card;rar=c.r;const own=owned(h.id);own.add(c.id);DB.owned[h.id]=[...own];rc=RAR[c.r].color;glow=RAR[c.r].glow;
@@ -8258,7 +8258,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v4.29';
+const APP_VER='v4.30';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
