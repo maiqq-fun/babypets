@@ -2817,12 +2817,12 @@ function renderHome(){
 $('#back').onclick=()=>{if(window.MH)MH.close();cancelAnimationFrame(raf);pkOff();xtTipOff();home=null;placing=null;$('#home').classList.remove('placing');if($('#gcancel'))$('#gcancel').remove();if(ONLINE){sync(true);pingWhere()}$('#home').classList.add('hidden');$('#island').classList.remove('hidden');renderIsland();renderFoot();window.scrollTo(0,0)};
 // ---------- 留言板 ----------
 // v2.74：右邊那排按鈕上面加一個三角形，可以整排收起來看完整的便條（平常是開著的，換一個家就再打開）
-const FT={fold:false,hid:null};
+const FT={get fold(){try{return localStorage.getItem('mhd_ft')==='1'}catch(e){return false}},set fold(on){try{localStorage.setItem('mhd_ft',on?'1':'0')}catch(e){}},hid:null};   // v4.35：右邊選單收起來會記住（換家、豪宅都一樣）
 setTimeout(()=>{const ft=document.getElementById('famtools');if(ft&&window.MutationObserver)new MutationObserver(()=>famTog()).observe(ft,{childList:true})},0);
 function famTog(){const ft=$('#famtools');if(!ft)return;const n=ft.querySelectorAll('.act:not(.ftog)').length;let t=ft.querySelector('.ftog');if(!n){if(t)t.remove();return}
   if(!t){t=document.createElement('button');t.className='act ftog noic';t.onclick=e=>{e.stopPropagation();FT.fold=!FT.fold;famTog()}}if(ft.firstElementChild!==t)ft.prepend(t);
   ft.classList.toggle('fold',FT.fold);t.innerHTML=`<img src="assets/icon_tri_d.webp" alt="">${FT.fold?'<span>展開</span>':''}`;t.setAttribute('aria-label',FT.fold?'展開按鈕':'收起按鈕')}
-function renderBoard(){if(home&&FT.hid!==home.id){FT.hid=home.id;FT.fold=false}famTog();
+function renderBoard(){if(home&&FT.hid!==home.id){FT.hid=home.id}famTog();
   const h=house(home.id),B=BOARDS[h.room]||BOARDS.basic1,ins=10;
   const b=$('#board');Object.assign(b.style,hp(B[0]+ins,B[1]+ins),{width:((B[2]-B[0]-2*ins)/RW*100)+'%',height:((B[3]-B[1]-2*ins)/RH*100)+'%'});
   b.classList.toggle('wantb',isShopH(h));$('#addnote').style.display=isShopH(h)?'none':'';if(isShopH(h)){$('#notebook').style.display='none';return wantBoard(b,h)}
@@ -8259,7 +8259,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v4.34';
+const APP_VER='v4.35';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -8271,6 +8271,6 @@ function checkUpdate(){
 setTimeout(checkUpdate,2000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 </script>
-<script src="mansion.js?v=4.34"></script>
+<script src="mansion.js?v=4.35"></script>
 </body>
 </html>
