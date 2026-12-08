@@ -1,0 +1,11 @@
+const H=require('./h.js');(async()=>{const {br,pg}=await H();await H.ready(pg);
+const st=()=>pg.evaluate(()=>({mhMenu:!!document.querySelector('#mhv')&&document.querySelector('#mhMenu').classList.contains('fold'),mhLeft:!!document.querySelector('#mhv')&&document.querySelector('#mhv .lcol').classList.contains('fold'),famtools:!!document.querySelector('#famtools.fold'),heads:!!document.querySelector('#petheads.fold')}));
+console.log('豪宅 一開始',await st());
+await pg.click('#mhMT');await pg.click('#mhHT');console.log('豪宅 收起後',await st());
+await pg.evaluate(()=>{MH.close();openHome('h2')});await pg.waitForTimeout(1500);console.log('別人家',await st());
+await pg.evaluate(()=>{document.querySelector('#famtools .ftog').click();document.querySelector('#petheads .phtog')&&document.querySelector('#petheads .phtog').click()});await pg.waitForTimeout(300);console.log('別人家 展開後',await st());
+await pg.evaluate(()=>openHome('h1'));await pg.waitForTimeout(2000);console.log('回豪宅',await st());
+await pg.evaluate(()=>{MH.close();openHome('h2')});await pg.waitForTimeout(1500);
+await pg.evaluate(()=>{document.querySelector('#famtools .ftog').click();document.querySelector('#petheads .phtog')&&document.querySelector('#petheads .phtog').click()});await pg.waitForTimeout(300);console.log('別人家 收起',await st());
+await pg.evaluate(()=>openHome('h1'));await pg.waitForTimeout(2000);console.log('回豪宅',await st());
+await br.close()})();
