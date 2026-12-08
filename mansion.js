@@ -409,7 +409,7 @@ function cabView(t){const fam=isFamily(M.hid);openModal(`<h3>${esc(nm(t.k))}</h3
 function cabEdit(t){if(!isFamily(M.hid))return;t.cf=t.cf||[];while(t.cf.length<20)t.cf.push('');
   openModal(`<h3>放公仔・${esc(nm(t.k))}</h3><p class="lead">點空格放進背包裡的公仔或小玩具；點已經放的可以收回背包</p><div style="max-width:300px;margin:0 auto" id="mhCB">${cabHTML(cabId(t.k),t.cf,true,true,-1)}</div><div class="row2"><button data-close>好了</button></div>`);
   $m('#mhCB').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(t.cf[i]){bagAdd(t.cf[i],1);t.cf[i]='';drawItem(t);saveSoon();return cabEdit(t)}
-    const L=Object.keys(bag()).filter(id=>(bag()[id]||0)>0&&ITEMS[id]&&ITEMS[id].kind==='toy'&&!ITEMS[id].mho&&(+ITEMS[id].sz||1)<=1.3);if(!L.length)return toast('背包裡沒有可以放的公仔、小玩具');
+    const L=Object.keys(bag()).filter(id=>(bag()[id]||0)>0&&ITEMS[id]&&(ITEMS[id].kind==='fig'||ITEMS[id].kind==='toy'&&!ITEMS[id].mho&&(+ITEMS[id].sz||1)<=1.3)).sort((a,b)=>(ITEMS[b].kind==='fig')-(ITEMS[a].kind==='fig'));if(!L.length)return toast('背包裡沒有可以放的公仔、小玩具');
     openModal(`<h3>放哪一個？</h3><div class="shopgrid">${L.map(id=>`<button class="si pick" data-id="${id}">${itemIcon(id,'big')}<span class="sn">${esc(ITEMS[id].name)}</span><small>背包 ${bag()[id]}</small></button>`).join('')}</div><div class="row2"><button id="mhCBk">← 回去</button></div>`);
     $m('#mhCBk').onclick=()=>cabEdit(t);document.querySelectorAll('#sheet [data-id]').forEach(x=>x.onclick=()=>{bagAdd(x.dataset.id,-1);t.cf[i]=x.dataset.id;drawItem(t);saveSoon();cabEdit(t)})})}
 // ---------- 加東西 ----------

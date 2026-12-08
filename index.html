@@ -1627,6 +1627,7 @@ function load(){
 let pushT;
 let lastPush='';
 function save(){
+  if(DB.game&&typeof DB.game.coins==='number'&&DB.game.coins!==Math.round(DB.game.coins))DB.game.coins=Math.round(DB.game.coins)||0;
   try{if(ONLINE)localStorage.setItem(OKEY,JSON.stringify({me:DB.me,game:DB.game}));else localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('手機空間不夠，這次的變更可能沒存到')}
   // v1.82：遊戲資料真的有變才送到小島（原本每次 save 都送，連每 45 秒同步一次也送 → 小島很忙）
   if(ONLINE&&DB.me){clearTimeout(pushT);pushT=setTimeout(()=>{const j=JSON.stringify([DB.me.nick,DB.game]);if(j===lastPush)return;api('savePlayer',{player:{id:DB.me.id,nick:DB.me.nick,game:DB.game}}).then(()=>{lastPush=j}).catch(()=>{})},1500)}
@@ -4152,7 +4153,7 @@ function missionsSheet(){
   <div class="coll">${ROOMS.map(([k,n])=>`<div class="mini" style="--rc:#d8c8b4" title="${n}（初始）"><div class="art"><img src="${roomImg(k)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></div><em>初始</em></div>`).join('')}
   ${CARDS.filter(c=>(c.r!=='H'&&!c.off)||own.has(c.id)).map(c=>{const o=own.has(c.id);return `<div class="mini ${o?'':'locked'}" style="--rc:${RAR[c.r].color}" title="${o?c.name:'未收集'}"><div class="art">${cardArt(c)}</div>${o?'':'<span>？</span>'}</div>`}).join('')}</div>
   <div class="hint">外框：<span style="color:${RAR.N.color}">■ 普通</span>　<span style="color:${RAR.R.color}">■ 稀有</span>　<span style="color:${RAR.SSR.color}">■ 超稀有</span>${CARDS.some(c=>c.r==='H'&&own.has(c.id))?`　<span style="color:${RAR.H.color}">■ 限定款</span>`:''}・在「⚙️ 家」可以換房間</div></div>
-  <div class="sec"><h4>✨ 限定玩具</h4><div class="shopgrid">${Object.entries(ITEMS).filter(([,i])=>i.limited).map(([id,i])=>`<div class="si ${bag()[id]||(h.toys||[]).some(t=>t.item===id)||(h.toys2||[]).some(t=>t.item===id)?'':'locked2'}">${itemIcon(id,'big')}<div class="sn">${i.name}</div></div>`).join('')}</div></div>`:''}
+  <div class="sec"><h4>✨ 限定玩具</h4><div class="shopgrid">${(HF=>Object.entries(ITEMS).filter(([,i])=>i.limited&&!i.honor&&i.kind==='toy').map(([id,i])=>`<div class="si ${bag()[id]||HF.has(id)?'':'locked2'}">${itemIcon(id,'big')}<div class="sn">${i.name}</div></div>`).join(''))(new Set(houseFigs(h)))}</div></div>`:''}
   <div class="row2" style="margin-top:14px"><button data-close>關閉</button></div>`);
   $('#draw').onclick=()=>{closeModal();openPack()};
   $('#toshop').onclick=()=>shopSheet();
@@ -7626,7 +7627,7 @@ setInterval(()=>{if(!home||$('#home').classList.contains('hidden')||document.hid
 // ================= 狀態列（等級・經驗・金幣） =================
 function hudHTML(v){const lv=v.lv,xp=v.xp;return `<span class="hlv"><img src="assets/lv_badge.webp" alt="" onerror="this.remove()"><b class="lvv d${String(lv).length}">${lv}</b></span><span class="xpw"><span class="xpl"><img src="assets/icon_xp.webp" alt="" onerror="this.remove()"><b class="xpv">${xp}</b> / ${xpNeed(lv)}</span><span class="xpb"><i style="width:${Math.min(100,xp/xpNeed(lv)*100)}%"></i></span></span><span class="cn"><img src="assets/icon_coin.webp" alt="" onerror="this.remove()"><b class="cnv">${v.coins}</b></span>${DB.dbl===todayTW()?'<span class="dbl">×2</span>':''}`}
 let HUDV=null,hudHold=0,hudT=null;
-function updHud(){const g=DB.game||{},T={coins:g.coins||0,xp:g.xp||0,lv:g.lv||1};
+function updHud(){const g=DB.game||{};if(typeof g.coins==='number'&&g.coins!==Math.round(g.coins))g.coins=Math.round(g.coins)||0;const T={coins:g.coins||0,xp:g.xp||0,lv:g.lv||1};
   if(!DB.me){document.querySelectorAll('.hud').forEach(h=>h.style.display='none');return}
   const F=HUDV||T;document.querySelectorAll('.hud').forEach(h=>{h.style.display='';h.innerHTML=hudHTML(F)});
   if(!HUDV||(F.coins===T.coins&&F.xp===T.xp&&F.lv===T.lv)){HUDV=T;if(HUDV!==F)document.querySelectorAll('.hud').forEach(h=>h.innerHTML=hudHTML(T));return}
@@ -7658,7 +7659,7 @@ new MutationObserver(()=>{$('#hback').style.backgroundImage=`url(${$('#roombg').
   const b=document.createElement('button');b.className='hud hudH noic';b.id='hudH';b.setAttribute('aria-label','等級與金幣');$('#hudslot').appendChild(b);
   [a,b].forEach(x=>x.onclick=()=>{if(DB.me)missionsSheet()});updHud()})();
 $('#homewrap').appendChild($('#foot'));
-const updTix0=updTix;updTix=function(){updTix0();updHud()};
+const updTix0=updTix;updTix=function(){const g=DB.game;if(g&&typeof g.coins==='number'&&g.coins!==Math.round(g.coins)){g.coins=Math.round(g.coins)||0;save()}updTix0();updHud()};
 
 // ================= 👑 島主 =================
 function setHname(h){const mh=myHouse();$('#gohome').style.display=mh&&h&&mh.id!==h.id?'':'none';$('#hname').innerHTML=`<b>${esc(h.name)}</b>${h.motto?`<small>${esc(h.motto)}</small>`:''}`}
@@ -7905,7 +7906,7 @@ drawWx();loadWx();setInterval(loadWx,30*60e3);
   addEventListener('resize',()=>apply())})();
 
 // ================= 獎勵共用 =================
-function grant(x,c,from){const g=DB.game;g.xp=(g.xp||0)+x;g.coins=(g.coins||0)+c;g.lv=g.lv||1;let up=0;while(g.xp>=xpNeed(g.lv)){g.xp-=xpNeed(g.lv);g.lv++;g.tickets++;g.coins=(g.coins||0)+LV_BONUS;up++}
+function grant(x,c,from){const g=DB.game;c=Math.round(+c||0);x=Math.round(+x||0);g.xp=(g.xp||0)+x;g.coins=(g.coins||0)+c;g.lv=g.lv||1;let up=0;while(g.xp>=xpNeed(g.lv)){g.xp-=xpNeed(g.lv);g.lv++;g.tickets++;g.coins=(g.coins||0)+LV_BONUS;up++}
   save();updTix();if(x||c){if(c)sfx('coin');flyReward(x,c,from)}if(up)setTimeout(()=>{toast(`🎉 升到 Lv.${g.lv}！送你 ${up} 張抽卡券 🎟️＋🪙${up*LV_BONUS}`);sfx('levelup')},900)}
 function randItems(kind,n){const L=Object.entries(ITEMS).filter(([,i])=>i.kind===kind&&!i.limited&&!i.off&&!i.bday).map(([id])=>id);const out=[];for(let i=0;i<n;i++)out.push(L[Math.floor(Math.random()*L.length)]);return out}
 
@@ -8257,7 +8258,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v4.28';
+const APP_VER='v4.29';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
