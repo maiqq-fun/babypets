@@ -18,7 +18,7 @@ Object.keys(SHOW_CABS).forEach(k=>{ITEMS['cab_'+k]={name:'展示櫃・'+SHOW_CAB
 Object.keys(WFR).forEach(k=>{ITEMS['wfr_'+k]={name:'相框・'+WFR[k].n,emo:'🖼️',kind:'toy',price:0,sz:1,cat:'furn',img:`assets/wfr_${k}.webp`,mho:1}});
 Object.keys(WCB).forEach(k=>{ITEMS['wcb_'+k]={name:'壁櫃・'+WCB[k].n,emo:'🗄️',kind:'toy',price:0,sz:1.5,cat:'furn',img:`assets/wcb_${k}.webp`,mho:1}});
 Object.keys(WSH).forEach(k=>{ITEMS['wsh_'+k]={name:'層板・'+WSH[k].n,emo:'🪵',kind:'toy',price:0,sz:1.5,cat:'furn',img:`assets/wsh_${k}.webp`,mho:1}});
-const NAME=D.NAME,SZ=D.SZ,SURF=D.SURF,MOUNT=D.MOUNT,PERCH=D.PERCH,LIGHT=D.LIGHT,FLAT=D.FLAT,TIERS=D.TIERS,HOLE=D.HOLE;
+const TIW=k=>/^sh4_/.test(k)?.39:/^sh5_/.test(k)?.35:.4;const NAME=D.NAME,SZ=D.SZ,SURF=D.SURF,MOUNT=D.MOUNT,PERCH=D.PERCH,LIGHT=D.LIGHT,FLAT=D.FLAT,TIERS=D.TIERS,HOLE=D.HOLE;
 const MH_LOOK=['a1','a2','a3','a4','a5','a6','a7','a8','a9','b1','b2','b3','b4','b5','b6','b7','b8','b9','c1','c2','c3','c4','c5','c6','c7','c8','c9'];
 const MH_LOOKN=['法式花園','草莓莊園','薔薇城堡','海邊別墅','星空宅邸','櫻花和風','蜂蜜熊屋','雲朵彩虹','聖誕雪屋','外星 UFO','機器人工廠','童話城堡','雪熊小屋','紫藤石屋','櫻花樹屋','海底宮殿','玻璃溫室','蛋糕城堡','電競貓窩','天文台','貝殼海洋','熱帶度假','森林樹屋','遊樂園','蒸氣龐克','水晶宮','日式神社'];
 const TYPES=[['live','客廳'],['room','房間'],['kitchen','廚房'],['bath','廁所'],['study','書房'],['inn','民宿'],['show','展示間']],TN=Object.fromEntries(TYPES);TN.farm='農田';
@@ -241,7 +241,7 @@ function itemHTML(t){const k=t.k;
   const an=(ITEMS[k]||{}).an;if(an&&!flatOf(k))return `<span class="ii ai"><img src="${img(k)}" alt=""></span>`;
   return `<img src="${img(k)}" alt="">`}
 function itemW(t){const mt=mountOf(t.k),s=t.s||1;
-  if(t.o&&TIERS[t.o.k]&&t.tr!=null){const b=t.o,L=TIERS[b.k],i=t.tr,g=(i>0?L[i]-L[i-1]:L[0]-.07)*hOf(b)*.9,base=szOf(t.k)*s*depth(b.y)*MUL;return Math.min(base,g*ar(t.k)*s,isWcb(b.k)?itemW(b)*.26*s:1e9)}
+  if(t.o&&TIERS[t.o.k]&&t.tr!=null){const b=t.o,L=TIERS[b.k],i=t.tr,g=(i>0?L[i]-L[i-1]:L[0]-.07)*hOf(b)*.9,base=szOf(t.k)*s*depth(b.y)*MUL;return Math.min(base,g*ar(t.k)*s,isWcb(b.k)?itemW(b)*.26*s:1e9,itemW(b)*TIW(b.k)*1.84)}
   if(t.o&&isWsh(t.o.k)){const sw=szOf(t.o.k)*(t.o.s||1);return Math.min(szOf(t.k)*s*.5*MUL,sw*.19*s)}
   if(t.o){let b=t.o;while(b.o)b=b.o;return szOf(t.k)*s*(isWsh(b.k)?.5*MUL:mountOf(b.k)?1:depth(b.y)*MUL)}
   return szOf(t.k)*(isStair(t.k)||mt?1:depth(t.y)*MUL)*s}
@@ -262,7 +262,7 @@ const PHT={};
 function phSm(u){u=String(u||'');return /^https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]+$/.test(u)?u+'=w360':u}
 function phRetry(t){const el=t.el&&t.el.querySelector('.pfp,.pml');if(!el)return;const u=phSm(t.ph||'');if(!u||u.startsWith('data:'))return;const k=t.i+u;if(PHT[k])return;PHT[k]=1;let n=0;const go=src=>{const im=new Image();im.onload=()=>{if(src!==u&&el.isConnected)el.style.backgroundImage=`url(${src})`};im.onerror=()=>{if(++n>3)return;const raw=u.replace(/=w\d+$/,'');setTimeout(()=>go([raw,u.replace(/=w\d+$/,'=w400'),raw+'?r='+n][n-1]),1500*n)};im.src=src};go(u)}
 function posItem(t){if(!t.el)return;const F=M.F[t.fl],mt=mountOf(t.k),Wd=itemW(t);
-  if(t.o){t.x=t.o.x+(t.dx||0);t.y=TIERS[t.o.k]&&t.tr!=null?botY(t.o)-hOf(t.o)*(1-TIERS[t.o.k][t.tr]):topOf(t.o)+(t.dy||0)}
+  if(t.o){if(TIERS[t.o.k]&&t.tr!=null&&!isWcb(t.o.k)){const m=Math.max(0,itemW(t.o)*TIW(t.o.k)-itemW(t)/2);t.dx=Math.max(-m,Math.min(m,t.dx||0))}t.x=t.o.x+(t.dx||0);t.y=TIERS[t.o.k]&&t.tr!=null?botY(t.o)-hOf(t.o)*(1-TIERS[t.o.k][t.tr]):topOf(t.o)+(t.dy||0)}
   if(t.ld){const lb=F.div.querySelector('.landlb');if(lb){Object.assign(lb.style,{left:t.x+'px',top:t.y-Wd/ar(t.k)-44+'px'})}F.landing={x:t.x-15,y:t.y-10}}
   t.el.classList.toggle('on',!!t.o);const st=t.el.style;st.transform=t.o?'translate(-50%,-100%)':mt==='c'?'translate(-50%,0)':mt==='w'?'translate(-50%,-50%)':'';st.left=t.x+'px';st.top=t.y+'px';st.width=Wd+'px';st.zIndex=zOf(t);
   const im=t.el.firstElementChild;if(im){im.style.transformOrigin='50% 100%';im.style.transform=(flatOf(t.k)?`perspective(${Math.round(Wd*1.6)}px) rotateX(${t.tp||0}deg) `:'')+(t.fp?'scaleX(-1)':'')}
@@ -563,7 +563,7 @@ async function farmAll(kind){FM={hid:M.hid};try{if(kind==='w')await farmWaterAll
 // ---------- 民宿：存錢筒、旅客 ----------
 function innSpaces(){const L=[];M.F.forEach((F,fi)=>spaces(F).forEach(sp=>{if(sp.u==='inn')L.push({fi,sp})}));return L}
 function rentOf(fi,sp){const h=house(M.hid),o=((h.mh||{}).inn||{})[fi+':'+sp.a]||null,c=comfortSp(M.F[fi],sp),at=o?+o.at:Date.now(),hrs=Math.min(INN_CAP_H,Math.max(0,(Date.now()-at)/HOUR));return {c,n:Math.floor(hrs*c/2),full:hrs>=INN_CAP_H}}
-function jars(fi){innSpaces().filter(x=>x.fi===fi).forEach(({sp})=>{const r=rentOf(fi,sp),j=document.createElement('button');j.className='mjar noic';const x=(sp.b+1)*RW-110,y=Y1+10;Object.assign(j.style,{left:x+'px',top:y+'px',zIndex:Math.round(y)});
+function jars(fi){innSpaces().filter(x=>x.fi===fi).forEach(({sp})=>{const r=rentOf(fi,sp),j=document.createElement('button');j.className='mjar noic';const x=(sp.a+sp.b+1)*RW/2,y=Y1-5;Object.assign(j.style,{left:x+'px',top:y+'px',zIndex:Math.round(y)});
   j.innerHTML=`<img src="assets/icon_rent.webp" alt=""><b>${CO}${r.n}${r.full?' 滿了':''}</b>`;j.onclick=e=>{e.stopPropagation();collect(fi,sp)};M.F[fi].div.appendChild(j)})}
 async function collect(fi,sp){if(!isFamily(M.hid))return toast(`舒適度 ${comfortSp(M.F[fi],sp)}・旅客付的房租存在這裡`);const r=rentOf(fi,sp);if(r.n<=0)return toast(r.c?'存錢筒還是空的，晚點再來收':'民宿還沒有東西，旅客不會來住');
   const g=DB.game,h=houseRaw(M.hid);g.coins=(g.coins||0)+r.n;save();sfx&&sfx('coin');typeof updTix==='function'&&updTix();h.mh.inn=h.mh.inn||{};const bak=h.mh.inn[fi+':'+sp.a];h.mh.inn[fi+':'+sp.a]={at:Date.now()};deco(fi);toast(`收了 🪙${r.n} 房租`);
@@ -688,7 +688,7 @@ function bindUI(){
   $m('#mhSnd').onclick=e=>{e.stopPropagation();$m('#sndH').click()};$m('#mhMus').onclick=e=>{e.stopPropagation();$m('#musH').click()};try{updSndBtns();updMusBtns()}catch(e){}
   $m('#mhFl').onclick=()=>takePhoto();$m('#mhT').onclick=()=>{if(isFamily(M.hid))roomSheet(M.cur,viewRoom());else toast(house(M.hid).name)};
   $m('#mhHT').onclick=()=>{const f=$m('.lcol').classList.toggle('fold');$m('#mhHT').textContent=f?'▼':'▲'};
-  $m('#mhZi').onclick=()=>{M.Z=Math.min(ZMAX,M.Z*1.3);fit(1)};$m('#mhZo').onclick=()=>{M.Z=Math.max(zmin(),M.Z/1.3);fit(1)};$m('#mhFlr').onclick=()=>go(M.cur?0:1);flBtn();pinch();
+  $m('#mhZi').onclick=()=>{const z=M.Z;M.Z=Math.min(ZMAX,z*1.3);if(z<.999&&M.Z>1)M.Z=1;fit(1)};$m('#mhZo').onclick=()=>{const z=M.Z;M.Z=Math.max(zmin(),z/1.3);if(z>1.001&&M.Z<1)M.Z=1;fit(1)};$m('#mhFlr').onclick=()=>go(M.cur?0:1);flBtn();pinch();
   $m('#mhview').addEventListener('scroll',()=>{clearTimeout(M._ut);M._ut=setTimeout(()=>{const v=$m('#mhview');top()},120)});
   $m('#mhworld').addEventListener('pointerdown',e=>{const f=e.target.closest('.flr');if(f&&!M.edit){const fi=M.F.findIndex(F=>F.div===f);if(fi>=0&&fi!==M.cur){M.cur=fi;top()}}},true);
   $m('#mhworld').addEventListener('pointerdown',e=>{if(M.edit&&!e.target.closest('.it')){select(null);if($m('#mhSheet.pal.on'))sheetClose()}});
