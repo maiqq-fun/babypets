@@ -6364,7 +6364,7 @@ function qState(q){if(q.t==='want')return `去找${qG(q.g).n}交給他`;if(q.st=
 const qLeft=q=>q.until?Math.max(0,+q.until-Date.now()):0;
 // v3.34：委託人頭上的驚嘆號（只有已經接到的委託；隱藏委託被觸發之後才會有）、委託人現在在哪
 function qRdy(q){if(q.t==='want'){if(q.mode==='riddle')return false;const b=(DB.game&&DB.game.bag)||{};return (q.need||[]).every(([id,n])=>(b[id]||0)>=n)}return q.st===1}
-setInterval(()=>{if(document.hidden)return;document.querySelectorAll('.walker').forEach(el=>{if(el._gi!=null)qMark(el,el._gi)});qQuick()},1500);
+setInterval(()=>{if(document.hidden)return;document.querySelectorAll('.walker,.mguest').forEach(el=>{if(el._gi!=null)qMark(el,el._gi)});qQuick()},1500);
 // v3.36：小島右上、家裡下排的委託板快捷按鈕（不用每次回島民中心）；數字＝進行中的委託，綠色＝有可以交差的
 function qQuick(){const ok=!!(DB.me&&myHouse()&&DB.game),L=ok&&DB.game.qd&&DB.game.qd.d===todayTW()?qD().L:[],r=L.some(qRdy);
   [['#qbI','#qbIn'],['#qbH','#qbHn']].forEach(([b,n])=>{const B=$(b),N=$(n);if(!B)return;B.style.display=ok?'':'none';N.textContent=L.length||'';N.style.display=L.length?'':'none';N.classList.toggle('qok',r)})}
@@ -8191,7 +8191,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v4.26';
+const APP_VER='v4.27';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
