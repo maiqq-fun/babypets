@@ -1450,6 +1450,38 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
 .pkui .pkn{margin-top:2px;font-size:.9em;opacity:.7;text-align:center}
 .pkzm{position:absolute;left:8px;bottom:8px;z-index:30;display:flex;gap:4px}
 .pkzm button{width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,252,240,.72);color:#6b4a2a;font:900 17px/1 sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+/* v4.28 🛁 髒髒・洗澡 */
+.dty,.cln{position:absolute;inset:0;pointer-events:none;z-index:4}
+.dty img,.cln img{position:absolute;display:block;height:auto;pointer-events:none}
+.dty .d1{left:12%;bottom:5%;width:36%;opacity:.95}
+.dty .d2{right:10%;bottom:28%;width:27%;opacity:.92}
+.dty .stk{left:30%;top:-30%;width:40%;opacity:0;animation:dstk 2.8s ease-in-out infinite}
+.dty .fo{left:39%;top:2%;width:22%;animation:dfly 2.6s linear infinite}
+.dty .fo.f2{left:30%;top:22%;width:18%;animation-duration:3.3s;animation-direction:reverse}
+.cln img{width:26%;opacity:0;animation:dspk 1.8s ease-in-out infinite}
+.cln .s1{left:-8%;top:6%}.cln .s2{right:-8%;top:30%;animation-delay:.6s}.cln .s3{left:34%;top:-16%;animation-delay:1.2s}
+@keyframes dstk{0%{opacity:0;transform:translateY(20%) scale(.8)}35%{opacity:.85}100%{opacity:0;transform:translateY(-35%) scale(1.05)}}
+@keyframes dfly{from{transform:rotate(0deg) translateX(170%) rotate(0deg)}to{transform:rotate(360deg) translateX(170%) rotate(-360deg)}}
+@keyframes dspk{0%,100%{opacity:0;transform:scale(.5)}50%{opacity:1;transform:scale(1)}}
+.bfoam{position:absolute;left:-6%;right:-6%;bottom:24%;height:70%;pointer-events:none;z-index:6}
+.bfoam img{position:absolute;display:block;height:auto!important;pointer-events:none}
+.bfoam .fm{left:0;bottom:0;width:100%!important;animation:bfin .45s ease-out both,bfwob 1.1s ease-in-out .45s infinite alternate}
+.bfoam .fm2{left:14%;bottom:30%;width:72%!important;animation:bfin .5s ease-out .15s both,bfwob 1.3s ease-in-out .6s infinite alternate-reverse}
+.bfoam .br{left:56%;bottom:55%;width:36%!important;opacity:0;animation:bfup 1.4s ease-out .3s infinite}
+.bfoam .spl{left:18%;bottom:58%;width:40%!important;opacity:0;animation:bfspl .9s ease-out .2s infinite}
+.bfoam.out{animation:bfout .5s ease-in forwards}
+@keyframes bfin{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}
+@keyframes bfwob{from{transform:none}to{transform:scale(1.04,.95)}}
+@keyframes bfup{0%{transform:translateY(0) scale(.6);opacity:0}20%{opacity:1}100%{transform:translateY(-90%) scale(1);opacity:0}}
+@keyframes bfspl{0%{transform:scale(.5);opacity:0}30%{opacity:1}100%{transform:translateY(-30%) scale(1.1);opacity:0}}
+@keyframes bfout{to{opacity:0;transform:scale(1.1)}}
+#dirtpop{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:10px;background:#fffaf0;border:3px solid #e8b97a;border-radius:20px;padding:8px 14px 8px 8px;box-shadow:0 6px 18px rgba(80,50,20,.3);width:min(330px,88vw);animation:dpin .35s ease-out}
+#dirtpop img{width:72px;height:auto;flex:none}
+#dirtpop b{display:block;color:#6b3f1d;font-size:16px}#dirtpop small{color:#9a7350;font-size:12px}
+#dirtpop.out{animation:dpout .3s ease-in forwards}
+@keyframes dpin{from{transform:translate(-50%,-30px);opacity:0}}
+@keyframes dpout{to{transform:translate(-50%,-30px);opacity:0}}
+.pm-s.dsm{color:#9a6a2a;font-size:12px}
 </style>
 </head>
 <body>
@@ -1624,7 +1656,7 @@ async function call(action,payload,quiet){
   finally{if(!quiet){busy(false);lockSheet(false)}}
 }
 // 剛做完的動作先記在手機上，避免同步回來的舊資料把它蓋掉
-const PEND={wake:{},walk:{},home:{}},PICKED=new Set(),FED={};
+const PEND={wake:{},walk:{},home:{},bath:{}},PICKED=new Set(),FED={};
 const GONEPOOP={},GONE={},ADDS={notes:[],tlogs:[],weights:[],medical:[],expenses:[]};
 function keepLists(){const nw=Date.now();for(const id in GONE)if(nw-GONE[id]>5*60e3)delete GONE[id];
   for(const k in ADDS){ADDS[k]=ADDS[k].filter(o=>nw-o._t<5*60e3);if(!Array.isArray(DB[k]))DB[k]=[];DB[k]=DB[k].filter(x=>!GONE[x.id]);ADDS[k].forEach(o=>{if(!GONE[o.id]&&!DB[k].some(x=>x.id===o.id))DB[k].push(o)})}}
@@ -1644,7 +1676,7 @@ const cellSig=c=>c?c.c+'|'+(+c.at)+'|'+((c.w||[]).length):'';
 function keepFarm(){const nw=Date.now();for(const hid in FARMP){const h=house(hid);if(!h||!h.farm)continue;for(const i in FARMP[hid]){const o=FARMP[hid][i];h.farm.p=h.farm.p||[];
   if(o.done&&(cellSig(h.farm.p[i])===cellSig(o.c)||nw-o.done>120000)){delete FARMP[hid][i];continue}if(!o.done&&nw-o.t>120000){delete FARMP[hid][i];continue}h.farm.p[i]=o.c}}}
 function keepPending(){if(window.MH)MH.keep();keepXt();keepToys();keepShow();keepFarm();keepLists();keepReplies();keepDemon();keepWear();const nw=Date.now();for(const id in GONEPOOP)if(nw-GONEPOOP[id]>5*60e3)delete GONEPOOP[id];DB.houses.forEach(h=>{if(Array.isArray(h.poops))h.poops=h.poops.filter(x=>!GONEPOOP[x.id])});for(const id in GONEGIFT)if(nw-GONEGIFT[id]>5*60e3)delete GONEGIFT[id];DB.houses.forEach(h=>{if(Array.isArray(h.gifts)){h.gifts=h.gifts.filter(x=>!(GONEGIFT[x.id]&&!x.admin));h.gifts.forEach(x=>{if(x.admin&&GONEGIFT[x.id]&&DB.me)x.opened=[...new Set([...(Array.isArray(x.opened)?x.opened:[]),DB.me.id])]})}});const now=Date.now(),T=120000;
-  DB.pets.forEach(p=>{const w=PEND.wake[p.id];if(w&&now-w.t<T&&!(+p.wakeUntil>=w.v))p.wakeUntil=w.v;const f=FED[p.id];if(f&&now-f.t<T&&!(+p.lastFed>=f.v)){p.lastFed=f.v;p.meals=f.m;p.mealDay=f.d}});
+  DB.pets.forEach(p=>{const bp=PEND.bath[p.id];if(bp&&now-bp.t<T&&!(+p.bathAt>=bp.v))p.bathAt=bp.v;const w=PEND.wake[p.id];if(w&&now-w.t<T&&!(+p.wakeUntil>=w.v))p.wakeUntil=w.v;const f=FED[p.id];if(f&&now-f.t<T&&!(+p.lastFed>=f.v)){p.lastFed=f.v;p.meals=f.m;p.mealDay=f.d}});
   for(const pid in PEND.walk){const w=PEND.walk[pid];if(now-w.t>T)continue;DB.houses.forEach(h=>{if(h.id!==w.hid)h.guests=(h.guests||[]).filter(g=>g.petId!==pid)});const h=house(w.hid);if(h&&!(h.guests||[]).some(g=>g.petId===pid))(h.guests=h.guests||[]).push(w.g)}
   for(const pid in PEND.home){const w=PEND.home[pid];if(now-w.t>T)continue;DB.houses.forEach(h=>h.guests=(h.guests||[]).filter(g=>g.petId!==pid))}}
 // v3.12：擺玩具失敗時，把「剛擺的」從 pending 拿掉（不然同步時又冒出來、背包也退回＝多一個）；網路太慢的話先問小島到底有沒有擺上去
@@ -1758,7 +1790,7 @@ const LOCAL={
     if(g.msg){out.note={id:uid(),houseId,by:g.from,byId:g.fromId,text:'🎁 '+g.msg,color:'#ffd6a8',createdAt:Date.now()}}return out},
   placeToy({item,x,y}){return {id:uid(),item,x,y}},
   moveToy(){return true},removeToy(){return true},
-  wakePet(){return true},feedOnly({t}){feedPush(t);return true},claimInbox(){return true},
+  wakePet(){return true},bathPet({petId}){const p=pet(petId),now=Date.now(),old=+p.bathAt||0;p.bathAt=now;return {bathAt:now,coin:now-old>12*HOUR?300:0}},feedOnly({t}){feedPush(t);return true},claimInbox(){return true},
   walkPet({houseId,petId}){const p=pet(petId),h=house(houseId);const g={petId,ownerId:DB.me.id,ownerNick:DB.me.nick,until:Date.now()+WALK_MIN*60000};feedPush(`${DB.me.nick} 帶 ${p.name} 去 ${h.name} 玩 🐾`);return g},
   walkHome(){return true},
   pickCoin({dropId}){const d=(DB.drops||[]).find(x=>x.id===dropId);if(!d)throw new Error('慢了一步，錢被別人撿走了 😆');DB.drops=DB.drops.filter(x=>x.id!==dropId);const r=Math.random(),a=r<.6?5+~~(Math.random()*6):r<.85?12+~~(Math.random()*9):r<.95?25+~~(Math.random()*16):r<.99?50+~~(Math.random()*31):100+~~(Math.random()*51);const amt=a*(DB.dbl===todayTW()?2:1);feedPush(`${DB.me.nick} 在 ${house(d.houseId).name} 撿到 ${amt} 金幣 💰`);return {amt}},
@@ -2659,9 +2691,9 @@ const TWO=8*HOUR;const twMin=t=>{const d=new Date(t+TWO);return d.getUTCHours()*
 const twDay=t=>new Date(t+TWO).toISOString().slice(0,10);
 function dayStart(t){const d=new Date(t+TWO);return t-(d.getUTCHours()*60+d.getUTCMinutes())*60000-d.getUTCSeconds()*1000-d.getUTCMilliseconds()}
 function fullness(p,now){if(!p.lastFed)return 55;return clamp(Math.round(100-((now||Date.now())-p.lastFed)/HOUR*100/12),0,100)}
-function mood(p,h){const now=Date.now(),pats=(Array.isArray(p.pats)?p.pats:[]).filter(t=>now-t<3*HOUR).length;
+function mood(p,h){if(freshOf(p))return 100;const dd=dirtOf(p),now=Date.now(),pats=(Array.isArray(p.pats)?p.pats:[]).filter(t=>now-t<3*HOUR).length;
   const vis=h.visits&&h.visits.day===todayTW()?(h.visits.list||[]).length:0;
-  return clamp(35+15*Math.min(3,pats)+10*Math.min(2,vis)+8*Math.min(3,p.treatDay===todayTW()?(+p.treatN||0):0)+(fullness(p)>=50?10:-10)-10*Math.min(3,(h.poops||[]).length),0,100)}
+  return clamp(35+15*Math.min(3,pats)+10*Math.min(2,vis)+8*Math.min(3,p.treatDay===todayTW()?(+p.treatN||0):0)+(fullness(p)>=50?10:-10)-10*Math.min(3,(h.poops||[]).length)-(dd?Math.min(30,5+5*Math.floor((now-dd.t)/(4*HOUR))):0),0,100)}
 // 睡覺：所有人看到的一樣（用毛孩 id ＋ 日期 ＋ 時段決定）
 function sleepState(p,now){
   now=now||Date.now();if(petDemon(p))return null;if(p.wakeUntil&&now<+p.wakeUntil)return null;if(guestHere(p.id,now))return null;const m=twMin(now),ds=dayStart(now),day=twDay(now),id=p.id,lazy=p.trait==='愛睡',lively=p.trait==='活潑';
@@ -2673,6 +2705,38 @@ function sleepState(p,now){
     if(now>=st&&now<st+du)return {label:(b>=12&&b<16)?'午覺':'美容覺',icon:(b>=12&&b<16)?'😴':'✨',until:st+du}}
   return null;
 }
+// ---------- 🛁 毛孩髒髒・洗澡（v4.28）：每隻大約 2～3 天隨機弄髒一次（照 id＋時段算，大家看到的一樣），洗澡記 bathAt ----------
+let BATH_T0=Date.parse('2026-12-08T18:00:00+08:00');const DIRT_P=60*HOUR,BATH_FRESH=6*HOUR,BA='assets/bath/';
+const DIRT_K=[{ev:'poop',d:['p1','p2','p3'],t:['踩到大便了！','在便便上滾了一圈！','一腳踩進便便裡！']},{ev:'mud',d:['m1','m2','m3'],t:['掉進泥巴裡了！','挖土挖得全身髒兮兮！','跳進泥巴坑玩水！']},{ev:'can',d:['c1','c2','c3'],t:['吃罐頭打翻了！','把肉汁弄得滿身都是！','偷吃罐頭弄得一身黏答答！']}];
+function dirtEv(id,k){return k*DIRT_P-hash01(id+'dof')*DIRT_P+(.15+.7*hash01(id+'dk'+k))*DIRT_P}
+function dirtOf(p,now){if(!p||!p.id)return null;now=now||Date.now();let k=Math.floor((now+hash01(p.id+'dof')*DIRT_P)/DIRT_P),t=dirtEv(p.id,k);if(t>now){k--;t=dirtEv(p.id,k)}
+  if(t<BATH_T0||(+p.bathAt||0)>=t||(+p.createdAt||0)>t)return null;const K=DIRT_K[Math.floor(hash01(p.id+'dt'+k)*3)];return {t,k,K,txt:K.t[Math.floor(hash01(p.id+'dx'+k)*K.t.length)]}}
+const freshOf=p=>!!(p&&p.bathAt&&Date.now()-p.bathAt<BATH_FRESH);
+const isTub=k=>{const n=(ITEMS[k]||{}).name||'';return /浴缸|淋浴|澡盆|泡澡/.test(n)&&!/鴨|玩具|小船/.test(n)};
+// 身上的髒污＋蒼蠅＋臭臭線、洗完的閃亮亮（c＝毛孩身體的框）
+function dirtLook(c,p){if(!c)return;const d=p&&dirtOf(p),f=p&&!d&&freshOf(p),key=d?'d'+d.k:f?'f':'';if(c._dk===key)return;c._dk=key;c.querySelectorAll(':scope>.dty,:scope>.cln').forEach(e=>e.remove());if(!key)return;const s=document.createElement('span');
+  if(d){s.className='dty noic';const i=Math.floor(hash01(p.id+'da'+d.k)*3),a=d.K.d[i],b=d.K.d[(i+1)%3];s.innerHTML=`<img class="d1" src="${BA}drt_${a}.webp" alt=""><img class="d2" src="${BA}drt_${b}.webp" alt=""><img class="stk" src="${BA}stk_${1+Math.floor(hash01(p.id+'ds'+d.k)*4)}.webp" alt=""><img class="fo" src="${BA}fly_1.webp" alt=""><img class="fo f2" src="${BA}fly_3.webp" alt="">`}
+  else{s.className='cln noic';s.innerHTML=`<img class="s1" src="${BA}spk_y.webp" alt=""><img class="s2" src="${BA}spk_b.webp" alt=""><img class="s3" src="${BA}spk_p.webp" alt="">`}
+  c.appendChild(s)}
+// 浴缸上的泡泡
+function bathFoam(el,on){if(!el)return;if(on){el.querySelectorAll('.bfoam').forEach(e=>e.remove());const s=document.createElement('span');s.className='bfoam noic';s.innerHTML=`<img class="fm" src="${BA}bub_1.webp" alt=""><img class="fm2" src="${BA}bub_2.webp" alt=""><img class="br" src="${BA}bub_row.webp" alt=""><img class="spl" src="${BA}splash.webp" alt="">`;el.appendChild(s)}else el.querySelectorAll('.bfoam').forEach(e=>{e.classList.add('out');setTimeout(()=>e.remove(),500)})}
+function bathNoTub(p){openModal(`<h3>🛁 這裡沒有浴缸</h3><p class="lead">${esc(p.name)} 身上臭臭的，可是這裡沒有浴缸或淋浴間。<br>可以在家裡擺一個浴缸（商店「盥洗」分類），或帶牠去有浴缸的朋友家遛遛，在那邊洗香香。</p><div class="row2" style="margin-top:12px"><button data-close>知道了</button></div>`)}
+async function bathCall(p){if(!DB.me)return;const now=Date.now();p.bathAt=now;PEND.bath[p.id]={v:now,t:now};
+  try{const x=await call('bathPet',{playerId:DB.me.id,petId:p.id},true);if(x&&x.bathAt){p.bathAt=+x.bathAt;PEND.bath[p.id].v=+x.bathAt}
+    if(x&&x.coin>0){DB.game.coins=(DB.game.coins||0)+x.coin;save();typeof updTix==='function'&&updTix();rewardPop(0,x.coin);toast(`${p.name} 洗得香香的！拿到 🪙${x.coin}`)}else toast(`${p.name} 洗得香香的！`)}
+  catch(e){toast('洗澡沒存到：'+e.message)}}
+// 一般家：走到浴缸 → 躲進泡泡 → 香香出來
+function bathGo(r,p){if(!needMe()||r.bathing)return;const h=house(home.id),T=(h.toys||[]).filter(t=>isTub(t.item));if(!T.length)return bathNoTub(p);
+  const t=T.sort((a,b)=>Math.hypot(a.x-r.x,a.y-r.y)-Math.hypot(b.x-r.x,b.y-r.y))[0];r.bathing=1;r.anim=null;r.goal='bath';r.bt=t;r.tx=t.x;r.ty=Math.min(FLOOR.y1,t.y+6);r.fast=false;r.state='walk';petSay(r,null,'要洗澡了嗎…')}
+function bathIn(r){const p=pet(r.id),t=r.bt,te=document.querySelector(`#floor .toy[data-tid="${t.id}"]`);r.state='bath';r.el.style.visibility='hidden';bathFoam(te,1);sfx('sweep');bathCall(p);
+  setTimeout(()=>{bathFoam(te,0);if(!r.el)return;r.el.style.visibility='';r.bathing=0;r.state='idle';r.until=performance.now()+1500;r.y=Math.min(FLOOR.y1,t.y+30);startAnim(r,'pop');fx('✨',r.x,r.y-170*petScale(r.y));petSay(r,null,'香香的～');petLook(r)},3800)}
+// 自己家的毛孩弄髒了：上面跳一張小卡（每次只跳一次）
+let DPQ=[],DPON=0;
+function dirtCheck(){if(!DB.me||!DB.me.houseId||!DB.pets)return;let A={};try{A=JSON.parse(localStorage.getItem('mhd_dirt')||'{}')}catch(e){}let ch=0;
+  DB.pets.filter(p=>p.houseId===DB.me.houseId).forEach(p=>{const d=dirtOf(p);if(d&&A[p.id]!==d.k){A[p.id]=d.k;ch=1;DPQ.push({p,d})}});if(ch)try{localStorage.setItem('mhd_dirt',JSON.stringify(A))}catch(e){}dirtPop()}
+function dirtPop(){if(DPON||!DPQ.length)return;const {p,d}=DPQ.shift();DPON=1;const el=document.createElement('div');el.id='dirtpop';el.className='noic';el.innerHTML=`<img src="${BA}ev_${d.K.ev}.webp" alt=""><div><b>${esc(p.name)} ${d.txt}</b><small>身上臭臭的，快帶去浴缸洗香香</small></div>`;
+  const off=()=>{if(!el.isConnected)return;el.classList.add('out');setTimeout(()=>{el.remove();DPON=0;dirtPop()},300)};el.onclick=off;document.body.appendChild(el);sfx('tap');setTimeout(off,5500)}
+setInterval(()=>{if(!document.hidden)dirtCheck()},20000);setTimeout(dirtCheck,6000);
 const isNight=()=>{const m=twMin(Date.now());return m>=23*60||m<6*60};
 const guestHere=(pid,now)=>DB.houses.some(h=>(h.guests||[]).some(g=>g.petId===pid&&+g.until>(now||Date.now())))||!!jobNow(pid,now);
 function canEat(p){return fullness(p)>=80?'full':''}
@@ -2868,7 +2932,7 @@ function renderFloor(){
 // 外觀：餓到縮小、生氣（每幾秒算一次）
 function petLook(r){const p=pet(r.id);if(!p||!r.el)return;const h=house(home.id);
   r.hs=r.demon?1:hungerScale(p);r.angry=!r.demon&&!r.guest&&mood(p,house(p.houseId)||h)<20;
-  r.el.classList.toggle('starve',r.hs<0.995);r.el.classList.toggle('angry',r.angry);if(r.tentEl)r.tentEl.classList.toggle('starve',r.hs<0.995)}
+  r.el.classList.toggle('starve',r.hs<0.995);r.el.classList.toggle('angry',r.angry);dirtLook(r._bd&&r._bd.isConnected?r._bd:r.el.querySelector('.body'),r.demon?null:p);if(r.tentEl)r.tentEl.classList.toggle('starve',r.hs<0.995)}
 setInterval(()=>{if(home&&!$('#home').classList.contains('hidden'))home.pets.forEach(petLook)},3000);
 // ---------- 動作 ----------
 const ACTS={
@@ -2922,6 +2986,7 @@ function tick(now){
         if(r.goal==='eat'){r.goal=null;r.state='happy';r.until=now+2200;fx('❤️',r.x,r.y-160*petScale(r.y));sfx('eat');
           if(r.revive){r.revive=false;r.keepS=null;petLook(r);fx('💨',r.x,r.y-90*petScale(r.y));if(r.el){r.el.classList.add('revive');setTimeout(()=>r.el&&r.el.classList.remove('revive'),1800)}startAnim(r,'pop');setTimeout(()=>petSay(r,null,'活過來了！'),700)}
           else setTimeout(()=>petSay(r,'full'),1200);setTimeout(()=>fx('💕',r.x+30,r.y-170*petScale(r.y)),400)}
+        else if(r.goal==='bath'){r.goal=null;bathIn(r)}
         else if(r.goal==='welcome'){r.goal=null;startAnim(r,'jump');r.state='idle';r.until=now+1500;fx('👋',r.x,r.y-170*petScale(r.y))}
         else if(r.goal==='play'){r.goal=null;r.fast=false;const o=r.tgt;r.facing=o&&o.x>r.x?1:-1;startAnim(r,'jump');r.state='idle';r.until=now+1800;if(o&&!o.sleep&&o.state!=='walk'){o.facing=-r.facing;startAnim(o,'jump');o.until=now+1800}fx('🎵',(r.x+(o?o.x:r.x))/2,r.y-180*petScale(r.y))}
         else if(r.goal==='toy'){r.goal=null;startAnim(r,Math.random()<0.5?'roll':'wiggle');r.state='idle';r.until=now+2200;const T=(house(home.id).toys||[]).sort((a,b)=>Math.hypot(a.x-r.x,a.y-r.y)-Math.hypot(b.x-r.x,b.y-r.y))[0];if(T)fx((ITEMS[T.item]||{}).emo||'✨',T.x,T.y-50)}
@@ -2948,13 +3013,14 @@ function petMenu(r,p){
   const h=house(home.id),f=fullness(p),md=mood(p,h);
   const m=document.createElement('div');m.className='petmenu';Object.assign(m.style,hp(clamp(r.x,150,700),r.y-215*(r.ar||1)*petScale(r.y)-10));
   m.innerHTML=`<div class="pm-h"><b>${r.demon?'餓魔':''}${esc(p.name)}</b>${p.trait?`<span class="tr">${esc(p.trait)}</span>`:''}</div>
-    ${r.demon&&!isFamily(h.id)?(()=>`<div class="pm-s" style="font-size:11px;color:var(--soft)">😈 摸摸牠、餵牠、給零食或玩具，一次就能把牠變回來</div>`)():`<div class="pm-s">🍖 ${bar(f,'#ff9a6b')}</div><div class="pm-s">💛 ${bar(md,'#f4c542')}</div>`}
-    <div class="pm-b">${r.demon&&!isFamily(h.id)?'<button data-a="pat">🤚 摸頭</button><button data-a="feed">🍚 餵餓魔</button>':''}<button data-a="treat">🍤 零食</button>${!r.guest&&!r.demon&&isFamily(p.houseId)?'<button data-a="closet">👗</button>':''}<button data-a="id">🪪</button></div>`;
+    ${r.demon&&!isFamily(h.id)?(()=>`<div class="pm-s" style="font-size:11px;color:var(--soft)">😈 摸摸牠、餵牠、給零食或玩具，一次就能把牠變回來</div>`)():`<div class="pm-s">🍖 ${bar(f,'#ff9a6b')}</div><div class="pm-s">💛 ${bar(md,'#f4c542')}</div>${dirtOf(p)?'<div class="pm-s dsm">身上臭臭的，該洗澡了</div>':''}`}
+    <div class="pm-b">${r.demon&&!isFamily(h.id)?'<button data-a="pat">🤚 摸頭</button><button data-a="feed">🍚 餵餓魔</button>':''}${!r.demon&&dirtOf(p)?'<button data-a="bath">🛁 洗澡</button>':''}<button data-a="treat">🍤 零食</button>${!r.guest&&!r.demon&&isFamily(p.houseId)?'<button data-a="closet">👗</button>':''}<button data-a="id">🪪</button></div>`;
   m.onclick=e=>{const b=e.target.closest('button');if(!b)return;m.remove();
     if(b.dataset.a==='id')return idCard(p.id);
     if(b.dataset.a==='closet')return closetSheet(p.id);
     if(b.dataset.a==='treat')return treatPicker(r,p);
     if(b.dataset.a==='feed')return feedNow(r);
+    if(b.dataset.a==='bath')return bathGo(r,p);
     doPat(r,p)};
   $('#floor').appendChild(m);setTimeout(()=>document.addEventListener('click',function c(ev){if(!m.contains(ev.target)){m.remove();document.removeEventListener('click',c)}}),0);
 }
@@ -8191,7 +8257,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v4.27';
+const APP_VER='v4.28';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
