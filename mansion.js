@@ -796,15 +796,16 @@ function think(p){const F=M.F[p.fl];if(sleepThink(p,F))return;
     return goTo(p,fx,fy,()=>{const py=spot(t);if(py==null)return;jump(p,fx,py,.55,()=>{p.st='do';p.perch={y:py,t,x:fx};p.wait=4+Math.random()*6;say(p,['好軟～','Zzz','這裡看得好遠','嘿咻！','我是最高的'][Math.floor(Math.random()*5)],2.6);p.after=()=>{const ex=fx+(Math.random()<.5?-1:1)*40;p.perch=null;jump(p,ex,fy,.5,null,py)}})})}
   let x=0;for(let k=0;k<8;k++){const fiX=p.fl===0?(farmIdx()>0?farmIdx()*RW:W(F)):W(F);x=60+Math.random()*(fiX-120);if(okX(F,x))break}goTo(p,x,Y0+Math.random()*(Y1-Y0),null)}
 // ---------- 🧪 試住居民（v4.56 原型：島主在管理頁打開才出現）：走路、坐沙發椅子、睡床（只露頭，蓋床自己的被子）、吃東西、摸毛孩、點她有表情 ----------
-const NPC_A='assets/npc/cafe_',NPC_N='咖啡店小栗',NPC_SAY=[['f_happy','今天的拿鐵拉花超成功！'],['f_wow','哇，你家好漂亮！'],['f_sad','咖啡豆又被我烤焦了…'],['f_angry','誰偷吃了我的蛋糕！'],['f_happy','毛孩好可愛喔～'],['f_wow','這張沙發好好坐！']];
+const NPC_A='assets/npc/cafe_',NPC_N='咖啡店小栗',NPC_SAY=[['f_happy','今天的拿鐵拉花超成功！'],['f_worry','我的鑰匙放哪了…'],['f_wow','哇，你家好漂亮！'],['f_sad','咖啡豆又被我烤焦了…'],['f_angry','誰偷吃了我的蛋糕！'],['f_happy','毛孩好可愛喔～'],['f_wow','這張沙發好好坐！']];
 const npcOn=()=>{try{return localStorage.getItem('mh_npc')==='1'}catch(e){return false}};
 function npcSync(){if(!M)return;if(!npcOn()){if(M.npc){M.npc.el.remove();M.npc=null}return}if(M.npc)return;
   const F=M.F[0],x=npcX(F,0);
-  const n={fl:0,x,y:Y0+80,st:'idle',wait:1,dir:1,ft:0,el:document.createElement('div')};n.el.className='mnpc';n.el.innerHTML=`<div class="nsay"></div><img src="${NPC_A}stand.webp" alt=""><span class="zzz">Zz</span>`;n.el.onpointerdown=e=>{e.stopPropagation();npcTap(n)};F.div.appendChild(n.el);M.npc=n;['walk1','walk2','walk3','walk4','sitc','eat','pet','pet2','bed1','bed2','f_happy','f_sad','f_angry','f_wow'].forEach(k=>{const im=new Image();im.src=NPC_A+k+'.webp'})}
-const NPC_HS={stand:1,sit:.8,eat:.8,pet:.82},npcH=(y,k)=>215*depth(y)*MUL*(NPC_HS[k]||1);
+  const n={fl:0,x,y:Y0+80,st:'idle',wait:1,dir:1,ft:0,el:document.createElement('div')};n.el.className='mnpc';n.el.innerHTML=`<div class="nsay"></div><img src="${NPC_A}stand.webp" alt=""><span class="zzz">Zz</span>`;n.el.onpointerdown=e=>{e.stopPropagation();npcTap(n)};F.div.appendChild(n.el);M.npc=n;['walk1','walk2','walk3','walk4','sitc','eat','pet2','bed1','bed2','cry','angry','worry','trouble','f_happy','f_sad','f_angry','f_wow','f_worry'].forEach(k=>{const im=new Image();im.src=NPC_A+k+'.webp'})}
+const NPC_HS={stand:1,walk:.957,sit:.997,eat:1,pet:.951,cry:1.006,angry:1.012,worry:1.009,trouble:1.009},npcH=(y,k)=>215*depth(y)*MUL*(NPC_HS[k]||1);
 function npcImg(n,k){const im=n.el.querySelector(':scope>img'),u=NPC_A+k+'.webp';if(n.img!==k){n.img=k;im.src=u}}
 function npcSay(n,f,t,s){const b=n.el.querySelector('.nsay');b.innerHTML=`<img src="${NPC_A}${f}.webp" alt=""><span>${esc(t)}</span>`;n.el.classList.add('talk');clearTimeout(n.sT);n.sT=setTimeout(()=>n.el.classList.remove('talk'),(s||2.6)*1000)}
-function npcTap(n){if(M.edit)return;if(n.st==='sleep'){npcSay(n,'f_sad','嗯…再睡五分鐘…',2.4);return}const L=NPC_SAY[Math.floor(Math.random()*NPC_SAY.length)];npcSay(n,L[0],L[1],2.8)}
+function npcTap(n){if(M.edit)return;if(n.st==='sleep'){npcSay(n,'f_sad','嗯…再睡五分鐘…',2.4);return}const L=NPC_SAY[Math.floor(Math.random()*NPC_SAY.length)],B=NPC_EMO[L[0]];npcSay(n,L[0],L[1],2.8);if(B&&(n.st==='idle'||n.st==='walk')){n.st='idle';n.then=null;n.wait=Math.max(n.wait||0,3);n.emo={k:B,u:performance.now()+2800}}}
+const NPC_EMO={f_angry:'angry',f_sad:'cry',f_worry:'worry',f_wow:'trouble'};   // 點她講話時，身體換成對應的心情動作（開心＝照舊站著）
 function npcFloor(n,fi){if(n.fl===fi)return;n.fl=fi;M.F[fi].div.appendChild(n.el)}
 function npcSp(F,fi){return spaces(F).filter(sp=>fi===0?sp.a===0&&sp.u!=='farm':sp.u!=='show')}   // 居民能去的空間：一樓只有客廳，二樓展示間以外都可以
 const npcXin=sp=>sp.a*RW+90+Math.random()*Math.max(1,(sp.b-sp.a+1)*RW-180),npcOk=(F,fi,x)=>{const sp=spaceOf(F,roomAt(F,x));return !!sp&&npcSp(F,fi).some(o=>o.a===sp.a)},npcX=(F,fi)=>{const S=npcSp(F,fi);return S.length?npcXin(S[Math.floor(Math.random()*S.length)]):W(F)/2};
@@ -822,10 +823,11 @@ function npcTick(Dd){const n=M.npc;if(!n)return;
   if(n.st==='walk'){const dx=n.tx-n.x,dy=n.ty-n.y,d=Math.hypot(dx,dy),sp=95*Dd;if(Math.abs(dx)>1)n.dir=dx>0?1:-1;if(d<=sp){n.x=n.tx;n.y=n.ty;n.st='idle';n.wait=1.5+Math.random()*2.5;if(n.then){const f=n.then;n.then=null;f()}}else{n.x+=dx/d*sp;n.y+=dy/d*sp}n.ft+=Dd}
   else{n.wait-=Dd;if(n.wait<=0){if(n.st==='sleep')npcSay(n,'f_happy','睡飽了～',1.8);n.st='idle';npcThink(n)}}
   const t=n.on,dp=depth(n.y)*MUL;let k='stand',x=n.x,y=n.y,h=npcH(n.y,'stand'),z=Math.round(n.y)+1,fl=n.dir<0;
-  if(n.st==='walk'){k='walk'+(Math.floor(n.ft*6)%4+1)}
+  if(n.st==='walk'){k='walk'+(Math.floor(n.ft*6)%4+1);h=npcH(n.y,'walk')}
   else if(n.st==='sleep'&&t){k=n.slv;const w=itemW(t)*.36;x=t.x;y=t.y-hOf(t)*(BDL[t.k]||.52)+w*.02;h=w/.975;z=zOf(t)+1;fl=false}
   else if(n.st==='sit'&&t){k='sitc';x=t.x+(n.sx||0)*itemW(t);y=t.y-hOf(t)*PERCH[t.k]*.62;h=npcH(n.y,'sit');z=zOf(t)+1}
   else if(n.st==='eat'){k='eat';h=npcH(n.y,'eat')}
+  else if(n.st==='idle'&&n.emo&&n.emo.u>performance.now()){k=n.emo.k;h=npcH(n.y,k);fl=false}
   else if(n.st==='pet'){n.ft+=Dd;k='pet2';h=npcH(n.y,'pet')}
   npcImg(n,k);const im=n.el.querySelector(':scope>img');if(n.st==='walk'){im.style.transform=`translateY(${Math.floor(n.ft*6)%2?-1.5:0}%)${fl?' scaleX(-1)':''}`}else if(n.st==='pet'){im.style.transform=`translateX(${(Math.sin(n.ft*7)*3*(fl?-1:1)).toFixed(2)}%)${fl?' scaleX(-1)':''}`}else if(im.style.transform)im.style.transform='';const key=[x|0,y|0,h|0,z,fl,k].join();if(n.el._k!==key){n.el._k=key;Object.assign(n.el.style,{left:x+'px',top:y+'px',height:h+'px',zIndex:z});n.el.classList.toggle('flip',fl)}}
 let LOOP=0,LAST=0,ACC=0,XTC=0;
