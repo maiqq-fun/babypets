@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v97
+ * 毛很多 babypets 後端・整理版 v98
+ * v98：🗂️ 島主整理商品分類：新動作 adminCats（meta 'cats'，{玩具id: 分類}，'' 刪掉＝恢復原本），getState 帶 cats。
  * v97：🏰 豪宅升級門檻 Lv.40 → Lv.30；豪宅格子多存 ws（牆面大小 0.5～1.2，之後裝潢可以自己調）。
  * v96：🛁 毛孩洗澡：新動作 bathPet（記洗澡時間 bathAt；距離上次洗澡超過 12 小時才給 🪙300）。
  * v95：🏰 12/7 下午 v4.00 那版升級成豪宅的家，舊展示間牆上的相框、壁櫃（含裡面的東西）、霓虹燈、民宿牆上的層板／相框、展示間倉庫沒搬過來 → 新動作 mhOld 給前端一次舊資料（getState 帶 mhNeed），前端補回二樓牆上／背包。
@@ -239,6 +240,7 @@ function stateView_(req, now) {
     center: centerView_(),
     rooms: roomsView_(),
     roompos: (get_('meta', 'roompos') || {}).pos || {},
+    cats: (get_('meta', 'cats') || {}).m || {},
     bbx: bbxView_(),
     catVer: Number((get_('meta', 'catalog') || {}).ver) || 0,
     amail: me && me.id === isl.adminId ? all_('adminmail').filter(m => !m.read).length : 0,
@@ -1828,6 +1830,18 @@ const ACTIONS = {
     if (req.reset) delete pos[id]; else pos[id] = o;
     m.pos = pos; put_('meta', m);
     return { pos: pos };
+  },
+  // v98：島主整理商品分類（set：{玩具id: 分類 | 'm:豪宅分類' | 'off' 下架 | '' 恢復原本}）
+  adminCats(req) {
+    isAdmin_(req);
+    const m = meta_('cats'), c = m.m && typeof m.m === 'object' ? m.m : {}, set = req.set && typeof req.set === 'object' ? req.set : {};
+    Object.keys(set).slice(0, 3000).forEach(id => {
+      if (!/^[a-z0-9_]{1,40}$/i.test(id)) return;
+      const v = String(set[id] || '');
+      if (!v) delete c[id]; else if (/^(off|[a-z0-9]{2,8}|m:[a-z0-9]{2,8})$/i.test(v)) c[id] = v;
+    });
+    m.m = c; put_('meta', m);
+    return { cats: c };
   },
   adminRoomSave(req) {
     isAdmin_(req);
