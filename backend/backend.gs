@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v99
+ * 毛很多 babypets 後端・整理版 v100
+ * v100：🏰 豪宅民宿舒適度：牆上、天花板的東西（窗、門、掛畫、壁燈、吊燈、相框、層板…）也算，只有樓梯不算（mhComfort_ 不再用 MH_WALLK_）。
  * v99：🗂️ 島主自己改商品分類（名字、新增、刪除、順序）：adminCats 多收 g（一般商店分類）、h（豪宅限定分類），存在 meta 'cats'；getState 帶 catDefs。
  * v98：🗂️ 島主整理商品分類：新動作 adminCats（meta 'cats'，{玩具id: 分類}，'' 刪掉＝恢復原本），getState 帶 cats。
  * v97：🏰 豪宅升級門檻 Lv.40 → Lv.30；豪宅格子多存 ws（牆面大小 0.5～1.2，之後裝潢可以自己調）。
@@ -3549,7 +3550,7 @@ function mhComfort_(h, fi, a) {
   const m = h.mh, cells = m && m.r && m.r[fi], sp = cells && mhSpaces_(cells).find(s => s.a === Number(a));
   if (!sp || sp.u !== 'inn') return null;
   const L = Array.isArray(h['mi' + fi]) ? h['mi' + fi] : [], x0 = sp.a * MH_RW_, x1 = (sp.b + 1) * MH_RW_;
-  const n = L.filter(t => !MH_WALLK_.test(t.k) && Number(t.x) >= x0 && Number(t.x) < x1).length;
+  const n = L.filter(t => !/^st_/.test(String(t.k)) && !t.ld && Number(t.x) >= x0 && Number(t.x) < x1).length;
   return { comfort: Math.min(MH_INN_PER_ * (sp.b - sp.a + 1), n) * 2, sp: sp };
 }
 // v95：12/7 下午 v4.00 那版升級的家，舊展示間牆上的東西（相框、壁櫃、霓虹燈、民宿牆上層板、倉庫）沒搬過來 → 給前端一次舊資料補回去
