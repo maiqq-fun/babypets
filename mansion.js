@@ -75,7 +75,7 @@ function spaces(F){const S=[];let cur=null;F.r.forEach((r,i)=>{if(!cur){cur={a:i
 const spaceOf=(F,i)=>spaces(F).find(sp=>i>=sp.a&&i<=sp.b);
 const inSp=(F,t,sp)=>{const i=roomAt(F,t.x);return i>=sp.a&&i<=sp.b};
 const wallish=k=>!!mountOf(k)||isStair(k);
-function comfortSp(F,sp){return Math.min(25*sp.units,F.it.filter(t=>inSp(F,t,sp)&&!wallish(t.k)).length)*2}
+function comfortSp(F,sp){return Math.min(25*sp.units,F.it.filter(t=>inSp(F,t,sp)&&!isStair(t.k)&&!t.ld).length)*2}   // v4.65 牆上、天花板的東西也算（後端 v100 一樣），只有樓梯不算
 function cabsSp(F,sp){return F.it.filter(t=>isCab(t.k)&&inSp(F,t,sp))}
 // 給 index.html 用：豪宅的民宿舒適度（n＝第幾間民宿，0 起算）
 function comfortN(h,n){if(!on(h))return 0;let k=0,res=0;[0,1].forEach(fi=>{const F={r:h.mh.r[fi]||[],it:(h['mi'+fi]||[])};spaces(F).forEach(sp=>{if(sp.u!=='inn')return;if(k===n)res=comfortSp(F,sp);k++})});return res}
