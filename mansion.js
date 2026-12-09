@@ -797,7 +797,7 @@ const NPC_A='assets/npc/cafe_',NPC_N='咖啡店小栗',NPC_SAY=[['f_happy','今�
 const npcOn=()=>{try{return localStorage.getItem('mh_npc')==='1'}catch(e){return false}};
 function npcSync(){if(!M)return;if(!npcOn()){if(M.npc){M.npc.el.remove();M.npc=null}return}if(M.npc)return;
   const F=M.F[0];let x=300;for(let k=0;k<8;k++){x=80+Math.random()*(W(F)-160);if(okX(F,x))break}
-  const n={fl:0,x,y:Y0+80,st:'idle',wait:1,dir:1,ft:0,el:document.createElement('div')};n.el.className='mnpc';n.el.innerHTML=`<div class="nsay"></div><img src="${NPC_A}stand.webp" alt=""><span class="zzz">Zz</span>`;n.el.onpointerdown=e=>{e.stopPropagation();npcTap(n)};F.div.appendChild(n.el);M.npc=n;['walk1','walk2','sitc','eat','pet','bed1','bed2','f_happy','f_sad','f_angry','f_wow'].forEach(k=>{const im=new Image();im.src=NPC_A+k+'.webp'})}
+  const n={fl:0,x,y:Y0+80,st:'idle',wait:1,dir:1,ft:0,el:document.createElement('div')};n.el.className='mnpc';n.el.innerHTML=`<div class="nsay"></div><img src="${NPC_A}stand.webp" alt=""><span class="zzz">Zz</span>`;n.el.onpointerdown=e=>{e.stopPropagation();npcTap(n)};F.div.appendChild(n.el);M.npc=n;['walk1','walk2','walk3','walk4','sitc','eat','pet','pet2','bed1','bed2','f_happy','f_sad','f_angry','f_wow'].forEach(k=>{const im=new Image();im.src=NPC_A+k+'.webp'})}
 const NPC_HS={stand:1,sit:.8,eat:.8,pet:.82},npcH=(y,k)=>215*depth(y)*MUL*(NPC_HS[k]||1);
 function npcImg(n,k){const im=n.el.querySelector(':scope>img'),u=NPC_A+k+'.webp';if(n.img!==k){n.img=k;im.src=u}}
 function npcSay(n,f,t,s){const b=n.el.querySelector('.nsay');b.innerHTML=`<img src="${NPC_A}${f}.webp" alt=""><span>${esc(t)}</span>`;n.el.classList.add('talk');clearTimeout(n.sT);n.sT=setTimeout(()=>n.el.classList.remove('talk'),(s||2.6)*1000)}
@@ -817,12 +817,12 @@ function npcTick(Dd){const n=M.npc;if(!n)return;
   if(n.st==='walk'){const dx=n.tx-n.x,dy=n.ty-n.y,d=Math.hypot(dx,dy),sp=95*Dd;if(Math.abs(dx)>1)n.dir=dx>0?1:-1;if(d<=sp){n.x=n.tx;n.y=n.ty;n.st='idle';n.wait=1.5+Math.random()*2.5;if(n.then){const f=n.then;n.then=null;f()}}else{n.x+=dx/d*sp;n.y+=dy/d*sp}n.ft+=Dd}
   else{n.wait-=Dd;if(n.wait<=0){if(n.st==='sleep')npcSay(n,'f_happy','睡飽了～',1.8);n.st='idle';npcThink(n)}}
   const t=n.on,dp=depth(n.y)*MUL;let k='stand',x=n.x,y=n.y,h=npcH(n.y,'stand'),z=Math.round(n.y)+1,fl=n.dir<0;
-  if(n.st==='walk'){k=Math.floor(n.ft*4)%2?'walk1':'walk2'}
+  if(n.st==='walk'){k='walk'+(Math.floor(n.ft*6)%4+1)}
   else if(n.st==='sleep'&&t){k=n.slv;const w=itemW(t)*.36;x=t.x;y=t.y-hOf(t)*(BDL[t.k]||.52)+w*.02;h=w/.975;z=zOf(t)+1;fl=false}
   else if(n.st==='sit'&&t){k='sitc';x=t.x+(n.sx||0)*itemW(t);y=t.y-hOf(t)*PERCH[t.k]*.62;h=npcH(n.y,'sit');z=zOf(t)+1}
   else if(n.st==='eat'){k='eat';h=npcH(n.y,'eat')}
-  else if(n.st==='pet'){k='pet';h=npcH(n.y,'pet')}
-  npcImg(n,k);const im=n.el.querySelector(':scope>img');if(n.st==='walk'){const ph=n.ft*8*Math.PI/2;im.style.transform=`translateY(${-Math.abs(Math.sin(ph))*2.5}%)${fl?' scaleX(-1)':''}`}else if(im.style.transform)im.style.transform='';const key=[x|0,y|0,h|0,z,fl,k].join();if(n.el._k!==key){n.el._k=key;Object.assign(n.el.style,{left:x+'px',top:y+'px',height:h+'px',zIndex:z});n.el.classList.toggle('flip',fl)}}
+  else if(n.st==='pet'){n.ft+=Dd;k=Math.floor(n.ft*1.6)%2?'pet2':'pet';h=npcH(n.y,'pet')}
+  npcImg(n,k);const im=n.el.querySelector(':scope>img');if(n.st==='walk'){im.style.transform=`translateY(${Math.floor(n.ft*6)%2?-1.5:0}%)${fl?' scaleX(-1)':''}`}else if(im.style.transform)im.style.transform='';const key=[x|0,y|0,h|0,z,fl,k].join();if(n.el._k!==key){n.el._k=key;Object.assign(n.el.style,{left:x+'px',top:y+'px',height:h+'px',zIndex:z});n.el.classList.toggle('flip',fl)}}
 let LOOP=0,LAST=0,ACC=0,XTC=0;
 function loop(now){LOOP=requestAnimationFrame(loop);if(!M)return;const dt=Math.min(.1,(now-LAST)/1000||0);LAST=now;ACC+=dt;if(ACC<1/30)return;const Dd=ACC;ACC=0;
   if((XTC+=Dd)>1){XTC=0;M.pets.forEach(p=>{if(!p.bathing)try{dirtLook(p.el.querySelector('.b'),pet(p.id))}catch(e){}});M.F.forEach(F=>F.it.forEach(t=>{if(isXt(t.k)){const s=xtSig();if(t._xs!==s){t._xs=s;drawItem(t)}}}))}
