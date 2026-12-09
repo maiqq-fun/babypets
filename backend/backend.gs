@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v96
+ * 毛很多 babypets 後端・整理版 v97
+ * v97：🏰 豪宅升級門檻 Lv.40 → Lv.30；豪宅格子多存 ws（牆面大小 0.5～1.2，之後裝潢可以自己調）。
  * v96：🛁 毛孩洗澡：新動作 bathPet（記洗澡時間 bathAt；距離上次洗澡超過 12 小時才給 🪙300）。
  * v95：🏰 12/7 下午 v4.00 那版升級成豪宅的家，舊展示間牆上的相框、壁櫃（含裡面的東西）、霓虹燈、民宿牆上的層板／相框、展示間倉庫沒搬過來 → 新動作 mhOld 給前端一次舊資料（getState 帶 mhNeed），前端補回二樓牆上／背包。
  * v94：🧱 豪宅壁紙、護牆板分開存（格子多存 wb）；每格菜圃款式（pp）也存得起來（原本重開會不見）。
@@ -3458,7 +3459,7 @@ Object.assign(ACTIONS, {
 // 家升級成豪宅：一樓、二樓一格一格（寬 750），每格可以打通、換壁紙地板天花板、自由擺家具。
 // 資料：h.mh＝{v,st,rev,r:[一樓格子,二樓格子],own:{…},inn:{'樓:第幾格':{at,last,by}}}；物件分開放 h.mi0（一樓）、h.mi1（二樓）（一格試算表最多 5 萬字）。
 // 金幣照舊前端扣（跟擴建、農田一樣），後端只檢查等級、格式、30 天一次的都更。
-const MH_LV_ = 40, MH_STYLE0_ = 1001, MH_STYLE_N_ = 27, MH_CELLS_ = 12, MH_ITEMS_ = 400, MH_RW_ = 750, MH_INN_PER_ = 25;
+const MH_LV_ = 30, MH_STYLE0_ = 1001, MH_STYLE_N_ = 27, MH_CELLS_ = 12, MH_ITEMS_ = 400, MH_RW_ = 750, MH_INN_PER_ = 25;
 const MH_K_ = /^[a-z0-9_]{1,24}$/i;
 const mhStyleOk_ = n => { n = Number(n); return n >= MH_STYLE0_ && n < MH_STYLE0_ + MH_STYLE_N_; };
 function mhCell_(c) {
@@ -3469,6 +3470,7 @@ function mhCell_(c) {
   if (c.bg) o.bg = s(c.bg);
   if (c.pl) o.pl = s(c.pl);
   if (c.wb !== undefined && c.wb !== null) o.wb = c.wb === '' ? '' : s(c.wb);   // 護牆板（''＝不要）
+  if (c.ws !== undefined && c.ws !== null && isFinite(Number(c.ws))) o.ws = Math.round(Math.min(1.2, Math.max(0.5, Number(c.ws))) * 100) / 100;   // 牆面大小
   if (c.pp && typeof c.pp === 'object') { const pp = {}; Object.keys(c.pp).slice(0, 12).forEach(k => { if (/^\d{1,2}$/.test(k) && MH_K_.test(String(c.pp[k] || ''))) pp[k] = String(c.pp[k]); }); if (Object.keys(pp).length) o.pp = pp; }   // 每格菜圃款式
   return o;
 }
