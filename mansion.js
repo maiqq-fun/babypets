@@ -825,8 +825,8 @@ function npcTick(Dd){const n=M.npc;if(!n)return;
   else if(n.st==='sleep'&&t){k=n.slv;const w=itemW(t)*.36;x=t.x;y=t.y-hOf(t)*(BDL[t.k]||.52)+w*.02;h=w/.975;z=zOf(t)+1;fl=false}
   else if(n.st==='sit'&&t){k='sitc';x=t.x+(n.sx||0)*itemW(t);y=t.y-hOf(t)*PERCH[t.k]*.62;h=npcH(n.y,'sit');z=zOf(t)+1}
   else if(n.st==='eat'){k='eat';h=npcH(n.y,'eat')}
-  else if(n.st==='pet'){n.ft+=Dd;k=Math.floor(n.ft*1.6)%2?'pet2':'pet';h=npcH(n.y,'pet')}
-  npcImg(n,k);const im=n.el.querySelector(':scope>img');if(n.st==='walk'){im.style.transform=`translateY(${Math.floor(n.ft*6)%2?-1.5:0}%)${fl?' scaleX(-1)':''}`}else if(im.style.transform)im.style.transform='';const key=[x|0,y|0,h|0,z,fl,k].join();if(n.el._k!==key){n.el._k=key;Object.assign(n.el.style,{left:x+'px',top:y+'px',height:h+'px',zIndex:z});n.el.classList.toggle('flip',fl)}}
+  else if(n.st==='pet'){n.ft+=Dd;k='pet2';h=npcH(n.y,'pet')}
+  npcImg(n,k);const im=n.el.querySelector(':scope>img');if(n.st==='walk'){im.style.transform=`translateY(${Math.floor(n.ft*6)%2?-1.5:0}%)${fl?' scaleX(-1)':''}`}else if(n.st==='pet'){im.style.transform=`translateX(${(Math.sin(n.ft*7)*3*(fl?-1:1)).toFixed(2)}%)${fl?' scaleX(-1)':''}`}else if(im.style.transform)im.style.transform='';const key=[x|0,y|0,h|0,z,fl,k].join();if(n.el._k!==key){n.el._k=key;Object.assign(n.el.style,{left:x+'px',top:y+'px',height:h+'px',zIndex:z});n.el.classList.toggle('flip',fl)}}
 let LOOP=0,LAST=0,ACC=0,XTC=0;
 function loop(now){LOOP=requestAnimationFrame(loop);if(!M)return;const dt=Math.min(.1,(now-LAST)/1000||0);LAST=now;ACC+=dt;if(ACC<1/30)return;const Dd=ACC;ACC=0;
   if((XTC+=Dd)>1){XTC=0;M.pets.forEach(p=>{if(!p.bathing)try{dirtLook(p.el.querySelector('.b'),pet(p.id))}catch(e){}});M.F.forEach(F=>F.it.forEach(t=>{if(isXt(t.k)){const s=xtSig();if(t._xs!==s){t._xs=s;drawItem(t)}}}))}
