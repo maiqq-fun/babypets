@@ -276,8 +276,8 @@ function itemHTML(t){const k=t.k;
   const an=(ITEMS[k]||{}).an;if(an&&!flatOf(k))return `<span class="ii ai"><img src="${img(k)}" alt=""></span>`;
   return `<img src="${img(k)}" alt="">`}
 function itemW(t){const mt=mountOf(t.k),s=t.s||1;
-  if(t.o&&TIERS[t.o.k]&&t.tr!=null){const b=t.o,L=TIERS[b.k],i=t.tr,g=(i>0?L[i]-L[i-1]:L[0]-.07)*hOf(b)*.9,base=szOf(t.k)*s*depth(b.y)*MUL;return Math.min(base,g*ar(t.k)*s,isWcb(b.k)?itemW(b)*.26*s:1e9,itemW(b)*TIW(b.k)*1.84)}
-  if(t.o&&isWsh(t.o.k)){const sw=szOf(t.o.k)*(t.o.s||1);return Math.min(szOf(t.k)*s*.5*MUL,sw*.19*s)}
+  if(t.o&&TIERS[t.o.k]&&t.tr!=null){const b=t.o,L=TIERS[b.k],i=t.tr,g=(i>0?L[i]-L[i-1]:L[0]-.07)*hOf(b)*.78,base=szOf(t.k)*s*depth(b.y)*MUL*(b.s||1);return Math.min(base,g*ar(t.k)*s,isWcb(b.k)?itemW(b)*.26*s:1e9,itemW(b)*TIW(b.k)*1.84)}
+  if(t.o&&isWsh(t.o.k)){const os=t.o.s||1;return Math.min(szOf(t.k)*.5*MUL,szOf(t.o.k)*.19)*s*os}
   if(t.o){let b=t.o;while(b.o)b=b.o;return szOf(t.k)*s*(isWsh(b.k)?.5*MUL:mountOf(b.k)?1:depth(b.y)*MUL)}
   return szOf(t.k)*(isStair(t.k)||mt?1:depth(t.y)*MUL)*s}
 const hOf=q=>itemW(q)/ar(q.k),botY=q=>mountOf(q.k)==='w'?q.y+hOf(q)/2:q.y;
@@ -297,7 +297,7 @@ const PHT={};
 function phSm(u){u=String(u||'');return /^https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]+$/.test(u)?u+'=w360':u}
 function phRetry(t){const el=t.el&&t.el.querySelector('.pfp,.pml');if(!el)return;const u=phSm(t.ph||'');if(!u||u.startsWith('data:'))return;const k=t.i+u;if(PHT[k])return;PHT[k]=1;let n=0;const go=src=>{const im=new Image();im.onload=()=>{if(src!==u&&el.isConnected)el.style.backgroundImage=`url(${src})`};im.onerror=()=>{if(++n>3)return;const raw=u.replace(/=w\d+$/,'');setTimeout(()=>go([raw,u.replace(/=w\d+$/,'=w400'),raw+'?r='+n][n-1]),1500*n)};im.src=src};go(u)}
 function posItem(t){if(!t.el)return;const F=M.F[t.fl],mt=mountOf(t.k),Wd=itemW(t);
-  if(t.o){if(TIERS[t.o.k]&&t.tr!=null&&!isWcb(t.o.k)){const m=Math.max(0,itemW(t.o)*TIW(t.o.k)-itemW(t)/2);t.dx=Math.max(-m,Math.min(m,t.dx||0))}t.x=t.o.x+(t.dx||0);t.y=TIERS[t.o.k]&&t.tr!=null?botY(t.o)-hOf(t.o)*(1-TIERS[t.o.k][t.tr]):topOf(t.o)+(t.dy||0)}
+  if(t.o){if(TIERS[t.o.k]&&t.tr!=null&&!isWcb(t.o.k)){const m=Math.max(0,itemW(t.o)*TIW(t.o.k)-itemW(t)/2);t.dx=Math.max(-m,Math.min(m,t.dx||0))}t.x=t.o.x+(t.dx||0);t.y=TIERS[t.o.k]&&t.tr!=null?botY(t.o)-hOf(t.o)*(1-TIERS[t.o.k][t.tr]+(isWcb(t.o.k)?0:.016)):topOf(t.o)+(t.dy||0)}
   if(t.ld){const lb=F.div.querySelector('.landlb');if(lb){Object.assign(lb.style,{left:t.x+'px',top:t.y-Wd/ar(t.k)-44+'px'})}F.landing={x:t.x-15,y:t.y-10}}
   t.el.classList.toggle('on',!!t.o);const st=t.el.style;st.transform=t.o?'translate(-50%,-100%)':mt==='c'?'translate(-50%,0)':mt==='w'?'translate(-50%,-50%)':'';st.left=t.x+'px';st.top=t.y+'px';st.width=Wd+'px';st.zIndex=zOf(t);
   const im=t.el.firstElementChild;if(im){im.style.transformOrigin='50% 100%';im.style.transform=(flatOf(t.k)?`perspective(${Math.round(Wd*1.6)}px) rotateX(${t.tp||0}deg) `:'')+(t.fp?'scaleX(-1)':'')}
@@ -417,7 +417,7 @@ function itemDown(e,t){if(!M.edit||!isFamily(M.hid)){tapItem(t);return}
 function select(t){if(M.sel&&M.sel.el)M.sel.el.classList.remove('sel');M.sel=t;if(t&&t.el)t.el.classList.add('sel');const st=$m('#mhSel');if(!st)return;if(!t||!M.edit){st.classList.remove('on');return}
   const fam=famOf(t.k);st.innerHTML=[['sm','縮小'],['bg','放大'],['fw','往前'],['bk','往後'],flatOf(t.k)?['tu','躺平一點']:null,flatOf(t.k)?['td','立起來一點']:null,['fp','翻面'],(fam&&fam.length>1&&t.np)||isStair(t.k)||/^nb_/.test(t.k)?['sw','換款式']:null,/^wn_/.test(t.k)?['vw','換風景']:null,isPh(t.k)||isWfr(t.k)?['ph','換照片']:null,isXt(t.k)?['xt','佈置聖誕樹']:null,isNeon(t.k)?['nt','換款式']:null,SWP(t.k)?['sw2','換款式']:null,isCab(t.k)?['cf','放公仔']:null,(fixed(t.k)&&!isNeon(t.k))||t.ld?(t.np?['del','不要了']:null):['del',t.np?'不要了':'收起來']].filter(Boolean).map(([a,n])=>`<button data-a="${a}" class="${a==='del'?'del':''}">${n}</button>`).join('');st.classList.add('on');
   st.onclick=e=>{const b=e.target.closest('button');if(!b||!M.sel)return;const s=M.sel,a=b.dataset.a;if(a!=='ph'&&a!=='xt')uMark();
-    if(a==='sm')s.s=Math.max(.4,(s.s||1)/1.15);else if(a==='bg')s.s=Math.min(2.5,(s.s||1)*1.15);else if(a==='fw'){s.z=(s.z||0)+1;toast('往前一層')}else if(a==='bk'){s.z=(s.z||0)-1;toast('往後一層')}
+    if(a==='sm'||a==='bg'){const o0=s.s||1;s.s=a==='sm'?Math.max(.4,o0/1.15):Math.min(2.5,o0*1.15);const f=s.s/o0;M.F[s.fl].it.forEach(q=>{if(q.o===s){if(q.dx)q.dx*=f;if(q.dy)q.dy*=f}})}else if(a==='fw'){s.z=(s.z||0)+1;toast('往前一層')}else if(a==='bk'){s.z=(s.z||0)-1;toast('往後一層')}
     else if(a==='tu')s.tp=Math.min(72,(s.tp||0)+8);else if(a==='td')s.tp=Math.max(0,(s.tp||0)-8);else if(a==='fp')s.fp=s.fp?0:1;
     else if(a==='vw'){s.v=(s.v||1)%9+1;drawItem(s);toast(VIEWN[s.v-1])}
     else if(a==='ph')return photoPick(s);else if(a==='xt')return xtMenu2();else if(a==='nt')return neonStyle(s);else if(a==='sw2')return swapPick(s);else if(a==='cf')return cabEdit(s);
