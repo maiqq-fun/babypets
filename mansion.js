@@ -441,7 +441,7 @@ const MH_SUB=[['door','門',k=>/^door_/.test(k)],['win','窗戶',k=>/^wn_/.test(
 let PT='shop',PC='new',PS='door',PN=60;const PSL={},PNK={};const pKey=()=>PT+':'+(PT==='shop'?PC:PT==='mh'?PS:'');
 const WDECO=["n_memoboard", "z7_40", "z7_41", "z7_44", "z7_45", "z7_46", "z7_52", "z7_60", "z7_61", "z7_62", "z7_63", "z7_64", "z7_65", "z7_66"];   // v4.33：原本的擺飾裡可以掛牆的（豪宅裡掛牆，一般商店照樣賣）
 function subKeys(sub){if(sub==='st')return D.STAIRS.slice();if(sub==='wdeco')return WDECO.filter(k=>ITEMS[k]);const f=(MH_SUB.find(x=>x[0]===sub)||[])[2];if(!f)return [];const ks=Object.keys(ITEMS).filter(k=>ITEMS[k].mho&&f(k));if(sub==='wsh')ks.sort((a,b)=>((WSH[b.slice(4)]||{}).nw?1:0)-((WSH[a.slice(4)]||{}).nw?1:0));return ks}
-function shopKeys(c){const bd=DB.pets.some(p=>typeof isBirthday==='function'&&isBirthday(p.birthday));return Object.keys(ITEMS).filter(id=>{const it=ITEMS[id];return it.kind==='toy'&&!it.limited&&!it.off&&!it.mho&&(!it.bday||bd)&&toyCatOk(it,c)})}
+function shopKeys(c){const bd=DB.pets.some(p=>typeof isBirthday==='function'&&isBirthday(p.birthday));return Object.keys(ITEMS).filter(id=>{const it=ITEMS[id];return it.kind==='toy'&&!it.limited&&!it.off&&!it.mho&&!WDECO.includes(id)&&(!it.bday||bd)&&toyCatOk(it,c)})}   // v4.36：掛牆擺飾只在「豪宅限定→掛牆擺飾」，不在毛毛商店重複出現
 function placed(k){let n=0;M.F.forEach(F=>F.it.forEach(t=>{if(t.k===k&&!t.np)n++;if(t.cf)t.cf.forEach(x=>{if(x===k)n++})}));return n}
 // v4.34：加東西選單。點卡片＝放一個；這次放的還在時再點一次＝收回最後放的那個；右下「＋」＝再多放一個
 let PADD={};
