@@ -133,7 +133,7 @@ function css(){if($m('#mhcss'))return;const s=document.createElement('style');s.
 #mhv.edit .it{touch-action:none}#mhv .it.sel{outline:3px dashed #ff8a3d;outline-offset:2px;border-radius:8px}
 #mhv .it.on::before{content:'';position:absolute;left:12%;right:12%;bottom:-3%;height:9%;border-radius:50%;background:radial-gradient(ellipse,rgba(70,40,15,.3),rgba(70,40,15,0) 70%);z-index:-1}
 #mhv .wb{position:relative}#mhv .wv{position:absolute;left:9%;right:9%;top:9%;bottom:9%;background:var(--d) center/cover}#mhv .wv.mk{left:0;right:0;top:0;bottom:0;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}#mhv .night .wv{background-image:var(--n)}#mhv .wb img{position:relative}
-#mhv .pfw{position:relative}#mhv .pfw>img{position:relative;display:block;width:100%;z-index:1}#mhv .pfp{position:absolute;z-index:0;background:#f3e4cf center/cover no-repeat;-webkit-mask-size:100% 100%;mask-size:100% 100%}#mhv .pfp.em{background:repeating-linear-gradient(45deg,#f6ead9 0 8px,#efdcc4 8px 16px)}#mhv .pml{position:absolute;z-index:2;-webkit-mask-image:radial-gradient(ellipse closest-side,#000 72%,transparent 100%);mask-image:radial-gradient(ellipse closest-side,#000 72%,transparent 100%);background:center/cover no-repeat;border-radius:22%;mix-blend-mode:multiply;opacity:.9}
+#mhv .pfw,.mhz .pfw{position:relative}#mhv .pfw>img,.mhz .pfw>img,.mhz>img{position:relative;display:block;width:100%;z-index:1}#mhv .pfp,.mhz .pfp{position:absolute;z-index:0;background:#f3e4cf center/cover no-repeat;-webkit-mask-size:100% 100%;mask-size:100% 100%}#mhv .pfp.em,.mhz .pfp.em{background:repeating-linear-gradient(45deg,#f6ead9 0 8px,#efdcc4 8px 16px)}#mhv .pml,.mhz .pml{position:absolute;z-index:2;-webkit-mask-image:radial-gradient(ellipse closest-side,#000 72%,transparent 100%);mask-image:radial-gradient(ellipse closest-side,#000 72%,transparent 100%);background:center/cover no-repeat;border-radius:22%;mix-blend-mode:multiply;opacity:.9}
 #mhv .mneon{font-size:56px;line-height:1.3;text-align:center;white-space:nowrap;color:#fff;text-shadow:0 0 6px var(--c),0 0 16px var(--c),0 0 30px var(--c);font-weight:bold;padding:4px 10px}
 #mhv .lcol .av{display:flex;gap:6px}#mhv .lcol .av button{width:40px;height:40px;border-radius:50%;border:2px solid #b98d62;background:rgba(255,250,238,.95);padding:0}
 #mhv .it .cabv{position:relative;width:100%}#mhv .it .cabv .cabimg{width:100%;display:block}
@@ -436,10 +436,13 @@ function tapItem(t){if(M.edit)return;const fam=isFamily(M.hid);
   if(t.ld)return go(0);if(isStair(t.k))return go(1);if(isXt(t.k))return xtMenu2();
   if(isCab(t.k))return cabView(t);
   if(/^nb_/.test(t.k))return noteBook();
+  if((isPh(t.k)||isWfr(t.k))&&t.ph)return phView(t);
   if(isPh(t.k)&&fam)return toast('擺設模式可以換照片');
   const fc=t.el.firstElementChild;if(fc&&fc.animate)fc.animate([{scale:'1'},{scale:'1.06'},{scale:'1'}],{duration:260})}
 function photoPick(t){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=async()=>{const f=inp.files[0];if(!f)return;toast('上傳照片中…');
   try{const du=typeof shrinkImg==='function'?await shrinkImg(f):await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(f)});t.ph=du;drawItem(t);const url=await upImg(du);t.ph=url;drawItem(t);saveSoon();toast('照片換好了')}catch(e){toast('照片沒上傳成功：'+e.message)}};inp.click()}
+// v4.51：有照片的相框、馬克杯、牆上相框，點一下放大看（跟公仔櫃一樣）
+function phView(t){const h=itemHTML(t).replace(/=w360/g,'=w1600'),fam=isFamily(M.hid);openModal(`<h3>${esc(nm(t.k))}</h3><div class="mhz" style="max-width:min(340px,86vw);margin:0 auto">${h}</div>${fam?'<p class="lead" style="text-align:center">要換照片：到擺設模式點它</p>':''}<div class="row2"><button data-close>關閉</button></div>`)}
 // ---------- 展示櫃：放公仔 ----------
 function cabView(t){const fam=isFamily(M.hid);openModal(`<h3>${esc(nm(t.k))}</h3><div style="max-width:300px;margin:0 auto">${cabHTML(cabId(t.k),t.cf||[],true,false,-1)}</div><div class="row2"><button data-close>關閉</button>${fam?'<button class="primary" id="mhCE">放公仔</button>':''}</div>`);if($m('#mhCE'))$m('#mhCE').onclick=()=>cabEdit(t)}
 function cabEdit(t){if(!isFamily(M.hid))return;t.cf=t.cf||[];while(t.cf.length<20)t.cf.push('');
