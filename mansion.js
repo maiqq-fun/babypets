@@ -62,7 +62,7 @@ function decoPrice(kind,k){if(/^bv_/.test(k||''))return k===BAL.w?0:800;if(/^br_
 const wbOf=c=>c.wb!=null?c.wb:((c.w||DEF.w).startsWith('w3_')?(c.w||DEF.w)+'b':'');
 const WFC=k=>['w','wb','f','c'].includes(k);
 const owned=(kd,k)=>(M.own[kd]||[]).includes(k)||(kd==='wb'&&(M.own.w||[]).includes(String(k).replace(/b$/,'')));
-const wbH=c=>{const k=wbOf(c);return k?(D.WBH[k]||110):0};
+const wbH=c=>{const k=wbOf(c);return k?(/^br_/.test(k)?RAILH:Math.round((D.WBH[k]||110)*WS)):0};
 // ---------- 狀態 ----------
 let M=null;   // {hid,F:[{r,it,div,cv,stubX,landing}],cur,edit,sel,Z,scale,rev,own,pi}
 const PEND={};   // 剛存的豪宅（同步回來的舊資料不會蓋掉）
@@ -224,6 +224,7 @@ function reopen(){if(!M)return;const hid=M.hid,cur=M.cur,sl=$m('#mhview').scroll
 function refresh(){if(!M||M.edit||$m('#mhv.sh'))return;const h=houseRaw(M.hid);if(!on(h))return close();
   if(+h.mh.rev!==M.rev&&!PEND[M.hid]){return reopen()}live();bar();top();menu();stopHome()}
 // ---------- 牆、地板、天花板 ----------
+const WPT={};function wpTile(k,im){if(WPT[k])return WPT[k];const t=WPP[k]||[0,0],c=document.createElement('canvas'),w=im.width,h=im.height;let th;if(t[0]){th=t[0];c.width=w;c.height=th;c.getContext('2d').drawImage(im,0,0)}else{th=h*2;c.width=w;c.height=th;const x=c.getContext('2d');x.drawImage(im,0,0);x.translate(0,th);x.scale(1,-1);x.drawImage(im,0,0)}return WPT[k]={c,th,dx:t[1]}}   // 壁紙縮小後上下接著鋪：有週期就照週期切，沒有就上下鏡射
 const TEX={};function tex(k){return TEX[k]||(TEX[k]=new Promise(ok=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=img(k)}))}
 async function paint(fi){const F=M.F[fi],cv=F.cv,g=cv.getContext('2d'),Wd=W(F),SPS=spaces(F);if(cv.width!==Wd)cv.width=Wd;cv.style.width=Wd+'px';cv.style.height=H+'px';
   const XT=document.createElement('canvas'),XB=document.createElement('canvas');XT.width=XB.width=Wd;XT.height=XB.height=EXH;const gt=XT.getContext('2d'),gb=XB.getContext('2d');   // 縮小時天花板往上、地板往下接著鋪（同一個花樣）
@@ -244,8 +245,8 @@ async function paint(fi){const F=M.F[fi],cv=F.cv,g=cv.getContext('2d'),Wd=W(F),S
       g.restore();continue}
     const wk=z.w||DEF.w,W3=wk.startsWith('w3_'),bk=wbOf(z),[tw,tf,tc,tb]=await Promise.all([tex(wk),tex(z.f||DEF.f),tex(z.c||DEF.c),bk?tex(bk):null]);
     // 壁紙、護牆板分開：護牆板照原尺寸貼在牆的最下面，壁紙從天花板往下鋪到護牆板（壁紙不夠高就整張等比放大，不上下重複）
-    {const yb=FY+2-(tb?tb.height:0);if(tw){const k=W3?Math.max(1,(yb-CH+1)/tw.height):.55,pw=g.createPattern(tw,'repeat');pw.setTransform(new DOMMatrix([k,0,0,k,0,CH]));g.fillStyle=pw;g.fillRect(x0,CH,ww,yb-CH+1)}
-      if(tb){const pb=g.createPattern(tb,'repeat-x');pb.setTransform(new DOMMatrix([1,0,0,1,0,yb]));g.fillStyle=pb;g.fillRect(x0,yb,ww,FY+2-yb)}}
+    {const yb=FY+2-(tb?Math.round(tb.height*WS):0);if(tw){if(W3){const T=wpTile(wk,tw),k=WS,rh=T.th*k,pw=g.createPattern(T.c,'repeat');g.fillStyle=pw;for(let j=0,y=CH;y<yb+1;j++,y+=rh){pw.setTransform(new DOMMatrix([k,0,0,k,j*T.dx*k,y]));g.fillRect(x0,y,ww,Math.min(rh,yb+1-y))}}else{const k=.55,pw=g.createPattern(tw,'repeat');pw.setTransform(new DOMMatrix([k,0,0,k,0,CH]));g.fillStyle=pw;g.fillRect(x0,CH,ww,yb-CH+1)}}
+      if(tb){const pb=g.createPattern(tb,'repeat-x');pb.setTransform(new DOMMatrix([WS,0,0,WS,0,yb]));g.fillStyle=pb;g.fillRect(x0,yb,ww,FY+2-yb)}}
     strip(tf,FY,H,1.1,.6,false);strip(tc,0,CH,1.1,.38,true);
     let gr=g.createLinearGradient(0,CH,0,CH+60);gr.addColorStop(0,'rgba(90,50,20,.25)');gr.addColorStop(1,'rgba(90,50,20,0)');g.fillStyle=gr;g.fillRect(x0,CH,ww,60);
     gr=g.createLinearGradient(0,0,0,CH);gr.addColorStop(0,'rgba(90,50,20,.18)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(x0,0,ww,CH);g.fillStyle='rgba(90,50,20,.18)';g.fillRect(x0,CH-2,ww,3);
