@@ -470,7 +470,7 @@ function cabEdit(t){if(!isFamily(M.hid))return;t.cf=t.cf||[];while(t.cf.length<2
 // ---------- 加東西 ----------
 let PTAB=0;
 const shH=()=>{const s=$m('#mhSheet'),v=$m('#mhv');if(s&&v&&s.classList.contains('on'))v.style.setProperty('--shh',s.offsetHeight+'px')};
-function sheetOpen(hd){$m('#mhv').classList.add('sh');$m('#mhSheet').classList.add('on');$m('#mhSH').innerHTML=hd;shH();fit(1)}
+function sheetOpen(hd){$m('#mhv').classList.add('sh');$m('#mhTabs').classList.remove('pal');$m('#mhSheet').classList.remove('pal');$m('#mhSheet').classList.add('on');$m('#mhSH').innerHTML=hd;shH();fit(1)}
 function sheetClose(){const v=$m('#mhv');if(!v)return;$m('#mhTabs').classList.remove('pal');$m('#mhSheet').classList.remove('pal');v.classList.remove('sh','mdeco');$m('#mhSheet').classList.remove('on');hl(-1);partHL();if(M&&M.zpal!=null){M.Z=M.zpal;M.zpal=null}fit(1);bar()}
 // 加東西：上面三大類（背包／毛毛商店／豪宅限定），下面小分類跟毛毛商店一樣；有的顯示「背包 N」，沒有的顯示價錢（先試擺、最後一起結帳）
 const MH_SUB=[['door','門',k=>/^door_/.test(k)],['win','窗戶',k=>/^wn_/.test(k)],['sc','壁燈',k=>/^(sc2_|sconce_)/.test(k)],['pend','吊燈・立燈',k=>/^(pend_|lamp_)/.test(k)],['nb','佈告欄',k=>/^nb_/.test(k)],['wa','掛畫',k=>/^wa_/.test(k)],['ac','冷氣',k=>/^ac_/.test(k)],['clk','時鐘',k=>/^clk_/.test(k)],['wdeco','掛牆擺飾',k=>WDECO.includes(k)],['wd','牆面收納',k=>/^wd_/.test(k)],['st','樓梯',null],['bowl','寵物碗',k=>/^bw[fwd]_/.test(k)],['sh','收納櫃',k=>/^sh[45]_/.test(k)],['ph','照片馬克杯・相框',k=>/^pf_/.test(k)],['wsh','牆面層板',k=>/^wsh_/.test(k)],['wfr','掛牆相框',k=>/^wfr_/.test(k)],['wcb','壁櫃',k=>/^wcb_/.test(k)],['cab','展示櫃',k=>/^cab_/.test(k)]];
@@ -493,7 +493,7 @@ function palPages(){return [['bag','']].concat(TOY_CATS.map(([k])=>['shop',k]),M
 function palStep(d){const L=palPages(),i=L.findIndex(([t,c])=>t===PT&&(t==='bag'||c===(t==='shop'?PC:PS))),j=Math.max(0,Math.min(L.length-1,(i<0?0:i)+d));if(j===i)return;const [t,c]=L[j];PT=t;if(t==='shop')PC=c;else if(t==='mh')PS=c;PN=PNK[pKey()]||60;palDraw()}
 function palSwipe(){const sb=$m('#mhSB');if(!sb||sb._sw)return;sb._sw=1;let x0=null,y0=0,t0=0;
   sb.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now()},{passive:true});
-  sb.addEventListener('touchend',e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.4||Date.now()-t0>900)return;palStep(dx<0?1:-1)},{passive:true})}
+  sb.addEventListener('touchend',e=>{if(x0==null)return;if(!$m('#mhSheet.pal.on')){x0=null;return}const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.4||Date.now()-t0>900)return;palStep(dx<0?1:-1)},{passive:true})}
 // 公仔在哪裡：展示櫃裡（展示間）幾隻、直接擺在房間（家裡）幾隻
 const isFig=k=>(ITEMS[k]||{}).kind==='fig';
 function figWhere(k){let cab=0,fl=0;M.F.forEach(F=>F.it.forEach(t=>{if(t.np)return;if(t.k===k)fl++;if(t.cf)t.cf.forEach(x=>{if(x===k)cab++})}));return {cab,fl}}
