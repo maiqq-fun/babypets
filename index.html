@@ -7569,7 +7569,7 @@ function catFix2(id){const it=ITEMS[id];if(!it||it.kind!=='toy'||it.cat==='xmas'
 for(const id in ITEMS)catFix2(id);
 const TOY_CATS=[['all','全部'],['new','🆕 新品'],['xmas','🎄 聖誕節'],['toy','🧸 玩具'],['pet','🐾 寵物用品'],['sofa','🛋️ 沙發'],['table','🪑 桌椅'],['bed','🛏️ 床'],['pbed','🧺 睡窩'],['bowl','🍚 寵物碗'],['store','🗄️ 櫃子'],['rug','🧶 地毯'],['furn','🪵 其他家具'],['lamp','💡 燈具'],['deco','🌸 擺飾'],['kitch','☕ 廚房家電'],['tech','📺 3C 影音'],['appl','🏠 生活家電'],['plant','🪴 植物'],['food','🍰 甜點水果'],['hobby','🎨 興趣'],['daily','🧹 生活雜貨'],['bath','🧴 盥洗保養']];let toyCat='all';
 const TOY0=TOY_CATS.slice(),BOWL7=['fountain','z6_54','n_bowl','g_slowbowl','g_autofeed','z6_53','dinerbowl'];
-BOWL7.forEach(k=>{const it=ITEMS[k];if(it){it.mho=1;it.msub='bowl'}});   // v4.49：寵物碗改成豪宅限定（一般家按餵飯會自己出現碗）；貓掌飲水機 ka_10 在 mansion.js 改放廚房家電
+BOWL7.forEach(k=>{const it=ITEMS[k];if(it){it.mho=1;it.msub='bowl';it.off=1}});   // 島主：舊碗全部下架，等新的一批   // v4.49：寵物碗改成豪宅限定（一般家按餵飯會自己出現碗）；貓掌飲水機 ka_10 在 mansion.js 改放廚房家電
 const toyCatOk=(it,c)=>c==='all'||(c==='new'?!!it.nw:(it.cat||'toy')===c);
 function toyCatBar(cur,attr){return `<div class="tcats">${TOY_CATS.map(([k,n])=>`<button ${attr}="${k}" class="${k===cur?'on':''}">${n}</button>`).join('')}</div>`}
 // ================= 💼 毛孩打工（v1.90） =================
