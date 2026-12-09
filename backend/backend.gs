@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v98
+ * 毛很多 babypets 後端・整理版 v99
+ * v99：🗂️ 島主自己改商品分類（名字、新增、刪除、順序）：adminCats 多收 g（一般商店分類）、h（豪宅限定分類），存在 meta 'cats'；getState 帶 catDefs。
  * v98：🗂️ 島主整理商品分類：新動作 adminCats（meta 'cats'，{玩具id: 分類}，'' 刪掉＝恢復原本），getState 帶 cats。
  * v97：🏰 豪宅升級門檻 Lv.40 → Lv.30；豪宅格子多存 ws（牆面大小 0.5～1.2，之後裝潢可以自己調）。
  * v96：🛁 毛孩洗澡：新動作 bathPet（記洗澡時間 bathAt；距離上次洗澡超過 12 小時才給 🪙300）。
@@ -241,6 +242,7 @@ function stateView_(req, now) {
     rooms: roomsView_(),
     roompos: (get_('meta', 'roompos') || {}).pos || {},
     cats: (get_('meta', 'cats') || {}).m || {},
+    catDefs: catDefs_(),
     bbx: bbxView_(),
     catVer: Number((get_('meta', 'catalog') || {}).ver) || 0,
     amail: me && me.id === isl.adminId ? all_('adminmail').filter(m => !m.read).length : 0,
@@ -417,6 +419,7 @@ function resident_(req) {
   if (!p || !p.houseId || !get_('houses', p.houseId)) throw new Error('這是私人小島，要島主邀請才能加入 🔒');
   return p;
 }
+function catDefs_() { const c = get_('meta', 'cats') || {}; return { g: Array.isArray(c.g) ? c.g : null, h: Array.isArray(c.h) ? c.h : null }; }
 function isAdmin_(req) {
   const pw = PropertiesService.getScriptProperties().getProperty('ADMIN_PW');
   if (!pw) throw new Error('還沒設定島主密碼（指令碼屬性 ADMIN_PW）');
@@ -1840,8 +1843,11 @@ const ACTIONS = {
       const v = String(set[id] || '');
       if (!v) delete c[id]; else if (/^(off|[a-z0-9]{2,8}|m:[a-z0-9]{2,8})$/i.test(v)) c[id] = v;
     });
+    const defs = L => (Array.isArray(L) ? L : []).slice(0, 80).filter(x => Array.isArray(x) && /^[a-z0-9]{2,8}$/i.test(String(x[0])) && String(x[1] || '').trim()).map(x => [String(x[0]), String(x[1]).trim().slice(0, 16)]);
+    if (Array.isArray(req.g)) m.g = defs(req.g);
+    if (Array.isArray(req.h)) m.h = defs(req.h);
     m.m = c; put_('meta', m);
-    return { cats: c };
+    return { cats: c, defs: catDefs_() };
   },
   adminRoomSave(req) {
     isAdmin_(req);
