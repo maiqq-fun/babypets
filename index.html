@@ -972,7 +972,7 @@ img{-webkit-user-drag:none}
 .spop{position:absolute;transform:translate(-50%,-100%);background:#fff;border-radius:999px;padding:3px 10px;font-weight:700;color:#7a4a00;z-index:4000;display:flex;align-items:center;gap:4px;animation:spopup 1.6s ease-out forwards;white-space:nowrap;font-size:clamp(11px,3.4cqw,15px)}
 .spop .ii{width:1.8em;height:1.8em}
 @keyframes spopup{0%{opacity:0;margin-top:10px}15%{opacity:1;margin-top:0}80%{opacity:1}100%{opacity:0;margin-top:-30px}}
-.f10 .plot{width:24%}.plab small{display:block;font-size:.86em;line-height:1.15}.plab:has(small){border-radius:10px;text-align:center;line-height:1.2;padding:2px 7px}.f10 .plab{font-size:clamp(9px,2.6cqw,12px)}
+.f10 .plot{width:24%}.plab small{display:block;font-size:.86em;line-height:1.15}.plab:has(small){border-radius:10px;text-align:center;line-height:1.2;padding:2px 7px}.f10 .plab{font-size:clamp(9px,2.6cqw,12px)}.plab .pcoin{height:1.15em;width:auto;vertical-align:-.22em;margin:0 1px}
 .plot{position:absolute;width:30%;transform:translate(-50%,-100%);border:0;background:none;padding:0;cursor:pointer}
 .plot .soil{display:block;width:100%;filter:drop-shadow(0 4px 3px rgba(60,35,15,.25))}
 .plot .crop{position:absolute;left:0;right:0;margin:0 auto;bottom:38%;width:50%;transform-origin:50% 100%;animation:sway 3.6s ease-in-out infinite;pointer-events:auto;cursor:pointer}
@@ -5181,7 +5181,7 @@ function renderFarm(){const v=$('#farmv');if(!v||!FM)return;const h=house(FM.hid
   st.querySelectorAll('.plot,.plab').forEach(x=>x.remove());
   const ns=plotShow(f);PLOTS=ns>6?PLOTS10:PLOTS6;st.classList.toggle('f10',ns>6);
   PLOTS.slice(0,ns).forEach(([x,y],i)=>{const el=document.createElement('button');el.className='plot noic';const c=f.p[i],lock=i>=f.n;let crop='',lab='';
-    if(lock)lab=fam&&i===f.n?`🔒 加開 🪙${plotCost(f.n)}`:'🔒';
+    if(lock)lab=fam&&i===f.n?`🔒 加開 <img class="pcoin" src="assets/icon_coin.webp" alt="">${plotCost(f.n)}`:'🔒';
     else if(!c)lab=fam?'＋ 種東西':'空地';
     else{const ra=ripeAt(c),ripe=now>=ra,prog=1-(ra-now)/(cropGrow(c)*HOUR),stg=ripe?3:prog<.35?1:2;crop=`<img class="crop c${stg}" src="assets/crop_${c.c}_${stg}.webp" alt="">`;
       const wn=(c.w||[]).length,can=!ripe&&wn<cropWMax(c)&&now-lastW(c)>=HOUR;lab=ripe?(fam?'✨ 可以收成！':'✨ 成熟了'):`${fmLeft(ra-now)}${can?(wn?`<small>💧可再澆 ${wn}/${cropWMax(c)}</small>`:'<small>💧可澆水</small>'):wn>=cropWMax(c)?'<small>💧滿了</small>':''}`}
@@ -8373,7 +8373,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v4.73';
+const APP_VER='v4.74';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -8385,6 +8385,6 @@ function checkUpdate(){
 setTimeout(checkUpdate,2000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 </script>
-<script src="mansion.js?v=4.73"></script>
+<script src="mansion.js?v=4.74"></script>
 </body>
 </html>

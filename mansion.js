@@ -660,7 +660,7 @@ function farmCnt(){const h=house(M.hid),f=hasFarm(h)?farmOf(h):null;if(!f)return
 function plots(){const fi=farmIdx();if(fi<0)return;const F=M.F[0],fr=F.r[fi],h=house(M.hid);if(!hasFarm(h))return;const f=farmOf(h),fam=isFamily(M.hid),now=sNow(),pp=fr.pp||{};
   const N=farmPl().length,cols=N>6?4:3;farmPl().forEach(i=>{const c=f.p[i],lock=i>=f.n,d=document.createElement('button');d.className='plot noic';d.dataset.i=i;const row=Math.floor(i/cols),col=i%cols,px=fi*RW+(cols===4?110:150)+col*(cols===4?177:225),py=(N>6?720:760)+row*(N>6?120:170);
     Object.assign(d.style,{left:px+'px',top:py+'px',width:(N>6?140:170)+row*12+'px',zIndex:py});let crop='',lab='',sub='';
-    if(lock)lab=`加開 🪙${plotCost(f.n)}`;else if(!c)lab=fam?'種東西':'空地';else{const ra=ripeAt(c),ripe=now>=ra,prog=1-(ra-now)/(cropGrow(c)*HOUR),stg=ripe?3:prog<.35?1:2;crop=`<img class="cr" src="assets/crop_${c.c}_${stg}.webp" alt="">`;
+    if(lock)lab=`加開 <img class="pcoin" src="assets/icon_coin.webp" alt="">${plotCost(f.n)}`;else if(!c)lab=fam?'種東西':'空地';else{const ra=ripeAt(c),ripe=now>=ra,prog=1-(ra-now)/(cropGrow(c)*HOUR),stg=ripe?3:prog<.35?1:2;crop=`<img class="cr" src="assets/crop_${c.c}_${stg}.webp" alt="">`;
       if(ripe)lab='可以收成';else{lab=fmLeft(ra-now);const wn=(c.w||[]).length,mx=cropWMax(c),can=wn<mx&&now-lastW(c)>=HOUR;sub=can?(wn?`可再澆 ${wn}/${mx}`:'可以澆水'):wn>=mx?'水澆滿了':''}}
     d.classList.add(c&&now-lastW(c)<HOUR?'wet':'dry');if(lock)d.classList.add('lock');
     d.innerHTML=`<img src="${img(pp[i]||fr.pl||DEF.pl)}" alt="">${crop}<span class="plab">${lab}${sub?`<small>${sub}</small>`:''}</span>`;
