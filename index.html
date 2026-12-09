@@ -2172,7 +2172,7 @@ function adminUploadSec(d){
   const th=(src,lab,sub,attr)=>`<button class="upit" ${attr}><img src="${src}" alt="" loading="lazy"><b>${esc(lab)}</b><small>${sub}</small></button>`;
   return `<div class="sec adm"><h4>🖼️ 背景（房間）<span>${R.length} 張</span></h4>
     <p class="lead">建議尺寸 848×1264（直式），會自動裁切。上傳後可以拉框設定軟木板和地板範圍</p>
-    <div class="row2"><button id="acat">🗂️ 整理商品分類</button></div>
+    <div class="row2"><button id="acat">🗂️ 整理商品分類</button></div><div class="row2"><button id="anpc">🧪 試住居民（只有這台手機看得到）</button></div>
     <div class="row2"><button id="aurm">＋ 上傳新背景</button><button id="arpos">📐 調整內建背景</button></div>
     <div class="upgrid">${R.map(r=>th(r.img,r.name,(ROOM_TN[r.r||'CU']||'訂製款')+(r.f2?'・民宿':'')+(r.off?'・已下架':''),`data-urm="${r.id}"`)).join('')||'<p class="lead">還沒有自己上傳的背景</p>'}</div></div>
   <div class="sec adm"><h4>🏠 房子款式<span>${(C.styles||[]).length} 款</span></h4>
@@ -2190,7 +2190,7 @@ function adminUploadSec(d){
   <div class="sec adm"><h4>🎨 訂製款折扣碼</h4><p class="lead">島民申請訂製裝潢時打這組碼就免費，不限次數</p>
     <div class="row2"><input id="adcode" maxlength="20" value="${esc(d.decoCode||'我毛很多')}"><button id="adcodeb">儲存</button></div></div>`}
 function adminUploadBind(d){
-  $('#acat').onclick=()=>{closeModal();catOrg()};$('#aurm').onclick=()=>roomEditor(null);$('#arpos').onclick=roomPosPick;$('#aust').onclick=()=>styleEditor(null);$('#auit').onclick=()=>itemEditor(null);
+  $('#anpc').onclick=()=>{let on=false;try{on=localStorage.getItem('mh_npc')==='1';localStorage.setItem('mh_npc',on?'0':'1')}catch(e){}toast(on?'試住居民關掉了':'試住居民打開了：進豪宅就會看到咖啡店小栗')};$('#acat').onclick=()=>{closeModal();catOrg()};$('#aurm').onclick=()=>roomEditor(null);$('#arpos').onclick=roomPosPick;$('#aust').onclick=()=>styleEditor(null);$('#auit').onclick=()=>itemEditor(null);
   $('#aubb').onclick=()=>bbEditor(null);document.querySelectorAll('[data-ubb]').forEach(b=>b.onclick=()=>bbEditor(+b.dataset.ubb));
   document.querySelectorAll('[data-urm]').forEach(b=>b.onclick=()=>roomEditor((DB.rooms||[]).find(r=>r.id===b.dataset.urm)));
   document.querySelectorAll('[data-ust]').forEach(b=>b.onclick=()=>styleEditor((CAT.styles||[]).find(x=>String(x.n)===b.dataset.ust)));
@@ -8364,7 +8364,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v4.55';
+const APP_VER='v4.56';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -8376,6 +8376,6 @@ function checkUpdate(){
 setTimeout(checkUpdate,2000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 </script>
-<script src="mansion.js?v=4.55"></script>
+<script src="mansion.js?v=4.56"></script>
 </body>
 </html>
