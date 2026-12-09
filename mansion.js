@@ -768,11 +768,12 @@ const isPbed=k=>(ITEMS[k]||{}).cat==='pbed',PBY={pbd_01:.3,pbd_02:.28,pbd_03:.3,
 const CAVE={t_cattent:[.45,.17,.40],t_fishbed:[.4,.24,.36],t_teepee:[.5,.14,.34],n_cavebed:[.5,.24,.37],teepee:[.5,.14,.34],p_bearbed:[.5,.2,.37],g_dhouse:[.52,.1,.26],r_catbed:[.45,.24,.37],z4_10:[.5,.14,.34],z4_12:[.5,.2,.37],z4_13:[.45,.26,.35],z4_15:[.5,.26,.40],z4_16:[.5,.2,.40],pbd_04:[.5,.18,.37],pbd_08:[.5,.2,.37],ba_17:[.5,.2,.40],ba_18:[.5,.1,.26]};
 function caveOn(p,t){const c=CAVE[t.k],bk=p.el.querySelector('img.bk');if(!c||!bk)return;const pw=p.el.querySelector('.b').offsetWidth||90;bk.style.width=(itemW(t)*c[2]/pw*100*2)+'%';bk.style.left=(50-itemW(t)*c[2]/pw*100)+'%';p.el.classList.add('cv')}
 function caveOff(p){p.el.classList.remove('cv');const bk=p.el.querySelector('img.bk');if(bk){bk.style.width='';bk.style.left=''}}
+const isBedK=k=>/^(bd_|bf_0[34]|bp_0[34])/.test(k)&&PERCH[k]!=null,isSeatK=k=>{if(isPbed(k)||isBedK(k)||treeOf(k))return false;const n=(ITEMS[k]||{}).name||'';return /沙發|椅|懶骨頭|坐墊|坐墩|抱枕/.test(n)&&!/桌椅|鞦韆|鞋櫃/.test(n)},seatH=k=>PERCH[k]!=null?PERCH[k]:/坐墊|抱枕/.test((ITEMS[k]||{}).name||'')?.55:/椅子|單人椅/.test((ITEMS[k]||{}).name||'')?.45:.5;   // v4.64 毛孩也會睡沙發、椅子、懶骨頭、坐墊（蓋被被）
 function sleepThink(p,F){
   if(p.sleep){if(p.slp&&p.slp.pc){p.perch=p.slp.pc;p.st='do';p.wait=6;return true}if(p.slpTry||p.slp){p.wait=6;return true}
     const taken=new Set(M.pets.filter(o=>o!==p&&o.slp).map(o=>o.slp.t)),ok=t=>!t.o&&!t.np&&!taken.has(t)&&okX(F,t.x),d=t=>Math.abs(t.x-p.x);
-    const t=F.it.filter(t=>ok(t)&&isPbed(t.k)).sort((a,b)=>d(a)-d(b))[0]||F.it.filter(t=>ok(t)&&/^(bd_|bf_0[34]|bp_0[34])/.test(t.k)&&PERCH[t.k]).sort((a,b)=>d(a)-d(b))[0];
-    if(t){const pb=isPbed(t.k),bb=p.el.querySelector('.b'),ph=bb&&bb.offsetHeight||90,cv=CAVE[t.k],py=cv?t.y-hOf(t)*cv[1]:pb?bedY(t)+6:t.y-hOf(t)*(BDL[t.k]||.52)+ph*.12,fx=cv?t.x+(cv[0]-.5)*itemW(t)*(t.fp?-1:1):t.x,fy=Math.min(Y1,t.y+18);p.slp={t,pc:null};goTo(p,fx,fy,()=>{if(!p.sleep||!p.slp){p.slp=null;return}jump(p,fx,py,.5,()=>{if(!p.slp)return;p.slp.pc={y:py,t,x:fx};p.perch=p.slp.pc;p.st='do';p.wait=6;p.el.classList.add('bk');if(cv)caveOn(p,t)})});return true}
+    const npcOn_=M.npc&&M.npc.on,C=F.it.filter(t=>ok(t)&&t!==npcOn_&&(isPbed(t.k)||isBedK(t.k)||isSeatK(t.k))).sort((a,b)=>d(a)-d(b)).slice(0,3),t=C[Math.floor(Math.random()*C.length)];
+    if(t){const pb=isPbed(t.k),bb=p.el.querySelector('.b'),ph=bb&&bb.offsetHeight||90,cv=CAVE[t.k],py=cv?t.y-hOf(t)*cv[1]:pb?bedY(t)+6:t.y-hOf(t)*(BDL[t.k]||(isSeatK(t.k)?seatH(t.k):.52))+ph*.12,fx=cv?t.x+(cv[0]-.5)*itemW(t)*(t.fp?-1:1):t.x,fy=Math.min(Y1,t.y+18);p.slp={t,pc:null};goTo(p,fx,fy,()=>{if(!p.sleep||!p.slp){p.slp=null;return}jump(p,fx,py,.5,()=>{if(!p.slp)return;p.slp.pc={y:py,t,x:fx};p.perch=p.slp.pc;p.st='do';p.wait=6;p.el.classList.add('bk');if(cv)caveOn(p,t)})});return true}
     p.slpTry=1;p.el.classList.add('bd');p.wait=6;return true}
   if(p.slp||p.slpTry){const s=p.slp;p.slp=null;p.slpTry=0;p.el.classList.remove('bk','bd','tuck');caveOff(p);if(s&&s.pc){p.perch=null;jump(p,s.pc.x+40,Math.min(Y1,s.t.y+18),.5,null,s.pc.y);return true}}
   return false}
@@ -810,7 +811,7 @@ const npcXin=sp=>sp.a*RW+90+Math.random()*Math.max(1,(sp.b-sp.a+1)*RW-180),npcOk
 function npcGo(n,x,y,then){n.st='walk';n.tx=x;n.ty=Math.max(Y0,Math.min(Y1,y));n.then=then||null}
 function npcThink(n){const pick=a=>a[Math.floor(Math.random()*a.length)],r=Math.random();if(M.cur!=null&&M.F[M.cur]&&n.fl!==M.cur){npcFloor(n,M.cur);n.x=npcX(M.F[n.fl],n.fl);n.y=Y0+80}const F=M.F[n.fl];
   n.on=null;n.el.classList.remove('zz');
-  const beds=[],seats=[];[F].forEach((G)=>{const fi=n.fl;G.it.forEach(t=>{if(t.o||t.np||!npcOk(G,fi,t.x))return;if(BDL[t.k]&&!M.pets.some(p=>p.slp&&p.slp.t===t))beds.push([fi,t]);else if(PERCH[t.k]&&!BDL[t.k]&&!isPbed(t.k)&&!treeOf(t.k))seats.push([fi,t])})});
+  const beds=[],seats=[];[F].forEach((G)=>{const fi=n.fl;G.it.forEach(t=>{if(t.o||t.np||!npcOk(G,fi,t.x))return;if(M.pets.some(p=>p.slp&&p.slp.t===t))return;if(BDL[t.k])beds.push([fi,t]);else if(PERCH[t.k]&&!BDL[t.k]&&!isPbed(t.k)&&!treeOf(t.k))seats.push([fi,t])})});
   if(r<.2&&beds.length){const [fi,t]=pick(beds);npcFloor(n,fi);return npcGo(n,t.x+itemW(t)*.45,Math.min(Y1,t.y+16),()=>{n.st='sleep';n.on=t;n.slv=Math.random()<.5?'bed1':'bed2';n.wait=14+Math.random()*10;n.el.classList.add('zz')})}
   if(r<.45&&seats.length){const [fi,t]=pick(seats);npcFloor(n,fi);return npcGo(n,t.x+(n.x<t.x?-1:1)*itemW(t)*.3,Math.min(Y1,t.y+16),()=>{n.st='sit';n.on=t;n.sx=(Math.random()-.5)*.3;n.wait=7+Math.random()*7;if(Math.random()<.5)npcSay(n,'f_happy',pick(['坐一下～','好舒服','休息一下']),2)})}
   const ps=M.pets.filter(p=>p.fl===n.fl&&npcOk(F,n.fl,p.x)&&!p.sleep&&!p.perch&&!p.jp&&!p.onSt&&!p.tree&&p.st!=='do');
