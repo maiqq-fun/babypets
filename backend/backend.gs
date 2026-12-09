@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v100
+ * 毛很多 babypets 後端・整理版 v101
+ * v101：📹 監視器改成島民中心「安裝監視器」（camBuy，一次裝好整個家都有、永久）：小偷闖進有監視器的家＝當場被抓，什麼都沒偷走，全家收到檢舉獎金信 🪙300（推播）。同一個家 10 天內不會再遭小偷（h.thAt）。之前租的還沒到期也算有裝（camRent 留著給舊版 App）。
  * v100：🏰 豪宅民宿舒適度：牆上、天花板的東西（窗、門、掛畫、壁燈、吊燈、相框、層板…）也算，只有樓梯不算（mhComfort_ 不再用 MH_WALLK_）。
  * v99：🗂️ 島主自己改商品分類（名字、新增、刪除、順序）：adminCats 多收 g（一般商店分類）、h（豪宅限定分類），存在 meta 'cats'；getState 帶 catDefs。
  * v98：🗂️ 島主整理商品分類：新動作 adminCats（meta 'cats'，{玩具id: 分類}，'' 刪掉＝恢復原本），getState 帶 cats。
@@ -3152,9 +3153,9 @@ Object.assign(ACTIONS, {
 // 監視器：一樓、民宿分開租，🪙500 七天（金幣由 App 扣）；有小偷、有掉錢就推播（每人每天最多 5 則，不佔一般推播的 10 則）
 const THIEF_STAY_ = 15 * 60000, THIEF_STAY_CAM_ = 30 * 60000, THIEF_BARK_ = 5 * 60000, THIEF_HOPS_ = 2, THIEF_HERO_ = 200;
 const THIEF_SAFE_ = /^(t_teepee|t_astro|t_ufo|crown|starlamp|rainbow|castle|xmastree|crystal|unicorn|balloonair|gacha|bb\d.*|xm_.*)$/;   // 限定、生日、公仔不偷
-const CAM_DAYS_ = 7, CAM_PUSH_MAX_ = 5;
+const CAM_DAYS_ = 7, CAM_PUSH_MAX_ = 5, THIEF_GAP_ = 10 * 86400000, THIEF_BOUNTY_ = 300;
 const flName_ = fl => Number(fl) === 2 ? '民宿' : '一樓';
-function camOn_(h, fl) { return !!(h && h.cam && typeof h.cam === 'object' && Number(h.cam['f' + (Number(fl) === 2 ? 2 : 1)]) > Date.now()); }
+function camOn_(h, fl) { const c = h && h.cam && typeof h.cam === 'object' ? h.cam : null; if (!c) return false; if (Number(c.p)) return true; const now = Date.now(); return Number(c.f1) > now || Number(c.f2) > now; }
 function camNotify_(h, fl, kind) {
   if (!camOn_(h, fl) || isQuiet_()) return 0;   // 半夜 11 點～早上 8 點不吵人
   const now = Date.now(), day = twDay_(), send = [];
@@ -3165,7 +3166,8 @@ function camNotify_(h, fl, kind) {
     if ((Number(c.n) || 0) >= CAM_PUSH_MAX_) return;
     c.n = (Number(c.n) || 0) + 1; p.camPush = c; put_('players', p); send.push(p.id);
   });
-  const msg = kind === 'thief' ? `📹 毛很多寵物監視器通知：監測到你家${flName_(fl)}疑似有人入侵！快回家看看 🚨`
+  const msg = kind === 'caught' ? `📹 監視器拍到小偷闖進你家${flName_(fl)}，警察當場抓走了！什麼都沒被偷 👮 去信箱領檢舉獎金 🪙${THIEF_BOUNTY_}`
+    : kind === 'thief' ? `📹 毛很多寵物監視器通知：監測到你家${flName_(fl)}疑似有人入侵！快回家看看 🚨`
     : `📹 毛很多寵物監視器通知：你家${flName_(fl)}地上出現一袋錢！💰 快回去撿～`;
   if (send.length) pushSend_(send, msg);
   return send.length;
@@ -3178,7 +3180,7 @@ function thiefView_() {
 function thiefSpawn_(m, now, hops, skip) {
   const pets = all_('pets');
   const cands = [];
-  all_('houses').filter(h => !isSpecialId_(h.id) && !isOut_(h) && h.id !== skip).forEach(h => {
+  all_('houses').filter(h => !isSpecialId_(h.id) && !isOut_(h) && h.id !== skip && !(now - (Number(h.thAt) || 0) < THIEF_GAP_)).forEach(h => {
     if (h.mh) { [1, 2].forEach(fl => { const L = mhLootable_(h, fl - 1); if (L.length) cands.push({ h: h, fl: fl, n: L.length, mh: 1 }); }); return; }   // v93 豪宅：一樓、二樓的家具玩具
     [1, 2].forEach(fl => {
       if (fl === 2 && !Number(h.floor2)) return;
@@ -3188,6 +3190,17 @@ function thiefSpawn_(m, now, hops, skip) {
   });
   if (!cands.length) { m.cur = null; return null; }
   const c = cands[Math.floor(Math.random() * cands.length)], h = c.h, key = c.mh ? 'mi' + (c.fl - 1) : c.fl === 2 ? 'toys2' : 'toys';
+  h.thAt = now;
+  if (camOn_(h, c.fl)) {   // v101 有監視器：當場被抓，什麼都沒偷走，全家拿檢舉獎金
+    put_('houses', h); m.cur = null; m.last = { id: uid_(), by: 'cam', at: now, houseId: h.id };
+    feed_(`📹 小偷想闖進「${h.name}」，被監視器拍到、警察當場抓走了！👮`);
+    const mem = all_('players').filter(p => p.houseId === h.id).map(p => p.id);
+    if (mem.length) put_('letters', { id: uid_(), to: 'h:' + h.id, mem: mem, one: 1, title: '📹 監視器幫你抓到小偷了！', at: now,
+      body: `有小偷想闖進你家${flName_(c.fl)}，監視器馬上拍到、警察當場把牠抓走了 👮\n家裡什麼都沒被偷！\n\n這是警察局給的檢舉獎金 🪙${THIEF_BOUNTY_}，謝謝你裝監視器 📹`,
+      coins: THIEF_BOUNTY_, tickets: 0, item: '', n: 0, read: [], claimed: [], hidden: [] });
+    try { camNotify_(h, c.fl, 'caught'); } catch (e) {}
+    return null;
+  }
   const bark = pets.some(p => p.houseId === h.id && p.trait === '高冷');
   let k = Math.min(c.n, 2 + Math.floor(Math.random() * 3));
   if (bark) k = Math.max(1, k - 1);
@@ -3217,7 +3230,7 @@ function thiefLeave_(m, now) {
     feed_(`🦹 小偷帶著 ${loot.length} 個玩具從「${h.name}」溜走了……`);
     const mem = all_('players').filter(p => p.houseId === h.id).map(p => p.id);
     if (mem.length && loot.length) put_('letters', { id: uid_(), to: 'h:' + h.id, mem: mem, one: 1, title: '🦹 家裡遭小偷了……', at: now,
-      body: `${flName_(c.fl)}被偷走了 ${loot.length} 個玩具 😭${sold.length ? `\n\n聽說毛二街的二手架上，最近多了 ${sold.length} 個很眼熟的東西……去看看說不定買得回來！` : ''}\n\n租「寵物監視器」的話，小偷一來就會通知你喔 📹`,
+      body: `${flName_(c.fl)}被偷走了 ${loot.length} 個玩具 😭${sold.length ? `\n\n聽說毛二街的二手架上，最近多了 ${sold.length} 個很眼熟的東西……去看看說不定買得回來！` : ''}\n\n去島民中心「安裝監視器」，小偷一來就會被當場抓走喔 📹`,
       coins: 0, tickets: 0, item: '', n: 0, read: [], claimed: [], hidden: [] });
   }
   if ((Number(c.hops) || 0) < THIEF_HOPS_ && Math.random() < 0.5) thiefSpawn_(m, now, (Number(c.hops) || 0) + 1, c.houseId);
@@ -3257,6 +3270,13 @@ Object.assign(ACTIONS, {
     return { own: own, coins: coins, n: loot.length, toys: loot, fl: Number(c.fl) === 2 ? 2 : 1, houseId: h.id };
   },
   // 📹 租寵物監視器（一樓、民宿分開租，一次 7 天，可以續租）
+  // v101 📹 安裝監視器（島民中心，一次裝好整個家、永久；金幣由 App 扣）
+  camBuy(req) {
+    const h = mustFam_(req), cam = h.cam && typeof h.cam === 'object' ? h.cam : {};
+    if (Number(cam.p)) return { cam: cam };
+    cam.p = Date.now(); h.cam = cam; put_('houses', h);
+    return { cam: cam };
+  },
   camRent(req) {
     const h = mustFam_(req), fl = Number(req.fl) === 2 ? 2 : 1;
     if (fl === 2 && !Number(h.floor2)) throw new Error('這個家還沒有民宿');
