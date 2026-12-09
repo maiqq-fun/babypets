@@ -25,7 +25,7 @@ const TYPES=[['live','客廳'],['room','房間'],['kitchen','廚房'],['bath','�
 const CEIL=['c_beam','c_beam_w','c_beam_p','c_beam_g','c_beam_d'],DEF={w:'w3_01',f:'f2_01',c:'c_beam',pl:'pl_white',bg:'fbg_green'};
 // v4.38：陽台（存檔時照樣是 u:'room'，靠 w＝風景 bv_ 認出來；風景存 w、欄杆存 wb、頂部存 c，後端不用改）
 Object.assign(D.AR,{"br_01":2.6129,"br_02":2.9815,"br_03":2.9062,"br_04":3.4421,"btp_01":3.7062,"btp_02":2.8438,"btp_03":3.7354,"btp_04":3.9362,"bv_01":1.6954,"bv_01n":1.6991,"bv_02":1.9885,"bv_02n":1.9847,"bv_03":1.5282,"bv_03n":1.5197,"bv_04":1.5133,"bv_04n":1.5112,"bv_05":1.5197,"bv_05n":1.5112,"bv_06":1.5218,"bv_06n":1.5154,"bv_07":1.5218,"bv_07n":1.5154,"bv_06s":1.5154,"bv_07s":1.5154,"f2_49":1.0024,"f2_50":1.0,"f2_51":1.0,"f2_52":1.0024,"f2_53":0.9836});['f2_49','f2_50','f2_51','f2_52','f2_53'].forEach(k=>{if(!D.FLOORS.includes(k))D.FLOORS.push(k)});
-const BVS=['bv_01','bv_02','bv_03','bv_04','bv_05','bv_06','bv_07'],BVN={bv_01:'海港小鎮',bv_02:'富士山櫻花',bv_03:'風車瀑布',bv_04:'雪山湖畔',bv_05:'城市天際線',bv_06:'熱帶海灘',bv_07:'薰衣草花田'},BVY={bv_01:.62,bv_02:.66,bv_03:.6,bv_04:.62,bv_05:.6,bv_06:.58,bv_07:.55},BRS=['br_01','br_02','br_03','br_04'],BTS=['btp_00','btp_01','btp_02','btp_03','btp_04'],BAL={w:'bv_01',wb:'br_01',c:'btp_00'},RAILH=190,BYH=330;
+const BVS=['bv_01','bv_02','bv_03','bv_04','bv_05','bv_06','bv_07'],BVN={bv_01:'海港小鎮',bv_02:'富士山櫻花',bv_03:'風車瀑布',bv_04:'雪山湖畔',bv_05:'城市天際線',bv_06:'熱帶海灘',bv_07:'薰衣草花田'},BVY={bv_01:.62,bv_02:.66,bv_03:.6,bv_04:.62,bv_05:.6,bv_06:.58,bv_07:.55},BRS=['br_01','br_02','br_03','br_04'],BTS=['btp_00','btp_01','btp_02','btp_03','btp_04'],BAL={w:'bv_01',wb:'br_01',c:'btp_00'},RAILH=150,BYH=330,BVW=2*RW,TOPH=112;
 BRS.forEach(k=>D.WBH[k]=RAILH);
 const isBalC=c=>!!c&&/^bv_/.test(c.w||'');
 const balPer=()=>{try{if(typeof period==='function')return period()}catch(e){}return typeof isNight==='function'&&isNight()?'night':'day'};   // 跟小島一樣的時段：晚上用夜景、傍晚有夕陽圖就用
@@ -233,11 +233,13 @@ async function paint(fi){const F=M.F[fi],cv=F.cv,g=cv.getContext('2d'),Wd=W(F),S
       {const eg=flip?gt:gb;let ev=flip?0:v;for(let d=1;d<=EXH;d++){const t=1+d/n,sc=back+(front-back)*t,k=1+KX*(t-1);if(flip)ev-=1/sc;const row=((Math.floor(ev)%oh)+oh)%oh;eg.drawImage(off,vc+(x0-vc)/k-sL,row,ww/k,1,x0,flip?EXH-d:d-1,ww,1);if(!flip)ev+=1/sc}}};   // 縮小時往外延伸：照同樣的透視一直畫下去（斜線接得上）
     if(z.u==='farm'){const bg=await tex(z.bg||DEF.bg);if(bg){const bw=bg.width*H/bg.height,bx=x0+(RW-bw)/2;g.drawImage(bg,bx,0,bw,H);[[gt,0],[gb,1]].forEach(([eg,b])=>{eg.save();eg.beginPath();eg.rect(x0,0,RW,EXH);eg.clip();eg.translate(0,EXH);eg.scale(1,-1);eg.drawImage(bg,bx,b?EXH-H:0,bw,H);eg.restore()})}g.restore();continue}
     if(isBalC(z)){const vk=balKey(z.w),[sv,tf,tr,tt]=await Promise.all([tex(vk),tex(z.f||DEF.f),z.wb?tex(z.wb):null,z.c&&z.c!=='btp_00'&&/^btp_/.test(z.c)?tex(z.c):null]);
-      if(sv){const Wsp=Math.max(3,sp.b-sp.a+1)*RW,hs=sv.height*Wsp/sv.width,lx=vc-Wsp/2,ty=BYH-(BVY[z.w]||.6)*hs;g.drawImage(sv,lx,ty,Wsp,hs);if(ty>0)g.drawImage(sv,0,0,sv.width,2,lx,0,Wsp,ty+1);
-        gt.save();gt.beginPath();gt.rect(x0,0,RW,EXH);gt.clip();gt.drawImage(sv,lx,ty+EXH,Wsp,hs);if(ty+EXH>0)gt.drawImage(sv,0,0,sv.width,2,lx,0,Wsp,ty+EXH+1);gt.restore()}   // 風景：整個陽台空間共用一張（至少 3 格寬），白天／晚上換圖
+      if(sv){const hs=sv.height*BVW/sv.width,ty=BYH-(BVY[z.w]||.6)*hs,sa=sp.a*RW,sb=(sp.b+1)*RW,
+          dv=(c,oy)=>{for(let i=-3;i<=3;i++){const lx=vc-BVW/2+i*BVW;if(lx+BVW<sa||lx>sb)continue;c.save();if(i&1){c.translate(2*lx+BVW,0);c.scale(-1,1)}c.drawImage(sv,lx,ty+oy,BVW,hs);if(ty+oy>0)c.drawImage(sv,0,0,sv.width,2,lx,0,BVW,ty+oy+1);c.restore()}};
+        g.save();g.beginPath();g.rect(x0,0,RW,FY+8);g.clip();dv(g,0);g.restore();
+        gt.save();gt.beginPath();gt.rect(x0,0,RW,EXH);gt.clip();dv(gt,EXH);gt.restore()}   // 風景：整個陽台空間共用一張（至少 3 格寬），白天／晚上換圖
       strip(tf,FY,H,1.1,.6,false);
       if(tr){const k=RAILH/tr.height,p=g.createPattern(tr,'repeat-x');p.setTransform(new DOMMatrix([k,0,0,k,0,FY+6-RAILH]));g.fillStyle=p;g.fillRect(x0,FY+6-RAILH,RW,RAILH)}   // 欄杆：照整層樓對齊，打通的格子接得起來
-      if(tt){const k=CH/tt.height,p=g.createPattern(tt,'repeat-x');p.setTransform(new DOMMatrix([k,0,0,k,0,0]));g.fillStyle=p;g.fillRect(x0,0,RW,CH)}
+      if(tt){const k=TOPH/tt.height,p=g.createPattern(tt,'repeat-x');p.setTransform(new DOMMatrix([k,0,0,k,0,0]));g.fillStyle=p;g.fillRect(x0,0,RW,TOPH)}
       let gb2=g.createLinearGradient(0,FY,0,H);gb2.addColorStop(0,'rgba(80,40,10,.22)');gb2.addColorStop(.25,'rgba(80,40,10,0)');gb2.addColorStop(1,'rgba(255,240,220,.12)');g.fillStyle=gb2;g.fillRect(x0,FY,ww,H-FY);
       g.restore();continue}
     const wk=z.w||DEF.w,W3=wk.startsWith('w3_'),bk=wbOf(z),[tw,tf,tc,tb]=await Promise.all([tex(wk),tex(z.f||DEF.f),tex(z.c||DEF.c),bk?tex(bk):null]);
