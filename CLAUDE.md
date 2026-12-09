@@ -35,9 +35,6 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
-<<<<<<< HEAD
-=======
->>>>>>> origin/main
 - v4.48（12/9）：整理商品分類可以在「一般商店 ↔ 豪宅限定」之間搬：一般的搬到 m:sub＝it.mho=1、msub；豪宅的搬到一般分類＝it.mho=0、price＝MH.price(id)（MH_ONLY 原本 price 0）。CAT0 多記 m（mho）、p（price）。`CO_FIX`（cab_／wsh_／wfr_／wcb_／碗／st_）只能留在豪宅。mansion.js 的 applyCats(DB.cats) 移到 window.MH 之後（要用 MH.price）。注意：一般玩具搬進豪宅的掛牆分類不會變成掛牆（MOUNT 沒有），還是站在地上。
 - v4.49＋後端 v99（12/9 上線）：整理商品分類多了「✏️ 分類」：改名字、換圖示、新增、刪除（0 件才能刪）、排順序；存在 meta 'cats'.g（一般 [[key,'圖示 名字']]）、.h（豪宅 [[key,名字]]），getState 帶 catDefs，前端 applyCatDefs 原地改 TOY_CATS、MH.SUB。7 個舊寵物碗（fountain z6_54 n_bowl g_slowbowl g_autofeed z6_53 dinerbowl）改豪宅限定 msub bowl 並下架（島主要重做一批：自動餵食器、雙碗、單碗，不要飲水機）；ka_10 貓掌飲水機改廚房家電。寵物碗空／滿圖還在等 GPT 補圖，到了再接 isFood／isWat。
 - v4.50（12/9）：新寵物碗 66 件（豪宅限定、會空會滿）：雙碗架 bwd_12–23（圖 e/f/r/b）、單碗 bw_24–41（bwf_＋bww_ 各一，圖 e/f/w）、自動餵食器 bwf_42–59（圖 e/f，🪙400）。同一個碗的各種樣子切成同大小、底部置中，換圖不會跳。要下架舊碗島主自己用整理商品分類下架。
