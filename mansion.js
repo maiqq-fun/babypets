@@ -940,6 +940,17 @@ function renewSheet(){const h=myHouse();if(!h||!on(h))return;const g=DB.game,las
   openModal(`<h3>豪宅都更・換外觀</h3><p class="lead">🪙${MH_RENEW}・一個月一次・只有豪宅可以用這些外觀<br>我的金幣：🪙${g.coins||0}</p><div class="styles" id="mhRS">${MH_LOOK.map((k,i)=>{const n=MH_STYLE0+i;return n===+h.style?'':`<button data-s="${n}" ${taken.has(n)?'disabled':''}><img src="${mhLookImg(n)}" alt="" loading="lazy"></button>`}).join('')}</div><p class="lead" id="mhRN2">點一款新外觀</p><div class="err" id="mhRE"></div><div class="row2"><button data-close>先不要</button><button class="primary" id="mhRY" disabled>🪙${MH_RENEW} 換</button></div>`);
   document.querySelectorAll('#mhRS button').forEach(b=>b.onclick=()=>{pick=+b.dataset.s;document.querySelectorAll('#mhRS button').forEach(x=>x.classList.toggle('on',x===b));$m('#mhRN2').textContent=MH_LOOKN[pick-MH_STYLE0];$m('#mhRY').disabled=false});
   $m('#mhRY').onclick=async e=>{if((g.coins||0)<MH_RENEW)return $m('#mhRE').textContent=`金幣不夠，要 🪙${MH_RENEW}`;e.currentTarget.disabled=true;try{const r=await call('mhRenew',Object.assign(cred(),{houseId:h.id,st:pick}));g.coins-=MH_RENEW;save();sfx&&sfx('coin');Object.assign(houseRaw(h.id),{style:r.style,renewAt:r.renewAt});closeModal();renderIsland&&renderIsland();toast('豪宅換新外觀了！')}catch(x){$m('#mhRE').textContent=x.message;e.currentTarget.disabled=false}}}
+// v4.81：🏠 變回一般房子：擺在豪宅裡的家具全部收回按的人的背包（豪宅限定的在一般家不能擺，可以拿去毛二街賣）；外觀換回升級前的那一款（被別人用走了就由小島挑一款空的）
+function downSheet(){const h=myHouse();if(!h||!on(h))return;if(!isFamily(h.id))return toast('只有家人可以改');
+  openModal(`<h3>變回一般房子</h3><p class="lead">豪宅專區的傢俱將無法使用，且下次要升級成豪宅要重新付費（🪙${MH_COST}）。</p><p class="lead" style="font-size:13px">擺在豪宅裡的家具會收回你的背包（豪宅限定的可以拿去毛二街二手賣）・民宿、展示間、農田都還在，但裡面要重新擺・外觀會換回升級前的房子</p>
+    <div class="err" id="mhDE"></div><div class="row2"><button data-close>先不要</button><button class="danger" id="mhDY">確定變回一般房子</button></div>`);
+  $m('#mhDY').onclick=async e=>{const btn=e.currentTarget;if(!armBtn(btn,'真的要變回去？'))return;btn.disabled=true;
+    const raw=houseRaw(h.id),back={};const add=k=>{if(k&&ITEMS[k]&&!isStair(k))back[k]=(back[k]||0)+1};[].concat(raw.mi0||[],raw.mi1||[]).forEach(t=>{if(!t)return;add(t.k);(Array.isArray(t.cf)?t.cf:[]).forEach(add)});   // 展示櫃裡的公仔（cf）也收回
+    try{const r=await call('mhDown',Object.assign(cred(),{houseId:h.id}));
+      if(M&&M.hid===h.id)close();Object.keys(back).forEach(k=>{const b=bag();b[k]=(b[k]||0)+back[k]});save();
+      const hh=houseRaw(h.id);delete hh.mh;delete hh.mi0;delete hh.mi1;Object.assign(hh,{style:r.style,room:r.room,room2:r.room2,room3:r.room3,toys:[],toys2:[],toys3:[],show:r.show||null});
+      closeModal();const hm=$m('#home');if(hm&&!hm.classList.contains('hidden')&&$m('#back'))$m('#back').click();renderIsland&&renderIsland();
+      const n=Object.values(back).reduce((a,b)=>a+b,0);toast(`變回一般房子了${n?`，${n} 樣家具收進背包了`:''}`)}catch(x){$m('#mhDE').textContent=x.message;btn.disabled=false;btn.classList.remove('armed');btn.textContent='確定變回一般房子'}}}
 // ---------- 📷 拍照：把畫面上看到的豪宅（兩層樓、家具、毛孩、旅客、名牌）畫成一張照片，下面加相框 ----------
 async function snap(){const v=$m('#mhview');if(!v||!M)return null;const R=v.getBoundingClientRect(),Wc=848,K=Wc/R.width,Hc=Math.round(R.height*K),PAD=28,FOOT=120;
   const cv=document.createElement('canvas');cv.width=Wc+PAD*2;cv.height=Hc+PAD*2+FOOT;const x=cv.getContext('2d');x.fillStyle='#fffaee';x.fillRect(0,0,cv.width,cv.height);
@@ -974,7 +985,7 @@ async function snap(){const v=$m('#mhview');if(!v||!M)return null;const R=v.getB
 const mhPop=txt=>{const v=$m('#mhv');if(!v)return;const d=document.createElement('div');d.className='mfx mpop';d.innerHTML=txt;Object.assign(d.style,{left:'50%',top:'42%',fontSize:'22px',fontWeight:'700',color:'#7a4a2a',whiteSpace:'nowrap',background:'rgba(255,250,240,.92)',borderRadius:'16px',padding:'4px 12px',display:'flex',alignItems:'center',gap:'4px'});v.appendChild(d);setTimeout(()=>d.remove(),1300)};
 ['fan_06','ac_04','ac_05','wa_24','wa_25','pend_11'].forEach(k=>{if(ITEMS[k])ITEMS[k].off=1});
 if(ITEMS.ka_10)ITEMS.ka_10.cat='kitch';   // v4.49：貓掌飲水機是人用的   // v4.46：跟原本的太像（灰圓扇、白／黑冷氣、氣球狗畫、月球畫、吊掛盆栽），下架
-window.MH={SUB:MH_SUB,walkIn,pop:mhPop,snap,on,spName,sweepAnim,farmFx,open,close,refresh,keep,comfortN,innCount,upSheet,renewSheet,lookImg:mhLookImg,isLook:n=>+n>=MH_STYLE0&&+n<MH_STYLE0+MH_LOOK.length,LV:MH_LV,COST:MH_COST,get cur(){return M},price,nm,img,D};
+window.MH={SUB:MH_SUB,walkIn,pop:mhPop,snap,on,spName,sweepAnim,farmFx,open,close,refresh,keep,comfortN,innCount,upSheet,downSheet,renewSheet,lookImg:mhLookImg,isLook:n=>+n>=MH_STYLE0&&+n<MH_STYLE0+MH_LOOK.length,LV:MH_LV,COST:MH_COST,get cur(){return M},price,nm,img,D};
 if(window.DB&&DB.catDefs&&typeof applyCatDefs==='function')applyCatDefs(DB.catDefs);
 if(window.DB&&DB.cats&&typeof applyCats==='function')applyCats(DB.cats);
 })();
