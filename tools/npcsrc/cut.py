@@ -5,7 +5,7 @@ from PIL import Image
 sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__))+'/')
 from key import load,comps
 U=__import__('os').path.dirname(__import__('os').path.abspath(__file__))+'/'
-R=[('r%02d'%i,'r%02d'%i) for i in range(1,51)]   # (代號, 原圖 rNN.webp)；新居民往後加
+R=[('r%02d'%i,'r%02d'%i) for i in range(1,61)]   # (代號, 原圖 rNN.webp)；新居民往後加
 P=['walk1','walk2','walk3','walk4','stand','sitc','pet2','bed1','cry','angry','worry','trouble']
 O=__import__('os').path.dirname(__import__('os').path.abspath(__file__))+'/'+'../../assets/npc/';META={}
 def trim(c):ys,xs=np.where(c[...,3]>8);return c[ys.min():ys.max()+1,xs.min():xs.max()+1]
@@ -23,6 +23,12 @@ for key,src in sys.argv[1:] and [r for r in R if r[0] in sys.argv[1:]] or R:
   o=load(U+src+'.webp');H0,W0=o.shape[:2]
   for f in (1/3,2/3):   # 上下兩排黏在一起時：在排與排之間找最空的那條橫線切開
     y0=int(H0*f);rg=range(y0-90,y0+90);al=o[...,3]>80;yb=min(rg,key=lambda y:al[y].sum());o[yb-7:yb+8,:,3]=0
+  al=o[...,3]>80
+  for r in range(3):   # 左右兩格黏在一起時（例如蹲摸的頭髮碰到睡頭）：每排在格與格之間找最空的直線切開（那條線很少東西才切）
+    ya,yb2=int(H0*r/3),int(H0*(r+1)/3)
+    for k in (1,2,3):
+      x0=int(W0*k/4);xb=min(range(x0-90,x0+90),key=lambda x:al[ya:yb2,x].sum())
+      if al[ya:yb2,xb].sum()<80:o[ya:yb2,xb-5:xb+6,3]=0
   cs=comps(o,15000,6)
   cells={}
   for cy,cx,c in cs:
