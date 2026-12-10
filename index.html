@@ -4795,7 +4795,7 @@ function dayBase(key){const [y,m,d]=key.split('-').map(Number);return Date.UTC(y
 function starWindows(key){const b=dayBase(key);return STAR_SEGS.map(([a,z],i)=>{const st=a+hash01(key+'sw'+i)*(z-a-STAR_WIN_H);return {id:key+'#'+i,s:b+st*HOUR,e:b+(st+STAR_WIN_H)*HOUR}})}
 const starWin=now=>starWindows(gameDay(now)).find(w=>now>=w.s&&now<w.e)||null;
 function starToday(){const s=starG(),k=gameDay(Date.now());if(s.day!==k){s.day=k;s.dn=0}return s}
-function starHouses(){const mine=DB.me&&DB.me.houseId;return DB.houses.filter(h=>!isSpecialH(h)&&h.id!==mine).map(h=>h.id).sort()}
+function starHouses(){const mine=DB.me&&DB.me.houseId;return DB.houses.filter(h=>!isSpecialH(h)&&!isOutH(h)&&h.id!==mine).map(h=>h.id).sort()}
 const starCan=()=>{const E=starEv();return !!(E&&E.on&&DB.me&&myHouse()&&!starDone())};
 // 現在星寶躲在哪一家（只有自己看得到；不在自己家）
 function starSpot(){if(!starCan())return null;const s=starToday(),now=Date.now();if(s.n>=STAR_GOAL||s.dn>=STAR_DAY_MAX)return null;
@@ -5550,7 +5550,7 @@ const xmCan=()=>{const E=xmEv();return !!(E&&E.on&&DB.me&&myHouse()&&!xmDone())}
 function xmWindows(key){const b=dayBase(key);return XM_SEGS.map(([a,z],i)=>{const st=a+hash01(key+'xw'+i)*(z-a-2);return {id:key+'#'+i,s:b+st*HOUR,e:b+(st+2)*HOUR}}).concat([{id:key+'#y',s:b+20*HOUR,e:b+22*HOUR,gold:1}])}
 const xmWin=now=>xmWindows(gameDay(now)).find(w=>now>=w.s&&now<w.e)||null;
 // 有人住的別人家
-function xmHouses(){const mine=DB.me&&DB.me.houseId,P=DB.players||[];return DB.houses.filter(h=>!isSpecialH(h)&&h.id!==mine&&(!P.length||P.some(p=>p.houseId===h.id))).map(h=>h.id).sort()}
+function xmHouses(){const mine=DB.me&&DB.me.houseId,P=DB.players||[];return DB.houses.filter(h=>!isSpecialH(h)&&!isOutH(h)&&h.id!==mine&&(!P.length||P.some(p=>p.houseId===h.id))).map(h=>h.id).sort()}
 function xmSpot(){if(!xmCan())return null;const x=xmToday(),now=Date.now();if(x.dn>=XM_DAY_MAX)return null;const w=xmWin(now);if(!w||x.got.includes(w.id))return null;
   const L=xmHouses();if(!L.length)return null;const k=DB.me.id+w.id,mv=Math.floor(now/XM_MOVE),hk=k+'m'+mv;
   const c=w.gold?'y':hash01(k+'c')<.5?'r':'g',snow=!w.gold&&hash01(k+'sn')<.18;
@@ -5569,7 +5569,7 @@ function renderXmas(f,h){const sp=xmSpot();
 function xmRegion(h){const p=starPos(h);if(!p)return '';const lr=p.x<350?'左':p.x>650?'右':'',ud=p.y<480?'上':p.y>880?'下':'';return lr&&ud?lr+ud+'角':lr?lr+'邊':ud?(ud==='上'?'上面':'下面'):'正中間'}
 const xmStyle=h=>(STYLE_NAMES[+h.style]||((CAT.styles||[]).find(x=>+x.n===+h.style)||{}).name||'');
 const xmPick1=L=>L[Math.floor(Math.random()*L.length)];
-function xmRiddle(c){const T=xmHouses().map(house).filter(Boolean),ALL=DB.houses.filter(h=>!isSpecialH(h));if(!T.length)return null;
+function xmRiddle(c){const T=xmHouses().map(house).filter(Boolean),ALL=DB.houses.filter(h=>!isSpecialH(h)&&!isOutH(h));if(!T.length)return null;
   const nm=p=>String(p.name||'').trim(),cnt=(L,f)=>{const m={};L.forEach(x=>{const k=f(x);m[k]=(m[k]||0)+1});return m};
   const red=()=>{const N=cnt(DB.pets,nm),C=[];T.forEach(h=>petsOf(h.id).forEach(p=>{if(nm(p)&&N[nm(p)]===1)C.push({h,p})}));if(!C.length)return null;const o=xmPick1(C);
     return {t:`送給家裡有一隻叫「${nm(o.p)}」的毛孩的那一家`,to:o.h.id}};
@@ -5580,7 +5580,7 @@ function xmRiddle(c){const T=xmHouses().map(house).filter(Boolean),ALL=DB.houses
     return {t:`這一家有一隻${o.p.species==='其他'?'毛孩':o.p.species}，名字的第一個字是「${nm(o.p)[0]}」，家住在小島的${xmRegion(o.h)}`,to:o.h.id}};
   const r=(c==='y'?gold()||green():c==='g'?green():null)||red()||{t:`送給「${(xmPick1(T)).name}」`,to:null};if(!r.to){const h=xmPick1(T);r.t=`送給「${h.name}」`;r.to=h.id}
   // 提示：說一家住在附近的
-  const th=house(r.to),tp=starPos(th),near=DB.houses.filter(x=>x.id!==th.id&&!isSpecialH(x)&&starPos(x)).sort((a,b)=>Math.hypot(starPos(a).x-tp.x,starPos(a).y-tp.y)-Math.hypot(starPos(b).x-tp.x,starPos(b).y-tp.y))[0];
+  const th=house(r.to),tp=starPos(th),near=DB.houses.filter(x=>x.id!==th.id&&!isSpecialH(x)&&!isOutH(x)&&starPos(x)).sort((a,b)=>Math.hypot(starPos(a).x-tp.x,starPos(a).y-tp.y)-Math.hypot(starPos(b).x-tp.x,starPos(b).y-tp.y))[0];
   r.hint=near?`我記得……是住在「${near.name}」附近的那幾家之一喔！`:'我只記得那一家離這裡不遠……';return r}
 // ---------- 撿禮物 ----------
 function xmPick(sp,el){if(!needMe())return;const x=xmToday();if(x.got.includes(sp.w.id))return;
@@ -6497,15 +6497,15 @@ GUESTS.forEach((g,i)=>g.i=i);
 const RG=GUESTS.filter(g=>g.r&&!g.off);   // v4.77 島主：舊旅客全部藏起來（公園、委託、代班、圖鑑都不出現；資料、好感、公仔、感謝狀保留）
 // 每小時重新分配一次（大家看到的一樣）：舒適度高的民宿先挑 → 0～2 隻去旅行 → 最多 3 隻去島民家晃 → 其他在公園
 let GPLAN=null;
-function guestPlan(){const k=Math.floor(Date.now()/HOUR),inns=DB.houses.filter(h=>!isSpecialH(h)&&hasF2(h)&&guestN(comfortOf(h))>0).sort((a,b)=>comfortOf(b)-comfortOf(a)||(a.id<b.id?-1:1));
+function guestPlan(){const k=Math.floor(Date.now()/HOUR),inns=DB.houses.filter(h=>!isSpecialH(h)&&!isOutH(h)&&hasF2(h)&&guestN(comfortOf(h))>0).sort((a,b)=>comfortOf(b)-comfortOf(a)||(a.id<b.id?-1:1));
   const sig=k+'|'+inns.map(h=>h.id+':'+comfortOf(h)).join(',')+'|'+DB.houses.length+'|'+DB.houses.map(h=>window.MH&&MH.on(h)?MH.comfortN(h,1):+h.inn2?(h.toys3||[]).length:'').join(',');if(GPLAN&&GPLAN.sig===sig)return GPLAN;
   const pool=RG.slice().sort((a,b)=>hash01(k+'g'+a.i)-hash01(k+'g'+b.i)),plan={sig,inn:{},visit:{},park:[],top:inns[0]||null};
   // v3.19：旅客全島不重複（同一位不會同時在兩個地方，才好抓小偷）。民宿和民宿2 一起照舒適度排，從同一批旅客輪流分
-  const c3=h=>window.MH&&MH.on(h)?MH.comfortN(h,1):Math.min(TOY2_MAX,(h.toys3||[]).length)*2,rooms=inns.map(h=>({key:h.id,c:comfortOf(h)})).concat(DB.houses.filter(h=>!isSpecialH(h)&&(+h.inn2||(window.MH&&MH.innCount(h)>1))&&guestN(c3(h))>0).map(h=>({key:h.id+'#3',c:c3(h)}))).sort((a,b)=>b.c-a.c||(a.key<b.key?-1:1));
+  const c3=h=>window.MH&&MH.on(h)?MH.comfortN(h,1):Math.min(TOY2_MAX,(h.toys3||[]).length)*2,rooms=inns.map(h=>({key:h.id,c:comfortOf(h)})).concat(DB.houses.filter(h=>!isSpecialH(h)&&!isOutH(h)&&(+h.inn2||(window.MH&&MH.innCount(h)>1))&&guestN(c3(h))>0).map(h=>({key:h.id+'#3',c:c3(h)}))).sort((a,b)=>b.c-a.c||(a.key<b.key?-1:1));
   let cap=Math.max(0,pool.length-3);   // 留 3 位給來家裡晃
   rooms.forEach(r=>{const n=Math.min(guestN(r.c),cap);cap-=n;plan.inn[r.key]=pool.splice(0,n)});
   pool.splice(0,Math.floor(hash01(k+'trip')*3));   // 出去旅行
-  const homes=DB.houses.filter(h=>!isSpecialH(h)).map(h=>h.id).sort((a,b)=>hash01(k+'h'+a)-hash01(k+'h'+b));
+  const homes=DB.houses.filter(h=>!isSpecialH(h)&&!isOutH(h)).map(h=>h.id).sort((a,b)=>hash01(k+'h'+a)-hash01(k+'h'+b));
   homes.slice(0,Math.min(3,pool.length)).forEach(hid=>{plan.visit[hid]=pool.shift()});
   plan.park=pool;GPLAN=plan;return plan}   // 公園：沒排到民宿的新居民
 const GUEST_LINES={park:['公園的空氣好好～','今天天氣真好','我在找好住的民宿','這裡的噴水池好漂亮','要不要一起散步？'],visit:['你家好可愛！','借我坐一下下～','這裡的毛孩好有禮貌','我只是路過看看','你家玩具好多喔'],inn:GUEST_SAY};
@@ -6851,7 +6851,7 @@ function scamSt(){const g=DB.game,d=todayTW();if(!g.sc||typeof g.sc!=='object'||
 const scamCur=()=>DB.me?scamSt().cur:null;
 const scamHide=g=>{const c=scamCur();return !!(c&&c.gi===g.i)};
 function scamTry(g,where,el){if(!ONLINE||!DB.me)return false;const st=scamSt(),gm=DB.game,coins=gm.coins||0;if(st.hit||coins<=0||Math.random()>=SCAM_P)return false;
-  const homes=DB.houses.filter(h=>!isSpecialH(h)&&h.id!==(home&&home.id));if(!homes.length)return false;
+  const homes=DB.houses.filter(h=>!isSpecialH(h)&&!isOutH(h)&&h.id!==(home&&home.id));if(!homes.length)return false;
   const kind=Math.random()<.5?'pick':'scam',amt=Math.min(coins,100+Math.floor(Math.random()*21)*10),dst=homes[Math.floor(Math.random()*homes.length)],fl=hasF2(dst)&&Math.random()<.5?2:1;
   st.hit=1;st.cur={gi:g.i,n:g.n,img:g.img,kind,amt,hid:dst.id,fl,until:Date.now()+SCAM_MIN,x:.2+Math.random()*.6,y:.2+Math.random()*.6};
   gm.coins=coins-amt;save();updTix&&updTix();sfx('tap');
@@ -8391,7 +8391,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v4.81';
+const APP_VER='v4.82';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -8403,6 +8403,6 @@ function checkUpdate(){
 setTimeout(checkUpdate,2000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 </script>
-<script src="mansion.js?v=4.81"></script>
+<script src="mansion.js?v=4.82"></script>
 </body>
 </html>
