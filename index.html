@@ -1502,6 +1502,46 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
 @keyframes dpin{from{transform:translate(-50%,-30px);opacity:0}}
 @keyframes dpout{to{transform:translate(-50%,-30px);opacity:0}}
 .pm-s.dsm{color:#9a6a2a;font-size:12px}
+/* v5.00：點玩具會動 */
+.tpp{position:absolute;pointer-events:none;display:block;font-style:normal;z-index:9}.tpp img{width:100%;height:100%;display:block}
+.tpnote{animation:tpfly 1.6s ease-out forwards}
+@keyframes tpfly{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.1)}}
+.tpring{border:solid #ffb84d;border-width:0 3px 0 0;border-radius:0 50% 50% 0;transform:scaleX(var(--sd));animation:tpring .7s ease-out forwards}
+@keyframes tpring{0%{opacity:0;scale:.6}40%{opacity:1}100%{opacity:0;scale:1.4}}
+.tpwind{border-top:4px solid #9fd4ff;border-radius:50%;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 3px rgba(80,150,230,.7));animation:tpwind 1.1s ease-out forwards}
+@keyframes tpwind{0%{opacity:0;transform:translate(0,0)}25%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scaleX(1.3)}}
+.tpled{border-radius:50%;background:#6ff28f;box-shadow:0 0 6px 2px #6ff28f;animation:tpblink .7s ease-in-out infinite alternate}
+@keyframes tpblink{to{opacity:.35}}
+.tpscr{border-radius:12%/16%;background:#2b2236;border:3px solid #fff4e2;box-shadow:0 4px 10px rgba(0,0,0,.3);overflow:visible;transform-origin:50% 100%;animation:tpscr 3.3s ease forwards}
+.tpscr.pc{animation-duration:3.6s}
+.tpscr::after{content:'';position:absolute;left:50%;bottom:-9%;width:10%;height:10%;background:#fff4e2;transform:translateX(-50%) rotate(45deg);z-index:-1}
+.tpscr>b{position:absolute;inset:5%;border-radius:9%/13%;overflow:hidden;opacity:0}.tpscr>b.on{opacity:1}
+.tpscr img{position:absolute;left:50%;top:50%;width:46%;height:auto;transform:translate(-50%,-50%)}
+@keyframes tpscr{0%{transform:scale(.3,.02);opacity:0}8%{transform:scale(1,.04);opacity:1}14%{transform:scale(1,1);opacity:1}88%{transform:scale(1,1);filter:brightness(1);opacity:1}94%{transform:scale(1,.03);filter:brightness(2);opacity:1}100%{transform:scale(0,.02);opacity:0}}
+.tpscr .bars{background:linear-gradient(90deg,#fff 0 14%,#ffe14d 0 28%,#5de2e7 0 42%,#5fd46a 0 57%,#ff6fc3 0 71%,#ff5a4e 0 85%,#4a6cff 0);}
+.tpscr .show{background:linear-gradient(#9fd8ff,#ffd6ec);}
+.tpscr .show img{animation:tpbob .5s ease-in-out infinite alternate}
+.tpscr .gm{background:#1c1440;background-image:radial-gradient(#fff 1px,transparent 1.5px);background-size:14% 20%;}
+.tpscr .gm img{width:30%;animation:tpgame 1.2s ease-in-out infinite}
+.tpscr .gm em{position:absolute;left:0;right:0;bottom:8%;text-align:center;font:900 16px/1 sans-serif;color:#ffe14d;font-style:normal;letter-spacing:2px;animation:tpblink .4s steps(2) infinite}
+.tpscr .pc1{background:linear-gradient(#cfe9ff,#cfe9ff 18%,#fff 18%);box-shadow:inset 0 0 0 2px #7fb6e6;}
+.tpscr .pc1::before{content:'';position:absolute;left:10%;right:10%;top:32%;height:50%;background:repeating-linear-gradient(#b9c6d6 0 8%,transparent 8% 20%)}
+.tpscr .pc2{background:#fff8ea;}
+.tpscr .pc2::before{content:'';position:absolute;left:12%;right:12%;bottom:12%;top:20%;background:linear-gradient(90deg,#ff8fb1 0 16%,transparent 0 28%,#ffcf4d 0 44%,transparent 0 56%,#6fd3a6 0 72%,transparent 0 84%,#6fa8ff 0);clip-path:polygon(0 60%,16% 60%,16% 100%,28% 100%,28% 20%,44% 20%,44% 100%,56% 100%,56% 40%,72% 40%,72% 100%,84% 100%,84% 0,100% 0,100% 100%,0 100%)}
+.tpscr .pc3{background:linear-gradient(135deg,#ffd6ec,#d6e4ff);}
+.tpscr .pc4{background:#3a2f4f;}
+.tpscr .pc4::before{content:'';position:absolute;left:10%;right:30%;top:18%;bottom:18%;background:repeating-linear-gradient(#7dffa0 0 7%,transparent 7% 18%)}
+@keyframes tpbob{to{transform:translate(-50%,-62%)}}
+@keyframes tpgame{0%{transform:translate(-160%,-50%)}50%{transform:translate(60%,-90%) rotate(180deg)}100%{transform:translate(-160%,-50%) rotate(360deg)}}
+.tpstream{border-radius:4px;background:linear-gradient(rgba(140,205,255,.95),rgba(140,205,255,.4));transform-origin:50% 0;animation:tpstream 2.3s ease forwards}
+@keyframes tpstream{0%{transform:scaleY(0);opacity:0}10%{transform:scaleY(1);opacity:1}88%{opacity:1}100%{opacity:0}}
+.tpdrop{animation:tpdrop .7s ease-in forwards}
+@keyframes tpdrop{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),var(--dy,26px))}}
+.tppile{border-radius:50%;background:radial-gradient(circle at 20% 55%,#c77a33 0 18%,transparent 20%),radial-gradient(circle at 45% 40%,#e09a4c 0 20%,transparent 22%),radial-gradient(circle at 70% 55%,#b8692a 0 18%,transparent 20%),radial-gradient(circle at 55% 70%,#d88b3e 0 18%,transparent 20%),radial-gradient(circle at 32% 72%,#e5a45a 0 16%,transparent 18%);animation:tppile 1.8s ease forwards}
+@keyframes tppile{0%{opacity:0;transform:scale(.4)}15%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+.kpile{position:absolute;bottom:9%;aspect-ratio:2.6;pointer-events:none;border-radius:50%;background:radial-gradient(circle at 20% 55%,#c77a33 0 18%,transparent 20%),radial-gradient(circle at 45% 40%,#e09a4c 0 20%,transparent 22%),radial-gradient(circle at 70% 55%,#b8692a 0 18%,transparent 20%),radial-gradient(circle at 55% 70%,#d88b3e 0 18%,transparent 20%),radial-gradient(circle at 32% 72%,#e5a45a 0 16%,transparent 18%)}
+.tpkib{border-radius:50%;background:radial-gradient(circle at 35% 35%,#e9a55a,#a3561f);animation:tpkib 1s cubic-bezier(.5,0,.8,.6) forwards}
+@keyframes tpkib{0%{opacity:0;transform:translate(0,0)}10%{opacity:1}70%{opacity:1;transform:translate(var(--dx),var(--dy))}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
 </style>
 </head>
 <body>
@@ -2938,7 +2978,7 @@ function renderFloor(){
   const f=$('#floor');f.innerHTML='';const h=house(home.id);useRoom(h);
   (h.toys||[]).forEach(t=>{const it=ITEMS[t.item]||{},el=document.createElement('button');el.className='toy'+(t.flip?' flip':'')+(it.an?' an-'+it.an:'')+(it.flat?' flat':'');el.innerHTML=itemIcon(t.item,'toyi');el.setAttribute('aria-label',it.name||'玩具');
     if(it.sz)el.style.setProperty('--sz',it.sz);el.dataset.tid=t.id;
-    Object.assign(el.style,hp(t.x,t.y),{zIndex:it.flat?1:Math.round(t.y)-300});el.onclick=e=>{e.stopPropagation();if(placing){if(placing.toy===t){placing=null;if($('#gcancel'))$('#gcancel').remove();renderFloor();return toast('沒有移動')}toast('這格已經有家具了，換一格放吧');return}toyMenu(t)};f.appendChild(el)});
+    Object.assign(el.style,hp(t.x,t.y),{zIndex:it.flat?1:Math.round(t.y)-300});el.onclick=e=>{e.stopPropagation();if(placing){if(placing.toy===t){placing=null;if($('#gcancel'))$('#gcancel').remove();renderFloor();return toast('沒有移動')}toast('這格已經有家具了，換一格放吧');return}toyPlay(el,t.item);toyMenu(t)};f.appendChild(el)});
   xtDraw(f,houseRaw(h.id)||h,1);
   const GV=(h.gifts||[]).filter(g=>giftVisible(g,h));
   (DB.drops||[]).filter(d=>d.houseId===h.id&&!PICKED.has(d.id)&&(+d.fl||1)!==2).forEach(d=>{const el=document.createElement('button');let dx=d.x,dz=Math.round(d.y)+4;GV.forEach(g=>{if(Math.abs(g.x-dx)<80&&Math.abs(g.y-d.y)<70){dx=g.x+(d.x>=g.x?90:-90);if(dx<FLOOR.x0+30||dx>FLOOR.x1-30)dx=g.x+(d.x>=g.x?-90:90);dz=Math.max(dz,Math.round(g.y)+4)}});el.className='gift coin'+(d.gold?' gold':'');el.innerHTML=`<span class="ii toyi"><img src="assets/money_bag.webp" alt="" onerror="this.remove()"><b>💰</b></span>`;el.setAttribute('aria-label',d.gold?'金色福袋':'錢袋');
@@ -5069,7 +5109,7 @@ function renderF2(){const v=$('#f2v');if(!v||!F2)return;const h=house(F2.hid),st
   const shOK=i=>{if(!hasShow(h)||i>=f2Spots(h.room2||'basic1').length)return false;return String(showNorm(h.show).f2.w[i]||'').startsWith('sh:')};   // 層板不見了（例如小偷還回來時）的玩具就畫在地上
   (h.toys2||[]).filter(t=>t.w==null||!shOK(+t.w)).forEach(t=>{const it=ITEMS[t.item]||{},el=document.createElement('button');el.className='toy'+(t.flip?' flip':'')+(it.an?' an-'+it.an:'')+(it.flat?' flat':'');el.innerHTML=itemIcon(t.item,'toyi');
     if(it.sz)el.style.setProperty('--sz',it.sz);Object.assign(el.style,hp(t.x,t.y),{zIndex:it.flat?1:Math.round(t.y)-300});
-    el.onclick=e=>{e.stopPropagation();if(F2.placing)return toast('這裡有東西了，換個地方');if(fam)f2ToyMenu(t);else{el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}};st.appendChild(el)});
+    el.onclick=e=>{e.stopPropagation();if(F2.placing)return toast('這裡有東西了，換個地方');const pl=toyPlay(el,t.item);if(fam)f2ToyMenu(t);else if(!pl){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}};st.appendChild(el)});
   xtDraw(st,houseRaw(h.id)||h,F2.b?3:2);
   const c=comfortOf(h),gn=guestN(c),k=Math.floor(Date.now()/HOUR);
   // 旅客和寵物：記住位置，進來不久就開始各自散步（錯開出發）
@@ -6605,12 +6645,19 @@ function qFightTell(q,el){const S=Q_FIGHT[q.sc]||Q_FIGHT[0],A=qG(q.g),B=qG(q.tg)
     <div class="row2"><button data-close>我再想想</button></div>`);
   $('#sheet').querySelectorAll('.qop').forEach(b=>b.onclick=()=>{closeModal();if(b.dataset.k==='1'){q.st=1;save();qDone(q,el);return}
     q.ph=0;save();sfx('tap');sayOn(el,qPick([`什麼！他真的這樣說？`,`哼！我不要理他了！`,`他才不會這樣說吧……你再去問清楚啦`]));toast(`「${A.n}」更生氣了……再去問問「${B.n}」吧`)})}
+// v5.00：失物也可以是商店裡任何小東西（q.sid），不會跟那一家已經有的一樣；豪宅的藏在家裡合理的地方（mansion.js lostDraw）
+const qLName=q=>q.sid?((ITEMS[q.sid]||{}).name||'東西'):Q_LOST[q.it]||'東西',qLImg=q=>q.sid?((ITEMS[q.sid]||{}).img||`assets/item_${q.sid}.webp`):`assets/q_${q.it}.webp`;
+const Q_LOST_NO=/^(xm_|wa_|wfr_|cab_|bw|ac_|fan_|pend|sc2|nb_|door|wn_|st_|w3_|f2_|lt_|rug|mr_|qpc|qcert|qfig|bb\d)/,Q_LOST_CAT=['sofa','table','bed','store','rug','pbed','bowl','bath','xmas'];
+function qLostItem(hid){const h=houseRaw(hid)||house(hid)||{},have=new Set();['toys','toys2','toys3'].forEach(k=>(h[k]||[]).forEach(t=>have.add(t.item)));['mi0','mi1'].forEach(k=>(h[k]||[]).forEach(t=>{have.add(t.k);(t.cf||[]).forEach(x=>have.add(x))}));
+  const L=Object.keys(ITEMS).filter(id=>{const it=ITEMS[id];return it.kind==='toy'&&it.price>0&&!it.off&&!it.limited&&!it.honor&&!it.mho&&!it.flat&&!it.wdeco&&(+it.sz||1)<=1.15&&!Q_LOST_CAT.includes(it.cat)&&!Q_LOST_NO.test(id)&&!have.has(id)});
+  const mine=new Set(((DB.game.qd||{}).L||[]).map(x=>x.sid));const N=L.filter(id=>!mine.has(id));return qPick(N.length?N:L)}
 function qLostPick(){const L=((DB.game.qd||{}).L||[]).filter(x=>x.t==='lost').map(x=>x.it),K=Object.keys(Q_LOST),N=K.filter(k=>!L.includes(k));return qPick(N.length?N:K)}   // v4.36：手上已經在找的失物不會再抽到同一件
 function qNew(src,gi){const t=Math.random(),bz=qBusy(),others=RG.filter(x=>x.i!==gi&&!bz.has(x.i)),D=qD();let q;
   if(t<.12&&others.length&&!D.fd){q={t:'fight',tg:qPick(others).i,sc:Math.floor(Math.random()*Q_FIGHT.length),ph:0,rw:qRw()};D.fd=1}
   else if(t<.32&&others.length)q=qRun(others);else q=t<.55&&others.length?{t:'find',tg:qPick(others).i,rw:qRw()}:t<.78?{t:'lost',it:qLostPick(),rw:qRw()}:qWant();
   if(q.t==='run'||q.t==='fight')return Object.assign(q,{id:'q'+Date.now().toString(36)+Math.floor(Math.random()*1e4),g:gi,src,st:0,at:Date.now()});
   if(q.t!=='want'){q.loc=qLoc();if(!q.loc)return null}
+  if(q.t==='lost'&&Math.random()<.7){const s=qLostItem(q.loc.hid);if(s){q.sid=s;delete q.it}}
   return Object.assign(q,{id:'q'+Date.now().toString(36)+Math.floor(Math.random()*1e4),g:gi,src,st:0,at:Date.now()})}
 // 委託板補貨：板子上同時最多 3 張，貼完當天的份就沒了
 // v3.54：不設每天總數。板子最多 3 張，有一張做完（或放棄、過期）就排一個 30～60 分鐘後補上的時間（D.bq）；空位沒有排時間的（新的一天）馬上補
@@ -6619,14 +6666,14 @@ function qFill(){const D=qD(),now=Date.now();let ch=false;const ids=D.L.filter(x
 const qG=gi=>GUESTS[gi]||GUESTS[0];
 function qText(q){const A=qG(q.g).n;
   if(q.t==='find')return `我的朋友「${qG(q.tg).n}」不見了，可以幫我找找嗎？`;
-  if(q.t==='lost')return `我的${Q_LOST[q.it]}不見了……可以幫我找找嗎？`;
+  if(q.t==='lost')return `我的「${qLName(q)}」不見了……好像忘在別人家了，可以幫我找找嗎？`;
   if(q.t==='fight')return q.ph?`……所以「${qG(q.tg).n}」怎麼說？`:qF((Q_FIGHT[q.sc]||Q_FIGHT[0]).a,q)+'你幫我去問問他啦！';
   if(q.t==='run'){const [b,c]=q.to,B=qG(b.i).n;return (b.buy?`可以幫我買一個「${ITEMS[b.buy].name}」送給「${B}」嗎？錢我之後一起給你～`:`可以幫我把這份禮物送給「${B}」嗎？我不好意思自己拿去……`)+(c?`還有一份要給「${qG(c.i).n}」！`:'')}
   if(q.mode==='riddle')return `我想要一個「${Q_CAT[q.cat]}」類的東西，名字裡有「${q.ch}」這個字，你猜得到是什麼嗎？`;
   if(q.mode==='crop')return `好想吃剛採收的${ITEMS[q.need[0][0]].name}！可以給我 ${q.need[0][1]} 個嗎？`;
   if(q.mode==='fig')return `我一直在找「${ITEMS[q.need[0][0]].name}」這款公仔……你有嗎？`;
   return `我要辦派對，還缺${q.need.map(([id,n])=>`「${ITEMS[id].name}」`).join('、')}，可以幫我湊齊嗎？`}
-function qPic(q){if(q.t==='find')return qG(q.tg).img;if(q.t==='fight')return qNpcImg(q.tg,'angry');if(q.t==='run'){const b=q.to[0];return b.buy&&!(q.d||[]).includes(b.i)?(ITEMS[b.buy].img||`assets/item_${b.buy}.webp`):'assets/gift_box.webp'}if(q.t==='lost')return `assets/q_${q.it}.webp`;if(q.mode==='riddle')return 'assets/q_diary.webp';const it=ITEMS[q.need[0][0]]||{};return it.img||`assets/item_${q.need[0][0]}.webp`}
+function qPic(q){if(q.t==='find')return qG(q.tg).img;if(q.t==='fight')return qNpcImg(q.tg,'angry');if(q.t==='run'){const b=q.to[0];return b.buy&&!(q.d||[]).includes(b.i)?(ITEMS[b.buy].img||`assets/item_${b.buy}.webp`):'assets/gift_box.webp'}if(q.t==='lost')return qLImg(q);if(q.mode==='riddle')return 'assets/q_diary.webp';const it=ITEMS[q.need[0][0]]||{};return it.img||`assets/item_${q.need[0][0]}.webp`}
 function qState(q){if(q.t==='want')return `去找${qG(q.g).n}交給他`;
   if(q.t==='fight')return q.st===1?'和好了':q.ph?`聽完「${qG(q.tg).n}」的說法了，回去跟「${qG(q.g).n}」說`:`去找「${qG(q.tg).n}」聽聽他怎麼說`;
   if(q.t==='run')return q.st===1?`都送到了！回去找「${qG(q.g).n}」`:'還要送給：'+q.to.filter(o=>!(q.d||[]).includes(o.i)).map(o=>`「${qG(o.i).n}」`+(o.buy?`（先買「${ITEMS[o.buy].name}」）`:'')).join('、');if(q.st===1)return `找到了！回去找「${qG(q.g).n}」`;return q.t==='find'?'還沒找到':'還沒找到'}
@@ -6646,14 +6693,14 @@ function qWhere(gi){const P=guestPlan();for(const k in P.inn){if((P.inn[k]||[]).
 // ---------- 畫面上：迷路的旅客、偽裝成玩具的失物（只有自己看得到） ----------
 function questDraw(st,h,fl,FL){if(!DB.me||!DB.game||!DB.game.qd||DB.game.qd.d!==todayTW())return;
   const XH=houseRaw(h.id)||h,XG=(typeof xtHere==='function'&&xtHere(XH,fl===2&&F2&&F2.b?3:fl))?xtG(XH,fl===2&&F2&&F2.b?3:fl,()=>xtGeo(XH)):null;
-  qD().L.filter(q=>q.st===0&&q.loc&&q.loc.hid===h.id&&(+q.loc.fl||1)===fl).forEach(q=>{let x=FL.x0+q.loc.x*(FL.x1-FL.x0);const y=FL.y0+q.loc.y*(FL.y1-FL.y0);
+  const isMH=!!(window.MH&&MH.on(XH));qD().L.filter(q=>q.st===0&&q.loc&&q.loc.hid===h.id&&(+q.loc.fl||1)===fl&&!(isMH&&q.t==='lost')).forEach(q=>{let x=FL.x0+q.loc.x*(FL.x1-FL.x0);const y=FL.y0+q.loc.y*(FL.y1-FL.y0);
     if(XG&&y>XG.yb-XG.h&&y<XG.yb+60&&Math.abs(x-XG.cx)<XG.w/2+50){const L=XG.cx-XG.w/2-60,R=XG.cx+XG.w/2+60;x=(L>FL.x0+20&&(x<XG.cx||R>FL.x1-20))?L:Math.min(R,FL.x1-20)}
     if(q.t==='find'){const g=qG(q.tg),el=walker(st,g.img,x,y,(fl===2?250:220)*(g.sc||1),'',()=>qFound(q,el));el.classList.add('f2x','qnpc');setTimeout(()=>{if(el.isConnected)sayOn(el,qPick(['這裡是哪裡啊……','我好像迷路了','有人看到我朋友嗎？','嗚嗚，找不到路']))},900)}
-    else{const el=document.createElement('button');el.className='toy f2x qlost';el.innerHTML=`<span class="ii toyi"><img src="assets/q_${q.it}.webp" alt=""></span>`;el.setAttribute('aria-label','玩具');el.style.setProperty('--sz',.8);
+    else{const el=document.createElement('button');el.className='toy f2x qlost';el.innerHTML=`<span class="ii toyi"><img src="${qLImg(q)}" alt=""></span>`;el.setAttribute('aria-label','玩具');el.style.setProperty('--sz',.8);
       Object.assign(el.style,hp(x,y),{zIndex:Math.round(y)+2});el.onclick=e=>{e.stopPropagation();qFound(q,el)};st.appendChild(el)}})}
 function qFound(q,el){if(!needMe())return;const D=qD(),x=D.L.find(y=>y.id===q.id);if(!x||x.st!==0)return;x.st=1;save();sfx('ssr');
   if(q.t==='find'){sayOn(el,`謝謝你！我先去找${qG(q.g).n}～`);setTimeout(()=>{el.classList.add('qbye');setTimeout(()=>el.remove(),600)},1400);toast(`找到「${qG(q.tg).n}」了！回去告訴「${qG(q.g).n}」吧`)}
-  else{el.remove();openModal(`<div style="text-align:center"><img src="assets/q_${q.it}.webp" alt="" style="width:110px"><h3>咦？這不是這家的東西……</h3><p class="lead">是「${esc(qG(q.g).n)}」掉的${Q_LOST[q.it]}！<br>快拿回去還給他吧</p></div><div class="row2"><button data-close class="primary">收好了</button></div>`)}}
+  else{el.remove();openModal(`<div style="text-align:center"><img src="${qLImg(q)}" alt="" style="width:110px"><h3>咦？這不是這家的東西……</h3><p class="lead">是「${esc(qG(q.g).n)}」忘在這裡的${esc(qLName(q))}！<br>快拿回去還給他吧</p></div><div class="row2"><button data-close class="primary">收好了</button></div>`)}}
 // 發委託的旅客：找到人／東西了，但他今天剛好不在島上任何地方 → 先去公園等（才找得到）
 function questParkExtra(){if(!DB.game||!DB.game.qd||DB.game.qd.d!==todayTW())return [];const P=guestPlan(),here=new Set([].concat(...Object.values(P.inn),Object.values(P.visit),P.park).map(g=>g.i));
   return [...new Set([].concat(...qD().L.map(q=>[q.g].concat(qTgOf(q)))))].filter(i=>!here.has(i)).map(qG)}
@@ -6665,7 +6712,7 @@ function questTalk(g,where,el){if(!DB.me||!myHouse())return false;const D=qD(),m
   const fr=mine.find(q=>q.t==='fight'&&q.ph===1&&q.st===0);if(fr){qFightTell(fr,el);return true}
   const ready=mine.find(q=>q.st===1);if(ready){qDone(ready,el);return true}
   const w=mine.find(q=>q.t==='want');if(w){qGive(w,el);return true}
-  if(mine.length){const m=mine[0];if(m.t==='run'||m.t==='fight'){sayOn(el,m.t==='run'?'禮物送到了嗎？拜託你囉～':`哼……你去問過「${qG(m.tg).n}」了沒？`);return true}sayOn(el,mine[0].t==='find'?`有找到「${qG(mine[0].tg).n}」嗎？`:`我的${Q_LOST[mine[0].it]}……還沒找到嗎？`);return true}
+  if(mine.length){const m=mine[0];if(m.t==='run'||m.t==='fight'){sayOn(el,m.t==='run'?'禮物送到了嗎？拜託你囉～':`哼……你去問過「${qG(m.tg).n}」了沒？`);return true}sayOn(el,mine[0].t==='find'?`有找到「${qG(mine[0].tg).n}」嗎？`:`我的${qLName(mine[0])}……還沒找到嗎？`);return true}
   if(!qCool()&&D.L.filter(q=>q.src==='h').length<Q_HID_MAX&&D.L.length<Q_ALL_MAX&&Date.now()-(+D.ht||0)>Q_HID_GAP&&Math.random()<Q_HID_P&&!qBusy().has(g.i)){const q=qNew('h',g.i);if(!q)return false;D.L.push(q);D.mh++;D.ht=Date.now();save();sfx('tap');qCard(q,true);return true}
   return false}
 function qCard(q,fresh){const A=qG(q.g),lf=qLeft(q);openModal(`<div class="qcard"><img class="qnpc" src="${q.t==='fight'&&q.st===0?qNpcImg(q.g,'angry'):A.img}" alt=""><div class="mqbub">${esc(qText(q))}</div></div>
@@ -6675,8 +6722,8 @@ function qCard(q,fresh){const A=qG(q.g),lf=qLeft(q);openModal(`<div class="qcard
   <div class="row2"><button data-close class="primary">${fresh?'交給我吧！':'好'}</button></div>`);
   // v3.45：找人／找失物卡關時可以問大概在哪一家（v3.47 起不用等 1 小時）；也可以放棄
   const hb=$('#qhint');if(hb)hb.onclick=()=>{let h=house(q.loc.hid);if(!h){q.loc=qLoc();save();h=q.loc&&house(q.loc.hid)}if(!h)return toast('想不起來掉在哪了……');
-    const where=isParkH(h)?'毛毛公園':`「${h.name}」的${flName(h,+q.loc.fl===2?2:1)}`;
-    $('#sheet').querySelector('.mqbub').textContent=q.t==='find'?`我記得他最後是在 ${where} 附近……`:`我記得好像是掉在 ${where}……`};
+    const where=isParkH(h)?'毛毛公園':window.MH&&MH.on(houseRaw(h.id)||h)?`「${h.name}」的${q.loc.sn||'豪宅'}`:`「${h.name}」的${flName(h,+q.loc.fl===2?2:1)}`;
+    $('#sheet').querySelector('.mqbub').textContent=q.t==='find'?`我記得他最後是在 ${where} 附近……`:`我記得好像是忘在 ${where}${q.loc.sp?'，'+q.loc.sp:''}……`};
   const qb=$('#qquit');if(qb)qb.onclick=()=>{const S=$('#sheet');if(S.querySelector('.cfm'))return;const d=document.createElement('div');d.className='cfm';
     d.innerHTML=`<div class="cfmbox"><b>要放棄「${esc(A.n)}」的委託嗎？</b><p>放棄不會扣東西，也不會拿到謝禮</p><div class="row2"><button id="cfk">再找找看</button><button class="primary" id="cfx">放棄</button></div></div>`;S.appendChild(d);
     d.querySelector('#cfk').onclick=()=>d.remove();d.querySelector('#cfx').onclick=()=>{const D=qD();D.L=D.L.filter(x=>x.id!==q.id);save();closeModal();toast('已經放棄這個委託了')}}}
@@ -6701,7 +6748,7 @@ function qDone(q,el){const D=qD(),g=DB.game;D.L=D.L.filter(x=>x.id!==q.id);D.don
   const rw=+q.rw||100,r=el&&el.getBoundingClientRect?el.getBoundingClientRect():null;grant(10,rw,r?{x:r.left+r.width/2,y:r.top}:null);qFill();save();
   if(el)sayOn(el,qPick(['太謝謝你了！','你真是好人！','我就知道可以拜託你～']));
   const A=qG(q.g),gift=up?qGift(q.g,up):'',dry=!up&&Math.random()<.2?(bagAdd(DRY_ID,1),`<div class="qgift">${itemIcon(DRY_ID,'big')}<p>「${esc(A.n)}」還多送你 1 罐${esc(ITEMS[DRY_ID].name)}<br><small>放進背包了</small></p></div>`):'';
-  setTimeout(()=>openModal(`<div class="qcard"><img class="qnpc" src="${A.img}" alt=""><div class="mqbub">${esc(q.t==='fight'?`原來是誤會……我去跟${qG(q.tg).n}和好了！謝謝你～`:q.t==='run'?'禮物都送到了！謝謝你幫忙跑腿～':q.t==='find'?`謝謝你幫我找到${qG(q.tg).n}！`:q.t==='lost'?`我的${Q_LOST[q.it]}！謝謝你～`:'就是這個！謝謝你～')}</div></div>
+  setTimeout(()=>openModal(`<div class="qcard"><img class="qnpc" src="${A.img}" alt=""><div class="mqbub">${esc(q.t==='fight'?`原來是誤會……我去跟${qG(q.tg).n}和好了！謝謝你～`:q.t==='run'?'禮物都送到了！謝謝你幫忙跑腿～':q.t==='find'?`謝謝你幫我找到${qG(q.tg).n}！`:q.t==='lost'?`我的${qLName(q)}！謝謝你～`:'就是這個！謝謝你～')}</div></div>
     <p class="lead" style="text-align:center">謝禮 🪙${rw}・${esc(A.n)}的好感 💗 ${qHearts(q.g)}</p>${gift}${dry}
     <div class="row2"><button data-close class="primary">不客氣！</button></div>`),500)}
 function qHearts(gi){const n=+((DB.game.gf||{})[gi])||0,lv=Q_LV.filter(t=>n>=t).length;return '♥'.repeat(lv)+'♡'.repeat(5-lv)}
@@ -7828,6 +7875,48 @@ function coinFloat(d,txt,miss){const el=document.createElement('div');el.classNa
   Object.assign(el.style,hp(d.x,d.y-40));(d._st||$('#floor')).appendChild(el);setTimeout(()=>el.remove(),2400);return el}
 function bigCoin(d){if(d._st){sfx('ssr');return toast('✨ 金色福袋！')}fx('🎉',d.x-40,d.y-90);setTimeout(()=>fx('✨',d.x+40,d.y-110),200);setTimeout(()=>fx('🎉',d.x,d.y-130),400);sfx('ssr');toast('✨ 金色福袋！')}
 
+// ================= v5.00：點玩具會動（一般家、民宿、豪宅都用） =================
+// 球滾一下、喇叭彈跳冒音符、手機震動、風扇冷氣吹風、電視／遊戲機／電腦跳出小畫面、洗手台流水、推車滑板來回、碗倒飼料／加水
+const TP_X=/^(wa_|wfr_|cab_|qpc|qcert|qfig|bb\d|xo_|xg_|xs_|tw)/;
+function toyKind(id){const it=ITEMS[id]||{},n=it.name||'';if(TP_X.test(id))return '';
+  if(/^bw[fd]_/.test(id))return 'food';if(/^bww_/.test(id))return 'water';
+  if(it.kind&&it.kind!=='toy')return '';
+  if(/遙控/.test(n))return '';
+  if(it.an==='roll'||/(玩具|毛線|彩虹|刺刺|漏食|繩結|藤編|洞洞|籠|網|羽毛|大|貓耳毛)球$/.test(n))return 'ball';
+  if(/喇叭|音響|收音機|唱片機|唱盤|點唱機|音箱/.test(n))return 'spk';
+  if(/手機|電話/.test(n))return 'phone';
+  if(/冷氣|空調/.test(n))return 'ac';
+  if(/風扇|電扇|循環扇/.test(n))return 'fan';
+  if(/電視/.test(n)&&!/寵物窩/.test(n))return 'tv';
+  if(/遊戲機|電玩|掌機|街機|電競/.test(n))return 'game';
+  if(/電腦|筆電|平板/.test(n))return 'pc';
+  if(/洗手台|水槽|流理台|洗臉/.test(n))return 'sink';
+  if(/推車|台車|滑板|嬰兒車|購物車|餐車/.test(n))return 'cart';
+  return ''}
+var TP_FEEDX={42:.67,43:.72,44:.7,45:.68,46:.24,47:.68,48:.73,49:.74,50:.61,51:.72,52:.67,53:.75,54:.72,55:.71,56:.72,57:.71,58:.7,59:.7};
+// el＝玩具外框（絕對定位）、u＝畫面上 1px 在這個座標裡是多少（豪宅＝1/縮放比）；回傳 true＝有動
+function toyPlay(el,id,u){const k=toyKind(id);if(!k||!el||el._tp)return false;u=u||1;const fc=el.firstElementChild;if(!fc||!fc.animate)return false;
+  const W=el.offsetWidth||60,H=el.offsetHeight||60,z0=el.style.zIndex,to0=fc.style.transformOrigin;el._tp=1;el.style.zIndex=String((+z0||0)+20000);
+  const done=ms=>setTimeout(()=>{el._tp=0;el.style.zIndex=z0;fc.style.transformOrigin=to0},ms);
+  const part=(cls,css,ms,html)=>{const d=document.createElement('i');d.className='tpp '+cls;if(html)d.innerHTML=html;Object.assign(d.style,css);el.appendChild(d);setTimeout(()=>d.remove(),ms);return d};
+  const px=v=>v+'px',S=s=>s*u;try{sfx&&sfx('tap')}catch(e){}
+  if(k==='ball'){fc.style.transformOrigin='50% 50%';const d=Math.random()<.5?1:-1;fc.animate([{translate:'0 0',rotate:'0deg'},{translate:`${d*45}% 0`,rotate:`${d*320}deg`,offset:.45},{translate:`${-d*8}% 0`,rotate:`${-d*30}deg`,offset:.8},{translate:'0 0',rotate:'0deg'}],{duration:1500,easing:'ease-out'});done(1550);return true}
+  if(k==='spk'){fc.style.transformOrigin='50% 100%';fc.animate([{scale:'1 1'},{scale:'1.07 .93'},{scale:'.95 1.08'},{scale:'1 1'}],{duration:400,iterations:6});
+    for(let i=0;i<6;i++)setTimeout(()=>{const s=S(30+Math.random()*12);part('tpnote',{left:px(W*(.2+Math.random()*.6)-s/2),top:px(-s*.4),width:px(s),height:px(s),'--dx':px((Math.random()-.5)*S(60)),'--dy':px(-S(70))},1600,'<img src="assets/fx_notes.webp" alt="">')},i*380);done(2500);return true}
+  if(k==='phone'){fc.animate([{translate:'0 0',rotate:'0deg'},{translate:'-4% 0',rotate:'-4deg'},{translate:'4% 0',rotate:'4deg'},{translate:'0 0',rotate:'0deg'}],{duration:110,iterations:12});
+    [0,520].forEach(t=>setTimeout(()=>{[-1,1].forEach(sd=>part('tpring',{left:px(sd<0?-S(14):W-S(4)),top:px(H*.15),width:px(S(18)),height:px(H*.5),'--sd':sd},700))},t));done(1400);return true}
+  if(k==='fan'||k==='ac'){if(k==='fan'){fc.style.transformOrigin='50% 100%';fc.animate([{rotate:'0deg'},{rotate:'-3deg'},{rotate:'3deg'},{rotate:'0deg'}],{duration:900,iterations:3,easing:'ease-in-out'})}else part('tpled',{left:px(W*.82),top:px(H*.62),width:px(S(7)),height:px(S(7))},2800);
+    for(let i=0;i<12;i++)setTimeout(()=>{const sd=k==='ac'?0:(i%2?1:-1),w=S(40+Math.random()*22);part('tpwind'+(k==='ac'?' dn':''),{left:px(k==='ac'?W*(.15+Math.random()*.7)-w/2:sd>0?W*.75:W*.25-w),top:px(k==='ac'?H*.85:H*(.15+Math.random()*.35)),width:px(w),height:px(S(14)),'--dx':px(k==='ac'?0:sd*S(70)),'--dy':px(k==='ac'?S(55):S(-6+Math.random()*12))},1100)},i*220);done(2900);return true}
+  if(k==='tv'||k==='game'||k==='pc'){const sw=Math.max(S(120),Math.min(S(170),W*1.1)),sh=sw*.66,c=part('tpscr '+k,{left:px(W/2-sw/2),top:px(-sh-S(14)),width:px(sw),height:px(sh)},k==='pc'?3600:3300,
+      k==='tv'?'<b class="bars"></b><b class="show"><img src="assets/icon_cat.webp" alt=""></b>':k==='game'?'<b class="gm"><img src="assets/icon_sparkle.webp" alt=""><em>PLAY!</em></b>':'<b class="pc1"></b><b class="pc2"></b><b class="pc3"><img src="assets/icon_cat.webp" alt=""></b><b class="pc4"></b>');
+    c.querySelectorAll('img').forEach(im=>im.onerror=()=>im.remove());const B=[...c.children],on=i=>B.forEach((b,j)=>b.classList.toggle('on',j===i)),T0=330;if(k==='pc')B.forEach((b,i)=>setTimeout(()=>on(i),T0+i*700));else{on(0);if(B.length>1)setTimeout(()=>on(1),900)}fc.animate([{scale:'1'},{scale:'1.05'},{scale:'1'}],{duration:300});done(k==='pc'?3650:3350);return true}
+  if(k==='sink'){const x=W*.5,y=H*.22;part('tpstream',{left:px(x-S(3)),top:px(y),width:px(S(6)),height:px(H*.25)},2300);
+    for(let i=0;i<10;i++)setTimeout(()=>{const s=S(15+Math.random()*5);part('tpdrop',{left:px(x-s/2+(Math.random()-.5)*S(18)),top:px(y+H*.2),width:px(s),height:px(s),'--dx':px((Math.random()-.5)*S(40))},700,'<img src="assets/icon_drop.webp" alt="">')},i*200);done(2350);return true}
+  if(k==='cart'){fc.animate([{translate:'0 0',rotate:'0deg'},{translate:'28% 0',rotate:'2deg',offset:.25},{translate:'-24% 0',rotate:'-2deg',offset:.6},{translate:'10% 0',rotate:'1deg',offset:.85},{translate:'0 0',rotate:'0deg'}],{duration:2200,easing:'ease-in-out'});done(2250);return true}
+  if(k==='food'||k==='water'){const n=+String(id).split('_')[1],bx=W*(TP_FEEDX[n]||.5),y0=TP_FEEDX[n]?H*.55:-S(30),y1=H*.82;
+    for(let i=0;i<12;i++)setTimeout(()=>{const s=S(k==='food'?10+Math.random()*4:14+Math.random()*4);part(k==='food'?'tpkib':'tpdrop',{left:px(bx-s/2+(Math.random()-.5)*S(16)),top:px(y0),width:px(s),height:px(s),'--dy':px(y1-y0),'--dx':px((Math.random()-.5)*S(24))},1000,k==='water'?'<img src="assets/icon_drop.webp" alt="">':'')},i*90);if(k==='food')setTimeout(()=>part('tppile',{left:px(bx-S(22)),top:px(y1-S(9)),width:px(S(44)),height:px(S(16))},1800),900);done(1300);return true}
+  el._tp=0;el.style.zIndex=z0;return false}
+
 // ================= 會動的玩具：定時特效 =================
 let toyTick=0;
 setInterval(()=>{if(!home||$('#home').classList.contains('hidden')||document.hidden)return;toyTick++;const h=house(home.id);if(!h)return;
@@ -8469,7 +8558,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v4.99';
+const APP_VER='v5.00';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -8481,6 +8570,6 @@ function checkUpdate(){
 setTimeout(checkUpdate,2000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 </script>
-<script src="mansion.js?v=4.99"></script>
+<script src="mansion.js?v=5.00"></script>
 </body>
 </html>
