@@ -5041,7 +5041,7 @@ function renderF2(){const v=$('#f2v');if(!v||!F2)return;const h=house(F2.hid),st
     (DB.drops||[]).filter(d=>d.houseId===h.id&&(+d.fl||1)===2&&!PICKED.has(d.id)).forEach(d=>{const x=FL.x0+(+d.x)*(FL.x1-FL.x0),y=FL.y0+(+d.y)*(FL.y1-FL.y0),el=document.createElement('button');   // v2.22：民宿的錢袋
       el.className='gift coin f2x'+(d.gold?' gold':'');el.innerHTML=`<span class="ii toyi"><img src="assets/money_bag.webp" alt="" onerror="this.remove()"><b>💰</b></span>`;el.setAttribute('aria-label',d.gold?'金色福袋':'錢袋');
       Object.assign(el.style,hp(x,y),{zIndex:2560+Math.round(y/10)});el.onclick=e=>{e.stopPropagation();pickCoin(Object.assign({},d,{x,y,_st:st}),el)};st.appendChild(el)})}
-  (guestPlan().inn[F2.b?h.id+'#3':h.id]||[]).filter(g=>!scamHide(g)&&!qHideT(g)).forEach((g,i)=>{const key=(F2.b?'f3:':'f2:')+h.id+':'+g.i,P0=GPOS[key]||(GPOS[key]={x:200+i*220,y:1000+(i%2)*80});{const w=walker(st,g.img,P0.x,P0.y,250,'',el=>guestTalk(g,'inn',el));qMark(w,g.i);f2w(w,key)}});
+  (guestPlan().inn[F2.b?h.id+'#3':h.id]||[]).filter(g=>!scamHide(g)&&!qHideT(g)).forEach((g,i)=>{const key=(F2.b?'f3:':'f2:')+h.id+':'+g.i,P0=GPOS[key]||(GPOS[key]={x:200+i*220,y:1000+(i%2)*80});{const w=walker(st,g.img,P0.x,P0.y,250*(g.sc||1),'',el=>guestTalk(g,'inn',el));qMark(w,g.i);f2w(w,key)}});
   if(F2.placing)f2Grid(st,h);
   (F2.b?[]:petsOf(h.id).filter(up2)).forEach((p,i)=>{const key='f2p:'+h.id+':'+(p.id||p.name),P0=GPOS[key]||(GPOS[key]={x:300+i*160,y:1080});f2w(walker(st,petBody(p),P0.x,P0.y,200,p.name,el=>{sayOn(el,['民宿好好玩！','這裡是我的秘密基地','旅客好多喔～',`${p.name} 在民宿玩～`][Math.floor(Math.random()*4)]);if(DB.me&&Math.random()<.5)earn('pat')},wearHTML(p)),key)});
   if(!gn&&!(h.toys2||[]).length){const tip=document.createElement('div');tip.className='f2hint';tip.textContent=fam?'民宿空空的，擺些玩具家具，旅客就會來住了':'民宿還在布置中';st.appendChild(tip)}
@@ -6481,14 +6481,14 @@ GUESTS.push(...[['captain','菸斗船長'],['hoops','二十三號'],['chef','鬍
 GUESTS.push(...[['n2_a00','迷路機長阿德'],['n2_a01','打針護士阿芳'],['n2_a02','單片眼鏡伯爵'],['n2_a03','刺蝟頭阿雷'],['n2_a04','退休艦長老王'],['n2_a10','嚼嚼耳機妹'],['n2_a11','拿鐵店長阿綠'],['n2_a12','魔法阿公'],['n2_a13','旱鴨子小黃'],['n2_a14','八爪主廚'],['n2_a20','刺刺大哥'],['n2_a21','澆花阿桃'],['n2_a22','畢卡魚'],['n2_a23','狗仔阿亮'],['n2_a24','舞王美玲'],['n2_a30','夜燈大嘴'],['n2_a31','貴婦珍珠姐'],['n2_a32','水母教授'],['n2_a33','熱炒阿嬤'],['n2_a34','探險家阿郎'],['n2_a40','衝浪仙女'],['n2_a41','機長阿鴨'],['n2_a42','歡癲尬電'],['n2_a43','爆炸實驗室'],['n2_a44','駭客貓貓'],['n2_b00','海盜阿彪'],['n2_b01','握壽司阿河'],['n2_b02','度假貴婦'],['n2_b10','尬電'],['n2_b11','深海保全'],['n2_b12','牙醫鱷魚'],['n2_b20','雷鬼阿嘛'],['n2_b21','機器魚 X-9'],['n2_b22','唱歌美人魚']].map(([k,n])=>({img:`assets/guest_${k}.webp`,n})));
 // v4.75 居民大改版：新居民（v4.76 起 50 位）（assets/npc/rNN_*，名字在 tools/npcsrc/meta.json）住民宿、來家裡晃（一樣可能是扒手／詐騙集團）；舊旅客只在公園（每天隨機幾位）。[代號,名字,走路圖高÷站姿高]
 const RES=[['r01','可可',0.963],['r02','小音',0.985],['r03','阿光',0.994],['r04','小銀',0.994],['r05','莓莓',1.045],['r06','豆豆',0.981],['r07','麥麥',1.009],['r08','芋圓',1.034],['r09','楓楓',1.019],['r10','阿飛',1.025],['r11','花奶奶',1.028],['r12','木木叔',0.994],['r13','阿鐵',1.003],['r14','菇菇',0.972],['r15','小星',1.027],['r16','甜甜',1.027],['r17','橘子',1.012],['r18','皮皮',1.03],['r19','小夜',1.051],['r20','阿陽',1.027],['r21','奶茶',1.045],['r22','葡萄',1.039],['r23','阿雪',1.039],['r24','辣椒',1.042],['r25','藍莓',1.045],['r26','阿力',1.069],['r27','芝芝',1.027],['r28','阿哲',1.048],['r29','阿海',1.042],['r30','阿虎',1.051],['r31','丸子',1.048],['r32','小蕾',1.045],['r33','薄荷',1.051],['r34','捲捲',1.051],['r35','阿凱',1.042],['r36','小雨',1.054],['r37','糖糖',1.057],['r38','福伯',1.054],['r39','梅奶奶',1.054],['r40','小米',1.054],['r41','小灰',1.045],['r42','可頌',1.066],['r43','小熊',1.071],['r44','拿鐵',1.057],['r45','阿酷',1.032],['r46','阿樂',1.045],['r47','阿浩',1.035],['r48','阿龍',1.024],['r49','阿森',1.003],['r50','酷莉',1.021],['r51','電電',1.018],['r52','阿橙',1.003],['r53','月月',1.0],['r54','抹茶',1.012],['r55','泡泡',1.0],['r56','老大',1.035],['r57','閃電',1.033],['r58','阿汪',1.012],['r59','桃桃',1.015],['r60','阿紫',1.035]];
-RES.forEach(([k,n,hw])=>GUESTS.push({img:`assets/npc/${k}_stand.webp`,n,r:k,hw}));
+RES.forEach(([k,n,hw,sc,off])=>GUESTS.push({img:`assets/npc/${k}_stand.webp`,n,r:k,hw,sc,off}));   // sc＝身高比例（小朋友矮一點）、off＝撤下的島民（index 要留著，好感／公仔才對得上）
 GUESTS.forEach((g,i)=>g.i=i);
-const RG=GUESTS.filter(g=>g.r);   // v4.77 島主：舊旅客全部藏起來（公園、委託、代班、圖鑑都不出現；資料、好感、公仔、感謝狀保留）
+const RG=GUESTS.filter(g=>g.r&&!g.off);   // v4.77 島主：舊旅客全部藏起來（公園、委託、代班、圖鑑都不出現；資料、好感、公仔、感謝狀保留）
 // 每小時重新分配一次（大家看到的一樣）：舒適度高的民宿先挑 → 0～2 隻去旅行 → 最多 3 隻去島民家晃 → 其他在公園
 let GPLAN=null;
 function guestPlan(){const k=Math.floor(Date.now()/HOUR),inns=DB.houses.filter(h=>!isSpecialH(h)&&hasF2(h)&&guestN(comfortOf(h))>0).sort((a,b)=>comfortOf(b)-comfortOf(a)||(a.id<b.id?-1:1));
   const sig=k+'|'+inns.map(h=>h.id+':'+comfortOf(h)).join(',')+'|'+DB.houses.length+'|'+DB.houses.map(h=>window.MH&&MH.on(h)?MH.comfortN(h,1):+h.inn2?(h.toys3||[]).length:'').join(',');if(GPLAN&&GPLAN.sig===sig)return GPLAN;
-  const pool=GUESTS.filter(g=>g.r).sort((a,b)=>hash01(k+'g'+a.i)-hash01(k+'g'+b.i)),plan={sig,inn:{},visit:{},park:[],top:inns[0]||null};
+  const pool=RG.slice().sort((a,b)=>hash01(k+'g'+a.i)-hash01(k+'g'+b.i)),plan={sig,inn:{},visit:{},park:[],top:inns[0]||null};
   // v3.19：旅客全島不重複（同一位不會同時在兩個地方，才好抓小偷）。民宿和民宿2 一起照舒適度排，從同一批旅客輪流分
   const c3=h=>window.MH&&MH.on(h)?MH.comfortN(h,1):Math.min(TOY2_MAX,(h.toys3||[]).length)*2,rooms=inns.map(h=>({key:h.id,c:comfortOf(h)})).concat(DB.houses.filter(h=>!isSpecialH(h)&&(+h.inn2||(window.MH&&MH.innCount(h)>1))&&guestN(c3(h))>0).map(h=>({key:h.id+'#3',c:c3(h)}))).sort((a,b)=>b.c-a.c||(a.key<b.key?-1:1));
   let cap=Math.max(0,pool.length-3);   // 留 3 位給來家裡晃
@@ -6520,7 +6520,7 @@ function qPcPick(){const L=Object.keys(ITEMS).filter(k=>/^qpc_/.test(k)),g=DB.ga
 function qRw(){let r=Math.random()*100;for(const [v,p] of Q_RW){if((r-=p)<0)return v}return 666}
 function wkTW(t){const d=new Date((t||Date.now())+8*HOUR),dow=(d.getUTCDay()+6)%7;return new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()-dow)).toISOString().slice(0,10)}
 function qD(){const g=DB.game,d=todayTW();if(!g.qd||typeof g.qd!=='object'||g.qd.d!==d){const tot=8+Math.floor(Math.random()*8),nb=Math.round(tot*(.4+Math.random()*.2));g.qd={d,tot,nb,mb:0,mh:0,done:0,L:[]};save()}
-  const q=g.qd,old=x=>!(GUESTS[x.g]||{}).r||(x.t==='find'&&!(GUESTS[x.tg]||{}).r);q.L=(q.L||[]).filter(x=>!(x.until&&+x.until<Date.now())&&!old(x));return q}   // v4.77：舊旅客的委託拿掉（舊旅客藏起來了）
+  const q=g.qd,ok=i=>{const g=GUESTS[i];return g&&g.r&&!g.off},old=x=>!ok(x.g)||(x.t==='find'&&!ok(x.tg));q.L=(q.L||[]).filter(x=>!(x.until&&+x.until<Date.now())&&!old(x));return q}   // v4.77：舊旅客的委託拿掉（舊旅客藏起來了）
 // 地點：別人家的一樓、有民宿的家的民宿、公園（自己家不會）
 function qPlaces(){const me=myHouse(),L=[];DB.houses.filter(h=>!isSpecialH(h)&&!isOutH(h)&&(!me||h.id!==me.id)).forEach(h=>{L.push({hid:h.id,fl:1});if(hasF2(h))L.push({hid:h.id,fl:2})});const pk=DB.houses.find(isParkH);if(pk)L.push({hid:pk.id,fl:1});return L}
 function qLoc(){const P=qPlaces();if(!P.length)return null;const p=qPick(P);return Object.assign({},p,{x:.15+Math.random()*.7,y:.2+Math.random()*.65})}
@@ -6569,7 +6569,7 @@ function questDraw(st,h,fl,FL){if(!DB.me||!DB.game||!DB.game.qd||DB.game.qd.d!==
   const XH=houseRaw(h.id)||h,XG=(typeof xtHere==='function'&&xtHere(XH,fl===2&&F2&&F2.b?3:fl))?xtG(XH,fl===2&&F2&&F2.b?3:fl,()=>xtGeo(XH)):null;
   qD().L.filter(q=>q.st===0&&q.loc&&q.loc.hid===h.id&&(+q.loc.fl||1)===fl).forEach(q=>{let x=FL.x0+q.loc.x*(FL.x1-FL.x0);const y=FL.y0+q.loc.y*(FL.y1-FL.y0);
     if(XG&&y>XG.yb-XG.h&&y<XG.yb+60&&Math.abs(x-XG.cx)<XG.w/2+50){const L=XG.cx-XG.w/2-60,R=XG.cx+XG.w/2+60;x=(L>FL.x0+20&&(x<XG.cx||R>FL.x1-20))?L:Math.min(R,FL.x1-20)}
-    if(q.t==='find'){const g=qG(q.tg),el=walker(st,g.img,x,y,fl===2?250:220,'',()=>qFound(q,el));el.classList.add('f2x','qnpc');setTimeout(()=>{if(el.isConnected)sayOn(el,qPick(['這裡是哪裡啊……','我好像迷路了','有人看到我朋友嗎？','嗚嗚，找不到路']))},900)}
+    if(q.t==='find'){const g=qG(q.tg),el=walker(st,g.img,x,y,(fl===2?250:220)*(g.sc||1),'',()=>qFound(q,el));el.classList.add('f2x','qnpc');setTimeout(()=>{if(el.isConnected)sayOn(el,qPick(['這裡是哪裡啊……','我好像迷路了','有人看到我朋友嗎？','嗚嗚，找不到路']))},900)}
     else{const el=document.createElement('button');el.className='toy f2x qlost';el.innerHTML=`<span class="ii toyi"><img src="assets/q_${q.it}.webp" alt=""></span>`;el.setAttribute('aria-label','玩具');el.style.setProperty('--sz',.8);
       Object.assign(el.style,hp(x,y),{zIndex:Math.round(y)+2});el.onclick=e=>{e.stopPropagation();qFound(q,el)};st.appendChild(el)}})}
 function qFound(q,el){if(!needMe())return;const D=qD(),x=D.L.find(y=>y.id===q.id);if(!x||x.st!==0)return;x.st=1;save();sfx('ssr');
@@ -6667,7 +6667,7 @@ function renderGuestsOnFloor(f,h){const P=guestPlan(),L=(isParkH(h)?questParkExt
   L.slice(0,6).forEach((g,i)=>{const key=h.id+':'+g.i;let P0=GPOS[key];
     if(!P0){let best=null,bd=-1;for(let t=0;t<24;t++){const q={x:FLOOR.x0+50+hash01(key+'x'+t)*(FLOOR.x1-FLOOR.x0-100),y:FLOOR.y0+50+hash01(key+'y'+t)*(FLOOR.y1-FLOOR.y0-80)};
         const d=taken.length?Math.min(...taken.map(o=>Math.hypot((o.x-q.x)*.8,o.y-q.y))):1;if(d>bd){bd=d;best=q}}P0=GPOS[key]=best;taken.push(best)}
-    const el=walker(f,g.img,P0.x,P0.y,isParkH(h)?190:220,'',e=>guestTalk(g,where,e));qMark(el,g.i);el.classList.add('gnpc');el._key=key;el._rest=Date.now()+300+Math.random()*2500})}
+    const el=walker(f,g.img,P0.x,P0.y,(isParkH(h)?190:220)*(g.sc||1),'',e=>guestTalk(g,where,e));qMark(el,g.i);el.classList.add('gnpc');el._key=key;el._rest=Date.now()+300+Math.random()*2500})}
 const GPOS={};
 // 旅客散步：每次只走附近一小段、慢慢走，走完會停一陣子
 function guestWander(f){f.querySelectorAll('.gnpc').forEach(el=>{if(el._busy||Date.now()<(el._rest||0))return;
@@ -6757,7 +6757,7 @@ const PK_ANI={dovew:40,doveg:40,squir:46,duck:40,goose:64,spar:28,bun:44,hog:40}
 // 旅客、小動物、大家的毛孩（照區域撒在走得到的地方）
 function pkPeople(){const L=$('#pkv .pkl');if(!L)return;L.querySelectorAll('.pkg').forEach(e=>e.remove());const s=pkS(),cells=pkCells(s.u),R=pkRnd('pkP'+Math.floor(Date.now()/HOUR));if(!cells.length)return;
   const spot=()=>{const c=cells[Math.floor(R()*cells.length)];return {x:c.x+(R()-.5)*20,y:c.y+(R()-.5)*16}};
-  pkGuests().forEach(g=>{const p=spot(),el=pkWalker(g.img,p.x,p.y,120,'pkg pkgu',e=>{if(pkFindG(g,e))return;guestTalk(g,'park',e)});el._gi=g.i;qMark(el,g.i);el._rest=Date.now()+Math.random()*3000});
+  pkGuests().forEach(g=>{const p=spot(),el=pkWalker(g.img,p.x,p.y,120*(g.sc||1),'pkg pkgu',e=>{if(pkFindG(g,e))return;guestTalk(g,'park',e)});el._gi=g.i;qMark(el,g.i);el._rest=Date.now()+Math.random()*3000});
   const sp=Object.keys(PK_ANI),na=Math.min(20,6+(s.u-1)*3);
   for(let i=0;i<na;){const k=sp[Math.floor(R()*sp.length)],p=spot(),grp=/dove|spar/.test(k)?2+Math.floor(R()*2):1;
     for(let j=0;j<grp&&i<na;j++,i++){const q={x:p.x+(j?(R()-.5)*90:0),y:p.y+(j?(R()-.5)*40:0)},el=pkWalker('assets/an_'+k+'_'+(R()<.5?'idle':'eat')+'.webp',q.x,q.y,PK_ANI[k]*(.9+R()*.2),'pkg pkan',e=>{sfx('tap');e.classList.add('hop');setTimeout(()=>e.classList.remove('hop'),500)});el._an=k;el._rest=Date.now()+Math.random()*5000;if(R()<.5)el.classList.add('flip')}}
@@ -7689,7 +7689,7 @@ function renderJobSubs(f,h){const pl=jobPlaceOf(h.id),now=Date.now(),d=todayTW()
   const n=Math.max(0,JOB_SEATS-workersAt(h.id,now).length);if(!n)return;
   const pool=RG.slice().sort((a,b)=>hash01(d+pl+sl+'s'+a.i)-hash01(d+pl+sl+'s'+b.i)).slice(0,n);
   pool.forEach((g,k)=>{const x=FLOOR.x0+80+hash01(d+pl+k+'x')*(FLOOR.x1-FLOOR.x0-160),y=FLOOR.y0+40+hash01(d+pl+k+'y')*(FLOOR.y1-FLOOR.y0-80);
-    const el=walker(f,g.img,x,y,pl==='park'?180:200,'代班',e=>{sayOn(e,['我是來代班的～','今天人手不夠，我來幫忙！','正職的毛孩呢？','代班也要認真！'][Math.floor(Math.random()*4)]);sfx('tap')});
+    const el=walker(f,g.img,x,y,(pl==='park'?180:200)*(g.sc||1),'代班',e=>{sayOn(e,['我是來代班的～','今天人手不夠，我來幫忙！','正職的毛孩呢？','代班也要認真！'][Math.floor(Math.random()*4)]);sfx('tap')});
     el.classList.add('gnpc');el._key='sub:'+h.id+':'+k;el._rest=Date.now()+500+Math.random()*2500})}
 
 // ================= 頁尾與啟動 =================
