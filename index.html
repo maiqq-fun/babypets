@@ -6700,15 +6700,15 @@ function qDone(q,el){const D=qD(),g=DB.game;D.L=D.L.filter(x=>x.id!==q.id);D.don
   const up=lv>(+g.gfl[q.g]||0)?lv:0;if(up)g.gfl[q.g]=lv;
   const rw=+q.rw||100,r=el&&el.getBoundingClientRect?el.getBoundingClientRect():null;grant(10,rw,r?{x:r.left+r.width/2,y:r.top}:null);qFill();save();
   if(el)sayOn(el,qPick(['太謝謝你了！','你真是好人！','我就知道可以拜託你～']));
-  const A=qG(q.g),gift=up?qGift(q.g,up):'';
+  const A=qG(q.g),gift=up?qGift(q.g,up):'',dry=!up&&Math.random()<.2?(bagAdd(DRY_ID,1),`<div class="qgift">${itemIcon(DRY_ID,'big')}<p>「${esc(A.n)}」還多送你 1 罐${esc(ITEMS[DRY_ID].name)}<br><small>放進背包了</small></p></div>`):'';
   setTimeout(()=>openModal(`<div class="qcard"><img class="qnpc" src="${A.img}" alt=""><div class="mqbub">${esc(q.t==='fight'?`原來是誤會……我去跟${qG(q.tg).n}和好了！謝謝你～`:q.t==='run'?'禮物都送到了！謝謝你幫忙跑腿～':q.t==='find'?`謝謝你幫我找到${qG(q.tg).n}！`:q.t==='lost'?`我的${Q_LOST[q.it]}！謝謝你～`:'就是這個！謝謝你～')}</div></div>
-    <p class="lead" style="text-align:center">謝禮 🪙${rw}・${esc(A.n)}的好感 💗 ${qHearts(q.g)}</p>${gift}
+    <p class="lead" style="text-align:center">謝禮 🪙${rw}・${esc(A.n)}的好感 💗 ${qHearts(q.g)}</p>${gift}${dry}
     <div class="row2"><button data-close class="primary">不客氣！</button></div>`),500)}
 function qHearts(gi){const n=+((DB.game.gf||{})[gi])||0,lv=Q_LV.filter(t=>n>=t).length;return '♥'.repeat(lv)+'♡'.repeat(5-lv)}
 // 好感升級的謝禮：1 明信片、2 小禮物、3 感謝狀、4 🪙1000、5 旅客公仔
 function qGift(gi,lv){const A=qG(gi);let id='',txt='';
   if(lv===1){id=qPcPick();txt='寄給你一張旅行明信片'}
-  else if(lv===2){const T=qBuyable('toy',150);id=qPick(T)[0];txt='送你一個小禮物'}
+  else if(lv===2){if(Math.random()<.5){bagAdd(DRY_ID,3);return `<div class="qgift"><b>💗 好感升到 ${lv} 級！</b>${itemIcon(DRY_ID,'big')}<p>「${esc(A.n)}」送你 3 罐${esc(ITEMS[DRY_ID].name)}<br><small>放進背包了，毛孩髒髒的時候可以用</small></p></div>`}const T=qBuyable('toy',150);id=qPick(T)[0];txt='送你一個小禮物'}
   else if(lv===3){id='qcert_'+gi;txt='頒給你一張感謝狀'}
   else if(lv===4){grant(0,1000);return `<div class="qgift"><b>💗 好感升到 ${lv} 級！</b><p>「${esc(A.n)}」偷偷塞給你一個紅包：🪙1000</p></div>`}
   else{id='qfig_'+gi;txt='送你一個自己的公仔！'}
@@ -8469,7 +8469,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v4.97';
+const APP_VER='v4.98';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
