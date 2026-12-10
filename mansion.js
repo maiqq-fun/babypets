@@ -362,7 +362,9 @@ function menu(){const L=[];[0,1].forEach(fi=>spaces(M.F[fi]).forEach(sp=>{if(['f
   const fh=$m('#mhFam'),mem=typeof membersOf==='function'?membersOf(M.hid):[];fh.textContent=mem.length?`家人 ${mem.length}：${mem.map(m=>m.nick).join('、')}`:'';fh.style.display=mem.length?'':'none';fh.onclick=()=>peopleSheet(M.hid);
   $m('#mhHeads').innerHTML=M.pets.map((p,i)=>{const q=pet(p.id);return q?`<button data-p="${i}" aria-label="${esc(q.name)}"><img src="${petHead(q)}" alt=""></button>`:''}).join('');
   $m('#mhHeads').querySelectorAll('button').forEach(b=>b.onclick=()=>{const p=M.pets[+b.dataset.p];go(p.fl,p.x/RW-.5)});top()}
-function feedAll(){feedNow();if(M&&isFamily(M.hid)){let n=0;M.F.forEach(F=>F.it.forEach(t=>{if(isFood(t.k)&&!t.fd){t.fd=1;n++;drawItem(t)}if(isWat(t.k)&&!t.wt){t.wt=1;n++;drawItem(t)}}));if(n)saveSoon()}}
+// v4.94：先把每一層的碗、自動餵食器、水碗補滿（不管毛孩有沒有吃飽、餵飯有沒有出錯），再餵毛孩
+function feedAll(){let n=0;if(M&&isFamily(M.hid)){M.F.forEach(F=>F.it.forEach(t=>{if(isFood(t.k)&&!t.fd){t.fd=1;n++;drawItem(t)}if(isWat(t.k)&&!t.wt){t.wt=1;n++;drawItem(t)}}));if(n)saveSoon(300)}
+  try{feedNow()}catch(e){console.error(e)}if(n)setTimeout(()=>toast(`${n} 個碗、餵食器補滿了`),1600)}
 function oldBH(){try{const r=document.getElementById('home').getBoundingClientRect(),bh=innerHeight-r.bottom;return r.height>100&&bh>=90?Math.round(bh):0}catch(e){return 0}}
 function bar(){if(!M||!$m('#mhBar'))return;setTimeout(()=>{try{jarBar()}catch(e){}},0);const fam=isFamily(M.hid),sp=curSp(),farm=sp&&sp.u==='farm';let h='';
   const BH=oldBH(),pass=BH&&!M.edit&&!farm;
