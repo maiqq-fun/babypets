@@ -1539,7 +1539,8 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
 @keyframes tpdrop{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),var(--dy,26px))}}
 .tppile{border-radius:50%;background:radial-gradient(circle at 20% 55%,#c77a33 0 18%,transparent 20%),radial-gradient(circle at 45% 40%,#e09a4c 0 20%,transparent 22%),radial-gradient(circle at 70% 55%,#b8692a 0 18%,transparent 20%),radial-gradient(circle at 55% 70%,#d88b3e 0 18%,transparent 20%),radial-gradient(circle at 32% 72%,#e5a45a 0 16%,transparent 18%);animation:tppile 1.8s ease forwards}
 @keyframes tppile{0%{opacity:0;transform:scale(.4)}15%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
-.kpile{position:absolute;bottom:9%;aspect-ratio:2.6;pointer-events:none;border-radius:50%;background:radial-gradient(circle at 20% 55%,#c77a33 0 18%,transparent 20%),radial-gradient(circle at 45% 40%,#e09a4c 0 20%,transparent 22%),radial-gradient(circle at 70% 55%,#b8692a 0 18%,transparent 20%),radial-gradient(circle at 55% 70%,#d88b3e 0 18%,transparent 20%),radial-gradient(circle at 32% 72%,#e5a45a 0 16%,transparent 18%)}
+#notebook{display:none!important}#bagH{visibility:hidden!important}
+.kpile{position:absolute;bottom:18%;aspect-ratio:2.4;pointer-events:none}.kpile b{position:absolute;width:24%;aspect-ratio:1.15;border-radius:50%;background:radial-gradient(circle at 35% 35%,#eeae63,#a8581f);box-shadow:0 1px 1px rgba(0,0,0,.2)}.kpile b:nth-child(1){left:2%;top:42%}.kpile b:nth-child(2){left:20%;top:22%}.kpile b:nth-child(3){left:38%;top:38%}.kpile b:nth-child(4){left:56%;top:18%}.kpile b:nth-child(5){left:73%;top:42%}.kpile b:nth-child(6){left:29%;top:2%}.kpile b:nth-child(7){left:48%;top:0}
 .tpkib{border-radius:50%;background:radial-gradient(circle at 35% 35%,#e9a55a,#a3561f);animation:tpkib 1s cubic-bezier(.5,0,.8,.6) forwards}
 @keyframes tpkib{0%{opacity:0;transform:translate(0,0)}10%{opacity:1}70%{opacity:1;transform:translate(var(--dx),var(--dy))}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
 </style>
@@ -1586,7 +1587,7 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
   <div class="petheads" id="petheads"></div>
 </div>
   <div class="top hbar"><button class="pill" id="back">← 小島</button><div class="pill housename" id="hname"></div><button class="pill cam" id="camh" aria-label="拍照">📷</button></div>
-  <div class="actions hbar"><button class="act" id="feed">🍖 餵飯</button><button class="act" id="addnote">📝 留言</button><button class="act" id="giftbtn">🎁 送禮</button><button class="act" id="walkbtn">🦮 遛遛</button><button class="act" id="sweep">🧹 打掃</button><button class="act" id="notebook">📒</button></div>
+  <div class="actions hbar"><button class="act" id="feed">🍖 餵飯</button><button class="act" id="addnote">📝 留言</button><button class="act" id="giftbtn">🎁 送禮</button><button class="act" id="walkbtn">🦮 遛遛</button><button class="act" id="sweep">🧹 打掃</button><button class="act" id="notebook">📒</button><button class="act" id="bagA">🎒 背包</button></div>
   <div class="hrow hbar" id="hrow"><button class="circle sndb noic" id="sndH" aria-label="音效開關"></button><button class="circle musb noic" id="musH" aria-label="音樂開關"></button><span id="hudslot"></span><button class="circle qquick noic" id="bagH" aria-label="背包"><img src="assets/icon_bag.webp" alt="" style="width:26px;height:26px"></button><button class="circle qquick noic" id="qbH" aria-label="委託板"><img src="assets/icon_tasks.webp" alt="" style="width:26px;height:26px"><span class="badge" id="qbHn"></span></button><button class="circle gohome" id="gohome" aria-label="回我家">🏠</button></div>
 </div>
 <div class="foot" id="foot"></div>
@@ -2852,7 +2853,7 @@ function openHome(hid,keep){
   if(ONLINE&&!keep){sync(true);pingWhere()}
   if(!keep&&isFamily(hid)&&demonOf(h))setTimeout(()=>{if(home&&home.id===hid&&demonOf(house(hid)))demonWelcome(house(hid))},1400);
   if(isShopH(h)&&!keep){setTimeout(shopRestockMaybe,500);setTimeout(wantRollMaybe,900)}
-  $('#foot').innerHTML=isParkH(h)?'毛毛公園：可以上下左右滑、兩指放大。逛逛看有沒有掉在地上的東西（右下角有小清單），點旅客可以聊天；可以帶毛孩來遛遛。':isShopH(h)?'毛二街：點櫃檯或店員可以買二手、賣東西。收購和賣出都是原價的一半。':isFamily(hid)?'這是你家！右上可以新增毛孩、編輯家。點毛孩可以摸頭、看身分證、記錄體重醫療支出。':'朋友家：清地上的便便、餵飯、點毛孩摸頭、在軟木板貼便利貼。睡覺中的毛孩不能打擾喔。';
+  $('#foot').innerHTML=isParkH(h)?'毛毛公園：可以上下左右滑、兩指放大。逛逛看有沒有掉在地上的東西（右下角有小清單），點旅客可以聊天；可以帶毛孩來遛遛。':isShopH(h)?'毛二街：點櫃檯或店員可以買二手、賣東西。收購和賣出都是原價的一半。':isFamily(hid)?'':'朋友家：清地上的便便、餵飯、點毛孩摸頭、在軟木板貼便利貼。睡覺中的毛孩不能打擾喔。';
   window.scrollTo(0,0);
 }
 // v1.91：毛孩頭像列排在右上按鈕（毛孩、家、民宿、農田、徵才…）下面，不會被擋住
@@ -2969,7 +2970,8 @@ function noteForm(){
       if(g.noteDay[1]<3){g.noteDay[1]++;toast('便利貼貼好了 📝');earn('note')}else toast('便利貼貼好了 📝（今天的留言任務已經滿了）')}};
   setTimeout(()=>ta.isConnected&&ta.focus(),60);
 }
-$('#addnote').onclick=noteForm;
+$('#addnote').onclick=noteBook;   // v5.01：留言＝打開留言簿（下面就能貼便利貼）
+$('#bagA').onclick=()=>bagSheet();
 $('#notebook').onclick=noteBook;
 // ---------- 地板 ----------
 const petScale=y=>0.78+0.32*(y-840)/(1170-840);
@@ -6683,6 +6685,7 @@ function qRdy(q){if(q.t==='fight')return q.ph===1;if(q.t==='want'){if(q.mode==='
 setInterval(()=>{if(document.hidden)return;document.querySelectorAll('.walker,.mguest').forEach(el=>{if(el._gi!=null)qMark(el,el._gi)});qQuick()},1500);
 // v3.36：小島右上、家裡下排的委託板快捷按鈕（不用每次回島民中心）；數字＝進行中的委託，綠色＝有可以交差的
 function qQuick(){const ok=!!(DB.me&&myHouse()&&DB.game),L=ok&&DB.game.qd&&DB.game.qd.d===todayTW()?qD().L:[],r=L.some(qRdy);
+  {const bA=$('#bagA');if(bA)bA.style.display=ok?'':'none'}
   [['#qbI','#qbIn'],['#qbH','#qbHn']].forEach(([b,n])=>{const B=$(b),N=$(n);if(!B)return;B.style.display=ok?'':'none';N.textContent=L.length||'';N.style.display=L.length?'':'none';N.classList.toggle('qok',r)})}
 function qMark(el,gi){if(el)el._gi=gi;if(!el||!DB.me||!DB.game||!DB.game.qd||DB.game.qd.d!==todayTW())return;const L=qD().L.filter(q=>q.g===gi),T=qD().L.some(q=>qTgOf(q).includes(gi)),c=L.length||T?'qmark noic'+(L.some(qRdy)?' rdy':''):'',o=el.querySelector('.qmark');if(o&&o.className===c)return;if(o)o.remove();if(!c)return;
   const m=document.createElement('span');m.className=c;m.textContent='!';el.appendChild(m)}
@@ -7893,7 +7896,7 @@ function toyKind(id){const it=ITEMS[id]||{},n=it.name||'';if(TP_X.test(id))retur
   if(/洗手台|水槽|流理台|洗臉/.test(n))return 'sink';
   if(/推車|台車|滑板|嬰兒車|購物車|餐車/.test(n))return 'cart';
   return ''}
-var TP_FEEDX={42:.67,43:.72,44:.7,45:.68,46:.24,47:.68,48:.73,49:.74,50:.61,51:.72,52:.67,53:.75,54:.72,55:.71,56:.72,57:.71,58:.7,59:.7};
+var TP_FEEDX={42:.67,43:.72,44:.7,45:.68,46:.7,47:.68,48:.73,49:.74,50:.61,51:.72,52:.67,53:.75,54:.72,55:.71,56:.72,57:.71,58:.7,59:.7};
 // el＝玩具外框（絕對定位）、u＝畫面上 1px 在這個座標裡是多少（豪宅＝1/縮放比）；回傳 true＝有動
 function toyPlay(el,id,u){const k=toyKind(id);if(!k||!el||el._tp)return false;u=u||1;const fc=el.firstElementChild;if(!fc||!fc.animate)return false;
   const W=el.offsetWidth||60,H=el.offsetHeight||60,z0=el.style.zIndex,to0=fc.style.transformOrigin;el._tp=1;el.style.zIndex=String((+z0||0)+20000);
@@ -7914,7 +7917,7 @@ function toyPlay(el,id,u){const k=toyKind(id);if(!k||!el||el._tp)return false;u=
     for(let i=0;i<10;i++)setTimeout(()=>{const s=S(15+Math.random()*5);part('tpdrop',{left:px(x-s/2+(Math.random()-.5)*S(18)),top:px(y+H*.2),width:px(s),height:px(s),'--dx':px((Math.random()-.5)*S(40))},700,'<img src="assets/icon_drop.webp" alt="">')},i*200);done(2350);return true}
   if(k==='cart'){fc.animate([{translate:'0 0',rotate:'0deg'},{translate:'28% 0',rotate:'2deg',offset:.25},{translate:'-24% 0',rotate:'-2deg',offset:.6},{translate:'10% 0',rotate:'1deg',offset:.85},{translate:'0 0',rotate:'0deg'}],{duration:2200,easing:'ease-in-out'});done(2250);return true}
   if(k==='food'||k==='water'){const n=+String(id).split('_')[1],bx=W*(TP_FEEDX[n]||.5),y0=TP_FEEDX[n]?H*.55:-S(30),y1=H*.82;
-    for(let i=0;i<12;i++)setTimeout(()=>{const s=S(k==='food'?10+Math.random()*4:14+Math.random()*4);part(k==='food'?'tpkib':'tpdrop',{left:px(bx-s/2+(Math.random()-.5)*S(16)),top:px(y0),width:px(s),height:px(s),'--dy':px(y1-y0),'--dx':px((Math.random()-.5)*S(24))},1000,k==='water'?'<img src="assets/icon_drop.webp" alt="">':'')},i*90);if(k==='food')setTimeout(()=>part('tppile',{left:px(bx-S(22)),top:px(y1-S(9)),width:px(S(44)),height:px(S(16))},1800),900);done(1300);return true}
+    for(let i=0;i<12;i++)setTimeout(()=>{const s=k==='food'?W*(.05+Math.random()*.025):W*(.08+Math.random()*.03);part(k==='food'?'tpkib':'tpdrop',{left:px(bx-s/2+(Math.random()-.5)*S(16)),top:px(y0),width:px(s),height:px(s),'--dy':px(y1-y0),'--dx':px((Math.random()-.5)*S(24))},1000,k==='water'?'<img src="assets/icon_drop.webp" alt="">':'')},i*90);done(1300);return true}
   el._tp=0;el.style.zIndex=z0;return false}
 
 // ================= 會動的玩具：定時特效 =================
@@ -8558,7 +8561,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v5.00';
+const APP_VER='v5.01';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -8570,6 +8573,6 @@ function checkUpdate(){
 setTimeout(checkUpdate,2000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 </script>
-<script src="mansion.js?v=5.00"></script>
+<script src="mansion.js?v=5.01"></script>
 </body>
 </html>
