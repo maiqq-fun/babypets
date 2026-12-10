@@ -1539,7 +1539,7 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
 @keyframes tpdrop{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),var(--dy,26px))}}
 .tppile{border-radius:50%;background:radial-gradient(circle at 20% 55%,#c77a33 0 18%,transparent 20%),radial-gradient(circle at 45% 40%,#e09a4c 0 20%,transparent 22%),radial-gradient(circle at 70% 55%,#b8692a 0 18%,transparent 20%),radial-gradient(circle at 55% 70%,#d88b3e 0 18%,transparent 20%),radial-gradient(circle at 32% 72%,#e5a45a 0 16%,transparent 18%);animation:tppile 1.8s ease forwards}
 @keyframes tppile{0%{opacity:0;transform:scale(.4)}15%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
-#notebook{display:none!important}#bagH{visibility:hidden!important}
+#notebook{display:none!important}#bagH{display:none!important}
 .kpile{position:absolute;bottom:18%;aspect-ratio:2.4;pointer-events:none}.kpile b{position:absolute;width:24%;aspect-ratio:1.15;border-radius:50%;background:radial-gradient(circle at 35% 35%,#eeae63,#a8581f);box-shadow:0 1px 1px rgba(0,0,0,.2)}.kpile b:nth-child(1){left:2%;top:42%}.kpile b:nth-child(2){left:20%;top:22%}.kpile b:nth-child(3){left:38%;top:38%}.kpile b:nth-child(4){left:56%;top:18%}.kpile b:nth-child(5){left:73%;top:42%}.kpile b:nth-child(6){left:29%;top:2%}.kpile b:nth-child(7){left:48%;top:0}
 .tpkib{border-radius:50%;background:radial-gradient(circle at 35% 35%,#e9a55a,#a3561f);animation:tpkib 1s cubic-bezier(.5,0,.8,.6) forwards}
 @keyframes tpkib{0%{opacity:0;transform:translate(0,0)}10%{opacity:1}70%{opacity:1;transform:translate(var(--dx),var(--dy))}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
@@ -7970,7 +7970,8 @@ $('#homewrap').appendChild($('#foot'));
 const updTix0=updTix;updTix=function(){const g=DB.game;if(g&&typeof g.coins==='number'&&g.coins!==Math.round(g.coins)){g.coins=Math.round(g.coins)||0;save()}updTix0();updHud()};
 
 // ================= 👑 島主 =================
-function setHname(h){const mh=myHouse();$('#gohome').style.display=mh&&h&&mh.id!==h.id?'':'none';$('#hname').innerHTML=`<b>${esc(h.name)}</b>${h.motto?`<small>${esc(h.motto)}</small>`:''}`}
+function setHname(h){const mh=myHouse();$('#gohome').style.visibility=mh&&h&&mh.id!==h.id?'':'hidden';   // v5.03：自己家時隱形但佔位，委託鈕位置不跳
+$('#hname').innerHTML=`<b>${esc(h.name)}</b>${h.motto?`<small>${esc(h.motto)}</small>`:''}`}
 let logoTaps=0,logoT=0;
 (function(){const lg=document.querySelector('#island .logo');lg.style.setProperty('pointer-events','auto','important');
   let lgT=null;lg.addEventListener('click',()=>{const n=Date.now();logoTaps=n-logoT<800?logoTaps+1:1;logoT=n;clearTimeout(lgT);if(logoTaps>=5){logoTaps=0;adminSheet();return}lgT=setTimeout(()=>{if(logoTaps===1)manualRefresh()},700)});
@@ -8561,7 +8562,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v5.02';
+const APP_VER='v5.03';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
