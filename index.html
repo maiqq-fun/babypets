@@ -3119,21 +3119,28 @@ function houseSettings(hid){
 }
 
 // ================= 毛孩表單 =================
-const PROMPT_BODY=p=>`請參考我附的寵物照片，把牠畫成 3D 黏土質感的 Q 版遊戲角色，保留牠的毛色、花紋和特徵。${p.species?`（牠是一隻${p.species}${p.breed?'，品種是'+p.breed:''}）`:''}
+const PROMPT_BODY=p=>`請參考我附的毛孩照片，把牠做成「羊毛氈手作公仔」風格的 3D 角色：看起來像真的用羊毛一針一針戳出來的，全身毛茸茸、看得到細細的羊毛纖維，柔軟蓬鬆、像黏土一樣圓潤的手作質感，顏色溫暖柔和。
+一定要保留牠本來的毛色、花紋和斑紋位置、眼睛顏色和特徵（例如白色胸毛、白襪子、耳朵形狀、尾巴長短、毛的長短）。
+
+【比例】
+- 像小時候的牠：頭稍微大一點、腳短短的，但身體還是真實動物的比例，不要變成頭超大的卡通 Q 版
+- 圓圓亮亮的大眼睛，有自然的反光；嘴巴閉著，表情乖巧可愛
+- 鬍鬚、耳朵裡的毛照照片的樣子做出來
 
 【姿勢】
 - 全身入鏡，包括耳朵、四隻腳和尾巴，不能被切到
-- 站姿，身體朝向畫面右邊、臉微微轉向前方（3/4 側面）
-- 頭大身體小的 Q 版比例，大眼睛、表情可愛
+- 四隻腳站在地上，身體側面朝向畫面右邊，頭轉過來看鏡頭（3/4 側面）
+- 尾巴自然地翹起或垂下，照牠平常的樣子
 
 【背景（很重要）】
 - 背景必須是純綠色 #00FF00，整片均勻，不要漸層
 - 不要地板、不要陰影、不要任何其他物件
-- 寵物身上不要有綠色
+- 牠身上不要有綠色
 
 【規格】
 - 正方形 1:1
-- 寵物置中，腳底在畫面約 90% 高度的位置，四周留一點空白
+- 只畫一隻，置中，腳底在畫面約 90% 高度的位置，四周留一點空白
+- 不要變成真實照片，也不要扁平插畫
 - 不要任何文字`;
 async function fileToImg(file){const url=URL.createObjectURL(file);try{return await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url})}finally{setTimeout(()=>URL.revokeObjectURL(url),1000)}}
 async function makeHead(file){
@@ -8378,7 +8385,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v4.77';
+const APP_VER='v4.78';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -8390,6 +8397,6 @@ function checkUpdate(){
 setTimeout(checkUpdate,2000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 </script>
-<script src="mansion.js?v=4.77"></script>
+<script src="mansion.js?v=4.78"></script>
 </body>
 </html>
