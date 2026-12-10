@@ -1075,6 +1075,10 @@ img{-webkit-user-drag:none}
 .tabs6 button{justify-content:flex-start;gap:2px;padding:6px 0 5px}
 .tabs6 .tbi{height:1.7em;display:flex;align-items:center;justify-content:center;font-size:1.25em;line-height:1}
 .tabs6 .tbi img,.tabs6 .tbi .tabic{width:1.35em!important;height:1.35em!important;margin:0!important;object-fit:contain}
+.tabs6 button.bagtab{background:linear-gradient(180deg,#ffd9a8,#ffb871);color:#7a3d06;font-weight:900;border:2px solid #f08a2a;border-radius:12px;box-shadow:0 2px 0 #d97416}
+.tabs6 button.bagtab .tbi img{width:1.6em!important;height:1.6em!important}
+.tabs6 button.bagtab.on{background:linear-gradient(180deg,#ffb871,#f7922f);color:#fff;text-shadow:0 1px 0 #b85c0c}
+.bgsec{background:#fff3dc;border:1.5px solid #ecd2a0;border-radius:14px;padding:8px 10px;margin:10px 0 6px}.bgsec span{font-size:15px;display:flex;align-items:center;gap:6px}.bgsec em{font-style:normal;font-size:12px;font-weight:600;color:#a0764e}
 .tabs6 .tbn{line-height:1.2}
 .centerv .cbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:440px;margin:0 auto;width:100%;box-sizing:border-box}
 .centerv .cbtns .act{justify-content:center;gap:6px;width:100%;margin:0;white-space:nowrap}
@@ -1587,7 +1591,7 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
   <div class="petheads" id="petheads"></div>
 </div>
   <div class="top hbar"><button class="pill" id="back">← 小島</button><div class="pill housename" id="hname"></div><button class="pill cam" id="camh" aria-label="拍照">📷</button></div>
-  <div class="actions hbar"><button class="act" id="feed">🍖 餵飯</button><button class="act" id="addnote">📝 留言</button><button class="act" id="giftbtn">🎁 送禮</button><button class="act" id="walkbtn">🦮 遛遛</button><button class="act" id="sweep">🧹 打掃</button><button class="act" id="notebook">📒</button><button class="act" id="bagA">🎒 背包</button></div>
+  <div class="actions hbar"><button class="act" id="feed">🍖 餵飯</button><button class="act" id="addnote">📝 留言</button><button class="act" id="giftbtn">🎁 送禮</button><button class="act" id="walkbtn">🦮 遛遛</button><button class="act" id="sweep">🧹 打掃</button><button class="act" id="notebook">📒</button><button class="act" id="bagA">🏪 商店</button></div>
   <div class="hrow hbar" id="hrow"><button class="circle sndb noic" id="sndH" aria-label="音效開關"></button><button class="circle musb noic" id="musH" aria-label="音樂開關"></button><span id="hudslot"></span><button class="circle qquick noic" id="bagH" aria-label="背包"><img src="assets/icon_bag.webp" alt="" style="width:26px;height:26px"></button><button class="circle qquick noic" id="qbH" aria-label="委託板"><img src="assets/icon_tasks.webp" alt="" style="width:26px;height:26px"><span class="badge" id="qbHn"></span></button><button class="circle gohome" id="gohome" aria-label="回我家">🏠</button></div>
 </div>
 <div class="foot" id="foot"></div>
@@ -2971,7 +2975,7 @@ function noteForm(){
   setTimeout(()=>ta.isConnected&&ta.focus(),60);
 }
 $('#addnote').onclick=noteBook;   // v5.01：留言＝打開留言簿（下面就能貼便利貼）
-$('#bagA').onclick=()=>bagSheet();
+$('#bagA').onclick=()=>shopSheet();
 $('#notebook').onclick=noteBook;
 // ---------- 地板 ----------
 const petScale=y=>0.78+0.32*(y-840)/(1170-840);
@@ -3808,7 +3812,7 @@ function shopMore(S){const m=S.querySelector('.shmore'),G=S.querySelector('#shop
 function shopSheet(tab){
   if(!DB.me)return onboarding();if(tab)shopTab=tab;
   const g=DB.game,coins=g.coins||0,bd=DB.pets.some(p=>isBirthday(p.birthday));
-  if(shopTab==='ticket')shopTab='kuji';const tabs=[['treat','🍤','零食'],['toy','🧸','生活百貨'],['kuji','<img class="tabic" src="assets/kuji_icon.webp" alt="">','一番賞'],['acc','👗','服飾'],['seed','🌱','種子']].concat(xtShopOn()?[['xdeco','<img class="tabic" src="assets/xs_star.webp" alt="">','聖誕樹']]:[]).concat([['bag','🎒','背包']]);if(shopTab==='xdeco'&&!xtShopOn())shopTab='toy';
+  if(shopTab==='ticket')shopTab='kuji';const tabs=[['treat','🍤','零食'],['toy','🧸','生活百貨'],['kuji','<img class="tabic" src="assets/kuji_icon.webp" alt="">','一番賞'],['acc','👗','服飾'],['seed','🌱','種子']].concat(xtShopOn()?[['xdeco','<img class="tabic" src="assets/xs_star.webp" alt="">','聖誕樹']]:[]).concat([['bag','<img class="tabic" src="assets/icon_bag.webp" alt="">','背包']]);if(shopTab==='xdeco'&&!xtShopOn())shopTab='toy';
   let body='';
   if(shopTab==='treat'||shopTab==='toy'||shopTab==='seed'||shopTab==='xdeco'){
     const list=Object.entries(ITEMS).filter(([id,it])=>(it.kind===shopTab||shopTab==='toy'&&it.kind==='care')&&!it.limited&&!it.off&&!it.mho&&!it.wdeco&&(!it.bday||bd)&&(shopTab!=='toy'||toyCatOk(it,toyCat)));
@@ -3816,15 +3820,17 @@ function shopSheet(tab){
     body=`${shopTab==='toy'?toyCatBar(toyCat,'data-tc'):''}<div class="shopgrid" id="shopg">${list.slice(0,SHOP_PG).map(([id,it])=>shopCard(id,it,coins)).join('')}</div>${list.length>SHOP_PG?`<div class="shmore" data-n="${SHOP_PG}">往下滑看更多（共 ${list.length} 樣）</div>`:''}
       <div class="hint">${shopTab==='xdeco'?'聖誕樹的掛飾、燈串彩帶、樹頂，買了到一樓點聖誕樹「佈置聖誕樹」掛上去。收樹的時候掛飾會換成一個隨機盲盒公仔':shopTab==='seed'?'種子要種在農田裡（在島民中心申請擴建農田），小番茄 4 小時、南瓜和金蘋果 8 小時成熟，收成拿去毛二街賣':shopTab==='treat'?`零食可以去任何人家餵毛孩，每隻毛孩一天最多吃 ${TREAT_MAX} 個；也可以包成禮物送人`:'玩具可以擺在自己家，也可以送給朋友，會放在他們家的地上'}</div>`}
   if(shopTab==='kuji')body=kujiBody(coins);
-  if(shopTab==='bag'){const L=bagList(),SB=starEv()&&starG().n&&!starDone()?`<div class="sbbag"><img src="assets/sb_happy.webp" alt=""><div><b>⭐ 星寶 × ${starG().n}</b><small>毛球的好朋友，不能送也不能賣・集滿 ${STAR_GOAL} 次去找毛球</small></div></div>`:'';body=SB+(L.length?`<div class="shopgrid">${L.map(([id,n])=>`<div class="si">${mkBtn(id)}${itemIcon(id,'big')}<div class="sn">${ITEMS[id].name}</div><div class="sf">× ${n}</div></div>`).join('')}</div><div class="hint">零食：在別人家點毛孩 →「🍤 零食」。玩具：自己家點「🧸 玩具」擺出來，或在朋友家點「🎁 送禮」</div>`:(SB?'':'<div class="locked">背包是空的，買點東西吧</div>'))}
+  if(shopTab==='bag'){const L=bagList(),SB=starEv()&&starG().n&&!starDone()?`<div class="sbbag"><img src="assets/sb_happy.webp" alt=""><div><b>⭐ 星寶 × ${starG().n}</b><small>毛球的好朋友，不能送也不能賣・集滿 ${STAR_GOAL} 次去找毛球</small></div></div>`:'';let FD={};try{FD=JSON.parse(localStorage.getItem('mhd_bagfold')||'{}')}catch(e){}const grid=A=>`<div class="shopgrid">${A.map(([id,n])=>`<div class="si">${mkBtn(id)}${itemIcon(id,'big')}<div class="sn">${ITEMS[id].name}</div><div class="sf">× ${n}</div></div>`).join('')}</div>`,FG=L.filter(([id])=>ITEMS[id].kind==='fig'),IT=L.filter(([id])=>ITEMS[id].kind!=='fig'),cn=A=>A.reduce((a,[,n])=>a+n,0),sec=(k,t,A)=>A.length?`<button class="dcsec shfold bgsec${FD[k]?' off':''}" data-bfold="${k}"><span>${t}<em>${A.length} 款・${cn(A)} 個</em></span><i><img src="assets/icon_tri_d.webp" alt="">${FD[k]?'展開':'收起'}</i></button><div class="shfb${FD[k]?' off':''}" data-bfb="${k}">${grid(A)}</div>`:'';body=SB+(L.length?`${sec('item','🛍 商品',IT)}${sec('fig','公仔',FG)}<div class="hint">零食：在別人家點毛孩 →「🍤 零食」。玩具：自己家點「🧸 玩具」擺出來，或在朋友家點「🎁 送禮」</div>`:(SB?'':'<div class="locked">背包是空的，買點東西吧</div>'))}
   openModal(`<h3>🏪 毛毛商店</h3><p class="lead">我的金幣：<b class="coinv">🪙 ${coins}</b></p>
-    <div class="tabs3 tabs6">${tabs.map(([k,ic,n])=>`<button data-tab="${k}" class="${k===shopTab?'on':''}"><span class="tbi">${ic}</span><span class="tbn">${n}</span></button>`).join('')}</div>${body}
+    <div class="tabs3 tabs6">${tabs.map(([k,ic,n])=>`<button data-tab="${k}" class="${k===shopTab?'on':''}${k==='bag'?' bagtab':''}"><span class="tbi">${ic}</span><span class="tbn">${n}</span></button>`).join('')}</div>${body}
     <div class="row2" style="margin-top:12px"><button data-close>關閉</button></div>`);
   const S=$('#sheet');
   S.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>b.dataset.tab==='acc'?shopCloset():shopSheet(b.dataset.tab));$('#sheet').querySelectorAll('[data-tc]').forEach(b=>b.onclick=()=>{toyCat=b.dataset.tc;keepScroll?keepScroll(()=>shopSheet('toy')):shopSheet('toy')});
   {const m=S.querySelector('.shmore');if(m){const chk=()=>{const mm=S.querySelector('.shmore');if(!mm){S.removeEventListener('scroll',chk);return}const r=mm.getBoundingClientRect();if(r.top<window.innerHeight+600)shopMore(S)};S.addEventListener('scroll',chk,{passive:true});m.onclick=()=>shopMore(S);setTimeout(chk,50)}}
   const G=S.querySelector('#shopg');if(G)G.onclick=e=>{const b=e.target.closest('[data-buy]');if(!b||b.disabled)return;const it=ITEMS[b.dataset.buy];if((g.coins||0)<it.price)return;g.coins-=it.price;sfx('coin');bagAdd(b.dataset.buy,1);dmTick('buy');toast(`買了 ${it.emo} ${it.name}，放進背包了`);const sm=b.parentElement.querySelector('small');if(sm)sm.textContent=`背包裡有 ${bag()[b.dataset.buy]||0}`;S.querySelectorAll('[data-buy]').forEach(x=>{const p=(ITEMS[x.dataset.buy]||{}).price||0;x.disabled=(g.coins||0)<p});const cv=S.querySelector('.coinv');if(cv){const t=[...cv.childNodes].reverse().find(n=>n.nodeType===3);if(t)t.textContent=' '+(g.coins||0)}if(typeof updHud==='function')updHud()};
   if(shopTab==='kuji')kujiBind(S);
+  S.querySelectorAll('[data-bfold]').forEach(b=>b.onclick=()=>{let FD={};try{FD=JSON.parse(localStorage.getItem('mhd_bagfold')||'{}')}catch(e){}const k=b.dataset.bfold;FD[k]=!FD[k];try{localStorage.setItem('mhd_bagfold',JSON.stringify(FD))}catch(e){}
+    b.classList.toggle('off',FD[k]);b.querySelector('i').lastChild.textContent=FD[k]?'展開':'收起';S.querySelector(`[data-bfb="${k}"]`).classList.toggle('off',FD[k])});
 }
 // ================= 🎪 毛很多一番賞 =================
 // 🎰 一番賞獎品清單（新增背景時改這裡就好，後端會跟著用）：A 賞至少 1 間、B 至少 2、C 至少 3、D 至少 4
@@ -8562,7 +8568,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v5.06';
+const APP_VER='v5.07';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
