@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v102
+ * 毛很多 babypets 後端・整理版 v103
+ * v103：🧴 乾洗（bathPet 收 dry＝1）：12 小時內第一次洗給 🪙200（一般洗澡還是 🪙300）。🪟 豪宅窗景可以選到第 10 款以上（t.v 上限 9 → 20）。
  * v102：🏠 豪宅可以變回一般房子（mhDown）：豪宅格局、擺設清掉（家具前端收回按的人的背包），外觀換回升級前那款（被別人用走就挑一款空的），房間背景換回升級前的，民宿、展示間（空的，買過的展示間背景還在）、農田保留；下次升級豪宅要重新付費。👔 島主也可以改毛二街店員（shopStaff 收 adminPw）。
  * v101：📹 監視器改成島民中心「安裝監視器」（camBuy，一次裝好整個家都有、永久）：小偷闖進有監視器的家＝當場被抓，什麼都沒偷走，全家收到檢舉獎金信 🪙300（推播）。同一個家 10 天內不會再遭小偷（h.thAt）。之前租的還沒到期也算有裝（camRent 留著給舊版 App）。
  * v100：🏰 豪宅民宿舒適度：牆上、天花板的東西（窗、門、掛畫、壁燈、吊燈、相框、層板…）也算，只有樓梯不算（mhComfort_ 不再用 MH_WALLK_）。
@@ -1199,7 +1200,7 @@ const ACTIONS = {
     p.bathAt = now; put_('pets', p);
     feed_(`${me.nick} 幫 ${p.name} 洗了香香澡 🛁`);
     addInbox_(guestOwner_(p.id, me.id));
-    return { bathAt: now, coin: now - old > 12 * HOUR_ ? 300 : 0 };
+    return { bathAt: now, coin: now - old > 12 * HOUR_ ? (Number(req.dry) ? 200 : 300) : 0 };
   },
   wakePet(req) {
     resident_(req);
@@ -3528,7 +3529,7 @@ function mhItems_(L) {
     if (t.z) o.z = num(t.z, -20, 20);
     if (t.tp) o.tp = num(t.tp, 0, 80);
     if (t.fp) o.fp = 1;
-    if (t.v) o.v = num(t.v, 1, 9);
+    if (t.v) o.v = num(t.v, 1, 20);
     if (t.fd) o.fd = 1;
     if (t.wt) o.wt = 1;
     if (t.ld) o.ld = 1;
