@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v101
+ * 毛很多 babypets 後端・整理版 v102
+ * v102：🏠 豪宅可以變回一般房子（mhDown）：豪宅格局、擺設清掉（家具前端收回按的人的背包），外觀換回升級前那款（被別人用走就挑一款空的），房間背景換回升級前的，民宿、展示間（空的，買過的展示間背景還在）、農田保留；下次升級豪宅要重新付費。👔 島主也可以改毛二街店員（shopStaff 收 adminPw）。
  * v101：📹 監視器改成島民中心「安裝監視器」（camBuy，一次裝好整個家都有、永久）：小偷闖進有監視器的家＝當場被抓，什麼都沒偷走，全家收到檢舉獎金信 🪙300（推播）。同一個家 10 天內不會再遭小偷（h.thAt）。之前租的還沒到期也算有裝（camRent 留著給舊版 App）。
  * v100：🏰 豪宅民宿舒適度：牆上、天花板的東西（窗、門、掛畫、壁燈、吊燈、相框、層板…）也算，只有樓梯不算（mhComfort_ 不再用 MH_WALLK_）。
  * v99：🗂️ 島主自己改商品分類（名字、新增、刪除、順序）：adminCats 多收 g（一般商店分類）、h（豪宅限定分類），存在 meta 'cats'；getState 帶 catDefs。
@@ -1627,7 +1628,7 @@ const ACTIONS = {
     return true;
   },
   shopStaff(req) {
-    const s = mustMgr_(req);
+    const s = adminOk_(req) ? shop_() : mustMgr_(req);
     const L = (Array.isArray(req.staff) ? req.staff : []).slice(0, SHOP_STAFF_MAX_).map(x => ({
       id: String(x.id || uid_()).slice(0, 12), name: String(x.name || '').trim().slice(0, 8) || '店員',
       img: String(x.img || '').slice(0, 300), img2: String(x.img2 || '').slice(0, 300), about: String(x.about || '').slice(0, 90) }));
@@ -3599,6 +3600,27 @@ Object.assign(ACTIONS, {
     put_('houses', h);
     feed_(`🏰 「${h.name}」升級成豪宅了！`);
     return { mh: h.mh, mi0: h.mi0, mi1: h.mi1, style: h.style, farm: h.farm };
+  },
+  mhDown(req) {   // v102：變回一般房子（家具前端收回背包；下次升級要重新付費）
+    const h = mustFam_(req);
+    if (!h.mh || typeof h.mh !== 'object') throw new Error('你家已經是一般房子了');
+    const o = h.mhOld && typeof h.mhOld === 'object' ? h.mhOld : {};
+    const taken = {}; all_('houses').forEach(x => { if (x.id !== h.id) taken[Number(x.style)] = 1; });
+    let st = Number(o.style);
+    if (!styleOk_(st) || mhStyleOk_(st) || taken[st]) {
+      st = 0;
+      for (let n = 1; n <= STYLE_COUNT_ && !st; n++) if (!taken[n]) st = n;
+      if (!st) { const c = catalog_().styles.find(x => !x.off && !taken[Number(x.n)]); st = c ? Number(c.n) : 1; }
+    }
+    const sh = o.show && typeof o.show === 'object' ? o.show : null;
+    delete h.mh; delete h.mi0; delete h.mi1; delete h.mhOld; h.mhFix = 1;
+    h.style = st;
+    ['room', 'room2', 'room3'].forEach(k => { if (o[k]) h[k] = o[k]; });
+    h.toys = []; h.toys2 = []; h.toys3 = [];
+    h.show = sh ? showNorm_({ room: sh.room, rooms: sh.rooms, b: sh.b ? { room: sh.b.room } : null, c: sh.c ? { room: sh.c.room } : null }) : null;
+    put_('houses', h);
+    feed_(`🏠 「${h.name}」變回一般房子了`);
+    return { style: h.style, room: h.room, room2: h.room2, room3: h.room3, show: h.show };
   },
   mhSave(req) {   // 存格局＋擺設（家人才能改；rev 不對＝別的家人剛改過）
     const h = mustFam_(req);
