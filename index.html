@@ -2731,7 +2731,7 @@ function dirtEv(id,k){return k*DIRT_P-hash01(id+'dof')*DIRT_P+(.15+.7*hash01(id+
 function dirtOf(p,now){if(!p||!p.id)return null;now=now||Date.now();let k=Math.floor((now+hash01(p.id+'dof')*DIRT_P)/DIRT_P),t=dirtEv(p.id,k);if(t>now){k--;t=dirtEv(p.id,k)}
   if(t<BATH_T0||(+p.bathAt||0)>=t||(+p.createdAt||0)>t)return null;const K=DIRT_K[Math.floor(hash01(p.id+'dt'+k)*3)];return {t,k,K,txt:K.t[Math.floor(hash01(p.id+'dx'+k)*K.t.length)]}}
 const freshOf=p=>!!(p&&p.bathAt&&Date.now()-p.bathAt<BATH_FRESH);
-const isTub=k=>{const n=(ITEMS[k]||{}).name||'';return /浴缸|淋浴|澡盆|泡澡/.test(n)&&!/鴨|玩具|小船/.test(n)};
+const isTub=k=>{const n=(ITEMS[k]||{}).name||'';return /浴缸|淋浴|澡盆|泡澡|溫泉池|桶浴/.test(n)&&!/鴨|玩具|小船/.test(n)};
 // 身上的髒污＋蒼蠅＋臭臭線、洗完的閃亮亮（c＝毛孩身體的框）
 function dirtLook(c,p){if(!c)return;const d=p&&dirtOf(p),f=p&&!d&&freshOf(p),key=d?'d'+d.k:f?'f':'';if(c._dk===key)return;c._dk=key;c.querySelectorAll(':scope>.dty,:scope>.cln').forEach(e=>e.remove());if(!key)return;const s=document.createElement('span');
   if(d){s.className='dty noic';const i=Math.floor(hash01(p.id+'da'+d.k)*3),a=d.K.d[i],b=d.K.d[(i+1)%3];s.innerHTML=`<img class="d1" src="${BA}drt_${a}.webp" alt=""><img class="d2" src="${BA}drt_${b}.webp" alt=""><img class="stk" src="${BA}stk_${1+Math.floor(hash01(p.id+'ds'+d.k)*4)}.webp" alt=""><img class="fo" src="${BA}fly_1.webp" alt=""><img class="fo f2" src="${BA}fly_3.webp" alt="">`}
@@ -2740,12 +2740,24 @@ function dirtLook(c,p){if(!c)return;const d=p&&dirtOf(p),f=p&&!d&&freshOf(p),key
 // 浴缸上的泡泡
 function bathFoam(el,on){if(!el)return;if(on){el.querySelectorAll('.bfoam').forEach(e=>e.remove());const s=document.createElement('span');s.className='bfoam noic';s.innerHTML=`<img class="fm" src="${BA}bub_1.webp" alt=""><img class="fm2" src="${BA}bub_2.webp" alt=""><img class="br" src="${BA}bub_row.webp" alt=""><img class="spl" src="${BA}splash.webp" alt="">`;el.appendChild(s)}else el.querySelectorAll('.bfoam').forEach(e=>{e.classList.add('out');setTimeout(()=>e.remove(),500)})}
 function bathNoTub(p){openModal(`<h3>🛁 這裡沒有浴缸</h3><p class="lead">${esc(p.name)} 身上臭臭的，可是這裡沒有浴缸或淋浴間。<br>可以在家裡擺一個浴缸（商店「盥洗」分類），或帶牠去有浴缸的朋友家遛遛，在那邊洗香香。</p><div class="row2" style="margin-top:12px"><button data-close>知道了</button></div>`)}
-async function bathCall(p){if(!DB.me)return;const now=Date.now();p.bathAt=now;PEND.bath[p.id]={v:now,t:now};
-  try{const x=await call('bathPet',{playerId:DB.me.id,petId:p.id},true);if(x&&x.bathAt){p.bathAt=+x.bathAt;PEND.bath[p.id].v=+x.bathAt}
-    if(x&&x.coin>0){DB.game.coins=(DB.game.coins||0)+x.coin;save();typeof updTix==='function'&&updTix();rewardPop(0,x.coin);toast(`${p.name} 洗得香香的！拿到 🪙${x.coin}`)}else toast(`${p.name} 洗得香香的！`)}
+async function bathCall(p,dry){if(!DB.me)return;const now=Date.now();p.bathAt=now;PEND.bath[p.id]={v:now,t:now};
+  try{const x=await call('bathPet',{playerId:DB.me.id,petId:p.id,dry:dry?1:0},true);if(x&&x.bathAt){p.bathAt=+x.bathAt;PEND.bath[p.id].v=+x.bathAt}
+    if(x&&x.coin>0){DB.game.coins=(DB.game.coins||0)+x.coin;save();typeof updTix==='function'&&updTix();rewardPop(0,x.coin);toast(`${p.name} ${dry?'乾洗':'洗'}得香香的！拿到 🪙${x.coin}`)}else toast(`${p.name} ${dry?'乾洗':'洗'}得香香的！`)}
   catch(e){toast('洗澡沒存到：'+e.message)}}
+// v4.83：🧴 乾洗：這裡沒有浴缸 → 用一罐乾洗噴霧（背包沒有就當場買，可以選數量），乾洗完賺錢（後端 bathPet dry＝🪙200）
+const DRY_ID='drysp';
+function dryWash(p,go){const g=DB.game,n=bag()[DRY_ID]||0,pr=ITEMS[DRY_ID].price,ic=`<img src="assets/item_${DRY_ID}.webp" alt="" style="width:auto;height:72px;display:block;margin:0 auto 6px">`;
+  const use=()=>{if(!(bag()[DRY_ID]>0))return;bagAdd(DRY_ID,-1);closeModal();go()};
+  if(n>0){openModal(`${ic}<h3 style="text-align:center">幫 ${esc(p.name)} 乾洗？</h3><p class="lead" style="text-align:center">這裡沒有浴缸，可以用乾洗噴霧噴一噴、擦乾淨<br>用 1 罐（背包還有 ${n} 罐）・乾洗完賺 🪙200</p><div class="row2"><button data-close>先不要</button><button class="primary" id="dwgo">乾洗</button></div>`);$('#dwgo').onclick=use;return}
+  let q=1;const draw=()=>{$('#dwq').textContent=q;$('#dwt').textContent=q*pr;$('#dwbuy').disabled=(g.coins||0)<q*pr};
+  openModal(`${ic}<h3 style="text-align:center">背包沒有乾洗噴霧</h3><p class="lead" style="text-align:center">這裡沒有浴缸，可以買乾洗噴霧幫 ${esc(p.name)} 乾洗<br>一罐 🪙${pr}・用一次・乾洗完賺 🪙200<br>我的金幣：🪙${g.coins||0}</p>
+    <div class="row2" style="align-items:center;justify-content:center"><button id="dwm" style="max-width:56px">－</button><b id="dwq" style="min-width:40px;text-align:center;font-size:20px">1</b><button id="dwp" style="max-width:56px">＋</button></div>
+    <p class="lead" style="text-align:center;margin:4px 0">共 🪙<span id="dwt">${pr}</span></p>
+    <div class="row2"><button data-close>先不要</button><button class="primary" id="dwbuy">買了馬上乾洗</button></div><div class="hint" style="text-align:center">也可以在毛毛商店「寵物用品」買，或在家裡擺浴缸</div>`);
+  $('#dwm').onclick=()=>{q=Math.max(1,q-1);draw()};$('#dwp').onclick=()=>{q=Math.min(20,q+1);draw()};draw();
+  $('#dwbuy').onclick=()=>{const t=q*pr;if((g.coins||0)<t)return toast('金幣不夠喔');g.coins-=t;sfx('coin');bagAdd(DRY_ID,q);typeof updHud==='function'&&updHud();typeof updTix==='function'&&updTix();toast(`買了 ${q} 罐乾洗噴霧`);use()}}
 // 一般家：走到浴缸 → 躲進泡泡 → 香香出來
-function bathGo(r,p){if(!needMe()||r.bathing)return;const h=house(home.id),T=(h.toys||[]).filter(t=>isTub(t.item));if(!T.length)return bathNoTub(p);
+function bathGo(r,p){if(!needMe()||r.bathing)return;const h=house(home.id),T=(h.toys||[]).filter(t=>isTub(t.item));if(!T.length)return dryWash(p,()=>{sfx('sweep');bathCall(p,1);fx('✨',r.x,r.y-170*petScale(r.y));petSay(r,null,'香香的～');startAnim(r,'pop');petLook(r)});
   const t=T.sort((a,b)=>Math.hypot(a.x-r.x,a.y-r.y)-Math.hypot(b.x-r.x,b.y-r.y))[0];r.bathing=1;r.anim=null;r.goal='bath';r.bt=t;r.tx=t.x;r.ty=Math.min(FLOOR.y1,t.y+6);r.fast=false;r.state='walk';petSay(r,null,'要洗澡了嗎…')}
 function bathIn(r){const p=pet(r.id),t=r.bt,te=document.querySelector(`#floor .toy[data-tid="${t.id}"]`);r.state='bath';r.el.style.visibility='hidden';bathFoam(te,1);sfx('sweep');bathCall(p);
   setTimeout(()=>{bathFoam(te,0);if(!r.el)return;r.el.style.visibility='';r.bathing=0;r.state='idle';r.until=performance.now()+1500;r.y=Math.min(FLOOR.y1,t.y+30);startAnim(r,'pop');fx('✨',r.x,r.y-170*petScale(r.y));petSay(r,null,'香香的～');petLook(r)},3800)}
@@ -3471,7 +3483,7 @@ $('#tix').onclick=missionsSheet;
 $('#qbH').onclick=()=>questBoard();$('#bagH').onclick=()=>bagSheet();
 // v4.73：🎒 背包（下排按鈕，隨時看自己背包；跟商店的背包分頁同一份資料）
 let BAGC='all';
-function bagSheet(c){if(!needMe())return;if(c)BAGC=c;const C=[['all','全部'],['toy','🧸 玩具家具',['toy']],['fig','公仔',['fig']],['treat','🍤 零食',['treat']],['farm','🌱 種子作物',['seed','crop']],['xdeco','🎄 聖誕擺飾',['xdeco']]];
+function bagSheet(c){if(!needMe())return;if(c)BAGC=c;const C=[['all','全部'],['toy','🧸 玩具家具',['toy','care']],['fig','公仔',['fig']],['treat','🍤 零食',['treat']],['farm','🌱 種子作物',['seed','crop']],['xdeco','🎄 聖誕擺飾',['xdeco']]];
   const all=bagList(),tot=all.reduce((a,[,n])=>a+n,0),cnt=ks=>all.filter(([id])=>!ks||ks.includes(ITEMS[id].kind)).length,tabs=C.filter(([k,,ks])=>k==='all'||cnt(ks));if(!tabs.some(t=>t[0]===BAGC))BAGC='all';
   const ks=(C.find(t=>t[0]===BAGC)||[])[2],L=all.filter(([id])=>!ks||ks.includes(ITEMS[id].kind));
   openModal(`<h3>🎒 我的背包</h3><p class="lead">共 ${tot} 樣</p>${tabs.length>2?`<div class="tcats">${tabs.map(([k,n,ks])=>`<button data-bgc="${k}" class="${k===BAGC?'on':''}">${n}${k==='all'?'':` ${cnt(ks)}`}</button>`).join('')}</div>`:''}
@@ -3675,6 +3687,8 @@ function homeGuide(auto,then){
 const SHOP_POS={x:259,y:1166,style:6};
 const ITEMS={
   fish:{name:'小魚乾',emo:'🐟',kind:'treat',price:15,fav:['貓']},
+  cake_s:{name:'草莓蛋糕切片',emo:'🍰',kind:'treat',price:30,fav:['其他']},   // v4.83
+  drysp:{name:'寵物乾洗噴霧',emo:'🧴',kind:'care',price:100,cat:'pet'},   // v4.83：沒有浴缸時幫髒髒的毛孩乾洗（用一罐，賺 🪙200）
   meat:{name:'肉泥',emo:'🥫',kind:'treat',price:20,fav:['貓']},
   chicken:{name:'雞肉條',emo:'🍗',kind:'treat',price:20,fav:['狗']},
   cheese:{name:'起司',emo:'🧀',kind:'treat',price:15,fav:['狗']},
@@ -3745,7 +3759,7 @@ function shopSheet(tab){
   if(shopTab==='ticket')shopTab='kuji';const tabs=[['treat','🍤','零食'],['toy','🧸','生活百貨'],['kuji','<img class="tabic" src="assets/kuji_icon.webp" alt="">','一番賞'],['acc','👗','服飾'],['seed','🌱','種子']].concat(xtShopOn()?[['xdeco','<img class="tabic" src="assets/xs_star.webp" alt="">','聖誕樹']]:[]).concat([['bag','🎒','背包']]);if(shopTab==='xdeco'&&!xtShopOn())shopTab='toy';
   let body='';
   if(shopTab==='treat'||shopTab==='toy'||shopTab==='seed'||shopTab==='xdeco'){
-    const list=Object.entries(ITEMS).filter(([id,it])=>it.kind===shopTab&&!it.limited&&!it.off&&!it.mho&&!it.wdeco&&(!it.bday||bd)&&(shopTab!=='toy'||toyCatOk(it,toyCat)));
+    const list=Object.entries(ITEMS).filter(([id,it])=>(it.kind===shopTab||shopTab==='toy'&&it.kind==='care')&&!it.limited&&!it.off&&!it.mho&&!it.wdeco&&(!it.bday||bd)&&(shopTab!=='toy'||toyCatOk(it,toyCat)));
     SHOPL=list;
     body=`${shopTab==='toy'?toyCatBar(toyCat,'data-tc'):''}<div class="shopgrid" id="shopg">${list.slice(0,SHOP_PG).map(([id,it])=>shopCard(id,it,coins)).join('')}</div>${list.length>SHOP_PG?`<div class="shmore" data-n="${SHOP_PG}">往下滑看更多（共 ${list.length} 樣）</div>`:''}
       <div class="hint">${shopTab==='xdeco'?'聖誕樹的掛飾、燈串彩帶、樹頂，買了到一樓點聖誕樹「佈置聖誕樹」掛上去。收樹的時候掛飾會換成一個隨機盲盒公仔':shopTab==='seed'?'種子要種在農田裡（在島民中心申請擴建農田），小番茄 4 小時、南瓜和金蘋果 8 小時成熟，收成拿去毛二街賣':shopTab==='treat'?`零食可以去任何人家餵毛孩，每隻毛孩一天最多吃 ${TREAT_MAX} 個；也可以包成禮物送人`:'玩具可以擺在自己家，也可以送給朋友，會放在他們家的地上'}</div>`}
@@ -8391,7 +8405,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v4.82';
+const APP_VER='v4.83';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -8403,6 +8417,6 @@ function checkUpdate(){
 setTimeout(checkUpdate,2000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 </script>
-<script src="mansion.js?v=4.82"></script>
+<script src="mansion.js?v=4.83"></script>
 </body>
 </html>
