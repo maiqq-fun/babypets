@@ -1412,7 +1412,7 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
 @keyframes qbob{0%,100%{transform:translate(-50%,-100%)}50%{transform:translate(-50%,-125%)}}
 .qfoot{display:flex;justify-content:space-around;margin:10px 0 2px;font-size:14px}.qfoot b{color:#c0560a}
 .qgift{text-align:center;background:#fff4f6;border:2px dashed #f2a7b8;border-radius:16px;padding:10px;margin:6px 0}.qgift .ii.big{display:inline-block}
-.gbook{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}.gb{background:#fff;border-radius:14px;padding:6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1px}
+.gbh{margin:12px 2px 6px;font-size:15px;color:#6b4a2a}.gbook{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}.gb{background:#fff;border-radius:14px;padding:6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1px}
 .gb img{width:64px;height:72px;object-fit:contain}.gb b{font-size:12px;line-height:1.3}.gb small{font-size:11px;color:#c06a84}.gb.no img{filter:grayscale(1) opacity(.45)}.gb.no small{color:#aaa}
 .qbye{transition:opacity .6s,transform .6s;opacity:0;transform:translate(-50%,-110%) scale(.8)!important}
 .rtabs.hm{margin-top:4px}
@@ -6465,27 +6465,30 @@ function toastOnce(n){try{const k='mhd_amailt',o=+(localStorage.getItem(k)||0);i
 
 // ================= 🌳 毛毛公園＋旅客（v1.70） =================
 // 公園是特別的「家」（id park）：毛孩可以遛去、島主免費布置；沒住民宿的旅客在公園散步、去島民家晃、或出去旅行
-const GIFT_DAY=10,GIFT_P=1,PARK_ID='park',PARK_POS={x:440,y:1262},PARK_SC=1.45,PARK_GUESTS=8;
+const GIFT_DAY=10,GIFT_P=1,PARK_ID='park',PARK_POS={x:440,y:1262},PARK_SC=1.45,PARK_GUESTS=8,PARK_OLD=10;
 const isParkH=h=>!!(h&&(h.kind==='park'||h.id===PARK_ID)),isSpecialH=h=>isShopH(h)||isParkH(h);
 GUESTS.push(...[['alpaca','外星人 Bobo'],['otter','河豚師傅'],['fox','燈泡哥'],['sloth','名媛 Vivian'],['dog','貝斯手阿翔'],['penguin','女僕咪咪'],['horse','MC 阿傑'],['sheep','太空人陳大明'],['monkey','打工仔小胖'],['cow','刺青雄哥'],['lion','郵差伯伯'],['zebra','王課長']].map(([k,n])=>({img:`assets/guest_${k}.webp`,n})));
 // v1.89 新島民 9 位（黏土魚人）
 GUESTS.push(...[['captain','菸斗船長'],['hoops','二十三號'],['chef','鬍子主廚'],['leopard','豹紋阿姨'],['bubble','泡泡糖少年'],['grandpa','魚骨爺爺'],['punk','龐克刺刺'],['icecream','冰淇淋小妹'],['diver','咕嚕潛水員']].map(([k,n])=>({img:`assets/guest_${k}.webp`,n})));
 // v3.19 新居民 34 位（島主做的黏土魚人，名字 Claude 取，釣魚那隻叫「尬電」）
 GUESTS.push(...[['n2_a00','迷路機長阿德'],['n2_a01','打針護士阿芳'],['n2_a02','單片眼鏡伯爵'],['n2_a03','刺蝟頭阿雷'],['n2_a04','退休艦長老王'],['n2_a10','嚼嚼耳機妹'],['n2_a11','拿鐵店長阿綠'],['n2_a12','魔法阿公'],['n2_a13','旱鴨子小黃'],['n2_a14','八爪主廚'],['n2_a20','刺刺大哥'],['n2_a21','澆花阿桃'],['n2_a22','畢卡魚'],['n2_a23','狗仔阿亮'],['n2_a24','舞王美玲'],['n2_a30','夜燈大嘴'],['n2_a31','貴婦珍珠姐'],['n2_a32','水母教授'],['n2_a33','熱炒阿嬤'],['n2_a34','探險家阿郎'],['n2_a40','衝浪仙女'],['n2_a41','機長阿鴨'],['n2_a42','歡癲尬電'],['n2_a43','爆炸實驗室'],['n2_a44','駭客貓貓'],['n2_b00','海盜阿彪'],['n2_b01','握壽司阿河'],['n2_b02','度假貴婦'],['n2_b10','尬電'],['n2_b11','深海保全'],['n2_b12','牙醫鱷魚'],['n2_b20','雷鬼阿嘛'],['n2_b21','機器魚 X-9'],['n2_b22','唱歌美人魚']].map(([k,n])=>({img:`assets/guest_${k}.webp`,n})));
+// v4.75 居民大改版：新居民 30 位（assets/npc/rNN_*，名字在 tools/npcsrc/meta.json）住民宿、來家裡晃（一樣可能是扒手／詐騙集團）；舊旅客只在公園（每天隨機幾位）。[代號,名字,走路圖高÷站姿高]
+const RES=[['r01','可可',0.963],['r02','小音',0.985],['r03','阿光',0.994],['r04','小銀',0.994],['r05','莓莓',1.045],['r06','豆豆',0.981],['r07','麥麥',1.009],['r08','芋圓',1.034],['r09','楓楓',1.019],['r10','阿飛',1.025],['r11','花奶奶',1.028],['r12','木木叔',0.994],['r13','阿鐵',1.003],['r14','菇菇',0.972],['r15','小星',1.027],['r16','甜甜',1.027],['r17','橘子',1.012],['r18','皮皮',1.03],['r19','小夜',1.051],['r20','阿陽',1.027],['r21','奶茶',1.045],['r22','葡萄',1.039],['r23','阿雪',1.039],['r24','辣椒',1.042],['r25','藍莓',1.045],['r26','阿力',1.069],['r27','芝芝',1.027],['r28','阿哲',1.048],['r29','阿海',1.042],['r30','阿虎',1.051]];
+RES.forEach(([k,n,hw])=>GUESTS.push({img:`assets/npc/${k}_stand.webp`,n,r:k,hw}));
 GUESTS.forEach((g,i)=>g.i=i);
 // 每小時重新分配一次（大家看到的一樣）：舒適度高的民宿先挑 → 0～2 隻去旅行 → 最多 3 隻去島民家晃 → 其他在公園
 let GPLAN=null;
 function guestPlan(){const k=Math.floor(Date.now()/HOUR),inns=DB.houses.filter(h=>!isSpecialH(h)&&hasF2(h)&&guestN(comfortOf(h))>0).sort((a,b)=>comfortOf(b)-comfortOf(a)||(a.id<b.id?-1:1));
   const sig=k+'|'+inns.map(h=>h.id+':'+comfortOf(h)).join(',')+'|'+DB.houses.length+'|'+DB.houses.map(h=>window.MH&&MH.on(h)?MH.comfortN(h,1):+h.inn2?(h.toys3||[]).length:'').join(',');if(GPLAN&&GPLAN.sig===sig)return GPLAN;
-  const pool=GUESTS.slice().sort((a,b)=>hash01(k+'g'+a.i)-hash01(k+'g'+b.i)),plan={sig,inn:{},visit:{},park:[],top:inns[0]||null};
+  const pool=GUESTS.filter(g=>g.r).sort((a,b)=>hash01(k+'g'+a.i)-hash01(k+'g'+b.i)),plan={sig,inn:{},visit:{},park:[],top:inns[0]||null},dd=todayTW(),oldG=GUESTS.filter(g=>!g.r).sort((a,b)=>hash01(dd+'pk'+a.i)-hash01(dd+'pk'+b.i)).slice(0,PARK_OLD);
   // v3.19：旅客全島不重複（同一位不會同時在兩個地方，才好抓小偷）。民宿和民宿2 一起照舒適度排，從同一批旅客輪流分
   const c3=h=>window.MH&&MH.on(h)?MH.comfortN(h,1):Math.min(TOY2_MAX,(h.toys3||[]).length)*2,rooms=inns.map(h=>({key:h.id,c:comfortOf(h)})).concat(DB.houses.filter(h=>!isSpecialH(h)&&(+h.inn2||(window.MH&&MH.innCount(h)>1))&&guestN(c3(h))>0).map(h=>({key:h.id+'#3',c:c3(h)}))).sort((a,b)=>b.c-a.c||(a.key<b.key?-1:1));
-  const keep=[];let cap=Math.max(0,pool.length-9);   // 留 9 位給來家裡晃和公園
+  let cap=Math.max(0,pool.length-3);   // 留 3 位給來家裡晃
   rooms.forEach(r=>{const n=Math.min(guestN(r.c),cap);cap-=n;plan.inn[r.key]=pool.splice(0,n)});
   pool.splice(0,Math.floor(hash01(k+'trip')*3));   // 出去旅行
   const homes=DB.houses.filter(h=>!isSpecialH(h)).map(h=>h.id).sort((a,b)=>hash01(k+'h'+a)-hash01(k+'h'+b));
   homes.slice(0,Math.min(3,pool.length)).forEach(hid=>{plan.visit[hid]=pool.shift()});
-  plan.park=pool;GPLAN=plan;return plan}
+  plan.park=oldG.concat(pool);GPLAN=plan;return plan}   // 公園：今天的 10 位舊旅客排前面，再來是沒排到的新居民
 const GUEST_LINES={park:['公園的空氣好好～','今天天氣真好','我在找好住的民宿','這裡的噴水池好漂亮','要不要一起散步？'],visit:['你家好可愛！','借我坐一下下～','這裡的毛孩好有禮貌','我只是路過看看','你家玩具好多喔'],inn:GUEST_SAY};
 // 跟旅客說話：每隻每天第一次會送小禮物（每天最多 10 份，v1.75）
 function guestTalk(g,where,el){if(!needMe())return;if(questTalk(g,where,el))return;if(scamTry(g,where,el))return;earn('npc');const P=guestPlan(),L=GUEST_LINES[where]||GUEST_SAY;let t=L[Math.floor(Math.random()*L.length)];
@@ -6631,8 +6634,9 @@ function questBoard(){if(!needMe())return;const D=qFill(),B=D.L.filter(q=>q.src=
     <div class="row2"><button id="qbook">📖 旅客圖鑑</button><button data-close>關閉</button></div>`);
   $('#sheet').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=qD().L.find(x=>x.id===b.dataset.q);if(q)qCard(q)});$('#qbook').onclick=guestBook}
 function guestBook(){const gf=DB.game.gf||{},n=Object.keys(gf).filter(k=>+gf[k]>0).length;
-  openModal(`<h3 class="mh3">📖 旅客圖鑑</h3><p class="lead" style="text-align:center">幫過 ${n} / ${GUESTS.length} 位旅客・幫越多次越熟</p>
-    <div class="gbook">${GUESTS.map(g=>{const c=+gf[g.i]||0;return `<div class="gb${c?'':' no'}"><img src="${g.img}" alt=""><b>${esc(g.n)}</b><small>${qHearts(g.i)}</small><small>${c?`幫過 ${c} 次`:'還不熟'}</small></div>`}).join('')}</div>
+  const sec=(t,L)=>`<h4 class="gbh">${t}</h4><div class="gbook">${L.map(g=>{const c=+gf[g.i]||0;return `<div class="gb${c?'':' no'}"><img src="${g.img}" alt=""><b>${esc(g.n)}</b><small>${qHearts(g.i)}</small><small>${c?`幫過 ${c} 次`:'還不熟'}</small></div>`}).join('')}</div>`;
+  openModal(`<h3 class="mh3">📖 旅客圖鑑</h3><p class="lead" style="text-align:center">幫過 ${n} / ${GUESTS.length} 位・幫越多次越熟</p>
+    ${sec('🏡 島民（住民宿、來家裡玩）',GUESTS.filter(g=>g.r))}${sec('🌳 旅客（在毛毛公園散步，每天來的不一樣）',GUESTS.filter(g=>!g.r))}
     <div class="row2"><button id="gbb">← 委託板</button><button data-close>關閉</button></div>`);$('#gbb').onclick=questBoard}
 // ---------- 謝禮、獎盃 ----------
 Object.assign(ITEMS,{qpc_fireworks:{name:'煙火港灣明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_fireworks.webp',cat:'deco',honor:1,sz:.9},qpc_maple:{name:'楓葉山谷明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_maple.webp',cat:'deco',honor:1,sz:.9},qpc_lavender:{name:'薰衣草花田明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_lavender.webp',cat:'deco',honor:1,sz:.9},qpc_balloon:{name:'熱氣球峽谷明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_balloon.webp',cat:'deco',honor:1,sz:.9},qpc_nightmkt:{name:'燈籠夜市明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_nightmkt.webp',cat:'deco',honor:1,sz:.9},qpc_oasis:{name:'沙漠綠洲明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_oasis.webp',cat:'deco',honor:1,sz:.9},qpc_aurora:{name:'極光小屋明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_aurora.webp',cat:'deco',honor:1,sz:.9},qpc_windmill:{name:'鬱金香風車明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_windmill.webp',cat:'deco',honor:1,sz:.9},qpc_coral:{name:'珊瑚海底明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_coral.webp',cat:'deco',honor:1,sz:.9},qpc_paris:{name:'巴黎鐵塔明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_paris.webp',cat:'deco',honor:1,sz:.9},qpc_santorini:{name:'希臘藍頂明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_santorini.webp',cat:'deco',honor:1,sz:.9},qpc_london:{name:'倫敦大笨鐘明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_london.webp',cat:'deco',honor:1,sz:.9},qpc_pyramid:{name:'埃及金字塔明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_pyramid.webp',cat:'deco',honor:1,sz:.9},qpc_fuji:{name:'富士山櫻花明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_fuji.webp',cat:'deco',honor:1,sz:.9},qpc_venice:{name:'威尼斯水都明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_venice.webp',cat:'deco',honor:1,sz:.9},qpc_machu:{name:'天空之城明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_machu.webp',cat:'deco',honor:1,sz:.9},qpc_beach:{name:'海灘明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_beach.webp',cat:'deco',honor:1,sz:.9},qpc_snow:{name:'雪山明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_snow.webp',cat:'deco',honor:1,sz:.9},qpc_sakura:{name:'櫻花明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/q_pc_sakura.webp',cat:'deco',honor:1,sz:.9},
@@ -8373,7 +8377,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v4.74';
+const APP_VER='v4.75';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -8385,6 +8389,6 @@ function checkUpdate(){
 setTimeout(checkUpdate,2000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 </script>
-<script src="mansion.js?v=4.74"></script>
+<script src="mansion.js?v=4.75"></script>
 </body>
 </html>
