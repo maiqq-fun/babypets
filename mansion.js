@@ -701,7 +701,7 @@ function innSpaces(){const L=[];M.F.forEach((F,fi)=>spaces(F).forEach(sp=>{if(sp
 function rentOf(fi,sp){const h=house(M.hid),o=((h.mh||{}).inn||{})[fi+':'+sp.a]||null,c=comfortSp(M.F[fi],sp),at=o?+o.at:Date.now(),hrs=Math.min(INN_CAP_H,Math.max(0,(Date.now()-at)/HOUR));return {c,n:Math.floor(hrs*c/2),full:hrs>=INN_CAP_H}}
 // v5.01：＋－ 縮小、放到下排「餵飯」左邊的空位（不影響其他按鈕）；擺設、裝潢時回到房間左下角
 function zmDock(){const z=$m('#mhZz');if(!z||!M)return;const fd=document.getElementById('feed'),r=fd&&fd.offsetParent?fd.getBoundingClientRect():null,w=64;
-  if(!r||!oldBH()||M.edit||M.deco||$m('#mhv.sh')||r.left<w+10){z.classList.remove('dock');z.style.cssText='';return}z.classList.add('dock');Object.assign(z.style,{position:'fixed',left:Math.max(4,r.left-w-8)+'px',top:(r.top+r.height/2-15)+'px'})}
+  if(1||!r||!oldBH()||M.edit||M.deco||$m('#mhv.sh')||r.left<w+10){z.classList.remove('dock');z.style.cssText='';return}z.classList.add('dock');Object.assign(z.style,{position:'fixed',left:Math.max(4,r.left-w-8)+'px',top:(r.top+r.height/2-15)+'px'})}
 function jarBar(){if(!M||!$m('#mhv'))return;try{zmDock()}catch(e){}const v=$m('#mhv'),sp=curSp(),ab=document.querySelector('#homewrap .actions.hbar');let j=$m('#mhJarB');
   const show=sp&&sp.u==='inn'&&!M.edit&&!M.deco&&oldBH()&&ab&&ab.offsetParent;v.classList.toggle('jb',!!show);if(!show){if(j)j.remove();return}
   if(!j){j=document.createElement('button');j.id='mhJarB';j.className='noic';v.appendChild(j)}const fi=M.cur,r=rentOf(fi,sp),R=ab.getBoundingClientRect(),key=r.n+'|'+r.full;
