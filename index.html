@@ -966,6 +966,7 @@ img{-webkit-user-drag:none}
 .scene .cstage{cursor:default}
 .walker>img{display:block;height:100%;width:auto;transform-origin:50% 100%;animation:sbreathe 3.4s ease-in-out infinite;filter:drop-shadow(0 4px 3px rgba(60,35,15,.25));pointer-events:none}
 .walker.walking>img{animation:swalk .55s ease-in-out infinite}
+.walker.walking.rwk>img{animation:none;transform:scaleX(var(--fx,1))}
 .rentjar{position:absolute;left:12%;top:3%;z-index:3000;display:flex;align-items:center;gap:4px;background:rgba(255,250,238,.95);border:2px solid #f3cf62;border-radius:999px;padding:3px 10px 3px 4px;font-size:clamp(11px,3.2cqw,15px)}
 .rentjar img{width:2.2em;height:2.2em;object-fit:contain}.rentjar small{color:#e8603c;font-weight:700}
 .rentjar.full{animation:sbbob 1.4s ease-in-out infinite;box-shadow:0 0 12px #ffd76b}
@@ -1407,6 +1408,8 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
 .qrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:2px solid #ecd9b4;border-radius:16px;padding:8px 10px;margin:0 0 8px;font:inherit;color:inherit}
 .qrow .qa{width:54px;height:62px;object-fit:contain;flex:none}.qrow .qp{width:44px;height:44px;object-fit:contain;flex:none}
 .qrow span{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.qrow small{font-size:13px;line-height:1.4}.qrow i{font-style:normal;font-size:12px;font-weight:800;color:#a0764e}.qrow i.ok{color:#2e9d5b}.qrow .qwh{font-style:normal;font-size:12px;color:#7a6a55;line-height:1.35}
+.lead .qwh{display:block;font-style:normal;font-size:13px;color:#7a6a55}
+.qops{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}.qop{background:#fff;border:2px solid #ecd9b4;border-radius:14px;padding:10px 12px;font-weight:700;font-size:14px;line-height:1.45;text-align:left;color:#5a3d22}.qop:active{background:#fff3d6}
 .walker .qmark{position:absolute;left:50%;top:-4%;transform:translate(-50%,-100%);width:1.5em;height:1.5em;border-radius:50%;background:#ffcf3f;color:#8a4a00;border:2px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.3);font:900 clamp(13px,3.6cqw,20px)/1.4em sans-serif;text-align:center;pointer-events:none;animation:qbob 1.2s ease-in-out infinite;z-index:2}
 .walker .qmark.rdy{background:#4cc173;color:#fff}
 .qquick{position:relative;overflow:visible!important}
@@ -6554,7 +6557,7 @@ function qPcPick(){const L=Object.keys(ITEMS).filter(k=>/^qpc_/.test(k)),g=DB.ga
 function qRw(){let r=Math.random()*100;for(const [v,p] of Q_RW){if((r-=p)<0)return v}return 666}
 function wkTW(t){const d=new Date((t||Date.now())+8*HOUR),dow=(d.getUTCDay()+6)%7;return new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()-dow)).toISOString().slice(0,10)}
 function qD(){const g=DB.game,d=todayTW();if(!g.qd||typeof g.qd!=='object'||g.qd.d!==d){const tot=8+Math.floor(Math.random()*8),nb=Math.round(tot*(.4+Math.random()*.2));g.qd={d,tot,nb,mb:0,mh:0,done:0,L:[]};save()}
-  const q=g.qd,ok=i=>{const g=GUESTS[i];return g&&g.r&&!g.off},old=x=>!ok(x.g)||(x.t==='find'&&!ok(x.tg));q.L=(q.L||[]).filter(x=>!(x.until&&+x.until<Date.now())&&!old(x));return q}   // v4.77：舊旅客的委託拿掉（舊旅客藏起來了）
+  const q=g.qd,ok=i=>{const g=GUESTS[i];return g&&g.r&&!g.off},old=x=>!ok(x.g)||((x.t==='find'||x.t==='fight')&&!ok(x.tg))||(x.t==='run'&&(x.to||[]).some(o=>!ok(o.i)));q.L=(q.L||[]).filter(x=>!(x.until&&+x.until<Date.now())&&!old(x));return q}   // v4.77：舊旅客的委託拿掉（舊旅客藏起來了）
 // 地點：別人家的一樓、有民宿的家的民宿、公園（自己家不會）
 function qPlaces(){const me=myHouse(),L=[];DB.houses.filter(h=>!isSpecialH(h)&&!isOutH(h)&&(!me||h.id!==me.id)).forEach(h=>{L.push({hid:h.id,fl:1});if(hasF2(h))L.push({hid:h.id,fl:2})});const pk=DB.houses.find(isParkH);if(pk)L.push({hid:pk.id,fl:1});return L}
 function qLoc(){const P=qPlaces();if(!P.length)return null;const p=qPick(P);return Object.assign({},p,{x:.15+Math.random()*.7,y:.2+Math.random()*.65})}
@@ -6566,9 +6569,47 @@ function qWant(){const r=Math.random(),q={t:'want'};
   else{const T=qBuyable('toy',150).concat(qBuyable('treat')),n=2+Math.floor(Math.random()*2),need=[];while(need.length<n){const [id]=qPick(T);if(!need.some(x=>x[0]===id))need.push([id,1])}q.mode='multi';q.need=need;q.rw=Math.round(need.reduce((s,[id,k])=>s+(ITEMS[id].price||30)*k,0)*1.5)}
   if(Math.random()<.3){q.until=Date.now()+(2+Math.floor(Math.random()*4))*HOUR;if(q.rw)q.rw=Math.round(q.rw*1.3)}
   return q}
-const qBusy=()=>{const S=new Set();qD().L.forEach(q=>{S.add(q.g);if(q.t==='find')S.add(q.tg)});return S};
+const qBusy=()=>{const S=new Set();qD().L.forEach(q=>{S.add(q.g);if(q.t==='find'||q.t==='fight')S.add(q.tg);if(q.t==='run')(q.to||[]).forEach(o=>S.add(o.i))});return S};
+// v4.96：🎁 跑腿（A 請你送禮物給 B，有時還有 C；有的要先買指定的東西）、😠 吵架（和事佬傳話：先去聽 B 的說法，回去跟 A 選對的話就和好；每天最多 1 次，選錯不扣分）
+const Q_FIGHT=[
+ {a:'「{B}」把我冰箱裡的布丁吃掉了！氣死我了！',b:'我以為那是大家的……其實我已經買了一個新的要還{A}，只是不好意思開口。',ok:'{B}以為布丁是大家的，已經買了新的要還你了',bad:['{B}說吃了就吃了，不然你想怎樣','{B}說那個布丁本來就是他的']},
+ {a:'「{B}」說我唱歌很難聽！我再也不唱了！',b:'我是說他那台音響一直破音很難聽啦！{A}唱歌明明很好聽……',ok:'{B}是在說音響破音，他其實覺得你唱得很好聽',bad:['{B}說你唱歌真的很難聽','{B}說他聽到耳朵都痛了']},
+ {a:'「{B}」約好要一起逛公園，結果放我鴿子！',b:'那天我家毛孩突然不舒服，我急著帶牠去看醫生，手機又沒電了……',ok:'{B}那天是急著帶生病的毛孩去看醫生，手機剛好沒電',bad:['{B}說他忘記了，反正也不重要','{B}說他比較想跟別人去']},
+ {a:'「{B}」把我種的花踩壞了！那是我種了好久的！',b:'我在追一隻跑掉的小鴨子，沒看到地上的花……我想幫{A}重種一盆。',ok:'{B}是在追跑掉的小鴨子才沒看到，他想幫你重種一盆',bad:['{B}說花種在路中間本來就會被踩','{B}說那盆花很醜，踩壞剛好']},
+ {a:'「{B}」借走我的雨傘到現在都不還！',b:'那把傘被大風吹壞了……我一直在找一模一樣的要賠給{A}。',ok:'{B}說雨傘被風吹壞了，他正在找一樣的要賠你',bad:['{B}說雨傘他要自己留著用','{B}說他根本沒借過']},
+ {a:'「{B}」在大家面前笑我的新髮型！好丟臉！',b:'我是覺得{A}的新髮型超好看才笑的，是開心的笑啦！',ok:'{B}是覺得你的新髮型很好看，開心才笑的',bad:['{B}說你的髮型真的很好笑','{B}說他只是想讓大家一起笑你']},
+ {a:'「{B}」偷偷把我睡覺流口水的照片貼在佈告欄！',b:'那是要給{A}的生日驚喜卡片啦，我覺得那張超可愛的……我馬上去拿下來。',ok:'{B}是想給你生日驚喜，覺得那張很可愛，他會馬上拿下來',bad:['{B}說要讓全島的人都看到','{B}說他還要多印幾張']},
+ {a:'「{B}」都不回我訊息，一定是在生我的氣！',b:'我沒有生氣啊！我的手機掉進溫泉裡壞掉了……我也很想{A}。',ok:'{B}沒有生氣，是手機掉進溫泉壞掉了，他也很想你',bad:['{B}說他不想理你','{B}說他把你封鎖了']},
+ {a:'「{B}」說我家的毛孩很胖！太過分了！',b:'我是說{A}家的毛孩圓圓的好可愛，想抱抱牠……',ok:'{B}是說你家毛孩圓圓的很可愛，很想抱抱牠',bad:['{B}說你家毛孩真的太胖了','{B}說你都亂餵牠']},
+ {a:'「{B}」排隊插我的隊！我排了好久耶！',b:'我沒看到{A}在排……我還以為那邊是出口，真的很對不起！',ok:'{B}沒看到你在排隊，以為那邊是出口，他很抱歉',bad:['{B}說插隊又怎樣','{B}說誰叫你排那麼慢']},
+];
+const qF=(s,q)=>String(s).split('{A}').join(qG(q.g).n).split('{B}').join(qG(q.tg).n);
+const qNpcImg=(gi,k)=>{const g=qG(gi);return g.r?`assets/npc/${g.r}_${k}.webp`:g.img};
+// 跑腿／吵架還要去找的人（頭上也冒驚嘆號、不在島上時先去公園等）
+function qTgOf(q){if(q.t==='run'&&q.st===0)return (q.to||[]).filter(o=>!(q.d||[]).includes(o.i)).map(o=>o.i);if(q.t==='fight'&&!q.ph)return [q.tg];return []}
+function qTgWhere(q){return qTgOf(q).map(i=>`<em class="qwh">${esc(qG(i).n)}現在在：${esc(qWhere(i))}</em>`).join('')}
+function qRun(others){const L=others.slice(),n=L.length>1&&Math.random()<.35?2:1,to=[];while(to.length<n&&L.length)to.push({i:L.splice(Math.floor(Math.random()*L.length),1)[0].i});
+  let rw=qRw();if(Math.random()<.4){const T=qBuyable('toy',150).concat(qBuyable('treat'));if(T.length){const [id]=qPick(T);to[0].buy=id;rw+=Math.round((ITEMS[id].price||50)*1.5)}}
+  return {t:'run',to,d:[],rw}}
+function qRunGive(q,g,el){const o=q.to.find(o=>o.i===g.i),A=qG(q.g);
+  if(o.buy){if((bag()[o.buy]||0)<1){sayOn(el,`聽說${A.n}要送我東西？`);toast(`要先買「${ITEMS[o.buy].name}」再拿給「${g.n}」喔`);return}bagAdd(o.buy,-1)}
+  q.d=(q.d||[]).concat(g.i);const done=q.to.every(o=>q.d.includes(o.i));if(done)q.st=1;save();sfx('ssr');
+  sayOn(el,qPick([`哇！是${A.n}送的？幫我跟他說謝謝！`,`${A.n}居然記得我～好開心！`,`替我謝謝${A.n}喔！`]));
+  toast(done?`都送到了！回去告訴「${A.n}」吧`:`送到「${g.n}」手上了！還有人要送`)}
+function qFightHear(q,g,el){const S=Q_FIGHT[q.sc]||Q_FIGHT[0],A=qG(q.g);q.ph=1;save();sfx('tap');
+  openModal(`<div class="qcard"><img class="qnpc" src="${qNpcImg(g.i,'worry')}" alt=""><div class="mqbub">${esc(qF(S.b,q))}</div></div>
+    <p class="lead" style="text-align:center">聽完「${esc(g.n)}」的說法了<br>回去跟「${esc(A.n)}」說吧</p><div class="row2"><button data-close class="primary">我去幫你說說看</button></div>`)}
+function qFightTell(q,el){const S=Q_FIGHT[q.sc]||Q_FIGHT[0],A=qG(q.g),B=qG(q.tg),ops=[[S.ok,1]].concat(S.bad.map(t=>[t,0])).sort(()=>Math.random()-.5);
+  openModal(`<div class="qcard"><img class="qnpc" src="${qNpcImg(q.g,'angry')}" alt=""><div class="mqbub">哼……所以「${esc(B.n)}」怎麼說？</div></div>
+    <p class="lead" style="text-align:center">要怎麼跟「${esc(A.n)}」說？</p><div class="qops">${ops.map(([t,k],i)=>`<button class="qop" data-k="${k}">${esc(qF(t,q))}</button>`).join('')}</div>
+    <div class="row2"><button data-close>我再想想</button></div>`);
+  $('#sheet').querySelectorAll('.qop').forEach(b=>b.onclick=()=>{closeModal();if(b.dataset.k==='1'){q.st=1;save();qDone(q,el);return}
+    q.ph=0;save();sfx('tap');sayOn(el,qPick([`什麼！他真的這樣說？`,`哼！我不要理他了！`,`他才不會這樣說吧……你再去問清楚啦`]));toast(`「${A.n}」更生氣了……再去問問「${B.n}」吧`)})}
 function qLostPick(){const L=((DB.game.qd||{}).L||[]).filter(x=>x.t==='lost').map(x=>x.it),K=Object.keys(Q_LOST),N=K.filter(k=>!L.includes(k));return qPick(N.length?N:K)}   // v4.36：手上已經在找的失物不會再抽到同一件
-function qNew(src,gi){const t=Math.random(),bz=qBusy(),others=RG.filter(x=>x.i!==gi&&!bz.has(x.i)),q=t<.35&&others.length?{t:'find',tg:qPick(others).i,rw:qRw()}:t<.7?{t:'lost',it:qLostPick(),rw:qRw()}:qWant();
+function qNew(src,gi){const t=Math.random(),bz=qBusy(),others=RG.filter(x=>x.i!==gi&&!bz.has(x.i)),D=qD();let q;
+  if(t<.12&&others.length&&!D.fd){q={t:'fight',tg:qPick(others).i,sc:Math.floor(Math.random()*Q_FIGHT.length),ph:0,rw:qRw()};D.fd=1}
+  else if(t<.32&&others.length)q=qRun(others);else q=t<.55&&others.length?{t:'find',tg:qPick(others).i,rw:qRw()}:t<.78?{t:'lost',it:qLostPick(),rw:qRw()}:qWant();
+  if(q.t==='run'||q.t==='fight')return Object.assign(q,{id:'q'+Date.now().toString(36)+Math.floor(Math.random()*1e4),g:gi,src,st:0,at:Date.now()});
   if(q.t!=='want'){q.loc=qLoc();if(!q.loc)return null}
   return Object.assign(q,{id:'q'+Date.now().toString(36)+Math.floor(Math.random()*1e4),g:gi,src,st:0,at:Date.now()})}
 // 委託板補貨：板子上同時最多 3 張，貼完當天的份就沒了
@@ -6579,20 +6620,24 @@ const qG=gi=>GUESTS[gi]||GUESTS[0];
 function qText(q){const A=qG(q.g).n;
   if(q.t==='find')return `我的朋友「${qG(q.tg).n}」不見了，可以幫我找找嗎？`;
   if(q.t==='lost')return `我的${Q_LOST[q.it]}不見了……可以幫我找找嗎？`;
+  if(q.t==='fight')return q.ph?`……所以「${qG(q.tg).n}」怎麼說？`:qF((Q_FIGHT[q.sc]||Q_FIGHT[0]).a,q)+'你幫我去問問他啦！';
+  if(q.t==='run'){const [b,c]=q.to,B=qG(b.i).n;return (b.buy?`可以幫我買一個「${ITEMS[b.buy].name}」送給「${B}」嗎？錢我之後一起給你～`:`可以幫我把這份禮物送給「${B}」嗎？我不好意思自己拿去……`)+(c?`還有一份要給「${qG(c.i).n}」！`:'')}
   if(q.mode==='riddle')return `我想要一個「${Q_CAT[q.cat]}」類的東西，名字裡有「${q.ch}」這個字，你猜得到是什麼嗎？`;
   if(q.mode==='crop')return `好想吃剛採收的${ITEMS[q.need[0][0]].name}！可以給我 ${q.need[0][1]} 個嗎？`;
   if(q.mode==='fig')return `我一直在找「${ITEMS[q.need[0][0]].name}」這款公仔……你有嗎？`;
   return `我要辦派對，還缺${q.need.map(([id,n])=>`「${ITEMS[id].name}」`).join('、')}，可以幫我湊齊嗎？`}
-function qPic(q){if(q.t==='find')return qG(q.tg).img;if(q.t==='lost')return `assets/q_${q.it}.webp`;if(q.mode==='riddle')return 'assets/q_diary.webp';const it=ITEMS[q.need[0][0]]||{};return it.img||`assets/item_${q.need[0][0]}.webp`}
-function qState(q){if(q.t==='want')return `去找${qG(q.g).n}交給他`;if(q.st===1)return `找到了！回去找「${qG(q.g).n}」`;return q.t==='find'?'還沒找到':'還沒找到'}
+function qPic(q){if(q.t==='find')return qG(q.tg).img;if(q.t==='fight')return qNpcImg(q.tg,'angry');if(q.t==='run'){const b=q.to[0];return b.buy&&!(q.d||[]).includes(b.i)?(ITEMS[b.buy].img||`assets/item_${b.buy}.webp`):'assets/gift_box.webp'}if(q.t==='lost')return `assets/q_${q.it}.webp`;if(q.mode==='riddle')return 'assets/q_diary.webp';const it=ITEMS[q.need[0][0]]||{};return it.img||`assets/item_${q.need[0][0]}.webp`}
+function qState(q){if(q.t==='want')return `去找${qG(q.g).n}交給他`;
+  if(q.t==='fight')return q.st===1?'和好了':q.ph?`聽完「${qG(q.tg).n}」的說法了，回去跟「${qG(q.g).n}」說`:`去找「${qG(q.tg).n}」聽聽他怎麼說`;
+  if(q.t==='run')return q.st===1?`都送到了！回去找「${qG(q.g).n}」`:'還要送給：'+q.to.filter(o=>!(q.d||[]).includes(o.i)).map(o=>`「${qG(o.i).n}」`+(o.buy?`（先買「${ITEMS[o.buy].name}」）`:'')).join('、');if(q.st===1)return `找到了！回去找「${qG(q.g).n}」`;return q.t==='find'?'還沒找到':'還沒找到'}
 const qLeft=q=>q.until?Math.max(0,+q.until-Date.now()):0;
 // v3.34：委託人頭上的驚嘆號（只有已經接到的委託；隱藏委託被觸發之後才會有）、委託人現在在哪
-function qRdy(q){if(q.t==='want'){if(q.mode==='riddle')return false;const b=(DB.game&&DB.game.bag)||{};return (q.need||[]).every(([id,n])=>(b[id]||0)>=n)}return q.st===1}
+function qRdy(q){if(q.t==='fight')return q.ph===1;if(q.t==='want'){if(q.mode==='riddle')return false;const b=(DB.game&&DB.game.bag)||{};return (q.need||[]).every(([id,n])=>(b[id]||0)>=n)}return q.st===1}
 setInterval(()=>{if(document.hidden)return;document.querySelectorAll('.walker,.mguest').forEach(el=>{if(el._gi!=null)qMark(el,el._gi)});qQuick()},1500);
 // v3.36：小島右上、家裡下排的委託板快捷按鈕（不用每次回島民中心）；數字＝進行中的委託，綠色＝有可以交差的
 function qQuick(){const ok=!!(DB.me&&myHouse()&&DB.game),L=ok&&DB.game.qd&&DB.game.qd.d===todayTW()?qD().L:[],r=L.some(qRdy);
   [['#qbI','#qbIn'],['#qbH','#qbHn']].forEach(([b,n])=>{const B=$(b),N=$(n);if(!B)return;B.style.display=ok?'':'none';N.textContent=L.length||'';N.style.display=L.length?'':'none';N.classList.toggle('qok',r)})}
-function qMark(el,gi){if(el)el._gi=gi;if(!el||!DB.me||!DB.game||!DB.game.qd||DB.game.qd.d!==todayTW())return;const L=qD().L.filter(q=>q.g===gi),c=L.length?'qmark noic'+(L.some(qRdy)?' rdy':''):'',o=el.querySelector('.qmark');if(o&&o.className===c)return;if(o)o.remove();if(!c)return;
+function qMark(el,gi){if(el)el._gi=gi;if(!el||!DB.me||!DB.game||!DB.game.qd||DB.game.qd.d!==todayTW())return;const L=qD().L.filter(q=>q.g===gi),T=qD().L.some(q=>qTgOf(q).includes(gi)),c=L.length||T?'qmark noic'+(L.some(qRdy)?' rdy':''):'',o=el.querySelector('.qmark');if(o&&o.className===c)return;if(o)o.remove();if(!c)return;
   const m=document.createElement('span');m.className=c;m.textContent='!';el.appendChild(m)}
 function qHideT(g){if(!DB.game||!DB.game.qd||DB.game.qd.d!==todayTW())return false;const L=qD().L;return L.some(q=>q.t==='find'&&q.st===0&&q.tg===g.i)&&!L.some(q=>q.g===g.i)}
 function qGiverFirst(L){if(!DB.game||!DB.game.qd||DB.game.qd.d!==todayTW())return L;const S=new Set(qD().L.map(q=>q.g));return L.filter(g=>S.has(g.i)).concat(L.filter(g=>!S.has(g.i)))}
@@ -6611,19 +6656,22 @@ function qFound(q,el){if(!needMe())return;const D=qD(),x=D.L.find(y=>y.id===q.id
   else{el.remove();openModal(`<div style="text-align:center"><img src="assets/q_${q.it}.webp" alt="" style="width:110px"><h3>咦？這不是這家的東西……</h3><p class="lead">是「${esc(qG(q.g).n)}」掉的${Q_LOST[q.it]}！<br>快拿回去還給他吧</p></div><div class="row2"><button data-close class="primary">收好了</button></div>`)}}
 // 發委託的旅客：找到人／東西了，但他今天剛好不在島上任何地方 → 先去公園等（才找得到）
 function questParkExtra(){if(!DB.game||!DB.game.qd||DB.game.qd.d!==todayTW())return [];const P=guestPlan(),here=new Set([].concat(...Object.values(P.inn),Object.values(P.visit),P.park).map(g=>g.i));
-  return [...new Set(qD().L.map(q=>q.g))].filter(i=>!here.has(i)).map(qG)}
+  return [...new Set([].concat(...qD().L.map(q=>[q.g].concat(qTgOf(q)))))].filter(i=>!here.has(i)).map(qG)}
 // ---------- 點旅客：交委託／冒出隱藏委託 ----------
 function questTalk(g,where,el){if(!DB.me||!myHouse())return false;const D=qD(),mine=D.L.filter(q=>q.g===g.i);
   const lt=D.L.find(q=>q.t==='find'&&q.st===0&&q.tg===g.i);if(lt){lt.st=1;save();sfx('ssr');sayOn(el,`原來${qG(lt.g).n}在找我！謝謝你～`);toast(`找到「${g.n}」了！回去告訴「${qG(lt.g).n}」吧`);return true}
+  const rq=D.L.find(q=>q.t==='run'&&q.st===0&&qTgOf(q).includes(g.i));if(rq){qRunGive(rq,g,el);return true}
+  const fq=D.L.find(q=>q.t==='fight'&&!q.ph&&q.tg===g.i);if(fq){qFightHear(fq,g,el);return true}
+  const fr=mine.find(q=>q.t==='fight'&&q.ph===1&&q.st===0);if(fr){qFightTell(fr,el);return true}
   const ready=mine.find(q=>q.st===1);if(ready){qDone(ready,el);return true}
   const w=mine.find(q=>q.t==='want');if(w){qGive(w,el);return true}
-  if(mine.length){sayOn(el,mine[0].t==='find'?`有找到「${qG(mine[0].tg).n}」嗎？`:`我的${Q_LOST[mine[0].it]}……還沒找到嗎？`);return true}
+  if(mine.length){const m=mine[0];if(m.t==='run'||m.t==='fight'){sayOn(el,m.t==='run'?'禮物送到了嗎？拜託你囉～':`哼……你去問過「${qG(m.tg).n}」了沒？`);return true}sayOn(el,mine[0].t==='find'?`有找到「${qG(mine[0].tg).n}」嗎？`:`我的${Q_LOST[mine[0].it]}……還沒找到嗎？`);return true}
   if(!qCool()&&D.L.filter(q=>q.src==='h').length<Q_HID_MAX&&D.L.length<Q_ALL_MAX&&Date.now()-(+D.ht||0)>Q_HID_GAP&&Math.random()<Q_HID_P&&!qBusy().has(g.i)){const q=qNew('h',g.i);if(!q)return false;D.L.push(q);D.mh++;D.ht=Date.now();save();sfx('tap');qCard(q,true);return true}
   return false}
-function qCard(q,fresh){const A=qG(q.g),lf=qLeft(q);openModal(`<div class="qcard"><img class="qnpc" src="${A.img}" alt=""><div class="mqbub">${esc(qText(q))}</div></div>
+function qCard(q,fresh){const A=qG(q.g),lf=qLeft(q);openModal(`<div class="qcard"><img class="qnpc" src="${q.t==='fight'&&q.st===0?qNpcImg(q.g,'angry'):A.img}" alt=""><div class="mqbub">${esc(qText(q))}</div></div>
   <div class="qwant"><img src="${qPic(q)}" alt="">${q.t==='want'&&q.need&&q.need.length>1?q.need.slice(1).map(([id])=>`<img src="${ITEMS[id].img||`assets/item_${id}.webp`}" alt="">`).join(''):''}</div>
-  ${lf?`<p class="lead qtime">⏰ ${Math.ceil(lf/HOUR)} 小時內要喔！</p>`:''}<p class="lead" style="text-align:center">${fresh?`「${esc(A.n)}」的委託收進委託板了`:esc(qState(q))}</p>
-  ${!fresh&&q.st===0&&q.loc?`<div class="row2"><button id="qhint">🔍 給我一點提示</button><button id="qquit">放棄這個委託</button></div>`:''}
+  ${lf?`<p class="lead qtime">⏰ ${Math.ceil(lf/HOUR)} 小時內要喔！</p>`:''}<p class="lead" style="text-align:center">${fresh?`「${esc(A.n)}」的委託收進委託板了`:esc(qState(q))}</p>${q.st===0?`<p class="lead" style="text-align:center">${qTgWhere(q)}</p>`:''}
+  ${!fresh&&q.st===0&&(q.loc||q.t==='run'||q.t==='fight')?`<div class="row2">${q.loc?'<button id="qhint">🔍 給我一點提示</button>':''}<button id="qquit">放棄這個委託</button></div>`:''}
   <div class="row2"><button data-close class="primary">${fresh?'交給我吧！':'好'}</button></div>`);
   // v3.45：找人／找失物卡關時可以問大概在哪一家（v3.47 起不用等 1 小時）；也可以放棄
   const hb=$('#qhint');if(hb)hb.onclick=()=>{let h=house(q.loc.hid);if(!h){q.loc=qLoc();save();h=q.loc&&house(q.loc.hid)}if(!h)return toast('想不起來掉在哪了……');
@@ -6653,7 +6701,7 @@ function qDone(q,el){const D=qD(),g=DB.game;D.L=D.L.filter(x=>x.id!==q.id);D.don
   const rw=+q.rw||100,r=el&&el.getBoundingClientRect?el.getBoundingClientRect():null;grant(10,rw,r?{x:r.left+r.width/2,y:r.top}:null);qFill();save();
   if(el)sayOn(el,qPick(['太謝謝你了！','你真是好人！','我就知道可以拜託你～']));
   const A=qG(q.g),gift=up?qGift(q.g,up):'';
-  setTimeout(()=>openModal(`<div class="qcard"><img class="qnpc" src="${A.img}" alt=""><div class="mqbub">${esc(q.t==='find'?`謝謝你幫我找到${qG(q.tg).n}！`:q.t==='lost'?`我的${Q_LOST[q.it]}！謝謝你～`:'就是這個！謝謝你～')}</div></div>
+  setTimeout(()=>openModal(`<div class="qcard"><img class="qnpc" src="${A.img}" alt=""><div class="mqbub">${esc(q.t==='fight'?`原來是誤會……我去跟${qG(q.tg).n}和好了！謝謝你～`:q.t==='run'?'禮物都送到了！謝謝你幫忙跑腿～':q.t==='find'?`謝謝你幫我找到${qG(q.tg).n}！`:q.t==='lost'?`我的${Q_LOST[q.it]}！謝謝你～`:'就是這個！謝謝你～')}</div></div>
     <p class="lead" style="text-align:center">謝禮 🪙${rw}・${esc(A.n)}的好感 💗 ${qHearts(q.g)}</p>${gift}
     <div class="row2"><button data-close class="primary">不客氣！</button></div>`),500)}
 function qHearts(gi){const n=+((DB.game.gf||{})[gi])||0,lv=Q_LV.filter(t=>n>=t).length;return '♥'.repeat(lv)+'♡'.repeat(5-lv)}
@@ -6667,8 +6715,8 @@ function qGift(gi,lv){const A=qG(gi);let id='',txt='';
   bagAdd(id,1);return `<div class="qgift"><b>💗 好感升到 ${lv} 級！</b>${itemIcon(id,'big')}<p>「${esc(A.n)}」${txt}：${esc((ITEMS[id]||{}).name||'')}<br><small>放進背包了，可以擺進展示間</small></p></div>`}
 // ---------- 委託板 ----------
 function questBoard(){if(!needMe())return;const D=qFill(),B=D.L.filter(q=>q.src==='b'),H=D.L.filter(q=>q.src==='h'),g=DB.game;
-  const card=q=>`<button class="qrow" data-q="${q.id}"><img class="qa" src="${qG(q.g).img}" alt=""><span><b>${esc(qG(q.g).n)}</b><small>${esc(qText(q))}</small><i class="${q.st===1?'ok':''}">${esc(qState(q))}${qLeft(q)?`・⏰ 剩 ${Math.ceil(qLeft(q)/HOUR)} 小時`:''}</i><em class="qwh">${esc(qG(q.g).n)}現在在：${esc(qWhere(q.g))}</em></span><img class="qp" src="${qPic(q)}" alt=""></button>`;
-  openModal(`<h3 class="mh3">📋 委託板</h3><p class="lead" style="text-align:center">旅客們遇到麻煩了！找到人或東西之後，要回去找那位旅客才算完成</p>
+  const card=q=>`<button class="qrow" data-q="${q.id}"><img class="qa" src="${qG(q.g).img}" alt=""><span><b>${esc(qG(q.g).n)}</b><small>${esc(qText(q))}</small><i class="${q.st===1?'ok':''}">${esc(qState(q))}${qLeft(q)?`・⏰ 剩 ${Math.ceil(qLeft(q)/HOUR)} 小時`:''}</i><em class="qwh">${esc(qG(q.g).n)}現在在：${esc(qWhere(q.g))}</em>${qTgWhere(q)}</span><img class="qp" src="${qPic(q)}" alt=""></button>`;
+  openModal(`<h3 class="mh3">📋 委託板</h3><p class="lead" style="text-align:center">旅客們遇到麻煩了！找到人、東西，或是送完禮物、勸完架之後，要回去找那位旅客才算完成</p>
     ${B.length?B.map(card).join(''):'<div class="locked">板子上的委託都做完了～<br>去島上逛逛、跟旅客聊聊，說不定還有人需要幫忙</div>'}
     ${qCool()?`<p class="qnext">旅客們都跑去休息了，大約 ${Math.max(1,Math.ceil((qCool()-Date.now())/HOUR))} 小時後才會再貼新委託</p>`:(D.bq||[]).length?`<p class="qnext">下一張委託大約 ${Math.max(1,Math.ceil((Math.min(...D.bq)-Date.now())/60000))} 分鐘後貼上來</p>`:''}
     ${H.length?`<div class="dcsec">🙋 旅客私下拜託你的</div>${H.map(card).join('')}`:''}
@@ -6830,6 +6878,13 @@ function pkWander(){const v=$('#pkv');if(!v)return;const s=pkS(),cells=pkCells(s
     const im=el.querySelector('img');if(an){im.src='assets/an_'+an+'_walk.webp';el.classList.toggle('flip',tx>el._x)}else el.classList.toggle('flip',tx<el._x);
     el.classList.add('walking');el.style.zIndex=Math.round(Math.max(el._y,ty));el.style.transition='left '+dur+'s linear,top '+dur+'s linear';Object.assign(el.style,pkPct(tx,ty));el._x=tx;el._y=ty;
     setTimeout(()=>{el._busy=0;el.classList.remove('walking');el.style.zIndex=Math.round(ty);if(an){im.src='assets/an_'+an+'_'+(Math.random()<.55?'eat':'idle')+'.webp';el._rest=Date.now()+3000+Math.random()*7000}else el._rest=Date.now()+2000+Math.random()*4000},dur*1000)})}
+// v4.96：新島民走路時換 4 張走路圖（每秒 6 張；公園、一樓、民宿都一樣），停下來換回站姿
+const RWPRE=new Set();
+function resWalkTick(){document.querySelectorAll('.walker').forEach(el=>{const g=el._gi!=null?GUESTS[el._gi]:null;if(!g||!g.r)return;const im=el.querySelector(':scope>img');if(!im)return;
+  if(!RWPRE.has(g.r)){RWPRE.add(g.r);for(let i=1;i<5;i++)new Image().src=`assets/npc/${g.r}_walk${i}.webp`}
+  if(el.classList.contains('walking')){if(el._h0==null){el._h0=el.style.height;el.style.height=`calc(${el._h0} * ${g.hw||1})`;el.classList.add('rwk')}el._wf=((el._wf||0)%4)+1;const u=`assets/npc/${g.r}_walk${el._wf}.webp`;if(im.getAttribute('src')!==u)im.src=u}
+  else if(el._h0!=null){el.style.height=el._h0;el._h0=null;el.classList.remove('rwk');im.src=g.img}})}
+setInterval(()=>{if(!document.hidden)resWalkTick()},166);
 setInterval(()=>{const v=$('#pkv');if(!v||!home||$('#home').classList.contains('hidden')||document.hidden)return;if(v.clientWidth!==PKV.vw||v.clientHeight!==PKV.vh)pkLayout(!PKV.vw);pkWander();
   if(PKV.gsig!==guestPlan().sig)pkPeople();if(pkTick()){pkItems();pkUI()}},900);
 
@@ -8414,7 +8469,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v4.95';
+const APP_VER='v4.96';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
