@@ -823,7 +823,7 @@ function think(p){const F=M.F[p.fl];if(sleepThink(p,F))return;
   let x=0;for(let k=0;k<8;k++){const fiX=p.fl===0?(farmIdx()>0?farmIdx()*RW:W(F)):W(F);x=60+Math.random()*(fiX-120);if(okX(F,x))break}goTo(p,x,Y0+Math.random()*(Y1-Y0),null)}
 // ---------- 🧪 試住居民（v4.56 原型：島主在管理頁打開才出現）：走路、坐沙發椅子、睡床（只露頭，蓋床自己的被子）、吃東西、摸毛孩、點她有表情 ----------
 const NPC_A='assets/npc/cafe_',NPC_N='咖啡店小栗',NPC_Q='.webp?v=467',NPC_SAY=[['f_happy','今天的拿鐵拉花超成功！'],['f_happy','哇，你家好漂亮！'],['f_happy','毛孩好可愛喔～'],['f_happy','這張沙發好好坐！'],['f_happy','今天天氣真好～']];   // 平常只用開心的臉；哭、生氣、擔心、困擾留給之後的任務（NPC_EMO）
-const npcOn=()=>{try{return localStorage.getItem('mh_npc')==='1'}catch(e){return false}};
+const npcOn=()=>false;   // v4.97：試住居民（小栗）拿掉了（島主：新居民已上線，不用再試住）；程式先留著
 function npcSync(){if(!M)return;if(!npcOn()){if(M.npc){M.npc.el.remove();M.npc=null}return}if(M.npc)return;
   const F=M.F[0],x=npcX(F,0);
   const n={fl:0,x,y:Y0+80,st:'idle',wait:1,dir:1,ft:0,el:document.createElement('div')};n.el.className='mnpc';n.el.innerHTML=`<div class="nsay"></div><img src="${NPC_A}stand${NPC_Q}" alt=""><span class="zzz">Zz</span>`;n.el.onpointerdown=e=>{e.stopPropagation();npcTap(n)};F.div.appendChild(n.el);M.npc=n;['walk1','walk2','walk3','walk4','sitc','eat','pet2','bed1','bed2','cry','angry','worry','trouble','f_happy','f_sad','f_angry','f_wow','f_worry'].forEach(k=>{const im=new Image();im.src=NPC_A+k+NPC_Q})}
