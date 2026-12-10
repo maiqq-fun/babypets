@@ -666,6 +666,8 @@ html,body,button,.island,.imap,.logo{touch-action:manipulation}
 .irows .trow{width:calc(100% - 62px)!important}
 #island .camtop{position:absolute;right:12px;top:122px;width:50px;height:50px;font-size:24px;z-index:3000}
 #island .camtop .ii.ic{width:30px!important;height:30px!important}
+/* v4.81 毛二街：豪宅限定標籤 */
+.mhonly{display:inline-block;margin:2px auto 0;padding:1px 7px;border-radius:9px;background:#7a5a9e;color:#fff;font-size:11px;font-weight:700;line-height:1.5}
 /* v1.38 房間收藏外框照稀有度上色（被按鈕的 .mini 樣式蓋掉了） */
 .coll .mini{border:3px solid var(--rc);border-radius:8px;padding:0;background:#f2e6d6;font-size:inherit;letter-spacing:0}
 .coll .mini.locked{border-width:3px}
@@ -2172,7 +2174,7 @@ function adminUploadSec(d){
   const th=(src,lab,sub,attr)=>`<button class="upit" ${attr}><img src="${src}" alt="" loading="lazy"><b>${esc(lab)}</b><small>${sub}</small></button>`;
   return `<div class="sec adm"><h4>🖼️ 背景（房間）<span>${R.length} 張</span></h4>
     <p class="lead">建議尺寸 848×1264（直式），會自動裁切。上傳後可以拉框設定軟木板和地板範圍</p>
-    <div class="row2"><button id="acat">🗂️ 整理商品分類</button></div><div class="row2"><button id="anpc">🧪 試住居民（只有這台手機看得到）</button></div>
+    <div class="row2"><button id="acat">🗂️ 整理商品分類</button></div>
     <div class="row2"><button id="aurm">＋ 上傳新背景</button><button id="arpos">📐 調整內建背景</button></div>
     <div class="upgrid">${R.map(r=>th(r.img,r.name,(ROOM_TN[r.r||'CU']||'訂製款')+(r.f2?'・民宿':'')+(r.off?'・已下架':''),`data-urm="${r.id}"`)).join('')||'<p class="lead">還沒有自己上傳的背景</p>'}</div></div>
   <div class="sec adm"><h4>🏠 房子款式<span>${(C.styles||[]).length} 款</span></h4>
@@ -2190,7 +2192,7 @@ function adminUploadSec(d){
   <div class="sec adm"><h4>🎨 訂製款折扣碼</h4><p class="lead">島民申請訂製裝潢時打這組碼就免費，不限次數</p>
     <div class="row2"><input id="adcode" maxlength="20" value="${esc(d.decoCode||'我毛很多')}"><button id="adcodeb">儲存</button></div></div>`}
 function adminUploadBind(d){
-  $('#anpc').onclick=()=>{let on=false;try{on=localStorage.getItem('mh_npc')==='1';localStorage.setItem('mh_npc',on?'0':'1')}catch(e){}toast(on?'試住居民關掉了':'試住居民打開了：進豪宅就會看到咖啡店小栗')};$('#acat').onclick=()=>{closeModal();catOrg()};$('#aurm').onclick=()=>roomEditor(null);$('#arpos').onclick=roomPosPick;$('#aust').onclick=()=>styleEditor(null);$('#auit').onclick=()=>itemEditor(null);
+  $('#acat').onclick=()=>{closeModal();catOrg()};$('#aurm').onclick=()=>roomEditor(null);$('#arpos').onclick=roomPosPick;$('#aust').onclick=()=>styleEditor(null);$('#auit').onclick=()=>itemEditor(null);
   $('#aubb').onclick=()=>bbEditor(null);document.querySelectorAll('[data-ubb]').forEach(b=>b.onclick=()=>bbEditor(+b.dataset.ubb));
   document.querySelectorAll('[data-urm]').forEach(b=>b.onclick=()=>roomEditor((DB.rooms||[]).find(r=>r.id===b.dataset.urm)));
   document.querySelectorAll('[data-ust]').forEach(b=>b.onclick=()=>styleEditor((CAT.styles||[]).find(x=>String(x.n)===b.dataset.ust)));
@@ -4245,7 +4247,7 @@ Object.assign(ITEMS,{
 // ================= 🎟️ 抽卡與等級 =================
 function missionsSheet(){
   if(!DB.me)return onboarding();
-  const h=myHouse(),own=h?owned(h.id):new Set(),g=DB.game,xp=g.xp||0,lv=g.lv||1;
+  const h=myHouse(),own=h?owned(h.id):new Set(),g=DB.game,xp=g.xp||0,lv=g.lv||1,isMH=!!(h&&window.MH&&MH.on(h));
   openModal(`<h3>🎟️ 抽卡與等級</h3>
   ${dmHTML()}
   <div class="lvbox"><div class="lvt"><b>Lv.${lv}</b><span>${xp} / ${xpNeed(lv)} 💗</span></div><div class="xpbar"><i style="width:${Math.min(100,xp/xpNeed(lv)*100)}%"></i></div></div>
@@ -4260,14 +4262,16 @@ function missionsSheet(){
     <div class="frow"><span>🍤 零食包（隨機 3 個）</span><span>35%</span></div><div class="frow"><span>🧸 玩具</span><span>23%</span></div><div class="frow"><span>💰 金幣（🪙100～2000）</span><span>15%</span></div>
     <div class="frow"><span>🏠 房間（不會重複）</span><span>12%</span></div><div class="frow"><span>👗 配件</span><span>10%</span></div><div class="frow"><span>✨ 限定玩具（商店不賣）</span><span>4%</span></div>
     </div>
-  ${h?`<div class="sec"><h4>🏠 ${esc(h.name)}・房間收藏<span>${CARDS.filter(c=>c.r!=='H'&&own.has(c.id)).length} / ${CARDS.filter(c=>c.r!=='H'&&!c.off).length}</span></h4>
+  ${h&&isMH?`<div class="sec"><h4>🏰 ${esc(h.name)}・豪宅</h4><details class="earn"><summary>🏠 房間收藏（${CARDS.filter(c=>c.r!=='H'&&own.has(c.id)).length} / ${CARDS.filter(c=>c.r!=='H'&&!c.off).length}）・換回一般房子可使用</summary>`:''}
+  ${h?`<div class="sec"${isMH?' style="margin:0;border:0;padding:0;background:none;box-shadow:none"':''}>${isMH?'':`<h4>🏠 ${esc(h.name)}・房間收藏<span>${CARDS.filter(c=>c.r!=='H'&&own.has(c.id)).length} / ${CARDS.filter(c=>c.r!=='H'&&!c.off).length}</span></h4>`}
   <div class="coll">${ROOMS.map(([k,n])=>`<div class="mini" style="--rc:#d8c8b4" title="${n}（初始）"><div class="art"><img src="${roomImg(k)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></div><em>初始</em></div>`).join('')}
   ${CARDS.filter(c=>(c.r!=='H'&&!c.off)||own.has(c.id)).map(c=>{const o=own.has(c.id);return `<div class="mini ${o?'':'locked'}" style="--rc:${RAR[c.r].color}" title="${o?c.name:'未收集'}"><div class="art">${cardArt(c)}</div>${o?'':'<span>？</span>'}</div>`}).join('')}</div>
-  <div class="hint">外框：<span style="color:${RAR.N.color}">■ 普通</span>　<span style="color:${RAR.R.color}">■ 稀有</span>　<span style="color:${RAR.SSR.color}">■ 超稀有</span>${CARDS.some(c=>c.r==='H'&&own.has(c.id))?`　<span style="color:${RAR.H.color}">■ 限定款</span>`:''}・在「⚙️ 家」可以換房間</div></div>
+  <div class="hint">外框：<span style="color:${RAR.N.color}">■ 普通</span>　<span style="color:${RAR.R.color}">■ 稀有</span>　<span style="color:${RAR.SSR.color}">■ 超稀有</span>${CARDS.some(c=>c.r==='H'&&own.has(c.id))?`　<span style="color:${RAR.H.color}">■ 限定款</span>`:''}・${isMH?'豪宅不能用這些房間，換回一般房子就能在「⚙️ 家」換':'在「⚙️ 家」可以換房間'}</div></div>
+  ${isMH?`</details>${isFamily(h.id)?'<div class="row2" style="margin-top:8px"><button id="mhdown">🏠 變回一般房子</button></div><div class="hint">豪宅專區的傢俱將無法使用，且下次要升級成豪宅要重新付費</div>':''}</div>`:''}
   <div class="sec"><h4>✨ 限定玩具</h4><div class="shopgrid">${(HF=>Object.entries(ITEMS).filter(([,i])=>i.limited&&!i.honor&&i.kind==='toy').map(([id,i])=>`<div class="si ${bag()[id]||HF.has(id)?'':'locked2'}">${itemIcon(id,'big')}<div class="sn">${i.name}</div></div>`).join(''))(new Set(houseFigs(h)))}</div></div>`:''}
   <div class="row2" style="margin-top:14px"><button data-close>關閉</button></div>`);
   $('#draw').onclick=()=>{closeModal();openPack()};
-  $('#toshop').onclick=()=>shopSheet();
+  $('#toshop').onclick=()=>shopSheet();if($('#mhdown'))$('#mhdown').onclick=()=>MH.downSheet();
 }
 function rollPack(h){
   const g=DB.game,own=owned(h.id),left=h.mh?[]:CARDS.filter(c=>c.r!=='H'&&!c.off&&!own.has(c.id));g.pity=(g.pity||0)+1;   // v4.30：豪宅的家抽不到房間背景
@@ -4468,7 +4472,7 @@ function isMgr(hid){return !!(DB.me&&isShopH(house(hid))&&shopMgrs().includes(DB
 function canEdit(hid){return isFamily(hid)||isMgr(hid)||(hid===PARK_ID&&!!adminPw())}
 function hcred(){const h=home&&house(home.id);return isParkH(h)?{playerId:DB.me&&DB.me.id,houseId:PARK_ID,pw:'',adminPw:adminPw()}:isShopH(h)?{playerId:DB.me&&DB.me.id,houseId:SHOP_ID,pw:''}:cred()}
 function shopStaffList(h){const L=Array.isArray(h&&h.staff)?h.staff.filter(x=>x&&x.name):[];return L.length?L.slice(0,SHOP_STAFF_MAX):SHOP_STAFF0}
-function shopBase(t,id){if(t==='acc')return (ACC[id]||{}).p||0;if(t==='cab')return (SHOW_CABS[id]||{}).p||0;if(t==='w')return (wDef(id)||{}).p||0;const it=ITEMS[id];if(!it)return 0;return it.price>0?it.price:LIMIT_BASE}
+function shopBase(t,id){if(t==='acc')return (ACC[id]||{}).p||0;if(t==='cab')return (SHOW_CABS[id]||{}).p||0;if(t==='w')return (wDef(id)||{}).p||0;const it=ITEMS[id];if(!it)return 0;if(it.mho&&window.MH&&MH.price)return +MH.price(id)||300;return it.price>0?it.price:LIMIT_BASE}   // v4.81：豪宅限定家具照豪宅的價錢算
 const shopPrice=(t,id)=>Math.max(1,Math.round(shopBase(t,id)*SHOP_RATE));
 const shopName=(t,id)=>t==='acc'?((ACC[id]||{}).n||id):t==='cab'?((SHOW_CABS[id]||{}).n||id)+'（展示櫃）':t==='w'?((wDef(id)||{}).n||id)+({sh:'（層板）',fr:'（相框）',cb:'（壁櫃）'}[String(id).split(':')[0]]||''):((ITEMS[id]||{}).name||id);
 const wDef=k=>{const [a,b]=String(k).split(':'),D=a==='sh'?WSH:a==='fr'?WFR:a==='cb'?WCB:null;return D&&D[b]?Object.assign({k:a,id:b},D[b]):null},wImg=k=>{const d=wDef(k);return d?`assets/w${d.k}_${d.id}.webp`:''};
@@ -4499,8 +4503,8 @@ function wantSheet(){if(!needMe())return;const s=house(SHOP_ID);if(!s)return;con
     catch(e){toast(e.message);if(/慢了一步/.test(e.message)){x.by='別人';wantSheet()}}})}
 // ---------- 店裡的畫面 ----------
 function renderShopHome(h){const mg=isMgr(h.id);
-  $('#famtools').innerHTML=mg?`<button class="act" id="fs1">👔 店員</button><button class="act" id="fs2">⚙️ 店</button><button class="act" id="fs3">🧸 擺設</button>`:'';
-  if(mg){$('#fs1').onclick=()=>shopMgrSheet('staff');$('#fs2').onclick=()=>shopMgrSheet('shop');$('#fs3').onclick=toyPlacer}
+  $('#famtools').innerHTML=mg?`<button class="act" id="fs1">👔 店員</button><button class="act" id="fs2">⚙️ 店</button><button class="act" id="fs3">🧸 擺設</button>`:adminPw()?'<button class="act" id="fs1">👔 店員</button>':'';
+  if(mg){$('#fs1').onclick=()=>shopMgrSheet('staff');$('#fs2').onclick=()=>shopMgrSheet('shop');$('#fs3').onclick=toyPlacer}else if($('#fs1'))$('#fs1').onclick=()=>shopMgrSheet('staff')
   $('#famtools').insertAdjacentHTML('afterbegin','<button class="act" id="fsbb">🎁 盲盒</button><button class="act" id="fsdc">🛋️ 裝潢</button><button class="act" id="fsxc">🔄 交換</button><button class="act" id="fsclr"><img class="mic" src="assets/icon_tag.webp" alt="">出清</button><button class="act" id="fscons"><img class="mic" src="assets/icon_tag.webp" alt="">寄賣</button>');$('#fsclr').onclick=clrSheet;$('#fscons').onclick=()=>consSheet();setTimeout(consAsk,1200);$('#fsbb').onclick=bbShop;$('#fsdc').onclick=()=>decoShop();$('#fsxc').onclick=()=>xcSheet();xcSync();
   jobBtn('shop');
   $('#feed').textContent='🛍️ 買二手';$('#feed').onclick=()=>tradeSheet('buy');
@@ -4538,7 +4542,7 @@ function staffSay(i,text){const el=staffEls[i];if(!el||!el.isConnected)return;co
   setTimeout(()=>{b.classList.add('out');setTimeout(()=>b.remove(),400)},4000)}
 function staffMenu(i){document.querySelectorAll('.petmenu').forEach(m=>m.remove());const st=shopStaffList(house(SHOP_ID))[i]||SHOP_STAFF0[0],P=STAFF_POS[i]||STAFF_POS[0];
   const m=document.createElement('div');m.className='petmenu';Object.assign(m.style,hp(clamp(P.x,150,700),P.y-P.h-60));
-  m.innerHTML=`<div class="pm-h"><b>${esc(st.name)}</b><span class="tr">毛二街店員</span></div><div class="pm-b"><button data-a="buy">🛍️ 買二手</button><button data-a="sell">💰 賣東西</button>${isMgr(SHOP_ID)?'<button data-a="mgr">👔</button>':''}</div>`;
+  m.innerHTML=`<div class="pm-h"><b>${esc(st.name)}</b><span class="tr">毛二街店員</span></div><div class="pm-b"><button data-a="buy">🛍️ 買二手</button><button data-a="sell">💰 賣東西</button>${isMgr(SHOP_ID)||adminPw()?'<button data-a="mgr">👔</button>':''}</div>`;
   m.onclick=e=>{const b=e.target.closest('button');if(!b)return;m.remove();if(b.dataset.a==='mgr')return shopMgrSheet('staff');tradeSheet(b.dataset.a)};
   $('#floor').appendChild(m);setTimeout(()=>document.addEventListener('click',function c(ev){if(!m.contains(ev.target)){m.remove();document.removeEventListener('click',c)}}),0)}
 setInterval(()=>{if(!home||!isShopH(house(home.id))||$('#home').classList.contains('hidden')||document.hidden||!$('#modal').classList.contains('hidden'))return;
@@ -4568,7 +4572,7 @@ const clrList=s=>(s&&Array.isArray(s.clr)?s.clr:[]).filter(x=>x&&(x.t==='acc'?AC
 const clrPrice=x=>Math.max(1,Math.round(shopPrice(x.t,x.item)/4));
 function clrSheet(){if(!needMe())return;const s=house(SHOP_ID);if(!s)return toast('毛二街還在裝潢中');const g=DB.game,coins=g.coins||0,mh=myHouse(),own=mh?accOwn(mh.id):new Set(),L=clrList(s);
   const body=L.length?`<div class="shopgrid">${L.map(x=>{const pr=clrPrice(x),has=x.t==='acc'&&own.has(x.item),noShow=(x.t==='cab'||x.t==='w')&&!(mh&&hasShow(mh));
-    return `<div class="si${x.sold?' clrsold':''}">${shopIcon(x.t,x.item)}<div class="sn">${esc(shopName(x.t,x.item))}</div><div class="sf"><s>二手 ${shopPrice(x.t,x.item)}</s></div><button data-cb="${x.id}" ${!x.sold&&coins>=pr&&!has&&!noShow?'':'disabled'}>${x.sold?'賣掉了':has?'已擁有':noShow?'要先有展示間':'🪙 '+pr}</button></div>`}).join('')}</div>`
+    return `<div class="si${x.sold?' clrsold':''}">${shopIcon(x.t,x.item)}<div class="sn">${esc(shopName(x.t,x.item))}</div><div class="sf"><s>二手 ${shopPrice(x.t,x.item)}</s></div>${x.t==='item'&&(ITEMS[x.item]||{}).mho?'<div class="mhonly">豪宅限定</div>':''}<button data-cb="${x.id}" ${!x.sold&&coins>=pr&&!has&&!noShow?'':'disabled'}>${x.sold?'賣掉了':has?'已擁有':noShow?'要先有展示間':'🪙 '+pr}</button></div>`}).join('')}</div>`
     :'<div class="locked">今天沒有出清品<br><small>二手架超過 40 樣時，被擠下來的貨才會來這裡</small></div>';
   openModal(`<div id="clrsh"><div style="text-align:center"><img src="assets/clr_basket_${L.some(x=>!x.sold)?'full':'empty'}.webp" alt="" style="width:96px"></div><h3 style="text-align:center">出清籃</h3><p class="lead" style="text-align:center">我的金幣：<b class="coinv">🪙 ${coins}</b>・二手價再打五折又五折<br><small>每天換一批，今天沒賣掉的明天就清掉了</small></p>${body}<div class="row2" style="margin-top:12px"><button data-close>關閉</button></div></div>`);
   $('#sheet').querySelectorAll('[data-cb]').forEach(b=>b.onclick=()=>{const x=(s.clr||[]).find(y=>y.id===b.dataset.cb);if(!x||x.sold)return;const pr=clrPrice(x),nm=shopName(x.t,x.item);
@@ -4667,16 +4671,16 @@ function consAsk(){if(CONS_ASKED||!DB.me)return;const old=consL().filter(x=>x.pi
 function tradeSheet(tab,sub){if(!needMe())return;if(tab)tradeTab=tab;if(sub)sellSub=sub;const s=house(SHOP_ID);if(!s)return toast('毛二街還在裝潢中');
   const g=DB.game,coins=g.coins||0,mh=myHouse(),own=mh?accOwn(mh.id):new Set();let body='';
   if(tradeTab==='buy'){const L=(Array.isArray(s.stock)?s.stock:[]).filter(x=>x&&!(S2BUY[x.id]&&Date.now()-S2BUY[x.id]<12e4)&&(x.t==='acc'?ACC[x.item]:x.t==='cab'?SHOW_CABS[x.item]:x.t==='w'?wDef(x.item):ITEMS[x.item])).slice().sort((a,b)=>(+b.at||0)-(+a.at||0));
-    body=L.length?`<div class="shopgrid">${L.map(x=>{const pr=shopPrice(x.t,x.item),has=x.t==='acc'&&own.has(x.item),lim=x.t==='item'&&ITEMS[x.item].limited,noShow=(x.t==='cab'||x.t==='w')&&!(mh&&hasShow(mh));
-      return `<div class="si">${shopIcon(x.t,x.item)}<div class="sn">${esc(shopName(x.t,x.item))}</div><div class="sf"><s>原價 ${shopBase(x.t,x.item)}</s>${lim?' ✨限定':x.t==='acc'?' 👗':''}</div><button data-sb="${x.id}" ${coins>=pr&&!has&&!noShow?'':'disabled'}>${has?'已擁有':noShow?'要先有展示間':'🪙 '+pr}</button><small>${x.src==='p'?(x.byId===DB.me.id||(!x.byId&&x.by&&x.by===DB.me.nick)?'我賣的':'島民賣的'):'店家補貨'}</small></div>`}).join('')}</div>`:'<div class="locked">架上空空的，晚點再來撿便宜</div>';
-    body+=`<div class="hint">二手價都是原價的一半・限定玩具以 🪙${LIMIT_BASE} 當原價・每天店家會補 3 樣新貨</div>`}
+    body=L.length?`<div class="shopgrid">${L.map(x=>{const pr=shopPrice(x.t,x.item),has=x.t==='acc'&&own.has(x.item),lim=x.t==='item'&&ITEMS[x.item].limited,mho=x.t==='item'&&ITEMS[x.item].mho,noShow=(x.t==='cab'||x.t==='w')&&!(mh&&hasShow(mh));
+      return `<div class="si">${shopIcon(x.t,x.item)}<div class="sn">${esc(shopName(x.t,x.item))}</div><div class="sf"><s>原價 ${shopBase(x.t,x.item)}</s>${lim?' ✨限定':x.t==='acc'?' 👗':''}</div>${mho?'<div class="mhonly">豪宅限定</div>':''}<button data-sb="${x.id}" ${coins>=pr&&!has&&!noShow?'':'disabled'}>${has?'已擁有':noShow?'要先有展示間':'🪙 '+pr}</button><small>${x.src==='p'?(x.byId===DB.me.id||(!x.byId&&x.by&&x.by===DB.me.nick)?'我賣的':'島民賣的'):'店家補貨'}</small></div>`}).join('')}</div>`:'<div class="locked">架上空空的，晚點再來撿便宜</div>';
+    body+=`<div class="hint">二手價都是原價的一半・限定玩具以 🪙${LIMIT_BASE} 當原價・每天店家會補 3 樣新貨・標「豪宅限定」的家具只有豪宅能擺</div>`}
   else if(sellSub==='crop'){body=cropSellBody()}
   else if(sellSub==='cab'){const sv=mh&&hasShow(mh)?showNorm(clone(mh.show)):null,L=sv?Object.keys(sv.cabs).filter(id=>SHOW_CABS[id]&&(+sv.cabs[id]||0)>0):[];   // v2.22：沒擺出去的展示櫃可以賣
     const WL=sv?Object.keys(sv.wo).filter(k=>wDef(k)&&(+sv.wo[k]||0)>0):[];
     body=L.length||WL.length?`<div class="shopgrid">${L.map(id=>{const fr=showFree(sv,id,-1);return `<div class="si"><span class="ii big"><img src="${showCabImg(id)}" alt=""></span><div class="sn">${esc(SHOW_CABS[id].n)}</div><div class="sf">倉庫 ${fr} 個${fr<(+sv.cabs[id]||0)?`・擺出去 ${(+sv.cabs[id]||0)-fr} 個`:''}</div><button data-sc="${id}" ${fr>0?'':'disabled'}>賣 🪙 ${Math.round(SHOW_CABS[id].p/2)}</button></div>`}).join('')}${WL.map(k=>{const d=wDef(k),fr=wFree(sv,d.k,d.id,-1);return `<div class="si">${shopIcon('w',k)}<div class="sn">${esc(shopName('w',k))}</div><div class="sf">倉庫 ${fr} 個${fr<(+sv.wo[k]||0)?`・掛出去 ${(+sv.wo[k]||0)-fr} 個`:''}</div><button data-sw="${k}" ${fr>0?'':'disabled'}>賣 🪙 ${Math.round(d.p/2)}</button></div>`}).join('')}</div>`:'<div class="locked">展示間裡沒有可以賣的東西</div>';
     body+='<div class="hint">擺出去、掛出去的要先收起來才能賣・賣掉的會放上二手架，別人可以半價買</div>'}
   else if(sellSub==='bag'){const L=bagList().filter(([id])=>!['seed','crop','fig'].includes(ITEMS[id].kind)&&!ITEMS[id].honor);
-    body=L.length?`<div class="shopgrid">${L.map(([id,n])=>`<div class="si">${mkBtn(id)}${itemIcon(id,'big')}<div class="sn">${esc(ITEMS[id].name)}</div><div class="sf">× ${n}${ITEMS[id].limited?' ✨限定':''}</div><button data-ss="${id}">賣 🪙 ${shopPrice('item',id)}</button></div>`).join('')}</div>`:'<div class="locked">背包是空的</div>';
+    body=L.length?`<div class="shopgrid">${L.map(([id,n])=>`<div class="si">${mkBtn(id)}${itemIcon(id,'big')}<div class="sn">${esc(ITEMS[id].name)}</div><div class="sf">× ${n}${ITEMS[id].limited?' ✨限定':''}</div>${ITEMS[id].mho?'<div class="mhonly">豪宅限定</div>':''}<button data-ss="${id}">賣 🪙 ${shopPrice('item',id)}</button></div>`).join('')}</div>`:'<div class="locked">背包是空的</div>';
     body+='<div class="hint">按一次會問你確定，再按一次才會賣・擺在家裡的玩具要先「收回背包」才能賣</div>'}
   else{const L=[...own].filter(id=>ACC[id]);
     body=!mh?'<div class="locked">有家之後才能賣配件</div>':L.length?`<div class="shopgrid">${L.map(id=>{const on=petsOf(mh.id).filter(p=>Object.values(p.wear||{}).includes(id)).map(p=>p.name);
@@ -4732,16 +4736,16 @@ const PROMPT_STAFF=`請參考我附的照片（或照我的描述），畫成 3D
 
 （想要「打招呼」的第二張圖：請用同一個角色，改成揮手或比讚的姿勢，其他規格一樣）`;
 function shopRoomList(){const mh=myHouse(),o=mh?owned(mh.id):new Set();return [{k:'shop2',n:'毛二街'}].concat(ROOMS.map(([k,n])=>({k,n}))).concat(CARDS.filter(c=>o.has(c.id)).map(c=>({k:c.id,n:c.name})))}
-async function saveStaff(list){const s=house(SHOP_ID);let r;try{r=await call('shopStaff',{playerId:DB.me.id,staff:list})}catch(e){toast(e.message);return false}
+async function saveStaff(list){const s=house(SHOP_ID);let r;try{r=await call('shopStaff',{playerId:DB.me.id,staff:list,adminPw:adminPw()})}catch(e){toast(e.message);return false}
   s.staff=(r&&r.staff)||list;if(home&&home.id===SHOP_ID&&!$('#home').classList.contains('hidden'))renderFloor();return true}
-function shopMgrSheet(tab){const s=house(SHOP_ID);if(!s||!isMgr(SHOP_ID))return toast('只有毛二街店長可以管理');tab=tab||'staff';const L=shopStaffList(s);let body='';
+function shopMgrSheet(tab){const s=house(SHOP_ID),mg=isMgr(SHOP_ID);if(!s||!(mg||adminPw()))return toast('只有毛二街店長可以管理');tab=mg?tab||'staff':'staff';const L=shopStaffList(s);let body='';
   if(tab==='staff')body=`<div class="sec" style="margin-top:0"><h4>👔 店員<span>${L.length} / ${SHOP_STAFF_MAX}</span></h4>
     ${L.map((st,i)=>`<div class="tm"><span class="ic"><img class="stf" src="${esc(st.img||SHOP_STAFF0[0].img)}" alt=""></span><span class="nm2">${esc(st.name)}<small>${['站在櫃檯後面','站在左邊','站在右邊'][i]}</small></span><button data-se="${i}">✏️ 編輯</button>${L.length>1?`<button class="x2" data-sd="${i}">刪除</button>`:''}</div>`).join('')}
     ${L.length<SHOP_STAFF_MAX?'<div class="row2"><button class="primary" id="sadd">＋ 新增店員</button></div>':''}</div>`;
   else body=`${fld('smt','店的狀態列',`<input id="smt" maxlength="20" value="${esc(s.motto||'')}" placeholder="例如：二手好物・撿便宜">`)}
     <div class="field"><div class="flabel">店的背景</div><div class="rooms" id="srm">${shopRoomList().map(r=>`<button type="button" data-v="${r.k}" class="${r.k===(s.room||'shop2')?'on':''}"><img src="${roomImg(r.k)}" alt=""><span>${esc(r.n)}</span></button>`).join('')}</div><div class="hint">你家抽到的房間也可以拿來當店的背景</div></div>
     <div class="row2"><button class="primary" id="ssave">儲存</button></div><div class="row2"><button id="stoy">🧸 擺玩具到店裡</button></div><div class="hint">店裡的玩具用的是你自己背包裡的，收起來會回到你的背包</div>`;
-  openModal(`<h3>👔 毛二街・店長</h3><div class="tabs3"><button data-mt2="staff" class="${tab==='staff'?'on':''}">👔 店員</button><button data-mt2="shop" class="${tab==='shop'?'on':''}">⚙️ 店</button></div>${body}<div class="row2" style="margin-top:12px"><button data-close>關閉</button></div>`);
+  openModal(`<h3>👔 毛二街・${mg?'店長':'店員'}</h3>${mg?`<div class="tabs3"><button data-mt2="staff" class="${tab==='staff'?'on':''}">👔 店員</button><button data-mt2="shop" class="${tab==='shop'?'on':''}">⚙️ 店</button></div>`:''}${body}<div class="row2" style="margin-top:12px"><button data-close>關閉</button></div>`);
   const S=$('#sheet');S.querySelectorAll('[data-mt2]').forEach(b=>b.onclick=()=>shopMgrSheet(b.dataset.mt2));
   S.querySelectorAll('[data-se]').forEach(b=>b.onclick=()=>staffForm(+b.dataset.se));
   if($('#sadd'))$('#sadd').onclick=()=>staffForm(-1);
@@ -4933,9 +4937,9 @@ function centerMenu(s){openModal(`<div class="mqd"><img src="${esc(s.img2||s.img
     <button id="cm3"><img class="mic" src="assets/icon_expand.webp" alt=""><span><b>申請擴建</b><small>民宿、農田（Lv${EXP_LV}・🪙${EXP_COST}）</small></span></button>
     <button id="cm5"><img class="mic" src="assets/icon_deco.webp" alt=""><span><b>訂製裝潢</b><small>照你的描述做一間專屬房間（🪙${DECO_COST}・一個月一次）</small></span></button>
     <button id="cm6"><span class="mic">📖</span><span><b>新手說明</b><small>這座島可以玩什麼？</small></span></button>
-    <button id="cm4"><span class="mic">📌</span><span><b>看公告</b><small>${DB.notice&&DB.notice.t?'島主有新公告喔':'目前沒有公告'}</small></span></button></div>
+    <button id="cm4"><span class="mic">📌</span><span><b>看公告</b><small>${DB.notice&&DB.notice.t?'島主有新公告喔':'目前沒有公告'}</small></span></button>${adminPw()?'<button id="cm8"><span class="mic">✏️</span><span><b>工讀生設定</b><small>島主才看得到：換工讀生的照片、名字</small></span></button>':''}</div>
   <div class="row2"><button data-close>掰掰</button></div>`);
-  $('#cm7').onclick=questBoard;$('#cm1').onclick=()=>mailAdminSheet();$('#cm2').onclick=centerRenew;$('#cm3').onclick=centerExpand;$('#cm5').onclick=decoForm;$('#cm6').onclick=()=>introCards('help');$('#cm4').onclick=()=>{closeModal();$('#cboard')&&$('#cboard').click()}}
+  $('#cm7').onclick=questBoard;$('#cm1').onclick=()=>mailAdminSheet();$('#cm2').onclick=centerRenew;$('#cm3').onclick=centerExpand;$('#cm5').onclick=decoForm;$('#cm6').onclick=()=>introCards('help');$('#cm4').onclick=()=>{closeModal();$('#cboard')&&$('#cboard').click()};if($('#cm8'))$('#cm8').onclick=centerStaffSheet}
 // 工讀生在島民中心走來走去（跟毛二街店員一樣）
 setInterval(()=>{if(!$('#centerv')||document.hidden)return;cEls.forEach((el,i)=>{if(!el||!el.isConnected||el._busy||Math.random()<.45)return;const P=CSTAFF_POS[i]||CSTAFF_POS[0],cx=el._x==null?P.x:el._x,cy=el._y==null?P.y:el._y;let tx,ty;
   if(el._away&&Math.random()<.6){tx=P.x;ty=P.y;el._away=0}else if(i===0){tx=250+Math.random()*350;ty=P.y;el._away=1}else{tx=140+Math.random()*560;ty=1060+Math.random()*130;el._away=1}
@@ -4944,12 +4948,19 @@ setInterval(()=>{if(!$('#centerv')||document.hidden)return;cEls.forEach((el,i)=>
   setTimeout(()=>{el._busy=0;el.classList.remove('walking');if(!el._away)el.classList.remove('flip');el.style.zIndex=Math.round(ty)},dur*1000)})},4000);
 // ---------- 👑 島主：工讀生設定 ----------
 const PROMPT_CSTAFF='可愛的 3D 黏土風工讀生角色，［寫你想要的樣子，例如：穿黃色背心、掛名牌的小豬］，全身、正面站立，［待機：微笑揮手／打招呼：開心拿著筆和板子］，跟 Amy 一樣的比例和畫風，純綠色背景 #00FF00，沒有文字';
-function adminCenterSec(){const L=centerStaff();return `<div class="sec adm"><h4>🏛️ 島民中心工讀生<span>${L.length} / ${CENTER_STAFF_MAX}</span></h4>
+// v4.81：島民中心工讀生＋毛二街店長合併一區；工讀生的圖改到島民中心裡改（島主點工讀生 →「✏️ 工讀生設定」），店員的圖到毛二街點「👔 店員」改
+function adminStaffSec(d){return `<div class="sec adm"><h4>👔 島民中心・毛二街的工作人員</h4>
+  <p class="lead">工讀生的照片：到島民中心點工讀生 →「✏️ 工讀生設定」<br>店員的照片：到毛二街按「👔 店員」<br>毛二街店長（最多 ${SHOP_MGR_MAX} 位）可以換店的背景、擺玩具、管理店員</p>
+    ${[0,1].map(i=>{const cur=(d.shopMgr||shopMgrs())[i]||'';return `<div class="row2"><select id="asm${i}" aria-label="毛二街店長 ${i+1}"><option value="">（不指派店長）</option>${d.players.filter(p=>p.houseId).map(p=>`<option value="${p.id}" ${p.id===cur?'selected':''}>${esc(p.nick)}${p.house?'（'+esc(p.house)+'）':''}</option>`).join('')}</select></div>`}).join('')}
+    <div class="row2"><button id="asmb">儲存店長</button></div>
+    <div class="row2"><button id="csgo">🏛️ 去島民中心</button><button id="ssgo">🛍️ 去毛二街</button></div></div>`}
+function centerStaffSheet(){if(!adminPw())return;const L=centerStaff();openModal(`<h3>✏️ 工讀生設定<span style="font-size:13px;color:var(--soft)">　${L.length} / ${CENTER_STAFF_MAX}</span></h3>
   ${L.map((s,i)=>`<div class="frow"><span><img src="${esc(s.img||CENTER_STAFF0[0].img)}" alt="" style="width:34px;height:34px;object-fit:contain;vertical-align:middle"> <b>${esc(s.name)}</b></span><span><button class="mini" data-cse="${i}">編輯</button>${L.length>1?` <button class="mini" data-csd="${i}">移除</button>`:''}</span></div>`).join('')}
-  <div class="row2">${L.length<CENTER_STAFF_MAX?'<button id="csadd">＋ 新增工讀生</button>':''}<button id="csgo">🏛️ 去島民中心看看</button></div></div>`}
-function adminCenterBind(){document.querySelectorAll('[data-cse]').forEach(b=>b.onclick=()=>cStaffForm(+b.dataset.cse));
-  document.querySelectorAll('[data-csd]').forEach(b=>b.onclick=async e=>{if(!armBtn(e.currentTarget,'確定移除？'))return;const L=centerStaff().filter((x,j)=>j!==+b.dataset.csd);if(await saveCStaff(L)){toast('移除了');adminSheet()}});
-  if($('#csadd'))$('#csadd').onclick=()=>cStaffForm(-1);$('#csgo').onclick=()=>{closeModal();openCenter()}}
+  <div class="row2">${L.length<CENTER_STAFF_MAX?'<button id="csadd">＋ 新增工讀生</button>':''}<button data-close class="primary">關閉</button></div>`);
+  document.querySelectorAll('[data-cse]').forEach(b=>b.onclick=()=>cStaffForm(+b.dataset.cse));
+  document.querySelectorAll('[data-csd]').forEach(b=>b.onclick=async e=>{if(!armBtn(e.currentTarget,'確定移除？'))return;const L2=centerStaff().filter((x,j)=>j!==+b.dataset.csd);if(await saveCStaff(L2)){toast('移除了');centerStaffSheet()}});
+  if($('#csadd'))$('#csadd').onclick=()=>cStaffForm(-1)}
+function adminCenterBind(){$('#csgo').onclick=()=>{closeModal();openCenter()};$('#ssgo').onclick=()=>{closeModal();openHome(SHOP_ID)}}
 async function saveCStaff(L){try{const r=await adminCall('adminCenter',{staff:L});DB.center=Object.assign({},DB.center||{},{staff:r&&r.staff||L});if($('#centerv'))renderCenterStaff();return true}catch(e){toast(e.message);return false}}
 function cStaffForm(i){const L=centerStaff().map(x=>Object.assign({},x)),isNew=i<0,st=isNew?{id:uid(),name:'',img:'',img2:'',about:''}:L[i];
   openModal(`<h3>${isNew?'＋ 新增工讀生':'✏️ 編輯 '+esc(st.name)}</h3>
@@ -4962,7 +4973,7 @@ function cStaffForm(i){const L=centerStaff().map(x=>Object.assign({},x)),isNew=i
       ${!isNew?'<div class="row2"><button id="csdef">↺ 換回 Amy 的圖</button></div>':''}</div>
     <div class="err" id="cserr"></div>
     <div class="row2 sticky"><button id="csback">返回</button><button class="primary" id="csok">${isNew?'加入':'儲存'}</button></div>`);
-  $('#csback').onclick=adminSheet;
+  $('#csback').onclick=centerStaffSheet;
   const up=k=>async e=>{const f=e.target.files[0];if(!f)return;const info=$('#csi'+k).firstChild;info.textContent='處理中…';
     try{const r=await makeBody(f);st['img'+(k===2?'2':'')]=r.url;$('#csp'+k).innerHTML=`<img src="${r.url}" alt="">`;info.textContent=r.mode==='green'?'✅ 已去掉綠色背景':r.mode==='alpha'?'✅ 透明背景':'⚠️ 這好像不是綠底圖'}catch(x){info.textContent='這張圖讀不了，換一張試試'}};
   $('#csf1').onchange=up(1);$('#csf2').onchange=up(2);
@@ -4971,7 +4982,7 @@ function cStaffForm(i){const L=centerStaff().map(x=>Object.assign({},x)),isNew=i
     try{st.name=name;st.about=$('#csa').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,3).join('\n');if(!st.img)st.img=CENTER_STAFF0[0].img;
       if(ONLINE)for(const k of ['img','img2'])if(String(st[k]||'').startsWith('data:')){btn.textContent='上傳圖片…';st[k]=(await call('upload',Object.assign(cred(),{dataUrl:st[k]}))).url}
       const list=isNew?L.concat([st]):L.map((x,j)=>j===i?st:x);
-      if(await saveCStaff(list)){toast(isNew?`${name} 來上班了 🏛️`:'存好了');adminSheet()}else{btn.disabled=false;btn.textContent=isNew?'加入':'儲存'}}
+      if(await saveCStaff(list)){toast(isNew?`${name} 來上班了 🏛️`:'存好了');centerStaffSheet()}else{btn.disabled=false;btn.textContent=isNew?'加入':'儲存'}}
     catch(x){$('#cserr').textContent=x.message;btn.disabled=false;btn.textContent=isNew?'加入':'儲存'}};
 }
 // 公告到期就自動拿掉（每分鐘檢查）
@@ -7819,7 +7830,6 @@ function adminRender(d){
   const hs=d.houses.map(h=>`<option value="${h.id}">${esc(h.name)}</option>`).join(''),its=Object.entries(ITEMS).map(([id,i])=>`<option value="${id}">${i.emo} ${esc(i.name)}</option>`).join('');
   openModal(`<h3>👑 島主後台</h3>
   <div class="row2" style="margin-bottom:8px"><button class="primary mbtn" id="amail"><img class="mic" src="assets/icon_mail.webp" alt="">島民來信</button></div><div class="mlist" id="amprev"></div>
-  ${adminApplySec(d)}
   <div class="sec adm"><h4>🔑 邀請碼<span>${(d.invites||[]).filter(x=>!x.usedBy&&!x.void).length} 組可用</span></h4><p class="lead">每組只能用一次，給要蓋房子的朋友</p>
     <div class="row2"><input id="ainn" maxlength="20" placeholder="備註（例如：給小明）"><button id="ainb">產生 1 組</button></div>
     <div class="invl">${(d.invites||[]).slice(0,30).map(x=>`<div class="frow"><span><b class="code">${esc(x.code)}</b><small>${x.usedBy?`已被 ${esc(x.usedNick||'')} 使用`:x.void?'已作廢':'未使用'}${x.note?'・'+esc(x.note):''}</small></span>${!x.usedBy&&!x.void?`<span><button class="mini" data-icp="${esc(x.code)}">複製</button> <button class="mini" data-ivd="${esc(x.code)}">作廢</button></span>`:''}</div>`).join('')||'<div class="locked">還沒有邀請碼</div>'}</div></div>
@@ -7841,12 +7851,8 @@ function adminRender(d){
     <div class="row2"><select id="ali"><option value="">（不附道具）</option>${its}</select><input id="aln" type="number" min="0" placeholder="數量" style="max-width:80px"></div>
     <div class="row2"><select id="alr"></select></div><p class="lead" id="alrh" style="margin:0"></p>
     <div class="row2"><button id="alsend">寄出</button></div></div>
-  ${adminCenterSec()}
-  ${adminStarSec(d)}
+  ${adminStaffSec(d)}
   ${adminXmasSec(d)}
-  <div class="sec adm"><h4>👔 毛二街店長<span>最多 ${SHOP_MGR_MAX} 位</span></h4><p class="lead">店長可以換店的背景、擺玩具、管理店員（最多 ${SHOP_STAFF_MAX} 位）</p>
-    ${[0,1].map(i=>{const cur=(d.shopMgr||shopMgrs())[i]||'';return `<div class="row2"><select id="asm${i}"><option value="">（不指派）</option>${d.players.filter(p=>p.houseId).map(p=>`<option value="${p.id}" ${p.id===cur?'selected':''}>${esc(p.nick)}${p.house?'（'+esc(p.house)+'）':''}</option>`).join('')}</select></div>`}).join('')}
-    <div class="row2"><button id="asmb">儲存店長</button></div></div>
   <div class="sec adm"><h4>🏠 家的管理</h4><div class="row2"><select id="ahh">${hs}</select></div>
     <p class="lead" id="ahkey" style="font-size:13px"></p><div class="row2"><input id="ahp" maxlength="6" autocapitalize="characters" placeholder="新的家庭鑰匙碼（6 碼英數）"><button id="ahpb">改鑰匙碼</button></div>
     <div class="row2"><button id="ahrb" class="danger">收回成空地</button></div><p class="lead">收回會刪掉這個家的毛孩和紀錄，不能復原</p></div>
@@ -7856,7 +7862,7 @@ function adminRender(d){
   ${adminGiftStatus()}
   <div class="row2"><button id="aout">登出島主</button><button data-close class="primary">關閉</button></div>`);
   const S=$('#sheet'),ok=m=>{toast(m);sync(true)};
-  adminStarBind();adminXmasBind();adminCenterBind();adminApplyBind();adminUploadBind(d);
+  adminXmasBind();adminCenterBind();adminUploadBind(d);
   $('#asmb').onclick=async()=>{const ids=[...new Set([$('#asm0').value,$('#asm1').value].filter(Boolean))];try{await adminCall('adminShopMgr',{ids});const sh=house(SHOP_ID);if(sh)sh.mgr=ids;ok(ids.length?'店長指派好了 👔':'店長都拿掉了')}catch(e){toast(e.message)}};
   $('#amail').onclick=adminMailSheet;
   call('adminMailList',{adminPw:adminPw(),playerId:DB.me&&DB.me.id},true).then(L=>{if(!Array.isArray(L)||!$('#amail'))return;const un=L.filter(m=>!m.read);if(!un.length)return;
@@ -8385,7 +8391,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v4.80';
+const APP_VER='v4.81';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -8397,6 +8403,6 @@ function checkUpdate(){
 setTimeout(checkUpdate,2000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 </script>
-<script src="mansion.js?v=4.80"></script>
+<script src="mansion.js?v=4.81"></script>
 </body>
 </html>
