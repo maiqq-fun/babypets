@@ -5,7 +5,7 @@ from PIL import Image
 sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__))+'/')
 from key import load,comps
 U=__import__('os').path.dirname(__import__('os').path.abspath(__file__))+'/'
-R=[('r%02d'%i,'r%02d'%i) for i in range(1,31)]   # (代號, 原圖 rNN.webp)；新居民往後加
+R=[('r%02d'%i,'r%02d'%i) for i in range(1,51)]   # (代號, 原圖 rNN.webp)；新居民往後加
 P=['walk1','walk2','walk3','walk4','stand','sitc','pet2','bed1','cry','angry','worry','trouble']
 O=__import__('os').path.dirname(__import__('os').path.abspath(__file__))+'/'+'../../assets/npc/';META={}
 def trim(c):ys,xs=np.where(c[...,3]>8);return c[ys.min():ys.max()+1,xs.min():xs.max()+1]
