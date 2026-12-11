@@ -12,7 +12,7 @@ module.exports=async function(opts={}){
   h.mi0=[{i:'s1',k:'st_cream1',x:230,y:1100},{i:'nb1',k:'nb_01',x:450,y:700},{i:'r1',k:'rug_01',x:470,y:1050,tp:56,s:1.6},{i:'a1',k:'bf_01',x:430,y:1000},{i:'a2',k:'ball',x:520,y:1080},{i:'a3',k:'duck',x:400,y:1100}];
   h.mi1=[{i:'c1',k:'cab_'+(opts.cab||'wood'),x:1700,y:1000,cf:['bb1_01','bb1_02','','','','','','','','','','','','','','','','','','']},{i:'c2',k:'cab_'+(opts.cab||'wood'),x:2000,y:1000,cf:['bb1_01']},{i:'f1',k:'bb1_01',x:1500,y:1100}];
   h.toys=[];h.toys2=[];h.show=null;
-  S.pets.pet1.sleepAt=0;
+  S.pets.pet1.sleepAt=0;if(opts.pre)opts.pre(S);
   const br=await chromium.launch();const ctx=await br.newContext({...devices['iPhone 13'],deviceScaleFactor:opts.dpr||1});
   const pg=await ctx.newPage();pg.on('pageerror',e=>console.log('PAGEERR',e.message));
   await ctx.route('**/*',async rt=>{const u=rt.request().url();

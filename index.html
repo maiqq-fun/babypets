@@ -1557,7 +1557,7 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
 #giftbtn,#ftxm,#mhv .act.ib,.act.ib{--t:#fde6ee;--m:#f8c6d6;--e:#e392ad}
 #walkbtn,#ftfarm,#mhv .act.fb{--t:#e1f3ef;--m:#bfe5dc;--e:#86c7b7}
 #sweep{--t:#efe5fa;--m:#dbc9f3;--e:#ac93d7}
-#bagA,#mhLt{--t:#fff3cc;--m:#ffe393;--e:#e8bf4f}
+#bagA,#mhLt,#mhMap{--t:#fff3cc;--m:#ffe393;--e:#e8bf4f}
 .row2 button.primary,button.primary{--t:#ffe1d6;--m:#ffc0a8;--e:#e88b6c}
 .row2 button.danger,button.danger{--t:#fde8e6;--m:#f6c9c4;--e:#d99a92}
 #mhv .act.cur{transform:translateY(2px);box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 1px 0 var(--e,var(--mo-e)),0 2px 3px rgba(90,60,40,.18)!important;filter:saturate(1.4)}
@@ -5826,7 +5826,7 @@ function xcSheet(tab){if(!needMe())return;tab=tab||(xcIn().length?'in':'new');co
 // 對方有的公仔：背包＋他家展示櫃
 // v2.24：每一款有幾隻（背包＋展示櫃）。後端舊版沒給背包數量時，背包算 1 隻
 function showAllIt(h){if(!h||!hasShow(h))return [];const s=showNorm(h.show),L=s.it.slice();['b','c'].forEach(F=>{if(s[F]&&Array.isArray(s[F].it))L.push(...s[F].it)});return L}
-function houseFigs(h){const L=[];showAllIt(h).forEach(a=>a.forEach(x=>{if(x)L.push(x)}));if(h)['toys','toys2','toys3'].forEach(k=>(Array.isArray(h[k])?h[k]:[]).forEach(t=>{if(t&&t.item)L.push(t.item)}));if(h)['mi0','mi1'].forEach(k=>(Array.isArray(h[k])?h[k]:[]).forEach(t=>{if(t&&t.k)L.push(t.k);if(t&&Array.isArray(t.cf))t.cf.forEach(x=>{if(x)L.push(x)})}));return L}
+function houseFigs(h){const L=[];showAllIt(h).forEach(a=>a.forEach(x=>{if(x)L.push(x)}));if(h)['toys','toys2','toys3'].forEach(k=>(Array.isArray(h[k])?h[k]:[]).forEach(t=>{if(t&&t.item)L.push(t.item)}));if(h)['mi0','mi1','mi2'].forEach(k=>(Array.isArray(h[k])?h[k]:[]).forEach(t=>{if(t&&t.k)L.push(t.k);if(t&&Array.isArray(t.cf))t.cf.forEach(x=>{if(x)L.push(x)})}));return L}
 function xcShowN(h,id){let n=0;houseFigs(h).forEach(x=>{if(x===id)n++});return n}
 function xcCnt(p,id){const b=(p.figs||[]).includes(id)?(p.figN&&p.figN[id]!=null?+p.figN[id]||0:1):0;return {b,s:xcShowN(house(p.houseId),id),t:b+xcShowN(house(p.houseId),id)}}
 function xcMy(id){return (bag()[id]||0)+xcShowN(myHouse(),id)}
@@ -6459,7 +6459,8 @@ function decoTabs(){$('#sheet').querySelectorAll('[data-dt]').forEach(b=>b.oncli
 function expBuilt(h,k){if(k==='floor2'){h.floor2=1;h.room2=h.room2||'basic1';h.toys2=Array.isArray(h.toys2)?h.toys2:[];h.inn={at:Date.now()}}else if(k==='farm')h.farm={n:FARM_N0,p:[]};else if(k==='show')h.show=showNorm(null);else if(k==='inn2')Object.assign(h,{inn2:1,room3:h.room3||'basic1',toys3:h.toys3||[],innb:{at:Date.now()}});else if(k==='show2'){const s=showNorm(h.show);s.b={room:'basic'};h.show=showNorm(s)}else if(k==='show3'){const s=showNorm(h.show);s.c={room:'basic'};h.show=showNorm(s)}}
 function expStatus(h,k){if(k==='floor2'&&hasF2(h))return 'done';if(k==='farm'&&hasFarm(h))return 'done';if(k==='show'&&hasShow(h))return 'done';if(k==='inn2'&&+h.inn2)return 'done';if(k==='show2'&&hasShow(h)&&h.show.b)return 'done';if(k==='show3'&&hasShow(h)&&h.show.c)return 'done';const a=(DB.applies||[]).find(x=>x.houseId===h.id&&x.kind===k&&x.st==='wait');return a?'wait':''}
 function centerExpand(){const h=myHouse();if(!h)return toast('要有家才能擴建');const g=DB.game,lv=g.lv||1,wait=false;
-  if(window.MH&&MH.on(h))return openModal(`<h3 class="mh3"><img class="mic" src="assets/icon_expand.webp" alt="" style="width:34px;height:34px">擴建</h3><p class="lead">你家是豪宅了！<br>回家按下面的「擴建」可以加蓋一格房間（🪙5000）</p><div class="row2"><button data-close>好</button></div>`);
+  if(window.MH&&MH.on(h)){const f3=MH.has3&&!MH.has3(h);openModal(`<h3 class="mh3"><img class="mic" src="assets/icon_expand.webp" alt="" style="width:34px;height:34px">擴建</h3><p class="lead">你家是豪宅了！<br>回家按下面的「擴建」可以在那一層加蓋一格房間（🪙5000）<br>你現在 🪙${g.coins||0}</p>${MH.has3?(f3?`<div class="expc"><img src="assets/icon_expand.webp" alt=""><div><b>加蓋三樓</b><small>送一座樓梯（放在二樓有樓梯口的空間），三樓先蓋 1 格，之後一樣按擴建往右加・🪙${MH.F3C}</small></div><button class="primary" id="mhF3c" ${(g.coins||0)<MH.F3C?'disabled':''}>加蓋</button></div>`:'<div class="expc"><img src="assets/icon_expand.webp" alt=""><div><b>三樓</b><small>你家已經有三樓了</small></div><span class="ok">已擴建</span></div>'):''}<div class="row2"><button data-close>好</button></div>`);
+    if($('#mhF3c'))$('#mhF3c').onclick=async e=>{const b=e.currentTarget;if(!armBtn(b,'確定加蓋？'))return;b.disabled=true;const ok=await MH.add3(h.id);if(ok){closeModal();toast('三樓蓋好了！回家按上下鍵的「上」就看得到');try{if(window.MH&&MH.cur&&MH.cur.hid===h.id)MH.refresh()}catch(x){}}else b.disabled=false};return}
   const card=(k,ic,desc)=>{const s=expStatus(h,k);return `<div class="expc"><img src="assets/icon_${ic}.webp" alt=""><div><b>${EXPN[k]}</b><small>${desc}・🪙${expCostOf(k,h)}</small></div>${s==='done'?'<span class="ok">已擴建</span>':s==='wait'?'<span>審核中</span>':`<button data-ap="${k}" ${wait?'disabled':''}>擴建</button>`}</div>`};
   openModal(`<h3 class="mh3"><img class="mic" src="assets/icon_expand.webp" alt="" style="width:34px;height:34px">擴建</h3>
     <p class="lead">Lv.${EXP_LV} 以上・付錢馬上蓋好<br>你現在 Lv.${lv}・🪙${g.coins||0}</p>
@@ -6470,7 +6471,7 @@ function centerExpand(){const h=myHouse();if(!h)return toast('要有家才能擴
     ${hasShow(h)?card('show2','expand','再蓋一間展示間：可以取名（艾里的收藏…），櫃子和層板跟第一間共用倉庫'):''}
     ${hasShow(h)&&h.show.b?card('show3','expand','第三間展示間：一樣可以取名，櫃子和層板三間共用倉庫'):''}
     ${hasF2(h)||hasShow(h)?'<p class="lead" style="font-size:12px">第二間民宿、展示間：先蓋的那間 🪙3000，再蓋另一間 🪙6000</p>':''}
-    ${window.MH?`<div class="expc"><img src="assets/icon_expand.webp" alt=""><div><b>升級成豪宅</b><small>兩層樓、可以打通房間、自由擺家具・Lv.${MH.LV}・🪙${MH.COST}</small></div><button id="mhUp" ${lv<MH.LV?'disabled':''}>${lv<MH.LV?'Lv.'+MH.LV:'升級'}</button></div>`:''}
+    ${window.MH?`<div class="expc"><img src="assets/icon_expand.webp" alt=""><div><b>升級成豪宅</b><small>兩層樓（之後可以加蓋三樓）、可以打通房間、自由擺家具・Lv.${MH.LV}・🪙${MH.COST}${+h.inn2?'':'・要先蓋好第二間民宿'}</small></div><button id="mhUp" ${lv<MH.LV||!+h.inn2?'disabled':''}>${lv<MH.LV?'Lv.'+MH.LV:!+h.inn2?'先蓋民宿2':'升級'}</button></div>`:''}
     <div class="row2"><button id="myap">📋 我的申請</button><button data-close>關閉</button></div>`);
   $('#myap').onclick=myApplies;if($('#mhUp'))$('#mhUp').onclick=()=>MH.upSheet();
   $('#sheet').querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>applyForm(b.dataset.ap))}
@@ -6700,7 +6701,7 @@ function qFightTell(q,el){const S=Q_FIGHT[q.sc]||Q_FIGHT[0],A=qG(q.g),B=qG(q.tg)
 // v5.00：失物也可以是商店裡任何小東西（q.sid），不會跟那一家已經有的一樣；豪宅的藏在家裡合理的地方（mansion.js lostDraw）
 const qLName=q=>q.sid?((ITEMS[q.sid]||{}).name||'東西'):Q_LOST[q.it]||'東西',qLImg=q=>q.sid?((ITEMS[q.sid]||{}).img||`assets/item_${q.sid}.webp`):`assets/q_${q.it}.webp`;
 const Q_LOST_NO=/^(xm_|wa_|wfr_|cab_|bw|ac_|fan_|pend|sc2|nb_|door|wn_|st_|w3_|f2_|lt_|rug|mr_|qpc|qcert|qfig|bb\d)/,Q_LOST_CAT=['sofa','table','bed','store','rug','pbed','bowl','bath','xmas'];
-function qLostItem(hid){const h=houseRaw(hid)||house(hid)||{},have=new Set();['toys','toys2','toys3'].forEach(k=>(h[k]||[]).forEach(t=>have.add(t.item)));['mi0','mi1'].forEach(k=>(h[k]||[]).forEach(t=>{have.add(t.k);(t.cf||[]).forEach(x=>have.add(x))}));
+function qLostItem(hid){const h=houseRaw(hid)||house(hid)||{},have=new Set();['toys','toys2','toys3'].forEach(k=>(h[k]||[]).forEach(t=>have.add(t.item)));['mi0','mi1','mi2'].forEach(k=>(h[k]||[]).forEach(t=>{have.add(t.k);(t.cf||[]).forEach(x=>have.add(x))}));
   const L=Object.keys(ITEMS).filter(id=>{const it=ITEMS[id];return it.kind==='toy'&&it.price>0&&!it.off&&!it.limited&&!it.honor&&!it.mho&&!it.flat&&!it.wdeco&&(+it.sz||1)<=1.15&&!Q_LOST_CAT.includes(it.cat)&&!Q_LOST_NO.test(id)&&!have.has(id)});
   const mine=new Set(((DB.game.qd||{}).L||[]).map(x=>x.sid));const N=L.filter(id=>!mine.has(id));return qPick(N.length?N:L)}
 function qLostPick(){const L=((DB.game.qd||{}).L||[]).filter(x=>x.t==='lost').map(x=>x.it),K=Object.keys(Q_LOST),N=K.filter(k=>!L.includes(k));return qPick(N.length?N:K)}   // v4.36：手上已經在找的失物不會再抽到同一件
@@ -8614,7 +8615,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v5.18';
+const APP_VER='v5.19';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -8626,6 +8627,6 @@ function checkUpdate(){
 setTimeout(checkUpdate,2000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 </script>
-<script src="mansion.js?v=5.18"></script>
+<script src="mansion.js?v=5.19"></script>
 </body>
 </html>
