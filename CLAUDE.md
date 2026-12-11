@@ -35,6 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- v6.05（12/11）：①小島天空斷層（v6.03 島往上移後鏡射對不上）：`#island` 設 `--i3h`（島圖高）、`--i3u`（往上移量），`.isea.n3` 高度改成 空白−i3u，`::before` 在下面補 i3u 高的島圖最上面幾排（正向），鏡射接在 row 0，四種天色都接得起來。②小島房子招牌旁的農田小圖示拿掉（renderMain3 `if(0&&hasFarm(h))`）。
 - v6.04（12/11）：島主覺得 v6.00 新圓鈕圖示醜 → 除了箭頭（back、tri_d/l/r、reset）以外 13 個（sound mute music music_off bell ticket me camera rank tasks bag island home）改回 9e80efa 之前的舊圖（檔名沒換，手機快取約 10 分鐘或重開才更新）。新圖原檔還在 tools/ui6/src。
 - v6.03（12/11 上線 PR #370）：小島往上移：`.imap.n3` 的 `--i3u`＝空出來的天空高度 ×0.6（最少 3%），島圖 .bg 和 #things 一起 top:-i3u，下面空出的地方 `.izoom::after` 用海面（--i3bg，renderIsland 設）鏡射補。想再高／低改 .6。
 - v6.02（12/11 上線 PR #369）：小島房子招牌縮小（SIGN_K '' w .85、mh .95，字跟著縮、兩行再 ×.86）、拿掉小島上的「民宿」標記（f2tag，農田小圖示還在）、signLines 斷行優先在英文／中文交界或空白、可認領牌寬 .64。
