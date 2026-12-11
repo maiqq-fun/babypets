@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v110
+ * 毛很多 babypets 後端・整理版 v111
+ * v111：📹 裝了監視器（還在有效期間）的家，小偷不會挑它下手（以前是會來、被當場抓走）。
  * v110：🎨 訂製裝潢不再一個月一次——同一家上一件還在等島主做（st=wait）才不能再訂，做好或退回後隨時可以再訂。🦹 小偷同一家間隔 10 天 → 3 天（房子少，10 天會排到沒人可偷，所以最近都看不到小偷）。
  * v109：🏡 島主「換房子」可以跟已經選好房子的家互換（小島住滿 17 家時原本沒房子可換）：adminMoveHouse 對方自己選過的 → 兩家交換位置（原本沒位置的家不能換走別人的房子）。
  * v108：😈 拿掉餓魔（島主）：demonCheck_ 不再產生餓魔，只把現有的餓魔清掉一次（meta island.demonClr）；推播那段也不發了。
@@ -3240,9 +3241,10 @@ function thiefSpawn_(m, now, hops, skip) {
   const pets = all_('pets');
   const cands = [];
   all_('houses').filter(h => !isSpecialId_(h.id) && !isOut_(h) && h.id !== skip && !(now - (Number(h.thAt) || 0) < THIEF_GAP_)).forEach(h => {
-    if (h.mh) { [1, 2].forEach(fl => { const L = mhLootable_(h, fl - 1); if (L.length) cands.push({ h: h, fl: fl, n: L.length, mh: 1 }); }); return; }   // v93 豪宅：一樓、二樓的家具玩具
+    if (h.mh) { [1, 2].forEach(fl => { if (camOn_(h, fl)) return; const L = mhLootable_(h, fl - 1); if (L.length) cands.push({ h: h, fl: fl, n: L.length, mh: 1 }); }); return; }   // v93 豪宅：一樓、二樓的家具玩具
     [1, 2].forEach(fl => {
       if (fl === 2 && !Number(h.floor2)) return;
+      if (camOn_(h, fl)) return;   // v111 裝監視器的家小偷不會來
       const L = (Array.isArray(h[fl === 2 ? 'toys2' : 'toys']) ? h[fl === 2 ? 'toys2' : 'toys'] : []).filter(t => !THIEF_SAFE_.test(String(t.item || '')));
       if (L.length) cands.push({ h: h, fl: fl, n: L.length });
     });
