@@ -1698,6 +1698,91 @@ html,body{font-weight:500}input,textarea,select{font-family:inherit}.nm,.landlb,
 .cute .dkinds button{flex-direction:row;align-items:center;gap:10px;border:0;border-radius:16px;background:#fff;box-shadow:0 2px 0 var(--mo-e);padding:10px 12px}.cute .dkinds button.on{background:#fff0e6;box-shadow:0 0 0 2px #f0a07e,0 2px 0 #e88b6c}
 .cute .dkinds .dki{font-size:26px;width:38px;flex:none;text-align:center}.cute .dkinds button>span:last-child{display:flex;flex-direction:column;gap:2px}.cute .dkinds small{font-size:12px;line-height:1.5;color:#8a7a6a}
 .cute .cuinfo{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0 4px}.cute .cuinfo>div{background:#fff7e8;border-radius:12px;padding:7px 8px;font-size:12.5px;font-weight:700;color:var(--mo-x);text-align:center}.cute .cuinfo small{display:block;font-weight:normal;color:#9a8a7a;font-size:11px}
+/* ================= v6.20 毛很多 UI 設計系統 =================
+   顏色、圓角、陰影、字級都用這裡的變數；彈窗（.sheet）裡的元件改成「扁平卡片＋淡環境陰影」，
+   3D 黏土感留給圖示和場景裡的按鈕。按鈕分三級：主要（蜂蜜黃）、購買／獎勵（杏桃橘）、次要（扁平線框）。 */
+:root{
+  --c-bg:#F8F5ED;--c-card:#FFFCF6;--c-bg2:#EEE8DA;
+  --c-honey:#F4C85B;--c-apricot:#E99A78;--c-berry:#E99BAE;
+  --c-sage:#A8CBB1;--c-sky:#A9C9E6;--c-lav:#C4B0DD;
+  --c-ink:#594638;--c-soft:#948675;--c-line:#E4DCCB;
+  /* 淡色底（給 chip、圖示底、提示條用）與可讀的深色字 */
+  --t-honey:#FCF0CF;--t-apricot:#FBE5DB;--t-berry:#FBE6EB;--t-sage:#E5F0E8;--t-sky:#E6EFF8;--t-lav:#EEE8F6;
+  --d-honey:#9A7414;--d-apricot:#B0603F;--d-berry:#B85A72;--d-sage:#4F7A5C;--d-sky:#4C7396;--d-lav:#71599A;
+  --r-xs:8px;--r-s:12px;--r-m:16px;--r-l:24px;
+  --sh-1:0 1px 2px rgba(89,70,56,.05),0 3px 10px rgba(89,70,56,.06);
+  --sh-2:0 6px 20px rgba(89,70,56,.10);
+  --fs-h:19px;--fs-h4:15px;--fs-b:14px;--fs-s:12.5px;--fs-xs:11px;
+  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:22px;
+  --ink:var(--c-ink);--soft:var(--c-soft);--line:var(--c-line);--cream:var(--c-bg);--mo-x:var(--c-ink);--sage:var(--d-sage);
+}
+/* --- 彈窗 --- */
+.sheet{background:var(--sheetbg,var(--c-bg));padding:20px 18px 26px;box-shadow:0 -8px 30px rgba(60,40,25,.18)}
+.sheet h3{font-size:var(--fs-h);font-weight:700;color:var(--c-ink);letter-spacing:.02em;margin-bottom:6px}
+.sheet h3 .h3ic,.sheet h3 img.h3ic{width:28px;height:28px}
+.sheet .lead{font-size:13px;color:var(--c-soft);margin-bottom:var(--sp-4)}
+.sheet .hint{color:var(--c-soft);font-size:var(--fs-s)}
+.xclose{border:0!important;background:var(--c-card)!important;box-shadow:var(--sh-1)!important}
+/* --- 卡片 --- */
+.sheet .sec{background:var(--c-card);border:0;border-radius:var(--r-m);padding:var(--sp-3) var(--sp-4);box-shadow:var(--sh-1);margin-top:var(--sp-4)}
+.sheet .sec h4{font-size:var(--fs-h4);font-weight:700;color:var(--c-ink)}
+.sheet .frow{border-bottom:1px solid var(--c-bg2);font-size:var(--fs-b)}
+.sheet .frow:last-child{border-bottom:0}
+.sheet .locked{color:var(--c-soft)}
+/* --- 按鈕：次要＝扁平線框（預設）、主要＝蜂蜜黃、危險＝草莓粉淡底 --- */
+.sheet .row2 button,.sheet .row2 button:active{background:var(--c-card)!important;border:1.5px solid var(--c-line)!important;box-shadow:none!important;border-radius:var(--r-s)!important;color:var(--c-ink)!important;font-weight:700;font-size:15px;padding:12px;transform:none}
+.sheet .row2 button.primary,.sheet button.primary{background:var(--c-honey)!important;border-color:var(--c-honey)!important;color:var(--c-ink)!important;box-shadow:0 2px 0 #D9A93A,0 4px 10px rgba(217,169,58,.25)!important}
+.sheet .row2 button.danger,.sheet button.danger{background:var(--t-berry)!important;border-color:transparent!important;color:var(--d-berry)!important}
+.sheet .row2 button:disabled{opacity:.5}
+/* --- 分頁（segmented）與分類 chip --- */
+.sheet .tabs3{background:var(--c-bg2);border-radius:var(--r-s);padding:3px;gap:2px}
+.sheet .tabs3 button{border-radius:10px;color:var(--c-soft);font-weight:700}
+.sheet .tabs3 button.on{background:var(--c-card);color:var(--c-ink);box-shadow:var(--sh-1)}
+.sheet .tabs6 button.bagtab{background:var(--t-lav)!important;border:0!important;box-shadow:none!important;color:var(--d-lav)!important;text-shadow:none!important}
+.sheet .tabs6 button.bagtab.on{background:var(--c-lav)!important;color:#fff!important}
+.sheet .tcats button{background:transparent;border:1.5px solid var(--c-line);color:var(--c-soft);font-weight:700;padding:5px 12px}
+.sheet .tcats button.on{background:var(--c-ink);border-color:var(--c-ink);color:#fff}
+/* --- 商店卡片 --- */
+.sheet .shopgrid{gap:10px}
+.sheet .si{background:var(--c-card);border:0;border-radius:var(--r-m);box-shadow:var(--sh-1);padding:12px 6px 6px;gap:2px;min-height:0;justify-content:flex-start}
+.sheet .si .ii.big{margin-bottom:2px}
+.sheet .si .sn{font-size:13px;font-weight:700;color:var(--c-ink)}
+.sheet .si .sf{font-size:var(--fs-xs);color:var(--c-soft)}
+.sheet .si small{font-size:var(--fs-xs);color:var(--c-soft)}
+.sheet .si button[data-buy]{background:var(--t-apricot)!important;color:var(--d-apricot)!important;border:0!important;box-shadow:none!important;border-radius:999px!important;font-weight:700;padding:4px 12px;margin-top:4px}
+.sheet .si button[data-buy]:disabled{background:var(--c-bg2)!important;color:var(--c-soft)!important;opacity:.8}
+.sheet .coinv{color:var(--d-honey);font-weight:700}
+/* --- 大選項列表（睡覺選單等 .big3） --- */
+.sheet .big3{gap:var(--sp-2);margin-top:var(--sp-2)}
+.sheet .big3 button{background:var(--c-card);border:0;border-radius:var(--r-m);box-shadow:var(--sh-1);padding:12px 14px;font-size:15px;font-weight:700;color:var(--c-ink);gap:14px}
+.sheet .big3 button:active{transform:scale(.985)}
+.sheet .big3 button .e{flex:none;width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:var(--c-bg2);font-size:30px}
+.sheet .big3 button .e img,.sheet .big3 button .e .ii{width:40px!important;height:40px!important}
+.sheet .big3 button small{font-weight:500;color:var(--c-soft);font-size:var(--fs-s);margin-top:3px}
+.sheet .big3 #swake .e{background:var(--t-honey)}
+.sheet .big3 #stuck .e{background:var(--t-lav)}
+.sheet .big3 #sfeed .e{background:var(--t-apricot)}
+.sheet .big3 #scl .e{background:var(--t-berry)}
+.sheet .big3 #sid .e{background:var(--t-sky)}
+/* --- 排行榜 --- */
+.sheet .rtabs button{background:transparent!important;border:1.5px solid var(--c-line)!important;box-shadow:none!important;color:var(--c-soft)!important;font-weight:700;padding:7px 10px!important;transform:none!important}
+.sheet .rtabs button.on{background:var(--t-honey)!important;border-color:var(--c-honey)!important;color:var(--c-ink)!important}
+.sheet .rdesc{background:none;box-shadow:none;padding:0;margin:14px auto 2px;color:var(--c-soft);font-size:13px}
+.sheet .rp .rpn{color:var(--c-ink)}
+.sheet .rp .rpv{color:var(--d-sage)}
+.sheet .rp .rpb{box-shadow:none;border-radius:14px 14px 6px 6px}
+.sheet .rp.p1 .rpb{background:linear-gradient(#F8DA8A,var(--c-honey));--e:#9A7414}
+.sheet .rp.p2 .rpb{background:linear-gradient(#EEF0F4,#DCE1EA);--e:#7E879A}
+.sheet .rp.p3 .rpb{background:linear-gradient(#F6CDB9,var(--c-apricot));--e:#fff}
+.sheet .rp.me .rpn{color:var(--d-berry)}
+.sheet .rlist .rrow{background:var(--c-card);box-shadow:var(--sh-1);border-radius:var(--r-s)}
+.sheet .rlist .rrow .rk{background:var(--c-bg2);color:var(--c-soft)}
+.sheet .rlist .rrow .rv{color:var(--d-sage);font-weight:700}
+.sheet .rlist .rrow.me{background:var(--t-berry);box-shadow:none}
+.sheet .rmine{background:var(--t-berry)!important;box-shadow:none!important;color:var(--d-berry)!important;border-radius:var(--r-s)!important}
+.sheet .rwd .frow small,.sheet .rwd .rnote{color:var(--c-soft)}
+/* --- 表單 --- */
+.sheet select,.sheet input[type=number],#sheet textarea#pa{border:1.5px solid var(--c-line);background:var(--c-card)}
 </style>
 </head>
 <body>
@@ -8844,7 +8929,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v6.19';
+const APP_VER='v6.20';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
