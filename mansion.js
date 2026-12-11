@@ -992,17 +992,18 @@ function mapSheet(){if(!M)return;const o=oxs(),mn=Math.min(...o),nF=M.F.length,s
   document.querySelectorAll('#sheet .mpc').forEach(b=>b.onclick=()=>{closeModal();const f=+b.dataset.f;go(f,(+b.dataset.a + +b.dataset.b)/2);setTimeout(flBtn,450)})}
 function upSheet(){const h=myHouse(),g=DB.game,lv=g.lv||1;if(!h)return toast('要有家才能升級');if(on(h))return toast('你家已經是豪宅了');
   if(!+h.inn2)return openModal(`<h3 class="mh3"><img class="mic" src="assets/icon_expand.webp" alt="" style="width:34px;height:34px">升級成豪宅</h3><p class="lead">要先在島民中心擴建<b>第二間民宿</b>${typeof expCostOf==='function'?`（🪙${expCostOf('inn2',h)}）`:''}，才能升級成豪宅（🪙${MH_COST}）。<br>豪宅固定有 2 間民宿。</p><div class="row2"><button data-close>好</button></div>`);
-  const taken=new Set(DB.houses.filter(x=>x.id!==h.id).map(x=>+x.style));let pick=0;
+  const c3=typeof is3==='function'&&is3(h.slot);if(!c3&&typeof isOld3==='function'&&isOld3(h))return openModal(`<h3 class="mh3">升級成豪宅</h3><p class="lead">小島改版了，要先在小島上選好新房子，才能升級成豪宅。</p><div class="row2"><button data-close>好</button></div>`);
+  const taken=new Set(DB.houses.filter(x=>x.id!==h.id).map(x=>+x.style));let pick=c3?MH_STYLE0+(+h.slot-S3):0;
   openModal(`<h3 class="mh3"><img class="mic" src="assets/icon_expand.webp" alt="" style="width:34px;height:34px">升級成豪宅</h3>
     <p class="lead">Lv.${MH_LV} 以上・🪙${MH_COST}<br>一樓：客廳、房間、房間、農田；二樓：民宿、民宿、展示間、展示間<br>之後還可以加蓋三樓<br>現在一樓、民宿、展示間的東西都會搬進豪宅<br>你現在 Lv.${lv}・🪙${g.coins||0}</p>
-    <div class="styles" id="mhSty">${MH_LOOK.map((k,i)=>{const n=MH_STYLE0+i;return `<button data-s="${n}" ${taken.has(n)?'disabled':''} aria-label="${MH_LOOKN[i]}"><img src="${mhLookImg(n)}" alt="" loading="lazy"></button>`}).join('')}</div><p class="lead" id="mhStN" style="margin-top:6px">點一款豪宅外觀</p>
-    <div class="err" id="mhUE"></div><div class="row2"><button data-close>先不要</button><button class="primary" id="mhUY" disabled>升級！（🪙${MH_COST}）</button></div>`);
+    ${c3?`<div style="text-align:center"><img src="${h3img(+h.slot-S3,1,'day')}" alt="" style="width:150px"></div><p class="lead" style="margin-top:6px">升級後你家會變成這個樣子</p>`:`<div class="styles" id="mhSty">${MH_LOOK.map((k,i)=>{const n=MH_STYLE0+i;return `<button data-s="${n}" ${taken.has(n)?'disabled':''} aria-label="${MH_LOOKN[i]}"><img src="${mhLookImg(n)}" alt="" loading="lazy"></button>`}).join('')}</div><p class="lead" id="mhStN" style="margin-top:6px">點一款豪宅外觀</p>`}
+    <div class="err" id="mhUE"></div><div class="row2"><button data-close>先不要</button><button class="primary" id="mhUY" ${pick?'':'disabled'}>升級！（🪙${MH_COST}）</button></div>`);
   document.querySelectorAll('#mhSty button').forEach(b=>b.onclick=()=>{pick=+b.dataset.s;document.querySelectorAll('#mhSty button').forEach(x=>x.classList.toggle('on',x===b));$m('#mhStN').textContent=MH_LOOKN[pick-MH_STYLE0];$m('#mhUY').disabled=false});
   $m('#mhUY').onclick=async e=>{if(lv<MH_LV)return $m('#mhUE').textContent=`要 Lv.${MH_LV} 以上才能升級豪宅`;if((g.coins||0)<MH_COST)return $m('#mhUE').textContent=`金幣不夠，要 🪙${MH_COST}`;if(!pick)return;const btn=e.currentTarget;btn.disabled=true;
     try{const mv=migrate(houseRaw(h.id),pick);const r=await call('mhUp',Object.assign(cred(),{houseId:h.id,st:pick,lv,mh:mv.mh,mi0:mv.mi0,mi1:mv.mi1}));
       g.coins=(g.coins||0)-MH_COST;mv.bag.forEach(([k,n])=>{const b=bag();b[k]=(b[k]||0)+n});save();sfx&&sfx('levelup');typeof updTix==='function'&&updTix();
       const hh=houseRaw(h.id);Object.assign(hh,{mh:r.mh,mi0:r.mi0,mi1:r.mi1,style:r.style,farm:r.farm||hh.farm,toys:[],toys2:[],toys3:[],show:null});closeModal();renderIsland&&renderIsland();
-      openModal(`<div style="text-align:center"><img src="${mhLookImg(pick)}" alt="" style="width:160px"><h3>豪宅蓋好了！</h3><p class="lead">原本的玩具、家具、展示櫃都搬進來了。<br>放不下的東西在背包裡，按「擺設」→「加東西」→「背包」可以拿出來擺。</p></div><div class="row2"><button class="primary" id="mhGo">進去看看</button></div>`);
+      openModal(`<div style="text-align:center"><img src="${c3?h3img(+h.slot-S3,1,'day'):mhLookImg(pick)}" alt="" style="width:160px"><h3>豪宅蓋好了！</h3><p class="lead">原本的玩具、家具、展示櫃都搬進來了。<br>放不下的東西在背包裡，按「擺設」→「加東西」→「背包」可以拿出來擺。</p></div><div class="row2"><button class="primary" id="mhGo">進去看看</button></div>`);
       try{localStorage.setItem('mh_tidy_'+h.id,'1')}catch(e){}$m('#mhGo').onclick=()=>{closeModal();openHome(h.id)}}catch(x){$m('#mhUE').textContent=x.message;btn.disabled=false}}}
 // 舊的東西搬進豪宅：舊房間 x 110～750、y 840～1170 → 一格的地板
 // 12/7 下午 v4.00 那一版升級的家：展示間牆上的相框、壁櫃（和裡面的東西）、霓虹燈、民宿牆上的層板／相框、展示間倉庫裡的層板／相框／壁櫃沒有搬過來。
@@ -1101,7 +1102,7 @@ async function snap(){const v=$m('#mhview');if(!v||!M)return null;const R=v.getB
 const mhPop=txt=>{const v=$m('#mhv');if(!v)return;const d=document.createElement('div');d.className='mfx mpop';d.innerHTML=txt;Object.assign(d.style,{left:'50%',top:'42%',fontSize:'22px',fontWeight:'700',color:'#7a4a2a',whiteSpace:'nowrap',background:'rgba(255,250,240,.92)',borderRadius:'16px',padding:'4px 12px',display:'flex',alignItems:'center',gap:'4px'});v.appendChild(d);setTimeout(()=>d.remove(),1300)};
 ['fan_06','ac_04','ac_05','wa_24','wa_25','pend_11'].forEach(k=>{if(ITEMS[k])ITEMS[k].off=1});
 if(ITEMS.ka_10)ITEMS.ka_10.cat='kitch';   // v4.49：貓掌飲水機是人用的   // v4.46：跟原本的太像（灰圓扇、白／黑冷氣、氣球狗畫、月球畫、吊掛盆栽），下架
-window.MH={SUB:MH_SUB,add3,has3:h=>on(h)&&((PEND[h.id]||h).mh.r||[]).length>=3,F3C:MH_F3C,walkIn,pop:mhPop,snap,on,spName,sweepAnim,farmFx,open,close,refresh,keep,comfortN,innCount,upSheet,downSheet,renewSheet,lookImg:mhLookImg,isLook:n=>+n>=MH_STYLE0&&+n<MH_STYLE0+MH_LOOK.length,LV:MH_LV,COST:MH_COST,get cur(){return M},price,nm,img,D};
+window.MH={SUB:MH_SUB,subKeys,add3,has3:h=>on(h)&&((PEND[h.id]||h).mh.r||[]).length>=3,F3C:MH_F3C,walkIn,pop:mhPop,snap,on,spName,sweepAnim,farmFx,open,close,refresh,keep,comfortN,innCount,upSheet,downSheet,renewSheet,lookImg:mhLookImg,isLook:n=>+n>=MH_STYLE0&&+n<MH_STYLE0+MH_LOOK.length,LV:MH_LV,COST:MH_COST,get cur(){return M},price,nm,img,D};
 if(window.DB&&DB.catDefs&&typeof applyCatDefs==='function')applyCatDefs(DB.catDefs);
 if(window.DB&&DB.cats&&typeof applyCats==='function')applyCats(DB.cats);
 })();
