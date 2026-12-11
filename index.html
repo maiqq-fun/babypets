@@ -1584,6 +1584,9 @@ button:disabled.act,.row2 button:disabled{opacity:.55}
 .hud .cn{background:linear-gradient(#fff3cc,#ffe393);box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 3px 0 #e8bf4f,0 5px 7px rgba(90,60,40,.14);padding:6px 12px 7px 8px;color:#6b4a35!important;font-weight:800}
 .hud .cn b{font-weight:800!important}
 .hud .hlv{z-index:2;transform:scale(1.15)}
+/* v5.14：豪宅左下＋－到右下上下左右之間是一整條看不見的框，會擋住下面的東西（碗、菜圃點不到）→ 框本身不吃點擊，只有按鈕吃；會走動的毛孩／客人／居民各自一層，走路時不用重畫整個房子（比較不燙） */
+#mhv .mzm{pointer-events:none!important}#mhv .mzm button{pointer-events:auto!important}
+#mhv .mpet,#mhv .mguest,#mhv .mnpc{will-change:transform}
 </style>
 </head>
 <body>
@@ -8611,7 +8614,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v5.13';
+const APP_VER='v5.14';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
