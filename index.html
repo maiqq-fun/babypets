@@ -1334,7 +1334,7 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
 .pshmsg{font-size:13px;margin-top:6px}.pshlg{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin:6px auto 0;max-width:330px;font-size:13px;font-weight:700}.pshlg span{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.08);border-radius:10px;padding:3px 8px}.pshlg span.w{grid-column:1/-1;justify-content:center}.pshlg img{width:20px;height:20px;object-fit:contain}.pshlg b{margin-left:auto;color:#ffd23f;white-space:nowrap;display:inline-flex;align-items:center}.pshsum b{white-space:nowrap;display:inline-flex;align-items:center}.pshlg span.w b{margin-left:6px}
 .arcmsg{margin-top:8px;min-height:1.4em;font-weight:700;text-align:center;padding:0 16px}
 .arcmsg small{font-weight:600;opacity:.85}
-.mlrule{margin-top:10px;border:0;border-radius:999px;padding:6px 16px;font-weight:800;background:rgba(255,255,255,.15);color:#fff}
+.mlrow{display:flex;gap:10px;justify-content:center;margin-top:10px}.mlrow .mlrule{margin-top:0;display:flex;align-items:center;gap:4px}.mlrow .mlrule .mic{width:1.3em;height:1.3em}.mlrule{margin-top:10px;border:0;border-radius:999px;padding:6px 16px;font-weight:800;background:rgba(255,255,255,.15);color:#fff}
 .mlrules{margin:0 0 12px;padding-left:1.2em;line-height:1.8}
 .pbhud{display:flex;gap:6px;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}.pbhud span{background:rgba(255,255,255,.12);border-radius:999px;padding:3px 12px}.pbhud b{color:#ffd23f}
 .arccv.pbcab{width:min(94vw,420px,calc((100dvh - 220px) * .6));padding:6px}
@@ -1418,7 +1418,7 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
 .walker .qmark{position:absolute;left:50%;top:-4%;transform:translate(-50%,-100%);width:1.5em;height:1.5em;border-radius:50%;background:#ffcf3f;color:#8a4a00;border:2px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.3);font:900 clamp(13px,3.6cqw,20px)/1.4em sans-serif;text-align:center;pointer-events:none;animation:qbob 1.2s ease-in-out infinite;z-index:2}
 .walker .qmark.rdy{background:#4cc173;color:#fff}
 .qquick{position:relative;overflow:visible!important}
-#homewrap .hrow{gap:6px;padding:0 6px;box-sizing:border-box}#homewrap .hrow .circle{width:38px!important;height:38px!important}#homewrap .hrow .hud{min-width:0;flex:0 1 auto;gap:4px;padding:3px 8px 3px 3px}#homewrap .hrow .hud .xpw{min-width:48px}#homewrap .hrow .hud .cn{font-size:13px}#homewrap .hrow .qquick .badge{top:-5px;right:-5px}.qquick .badge{background:#f0a020}.qquick .badge.qok{background:#3fb56a}
+#homewrap .hrow{gap:clamp(4px,1.3vw,6px);padding:0 10px;box-sizing:border-box}#homewrap .hrow .circle{width:clamp(32px,9vw,36px)!important;height:clamp(32px,9vw,36px)!important}#homewrap .hrow .circle img{width:clamp(21px,6vw,24px)!important;height:clamp(21px,6vw,24px)!important}#homewrap .hrow .hud{min-width:0;flex:0 1 auto;gap:4px;padding:3px 8px 3px 3px}#homewrap .hrow .hud .xpw{min-width:48px}#homewrap .hrow .hud .cn{font-size:13px}#homewrap .hrow .qquick .badge{top:-5px;right:-5px}.qquick .badge{background:#f0a020}.qquick .badge.qok{background:#3fb56a}
 @keyframes qbob{0%,100%{transform:translate(-50%,-100%)}50%{transform:translate(-50%,-125%)}}
 .qfoot{display:flex;justify-content:space-around;margin:10px 0 2px;font-size:14px}.qfoot b{color:#c0560a}
 .qgift{text-align:center;background:#fff4f6;border:2px dashed #f2a7b8;border-radius:16px;padding:10px;margin:6px 0}.qgift .ii.big{display:inline-block}
@@ -1620,7 +1620,7 @@ details.dcfold>summary::-webkit-details-marker{display:none}details.dcfold>summa
 .imap.n3{aspect-ratio:941/1672;width:min(100%,calc(100dvh * 941 / 1672));top:auto;bottom:0}
 .imap.n3 #things{top:calc(-1 * var(--i3u));height:100%}
 /* v6.03 島往上移：島圖和房子一起往上 --i3u，下面空出來的用海面鏡射補 */
-#island{--i3h:calc(min(100vw,calc(100dvh * 941 / 1672)) * 1672 / 941);--i3u:max(calc(var(--i3h) * .03),calc((100dvh - var(--i3h)) * .6))}
+#island{--i3h:calc(min(100vw,calc(100dvh * 941 / 1672)) * 1672 / 941);--i3u:calc(max(calc(var(--i3h) * .03),calc((100dvh - var(--i3h)) * .6)) + 14px)}   /* v6.11：再往上 14px（約 0.35 公分），跑馬燈不壓到碼頭的橋 */
 .isea.n3{height:max(0px,calc(100dvh - var(--i3h) - var(--i3u) + 2px))!important}
 .isea.n3::before{content:'';position:absolute;left:0;right:0;top:calc(-1 * var(--i3u));height:calc(var(--i3u) + 1px);background:inherit;background-position:center top;transform:scaleY(-1)}.imap.n3 .bg{top:calc(-1 * var(--i3u))}
 .imap.n3 .izoom::after{content:'';position:absolute;left:0;right:0;bottom:0;height:calc(var(--i3u) + 1px);background:var(--i3bg) center bottom/100% auto no-repeat;transform:scaleY(-1);pointer-events:none}
@@ -1640,6 +1640,11 @@ details.dcfold>summary::-webkit-details-marker{display:none}details.dcfold>summa
 .p3c small{font-size:11px;color:#3f9b74;font-weight:700}
 .p3c.me{border-color:#f0a35e;background:#fff1de}.p3c.me small{color:#d9792b}
 .p3c.no{opacity:.42;filter:grayscale(.7)}.p3c.no small{color:#a08a78}   /* v6.00：拿掉都更（房子外型固定） */
+
+/* v6.11：字體不糊——圓體（Huninn）只有一般粗細，粗體是手機「假裝加粗」，iPhone 上看起來糊糊的。改成不假裝加粗，要粗的字用細描邊加粗（向量，清楚） */
+html{font-synthesis:none;font-synthesis-weight:none}
+:where(b,strong,h1,h2,h3,h4,h5,th,button,summary,label,.act,.pill,.lbl,.dcsec,.sn,.lvtag,.badge,.cn,.ctitle,.dclim){-webkit-text-stroke:.03em currentColor}
+.mlrule{--t:#efe5fa;--m:#dbc9f3;--e:#ac93d7;background:linear-gradient(var(--t),var(--m));color:var(--mo-x);border:0;font-weight:800;letter-spacing:.06em;box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 -2px 0 rgba(0,0,0,.04),0 3px 0 var(--e),0 5px 7px rgba(90,60,40,.14);border-radius:999px}
 </style>
 </head>
 <body>
@@ -6110,10 +6115,10 @@ function renderArcade(){const v=$('#arcv');if(!v)return;const st=v.querySelector
   put('claw_machine',195,1175,205,'<img class="mic" src="assets/icon_claw.webp" alt="">娃娃機',clawGame);
   put('mole_machine',425,1205,230,'<img class="mic" src="assets/icon_mole.webp" alt="">打地鼠',moleGame);
   put('pusher',655,1195,185,'<img class="mic" src="assets/icon_pusher.webp" alt="">推幣機',pusherGame);   // 手機上舞台左右會被裁掉，三台往中間靠
-  const d=document.createElement('button');d.className='arcdoor';d.innerHTML='<img src="assets/dance_door_open.webp" alt="">';Object.assign(d.style,hp(250,732),{width:(250*447/412/RW*100)+'%',height:(250*520/412/RH*100)+'%',zIndex:700});   // 門底貼著牆和地板的交界，看起來像牆後面的房間
+  const d=document.createElement('button');d.className='arcdoor';d.innerHTML='<img src="assets/dance_door_open.webp" alt="">';Object.assign(d.style,hp(275,732),{width:(250*447/412/RW*100)+'%',height:(250*520/412/RH*100)+'%',zIndex:700});   // 門底貼著牆和地板的交界，看起來像牆後面的房間
   d.onclick=e=>{e.stopPropagation();danceOpen()};st.appendChild(d);
-  v.querySelector('.cbtns').innerHTML=`<button class="act" id="arctok">${tokIcon} ${a.tok}</button><button class="act" id="arcbuy">買代幣</button><button class="act" id="arcrk">🏆 排行</button>`;
-  $('#arctok').onclick=$('#arcbuy').onclick=arcBuy;$('#arcrk').onclick=arcRank;if($('#arcpp'))$('#arcpp').onclick=ppGame;jobScene(st,'arcade',v.querySelector('.cbtns'))}
+  v.querySelector('.cbtns').innerHTML=`<button class="act" id="arcbuy">${tokIcon} 買代幣</button>`;   // v6.11：下面只留買代幣＋徵才；排行移到打地鼠裡面
+  $('#arcbuy').onclick=arcBuy;if($('#arcpp'))$('#arcpp').onclick=ppGame;jobScene(st,'arcade',v.querySelector('.cbtns'))}
 function arcBuy(){const g=DB.game,a=arcG();openModal(`<h3>${tokIcon} 買代幣</h3><p class="lead">你有 🪙${g.coins||0}・代幣 ${a.tok} 枚<br>代幣只有<b>推幣機</b>用（1 枚 = 🪙10）<br>娃娃機、打地鼠、彈珠台直接付金幣</p>
   <div class="xcpl">${TOK_P.map(([n,c],i)=>`<button data-tk="${i}">${tokIcon} 代幣 ×${n}<small style="color:var(--soft)">　🪙${c}${n*10>c?`（省 ${n*10-c}）`:''}</small></button>`).join('')}</div><div class="row2"><button data-close>關閉</button></div>`);
   $('#sheet').querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{const [n,c]=TOK_P[+b.dataset.tk];if((g.coins||0)<c)return toast(`金幣不夠，要 🪙${c}`);g.coins-=c;a.tok+=n;a.paid+=c;save();updTix&&updTix();sfx('coin');toast(`買了 ${n} 枚代幣！`);renderArcade();document.querySelectorAll('.arcov .atk').forEach(e=>e.textContent=a.tok);if(document.querySelector('.arcov'))closeModal();else arcBuy()})}
@@ -6450,7 +6455,8 @@ function moleGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/icon_mole
   const bar=document.createElement('div');bar.className='mlbar';bar.innerHTML='<i></i>';ov.appendChild(bar);
   const msg=document.createElement('div');msg.className='arcmsg';msg.innerHTML=`毛孩冒出來就點牠！打中 +1，連續打中會加倍<br>⛄ 搗蛋小雪人不要打，打到 −2`;ov.appendChild(msg);
   const btn=document.createElement('button');btn.className='arcbig';btn.textContent='開始（🪙10）';ov.appendChild(btn);
-  const rb=document.createElement('button');rb.className='mlrule';rb.textContent='📜 遊戲規則';rb.onclick=moleRules;ov.appendChild(rb);{const A=arcG();if(!A.mlr){A.mlr=1;save();setTimeout(moleRules,300)}}
+  const rrow=document.createElement('div');rrow.className='mlrow';const rb=document.createElement('button');rb.className='mlrule';rb.textContent='📜 遊戲規則';rb.onclick=moleRules;
+  const rk=document.createElement('button');rk.className='mlrule';rk.innerHTML='<img class="mic" src="assets/icon_rank.webp" alt="">本週排行';rk.onclick=arcRank;rrow.append(rb,rk);ov.appendChild(rrow);   // v6.11：排行從玩個毛下面搬進來{const A=arcG();if(!A.mlr){A.mlr=1;save();setTimeout(moleRules,300)}}
   const heads=DB.pets.filter(p=>p&&p.houseId).map(p=>petHead(p));if(!heads.length)heads.push('assets/pet_head_dog.webp');
   // v2.18：點的範圍比洞大很多、冒出來比較久、打中有明顯的特效
   const H=MOLE.holes.map(([x,y,w],i)=>{const b=document.createElement('button');b.className='hole mlh';Object.assign(b.style,{left:x+'%',top:(y-4)+'%',width:'24%',height:'14%',zIndex:10+i});
@@ -6476,9 +6482,9 @@ function moleGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/icon_mole
     try{const r=await call('arcadeScore',Object.assign(cred(),{score:sc}),true);if(r&&r.best)msg.innerHTML+=`<br>${r.newBest?'🎉 本週新紀錄！':'本週最高'} ${r.best} 分・第 ${r.rank} 名`}catch(e){}};
   ov.querySelector('.x').addEventListener('click',()=>{on=false;clearTimeout(timer);clearInterval(tick)})}
 function moleRules(){openModal(`<h3>📜 打地鼠遊戲規則</h3><ul class="mlrules"><li>一局 <b>🪙10</b>，<b>30 秒</b></li><li>毛孩冒出來就點牠：打中 <b>+1 分</b></li><li>連續打中 5 隻以上，每隻 <b>+2 分</b></li><li>⛄ 搗蛋小雪人不要打，打到 <b>−2 分</b></li><li>每週比<b>每個人最高的一局</b></li><li>每週一凌晨 0 點結算，前三名寄獎金：<br>🥇 <b>🪙1000</b>　🥈 <b>🪙750</b>　🥉 <b>🪙500</b></li></ul><div class="row2"><button data-close class="primary">知道了</button></div>`)}
-let arcRkBusy=0;async function arcRank(){if(arcRkBusy)return;arcRkBusy=1;openModal(`<h3>🏆 打地鼠排行榜</h3><div class="locked">排行榜讀取中…</div><div class="row2"><button data-close>關閉</button></div>`);let r;
+let arcRkBusy=0;async function arcRank(){if(arcRkBusy)return;arcRkBusy=1;openModal(`<h3>🏆 打地鼠・本週排行</h3><div class="locked">排行榜讀取中…</div><div class="row2"><button data-close>關閉</button></div>`);let r;
   try{r=await call('arcadeTop',cred(),true)}catch(e){arcRkBusy=0;return openModal(`<h3>🏆 打地鼠排行榜</h3><div class="locked">讀不到排行榜：${esc(e.message||'網路有點慢')}<br>等一下再試試</div><div class="row2"><button data-close>關閉</button><button class="primary" id="rkre">再試一次</button></div>`),$('#rkre').onclick=arcRank}arcRkBusy=0;const L=r&&r.top||[];
-  openModal(`<h3>🏆 打地鼠排行榜</h3><p class="lead" style="font-size:12px">每週一凌晨 0 點結算・🥇🪙1000　🥈🪙750　🥉🪙500</p><div class="arcrank">${L.map((x,i)=>`<div><b>${['🥇','🥈','🥉'][i]||i+1}</b><span>${esc(x.nick)}</span><i>${x.v} 分</i></div>`).join('')||'<div class="locked">這週還沒有人玩</div>'}</div>
+  openModal(`<h3>🏆 打地鼠・本週排行</h3><p class="lead" style="font-size:12px">每週一凌晨 0 點結算・🥇🪙1000　🥈🪙750　🥉🪙500</p><div class="arcrank">${L.map((x,i)=>`<div><b>${['🥇','🥈','🥉'][i]||i+1}</b><span>${esc(x.nick)}</span><i>${x.v} 分</i></div>`).join('')||'<div class="locked">這週還沒有人玩</div>'}</div>
     ${r&&r.last?`<p class="lead" style="font-size:12px">上週冠軍：${esc(r.last.nick)}（${r.last.v} 分）</p>`:''}<div class="row2"><button data-close class="primary">好</button></div>`)}
 // ================= 🎁 盲盒店（v1.95）=================
 // 機率和保底在後端抽，前端只知道名字和哪幾格是隱藏版（開箱時顯示金框「?」）
@@ -8762,7 +8768,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v6.10';
+const APP_VER='v6.11';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -8774,6 +8780,6 @@ function checkUpdate(){
 setTimeout(checkUpdate,2000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 </script>
-<script src="mansion.js?v=6.10"></script>
+<script src="mansion.js?v=6.11"></script>
 </body>
 </html>
