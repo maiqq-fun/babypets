@@ -430,6 +430,7 @@ b.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff
 .plist .frow small{display:block;color:var(--soft);font-size:11px}.mini{border:1.5px solid var(--wood);background:#fff;border-radius:10px;padding:4px 8px;font-size:12px;letter-spacing:1px;flex:none}
 .sheet select,.sheet input[type=number]{border:1.5px solid #e6d3bd;border-radius:12px;padding:8px;font-size:16px;background:#fff;min-width:0;flex:1}
 button.danger{color:#d0453a!important;border-color:#f0b8b0!important}
+.card .back{background-size:100% 100%;background-color:transparent;border-color:transparent}.card.mhc .back{background-image:url(assets/card_back_mh.webp)}.card.gold .back{border-color:transparent}
 .card.gold .back{background-image:url(assets/card_back_gold.webp);border-color:#ffe9a8;box-shadow:0 0 0 3px #f5c542,0 0 40px rgba(255,210,80,.9);animation:gpulse 1.4s steps(6) infinite}
 .card.gold .back::after,.card.gold .front::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.75) 45%,rgba(255,255,255,0) 60%);background-size:250% 100%;animation:gshine 1.8s steps(18) infinite;pointer-events:none}
 .card.gold .front{box-shadow:0 0 0 2px #fff,0 0 50px rgba(255,215,90,1),0 0 90px rgba(255,180,220,.8)}
@@ -1112,7 +1113,7 @@ img{-webkit-user-drag:none}
 .shgrid .si.on{outline:3px solid #ff8fb1;border-radius:12px}
 .shgrid .tag{position:absolute;top:4px;left:4px;background:#ff8fb1;color:#fff;border-radius:8px;font-size:11px;padding:1px 6px}
 
-/* ===== 🎁 盲盒店・🛋️ 裝潢目錄 ===== */
+/* ===== 🎁 盲盒店・🛋️ 裝潢店 ===== */
 .bbv{position:fixed;inset:0;z-index:99990;background:#fff6ea;display:flex;flex-direction:column;color:#5a4030}
 .bbv .bbh{background:#3b2c22;color:#ffe9c9;padding:12px 14px;display:flex;align-items:center;gap:10px}
 .bbv .bbh b{font-size:17px;flex:1}.bbv .bbh small{display:block;font-size:11px;opacity:.8;font-weight:normal}
@@ -1574,6 +1575,16 @@ button:disabled.act,.row2 button:disabled{opacity:.55}
 #me{--t:#e1ecfb;--m:#c0d6f5;--e:#8aa9da}
 #rankb{--t:#fff3cc;--m:#ffe393;--e:#e8bf4f}
 #isleb{--t:#e1f3ef;--m:#bfe5dc;--e:#86c7b7}
+/* v6.00：豪宅下排（擺設模式、農田）也改麻糬 */
+#mhv .mbar button{background:linear-gradient(var(--t,var(--mo-t)),var(--m,var(--mo-m)))!important;color:var(--mo-x)!important;border:0!important;border-radius:999px!important;font-weight:800;letter-spacing:.06em;box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 -2px 0 rgba(0,0,0,.04),0 3px 0 var(--e,var(--mo-e)),0 5px 7px rgba(90,60,40,.14)!important;transition:transform .08s,box-shadow .08s}
+#mhv .mbar button:active{transform:translateY(2px);box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 1px 0 var(--e,var(--mo-e)),0 2px 3px rgba(90,60,40,.16)!important}
+#mhDone,#mhv .mbar button.on,#mhFeed{--t:#ffe1d6;--m:#ffc0a8;--e:#e88b6c}
+#mhTidy,#mhSweep{--t:#efe5fa;--m:#dbc9f3;--e:#ac93d7}
+#mhTidy.warn{--t:#fde8e6;--m:#f6c9c4;--e:#d99a92}
+#mhAdd,#mhFS,#mhFC{--t:#fff3cc;--m:#ffe393;--e:#e8bf4f}
+#mhRoom,#mhGift,#mhFE{--t:#fde6ee;--m:#f8c6d6;--e:#e392ad}
+#mhExp,#mhWalk,#mhFW,#mhFH{--t:#e1f3ef;--m:#bfe5dc;--e:#86c7b7}
+#mhNote,#mhBook,#mhFL,#mhEdit{--t:#e1ecfb;--m:#c0d6f5;--e:#8aa9da}
 #qbI,#qbH,.qquick{--t:#e1ecfb;--m:#c0d6f5;--e:#8aa9da}
 .camb,#camh{--t:#e1f3ef;--m:#bfe5dc;--e:#86c7b7}
 .hud{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;gap:6px!important;overflow:visible}
@@ -1587,23 +1598,47 @@ button:disabled.act,.row2 button:disabled{opacity:.55}
 /* v5.14：豪宅左下＋－到右下上下左右之間是一整條看不見的框，會擋住下面的東西（碗、菜圃點不到）→ 框本身不吃點擊，只有按鈕吃；會走動的毛孩／客人／居民各自一層，走路時不用重畫整個房子（比較不燙） */
 #mhv .mzm{pointer-events:none!important}#mhv .mzm button{pointer-events:auto!important}
 #mhv .mpet,#mhv .mguest,#mhv .mnpc{will-change:transform}
+
+/* 🛋️ v6.00 裝潢店 */
+.dctab.dct6{flex-wrap:wrap}.dctab.dct6 button{flex:1 1 30%;padding:6px 2px;font-size:12.5px}.dctab .mhz{background:#fff3c4}.dctab .mhz.on{background:#ffd75a}
+.si .scr{position:absolute;left:6px;top:6px;font-style:normal;font-size:10.5px;font-weight:900;color:#fff;border-radius:999px;padding:1px 7px;z-index:2}
+.mhzc{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.mhzc button{flex:none;border:2px solid #e8cfa8;border-radius:999px;background:#fffaf0;padding:4px 10px;font-size:12.5px;white-space:nowrap}.mhzc button.on{background:#ffd75a;border-color:#e0b040}
+.mhzg .si{cursor:default}.mhzg .si.lock .pv{opacity:.55;filter:grayscale(.3)}.mhzg .si .pv{object-fit:contain}
+/* 🏝️ v6.00 新小島：一整張 941×1672 圖，照寬度放、貼底，上面空的地方用天空鏡射補 */
+.imap.n3{aspect-ratio:941/1672;width:min(100%,calc(100dvh * 941 / 1672));top:auto;bottom:0}
+.imap.n3 #things{top:0;height:100%}
+.isea.n3{width:min(100%,calc(100dvh * 941 / 1672));height:calc(100dvh - min(100vw,calc(100dvh * 941 / 1672)) * 1672 / 941 + 2px)}
+.h3{position:absolute;cursor:pointer}.h3>img{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
+.h3.e.pick{border-radius:40%;box-shadow:0 0 0 3px rgba(255,255,255,.9),0 0 18px 6px rgba(255,214,90,.95);animation:pick3 1.1s ease-in-out infinite}
+@keyframes pick3{0%,100%{opacity:1}50%{opacity:.45}}
+.claim3{position:absolute;transform:translate(-50%,-100%);cursor:pointer;container-type:inline-size;filter:drop-shadow(0 1px 1px rgba(80,45,15,.3))}.claim3>img{display:block;width:100%;height:auto;pointer-events:none}.claim3>span{position:absolute;left:6%;right:22%;top:30%;bottom:12%;display:flex;align-items:center;justify-content:center;color:#8a6040;font-weight:900;font-size:21cqw;white-space:nowrap;letter-spacing:.04em}
+.claim3.pick{filter:drop-shadow(0 0 4px #ffd75a) drop-shadow(0 0 2px #fff);animation:pick3 1.1s ease-in-out infinite}
+.islebtn.mv3{background:#ffd75a;color:#6b4a35}
+#crenew,#cm2{display:none!important}
+#isleb{display:none!important}
+.p3g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0;max-height:58vh;overflow-y:auto;padding:2px}
+.p3c{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border:2px solid #e8d6bf;border-radius:14px;background:#fffaf0;font-size:12px;color:#6b4a35}
+.p3c img{width:100%;height:78px;object-fit:contain}
+.p3c small{font-size:11px;color:#3f9b74;font-weight:700}
+.p3c.me{border-color:#f0a35e;background:#fff1de}.p3c.me small{color:#d9792b}
+.p3c.no{opacity:.42;filter:grayscale(.7)}.p3c.no small{color:#a08a78}   /* v6.00：拿掉都更（房子外型固定） */
 </style>
 </head>
 <body>
 <!-- ===== 小島 ===== -->
 <div class="stage island" id="island">
   <div class="iback" id="iback"></div>
-  <div class="isea" id="isea"></div>
+  <div class="isea n3" id="isea"></div>
   <div class="wx" id="wx"></div>
-  <div class="imap" id="imap">
+  <div class="imap n3" id="imap">
   <div class="izoom" id="izoom">
-  <img class="bg" data-p="dawn" src="assets/island2_dawn.webp" alt="">
-  <img class="bg" data-p="day" src="assets/island2_day.webp" alt="">
-  <img class="bg" data-p="sunset" src="assets/island2_sunset.webp" alt="">
-  <img class="bg" data-p="night" src="assets/island2_night.webp" alt="">
+  <img class="bg" data-p="dawn" src="assets/isle3/base_dawn.webp" alt="">
+  <img class="bg" data-p="day" src="assets/isle3/base_day.webp" alt="">
+  <img class="bg" data-p="sunset" src="assets/isle3/base_sunset.webp" alt="">
+  <img class="bg" data-p="night" src="assets/isle3/base_night.webp" alt="">
   <div id="things"></div>
   </div>
-  <button class="izreset" id="izreset" aria-label="還原大小">⤢ 還原</button>
+  <button class="izreset" id="izreset" aria-label="還原大小"><img src="assets/icon_reset.webp" alt="" style="width:16px;height:16px;vertical-align:-3px;margin-right:3px">還原</button>
   <button class="circle camb camtop" id="cami" aria-label="拍照">📷</button>
   <div class="irows"><div class="trow"><div class="ticker" id="ticker" role="button" aria-label="島上動態"></div></div><div class="bar" id="bar"><button data-p="auto">自動</button><button data-p="dawn">清晨</button><button data-p="day">白天</button><button data-p="sunset">日落</button><button data-p="night">夜晚</button></div></div>
   </div>
@@ -1613,7 +1648,7 @@ button:disabled.act,.row2 button:disabled{opacity:.55}
     <button class="circle" id="bell" aria-label="通知">🔔<span class="badge" id="belln"></span></button>
     <button class="circle" id="tix" aria-label="任務與抽卡">🎟️<span class="badge" id="tixn">0</span></button>
     <button class="circle" id="me" aria-label="我的設定"></button></div></div>
-  <div class="pickbar hidden" id="pickbar">點一塊「＋」空地蓋房子<button id="pickcancel">取消</button></div>
+  <div class="pickbar hidden" id="pickbar">點一間「可認領」的房子<button id="pickcancel">取消</button></div>
   <div class="ibot"><div class="inote" id="inote"></div></div>
   </div>
 </div>
@@ -2433,27 +2468,27 @@ const HOUSE_W=150,LOT_W=110,SHOP_IMG=true,SHOP_SC=1.25,MH_SC=1.3,houseW=h=>HOUSE
 function taipeiHour(){try{return +new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Taipei',hour:'numeric',hour12:false}).format(new Date())%24}catch(e){return new Date().getHours()}}
 function autoPeriod(){const h=taipeiHour();return h>=5&&h<7?'dawn':h>=7&&h<17?'day':h>=17&&h<19?'sunset':'night'}
 const period=()=>mode==='auto'?autoPeriod():mode;
-const ipct=(x,y)=>({left:(x/1024*100)+'%',top:(y/1536*100)+'%'});
+const ipct=(x,y)=>ISLE!=='out'?{left:x/941*100+'%',top:y/1672*100+'%'}:{left:(x/1024*100)+'%',top:(y/1536*100)+'%'};   // v6.00：主島換成新圖（941×1672），外島照舊
 
 
 // v2.65：🏝️ 島主管理：照最後上線排，搬到外島／搬回主島
 function adminIsleSec(d){const H=(d.houses||[]).filter(h=>!isSpecialH(h)),P=d.players||[],now=Date.now();
   const L=H.map(h=>{const M=P.filter(p=>p.houseId===h.id),s=Math.max(0,...M.map(p=>+p.seen||0));return {h,s,M}}).sort((a,b)=>a.s-b.s);
-  const usedS=new Set(H.map(h=>+h.slot)),freeMain=SLOTS.map((s,i)=>i).filter(i=>i!==SHOP_SLOT&&i!==CENTER_SLOT&&!usedS.has(i)),freeOut=OSLOTS.map((s,i)=>OUT_BASE+i).filter(i=>!usedS.has(i));
+  const usedS=new Set(H.map(h=>+h.slot)),freeMain=H3.map((_,i)=>S3+i).filter(i=>!usedS.has(i)),nR3=H.filter(need3).length;
   const ago2=t=>!t?'很久以前':(()=>{const d2=Math.floor((now-t)/86400e3);return d2<1?'今天':d2+' 天前'})();
-  return `<div class="sec adm"><h4>🏝️ 外島<span>主島空地 ${freeMain.length}・外島空地 ${freeOut.length}</span></h4><p class="lead" style="font-size:12px">照「全家最後一次上線」排，最久沒來的在最上面。外島的家會冬眠（不會餓、不長便便、小偷不去），只有島主能搬回主島。</p>
-    <div class="islelist">${L.map(({h,s,M})=>{const out=+h.slot>=OUT_BASE;return `<div class="frow"><span><b>${esc(h.name)}</b>${out?' <i class="islet">外島</i>':''}<small style="display:block;color:var(--soft)">${M.length} 人・最後上線：${ago2(s)}</small></span>${out?`<button data-imain="${h.id}">搬回主島</button>`:`<button data-iout="${h.id}">搬到外島</button>`}</div>`}).join('')}</div></div>`}
+  return `<div class="sec adm"><h4>🏝️ 島上的家<span>空房子 ${freeMain.length}・還沒自己選 ${nR3}</span></h4><p class="lead" style="font-size:12px">照「全家最後一次上線」排，最久沒來的在最上面。沒有外島了：大家都在主島，還沒自己選的家是系統隨機排的，有人選走那間就會被自動換到別間。</p>
+    <div class="islelist">${L.map(({h,s,M})=>{const nd=need3(h),out=!is3(h.slot);return `<div class="frow"><span><b>${esc(h.name)}</b>${out?' <i class="islet">沒位置</i>':nd?' <i class="islet">還沒自己選</i>':''}<small style="display:block;color:var(--soft)">${M.length} 人・最後上線：${ago2(s)}</small></span><button data-imain="${h.id}">${nd?'幫他選':'換房子'}</button></div>`}).join('')}</div></div>`}
 function adminIsleBind(d){const S=$('#sheet'),H=(d.houses||[]).filter(h=>!isSpecialH(h)),used=()=>new Set(H.map(h=>+h.slot));
   const mv=async(id,slot,btn,msg)=>{btn.disabled=true;try{await adminCall('adminMoveHouse',{houseId:id,slot});const h=H.find(x=>x.id===id);if(h)h.slot=slot;const hh=house(id);if(hh)hh.slot=slot;toast(msg);sync(true);adminSheet()}catch(e){btn.disabled=false;toast(e.message)}};
   S.querySelectorAll('[data-iout]').forEach(b=>b.onclick=()=>{const h=H.find(x=>x.id===b.dataset.iout),u=used(),f=OSLOTS.map((s,i)=>OUT_BASE+i).find(i=>!u.has(i));if(f==null)return toast('外島滿了');if(!armBtn(b,`確定把「${h.name}」搬到外島？`))return;mv(h.id,f,b,`「${h.name}」搬到外島了 🏝️`)});
-  S.querySelectorAll('[data-imain]').forEach(b=>b.onclick=()=>{const h=H.find(x=>x.id===b.dataset.imain),u=used(),F=SLOTS.map((s,i)=>i).filter(i=>i!==SHOP_SLOT&&i!==CENTER_SLOT&&!u.has(i));if(!F.length)return toast('主島沒有空地了，先把別家搬到外島');
-    openModal(`<h3>🏡 「${esc(h.name)}」搬回主島</h3><p class="lead">選一塊空地（號碼是主島上由上往下的順序）</p><div class="xcpl">${F.sort((a,c)=>SLOTS[a][1]-SLOTS[c][1]).map(i=>`<button data-ito="${i}">第 ${i+1} 塊地</button>`).join('')}</div><div class="row2"><button id="ibk">← 回去</button></div>`);
-    $('#ibk').onclick=adminSheet;$('#sheet').querySelectorAll('[data-ito]').forEach(x=>x.onclick=()=>mv(h.id,+x.dataset.ito,x,`「${h.name}」搬回主島了 🏡`))})}
+  S.querySelectorAll('[data-imain]').forEach(b=>b.onclick=()=>{const h=H.find(x=>x.id===b.dataset.imain),F=H3.map((_,i)=>S3+i).filter(i=>{const o=H.find(x=>+x.slot===i);return i!==+h.slot&&(!o||need3(o))});if(!F.length)return toast('沒有可以換的房子了');
+    openModal(`<h3>🏡 幫「${esc(h.name)}」選房子</h3><p class="lead">空房子、或還沒自己選的家住的房子都可以（那家會被換到別間）</p><div class="xcpl">${F.map(i=>`<button data-ito="${i}"><img src="${h3img(i-S3,isMH(h),'day')}" alt="" style="width:56px;display:block;margin:0 auto">第 ${i-S3+1} 棟</button>`).join('')}</div><div class="row2"><button id="ibk">← 回去</button></div>`);
+    $('#ibk').onclick=adminSheet;$('#sheet').querySelectorAll('[data-ito]').forEach(x=>x.onclick=()=>mv(h.id,+x.dataset.ito,x,`「${h.name}」選好房子了 🏡`))})}
 // ================= 🏝️ 外島（v2.65）：島主把沒在玩的家搬過來，冬眠中（不會餓、不長便便、小偷不來），只有島主能搬回主島 =================
 const OUT_BASE=100,OSLOTS=[[253,277],[550,202],[861,317],[144,479],[536,533],[901,527],[185,743],[847,756],[503,858],[104,986],[888,986],[307,1169],[712,1135]];
 let ISLE='main';
-const isOutH=h=>!!h&&+h.slot>=OUT_BASE,outPets=p=>isOutH(house(p&&p.houseId));
-function goIsle(w){ISLE=w;sfx&&sfx('tap');renderIsland();const z=$('#izoom');if(z&&z.style)z.style.transform='';}
+const isOutH=h=>!!h&&+h.slot>=OUT_BASE&&+h.slot<200,outPets=p=>isOutH(house(p&&p.houseId));
+function goIsle(w){ISLE='main';sfx&&sfx('tap');renderIsland();const z=$('#izoom');if(z&&z.style)z.style.transform='';}
 function renderOuter(box,p){const OH=DB.houses.filter(h=>!isSpecialH(h)&&isOutH(h)&&OSLOTS[+h.slot-OUT_BASE]);
   OH.sort((a,b)=>OSLOTS[a.slot-OUT_BASE][1]-OSLOTS[b.slot-OUT_BASE][1]).forEach(h=>{const [x,y]=OSLOTS[+h.slot-OUT_BASE];
     const el=document.createElement('div');el.className='thing';el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label',h.name);
@@ -2462,6 +2497,73 @@ function renderOuter(box,p){const OH=DB.houses.filter(h=>!isSpecialH(h)&&isOutH(
     const z=document.createElement('div');z.className='bubble';z.textContent='💤';Object.assign(z.style,ipct(x+42,y-150),{zIndex:2001});box.appendChild(z)});
   const bt=document.createElement('button');bt.className='islebtn';bt.innerHTML='<img src="assets/icon_home.webp" alt="">回主島';Object.assign(bt.style,ipct(780,1265),{zIndex:3000});bt.onclick=e=>{e.stopPropagation();goIsle('main')};box.appendChild(bt);
   if(!OH.length){const n=document.createElement('div');n.className='islenote';n.textContent='外島現在沒有人住，大家都在主島玩 🏝️';Object.assign(n.style,ipct(512,700),{zIndex:2500});box.appendChild(n)}}
+// ================= 🏝️ v6.00 新小島：一整張 941×1672 的圖（tools/isle3），17 棟房子用「認領」的（slot 200～216），不能選外型 =================
+// base_<天色>＝全部熄燈；有人住＝貼那棟的亮燈圖 h<k>；豪宅＝貼那棟的豪宅圖 m<k>（都從同一張圖剪下來，位置對得上）
+const I3W=941,I3H=1672,S3=200,S3N=17;
+const H3=[[[515,465,620,552],[498,449,638,570],[500,430,646,561]],[[315,505,430,605],[298,489,448,623],[300,475,446,611]],[[180,545,280,665],[163,528,298,683],[160,520,298,671]],[[708,525,808,620],[691,508,826,638],[693,500,831,631]],[[568,570,678,665],[551,553,696,683],[560,550,688,676]],[[422,630,533,730],[405,613,551,748],[415,614,546,741]],[[110,725,207,810],[93,708,225,828],[85,675,221,816]],[[238,700,350,800],[221,683,368,818],[230,680,358,809]],[[487,745,578,840],[470,728,596,858],[467,725,594,846]],[[612,720,725,810],[595,703,743,828],[607,680,744,818]],[[760,685,858,800],[743,668,876,818],[757,645,886,806]],[[172,805,280,895],[157,788,295,913],[155,770,284,901]],[[298,815,392,905],[282,798,410,923],[285,790,404,916]],[[558,815,650,895],[541,798,668,913],[548,803,674,911]],[[708,815,810,915],[691,798,828,933],[700,790,821,921]],[[82,885,188,990],[65,869,206,1008],[67,845,198,1001]],[[762,900,870,995],[745,883,888,1013],[745,875,881,1006]]];   // 每棟：[一般房子框, 亮燈圖位置, 豪宅圖位置]（x0,y0,x1,y1）
+const is3=s=>+s>=S3&&+s<S3+S3N,isOld3=h=>!!h&&!isSpecialH(h)&&!is3(h.slot),need3=h=>!!h&&!isSpecialH(h)&&(+h.r3===1||!is3(h.slot));   // v6.00：r3＝系統先隨機排的、還沒自己選
+const F3={shop:[100,1025,255,1210],shop2:[245,1000,400,1180],center:[400,995,548,1150],arc:[560,1010,672,1165],deco:[672,1020,858,1200],park:[300,1195,650,1340]};
+const p3=(x,y)=>({left:x/I3W*100+'%',top:y/I3H*100+'%'}),box3=b=>({left:b[0]/I3W*100+'%',top:b[1]/I3H*100+'%',width:(b[2]-b[0])/I3W*100+'%',height:(b[3]-b[1])/I3H*100+'%'});
+const isMH=h=>!!(h&&h.mh&&typeof h.mh==='object'),h3img=(k,mh,p)=>`assets/isle3/${mh?'m':'h'}${k}_${p||'day'}.webp`;
+const h3pos=h=>{if(!h)return null;if(is3(h.slot)){const b=H3[h.slot-S3][0];return {x:(b[0]+b[2])/2,y:b[3]}}return null};
+const f3pos=k=>{const b=F3[k];return {x:(b[0]+b[2])/2,y:b[3]}};
+function renderMain3(box,p,used,hungry){
+  const bub=(t,x,y,cls,html)=>{const b=document.createElement('div');b.className=cls||'bubble';if(html)b.innerHTML=html;else b.textContent=t;Object.assign(b.style,p3(x,y),{zIndex:cls==='bubble'||!cls?2001:2002});box.appendChild(b)};
+  H3.forEach(([b,hb,mb],k)=>{const slot=S3+k,h=used.get(slot),mh=isMH(h),r=mh?mb:hb,cx=(b[0]+b[2])/2,top=r[1];
+    const el=document.createElement('div');el.className='h3'+(h?'':' e')+(!h&&picking?' pick':'');el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label',h?h.name:'空房子，可以認領');
+    Object.assign(el.style,box3(h?r:b),{zIndex:b[3]});if(h)el.innerHTML=`<img src="${h3img(k,mh,p)}" alt="" draggable="false">`;
+    el.onclick=()=>h?openHome(h.id):lotClick(slot);box.appendChild(el);
+    if(!h){const lb=document.createElement('div');lb.className='claim3'+(picking?' pick':'');lb.innerHTML='<img src="assets/claim3.webp" alt=""><span>可認領</span>';Object.assign(lb.style,p3(cx,b[3]+6),{zIndex:b[3]+1,width:(SIGN_W*SG3*.78/I3W*100)+'%'});lb.onclick=()=>lotClick(slot);box.appendChild(lb);return}
+    {const s=signEl(h.name,cx,b[3]-12,isFamily(h.id)?'mine':'',h);s.style.zIndex=b[3]+1;box.appendChild(s)}
+    const sw=SIGN_W*SG3*(mh?SIGN_K.mh:SIGN_K['']).w/2;
+    if(hasF2(h)){const t=document.createElement('div');t.className='f2tag';t.textContent='民宿';Object.assign(t.style,p3(cx+sw-4,b[3]-12),{zIndex:b[3]+2});box.appendChild(t)}
+    if(hasFarm(h)){const t=document.createElement('div');t.className='f2tag farm';t.innerHTML='<img src="assets/icon_farm.webp" alt="">';Object.assign(t.style,p3(cx-sw+4,b[3]-12),{zIndex:b[3]+2});box.appendChild(t)}
+    if(guestsOf(h.id).length)bub('🐾',cx-30,top+8);
+    if(demonShown(h))bub('',cx,top+10,'ibub demonb','<img src="assets/demon_head.webp" alt="">餓魔出沒！');
+    else if(hungry.has(h.id))bub('',cx,top+10,'ibub',`<img src="${petHead(hungry.get(h.id))}" alt="">肚子餓了🍖`);
+    if(petsOf(h.id).some(pp=>isBirthday(pp.birthday)))bub('🎂',cx+30,top+8)});
+  const fac=(k,name,cls,go)=>{const b=F3[k],cx=(b[0]+b[2])/2,el=document.createElement('div');el.className='h3 fac';el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label',name);
+    Object.assign(el.style,box3(b),{zIndex:b[3]});el.onclick=go;box.appendChild(el);if(cls!=null)box.appendChild(signEl(name,cx,b[3]-8,cls,null,k));return {x:cx,y:b[1]}};
+  fac('shop','毛毛商店','shop',()=>shopSheet());
+  {const sh=house(SHOP_ID),sp=fac('shop2','毛二街','shop2',()=>sh?openHome(SHOP_ID):toast('毛二街還在裝潢中，等島主更新後端 🛠️'));
+    if(sh&&(guestsOf(SHOP_ID).length||workersAt(SHOP_ID).length))bub('🐾',sp.x-30,sp.y+30);if(sh&&jobOpen('shop').length)bub('📋',sp.x+30,sp.y+30)}
+  {const sp=fac('center','島民中心','center',openCenter);jobBubbles(box,'center',sp,-20)}
+  {const sp=fac('arc','玩個毛','center',openArcade);jobBubbles(box,'arcade',sp,-20)}
+  fac('deco','裝潢店','shop',()=>decoStore());
+  {const pk=house(PARK_ID),sp=fac('park','毛毛公園',null,()=>pk?openHome(PARK_ID):toast('公園還在整理中，等島主更新後端'));
+    {const s=signEl('毛毛公園',(F3.park[0]+F3.park[2])/2,1262,'center',null,'park');box.appendChild(s)}
+    if(pk&&(guestsOf(PARK_ID).length||workersAt(PARK_ID).length))bub('🐾',sp.x-40,sp.y+40);if(pk&&jobOpen('park').length)bub('📋',sp.x+40,sp.y+40)}
+  if(need3(myHouse())&&!picking){const bt=document.createElement('button');bt.className='islebtn mv3';bt.innerHTML='<img src="assets/icon_home.webp" alt="">選房子';Object.assign(bt.style,p3(470,1395),{zIndex:3000});bt.onclick=e=>{e.stopPropagation();pick3()};box.appendChild(bt)}
+}
+// 舊的家（slot 0～15）：小島改版後還沒選新房子 → 第一次進來問一次，可以先不選（小島上看不到，按「選新家」再選）
+let ASK3=false;
+function ask3(){if(ASK3||picking||ISLE==='out'||!need3(myHouse())||!$('#modal').classList.contains('hidden'))return;ASK3=true;const h=myHouse(),mh=isMH(h);
+  openModal(`<div style="text-align:center"><img src="${is3(h.slot)?h3img(h.slot-S3,mh,'day'):'assets/isle3/h5_day.webp'}" alt="" style="width:110px"><h3>小島改版了！</h3><p class="lead">島上的房子都換成新的了，${is3(h.slot)?'系統先幫你家隨機排了一間。':'你家還沒有位置。'}<br>現在可以自己挑一間喜歡的${mh?'豪宅':'房子'}，<br>還沒被選走的都可以選，先搶先贏！<br>家裡的毛孩和東西都會一起搬過去。</p></div><div class="row2"><button data-close>等一下</button><button class="primary" id="a3go">去選${mh?'豪宅':'房子'}</button></div>`);
+  $('#a3go').onclick=()=>{closeModal();pick3()}}
+function pick3(){const h=myHouse();if(!h)return;const mh=isMH(h),occ=new Map(DB.houses.filter(x=>!isSpecialH(x)).map(x=>[+x.slot,x]));
+  const T=H3.map((_,i)=>{const s=S3+i,o=occ.get(s),me=o&&o.id===h.id,ok=!o||me||+o.r3===1;
+    return `<button class="p3c${me?' me':''}${ok?'':' no'}" data-p3="${s}"${ok?'':' disabled'}><img src="${h3img(i,mh,'day')}" alt="" loading="lazy"><b>第 ${i+1} 棟</b><small>${me?'你家現在':ok?'可以選':'已經有人選了'}</small></button>`}).join('');
+  openModal(`<h3>選一間${mh?'豪宅':'房子'}</h3><p class="lead" style="font-size:13px">還沒被選走的都可以選，先搶先贏。<br>選好系統會自動幫大家調整位置。</p><div class="p3g">${T}</div><div class="row2"><button data-close>先不選</button></div>`);
+  $('#modal').querySelectorAll('[data-p3]').forEach(b=>b.onclick=()=>move3(+b.dataset.p3))}
+function move3(slot){const h=myHouse();if(!h)return;const mh=isMH(h),same=+h.slot===slot;
+  openModal(`<div style="text-align:center"><img src="${h3img(slot-S3,mh,'day')}" alt="" style="width:150px"><h3>${same?'就住現在這一間？':'搬到這一間？'}</h3><p class="lead">選好之後就不能自己換了喔</p></div><div class="err" id="m3e"></div><div class="row2"><button id="m3b">← 再看看</button><button class="primary" id="m3y">就是這間！</button></div>`);
+  $('#m3b').onclick=pick3;
+  $('#m3y').onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{const from=+h.slot,r=await call('pick3',Object.assign(cred(),{houseId:h.id,slot}));const o=DB.houses.find(x=>x.id!==h.id&&+x.slot===slot);if(o)o.slot=from;const hh=house(h.id);if(hh){hh.slot=slot;hh.r3=0;if(r&&r.style)hh.style=r.style}picking=false;closeModal();sfx&&sfx('levelup');renderIsland();toast('選好了！歡迎來到新家 🏡');sync(true)}catch(x){$('#m3e').textContent=x.message;b.disabled=false}}}
+// 📷 拍照：新小島（畫 848×1272，從圖的 y=130 開始切）
+async function shot3(x,W,H,FONT){const pr=period(),k=W/I3W,Y0=Math.max(0,Math.min(I3H-H/k,130)),T=(px,py)=>[px*k,(py-Y0)*k];
+  const bg=await loadImg(`assets/isle3/base_${pr}.webp`);if(bg){const q=bg.naturalWidth/I3W;x.drawImage(bg,0,Y0*q,I3W*q,H/k*q,0,0,W,H)}
+  const used=new Map(DB.houses.filter(h=>!isSpecialH(h)).map(h=>[+h.slot,h])),S=[];
+  for(let i=0;i<S3N;i++){const h=used.get(S3+i);if(!h)continue;const mh=isMH(h),r=H3[i][mh?2:1],b=H3[i][0],im=await loadImg(h3img(i,mh,pr));
+    if(im){const [a,c]=T(r[0],r[1]);x.drawImage(im,a,c,(r[2]-r[0])*k,(r[3]-r[1])*k)}S.push({n:h.name,x:(b[0]+b[2])/2,y:b[3]-10,sk:signKind('',h),mine:isFamily(h.id),c:isFamily(h.id)?'#b4401a':'#6b3f1d'})}
+  [['shop','毛毛商店','#7a4a00'],['shop2','毛二街','#5a3a8a'],['center','島民中心','#3f6b2a'],['arc','玩個毛','#7a3f8a'],['deco','裝潢店','#7a4a00']].forEach(([f,n,c])=>{const p=f3pos(f);S.push({n,x:p.x,y:p.y-8,sk:f,c})});
+  {const p=f3pos('park');S.push({n:'毛毛公園',x:p.x,y:1262,sk:'park',c:'#3f6b2a'})}
+  const SI={};for(const k of Object.keys(SIGN_K))SI[k]=await loadImg(`assets/sign${k?'_'+k:''}.webp`);
+  S.forEach(o=>{const im=SI[o.sk]||SI[''],SK=SIGN_K[o.sk]||SIGN_K[''],sw=SIGN_W*SG3*SK.w*k,sh=im?sw*im.naturalHeight/im.naturalWidth:sw*.64,[cx,t0]=T(o.x,o.y),top=t0-sh*signTY(SK)/100;
+    if(im){x.save();if(o.mine){x.shadowColor='rgba(255,140,80,.95)';x.shadowBlur=10}x.drawImage(im,cx-sw/2,top,sw,sh);x.restore()}
+    const fs=W*signFs(o.n)*SG3*1024/I3W/100,L=signLines(o.n),cy=top+sh*(SK.b[1]+SK.b[3])/200;x.font=`bold ${fs}px ${FONT}`;x.fillStyle=o.c;x.textAlign='center';x.textBaseline='middle';
+    L.forEach((t,j)=>x.fillText(t,cx,cy+(j-(L.length-1)/2)*fs*1.12))})}
+// 🎨 裝潢店（取代遊樂小舖）
+function decoStore(){typeof decoShop==='function'?decoShop():toast('裝潢店準備中')}
 function hungryOnIsland(){
   const th=taipeiHour(),quiet=th>=23||th<8,L=[];
   DB.houses.forEach(h=>{if(isSpecialH(h)||demonShown(h))return;const ps=petsOf(h.id).filter(isHungry);if(!ps.length)return;ps.sort((a,b)=>hungerH(b)-hungerH(a));L.push({h,p:ps[0],mine:isFamily(h.id)})});
@@ -2470,8 +2572,8 @@ function hungryOnIsland(){
 // ================= 🎄 v3.68 聖誕佈置（台灣時間 12 月整個月）=================
 const XMS=()=>{if(window.XMS_FORCE!=null)return !!window.XMS_FORCE;const d=new Date(Date.now()+8*3600e3);return d.getUTCMonth()===11};
 const XT_STAGE=[0,20,60,100],xtStage=()=>{const E=typeof xmEv==='function'&&xmEv(),n=E?E.total:0;let k=0;XT_STAGE.forEach((t,i)=>{if(n>=t)k=i});return k};
-const XISLE=[['snowman',618,840,75],['gifts',483,895,65],['tree',845,905,65],['lamp',802,455,45],['snowball',466,360,58],['candy',259,720,50],['sleigh',750,1265,112],['lantern',129,1205,42]];
-function xmIsleDeco(box){if(!XMS()||ISLE==='out')return;XISLE.forEach(([k,x,y,w])=>{const el=document.createElement('div');el.className='xdeco';el.innerHTML=`<img src="assets/xmd_${k}.webp" alt="">`;Object.assign(el.style,ipct(x,y),{width:(w/1024*100)+'%',zIndex:y});box.appendChild(el)})}
+const XISLE=[['snowman',300,990,62],['gifts',650,990,54],['tree',625,425,52],['snowball',872,655,46],['candy',48,872,40],['sleigh',860,1290,92],['lantern',78,1300,34]];   // v6.00：新小島座標（941×1672）
+function xmIsleDeco(box){if(!XMS()||ISLE==='out')return;XISLE.forEach(([k,x,y,w])=>{const el=document.createElement('div');el.className='xdeco';el.innerHTML=`<img src="assets/xmd_${k}.webp" alt="">`;Object.assign(el.style,ipct(x,y),{width:(w/(ISLE==='out'?1024:I3W)*100)+'%',zIndex:y});box.appendChild(el)})}
 const XPARK={tree:[845,1255,210],deco:[['snowman',360,1210,64],['lamp',650,760,40],['gifts',300,700,58],['snowball',980,1300,50],['candy',140,1170,44],['sleigh',1400,1340,96],['lantern',1180,900,36]]};
 function xmParkDeco(){const L=$('#pkv .pkl');if(!L)return;L.querySelectorAll('.xdeco').forEach(e=>e.remove());if(!XMS())return;
   XPARK.deco.forEach(([k,x,y,w])=>{const el=document.createElement('div');el.className='xdeco';el.innerHTML=`<img src="assets/xmd_${k}.webp" alt="" draggable="false">`;Object.assign(el.style,pkPct(x,y),{width:w/PKM.W*100+'%',zIndex:y});L.appendChild(el)});
@@ -2482,60 +2584,25 @@ function xtSheet(){const E=typeof xmEv==='function'&&xmEv(),n=E?E.total:0,st=xtS
   openModal(`<div style="text-align:center"><img src="assets/xm_bigtree${st}.webp" alt="" style="width:150px"><h3>公園的大聖誕樹</h3><p class="lead">${E?`全島已經送出 <b>${n}</b> 份聖誕禮物`:'聖誕送禮活動還沒開始'}<br>${nx!=null?`送到 ${nx} 份，樹會${st===2?'亮起來':'多掛一些裝飾'}`:'樹已經全部亮起來了！謝謝大家'}</p></div><div class="row2"><button class="primary" data-close>好</button></div>`)}
 
 function renderIsland(){
-  const p=period(),IB=ISLE==='out'?'isle2':XMS()?'island3':'island2';
-  document.querySelectorAll('#island .bg').forEach(b=>{const s=`assets/${IB}_${b.dataset.p}.webp`;if(b.getAttribute('src')!==s)b.setAttribute('src',s);b.classList.toggle('on',b.dataset.p===p)});$('#iback').style.backgroundImage=`url(assets/${IB}_${p}.webp)`;$('#isea').style.backgroundImage=`url(assets/${IB}_${p}.webp)`;
+  const p=period(),IB=ISLE==='out'?'isle2_':'isle3/base_',n3=ISLE!=='out';$('#imap').classList.toggle('n3',n3);$('#isea').classList.toggle('n3',n3);
+  document.querySelectorAll('#island .bg').forEach(b=>{const s=`assets/${IB}${b.dataset.p}.webp`;if(b.getAttribute('src')!==s)b.setAttribute('src',s);b.classList.toggle('on',b.dataset.p===p)});$('#iback').style.backgroundImage=`url(assets/${IB}${p}.webp)`;$('#isea').style.backgroundImage=`url(assets/${IB}${p}.webp)`;
   document.querySelectorAll('#bar button').forEach(b=>b.classList.toggle('on',b.dataset.p===mode));
-  const box=$('#things');box.innerHTML='';xmIsleDeco(box);if(ISLE==='out')renderOuter(box,p);else{const used=new Map(DB.houses.filter(h=>!isSpecialH(h)).map(h=>[h.slot,h]));const hungry=hungryOnIsland();
-  SLOTS.map((s,i)=>({s,i})).filter(o=>(o.i!==SHOP_SLOT&&o.i!==CENTER_SLOT)||used.has(o.i)).sort((a,b)=>a.s[1]-b.s[1]).forEach(({s:[x,y],i})=>{
-    const h=used.get(i);const el=document.createElement('div');el.className='thing'+(!h&&picking?' pick':'');
-    el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label',h?h.name:'空地，可以蓋房子');
-    Object.assign(el.style,ipct(x,y),{width:((h?houseW(h):LOT_W)/1024*100)+'%',zIndex:y});
-    el.innerHTML=`<img src="${h?hsrc(h.style,p):`assets/empty_lot_${p}.webp`}" alt="">`;
-    el.onclick=()=>h?openHome(h.id):lotClick(i);
-    box.appendChild(el);
-    if(h)box.appendChild(signEl(h.name,x,y,isFamily(h.id)?'mine':'',h));
-    else{const lb=document.createElement('div');lb.className='label lot';lb.textContent='＋';Object.assign(lb.style,ipct(x,y+6),{zIndex:2000});box.appendChild(lb)}
-    if(h&&hasF2(h)){const t=document.createElement('div');t.className='f2tag';t.textContent='民宿';Object.assign(t.style,ipct(x+SIGN_W/2-6,y-SIGN_UP-4),{zIndex:y+2});box.appendChild(t)}
-    if(h&&hasFarm(h)){const t=document.createElement('div');t.className='f2tag farm';t.innerHTML='<img src="assets/icon_farm.webp" alt="">';Object.assign(t.style,ipct(x-SIGN_W/2+6,y-SIGN_UP-4),{zIndex:y+2});box.appendChild(t)}
-    if(h&&guestsOf(h.id).length){const gb=document.createElement('div');gb.className='bubble';gb.textContent='🐾';Object.assign(gb.style,ipct(x-40,y-150),{zIndex:2001});box.appendChild(gb)}
-    if(h&&demonShown(h)){const gb=document.createElement('div');gb.className='ibub demonb';gb.innerHTML='<img src="assets/demon_head.webp" alt="">餓魔出沒！';Object.assign(gb.style,ipct(x,y-135),{zIndex:2002});box.appendChild(gb)}
-    else if(h&&hungry.has(h.id)){const hp2=hungry.get(h.id);{const gb=document.createElement('div');gb.className='ibub';gb.innerHTML=`<img src="${petHead(hp2)}" alt="">肚子餓了🍖`;Object.assign(gb.style,ipct(x,y-135),{zIndex:2002});box.appendChild(gb)}}
-    if(h&&petsOf(h.id).some(pp=>isBirthday(pp.birthday))){const bb=document.createElement('div');bb.className='bubble';bb.textContent='🎂';Object.assign(bb.style,ipct(x+40,y-150),{zIndex:2001});box.appendChild(bb)}
-  });
-  {const sp=SHOP_POS,el=document.createElement('div');el.className='thing';el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label','毛毛商店');
-    Object.assign(el.style,ipct(sp.x,sp.y),{width:(HOUSE_W*SHOP_SC/1024*100)+'%',zIndex:sp.y});el.innerHTML=`<img src="assets/${SHOP_IMG?'shop':'house'+sp.style}_${p}.webp" alt="" onerror="this.src='assets/house${sp.style}_${p}.webp'">`;el.onclick=()=>shopSheet();box.appendChild(el);
-    box.appendChild(signEl('毛毛商店',sp.x,sp.y,'shop'))}
-  {const sp=SHOP2_POS,sh=house(SHOP_ID),el=document.createElement('div');el.className='thing';el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label','毛二街');
-    Object.assign(el.style,ipct(sp.x,sp.y),{width:(HOUSE_W*SHOP_SC/1024*100)+'%',zIndex:sp.y});el.innerHTML=`<img src="assets/shop2_${p}.webp" alt="" onerror="this.src='assets/shop2_day.webp'">`;el.onclick=()=>sh?openHome(SHOP_ID):toast('毛二街還在裝潢中，等島主更新後端 🛠️');box.appendChild(el);
-    box.appendChild(signEl('毛二街',sp.x,sp.y,'shop2'));
-    if(sh&&(guestsOf(SHOP_ID).length||workersAt(SHOP_ID).length)){const gb=document.createElement('div');gb.className='bubble';gb.textContent='🐾';Object.assign(gb.style,ipct(sp.x-40,sp.y-150),{zIndex:2001});box.appendChild(gb)}
-    if(sh&&jobOpen('shop').length){const jb=document.createElement('div');jb.className='bubble';jb.textContent='📋';Object.assign(jb.style,ipct(sp.x+40,sp.y-150),{zIndex:2001});box.appendChild(jb)}}
-  {const sp=PARK_POS,pk=house(PARK_ID),el=document.createElement('div');el.className='thing';el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label','毛毛公園');
-    Object.assign(el.style,ipct(sp.x,sp.y),{width:(HOUSE_W*PARK_SC/1024*100)+'%',zIndex:sp.y});el.innerHTML=`<img src="assets/park_${p}.webp" alt="" onerror="this.src='assets/park_day.webp'">`;el.onclick=()=>pk?openHome(PARK_ID):toast('公園還在整理中，等島主更新後端');box.appendChild(el);
-    box.appendChild(signEl('毛毛公園',sp.x,sp.y,'center'));
-    if(pk&&(guestsOf(PARK_ID).length||workersAt(PARK_ID).length)){const gb=document.createElement('div');gb.className='bubble';gb.textContent='🐾';Object.assign(gb.style,ipct(sp.x-50,sp.y-170),{zIndex:2001});box.appendChild(gb)}
-    if(pk&&jobOpen('park').length){const jb=document.createElement('div');jb.className='bubble';jb.textContent='📋';Object.assign(jb.style,ipct(sp.x+50,sp.y-170),{zIndex:2001});box.appendChild(jb)}}
-  {const sp=ARC_POS,el=document.createElement('div');el.className='thing';el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label','玩個毛');
-    Object.assign(el.style,ipct(sp.x,sp.y),{width:(HOUSE_W*ARC_SC/1024*100)+'%',zIndex:sp.y});el.innerHTML=`<img src="assets/arcade_${p}.webp" alt="" onerror="this.src='assets/arcade_day.webp'">`;el.onclick=openArcade;box.appendChild(el);
-    box.appendChild(signEl('玩個毛',sp.x,sp.y,'center'));jobBubbles(box,'arcade',sp,170)}
-  {const sp=centerPos(),el=document.createElement('div');el.className='thing';el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label','島民中心');
-    Object.assign(el.style,ipct(sp.x,sp.y),{width:(HOUSE_W*SHOP_SC/1024*100)+'%',zIndex:sp.y});el.innerHTML=`<img src="assets/center_${p}.webp" alt="" onerror="this.src='assets/center_day.webp'">`;el.onclick=openCenter;box.appendChild(el);
-    box.appendChild(signEl('島民中心',sp.x,sp.y,'center'));jobBubbles(box,'center',sp,160);
-    if(false){const gb=document.createElement('div');gb.className='bubble';gb.textContent='📌';Object.assign(gb.style,ipct(sp.x+45,sp.y-165),{zIndex:2001});box.appendChild(gb)}}
-  }
-  $('#pickbar').classList.toggle('hidden',!picking);$('#ticker').classList.toggle('hidden',picking);
+  const box=$('#things');box.innerHTML='';xmIsleDeco(box);if(ISLE==='out')renderOuter(box,p);else{const used=new Map(DB.houses.filter(h=>!isSpecialH(h)).map(h=>[+h.slot,h]));renderMain3(box,p,used,hungryOnIsland())}
+
+  $('#pickbar').classList.toggle('hidden',!picking);if(picking)$('#pickbar').firstChild.textContent=need3(myHouse())?'點一間「可認領」的房子搬進去':'點一間「可認領」的房子';$('#ticker').classList.toggle('hidden',picking);
   {const ib=$('#isleb');if(ib){ib.innerHTML=ISLE==='out'?'<img src="assets/icon_home.webp" alt="">':'<img src="assets/icon_island.webp" alt="">';ib.setAttribute('aria-label',ISLE==='out'?'回主島':'外島')}}
-  renderMe();updTix();if(typeof updBell==='function')updBell();updOnline();
+  renderMe();updTix();if(typeof updBell==='function')updBell();updOnline();setTimeout(ask3,800);
 }
 // 🪧 木頭名牌：插在房子前面，名字寫在牌子上（太長會自動縮小、最多兩行）
-const SIGN_W=122,SIGN_UP=22;
+const SIGN_W=122,SIGN_UP=22,SG3=.86;   // SG3：新島的名牌比例（房子比較小）
 function signLines(t){const c=[...String(t)],n=c.length;if(n<=5)return [t];const k=Math.ceil(n/2);return [c.slice(0,k).join(''),c.slice(k).join('')]}
 function signFs(t){const n=[...String(t)].length;return n<=4?2.35:n===5?1.95:n<=8?2.15:1.9}
-function signKind(cls,h){return cls==='shop'||cls==='shop2'||cls==='center'?'fac':h&&+h.style>=1001?'mh':''}
-const SIGN_K={'':{dy:0,w:1},mh:{dy:21,w:1.12},fac:{dy:21,w:1.12}};
-function signEl(name,x,y,cls,h){const el=document.createElement('div'),sk=signKind(cls,h),SK=SIGN_K[sk];el.className='sign'+(cls?' '+cls:'')+(sk?' s'+sk:'');
-  el.innerHTML=`${XMS()?`<img class="xlt" src="assets/xm_lights_${cls==='shop'||cls==='shop2'||cls==='center'?'w':'c'}.webp" alt="">`:''}<img src="assets/sign${sk?'_'+sk:''}.webp" alt=""><span style="font-size:${signFs(name)}cqw">${signLines(name).map(esc).join('<br>')}</span>`;
-  Object.assign(el.style,ipct(x,y-SIGN_UP-SK.dy),{width:(SIGN_W*SK.w/1024*100)+'%',zIndex:y+1});return el}
+function signKind(cls,h,fk){return fk||(h&&+h.style>=1001?'mh':'')}
+const SIGN_K={'shop':{w:1.3,b:[12.8,58.6,87.0,87.9]},'shop2':{w:1.3,b:[11.4,44.0,88.4,87.9]},'center':{w:1.3,b:[11.6,44.3,88.1,87.4]},'arc':{w:1.3,b:[10.8,54.0,88.7,89.8]},'deco':{w:1.3,b:[13.2,54.2,86.8,86.4]},'park':{w:1.3,b:[9.2,42.4,95.2,88.1]},'':{w:1.15,b:[8.4,49.1,90.3,89.9]},'mh':{w:1.25,b:[9.2,35.5,90.6,83.8]}};   // v6.00：每棟建築自己的木牌，b＝寫字的板子 [左,上,右,下]%（tools/ui6/signbox.py 量的）
+const signTY=SK=>Math.max(0,SK.b[1]-6);
+function signEl(name,x,y,cls,h,fk){const el=document.createElement('div'),sk=signKind(cls,h,fk),SK=SIGN_K[sk]||SIGN_K[''],B=SK.b;el.className='sign'+(cls?' '+cls:'')+(sk?' s'+sk:'');
+  el.innerHTML=`${XMS()?`<img class="xlt" src="assets/xm_lights_${cls==='shop'||cls==='shop2'||cls==='center'?'w':'c'}.webp" alt="">`:''}<img src="assets/sign${sk?'_'+sk:''}.webp" alt=""><span style="left:${B[0]+4}%;right:${100-B[2]+4}%;top:${B[1]+2}%;height:${B[3]-B[1]-4}%;font-size:${signFs(name)*(ISLE!=='out'?SG3*1024/I3W:1)}cqw">${signLines(name).map(esc).join('<br>')}</span>`;
+  el.style.transform=`translate(-50%,-${signTY(SK)}%)`;if(ISLE!=='out')Object.assign(el.style,ipct(x,y),{width:(SIGN_W*SG3*SK.w/I3W*100)+'%',zIndex:y+1});else Object.assign(el.style,ipct(x,y-SIGN_UP),{width:(SIGN_W*SK.w/1024*100)+'%',zIndex:y+1});return el}
 function renderMe(){
   const h=myHouse();const p=h&&petsOf(h.id)[0];
   $('#me').innerHTML=`<img class="meic" src="assets/icon_me.webp" alt="" onerror="this.replaceWith('🙂')">`;
@@ -2547,6 +2614,7 @@ window.addEventListener('resize',placeCam);setTimeout(placeCam,300);setTimeout(p
 $('#pickcancel').onclick=()=>{picking=false;renderIsland()};
 function lotClick(slot){
   if(!DB.me)return onboarding();
+  if(need3(myHouse()))return move3(slot);   // v6.00：還沒自己選房子的家
   if(myHouse()){picking=false;renderIsland();return toast('你已經有家了，一個人只能住一間喔')}
   picking=false;buildFlow(slot);
 }
@@ -2557,14 +2625,14 @@ const isGuest=()=>{try{return localStorage.getItem('mhd_guest')==='1'}catch(e){r
 function setGuest(on){try{on?localStorage.setItem('mhd_guest','1'):localStorage.removeItem('mhd_guest')}catch(e){}updGuestBar()}
 function onboarding(){if(ONLINE)return introCards('start',(()=>{try{return !!localStorage.getItem('mhd_intro')}catch(e){return false}})());onboardingOld()}
 // ================= v1.83 新手圖卡、加入現有家庭（點自己＋換機碼）、iPhone 加入主畫面 =================
-const INTRO_SL=[   // v5.09：新手說明更新（島民委託、洗澡、商店背包、豪宅、公園探索、監視器…）
-  {art:`<img src="assets/island2_day.webp" alt="" style="width:66%;height:92%;object-fit:cover;object-position:center 30%;border-radius:26px;top:0"><img src="assets/logo.webp" alt="" style="width:56%;bottom:-2%">`,h:'歡迎來到毛很多島！',p:'這是一座大家一起養毛孩的小島。<br>每一間房子都住著<b>真的島民和他們的毛孩</b>，<br>你也可以在這裡有一個家。'},
+const INTRO_SL=[   // v6.00：新小島（認領房子）、裝潢店、拿掉一番賞
+  {art:`<img src="assets/isle3/base_day.webp" alt="" style="width:66%;height:92%;object-fit:cover;object-position:center 30%;border-radius:26px;top:0"><img src="assets/logo.webp" alt="" style="width:56%;bottom:-2%">`,h:'歡迎來到毛很多島！',p:'這是一座大家一起養毛孩的小島。<br>每一間房子都住著<b>真的島民和他們的毛孩</b>，<br>空房子可以<b>認領</b>，你也可以在這裡有一個家。'},
   {art:`<img src="assets/pet_body_cat.webp" alt="" style="width:46%;left:6%;bottom:6%"><img src="assets/pet_body_dog.webp" alt="" style="width:50%;right:4%;bottom:4%"><img src="assets/bath/bub_1.webp" alt="" style="width:22%;top:4%;left:40%">`,h:'照顧自己的毛孩',p:'把家裡的毛孩搬上島！<br><b>餵飯、摸摸、清便便</b>，牠會越來越開心。<br>毛孩偶爾會<b>弄得髒兮兮</b>（踩泥巴、打翻罐頭…），<br>家裡擺<b>浴缸</b>幫牠洗澡，或用<b>乾洗噴霧</b>，<br>洗完香噴噴，還會拿到金幣！'},
   {art:`<img src="assets/npc/r01_stand.webp" alt="" style="width:30%;left:8%;bottom:4%"><img src="assets/npc/r02_worry.webp" alt="" style="width:30%;right:8%;bottom:4%"><img src="assets/icon_tasks.webp" alt="" style="width:24%;left:38%;top:2%">`,h:'幫島民的忙',p:'島上住著好多<b>島民</b>，頭上冒<b>驚嘆號</b>就是有事拜託你。<br>島民中心的<b>委託板</b>也能接委託：<br>找人、找失物、跑腿送東西、<br>幫吵架的人和好、送他們想要的東西。<br>完成會加<b>好感</b>、拿謝禮，好感越高禮物越好；<br>每週<b>熱心好厝邊</b>前三名還有獎盃！'},
   {art:`<img src="assets/guest_icecream.webp" alt="" style="width:34%;left:8%;bottom:4%"><img src="assets/money_bag.webp" alt="" style="width:30%;right:10%;top:8%"><img src="assets/icon_mail.webp" alt="" style="width:22%;right:16%;bottom:8%">`,h:'去別人家串門子',p:'到朋友家看毛孩、<b>留言</b>、餵零食、送禮物，<br>也可以<b>遛遛</b>帶自己的毛孩去玩。<br>家裡、民宿常常會<b>掉錢袋</b>，看到就點一下！'},
   {art:`<img src="assets/icon_rent.webp" alt="" style="width:32%;left:6%;top:6%"><img src="assets/crop_pumpkin_3.webp" alt="" style="width:30%;right:8%;top:10%"><img src="assets/pet_body_dog.webp" alt="" style="width:34%;left:33%;bottom:0">`,h:'賺金幣的方法',p:'<b>每天簽到</b>，連續 7 天還送抽卡券；<br>毛孩可以去<b>毛二街、公園、玩個毛、島民中心</b>打工；<br>蓋<b>民宿收租</b>、在<b>農田</b>種菜拿去毛二街賣；<br>幫島民完成<b>委託</b>也有謝禮。'},
-  {art:`<img src="assets/icon_shop.webp" alt="" style="width:34%;left:8%;top:6%"><img src="assets/item_cookie.webp" alt="" style="width:26%;right:10%;top:10%"><img src="assets/icon_bag.webp" alt="" style="width:30%;left:36%;bottom:2%">`,h:'逛毛毛商店',p:'家裡下排的<b>「商店」</b>隨時都能逛：<br>零食、生活百貨、一番賞、服飾、種子都有賣。<br>買到的東西放在商店裡的<b>「背包」</b>，<br>分成<b>商品</b>和<b>公仔</b>兩區，<br>委託要買東西時，直接按「商店」就好！'},
-  {art:`<img src="assets/mh_a1_day.webp" alt="" style="width:54%;left:4%;bottom:2%"><img src="assets/mh_c5_day.webp" alt="" style="width:40%;right:4%;top:4%">`,h:'升級成豪宅',p:'等級到 <b>Lv.30</b>，可以在島民中心把家<br>升級成<b>兩層樓的豪宅</b>（🪙20000）。<br>每個空間自己決定是客廳、房間、民宿、<br>展示間還是陽台，換壁紙地板、擺家具、<br>還有豪宅限定的溫泉、掛畫、寵物碗…<br>毛孩會自己去吃飯、睡覺、爬貓跳台！'},
+  {art:`<img src="assets/icon_shop.webp" alt="" style="width:34%;left:8%;top:6%"><img src="assets/item_cookie.webp" alt="" style="width:26%;right:10%;top:10%"><img src="assets/icon_bag.webp" alt="" style="width:30%;left:36%;bottom:2%">`,h:'逛毛毛商店',p:'家裡下排的<b>「商店」</b>隨時都能逛：<br>零食、生活百貨、服飾、種子都有賣；<br>小島右下的<b>裝潢店</b>買房間場景、櫃子和層板。<br>買到的東西放在商店裡的<b>「背包」</b>，<br>分成<b>商品</b>和<b>公仔</b>兩區，<br>委託要買東西時，直接按「商店」就好！'},
+  {art:`<img src="assets/isle3/m10_day.webp" alt="" style="width:50%;left:4%;bottom:2%"><img src="assets/isle3/m3_day.webp" alt="" style="width:42%;right:4%;top:4%">`,h:'升級成豪宅',p:'等級到 <b>Lv.30</b>，可以在島民中心把家<br>升級成<b>豪宅</b>（🪙20000），你家那棟會變成豪宅的樣子。<br>每個空間自己決定是客廳、房間、民宿、<br>展示間還是陽台，換壁紙地板、擺家具、<br>還有豪宅限定的溫泉、掛畫、寵物碗…<br>毛孩會自己去吃飯、睡覺、爬貓跳台！'},
   {art:`<img src="assets/park_map.webp" alt="" style="width:62%;height:88%;object-fit:cover;object-position:20% 30%;border-radius:22px;top:4%"><img src="assets/an_duck_walk.webp" alt="" style="width:20%;right:12%;bottom:6%">`,h:'探索毛毛公園',p:'公園是一張好大的地圖，<br>每隔幾小時就會冒出<b>要找的東西</b>。<br>找到夠多就能<b>解鎖新的區域</b>，<br>公園裡還有小動物和散步的島民喔！'},
   {art:`<img src="assets/thief_sneak.webp" alt="" style="width:44%;left:4%;bottom:4%"><img src="assets/pet_cam.webp" alt="" style="width:22%;right:14%;top:2%"><img src="assets/guest_horse.webp" alt="" style="width:28%;right:6%;bottom:4%">`,h:'小心小偷和扒手！',p:'島上會出現<b>玩具小偷</b>，看到就<b>點牠報警</b>，<br>幫別人抓到還有<b>良民獎金</b>；<br>島民中心的<b>監視器</b>一次 🪙3000、永久有效，<br>小偷一來就當場被抓。<br>有些人其實是<b>扒手、詐騙集團</b>，<br>被拿走錢的話，10 分鐘內找到牠就能抓回來！'},
   {art:`<img src="assets/show_cab_butter.webp" alt="" style="width:36%;left:8%;bottom:4%"><img src="assets/bb1_05.webp" alt="" style="width:26%;right:12%;top:6%"><img src="assets/pack.webp" alt="" style="width:26%;right:10%;bottom:4%;transform:rotate(8deg)">`,h:'收集、佈置你的家',p:'升等、解任務會拿到<b>抽卡券</b>，開卡包抽房間和展示櫃；<br>在毛二街抽<b>盲盒公仔</b>、跟朋友<b>交換</b>，<br>也能<b>寄賣</b>、賣給店家的<b>高價收購</b>；<br>蓋<b>展示間</b>，把公仔和玩具擺給大家看！'},
@@ -2733,7 +2801,7 @@ function joinFlow(hid){
 
 // ================= 蓋房子 =================
 function buildFlow(slot){
-  const B={slot,style:null,name:'',motto:'',room:'basic1'};
+  const B={slot,style:0,name:'',motto:'',room:'basic1'};
   const taken=new Set(DB.houses.map(h=>h.style));
   const steps=n=>`<div class="steps">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>`;
   function s1(){
@@ -2744,6 +2812,9 @@ function buildFlow(slot){
     $('#sty').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;B.style=+b.dataset.s;$('#sty').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('#stn').textContent=STYLE_NAMES[B.style];$('#b1').disabled=false};
     $('#b1').onclick=s2;
   }
+  function s0(){   // v6.00：認領房子（外型固定）
+    openModal(`<div style="text-align:center"><img src="${h3img(slot-S3,0,'day')}" alt="" style="width:130px"><h3>認領這間房子？</h3><p class="lead">房子的樣子是固定的，<br>之後升級成豪宅會變成這一格的豪宅</p></div><div class="row2"><button data-close>再看看</button><button class="primary" id="b0">認領！</button></div>`);
+    $('#b0').onclick=s2}
   function s2(){
     openModal(`<h3>🏷️ 幫你的家取名字</h3>${steps(2)}
       ${fld('bn','家的名字',`<input id="bn" maxlength="10" value="${esc(B.name)}" placeholder="例如：麥麥的家">`,'會顯示在島上房子下面，10 個字以內')}
@@ -2752,7 +2823,7 @@ function buildFlow(slot){
       <div class="err" id="berr"></div>
       <div class="row2"><button id="bb">上一步</button><button class="primary" id="b2">下一步</button></div>`);
     bindRoom('brm',v=>B.room=v);
-    $('#bb').onclick=()=>{B.name=$('#bn').value;B.motto=$('#bm').value;s1()};
+    $('#bb').onclick=()=>{B.name=$('#bn').value;B.motto=$('#bm').value;is3(slot)?s0():s1()};
     $('#b2').onclick=()=>{B.name=$('#bn').value.trim();B.motto=$('#bm').value.trim();
       if(!B.name){$('#berr').textContent='請幫你的家取個名字';return}
       if(DB.houses.some(h=>h.name===B.name)){$('#berr').textContent='島上已經有同名的家了，換一個吧';return}s3()};
@@ -2776,7 +2847,7 @@ function buildFlow(slot){
       if(ONLINE)await sync(true);
       closeModal();renderIsland();openHome(r.houseId);setTimeout(()=>petForm(r.houseId),600)};
   }
-  s1();
+  is3(slot)?s0():s1();
 }
 
 function roomChoices(hid){const o=hid?owned(hid):new Set();return ROOMS.map(([k,n])=>({k,n,tag:'初始'})).concat(CARDS.filter(c=>o.has(c.id)).map(c=>({k:c.id,n:c.name,tag:RAR[c.r].name,f2:!!c.f2}))).concat((DB.rooms||[]).filter(r=>(r.r||'CU')==='CU'&&o.has(r.id)).map(r=>({k:r.id,n:r.name,tag:'訂製款',cu:1,f2:!!r.f2}))).concat((typeof F2SHOP!=='undefined'?F2SHOP:[]).filter(r=>o.has(r.id)).map(r=>({k:r.id,n:r.n,tag:'商店款',f2:1}))).concat((DB.rooms||[]).filter(r=>r.r==='F2'&&o.has(r.id)).map(r=>({k:r.id,n:r.name,tag:'商店款',f2:1})))}
@@ -3856,7 +3927,7 @@ function shopMore(S){const m=S.querySelector('.shmore'),G=S.querySelector('#shop
 function shopSheet(tab){
   if(!DB.me)return onboarding();if(tab)shopTab=tab;
   const g=DB.game,coins=g.coins||0,bd=DB.pets.some(p=>isBirthday(p.birthday));
-  if(shopTab==='ticket')shopTab='kuji';const tabs=[['treat','🍤','零食'],['toy','🧸','生活百貨'],['kuji','<img class="tabic" src="assets/kuji_icon.webp" alt="">','一番賞'],['acc','👗','服飾'],['seed','🌱','種子']].concat(xtShopOn()?[['xdeco','<img class="tabic" src="assets/xs_star.webp" alt="">','聖誕樹']]:[]).concat([['bag','<img class="tabic" src="assets/icon_bag.webp" alt="">','背包']]);if(shopTab==='xdeco'&&!xtShopOn())shopTab='toy';
+  if(shopTab==='ticket'||shopTab==='kuji')shopTab='treat';const tabs=[['treat','🍤','零食'],['toy','🧸','生活百貨'],['acc','👗','服飾'],['seed','🌱','種子']].concat(xtShopOn()?[['xdeco','<img class="tabic" src="assets/xs_star.webp" alt="">','聖誕樹']]:[]).concat([['bag','<img class="tabic" src="assets/icon_bag.webp" alt="">','背包']]);if(shopTab==='xdeco'&&!xtShopOn())shopTab='toy';
   let body='';
   if(shopTab==='treat'||shopTab==='toy'||shopTab==='seed'||shopTab==='xdeco'){
     const list=Object.entries(ITEMS).filter(([id,it])=>(it.kind===shopTab||shopTab==='toy'&&it.kind==='care')&&!it.limited&&!it.off&&!it.mho&&!it.wdeco&&(!it.bday||bd)&&(shopTab!=='toy'||toyCatOk(it,toyCat)));
@@ -4391,16 +4462,19 @@ function missionsSheet(){
   $('#draw').onclick=()=>{closeModal();openPack()};
   $('#toshop').onclick=()=>shopSheet();if($('#mhdown'))$('#mhdown').onclick=()=>MH.downSheet();
 }
+// 🏰 v6.00：豪宅玩家抽卡抽到豪宅限定家具（不含樓梯、佈告欄這種一個家只有一個的）
+function mhfPick(){const L=Object.keys(ITEMS).filter(id=>{const it=ITEMS[id];return it&&it.mho&&!it.off&&!it.honor&&!/^(st_|nb_)/.test(id)});return L.length?L[Math.floor(Math.random()*L.length)]:null}
 function rollPack(h){
   const g=DB.game,own=owned(h.id),left=h.mh?[]:CARDS.filter(c=>c.r!=='H'&&!c.off&&!own.has(c.id));g.pity=(g.pity||0)+1;   // v4.30：豪宅的家抽不到房間背景
   let type;
-  if(g.pity>=10)type=left.length?'room':'limited';
-  else{const w={treat:42,toy:28,room:left.length?15:0,limited:5,acc:accLeft(h.id).length?12:0,coin:18,cab:hasShow(h)?10:0};let x=Math.random()*Object.values(w).reduce((a,b)=>a+b,0);for(const k in w){if((x-=w[k])<0){type=k;break}}}
+  if(g.pity>=10)type=h.mh&&mhfPick()?'mhf':left.length?'room':'limited';
+  else{const w={treat:42,toy:28,room:left.length?6:0,mhf:h.mh&&mhfPick()?15:0,limited:5,acc:accLeft(h.id).length?12:0,coin:18,cab:hasShow(h)?10:0};let x=Math.random()*Object.values(w).reduce((a,b)=>a+b,0);for(const k in w){if((x-=w[k])<0){type=k;break}}}
   if(type==='coin'){const r=Math.random(),pick=a=>a[Math.floor(Math.random()*a.length)];   // v2.14：卡包抽到金幣 100～2000
     return {type,amt:r<.017?2000:r<.083?pick([1000,1200,1500]):r<.306?pick([400,500,600,800]):pick([100,150,200,300])}}
   if(type==='room'){g.pity=0;const avail=Object.keys(RAR).filter(r=>left.some(c=>c.r===r));let x=Math.random()*avail.reduce((a,r)=>a+RAR[r].w,0),r=avail[0];for(const k of avail){if((x-=RAR[k].w)<0){r=k;break}}
     const pool=left.filter(c=>c.r===r);return {type,card:pool[Math.floor(Math.random()*pool.length)]}}
   const pick=f=>{const ids=Object.keys(ITEMS).filter(id=>f(ITEMS[id])&&!ITEMS[id].off);return ids[Math.floor(Math.random()*ids.length)]};
+  if(type==='mhf'){g.pity=0;return {type,items:[mhfPick()]}}
   if(type==='acc'){const L=accLeft(h.id);return {type,acc:L[Math.floor(Math.random()*L.length)]}}
   if(type==='cab'){const L=Object.keys(SHOW_CABS),w2=L.map(id=>600/SHOW_CABS[id].p);let x=Math.random()*w2.reduce((a,b)=>a+b,0),id=L[0];for(let i=0;i<L.length;i++){if((x-=w2[i])<0){id=L[i];break}}return {type,cab:id}}   // 便宜的櫃子比較常出現
   if(type==='treat')return {type,items:[0,1,2,3,4].map(()=>pick(i=>i.kind==='treat'&&!i.bday))};   // v2.22：零食 3 → 5 個
@@ -4408,7 +4482,7 @@ function rollPack(h){
   if(left.length===0&&g.pity>=10)g.pity=0;
   return {type:'limited',items:[pick(i=>i.limited)]};
 }
-const PACK_IMGS=['assets/pack.webp','assets/card_back.webp','assets/logo.webp'];let packReady=null;
+const PACK_IMGS=['assets/pack.webp','assets/card_back.webp','assets/card_back_mh.webp','assets/logo.webp'];let packReady=null;
 function preloadPack(){if(!packReady)packReady=Promise.all(PACK_IMGS.map(src=>new Promise(res=>{const i=new Image();i.onload=()=>{(i.decode?i.decode().catch(()=>{}):Promise.resolve()).then(res)};i.onerror=res;i.src=src})));return packReady}
 setTimeout(preloadPack,2500);
 function packNotice(go){openModal(`<div style="text-align:center"><div style="font-size:44px">🎉</div><h3>房間都收集完了！</h3><p class="lead">這次卡包會抽到零食、玩具或配件喔</p></div><div class="row2"><button data-close>先不要</button><button class="primary" id="pkgo">好，開卡包</button></div>`);$('#pkgo').onclick=()=>{closeModal();go()}}
@@ -4428,16 +4502,16 @@ function openPack(o){o=o||{};
     face=`<div class="itemface"><img src="${showCabImg(id)}" alt="" style="max-width:78%;max-height:88%;object-fit:contain"></div>`;cap=`<b>🗄️ 展示櫃</b><span>${C.n}（原價 🪙${C.p}）</span>`;
     if(!showDo(h.id,{op:'buyCab',id}))toast('展示間倉庫放不下了，櫃子沒收到 😢')}
   else if(R.type==='acc'){const id=R.acc;addAccLocal(h.id,[id]);rar='R';rc='#d98cb3';glow='rgba(255,180,210,.85)';face=`<div class="itemface"><span class="ii huge"><img src="${accImg(id)}" alt=""></span></div>`;cap=`<b>👗 配件</b><span>${ACC[id].n}</span>`}
-  else{R.items.forEach(id=>bagAdd(id,1));const lim=R.type==='limited';rar=lim?'SSR':R.type==='toy'?'R':'N';
-    rc=lim?'linear-gradient(#ff8fab,#ffd36e,#7fd1b9,#9b8cff)':R.type==='toy'?'#7fb069':'#e9a15c';glow=lim?'rgba(255,215,90,1)':'rgba(255,230,190,.6)';
+  else{R.items.forEach(id=>bagAdd(id,1));const lim=R.type==='limited',mf=R.type==='mhf';rar=lim?'SSR':R.type==='toy'||mf?'R':'N';
+    rc=lim?'linear-gradient(#ff8fab,#ffd36e,#7fd1b9,#9b8cff)':mf?'#d9a441':R.type==='toy'?'#7fb069':'#e9a15c';glow=lim?'rgba(255,215,90,1)':'rgba(255,230,190,.6)';
     face=`<div class="itemface">${R.items.map(id=>itemIcon(id,R.items.length>1?'big':'huge')).join('')}</div>`;
     const names=R.items.map(id=>ITEMS[id].name);
-    cap=`<b>${lim?'✨ 限定玩具':R.type==='toy'?'🧸 玩具':'🍤 零食包'}</b><span>${lim?names[0]:names.join('、')}</span>`;
+    cap=`<b>${lim?'✨ 限定玩具':mf?'🏰 豪宅家具':R.type==='toy'?'🧸 玩具':'🍤 零食包'}</b><span>${lim?names[0]:names.join('、')}</span>`;
     if(lim){ftxt=`${DB.me.nick} 抽到了 ✨限定・${names[0]}✨`;call('feedOnly',{playerId:DB.me.id,t:ftxt},true).catch(()=>{})}}
   save();updTix();
   const ov=document.createElement('div');ov.className='gacha';ov.innerHTML=`<div class="rays" id="rays"></div><div class="hint2" id="gh">👆 點畫面任何地方撕開</div>
     <div class="stage-area"><div class="pack" id="pk" role="button" aria-label="撕開卡包"><div class="pbody"><img class="plogo" src="assets/logo.webp" alt=""></div><div class="ptop"></div></div>
-      <div class="card${R.type==='limited'?' gold':''}" id="cd" style="--rc:${rc.startsWith('linear')?'#e8a400':rc};--glow:${glow}"><div class="in"><div class="face back"></div>
+      <div class="card${R.type==='limited'?' gold':R.type==='mhf'?' mhc':''}" id="cd" style="--rc:${rc.startsWith('linear')?'#e8a400':rc};--glow:${glow}"><div class="in"><div class="face back"></div>
         <div class="face front ${rc.startsWith('linear')?'rainbow':''}"><div class="art">${face}</div><div class="cap">${cap}</div></div></div></div></div>
     <div class="gbtns" id="gb">${R.type==='room'?'<button id="guse" class="primary">換上這間</button>':''}<button id="gok" class="${R.type==='room'?'':'primary'}">${R.type==='room'?'收進收藏':R.type==='acc'?'收進衣櫃':R.type==='coin'?'收下金幣':'收進背包'}</button><button id="gmore">再抽一次</button></div>`;
   ov.classList.add('wait');document.body.appendChild(ov);const pk=ov.querySelector('#pk'),cd=ov.querySelector('#cd'),gh=ov.querySelector('#gh');let st=0;
@@ -4448,7 +4522,7 @@ function openPack(o){o=o||{};
   pk.onclick=()=>{if(st||ov.classList.contains('wait'))return;st=1;gh.textContent='';pk.classList.add('shake');setTimeout(()=>{pk.classList.remove('shake');pk.classList.add('torn')},900);setTimeout(()=>{pk.classList.add('gone');cd.classList.add('up');gh.textContent='👆 點畫面任何地方翻開';st=2},1500)};
   cd.onclick=()=>{if(st!==2)return;st=3;gh.textContent='';cd.classList.add('flip');sfx('flip');if(typeof rar!=='undefined'&&rar==='SSR')setTimeout(()=>sfx('ssr'),650);
     setTimeout(()=>{if(rar!=='N'){ov.querySelector('#rays').classList.add('on');burst(ov,rar==='SSR'?28:14)}
-      gh.textContent=R.type==='coin'?(R.amt>=2000?'✨ 金幣大獎！ ✨':R.amt>=1000?'💰 大包金幣！':'💰 抽到金幣'):R.type==='limited'?'✨ 限定玩具！ ✨':R.type==='room'?(rar==='SSR'?'✨ 超稀有房間！ ✨':'抽到新房間！'):R.type==='toy'?'抽到玩具':R.type==='acc'?'抽到配件 👗':'抽到零食包';
+      gh.textContent=R.type==='coin'?(R.amt>=2000?'✨ 金幣大獎！ ✨':R.amt>=1000?'💰 大包金幣！':'💰 抽到金幣'):R.type==='limited'?'✨ 限定玩具！ ✨':R.type==='room'?(rar==='SSR'?'✨ 超稀有房間！ ✨':'抽到新房間！'):R.type==='mhf'?'抽到豪宅家具！':R.type==='toy'?'抽到玩具':R.type==='acc'?'抽到配件 👗':'抽到零食包';
       ov.querySelector('#gb').classList.add('on');ov.querySelector('#gmore').style.display=DB.game.tickets?'':'none';if(ONLINE&&ftxt)feedPush(ftxt)},700)};
   if(ov.querySelector('#guse'))ov.querySelector('#guse').onclick=async()=>{const b=ov.querySelector('#guse');b.disabled=true;b.textContent='換房間中…';
     const old=h.room;h.room=R.card.id;ov.remove();toast(`已經換成「${R.card.name}」🏠`);openHome(h.id);
@@ -4552,7 +4626,7 @@ async function snapshot(){
     ents.sort((a,b)=>a.y-b.y);for(const e of ents)await e.f();
     if(isNight()){x.fillStyle='rgba(20,25,60,.3)';x.fillRect(0,0,W,H)}
   }else{
-    title='毛毛島';const pr=period(),sx=W/1024,sy=H/1536;const lb0=document.querySelector('.label'),kk=W/((lb0&&lb0.parentElement&&lb0.parentElement.clientWidth)||390),fsI=Math.min(13,Math.max(10,(document.documentElement.clientWidth||390)*0.027))*kk;
+    title='毛毛島';if(ISLE!=='out')await shot3(x,W,H,FONT);else{const pr=period(),sx=W/1024,sy=H/1536;const lb0=document.querySelector('.label'),kk=W/((lb0&&lb0.parentElement&&lb0.parentElement.clientWidth)||390),fsI=Math.min(13,Math.max(10,(document.documentElement.clientWidth||390)*0.027))*kk;
     const bg=await loadImg(`assets/${XMS()?'island3':'island2'}_${pr}.webp`);if(bg)x.drawImage(bg,0,bg.naturalHeight*0.12524,bg.naturalWidth,bg.naturalHeight*0.73988,0,0,W,H);const SIMG={'':await loadImg('assets/sign.webp'),mh:await loadImg('assets/sign_mh.webp'),fac:await loadImg('assets/sign_fac.webp')};
     const used=new Map(DB.houses.filter(hh=>!isSpecialH(hh)).map(hh=>[hh.slot,hh])),items=SLOTS.map((s,i)=>({s,h:used.get(i)})).filter(o=>o.h).concat([{s:[SHOP_POS.x,SHOP_POS.y],shop:true}]).concat(house(SHOP_ID)?[{s:[SHOP2_POS.x,SHOP2_POS.y],shop2:true}]:[]).concat([{s:[centerPos().x,centerPos().y],ctr:true},{s:[PARK_POS.x,PARK_POS.y],park:true},{s:[ARC_POS.x,ARC_POS.y],arc:true}]).sort((a,b)=>a.s[1]-b.s[1]);
     for(const o of items){const [hx,hy]=o.s,im=await loadImg(o.arc?`assets/arcade_${pr}.webp`:o.park?`assets/park_${pr}.webp`:o.ctr?`assets/center_${pr}.webp`:o.shop2?`assets/shop2_${pr}.webp`:o.shop?`assets/${SHOP_IMG?'shop':'house'+SHOP_POS.style}_${pr}.webp`:hsrc(o.h.style,pr));drawFit(im,hx*sx,hy*sy,(o.h?houseW(o.h):HOUSE_W)*(o.arc?ARC_SC:o.park?PARK_SC:o.shop||o.shop2||o.ctr?SHOP_SC:1)*sx);
@@ -4560,7 +4634,7 @@ async function snapshot(){
         if(signImg){x.save();if(mine){x.shadowColor='rgba(255,140,80,.95)';x.shadowBlur=10}x.drawImage(signImg,hx*sx-sw/2,top,sw,sh2);x.restore()}
         const fs=W*signFs(nm)/100;x.font=`bold ${fs}px ${FONT}`;x.fillStyle=o.arc?'#7a3f8a':o.ctr||o.park?'#3f6b2a':o.shop2?'#5a3a8a':o.shop?'#7a4a00':mine?'#b4401a':'#6b3f1d';x.textAlign='center';x.textBaseline='middle';
         const L=signLines(nm);
-        const cy=top+sh2*(sk==='mh'?.46:sk==='fac'?.48:.36);L.forEach((t,k)=>x.fillText(t,hx*sx,cy+(k-(L.length-1)/2)*fs*1.12))}}
+        const cy=top+sh2*(sk==='mh'?.46:sk==='fac'?.48:.36);L.forEach((t,k)=>x.fillText(t,hx*sx,cy+(k-(L.length-1)/2)*fs*1.12))}}}
   }
   x.restore();
   // 相框底部
@@ -4623,7 +4697,7 @@ function wantSheet(){if(!needMe())return;const s=house(SHOP_ID);if(!s)return;con
 function renderShopHome(h){const mg=isMgr(h.id);
   $('#famtools').innerHTML=mg?`<button class="act" id="fs1">👔 店員</button><button class="act" id="fs2">⚙️ 店</button><button class="act" id="fs3">🧸 擺設</button>`:adminPw()?'<button class="act" id="fs1">👔 店員</button>':'';
   if(mg){$('#fs1').onclick=()=>shopMgrSheet('staff');$('#fs2').onclick=()=>shopMgrSheet('shop');$('#fs3').onclick=toyPlacer}else if($('#fs1'))$('#fs1').onclick=()=>shopMgrSheet('staff')
-  $('#famtools').insertAdjacentHTML('afterbegin','<button class="act" id="fsbb">🎁 盲盒</button><button class="act" id="fsdc">🛋️ 裝潢</button><button class="act" id="fsxc">🔄 交換</button><button class="act" id="fsclr"><img class="mic" src="assets/icon_tag.webp" alt="">出清</button><button class="act" id="fscons"><img class="mic" src="assets/icon_tag.webp" alt="">寄賣</button>');$('#fsclr').onclick=clrSheet;$('#fscons').onclick=()=>consSheet();setTimeout(consAsk,1200);$('#fsbb').onclick=bbShop;$('#fsdc').onclick=()=>decoShop();$('#fsxc').onclick=()=>xcSheet();xcSync();
+  $('#famtools').insertAdjacentHTML('afterbegin','<button class="act" id="fsbb">🎁 盲盒</button><button class="act" id="fsxc">🔄 交換</button><button class="act" id="fsclr"><img class="mic" src="assets/icon_tag.webp" alt="">出清</button><button class="act" id="fscons"><img class="mic" src="assets/icon_tag.webp" alt="">寄賣</button>');$('#fsclr').onclick=clrSheet;$('#fscons').onclick=()=>consSheet();setTimeout(consAsk,1200);$('#fsbb').onclick=bbShop;$('#fsxc').onclick=()=>xcSheet();xcSync();
   jobBtn('shop');
   $('#feed').textContent='🛍️ 買二手';$('#feed').onclick=()=>tradeSheet('buy');
   $('#giftbtn').textContent='💰 賣東西';$('#giftbtn').onclick=()=>tradeSheet('sell');$('#giftbtn').style.display='';
@@ -4921,12 +4995,12 @@ function starSpot(){if(!starCan())return null;const s=starToday(),now=Date.now()
   return {w,hid:L[Math.floor(hash01(k)*L.length)],x:Math.round(FLOOR.x0+60+hash01(k+'x')*(FLOOR.x1-FLOOR.x0-120)),y:Math.round(FLOOR.y0+50+hash01(k+'y')*(FLOOR.y1-FLOOR.y0-90))}}
 // 🔍 毛球的提示（v1.79）：星寶不在 → 直接說不在；在 → 每按一次更清楚：方向 → 旁邊是誰 → 直接說哪一家
 const starHintLv={};
-function starPos(h){if(!h)return null;if(h.slot>=0&&SLOTS[h.slot])return {x:SLOTS[h.slot][0],y:SLOTS[h.slot][1]};return null}
+function starPos(h){return h3pos(h)}   // v6.00：新小島座標（941×1672）
 function starHint(s){const sp=starSpot(),back='<div class="row2"><button id="mqb">← 回去</button><button data-close class="primary">好</button></div>';
   if(!sp){mqSay('mq_worry',esc(s.dn>=STAR_DAY_MAX?'星寶今天玩累了，現在不在島上……明天再來找吧！':'星寶現在好像不在島上，晚點再來找吧！'),back);$('#mqb').onclick=mqTalk;return}
   const h=house(sp.hid),p=starPos(h),lv=starHintLv[sp.w.id]=Math.min(3,(starHintLv[sp.w.id]||0)+1);let t;
-  if(lv===1||!p&&lv===2){if(p){const lr=p.x<400?'左':p.x>650?'右':'',ud=p.y<520?'上':p.y>900?'下':'';t=`我覺得星寶躲在小島的${lr||ud?(lr+(ud?(lr?ud+'方':ud+'面'):'邊')):'正中間'}那一帶……`}else t='星寶躲在某一家裡，再讓我想想……'}
-  else if(lv===2){const L=DB.houses.filter(x=>x.id!==h.id&&!isParkH(x)).map(x=>({n:x.name,p:starPos(x)})).filter(x=>x.p).concat([{n:'毛毛商店',p:SHOP_POS},{n:'毛毛公園',p:PARK_POS}]);
+  if(lv===1||!p&&lv===2){if(p){const lr=p.x<370?'左':p.x>580?'右':'',ud=p.y<640?'上':p.y>860?'下':'';t=`我覺得星寶躲在小島的${lr||ud?(lr+(ud?(lr?ud+'方':ud+'面'):'邊')):'正中間'}那一帶……`}else t='星寶躲在某一家裡，再讓我想想……'}
+  else if(lv===2){const L=DB.houses.filter(x=>x.id!==h.id&&!isParkH(x)).map(x=>({n:x.name,p:starPos(x)})).filter(x=>x.p).concat([{n:'毛毛商店',p:f3pos('shop')},{n:'毛毛公園',p:f3pos('park')}]);
     const d=o=>Math.hypot(o.p.x-p.x,o.p.y-p.y),near=L.sort((a,b)=>d(a)-d(b))[0];t=near?`我看到了！星寶躲的那一家，就在「${near.n}」旁邊！`:'她就在附近，再找找看！'}
   else t=`就是「${h.name}」！星寶就躲在那裡，快去！`;
   mqSay('mq_search',esc(t),lv<3?'<div class="row2"><button id="mqb">← 回去</button><button id="mqh2" class="primary">🔍 再多一點提示</button></div>':back);
@@ -5628,7 +5702,7 @@ function showCabPick(p){const h=house(SHV.hid),s=showNorm(h.show),cur=s.pos[p];
   if($('#shput'))$('#shput').onclick=()=>{if(showDo(SHV.hid,{op:'cab',pos:p,id:''}))closeModal()};
   $('#sheet').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const id=b.dataset.c;if(id===cur)return closeModal();if(showDo(SHV.hid,{op:'cab',pos:p,id})){sfx('tap');closeModal()}})}
 function showCabShop(p,tabs){const hid=shHid(),h=house(hid),s=showNorm(h.show),g=DB.game;
-  openModal(`<h3>${tabs?'🛋️ 裝潢目錄':'🗄️ 買櫃子'}</h3>${tabs||''}<p class="lead">你有 🪙${g.coins||0}・買了會先擺到空位，沒空位就收進倉庫</p>
+  openModal(`<h3>${tabs?'🛋️ 裝潢店':'🗄️ 買櫃子'}</h3>${tabs||''}<p class="lead">你有 🪙${g.coins||0}・買了會先擺到空位，沒空位就收進倉庫</p>
     <div class="shgrid">${Object.entries(SHOW_CABS).sort((a,b)=>(b[1].nw||0)-(a[1].nw||0)).map(([id,C])=>`<button class="si" data-b="${id}"><img class="pv" src="${showCabImg(id)}" alt="">${+s.cabs[id]?`<span class="tag">有 ${+s.cabs[id]}</span>`:C.nw?'<span class="tag">新</span>':''}<div class="sn">${esc(C.n)}</div><div class="sf">🪙${C.p}</div></button>`).join('')}</div>
     <div class="row2">${$('#shv')?'<button id="shmy">🔁 擺櫃子</button>':''}<button data-close>關閉</button></div>`);if(tabs)decoTabs();
   if($('#shmy'))$('#shmy').onclick=()=>{const e=s.pos.indexOf('');showCabPick(p!=null?p:e>=0?e:0)};
@@ -5639,7 +5713,7 @@ function showCabShop(p,tabs){const hid=shHid(),h=house(hid),s=showNorm(h.show),g
     $('#shyes').onclick=()=>{if((g.coins||0)<C.p)return toast('金幣不夠');g.coins-=C.p;save();updTix&&updTix();
       if(showDo(hid,{op:'buyCab',id,pos:p},()=>{g.coins+=C.p;save();updTix&&updTix()})){sfx('coin');toast(`買到了 ${C.n}！${$('#shv')?'':'回家到展示間就能看到'}`);closeModal()}else{g.coins+=C.p;save()}}})}
 function showRoomShop(tabs){const hid=shHid(),h=house(hid),s=showNorm(h.show),g=DB.game;if(tabs&&typeof tabs!=='string')tabs='';
-  openModal(`<h3>${tabs?'🛋️ 裝潢目錄':'🎨 展示間裝潢'}</h3>${tabs||''}<p class="lead">你有 🪙${g.coins||0}・買過的裝潢可以隨時換</p>
+  openModal(`<h3>${tabs?'🛋️ 裝潢店':'🎨 展示間裝潢'}</h3>${tabs||''}<p class="lead">你有 🪙${g.coins||0}・買過的裝潢可以隨時換</p>
     <div class="shgrid">${Object.entries(SHOW_ROOMS).sort((a,b)=>(b[1].nw||0)-(a[1].nw||0)).concat(shCustom().filter(r=>!r.off||s.rooms.includes(r.id)).map(r=>[r.id,showRoomDef(r.id)])).map(([id,R])=>{const own=s.rooms.indexOf(id)>=0;return `<button class="si room${s.room===id?' on':''}" data-r="${id}"><img class="pv" src="${showRoomImg(id)}" alt=""><div class="sn">${esc(R.n)}</div><div class="sf">${s.room===id?'使用中':own?'換上':'🪙'+R.p}</div></button>`}).join('')}</div>
     <div class="row2"><button data-close>關閉</button></div>`);if(tabs)decoTabs();
   $('#sheet').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const id=b.dataset.r,R=showRoomDef(id),own=s.rooms.indexOf(id)>=0;if(s.room===id)return;
@@ -5968,7 +6042,7 @@ function neonEdit(){const hid=SHV?SHV.hid:(myHouse()||{}).id,h=house(hid);if(!h|
 // 裝潢目錄：牆面
 function wallShop(tabs){const hid=shHid(),h=house(hid),s=showNorm(h.show),g=DB.game;
   const card=(kind,id,D,pre)=>{const n=+s.wo[kind+':'+id]||0;return `<button class="si" data-wb="${kind}:${id}"><img class="pv" src="assets/${pre}_${id}.webp" alt="" style="aspect-ratio:1">${n?`<span class="tag">有 ${n}</span>`:D[id].nw?'<span class="tag">新</span>':''}<div class="sn">${esc(D[id].n)}</div><div class="sf">🪙${D[id].p}</div></button>`};
-  openModal(`<h3>🛋️ 裝潢目錄</h3>${tabs||''}<p class="lead" style="font-size:12px">你有 🪙${g.coins||0}・買了會先掛到空位，沒空位就收進倉庫</p>
+  openModal(`<h3>🛋️ 裝潢店</h3>${tabs||''}<p class="lead" style="font-size:12px">你有 🪙${g.coins||0}・買了會先掛到空位，沒空位就收進倉庫</p>
     <div class="dcsec">✨ 霓虹招牌</div><div class="shgrid"><button class="si" id="wbneon"><div class="pv" style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:#2a2030;border-radius:10px;container-type:inline-size"><span class="shneon" style="position:relative;transform:none;left:auto;top:auto;font-size:14px;--nc:#ff5fa2">OPEN</span></div><div class="sn">自己打字</div><div class="sf">${s.neon?'改字':'🪙'+NEON_P}</div></button></div>
     <div class="dcsec">🧱 牆面樣式</div><div class="csort wmsel">${[['','相框牆'],['s2','兩排層板']].concat(s.wm==='s3'?[['s3','三排層板']]:[]).map(([k,n])=>`<button data-wm="${k}" class="${(s.wm||'')===k?'on':''}">${n}</button>`).join('')}</div><p class="lead" style="font-size:12px;margin:0 0 6px">相框牆：中間 2 塊層板（或壁櫃）＋左右 4 個相框・兩排層板：左右各 2 塊共 4 塊（沒有相框和壁櫃）</p>
     <div class="dcsec">🪵 層板（每塊 5 格）</div><div class="shgrid">${WSHK().map(id=>card('sh',id,WSH,'wsh')).join('')}</div>
@@ -6433,16 +6507,17 @@ async function bbDraw(sid){const S=bbSer(sid),g=DB.game;if(!S||S.off||bbBusy)ret
   bt.querySelector('.s').onclick=()=>{ov.remove();bbShopRender()};bt.querySelector('.p').onclick=()=>{ov.remove();bbShopRender();bbDraw(sid)}}
 function bbSpark(el,n,emo){const r=el.getBoundingClientRect();for(let k=0;k<n;k++){const s=document.createElement('div');s.className='bbspark';s.textContent=emo[k%emo.length];
   s.style.left=(r.left+r.width/2)+'px';s.style.top=(r.top+r.height/2)+'px';const a=Math.random()*6.28,d=60+Math.random()*120;s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),1200)}}
-// ================= 🛋️ 裝潢目錄（毛二街裝潢專櫃）=================
+// ================= 🛋️ 裝潢店（毛二街裝潢專櫃）=================
 const F2SHOP=[{id:'f2shop_loftblack',n:'黑貓工業閣樓',p:2000},{id:'f2shop_loftgreen',n:'森林綠閣樓',p:2000},{id:'f2shop_daisy',n:'奶油小雛菊',p:1500},{id:'f2shop_creampaw',n:'奶油貓掌房',p:1500},{id:'f2shop_spacewhite',n:'白色太空艙',p:2000},{id:'f2shop_spacemint',n:'薄荷太空站',p:2000},{id:'f2shop_princess2',n:'粉紅愛心城堡',p:2000},{id:'f2shop_crystal2',n:'水晶月光房',p:2000},{id:'f2shop_mine',n:'寶石礦坑',p:2000},{id:'f2shop_fairyforest',n:'蘑菇森林小徑',p:2000},{id:'f2shop_pig',n:'粉紅小豬房',p:1500},{id:'f2shop_xmas',n:'聖誕小屋',p:2000},{id:'f2shop_ghost',n:'萬聖節幽靈屋',p:2000},{id:'f2shop_space',n:'星空太空房',p:2000}];
 const shHid=()=>(SHV&&$('#shv'))?SHV.hid:((myHouse()||{}).id);
 // v3.13：民宿背景＝內建的 F2SHOP＋島主上傳的「民宿裝潢」（rooms 類別 F2，新的排前面）
 const f2List=()=>(DB.rooms||[]).filter(r=>r.r==='F2'&&!r.off).slice().reverse().map(r=>({id:r.id,n:r.name,p:+r.p||0,img:r.img})).concat(F2SHOP.map(r=>Object.assign({},r,{img:`assets/room_${r.id}.webp?v=2`})));
-function decoShop(tab){if(!needMe())return;const h=myHouse();if(!h)return toast('要有家才能買裝潢');tab=tab||'f2';const g=DB.game;
-  const tabs=`<div class="dctab"><button data-dt="f2" class="${tab==='f2'?'on':''}">🛏️ 民宿</button><button data-dt="room" class="${tab==='room'?'on':''}">🖼️ 展示間</button><button data-dt="cab" class="${tab==='cab'?'on':''}">🗄️ 櫃子</button><button data-dt="wall" class="${tab==='wall'?'on':''}">🧱 牆面</button></div>`;
-  if(tab!=='f2'){if(!hasShow(h))return openModal(`<h3>🛋️ 裝潢目錄</h3>${tabs}<div class="locked">你家還沒有展示間<br>到島民中心「擴建」蓋一間吧</div><div class="row2"><button data-close>關閉</button></div>`),decoTabs();return tab==='room'?showRoomShop(tabs):tab==='wall'?wallShop(tabs):showCabShop(null,tabs)}
+function decoShop(tab){if(!needMe())return;const h=myHouse();if(!h)return toast('要有家才能買裝潢');tab=tab||'scene';const g=DB.game;
+  const tabs=`<div class="dctab dct6">${[['scene','場景'],['f2','民宿'],['room','展示間'],['cab','櫃子'],['wall','牆面'],['mh','豪宅專區']].map(([k,n])=>`<button data-dt="${k}" class="${tab===k?'on':''}${k==='mh'?' mhz':''}">${n}</button>`).join('')}</div>`;
+  if(tab==='scene')return sceneShop(tabs);if(tab==='mh')return mhZone(tabs);
+  if(tab!=='f2'){if(!hasShow(h))return openModal(`<h3>🛋️ 裝潢店</h3>${tabs}<div class="locked">你家還沒有展示間<br>到島民中心「擴建」蓋一間吧</div><div class="row2"><button data-close>關閉</button></div>`),decoTabs();return tab==='room'?showRoomShop(tabs):tab==='wall'?wallShop(tabs):showCabShop(null,tabs)}
   const own=owned(h.id);
-  openModal(`<h3>🛋️ 裝潢目錄</h3>${tabs}<p class="lead" style="font-size:12px">你有 🪙${g.coins||0}・${hasF2(h)?'買了收進房間收藏，到民宿「🎨 背景」就能換':'要先在島民中心擴建民宿才能用'}</p>
+  openModal(`<h3>🛋️ 裝潢店</h3>${tabs}<p class="lead" style="font-size:12px">你有 🪙${g.coins||0}・${hasF2(h)?'買了收進房間收藏，到民宿「🎨 背景」就能換':'要先在島民中心擴建民宿才能用'}</p>
     <div class="shgrid">${f2List().map(r=>`<button class="si room${own.has(r.id)?' on':''}" data-f2="${r.id}"><img class="pv" src="${r.img}" alt=""><div class="sn">${esc(r.n)}</div><div class="sf">${own.has(r.id)?'已經有了':'🪙'+r.p}</div></button>`).join('')}</div>
     <div class="row2"><button data-close>關閉</button></div>`);decoTabs();
   $('#sheet').querySelectorAll('[data-f2]').forEach(b=>b.onclick=()=>{const r=f2List().find(x=>x.id===b.dataset.f2);if(!r)return;if(owned(h.id).has(r.id))return toast('你家已經有這間了');if(!hasF2(h))return toast('要先擴建民宿才能買民宿背景');
@@ -6455,6 +6530,32 @@ function decoShop(tab){if(!needMe())return;const h=myHouse();if(!h)return toast(
         if($('#dcgo'))$('#dcgo').onclick=()=>{closeModal();openFloor2(h.id)}}
       catch(x){g.coins+=r.p;save();updTix&&updTix();bt.disabled=false;toast(x.message)}}})}
 function decoTabs(){$('#sheet').querySelectorAll('[data-dt]').forEach(b=>b.onclick=()=>decoShop(b.dataset.dt))}
+// 🖼️ v6.00 裝潢店「場景」：舊的房間背景直接買（取代一番賞）。普通 🪙800／稀有 1500／超稀有 3000／限定款 3000
+const SCENE_P={N:800,R:1500,SSR:3000,H:3000},SCENE_ORD={H:0,SSR:1,R:2,N:3};
+const sceneList=()=>CARDS.filter(c=>!c.off&&c.id!=='starhouse'&&SCENE_P[c.r]).sort((a,b)=>SCENE_ORD[a.r]-SCENE_ORD[b.r]);
+function sceneShop(tabs){const h=myHouse(),g=DB.game,own=owned(h.id);
+  openModal(`<h3>🛋️ 裝潢店</h3>${tabs}<p class="lead" style="font-size:12px">你有 🪙${g.coins||0}・買了收進房間收藏，在家裡換背景就能用</p>
+    <div class="shgrid">${sceneList().map(c=>`<button class="si room${own.has(c.id)?' on':''}" data-sc="${c.id}"><img class="pv" src="${c.img}" alt="" loading="lazy"><i class="scr" style="background:${RAR[c.r].color}">${RAR[c.r].name}</i><div class="sn">${esc(c.name)}</div><div class="sf">${own.has(c.id)?'已經有了':'🪙'+SCENE_P[c.r]}</div></button>`).join('')}</div>
+    <div class="row2"><button data-close>關閉</button></div>`);decoTabs();
+  $('#sheet').querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{const c=CARDS.find(x=>x.id===b.dataset.sc),p=c&&SCENE_P[c.r];if(!c)return;if(owned(h.id).has(c.id))return toast('你家已經有這個場景了');
+    openModal(`<div style="text-align:center"><img src="${c.img}" alt="" style="width:170px;border-radius:12px"><h3>${esc(c.name)}</h3><p class="lead">${RAR[c.r].name}場景・🪙${p}<br>你有 🪙${g.coins||0}</p></div><div class="row2"><button id="scno">← 回去</button><button class="primary" id="scyes">買！（🪙${p}）</button></div>`);
+    $('#scno').onclick=()=>decoShop('scene');
+    $('#scyes').onclick=async e=>{const bt=e.currentTarget;if((g.coins||0)<p)return toast(`金幣不夠，要 🪙${p}`);bt.disabled=true;g.coins-=p;save();updTix&&updTix();
+      try{await call('decoBuy',Object.assign(cred(),{houseId:h.id,kind:'scene',id:c.id,pay:p}));const o=new Set(DB.owned[h.id]||[]);o.add(c.id);DB.owned[h.id]=[...o];sfx('coin');
+        if(ONLINE&&c.r!=='N')feedPush(`🛋️ ${DB.me.nick} 在裝潢店買了${RAR[c.r].name}場景「${c.name}」`);
+        openModal(`<div style="text-align:center"><img src="${c.img}" alt="" style="width:170px;border-radius:12px"><h3>買到了！</h3><p class="lead">「${esc(c.name)}」收進房間收藏了，在家裡換背景就能用</p></div><div class="row2"><button id="scbk">繼續逛</button><button class="primary" data-close>好</button></div>`);$('#scbk').onclick=()=>decoShop('scene')}
+      catch(x){g.coins+=p;save();updTix&&updTix();bt.disabled=false;toast(x.message)}}})}
+// 🏰 裝潢店「豪宅專區」：誰都看得到，有豪宅才買得到（在豪宅「擺設→加東西→豪宅限定」買）
+let MHZ=null;
+function mhZone(tabs){const h=myHouse(),mh=isMH(h);if(!window.MH||!MH.subKeys)return openModal(`<h3>🛋️ 裝潢店</h3>${tabs}<div class="locked">豪宅專區準備中</div><div class="row2"><button data-close>關閉</button></div>`),decoTabs();
+  const S=MH.SUB.filter(x=>MH.subKeys(x[0]).length);if(!MHZ||!S.some(x=>x[0]===MHZ))MHZ=S[0][0];const L=MH.subKeys(MHZ);
+  openModal(`<h3>🛋️ 裝潢店</h3>${tabs}<p class="lead" style="font-size:12px">${mh?'你家是豪宅：在豪宅按「擺設」→「加東西」→「豪宅限定」就能買來擺':'這些是豪宅才買得到的家具，升級成豪宅就能買（島民中心「擴建」→ 升級成豪宅）'}</p>
+    <div class="mhzc">${S.map(x=>`<button data-mz="${x[0]}" class="${x[0]===MHZ?'on':''}">${esc(x[1])}</button>`).join('')}</div>
+    <div class="shgrid mhzg">${L.map(k=>`<div class="si${mh?'':' lock'}"><img class="pv" src="${MH.img(k)}" alt="" loading="lazy"><div class="sn">${esc(MH.nm(k))}</div><div class="sf">🪙${MH.price(k)}</div></div>`).join('')}</div>
+    <div class="row2"><button data-close>關閉</button>${mh?'<button class="primary" id="mhzgo">回豪宅擺設</button>':''}</div>`);decoTabs();
+  $('#sheet').querySelectorAll('[data-mz]').forEach(b=>b.onclick=()=>{MHZ=b.dataset.mz;mhZone(tabs)});
+  {const c=$('#sheet .mhzc .on');if(c)c.scrollIntoView({inline:'center',block:'nearest'})}
+  if($('#mhzgo'))$('#mhzgo').onclick=()=>{closeModal();openHome(h.id)}}
 // ================= 🏛️ 島民中心：擴建申請 =================
 function expBuilt(h,k){if(k==='floor2'){h.floor2=1;h.room2=h.room2||'basic1';h.toys2=Array.isArray(h.toys2)?h.toys2:[];h.inn={at:Date.now()}}else if(k==='farm')h.farm={n:FARM_N0,p:[]};else if(k==='show')h.show=showNorm(null);else if(k==='inn2')Object.assign(h,{inn2:1,room3:h.room3||'basic1',toys3:h.toys3||[],innb:{at:Date.now()}});else if(k==='show2'){const s=showNorm(h.show);s.b={room:'basic'};h.show=showNorm(s)}else if(k==='show3'){const s=showNorm(h.show);s.c={room:'basic'};h.show=showNorm(s)}}
 function expStatus(h,k){if(k==='floor2'&&hasF2(h))return 'done';if(k==='farm'&&hasFarm(h))return 'done';if(k==='show'&&hasShow(h))return 'done';if(k==='inn2'&&+h.inn2)return 'done';if(k==='show2'&&hasShow(h)&&h.show.b)return 'done';if(k==='show3'&&hasShow(h)&&h.show.c)return 'done';const a=(DB.applies||[]).find(x=>x.houseId===h.id&&x.kind===k&&x.st==='wait');return a?'wait':''}
@@ -8615,7 +8716,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v5.19';
+const APP_VER='v6.00';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -8627,6 +8728,6 @@ function checkUpdate(){
 setTimeout(checkUpdate,2000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 </script>
-<script src="mansion.js?v=5.19"></script>
+<script src="mansion.js?v=6.00"></script>
 </body>
 </html>
