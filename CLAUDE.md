@@ -35,7 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
-- ⏳ v6.07＋後端 v109（12/11 寫好，前端在分支 `claude/admin-swap` 等島主部署後端 v109）：島主後台「島上的家」→換房子：小島住滿（17 家都自己選好）時原本跳「沒有可以換的房子了」→ 現在列出全部房子（3 欄、寫住誰），點已經選好的家＝兩家互換（按兩次確認）；後端 adminMoveHouse 對方 !r3 時互換（自己沒位置的家不能換）。測試 tools/isle3/test/swap.js。
+- v6.07＋後端 v109（12/11 上線，後端 PR #376）：島主後台「島上的家」→換房子：小島住滿（17 家都自己選好）時原本跳「沒有可以換的房子了」→ 現在列出全部房子（3 欄、寫住誰），點已經選好的家＝兩家互換（按兩次確認）；後端 adminMoveHouse 對方 !r3 時互換（自己沒位置的家不能換）。測試 tools/isle3/test/swap.js。
 - v6.06（12/11）：小島門牌字被擋（島主）：①門牌 zIndex 改 1900＋（原本 b[3]+1，被前面那排房子蓋住）；②`signFit(name,sk)` 照字數（中文 1、英數 .64、空白 .32 個字寬）和木牌寫字框（SIGN_K b＋`SIGN_AR` 圖高寬比）算字最大多大，signEl 和 shot3 拍照都用。玩家自己選過房子後不能再換，只能島主後台「島上的家」→換房子。
 - v6.05（12/11）：①小島天空斷層（v6.03 島往上移後鏡射對不上）：`#island` 設 `--i3h`（島圖高）、`--i3u`（往上移量），`.isea.n3` 高度改成 空白−i3u，`::before` 在下面補 i3u 高的島圖最上面幾排（正向），鏡射接在 row 0，四種天色都接得起來。②小島房子招牌旁的農田小圖示拿掉（renderMain3 `if(0&&hasFarm(h))`）。
 - v6.04（12/11）：島主覺得 v6.00 新圓鈕圖示醜 → 除了箭頭（back、tri_d/l/r、reset）以外 13 個（sound mute music music_off bell ticket me camera rank tasks bag island home）改回 9e80efa 之前的舊圖（檔名沒換，手機快取約 10 分鐘或重開才更新）。新圖原檔還在 tools/ui6/src。
