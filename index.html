@@ -1608,7 +1608,9 @@ button:disabled.act,.row2 button:disabled{opacity:.55}
 .imap.n3{aspect-ratio:941/1672;width:min(100%,calc(100dvh * 941 / 1672));top:auto;bottom:0}
 .imap.n3 #things{top:calc(-1 * var(--i3u));height:100%}
 /* v6.03 島往上移：島圖和房子一起往上 --i3u，下面空出來的用海面鏡射補 */
-.imap.n3{--i3u:max(3%,calc((100dvh - min(100vw,calc(100dvh * 941 / 1672)) * 1672 / 941) * .6))}.imap.n3 .bg{top:calc(-1 * var(--i3u))}
+#island{--i3h:calc(min(100vw,calc(100dvh * 941 / 1672)) * 1672 / 941);--i3u:max(calc(var(--i3h) * .03),calc((100dvh - var(--i3h)) * .6))}
+.isea.n3{height:max(0px,calc(100dvh - var(--i3h) - var(--i3u) + 2px))!important}
+.isea.n3::before{content:'';position:absolute;left:0;right:0;top:calc(-1 * var(--i3u));height:calc(var(--i3u) + 1px);background:inherit;background-position:center top;transform:scaleY(-1)}.imap.n3 .bg{top:calc(-1 * var(--i3u))}
 .imap.n3 .izoom::after{content:'';position:absolute;left:0;right:0;bottom:0;height:calc(var(--i3u) + 1px);background:var(--i3bg) center bottom/100% auto no-repeat;transform:scaleY(-1);pointer-events:none}
 .isea.n3{width:min(100%,calc(100dvh * 941 / 1672));height:calc(100dvh - min(100vw,calc(100dvh * 941 / 1672)) * 1672 / 941 + 2px)}
 .h3{position:absolute;cursor:pointer}.h3>img{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
@@ -2519,7 +2521,7 @@ function renderMain3(box,p,used,hungry){
     if(!h){const lb=document.createElement('div');lb.className='claim3'+(picking?' pick':'');lb.innerHTML='<img src="assets/claim3.webp" alt=""><span>可認領</span>';Object.assign(lb.style,p3(cx,b[3]+6),{zIndex:b[3]+1,width:(SIGN_W*SG3*.64/I3W*100)+'%'});lb.onclick=()=>lotClick(slot);box.appendChild(lb);return}
     {const s=signEl(h.name,cx,b[3]-12,isFamily(h.id)?'mine':'',h);s.style.zIndex=b[3]+1;box.appendChild(s)}
     const sw=SIGN_W*SG3*(mh?SIGN_K.mh:SIGN_K['']).w/2;
-        if(hasFarm(h)){const t=document.createElement('div');t.className='f2tag farm';t.innerHTML='<img src="assets/icon_farm.webp" alt="">';Object.assign(t.style,p3(cx-sw+4,b[3]-12),{zIndex:b[3]+2});box.appendChild(t)}
+        if(0&&hasFarm(h)){const t=document.createElement('div');t.className='f2tag farm';t.innerHTML='<img src="assets/icon_farm.webp" alt="">';Object.assign(t.style,p3(cx-sw+4,b[3]-12),{zIndex:b[3]+2});box.appendChild(t)}
     if(guestsOf(h.id).length)bub('🐾',cx-30,top+8);
     if(demonShown(h))bub('',cx,top+10,'ibub demonb','<img src="assets/demon_head.webp" alt="">餓魔出沒！');
     else if(hungry.has(h.id))bub('',cx,top+10,'ibub',`<img src="${petHead(hungry.get(h.id))}" alt="">肚子餓了🍖`);
@@ -8719,7 +8721,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v6.04';
+const APP_VER='v6.05';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
