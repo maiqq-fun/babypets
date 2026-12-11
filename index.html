@@ -1643,8 +1643,24 @@ details.dcfold>summary::-webkit-details-marker{display:none}details.dcfold>summa
 
 /* v6.11：字體不糊——圓體（Huninn）只有一般粗細，粗體是手機「假裝加粗」，iPhone 上看起來糊糊的。改成不假裝加粗，要粗的字用細描邊加粗（向量，清楚） */
 html{font-synthesis:none;font-synthesis-weight:none}
-:where(b,strong,h1,h2,h3,h4,h5,th,button,summary,label,.act,.pill,.lbl,.dcsec,.sn,.lvtag,.badge,.cn,.ctitle,.dclim){-webkit-text-stroke:.03em currentColor}
+:where(b,strong,h1,h2,h3,h4,h5,th,button,summary,label,.act,.pill,.lbl,.dcsec,.sn,.lvtag,.badge,.cn,.ctitle,.dclim){-webkit-text-stroke:.03em currentColor}:where(small,textarea,input,select){-webkit-text-stroke:0}   /* v6.12：描邊會往裡面傳，按鈕裡的小字、輸入框不要描 */
 .mlrule{--t:#efe5fa;--m:#dbc9f3;--e:#ac93d7;background:linear-gradient(var(--t),var(--m));color:var(--mo-x);border:0;font-weight:800;letter-spacing:.06em;box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 -2px 0 rgba(0,0,0,.04),0 3px 0 var(--e),0 5px 7px rgba(90,60,40,.14);border-radius:999px}
+
+/* v6.12：擴建（豪宅）、訂製裝潢的可愛版面；.kp＝中文照標點斷行（不會一個字掉到下一行） */
+.kp,.kp p,.kp small,.kp b{word-break:keep-all;overflow-wrap:break-word;line-break:strict}
+.cute .cuhd{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 6px;position:relative}.cute .cuhd img{width:40px;height:40px;object-fit:contain}.cute .cuhd h3{margin:0}
+.cute .cucoin img,.cute .cucoin .ii{width:1.15em!important;height:1.15em!important;vertical-align:-.2em}.cute .cucoin{white-space:nowrap;display:flex;align-items:center;gap:2px;position:absolute;left:0;top:50%;transform:translateY(-50%);background:#fff3cc;color:#8a5a00;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:800;box-shadow:0 2px 0 #e8bf4f}
+.cute .cubub{display:flex;align-items:flex-end;gap:8px;margin:4px 0 10px}.cute .cubub img{width:72px;flex:none}.cute .cubub p{position:relative;flex:1;margin:0 0 14px;background:#fff;border-radius:18px;padding:10px 14px;font-size:14px;line-height:1.55;color:var(--mo-x);box-shadow:0 2px 0 var(--mo-e)}
+.cute .cubub p::before{content:'';position:absolute;left:-7px;bottom:14px;border:8px solid transparent;border-right-color:#fff;border-left:0}
+.cute .custeps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}.cute .custeps>div{background:#fff7e8;border-radius:14px;padding:8px 6px 9px;text-align:center;font-size:12.5px;line-height:1.4;color:var(--mo-x);box-shadow:0 2px 0 var(--mo-e)}
+.cute .custeps i{display:block;width:22px;height:22px;line-height:22px;margin:0 auto 4px;border-radius:50%;background:#ffc0a8;color:#fff;font-style:normal;font-weight:800}
+.cute .cuprice{text-align:center;margin:8px 0 4px;font-size:13px;color:var(--soft)}
+.cute .cucard{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:12px;margin:10px 0 4px;box-shadow:0 3px 0 var(--mo-e),0 5px 8px rgba(90,60,40,.1);text-align:left}.cute .cucard>img{width:54px;height:54px;object-fit:contain;flex:none}.cute .cucard>div{flex:1;min-width:0}
+.cute .cucard b{display:block;font-size:16px;margin-bottom:2px}.cute .cucard small{display:block;color:#8a7a6a;font-size:12.5px;line-height:1.5;margin-top:2px}.cute .cucard button{--t:#ffe1d6;--m:#ffc0a8;--e:#e88b6c;background:linear-gradient(var(--t),var(--m))!important;color:var(--mo-x)!important;border:0!important;border-radius:16px!important;font-weight:800;box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 3px 0 var(--e)!important;flex:none;display:flex;flex-direction:column;align-items:center;padding:8px 14px;line-height:1.2}.cute .cucard button small{color:inherit;font-size:11px;margin:0}
+.cute .cusec{font-weight:800;color:var(--mo-x);margin:12px 0 6px;font-size:14px}
+.cute .dkinds button{flex-direction:row;align-items:center;gap:10px;border:0;border-radius:16px;background:#fff;box-shadow:0 2px 0 var(--mo-e);padding:10px 12px}.cute .dkinds button.on{background:#fff0e6;box-shadow:0 0 0 2px #f0a07e,0 2px 0 #e88b6c}
+.cute .dkinds .dki{font-size:26px;width:38px;flex:none;text-align:center}.cute .dkinds button>span:last-child{display:flex;flex-direction:column;gap:2px}.cute .dkinds small{font-size:12px;line-height:1.5;color:#8a7a6a}
+.cute .cuinfo{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0 4px}.cute .cuinfo>div{background:#fff7e8;border-radius:12px;padding:7px 8px;font-size:12.5px;font-weight:700;color:var(--mo-x);text-align:center}.cute .cuinfo small{display:block;font-weight:normal;color:#9a8a7a;font-size:11px}
 </style>
 </head>
 <body>
@@ -2594,7 +2610,7 @@ function hungryOnIsland(){
 // ================= 🎄 v3.68 聖誕佈置（台灣時間 12 月整個月）=================
 const XMS=()=>{if(window.XMS_FORCE!=null)return !!window.XMS_FORCE;const d=new Date(Date.now()+8*3600e3);return d.getUTCMonth()===11};
 const XT_STAGE=[0,20,60,100],xtStage=()=>{const E=typeof xmEv==='function'&&xmEv(),n=E?E.total:0;let k=0;XT_STAGE.forEach((t,i)=>{if(n>=t)k=i});return k};
-const XISLE=[['snowman',300,990,62],['gifts',650,990,54],['tree',625,425,52],['snowball',872,655,46],['candy',48,872,40],['sleigh',860,1290,92],['lantern',78,1300,34]];   // v6.00：新小島座標（941×1672）
+const XISLE=[['snowman',300,990,62],['gifts',650,990,54],['tree',475,962,80],['snowball',872,655,46],['candy',48,872,40],['sleigh',860,1290,92],['lantern',78,1300,34]];   // v6.00：新小島座標（941×1672）
 function xmIsleDeco(box){if(!XMS()||ISLE==='out')return;XISLE.forEach(([k,x,y,w])=>{const el=document.createElement('div');el.className='xdeco';el.innerHTML=`<img src="assets/xmd_${k}.webp" alt="">`;Object.assign(el.style,ipct(x,y),{width:(w/(ISLE==='out'?1024:I3W)*100)+'%',zIndex:y});box.appendChild(el)})}
 const XPARK={tree:[845,1255,210],deco:[['snowman',360,1210,64],['lamp',650,760,40],['gifts',300,700,58],['snowball',980,1300,50],['candy',140,1170,44],['sleigh',1400,1340,96],['lantern',1180,900,36]]};
 function xmParkDeco(){const L=$('#pkv .pkl');if(!L)return;L.querySelectorAll('.xdeco').forEach(e=>e.remove());if(!XMS())return;
@@ -2620,7 +2636,7 @@ const SIGN_W=122,SIGN_UP=22,SG3=.86;   // SG3：新島的名牌比例（房子�
 function signLines(t){const c=[...String(t)],n=c.length;if(n<=5)return [t];let k=Math.ceil(n/2);const L=x=>/[A-Za-z0-9]/.test(x||'');for(const d of [0,1,-1,2,-2,3,-3]){const j=k+d;if(j>0&&j<n&&(c[j]===' '||c[j-1]===' '||L(c[j-1])!==L(c[j]))){k=j;break}}return [c.slice(0,k).join('').trim(),c.slice(k).join('').trim()]}
 function signFs(t){const n=[...String(t)].length;return n<=4?2.35:n===5?1.8:n<=8?2.15:1.9}
 function signKind(cls,h,fk){return fk||(h&&+h.style>=1001?'mh':'')}
-const SIGN_K={'shop':{w:1.3,b:[12.8,58.6,87.0,87.9]},'shop2':{w:1.3,b:[11.4,44.0,88.4,87.9]},'center':{w:1.3,b:[11.6,44.3,88.1,87.4]},'arc':{w:1.3,b:[10.8,54.0,88.7,89.8]},'deco':{w:1.3,b:[13.2,54.2,86.8,86.4]},'park':{w:1.3,b:[9.2,42.4,95.2,88.1]},'':{w:.85,b:[8.4,49.1,90.3,89.9]},'mh':{w:.82,b:[9.2,35.5,90.6,83.8]}};   // v6.00：每棟建築自己的木牌，b＝寫字的板子 [左,上,右,下]%（tools/ui6/signbox.py 量的）
+const SIGN_K={'shop':{w:1.1,b:[12.8,58.6,87.0,87.9]},'shop2':{w:1.1,b:[11.4,44.0,88.4,87.9]},'center':{w:1.1,b:[11.6,44.3,88.1,87.4]},'arc':{w:1.1,b:[10.8,54.0,88.7,89.8]},'deco':{w:1.1,b:[13.2,54.2,86.8,86.4]},'park':{w:1.1,b:[9.2,42.4,95.2,88.1]},'':{w:.85,b:[8.4,49.1,90.3,89.9]},'mh':{w:.82,b:[9.2,35.5,90.6,83.8]}};   // v6.00：每棟建築自己的木牌，b＝寫字的板子 [左,上,右,下]%（tools/ui6/signbox.py 量的）
 const SIGN_AR={shop:.87,shop2:.879,center:.843,arc:.982,deco:.917,park:.81,'':.751,mh:.792};
 function signFit(name,sk){const SK=SIGN_K[sk]||SIGN_K[''],B=SK.b,L=signLines(name),sw=SIGN_W*SG3*SK.w/I3W*100,em=t=>[...t].reduce((a,c)=>a+(/[\x20]/.test(c)?.32:/[\x21-\x7e]/.test(c)?.64:1),0);   // v6.06：照字數算字要多大才放得進木牌（島主：有的字被擋）
   const base=signFs(name)*SG3*1024/I3W*(sk===''||sk==='mh'?Math.min(1,SK.w/1.05)*(L.length>1?.86:1):1),fw=sw*(B[2]-B[0]-9)/100/Math.max(...L.map(em)),fh=sw*(SIGN_AR[sk]||.75)*(B[3]-B[1]-5)/100/(L.length*1.08);return Math.min(base,fw,fh)}
@@ -2654,19 +2670,19 @@ const INTRO_SL=[   // v6.00：新小島（認領房子）、毛宅裝潢、拿�
   {art:`<img src="assets/isle3/base_day.webp" alt="" style="width:66%;height:92%;object-fit:cover;object-position:center 30%;border-radius:26px;top:0"><img src="assets/logo.webp" alt="" style="width:56%;bottom:-2%">`,h:'歡迎來到毛很多島！',p:'這是一座大家一起養毛孩的小島。<br>每一間房子都住著<b>真的島民和他們的毛孩</b>，<br>空房子可以<b>認領</b>，你也可以在這裡有一個家。'},
   {art:`<img src="assets/pet_body_cat.webp" alt="" style="width:46%;left:6%;bottom:6%"><img src="assets/pet_body_dog.webp" alt="" style="width:50%;right:4%;bottom:4%"><img src="assets/bath/bub_1.webp" alt="" style="width:22%;top:4%;left:40%">`,h:'照顧自己的毛孩',p:'把家裡的毛孩搬上島！<br><b>餵飯、摸摸、清便便</b>，牠會越來越開心。<br>毛孩偶爾會<b>弄得髒兮兮</b>（踩泥巴、打翻罐頭…），<br>家裡擺<b>浴缸</b>幫牠洗澡，或用<b>乾洗噴霧</b>，<br>洗完香噴噴，還會拿到金幣！'},
   {art:`<img src="assets/npc/r01_stand.webp" alt="" style="width:30%;left:8%;bottom:4%"><img src="assets/npc/r02_worry.webp" alt="" style="width:30%;right:8%;bottom:4%"><img src="assets/icon_tasks.webp" alt="" style="width:24%;left:38%;top:2%">`,h:'幫島民的忙',p:'島上住著好多<b>島民</b>，頭上冒<b>驚嘆號</b>就是有事拜託你。<br>島民中心的<b>委託板</b>也能接委託：<br>找人、找失物、跑腿送東西、<br>幫吵架的人和好、送他們想要的東西。<br>完成會加<b>好感</b>、拿謝禮，好感越高禮物越好；<br>每週<b>熱心好厝邊</b>前三名還有獎盃！'},
-  {art:`<img src="assets/guest_icecream.webp" alt="" style="width:34%;left:8%;bottom:4%"><img src="assets/money_bag.webp" alt="" style="width:30%;right:10%;top:8%"><img src="assets/icon_mail.webp" alt="" style="width:22%;right:16%;bottom:8%">`,h:'去別人家串門子',p:'到朋友家看毛孩、<b>留言</b>、餵零食、送禮物，<br>也可以<b>遛遛</b>帶自己的毛孩去玩。<br>家裡、民宿常常會<b>掉錢袋</b>，看到就點一下！'},
+  {art:`<img src="assets/npc/r16_walk1.webp" alt="" style="width:30%;left:10%;bottom:4%"><img src="assets/money_bag.webp" alt="" style="width:30%;right:10%;top:8%"><img src="assets/icon_mail.webp" alt="" style="width:22%;right:16%;bottom:8%">`,h:'去別人家串門子',p:'到朋友家看毛孩、<b>留言</b>、餵零食、送禮物，<br>也可以<b>遛遛</b>帶自己的毛孩去玩。<br>家裡、民宿常常會<b>掉錢袋</b>，看到就點一下！'},
   {art:`<img src="assets/icon_rent.webp" alt="" style="width:32%;left:6%;top:6%"><img src="assets/crop_pumpkin_3.webp" alt="" style="width:30%;right:8%;top:10%"><img src="assets/pet_body_dog.webp" alt="" style="width:34%;left:33%;bottom:0">`,h:'賺金幣的方法',p:'<b>每天簽到</b>，連續 7 天還送抽卡券；<br>毛孩可以去<b>毛二街、公園、玩個毛、島民中心</b>打工；<br>蓋<b>民宿收租</b>、在<b>農田</b>種菜拿去毛二街賣；<br>幫島民完成<b>委託</b>也有謝禮。'},
   {art:`<img src="assets/icon_shop.webp" alt="" style="width:34%;left:8%;top:6%"><img src="assets/item_cookie.webp" alt="" style="width:26%;right:10%;top:10%"><img src="assets/icon_bag.webp" alt="" style="width:30%;left:36%;bottom:2%">`,h:'逛毛毛商店',p:'家裡下排的<b>「商店」</b>隨時都能逛：<br>零食、生活百貨、服飾、種子都有賣；<br>小島右下的<b>毛宅裝潢</b>買房間場景、櫃子和層板。<br>買到的東西放在商店裡的<b>「背包」</b>，<br>分成<b>商品</b>和<b>公仔</b>兩區，<br>委託要買東西時，直接按「商店」就好！'},
   {art:`<img src="assets/isle3/m10_day.webp" alt="" style="width:50%;left:4%;bottom:2%"><img src="assets/isle3/m3_day.webp" alt="" style="width:42%;right:4%;top:4%">`,h:'升級成豪宅',p:'等級到 <b>Lv.30</b>，可以在島民中心把家<br>升級成<b>豪宅</b>（🪙20000），你家那棟會變成豪宅的樣子。<br>每個空間自己決定是客廳、房間、民宿、<br>展示間還是陽台，換壁紙地板、擺家具、<br>還有豪宅限定的溫泉、掛畫、寵物碗…<br>毛孩會自己去吃飯、睡覺、爬貓跳台！'},
   {art:`<img src="assets/park_map.webp" alt="" style="width:62%;height:88%;object-fit:cover;object-position:20% 30%;border-radius:22px;top:4%"><img src="assets/an_duck_walk.webp" alt="" style="width:20%;right:12%;bottom:6%">`,h:'探索毛毛公園',p:'公園是一張好大的地圖，<br>每隔幾小時就會冒出<b>要找的東西</b>。<br>找到夠多就能<b>解鎖新的區域</b>，<br>公園裡還有小動物和散步的島民喔！'},
-  {art:`<img src="assets/thief_sneak.webp" alt="" style="width:44%;left:4%;bottom:4%"><img src="assets/pet_cam.webp" alt="" style="width:22%;right:14%;top:2%"><img src="assets/guest_horse.webp" alt="" style="width:28%;right:6%;bottom:4%">`,h:'小心小偷和扒手！',p:'島上會出現<b>玩具小偷</b>，看到就<b>點牠報警</b>，<br>幫別人抓到還有<b>良民獎金</b>；<br>島民中心的<b>監視器</b>一次 🪙3000、永久有效，<br>小偷一來就當場被抓。<br>有些人其實是<b>扒手、詐騙集團</b>，<br>被拿走錢的話，10 分鐘內找到牠就能抓回來！'},
+  {art:`<img src="assets/thief_sneak.webp" alt="" style="width:44%;left:4%;bottom:4%"><img src="assets/pet_cam.webp" alt="" style="width:22%;right:14%;top:2%"><img src="assets/npc/r19_stand.webp" alt="" style="width:26%;right:6%;bottom:4%">`,h:'小心小偷和扒手！',p:'島上會出現<b>玩具小偷</b>，看到就<b>點牠報警</b>，<br>幫別人抓到還有<b>良民獎金</b>；<br>島民中心的<b>監視器</b>一次 🪙3000、永久有效，<br>小偷一來就當場被抓。<br>有些人其實是<b>扒手、詐騙集團</b>，<br>被拿走錢的話，10 分鐘內找到牠就能抓回來！'},
   {art:`<img src="assets/show_cab_butter.webp" alt="" style="width:36%;left:8%;bottom:4%"><img src="assets/bb1_05.webp" alt="" style="width:26%;right:12%;top:6%"><img src="assets/pack.webp" alt="" style="width:26%;right:10%;bottom:4%;transform:rotate(8deg)">`,h:'收集、佈置你的家',p:'升等、解任務會拿到<b>抽卡券</b>，開卡包抽房間和展示櫃；<br>在毛二街抽<b>盲盒公仔</b>、跟朋友<b>交換</b>，<br>也能<b>寄賣</b>、賣給店家的<b>高價收購</b>；<br>蓋<b>展示間</b>，把公仔和玩具擺給大家看！'},
   {art:`<img src="assets/claw_machine.webp" alt="" style="width:34%;left:8%;bottom:2%"><img src="assets/icon_rank.webp" alt="" style="width:30%;right:10%;top:4%"><img src="assets/dance_door_open.webp" alt="" style="width:30%;right:10%;bottom:2%">`,h:'還有好多可以玩',p:'去<b>玩個毛</b>夾娃娃、打地鼠、推幣機，<br>還有<b>練舞室</b>的找找看遊戲；<br>拚<b>排行榜</b>、在毛二街買賣二手……<br>島上還會不定期舉辦活動，<br>有什麼想要的，也可以寫信給島主許願！'}];
 function introCards(mode,startLast){const start=mode==='start';try{localStorage.setItem('mhd_intro','1')}catch(e){}
   const last=start?`<div class="islide"><div class="amy"><img src="assets/center_npc_wave.webp" alt=""><div class="obub">準備好了嗎？<br>你想怎麼開始呢～</div></div>
       <div class="ichoices"><button class="ibtn pri" id="ojoin"><img src="assets/icon_mail.webp" alt=""><span>加入毛很多<small>我是新玩家：有島主推薦碼，或家庭鑰匙碼</small></span></button>
         <button class="ibtn" id="obuild"><img src="assets/icon_deco.webp" alt=""><span>登入毛很多<small>我已經有帳號：選家庭、打 PIN 碼</small></span></button>
-        <button class="ibtn" id="oguest"><img src="assets/guest_cat.webp" alt=""><span>我是遊客（先逛逛）<small>先看看大家的毛孩，之後再決定</small></span></button></div>
+        <button class="ibtn" id="oguest"><img src="assets/npc/r62_stand.webp" alt=""><span>我是遊客（先逛逛）<small>先看看大家的毛孩，之後再決定</small></span></button></div>
       </div>`:'';
   openModal(`<div class="intro"><button class="iskip" id="iskip">略過</button><div class="itrack" id="itrack">${INTRO_SL.map(x=>`<div class="islide"><div class="iart"><div class="iblob"></div>${x.art}</div><h2>${x.h}</h2><p>${x.p}</p></div>`).join('')}${last}</div>
     <div class="idots" id="idots"></div><button class="ibtn pri" id="inext">下一頁</button></div>`,true);
@@ -5140,10 +5156,10 @@ function openCenter(){sfx&&sfx('tap');try{if(DB.notice&&DB.notice.at)localStorag
     <div class="cwrap"><div class="cstage" id="cstage"><img class="cbg" src="assets/room_center.webp" alt="">
       <button class="cboard noic" id="cboard" style="left:${CBOARD[0]/RW*100}%;top:${CBOARD[1]/RH*100}%;width:${(CBOARD[2]-CBOARD[0])/RW*100}%;height:${(CBOARD[3]-CBOARD[1])/RH*100}%">
         ${n?`<span class="cnote"><b><img class="mic" style="width:1.4em;height:1.4em" src="assets/icon_notice.webp" alt="">島主公告</b>${esc(n.t)}</span>`:'<span class="cnote empty">目前沒有公告</span>'}</button></div></div>
-    <div class="cfoot">島民中心：點 Amy 或櫃檯可以辦事情，右邊的按鈕也可以直接用</div>`;
-  const ct=document.createElement('div');ct.className='famtools ctools';ct.id='ctools';ct.innerHTML=`<button class="act" id="cquest">📋 委託板</button><button class="act" id="cmail">${mic('mail',20)}寫信</button><button class="act" id="crenew"><img class="mic" src="assets/icon_renew.webp" alt="">都更</button><button class="act" id="cexp"><img class="mic" src="assets/icon_expand.webp" alt="">擴建</button><button class="act" id="cdeco"><img class="mic" src="assets/icon_deco.webp" alt="">訂製</button><button class="act" id="ccam"><img class="mic" src="assets/pet_cam.webp" alt="">監視器</button>`;v.querySelector('#cstage').appendChild(ct);
+    <div class="cfoot">島民中心：要辦事情點右邊的按鈕，點 Amy 可以跟她打招呼</div>`;
+  const ct=document.createElement('div');ct.className='famtools ctools';ct.id='ctools';ct.innerHTML=`<button class="act" id="cquest">📋 委託板</button><button class="act" id="cmail">${mic('mail',20)}寫信</button><button class="act" id="crenew"><img class="mic" src="assets/icon_renew.webp" alt="">都更</button><button class="act" id="cexp"><img class="mic" src="assets/icon_expand.webp" alt="">擴建</button><button class="act" id="cdeco"><img class="mic" src="assets/icon_deco.webp" alt="">訂製</button><button class="act" id="ccam"><img class="mic" src="assets/pet_cam.webp" alt="">監視器</button><button class="act" id="chelp">📖 新手說明</button>${adminPw()?'<button class="act" id="cstaff">✏️ 工讀生</button>':''}`;v.querySelector('#cstage').appendChild(ct);
   document.body.appendChild(v);renderCenterStaff();jobScene($('#cstage'),'center',ct);ctTog();
-  $('#cback').onclick=closeCenter;$('#cmail').onclick=()=>mailAdminSheet();$('#crenew').onclick=centerRenew;$('#cexp').onclick=centerExpand;$('#cdeco').onclick=decoForm;$('#ccam').onclick=camSheet;$('#cquest').onclick=questBoard;
+  $('#cback').onclick=closeCenter;$('#cmail').onclick=()=>mailAdminSheet();$('#crenew').onclick=centerRenew;$('#cexp').onclick=centerExpand;$('#cdeco').onclick=decoForm;$('#ccam').onclick=camSheet;$('#cquest').onclick=questBoard;$('#chelp').onclick=()=>introCards('help');if($('#cstaff'))$('#cstaff').onclick=centerStaffSheet;
   $('#cboard').onclick=()=>{const n=DB.notice&&DB.notice.t?DB.notice:null;openModal(n?`<div class="ncard"><div class="ncrown"><img src="assets/icon_notice.webp" alt=""></div><h3>島主公告</h3><p>${esc(n.t)}</p><small>${n.at?ago(+n.at):''}${noticeLeft(n)?`・還會貼 ${noticeLeft(n)}`:''}</small></div><div class="row2"><button data-close class="primary">知道了</button></div>`:`<h3>📌 公告欄</h3><p class="lead" style="text-align:center">目前沒有公告，島主貼新公告時會出現在這裡</p><div class="row2"><button data-close class="primary">好</button></div>`)};
   try{call('ping',{playerId:DB.me&&DB.me.id,where:'center'},true).catch(()=>{})}catch(e){}}
 let CT_FOLD=false;
@@ -5161,12 +5177,13 @@ function centerSay(i,text){const el=cEls[i];if(!el||!el.isConnected)return;const
   el.querySelectorAll('.say').forEach(x=>x.remove());const b=document.createElement('div');b.className='say';b.textContent=t;el.appendChild(b);setTimeout(()=>{b.classList.add('out');setTimeout(()=>b.remove(),400)},4000)}
 function centerTap(i){const s=centerStaff()[i]||CENTER_STAFF0[0],el=cEls[i];sfx&&sfx('tap');
   if(el&&s.img2){const im=el.querySelector('img');im.src=s.img2;clearTimeout(el._t);el._t=setTimeout(()=>{if(im.isConnected)im.src=s.img||CENTER_STAFF0[0].img},2600)}
-  centerSay(i);centerMenu(s)}
+  centerSay(i,i===0&&!centerTap.n++?`嗨～我是 ${s.name||'Amy'}！🐾`:'')}   // v6.12：點 Amy 只會笑＋打招呼（不跳選單），新手說明移到右邊選單
+centerTap.n=0;
 function centerMenu(s){openModal(`<div class="mqd"><img src="${esc(s.img2||s.img||CENTER_STAFF0[0].img2)}" alt="" style="width:120px"><div class="mqbub">我是 ${esc(s.name)}，有什麼可以幫你的嗎？</div></div>
   <div class="cmenu"><button id="cm7"><span class="mic">📋</span><span><b>委託板</b><small>旅客們需要你幫忙！</small></span></button><button id="cm1">${mic('mail',30)}<span><b>寫信給島主</b><small>回報問題、建議、許願</small></span></button>
     <button id="cm2"><img class="mic" src="assets/icon_renew.webp" alt=""><span><b>申請都更・外牆整修</b><small>換房子的外觀（Lv${RENEW_LV}・🪙${RENEW_COST}・一個月一次）</small></span></button>
     <button id="cm3"><img class="mic" src="assets/icon_expand.webp" alt=""><span><b>申請擴建</b><small>民宿、農田（Lv${EXP_LV}・🪙${EXP_COST}）</small></span></button>
-    <button id="cm5"><img class="mic" src="assets/icon_deco.webp" alt=""><span><b>訂製裝潢</b><small>照你的描述做一間專屬房間（🪙${DECO_COST}・一個月一次）</small></span></button>
+    <button id="cm5"><img class="mic" src="assets/icon_deco.webp" alt=""><span><b>訂製裝潢</b><small>照你的描述做一間專屬房間（🪙${DECO_COST}）</small></span></button>
     <button id="cm6"><span class="mic">📖</span><span><b>新手說明</b><small>這座島可以玩什麼？</small></span></button>
     <button id="cm4"><span class="mic">📌</span><span><b>看公告</b><small>${DB.notice&&DB.notice.t?'島主有新公告喔':'目前沒有公告'}</small></span></button>${adminPw()?'<button id="cm8"><span class="mic">✏️</span><span><b>工讀生設定</b><small>島主才看得到：換工讀生的照片、名字</small></span></button>':''}</div>
   <div class="row2"><button data-close>掰掰</button></div>`);
@@ -6612,7 +6629,10 @@ function mhZone(tabs){const h=myHouse(),mh=isMH(h);if(!window.MH||!MH.subKeys)re
 function expBuilt(h,k){if(k==='floor2'){h.floor2=1;h.room2=h.room2||'basic1';h.toys2=Array.isArray(h.toys2)?h.toys2:[];h.inn={at:Date.now()}}else if(k==='farm')h.farm={n:FARM_N0,p:[]};else if(k==='show')h.show=showNorm(null);else if(k==='inn2')Object.assign(h,{inn2:1,room3:h.room3||'basic1',toys3:h.toys3||[],innb:{at:Date.now()}});else if(k==='show2'){const s=showNorm(h.show);s.b={room:'basic'};h.show=showNorm(s)}else if(k==='show3'){const s=showNorm(h.show);s.c={room:'basic'};h.show=showNorm(s)}}
 function expStatus(h,k){if(k==='floor2'&&hasF2(h))return 'done';if(k==='farm'&&hasFarm(h))return 'done';if(k==='show'&&hasShow(h))return 'done';if(k==='inn2'&&+h.inn2)return 'done';if(k==='show2'&&hasShow(h)&&h.show.b)return 'done';if(k==='show3'&&hasShow(h)&&h.show.c)return 'done';const a=(DB.applies||[]).find(x=>x.houseId===h.id&&x.kind===k&&x.st==='wait');return a?'wait':''}
 function centerExpand(){const h=myHouse();if(!h)return toast('要有家才能擴建');const g=DB.game,lv=g.lv||1,wait=false;
-  if(window.MH&&MH.on(h)){const f3=MH.has3&&!MH.has3(h);openModal(`<h3 class="mh3"><img class="mic" src="assets/icon_expand.webp" alt="" style="width:34px;height:34px">擴建</h3><p class="lead">你家是豪宅了！<br>回家按下面的「擴建」可以在那一層加蓋一格房間（🪙5000）<br>你現在 🪙${g.coins||0}</p>${MH.has3?(f3?`<div class="expc"><img src="assets/icon_expand.webp" alt=""><div><b>加蓋三樓</b><small>送一座樓梯（放在二樓有樓梯口的空間），三樓先蓋 1 格，之後一樣按擴建往右加・🪙${MH.F3C}</small></div><button class="primary" id="mhF3c" ${(g.coins||0)<MH.F3C?'disabled':''}>加蓋</button></div>`:'<div class="expc"><img src="assets/icon_expand.webp" alt=""><div><b>三樓</b><small>你家已經有三樓了</small></div><span class="ok">已擴建</span></div>'):''}<div class="row2"><button data-close>好</button></div>`);
+  if(window.MH&&MH.on(h)){const f3=MH.has3&&!MH.has3(h);openModal(`<div class="cute kp"><div class="cuhd"><img src="assets/icon_expand.webp" alt=""><h3>擴建</h3><span class="cucoin">🪙${(g.coins||0).toLocaleString()}</span></div>
+      <div class="cubub"><img src="assets/center_npc_wave.webp" alt=""><p>你家已經是<b>豪宅</b>了！<br>想多一格房間，回家自己蓋就好～</p></div>
+      <div class="custeps"><div><i>1</i>回到豪宅</div><div><i>2</i>按下面的「擴建」</div><div><i>3</i>在那一層，<br>往旁邊加一格</div></div><div class="cuprice">每加一格 <b>🪙5000</b></div>
+      ${MH.has3?(f3?`<div class="cucard"><img src="assets/icon_expand.webp" alt=""><div><b>加蓋三樓</b><small>送一座樓梯，<br>放在二樓有樓梯口的空間。</small><small>三樓先蓋 1 格，<br>之後一樣按「擴建」往右加。</small></div><button class="primary" id="mhF3c" ${(g.coins||0)<MH.F3C?'disabled':''}>加蓋<small>🪙${MH.F3C.toLocaleString()}</small></button></div>`:'<div class="cucard"><img src="assets/icon_expand.webp" alt=""><div><b>三樓</b><small>你家已經有三樓了</small></div><span class="ok">已擴建</span></div>'):''}</div><div class="row2"><button data-close class="primary">好</button></div>`);
     if($('#mhF3c'))$('#mhF3c').onclick=async e=>{const b=e.currentTarget;if(!armBtn(b,'確定加蓋？'))return;b.disabled=true;const ok=await MH.add3(h.id);if(ok){closeModal();toast('三樓蓋好了！回家按上下鍵的「上」就看得到');try{if(window.MH&&MH.cur&&MH.cur.hid===h.id)MH.refresh()}catch(x){}}else b.disabled=false};return}
   const card=(k,ic,desc)=>{const s=expStatus(h,k);return `<div class="expc"><img src="assets/icon_${ic}.webp" alt=""><div><b>${EXPN[k]}</b><small>${desc}・🪙${expCostOf(k,h)}</small></div>${s==='done'?'<span class="ok">已擴建</span>':s==='wait'?'<span>審核中</span>':`<button data-ap="${k}" ${wait?'disabled':''}>擴建</button>`}</div>`};
   openModal(`<h3 class="mh3"><img class="mic" src="assets/icon_expand.webp" alt="" style="width:34px;height:34px">擴建</h3>
@@ -6677,21 +6697,23 @@ function adminApplyBind(){const go=async(id,ok,b)=>{if(!armBtn(b,ok?'確定核�
 const DECO_COST=1000,DECO_DAYS=30;
 MAILN.deco='訂製裝潢';MAILT.deco='🎨 訂製裝潢';
 const customRoom=id=>(typeof DB!=='undefined'&&Array.isArray(DB.rooms)?DB.rooms:[]).find(r=>r.id===id);
-function decoForm(){const h=myHouse();if(!h)return toast('要有家才能申請訂製裝潢');if(!ONLINE)return toast('試做版沒有訂製裝潢');const g=DB.game,last=+h.decoAt||0,wait=last&&Date.now()-last<DECO_DAYS*864e5;let img='';
-  openModal(`<h3 class="mh3"><img class="mic" src="assets/icon_deco.webp" alt="" style="width:36px;height:36px">訂製裝潢</h3>
-    ${wait?`<div class="locked" style="margin-bottom:10px">你家這個月已經申請過了，${Math.ceil((last+DECO_DAYS*864e5-Date.now())/864e5)} 天後可以再申請</div>`:''}${`
-    <div class="field"><div class="flabel">要哪一種？</div><div class="dkinds" id="dfl">${DECO_KINDS.map(([k,n,d])=>`<button type="button" data-f="${k}" class="${k==='b'?'on':''}" ${k!=='b'&&!hasF2(h)?'disabled':''}><b>${n}</b><small>${k!=='b'&&!hasF2(h)?'要先有民宿・'+d:d}</small></button>`).join('')}</div></div>
-    <p class="lead"><b>你希望打造什麼樣的房間呢？</b><br>描述得越仔細越好！畢竟裝潢一個月只能換一次<br><small>（例如：風格／主色系／主題／氣氛⋯）</small></p>
-    <textarea id="dtx" rows="7" maxlength="400" style="display:block;width:100%;box-sizing:border-box;min-height:170px;font-size:16px" placeholder="例如：想要粉紅色和奶油色的星空房間，有一扇大圓窗看得到月亮，牆上掛小燈串，氣氛溫暖安靜，像睡前的感覺"></textarea><div class="mcnt"><span id="dcn">0</span> / 400</div>
+function decoForm(){const h=myHouse();if(!h)return toast('要有家才能申請訂製裝潢');if(!ONLINE)return toast('試做版沒有訂製裝潢');const g=DB.game,last=+h.decoAt||0,wait=decoWait(h);let img='';
+  // v6.12：不再一個月一次——上一件做好（或退回）之後隨時可以再訂；版面改可愛、字照句子換行
+  openModal(`<div class="cute kp"><div class="cuhd"><img src="assets/icon_deco.webp" alt=""><h3>訂製裝潢</h3><span class="cucoin">🪙${(g.coins||0).toLocaleString()}</span></div>
+    <div class="cubub"><img src="assets/center_npc_wave.webp" alt=""><p>想要什麼樣的房間？<br>跟我說說看，島主會照著幫你做～</p></div>
+    ${wait?`<div class="dclim">你家上一件訂製還在做，<br>做好之後就可以再訂囉 🛠️</div>`:''}
+    <div class="cusec">① 要哪一種？</div><div class="dkinds" id="dfl">${DECO_KINDS.map(([k,n,d,ic])=>`<button type="button" data-f="${k}" class="${k==='b'?'on':''}" ${k!=='b'&&!hasF2(h)?'disabled':''}><span class="dki">${ic}</span><span><b>${n}</b><small>${k!=='b'&&!hasF2(h)?'要先有民宿<br>':''}${d}</small></span></button>`).join('')}</div>
+    <div class="cusec">② 你希望打造什麼樣的房間呢？</div><p class="lead" style="font-size:13px;margin:0 0 6px">描述得越仔細越好！<br>風格、主色系、主題、氣氛⋯都可以寫</p>
+    <textarea id="dtx" rows="6" maxlength="400" style="display:block;width:100%;box-sizing:border-box;min-height:150px;font-size:16px" placeholder="例如：想要粉紅色和奶油色的星空房間，有一扇大圓窗看得到月亮，牆上掛小燈串，氣氛溫暖安靜，像睡前的感覺"></textarea><div class="mcnt"><span id="dcn">0</span> / 400</div>
     <div class="row2"><label class="mimg"><input type="file" accept="image/*" id="dfile" hidden><span id="dimgl">📷 附一張參考圖（可以不附）</span></label></div><div id="dprev"></div>
-    ${fld('dcode','折扣碼（有的話）','<input id="dcode" maxlength="20" autocomplete="off" placeholder="打對就免費許願">')}
-    <p class="lead" style="font-size:12px">一次 🪙${DECO_COST}（折扣碼免費）・一個家一個月一次・做好的房間只屬於你家<br>申請完畢後請留意信箱 💌（如果做不出來，會全額退款）</p><div class="err" id="derr"></div>
-    <div class="row2"><button data-close>取消</button><button class="primary" id="dsend" ${wait?'disabled':''}>${`送出（🪙${DECO_COST}）`}</button></div>`}`);
+    <div class="cusec">③ 折扣碼（有的話）</div><input id="dcode" maxlength="20" autocomplete="off" placeholder="打對就免費許願" style="width:100%;box-sizing:border-box">
+    <div class="cuinfo"><div>🪙 一次 ${DECO_COST}<small>有折扣碼免費</small></div><div>🏠 只屬於你家<small>別人買不到</small></div><div>💌 做好寄信<small>請留意信箱</small></div><div>💰 做不出來<small>全額退款</small></div></div><div class="err" id="derr"></div></div>
+    <div class="row2"><button data-close>取消</button><button class="primary" id="dsend" ${wait?'disabled':''}>${`送出（🪙${DECO_COST}）`}</button></div>`);
   let dfl='b';if($('#dfl'))$('#dfl').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;dfl=b.dataset.f;$('#dfl').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
   const tx=$('#dtx');$('#dcode').oninput=e=>{if(!wait)$('#dsend').textContent=e.target.value.trim()?'用折扣碼送出':`送出（🪙${DECO_COST}）`};tx.oninput=()=>$('#dcn').textContent=tx.value.length;
   $('#dfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{img=await shrinkImg(f);$('#dprev').innerHTML=`<img class="mshot" src="${img}" alt="">`;$('#dimgl').textContent='📷 換一張'}catch(x){$('#derr').textContent='這張圖讀不進來，換一張試試'}};
   $('#dsend').onclick=async e=>{const v=tx.value.trim();if(v.length<5)return $('#derr').textContent='多描述一點你想要的房間吧';const hasCode=!!$('#dcode').value.trim();
-    if(wait)return $('#derr').textContent='你家這個月已經申請過了';if(!hasCode&&(g.coins||0)<DECO_COST)return $('#derr').textContent=`金幣不夠，要 🪙${DECO_COST}（有折扣碼可以免費）`;const b=e.currentTarget;b.disabled=true;b.textContent='送出中…';$('#derr').textContent='小島處理訂製比較慢，請等一下，不要關掉喔 🙏';
+    if(wait)return $('#derr').textContent='你家上一件訂製還在做，做好之後就可以再訂';if(!hasCode&&(g.coins||0)<DECO_COST)return $('#derr').textContent=`金幣不夠，要 🪙${DECO_COST}（有折扣碼可以免費）`;const b=e.currentTarget;b.disabled=true;b.textContent='送出中…';$('#derr').textContent='小島處理訂製比較慢，請等一下，不要關掉喔 🙏';
     const code=($('#dcode')&&$('#dcode').value.trim())||'';let r;
     try{try{r=await call('decoApply',Object.assign(cred(),{text:v,img,code,kind:dfl,f2:dfl!=='b'}),true)}
       catch(x){if(!/太慢|連不上|忙/.test(x.message))throw x;   // v1.83：逾時不一定是失敗 → 先同步看看是不是已經送出了
@@ -6716,7 +6738,9 @@ function posEditor(el,img,P,kind){const W=848,H=1264,lab=kind==='b'?'佈告欄�
   drag(fl.querySelector('.fl'),(dx,dy,st)=>{P.floor.t=[cl(st.floor.t[0]+dx,0,st.floor.t[1]-120),st.floor.t[1]]});
   drag(fl.querySelector('.fr'),(dx,dy,st)=>{P.floor.t=[st.floor.t[0],cl(st.floor.t[1]+dx,st.floor.t[0]+120,W)]})}
 // v2.99：訂製分三種（b 通用佈告欄版、w 民宿空牆版、d 民宿裝潢設計版）
-const DECO_KINDS=[['b','通用・佈告欄版','一樓、民宿都能用・牆上有<b>佈告欄區</b>：放一樓可以貼便條，放民宿會變成擺層板的地方'],['w','民宿・空牆版','只能放民宿・牆上留一大片空牆當<b>層板區</b>，可以掛比較多層板・沒有佈告欄，不能貼便條'],['d','民宿・裝潢設計版','只能放民宿・<b>滿版設計</b>，整面牆都畫好・沒有佈告欄也沒有層板，只能擺地上的玩具']];   // v3.10：寫清楚三種的差別（島主要求）
+const DECO_KINDS=[['b','通用・佈告欄版','一樓、民宿都能用。<br>牆上有<b>佈告欄</b>：一樓可以貼便條，<br>放民宿會變成擺層板的地方。','📌'],['w','民宿・空牆版','只能放民宿。<br>留一大片空牆當<b>層板區</b>，可以掛比較多層板；<br>沒有佈告欄，不能貼便條。','🪵'],['d','民宿・裝潢設計版','只能放民宿。<br><b>滿版設計</b>，整面牆都畫好；<br>沒有佈告欄也沒有層板，只擺地上的玩具。','🎨']];
+// v6.12：上一件訂製還沒做好（還沒寄房間、也還沒退回）就不能再訂
+const decoWait=h=>{const t=+h.decoAt||0;if(!t)return false;return !(Array.isArray(DB.rooms)?DB.rooms:[]).some(r=>r.houseId===h.id&&+r.at>=t)};   // v3.10：寫清楚三種的差別（島主要求）
 const decoKind=m=>m.kind||(m.f2?'w':'b');
 const DECO_HEAD='請幫我畫一張遊戲的房間背景圖：3D 黏土風、可愛粉嫩、柔和打光的室內房間，正面視角，直式 2:3。',DECO_TAIL='下半部是寬敞、空曠、平整的地板（之後要放家具和毛孩，地板上不要有東西）。畫面裡不要有人物、動物，也不要有任何文字。';
 const decoPrompt=(t,k)=>{k=k===true?'w':k===false||!k?'b':k;const mid=k==='w'?'上半部是牆面，牆的正中間留一大塊乾淨的空牆（大約畫面寬度的 4 成、從畫面高度 1/4 到 3/5 左右），上面什麼都不要放（不要佈告欄、層架、相框、海報、窗戶），之後要掛層板；窗戶、植物、燈和小擺設放在左右兩側。'
@@ -8768,7 +8792,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v6.11';
+const APP_VER='v6.12';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
