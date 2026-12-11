@@ -5157,9 +5157,10 @@ function openCenter(){sfx&&sfx('tap');try{if(DB.notice&&DB.notice.at)localStorag
       <button class="cboard noic" id="cboard" style="left:${CBOARD[0]/RW*100}%;top:${CBOARD[1]/RH*100}%;width:${(CBOARD[2]-CBOARD[0])/RW*100}%;height:${(CBOARD[3]-CBOARD[1])/RH*100}%">
         ${n?`<span class="cnote"><b><img class="mic" style="width:1.4em;height:1.4em" src="assets/icon_notice.webp" alt="">島主公告</b>${esc(n.t)}</span>`:'<span class="cnote empty">目前沒有公告</span>'}</button></div></div>
     <div class="cfoot">島民中心：要辦事情點右邊的按鈕，點 Amy 可以跟她打招呼</div>`;
-  const ct=document.createElement('div');ct.className='famtools ctools';ct.id='ctools';ct.innerHTML=`<button class="act" id="cquest">📋 委託板</button><button class="act" id="cmail">${mic('mail',20)}寫信</button><button class="act" id="crenew"><img class="mic" src="assets/icon_renew.webp" alt="">都更</button><button class="act" id="cexp"><img class="mic" src="assets/icon_expand.webp" alt="">擴建</button><button class="act" id="cdeco"><img class="mic" src="assets/icon_deco.webp" alt="">訂製</button><button class="act" id="ccam"><img class="mic" src="assets/pet_cam.webp" alt="">監視器</button><button class="act" id="chelp">📖 新手說明</button>${adminPw()?'<button class="act" id="cstaff">✏️ 工讀生</button>':''}`;v.querySelector('#cstage').appendChild(ct);
+  const ct=document.createElement('div');ct.className='famtools ctools';ct.id='ctools';ct.innerHTML=`<button class="act" id="cquest">📋 委託板</button><button class="act" id="cmail">${mic('mail',20)}寫信</button><button class="act" id="crenew"><img class="mic" src="assets/icon_renew.webp" alt="">都更</button><button class="act" id="cexp"><img class="mic" src="assets/icon_expand.webp" alt="">擴建</button><button class="act" id="cdeco"><img class="mic" src="assets/icon_deco.webp" alt="">訂製</button><button class="act" id="ccam"><img class="mic" src="assets/pet_cam.webp" alt="">監視器</button><button class="act" id="cbook"><img class="mic" src="assets/npc/r16_f_happy.webp" alt="">旅客圖鑑</button><button class="act" id="chelp">📖 新手說明</button>${adminPw()?'<button class="act" id="cstaff">✏️ 工讀生</button>':''}`;v.querySelector('#cstage').appendChild(ct);
   document.body.appendChild(v);renderCenterStaff();jobScene($('#cstage'),'center',ct);ctTog();
-  $('#cback').onclick=closeCenter;$('#cmail').onclick=()=>mailAdminSheet();$('#crenew').onclick=centerRenew;$('#cexp').onclick=centerExpand;$('#cdeco').onclick=decoForm;$('#ccam').onclick=camSheet;$('#cquest').onclick=questBoard;$('#chelp').onclick=()=>introCards('help');if($('#cstaff'))$('#cstaff').onclick=centerStaffSheet;
+  $('#cback').onclick=closeCenter;$('#cmail').onclick=()=>mailAdminSheet();$('#crenew').onclick=centerRenew;$('#cexp').onclick=centerExpand;$('#cdeco').onclick=decoForm;$('#ccam').onclick=camSheet;$('#cquest').onclick=questBoard;$('#chelp').onclick=()=>introCards('help');$('#cbook').onclick=guestBook;   // v6.13：旅客圖鑑也放島民中心右邊
+if($('#cstaff'))$('#cstaff').onclick=centerStaffSheet;
   $('#cboard').onclick=()=>{const n=DB.notice&&DB.notice.t?DB.notice:null;openModal(n?`<div class="ncard"><div class="ncrown"><img src="assets/icon_notice.webp" alt=""></div><h3>島主公告</h3><p>${esc(n.t)}</p><small>${n.at?ago(+n.at):''}${noticeLeft(n)?`・還會貼 ${noticeLeft(n)}`:''}</small></div><div class="row2"><button data-close class="primary">知道了</button></div>`:`<h3>📌 公告欄</h3><p class="lead" style="text-align:center">目前沒有公告，島主貼新公告時會出現在這裡</p><div class="row2"><button data-close class="primary">好</button></div>`)};
   try{call('ping',{playerId:DB.me&&DB.me.id,where:'center'},true).catch(()=>{})}catch(e){}}
 let CT_FOLD=false;
@@ -8792,7 +8793,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v6.12';
+const APP_VER='v6.13';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
