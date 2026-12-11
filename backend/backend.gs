@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v106
+ * 毛很多 babypets 後端・整理版 v107
+ * v107：🏝️ 沒有外島了，全部回主島：stateTick_ 把不在 200～216 的家（舊主島、外島）隨機放到空房子，標 h.r3＝1（系統先幫你排的、還沒自己選）；外島回來的冬眠重新計時。pick3 改成：r3 的家可以選空房子或別的 r3 家（那家被隨機排到別的空房子，沒空的就換到你原本那格）；自己選過的（沒有 r3）先搶先贏不能搶。選目前這間＝確定。豪宅外觀跟著格子。島主搬家只收 200～216（不能搬外島）、搬完算選好。17 棟住滿時，多出來的家暫時沒位置（還是 r3，可以去搶 r3 的房子）。
  * v106：🛋️ 裝潢店：decoBuy kind 'scene' 直接買舊的房間場景（SCENES_＋島主上傳的 N／R／SSR／限定款）；一番賞下架（kujiDraw 一律擋）。
  * v106：🏝️ 新小島：主島換成一整張圖，17 棟房子（slot 200～216）用認領的、不能選外型（buildHouse 只收 200～216，style 0）；舊的家（slot 0～15）用 pick3 自己選一棟搬進去（一次）；豪宅外觀＝那一格（style 1001＋格子），不再檢查重複；adminMoveHouse 主島也改 200～216；外島判斷改成 100～199。
  * v105：🏰 豪宅三層樓：格局最多 3 層（h.mi2＝三樓物件）、每層 12 格；用途多「其他」other；農田、民宿、展示間哪層都可以（農田固定 1 格、只能 1 個，民宿最多 2 間）；民宿舒適度最多算 2 格（25×2 樣）；mhRent 收三樓；升級豪宅要先有第二間民宿（inn2）。
@@ -108,6 +109,24 @@ const SLOT_COUNT_ = 16, OUT_BASE_ = 100, OUT_N_ = 13;
 const isOut_ = h => !!h && Number(h.slot) >= OUT_BASE_ && Number(h.slot) < 200;   // v67：外島的家（冬眠）
 const S3_ = 200, S3N_ = 17, is3_ = n => Number(n) >= S3_ && Number(n) < S3_ + S3N_;   // v106：新小島的 17 棟房子
 const isOld3_ = h => !!h && !isSpecialId_(h.id) && Number(h.slot) >= 0 && Number(h.slot) < OUT_BASE_;   // 改版前的家，還沒選新房子
+const mhSt3_ = h => { if (is3_(h.slot) && h.mh && typeof h.mh === 'object') { h.style = MH_STYLE0_ + (Number(h.slot) - S3_); h.mh.st = h.style; } };
+const free3_ = (houses, skip) => { const used = {}; houses.forEach(x => { if (is3_(x.slot)) used[Number(x.slot)] = 1; }); const a = []; for (let s = S3_; s < S3_ + S3N_; s++) if (!used[s] && s !== skip) a.push(s); return shuffle_(a); };
+function wake3_(h, now) {   // 從外島回來：冬眠結束，重新計時
+  h.poopAt = now; h.poops = []; h.demon = null; h.demonOff = now;
+  all_('pets').filter(p => p.houseId === h.id).forEach(p => { p.lastFed = now; p.hungPush = ''; put_('pets', p); });
+}
+function place3_(now) {   // v107：不在新小島 17 棟裡的家，隨機排到空房子（r3＝還沒自己選）
+  const houses = all_('houses'), need = houses.filter(h => !isSpecialId_(h.id) && !is3_(h.slot));
+  if (!need.length) return;
+  const free = free3_(houses);
+  shuffle_(need).forEach(h => {
+    if (!free.length) { if (!h.r3) { h.r3 = 1; put_('houses', h); } return; }
+    const wasOut = isOut_(h);
+    h.slot = free.pop(); h.r3 = 1; mhSt3_(h);
+    if (wasOut) wake3_(h, now);
+    put_('houses', h);
+  });
+}
 const STAR_ROOM_ = 'starhouse', STAR_COINS_ = 500, STAR_GOAL_ = 10, STAR_DAYS_ = 14;
 const STYLE_COUNT_ = 42;                                 // 房子款式（13～16：草莓蛋糕屋、鳳梨屋、雪人小屋、恐龍屋）                                  // 小島上的地（第 7 塊是毛二街）
 
@@ -201,6 +220,7 @@ function stateTick_(req, now) {
     if (!/^\d{4}$/.test(String(me.pin || ''))) { me.pin = newPin_(); ch = true; }
     if (ch) put_('players', me);
   }
+  try { place3_(now); } catch (e) {}
   seenSince_(); demonCheck_(now);
   try { giftTidy_(now); } catch (e) {}
   spawnDrops_(all_('houses').filter(h => !isOut_(h)));
@@ -1770,15 +1790,21 @@ const ACTIONS = {
     return true;
   },
   // v67：🏝️ 搬家到外島／搬回主島（只有島主能搬）
-  pick3(req) {   // v106：改版前的家自己選一棟新房子（只能一次）
+  pick3(req) {   // v107：系統先排的家（r3）自己選一棟（只能一次，先搶先贏）
     const h = mustFam_(req), to = Number(req.slot);
-    if (!isOld3_(h)) throw new Error(is3_(h.slot) ? '你家已經選好新房子了' : '外島的家要請島主搬回主島');
+    if (!h.r3 && is3_(h.slot)) throw new Error('你家已經選好房子了');
     if (!is3_(to)) throw new Error('位置不對');
-    if (all_('houses').some(x => x.id !== h.id && Number(x.slot) === to)) throw new Error('這間房子剛剛被別人選走了，換一間吧');
-    h.slot = to;
-    if (h.mh && typeof h.mh === 'object') { h.style = MH_STYLE0_ + (to - S3_); h.mh.st = h.style; }
+    const houses = all_('houses'), from = Number(h.slot);
+    const o = houses.find(x => x.id !== h.id && Number(x.slot) === to);
+    if (o && !o.r3) throw new Error('這間房子剛剛被別人選走了，換一間吧');
+    if (o) {   // 原本住的是還沒選的家：把他隨機排到別的空房子
+      const free = free3_(houses, to);
+      o.slot = free.length ? free.pop() : from; mhSt3_(o);
+      put_('houses', o);
+    }
+    h.slot = to; h.r3 = 0; mhSt3_(h);
     put_('houses', h);
-    feed_(`🏡 「${h.name}」搬進新小島的房子了！`);
+    feed_(`🏡 「${h.name}」選好新小島的房子了！`);
     return { slot: to, style: h.style };
   },
   adminMoveHouse(req) {
@@ -1787,19 +1813,15 @@ const ACTIONS = {
     const h = get_('houses', req.houseId);
     if (!h || isSpecialId_(h.id)) throw new Error('找不到這個家');
     const to = Number(req.slot), now = Date.now();
-    const okMain = is3_(to), okOut = to >= OUT_BASE_ && to < OUT_BASE_ + OUT_N_;
-    if (!okMain && !okOut) throw new Error('位置不對');
-    if (all_('houses').some(x => x.id !== h.id && Number(x.slot) === to)) throw new Error('那塊地已經有人住了');
+    if (!is3_(to)) throw new Error('位置不對（沒有外島了）');   // v107
+    const houses = all_('houses'), from = Number(h.slot);
+    const o = houses.find(x => x.id !== h.id && Number(x.slot) === to);
+    if (o && !o.r3) throw new Error('那間房子已經有人選了');
+    if (o) { const free = free3_(houses, to); o.slot = free.length ? free.pop() : from; mhSt3_(o); put_('houses', o); }
     const wasOut = isOut_(h);
-    h.slot = to;
-    if (okMain && h.mh && typeof h.mh === 'object') { h.style = MH_STYLE0_ + (to - S3_); h.mh.st = h.style; }
-    if (okOut) { h.poops = []; h.poopPush = ''; h.demon = null; }
-    else if (wasOut) {   // 從外島回來：冬眠結束，重新計時
-      h.poopAt = now; h.poops = []; h.demon = null; h.demonOff = now;
-      all_('pets').filter(p => p.houseId === h.id).forEach(p => { p.lastFed = now; p.hungPush = ''; put_('pets', p); });
-    }
+    h.slot = to; h.r3 = 0; mhSt3_(h);
+    if (wasOut) wake3_(h, now);
     put_('houses', h);
-    if (okOut !== wasOut) feed_(okOut ? `🏝️「${h.name}」搬到外島休息了` : `🏡「${h.name}」從外島搬回主島了！`);
     return { slot: to };
   },
   adminDeletePlayer(req) {
