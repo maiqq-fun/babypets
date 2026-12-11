@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v108
+ * 毛很多 babypets 後端・整理版 v109
+ * v109：🏡 島主「換房子」可以跟已經選好房子的家互換（小島住滿 17 家時原本沒房子可換）：adminMoveHouse 對方自己選過的 → 兩家交換位置（原本沒位置的家不能換走別人的房子）。
  * v108：😈 拿掉餓魔（島主）：demonCheck_ 不再產生餓魔，只把現有的餓魔清掉一次（meta island.demonClr）；推播那段也不發了。
  * v107：🏝️ 沒有外島了，全部回主島：stateTick_ 把不在 200～216 的家（舊主島、外島）隨機放到空房子，標 h.r3＝1（系統先幫你排的、還沒自己選）；外島回來的冬眠重新計時。pick3 改成：r3 的家可以選空房子或別的 r3 家（那家被隨機排到別的空房子，沒空的就換到你原本那格）；自己選過的（沒有 r3）先搶先贏不能搶。選目前這間＝確定。豪宅外觀跟著格子。島主搬家只收 200～216（不能搬外島）、搬完算選好。17 棟住滿時，多出來的家暫時沒位置（還是 r3，可以去搶 r3 的房子）。
  * v106：🛋️ 裝潢店：decoBuy kind 'scene' 直接買舊的房間場景（SCENES_＋島主上傳的 N／R／SSR／限定款）；一番賞下架（kujiDraw 一律擋）。
@@ -1821,8 +1822,10 @@ const ACTIONS = {
     if (!is3_(to)) throw new Error('位置不對（沒有外島了）');   // v107
     const houses = all_('houses'), from = Number(h.slot);
     const o = houses.find(x => x.id !== h.id && Number(x.slot) === to);
-    if (o && !o.r3) throw new Error('那間房子已經有人選了');
-    if (o) { const free = free3_(houses, to); o.slot = free.length ? free.pop() : from; mhSt3_(o); put_('houses', o); }
+    if (o && !o.r3) {   // v109：兩家互換
+      if (!is3_(from)) throw new Error('這家現在沒位置，不能跟別人互換（先選空房子或還沒自己選的家）');
+      o.slot = from; mhSt3_(o); put_('houses', o);
+    } else if (o) { const free = free3_(houses, to); o.slot = free.length ? free.pop() : from; mhSt3_(o); put_('houses', o); }
     const wasOut = isOut_(h);
     h.slot = to; h.r3 = 0; mhSt3_(h);
     if (wasOut) wake3_(h, now);
