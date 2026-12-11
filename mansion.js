@@ -273,7 +273,10 @@ function deco(fi){const F=M.F[fi];F.div.querySelectorAll('.stub,.landlb,.plot,.m
 function fixLanding(fi){if(fi!==1)return;const F=M.F[1],st=M.F[0].it.find(t=>isStair(t.k)&&!t.ld),k2=st?st.k.replace(/1$/,'2'):'st_cream2';let L=F.it.find(t=>t.ld);if(!L){L={i:nid(),k:k2,fl:1,x:230,y:FY+70,ld:1};F.it.push(L)}L.k=k2}
 // ---------- 物件 ----------
 const depth=y=>.78+.42*(y-Y0)/(Y1-Y0);
-function bowlImg(t){const n=t.k.split('_')[1];if(/^bwd_/.test(t.k))return img('bw_'+n+(t.fd&&t.wt?'b':t.fd?'f':t.wt?'r':'e'));if(/^bwf_/.test(t.k))return img('bw_'+n+(t.fd?'f':'e'));return img('bw_'+n+(t.wt?'w':'e'))}
+// v5.16：碗、餵食器、水碗＝按「餵食」後 3 小時內是滿的，其他時候是空的（看這個家毛孩的 lastFed，後端本來就有存）
+const FED_H=3;function fedRec(){if(!M||!M.pets||!M.pets.length)return null;const now=Date.now();return M.pets.some(x=>{const q=pet(x.id);return q&&+q.lastFed&&now-q.lastFed<FED_H*36e5})}
+function bwFull(t){const r=fedRec();return r==null?!!(t.fd||t.wt):r}
+function bowlImg(t){const n=t.k.split('_')[1],f=bwFull(t);if(/^bwd_/.test(t.k))return img('bw_'+n+(f?'b':'e'));if(/^bwf_/.test(t.k))return f&&+n>=42&&+n<=47?A+'bw_'+n+'k.webp':img('bw_'+n+(f?'f':'e'));return img('bw_'+n+(f?'w':'e'))}
 // 窗外風景的位置、大小（v4.69）：存在 t.nt＝'x,y,s'（x、y＝0～100 對準點，s＝100～300 放大%），借用霓虹燈字的欄位＝後端不用改
 const ar_=k=>ar(k)||1;
 function vwOf(t){const a=String(t.nt||'').split(',').map(Number);return {x:isFinite(a[0])?Math.max(0,Math.min(100,a[0])):50,y:isFinite(a[1])?Math.max(0,Math.min(100,a[1])):50,s:isFinite(a[2])&&a[2]>=100?Math.min(300,a[2]):100}}
@@ -291,7 +294,7 @@ function itemHTML(t){const k=t.k;
   if(isXt(k)){const h=houseRaw(M.hid);return `<div class="xtree" style="position:relative;left:0;top:0;width:100%"><img class="xtt" src="assets/xt_tree.webp" alt=""><div class="xtdl">${typeof xtDecoHTML==='function'&&h.xt?xtDecoHTML(h.xt.d):''}</div></div>`}
   if(isNeon(k)){const c=(typeof NEON_C!=='undefined'&&NEON_C[t.nc])||'#ff5fa2',n=[...(t.nt||'')].length||1;return `<div style="container-type:inline-size;width:100%"><div class="mneon" style="--c:${c};font-size:${(Math.min(60,230/n)/2.6).toFixed(2)}cqw">${esc(t.nt||'')}</div></div>`}
   if(isWfr(k)){const F=WFR[k.slice(4)]||{},ho=F.h||[15,15,85,85],P=phSm(t.ph||'');return `<div class="pfw"><div class="pfp${P?'':' em'}" style="left:${ho[0]}%;top:${ho[1]}%;width:${ho[2]-ho[0]}%;height:${ho[3]-ho[1]}%;${P?`background-image:url(${P})`:''}"></div><img src="${img(k)}" alt=""></div>`}
-  if(isBowl(k)){const n=+k.split('_')[1],fx=/^bwf_/.test(k)&&window.TP_FEEDX&&TP_FEEDX[n];return `<img src="${bowlImg(t)}" alt="">`+(fx&&t.fd&&n<48?`<i class="kpile" style="left:${fx*100-13}%;width:26%"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i>`:'')}   // v5.00：自動餵食器滿的時候碗裡也有飼料
+  if(isBowl(k)){const n=+k.split('_')[1],fx=/^bwf_/.test(k)&&window.TP_FEEDX&&TP_FEEDX[n];return `<img src="${bowlImg(t)}" alt="">`}   // v5.16：42～47 號餵食器滿的時候用畫好飼料的圖（bw_NNk）
   if(isCab(k))return cabHTML(cabId(k),t.cf||[],false,false,-1);
   if(isPh(k)){const P=phSm(t.ph||''),bg=P?`background-image:url(${P})`:'',h=HOLE[k];if(h)return `<div class="pfw"><div class="pfp${P?'':' em'}" style="left:${h[0]*100}%;top:${h[1]*100}%;width:${(h[2]-h[0])*100}%;height:${(h[3]-h[1])*100}%;${bg};-webkit-mask-image:url(${img(k+'_h')});mask-image:url(${img(k+'_h')})"></div><img src="${img(k)}" alt=""></div>`;
     const r=(+k.slice(3)>9)?D.MUGR2:D.MUGR;return `<div class="pfw"><img src="${img(k)}" alt="">${P?`<div class="pml" style="left:${r[0]*100}%;top:${r[1]*100}%;width:${(r[2]-r[0])*100}%;height:${(r[3]-r[1])*100}%;${bg}"></div>`:''}</div>`}
@@ -311,7 +314,7 @@ function bandOf(q){if(isWsh(q.k))return 6;const b=Math.max(4,hOf(q)*(SURF[q.k]!=
 const under=(t,q)=>{while(q){if(q===t)return true;q=q.o}return false};
 function zOf(t){const mt=mountOf(t.k);if(t.o)return zOf(t.o)+1+Math.round(t.dy||0)+(t.z||0)*3+(t.tr!=null?t.tr:0);if(mt)return (mt==='c'?6:isWsh(t.k)?4:2)+(t.z||0);if(flatOf(t.k))return 2+(t.z||0);if(isStair(t.k))return 3;return Math.round(t.y)+(t.z||0)*25}
 function drawItem(t){const F=M.F[t.fl];if(!t.el){t.el=document.createElement('div');t.el.className='it'+(flatOf(t.k)?' flat':'');F.div.appendChild(t.el);t.el.onpointerdown=e=>itemDown(e,t)}
-  const key=t.k+'|'+(t.fd?1:0)+(t.wt?1:0)+'|'+(t.ph||'')+'|'+(t.v||1)+'|'+(t.cf?t.cf.join():'')+'|'+(isXt(t.k)?xtSig():'')+(t.nt||'')+(t.nc||'');if(isXt(t.k))t.el.style.display=xtOn(houseRaw(M.hid))?'':'none';if(t.el._k!==key){t.el.innerHTML=itemHTML(t);t.el._k=key;if(t.ph&&(isPh(t.k)||isWfr(t.k)))phRetry(t);{const an=(ITEMS[t.k]||{}).an;t.el.className=t.el.className.replace(/ ?an-\w+/g,'')+(an&&!flatOf(t.k)?' an-'+an:'')}
+  const key=t.k+'|'+(isBowl(t.k)?(bwFull(t)?'F':'E'):'')+'|'+(t.ph||'')+'|'+(t.v||1)+'|'+(t.cf?t.cf.join():'')+'|'+(isXt(t.k)?xtSig():'')+(t.nt||'')+(t.nc||'');if(isXt(t.k))t.el.style.display=xtOn(houseRaw(M.hid))?'':'none';if(t.el._k!==key){t.el.innerHTML=itemHTML(t);t.el._k=key;if(t.ph&&(isPh(t.k)||isWfr(t.k)))phRetry(t);{const an=(ITEMS[t.k]||{}).an;t.el.className=t.el.className.replace(/ ?an-\w+/g,'')+(an&&!flatOf(t.k)?' an-'+an:'')}
     const im=t.el.querySelector('img');if(im&&!D.AR[t.k]&&!isCab(t.k)&&!isWsh(t.k)&&!NAT[t.k])im.onload=()=>{if(im.naturalWidth){NAT[t.k]=im.naturalWidth/im.naturalHeight;M&&M.F.forEach(Fl=>Fl.it.forEach(q=>{if(q.k===t.k)posItem(q)}))}};
     }
   t.el.classList.toggle('np',!!t.np);let bd=t.el.querySelector(':scope>.npb');if(t.np){if(!bd){bd=document.createElement('span');bd.className='npb';t.el.appendChild(bd)}bd.innerHTML=CO+t.np}else if(bd)bd.remove();posItem(t)}
@@ -370,8 +373,8 @@ function menu(){const L=[];[0,1].forEach(fi=>spaces(M.F[fi]).forEach(sp=>{if(['f
   if($m('#mhAddP'))$m('#mhAddP').onclick=()=>petForm(M.hid);
   $m('#mhHeads').querySelectorAll('button[data-p]').forEach(b=>b.onclick=()=>{const p=M.pets[+b.dataset.p];go(p.fl,p.x/RW-.5)});top()}
 // v4.94：先把每一層的碗、自動餵食器、水碗補滿（不管毛孩有沒有吃飽、餵飯有沒有出錯），再餵毛孩
-function feedAll(){let n=0;if(M&&isFamily(M.hid)){M.F.forEach(F=>F.it.forEach(t=>{if(isFood(t.k)&&!t.fd){t.fd=1;n++;drawItem(t)}if(isWat(t.k)&&!t.wt){t.wt=1;n++;drawItem(t)}}));if(n)saveSoon(300)}
-  try{feedNow()}catch(e){console.error(e)}if(n)setTimeout(()=>toast(`${n} 個碗、餵食器補滿了`),1600)}
+function feedAll(){let n=0,sv=0;const B=[];if(M&&isFamily(M.hid)){M.F.forEach(F=>F.it.forEach(t=>{if(!isBowl(t.k))return;B.push([t,bwFull(t)]);if(isFood(t.k)&&!t.fd){t.fd=1;sv=1}if(isWat(t.k)&&!t.wt){t.wt=1;sv=1}}));if(sv)saveSoon(300)}
+  try{feedNow()}catch(e){console.error(e)}B.forEach(([t,was])=>{if(!was&&bwFull(t))n++;drawItem(t)});if(n)setTimeout(()=>toast(`${n} 個碗、餵食器補滿了`),1600)}   // v5.16：按餵食後才變滿
 function oldBH(){try{const r=document.getElementById('home').getBoundingClientRect(),bh=innerHeight-r.bottom;return r.height>100&&bh>=90?Math.round(bh):0}catch(e){return 0}}
 function bar(){if(!M||!$m('#mhBar'))return;setTimeout(()=>{try{jarBar()}catch(e){}},0);const fam=isFamily(M.hid),sp=curSp(),farm=sp&&sp.u==='farm';let h='';
   const BH=oldBH(),pass=BH&&!M.edit&&!farm;
@@ -840,10 +843,10 @@ function sleepThink(p,F){
   return false}
 function think(p){const F=M.F[p.fl];if(sleepThink(p,F))return;
   if(p.fl===1){if(Math.random()<.35&&F.landing){const L=F.landing;return goTo(p,L.x,L.y,()=>{const st=stairOf();if(!st){moveFloor(p,0,300,Y0+60);return}const w=itemW(st),h=w/ar(st.k),bx=st.x-w/2,by=st.y-h;moveFloor(p,0,SX(st,w,.86),by+h*.26);p.onSt=1;p.dir=st.fp?1:-1;p.path=[{x:SX(st,w,.62),y:by+h*.48},{x:SX(st,w,.3),y:by+h*.78},{x:SX(st,w,.12),y:st.y-4}];p.st='walk';p.then=()=>{p.onSt=0}})}}
-  else{const FB=F.it.filter(q=>isFood(q.k)&&!q.o),WB=F.it.filter(q=>isWat(q.k)&&!q.o),bowl=FB.find(q=>q.fd)||FB[0],wb=WB.find(q=>q.wt)||WB[0],lit=F.it.find(t=>isLit(t.k)&&!t.o),st=stairOf();
-    if(p.thi>1&&wb){if(!wb.wt){say(p,'沒水了…',1.6);p.wait=3;p.thi=.6;return}return goTo(p,wb.x+(p.x<wb.x?-50:50),wb.y-3,()=>{p.st='do';p.wait=2.6;say(p,'咕嚕咕嚕',2.4);p.dir=p.x<wb.x?1:-1;p.after=()=>{p.thi=0;wb.wt=0;drawItem(wb)}})}
+  else{const FB=F.it.filter(q=>isFood(q.k)&&!q.o),WB=F.it.filter(q=>isWat(q.k)&&!q.o),bowl=FB[0],wb=WB[0],lit=F.it.find(t=>isLit(t.k)&&!t.o),st=stairOf();
+    if(p.thi>1&&wb){if(!bwFull(wb)){say(p,'沒水了…',1.6);p.wait=3;p.thi=.6;return}return goTo(p,wb.x+(p.x<wb.x?-50:50),wb.y-3,()=>{p.st='do';p.wait=2.6;say(p,'咕嚕咕嚕',2.4);p.dir=p.x<wb.x?1:-1;p.after=()=>{p.thi=0}})}
     if(p.pot>1&&lit)return goTo(p,lit.x+(p.x<lit.x?-60:60),lit.y-2,()=>{p.st='do';p.wait=2.4;say(p,'嗯…',2.2);p.after=()=>{p.pot=0;say(p,'舒服～',1.2)}});
-    if(p.hun>1&&bowl){if(!bowl.fd){say(p,'碗空了…',1.6);p.wait=3;p.hun=.6;return}return goTo(p,bowl.x+(p.x<bowl.x?-50:50),bowl.y-3,()=>{p.st='do';p.wait=3;say(p,'喀滋喀滋',2.8);p.dir=p.x<bowl.x?1:-1;p.after=()=>{p.hun=0;bowl.fd=0;drawItem(bowl)}})}
+    if(p.hun>1&&bowl){if(!bwFull(bowl)){say(p,'碗空了…',1.6);p.wait=3;p.hun=.6;return}return goTo(p,bowl.x+(p.x<bowl.x?-50:50),bowl.y-3,()=>{p.st='do';p.wait=3;say(p,'喀滋喀滋',2.8);p.dir=p.x<bowl.x?1:-1;p.after=()=>{p.hun=0}})}
     if(st&&Math.random()<.15&&M.F[1].landing){const w=itemW(st),h=w/ar(st.k),bx=st.x-w/2,by=st.y-h;return goTo(p,SX(st,w,.12),st.y-4,()=>{p.onSt=1;p.dir=st.fp?-1:1;p.path=[{x:SX(st,w,.3),y:by+h*.78},{x:SX(st,w,.62),y:by+h*.48},{x:SX(st,w,.86),y:by+h*.26}];p.st='walk';p.then=()=>{p.onSt=0;const L=M.F[1].landing;moveFloor(p,1,L.x+20,L.y);say(p,'上二樓～',1.5)}})}}
   // 貓咪爬貓跳台：照每款的平台一層一層跳上去，在最上面待一下再跳下來
   {const q=pet(p.id),trees=q&&/^(貓|cat)$/.test(q.species)?F.it.filter(t=>!t.o&&!t.np&&okX(F,t.x)&&treeOf(t.k)&&!M.pets.some(o=>o!==p&&(o.tree===t||(o.perch&&o.perch.t===t)))):[];
@@ -896,7 +899,7 @@ function npcTick(Dd){const n=M.npc;if(!n)return;
   npcImg(n,k);const im=n.el.querySelector(':scope>img');if(n.st==='walk'){im.style.transform=`translateY(${Math.floor(n.ft*6)%2?-1.5:0}%)${fl?' scaleX(-1)':''}`}else if(n.st==='pet'){im.style.transform=`translateX(${(Math.sin(n.ft*7)*3*(fl?-1:1)).toFixed(2)}%)${fl?' scaleX(-1)':''}`}else if(im.style.transform)im.style.transform='';const key=[x|0,y|0,h|0,z,fl,k].join();if(n.el._k!==key){n.el._k=key;Object.assign(n.el.style,{left:x+'px',top:y+'px',height:h+'px',zIndex:z});n.el.classList.toggle('flip',fl)}}
 let LOOP=0,LAST=0,ACC=0,XTC=0;
 function loop(now){LOOP=requestAnimationFrame(loop);if(!M)return;const dt=Math.min(.1,(now-LAST)/1000||0);LAST=now;ACC+=dt;if(ACC<1/30)return;const Dd=ACC;ACC=0;
-  if((XTC+=Dd)>1){XTC=0;M.pets.forEach(p=>{if(!p.bathing)try{dirtLook(p.el.querySelector('.b'),pet(p.id))}catch(e){}});M.F.forEach(F=>F.it.forEach(t=>{if(isXt(t.k)){const s=xtSig();if(t._xs!==s){t._xs=s;drawItem(t)}}}))}
+  if((XTC+=Dd)>1){XTC=0;M.pets.forEach(p=>{if(!p.bathing)try{dirtLook(p.el.querySelector('.b'),pet(p.id))}catch(e){}});M.F.forEach(F=>F.it.forEach(t=>{if(isXt(t.k)){const s=xtSig();if(t._xs!==s){t._xs=s;drawItem(t)}}else if(isBowl(t.k)&&t.el&&t.el._k&&t.el._k.split('|')[1]!==(bwFull(t)?'F':'E'))drawItem(t)}))}
   (M.guests||[]).forEach(q=>guestTick(q,Dd));npcSync();npcTick(Dd);
   M.pets.forEach(p=>{p.hun+=Dd*.02;p.thi+=Dd*.016;p.pot+=Dd*.012;
     if(p.st==='walk'){const n=p.path[0];if(!n){p.st='idle';p.wait=1+Math.random()*2.5;if(p.then){const f=p.then;p.then=null;f()}}else{const dx=n.x-p.x,dy=n.y-p.y,d=Math.hypot(dx,dy),sp=110*Dd;if(Math.abs(dx)>1)p.dir=dx>0?1:-1;if(d<=sp){p.x=n.x;p.y=n.y;p.path.shift()}else{p.x+=dx/d*sp;p.y+=dy/d*sp}}}
