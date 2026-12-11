@@ -1436,7 +1436,7 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
 .pkmode #roombg{display:none}
 #homewrap .home.pkmode{aspect-ratio:auto!important;width:100%;max-width:520px!important;flex:1 1 0!important;min-height:0;margin:0 auto}
 #homewrap:has(#home.pkmode) .actions.hbar,#homewrap:has(#home.pkmode) #foot{display:none!important}
-#homewrap:has(#home.pkmode) .hrow{margin-bottom:max(8px,env(safe-area-inset-bottom))}
+#homewrap:has(#home.pkmode) .hrow{margin-bottom:max(26px,calc(env(safe-area-inset-bottom) + 14px))}
 .pkv{position:absolute;inset:0;overflow:auto;overscroll-behavior:none;scrollbar-width:none;z-index:0;background:#f3dcc0}
 .pkv::-webkit-scrollbar{display:none}
 .pkw{position:relative;overflow:hidden}
@@ -8614,7 +8614,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v5.16';
+const APP_VER='v5.17';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
