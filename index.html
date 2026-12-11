@@ -1783,6 +1783,43 @@ html,body{font-weight:500}input,textarea,select{font-family:inherit}.nm,.landlb,
 .sheet .rwd .frow small,.sheet .rwd .rnote{color:var(--c-soft)}
 /* --- 表單 --- */
 .sheet select,.sheet input[type=number],#sheet textarea#pa{border:1.5px solid var(--c-line);background:var(--c-card)}
+/* ---- v6.21：設計系統套到其他彈窗 ---- */
+.field>label,.field>span:first-child{color:var(--c-soft);font-size:var(--fs-s)}
+.field input,.field select,.field textarea{border:1.5px solid var(--c-line);background:var(--c-card);border-radius:var(--r-s)}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--c-honey);box-shadow:0 0 0 3px var(--t-honey)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline-color:var(--c-honey)}
+/* 我的設定：代碼卡 */
+.codebox{border:0;background:var(--c-card);box-shadow:var(--sh-1);border-radius:var(--r-m);padding:12px 14px}
+.codebox small{color:var(--c-soft)}
+.codebox b{color:var(--c-ink);letter-spacing:.12em}
+.codebox button{border:0;background:var(--c-bg2);color:var(--c-ink);border-radius:var(--r-xs);font-weight:700;padding:7px 12px}
+/* 抽卡與等級、每日任務 */
+.lvbox,.tk,.dm{border:0;background:var(--c-card);box-shadow:var(--sh-1);border-radius:var(--r-m)}
+.tk.coin{background:var(--c-card)}
+.tk button{background:var(--c-apricot);color:#fff;box-shadow:0 2px 0 #C97A5A;border-radius:var(--r-s);font-weight:700}
+.tk button:disabled{background:var(--c-bg2);color:var(--c-soft);box-shadow:none}
+.tk.coin button{background:var(--c-honey)!important;color:var(--c-ink)!important;box-shadow:0 2px 0 #D9A93A!important}
+.lvbox .lvt b{color:var(--d-berry)}
+.xpbar{background:var(--t-berry)}.xpbar i{background:var(--c-berry)}
+.dmi{border-top:1px solid var(--c-bg2)}
+.howto{background:var(--t-honey);border:0;border-radius:var(--r-m);color:var(--c-ink)}
+/* 每日簽到 */
+.ci7 div{border:0;background:var(--c-card);box-shadow:var(--sh-1);color:var(--c-soft)}
+.ci7 div small{color:var(--c-soft)}
+.ci7 .done{background:var(--t-honey);box-shadow:none;color:var(--d-honey)}
+.ci7 .today{box-shadow:0 0 0 2px var(--c-apricot)}
+.ci7 .big{background:var(--t-lav)}
+/* 衣櫃配件格 */
+.acci{border:0;background:var(--c-card);box-shadow:var(--sh-1);border-radius:var(--r-s);color:var(--c-ink)}
+.acci.on,.acci.sel{box-shadow:0 0 0 2px var(--c-honey)}
+.clfoot{background:var(--sheetbg,var(--c-bg));box-shadow:0 -6px 12px -8px rgba(89,70,56,.18)}
+/* 島主信箱 */
+.mtypes button{border:1.5px solid var(--c-line);background:var(--c-card);color:var(--c-soft);border-radius:var(--r-s)}
+.mtypes button.on{border-color:var(--c-honey);background:var(--t-honey);color:var(--c-ink)}
+.mimg{border:1.5px dashed var(--c-line);background:transparent;color:var(--c-soft)}
+/* 商店類卡片上的所有按鈕（買、賣、收購）都用杏桃淡底 */
+.sheet .si button{background:var(--t-apricot)!important;color:var(--d-apricot)!important;border:0!important;box-shadow:none!important;border-radius:999px!important;font-weight:700}
+.sheet .si button:disabled{background:var(--c-bg2)!important;color:var(--c-soft)!important}
 </style>
 </head>
 <body>
@@ -2835,7 +2872,7 @@ function loginFlow(hid){
     $('#lml').querySelectorAll('[data-lm]').forEach(b=>b.onclick=()=>pinLogin(h,L.find(m=>m.id===b.dataset.lm),()=>loginFlow(h.id)))};
   $('#lh').onchange=draw;draw();$('#lback').onclick=onboarding;$('#lold').onclick=recoverSheet}
 function pinLogin(h,m,back){
-  openModal(`<h3>🔢 你是「${esc(m.nick)}」嗎？</h3><p class="lead">輸入 ${esc(m.nick)} 的 4 位數 PIN 碼<br><small>在舊手機的「😊 我的設定」可以看到；忘記的話問島主</small></p>
+  openModal(`<h3>🔢 你是「${esc(m.nick)}」嗎？</h3><p class="lead">輸入 ${esc(m.nick)} 的 4 位數 PIN 碼<br><small>在舊手機的「👤 我的設定」可以看到；忘記的話問島主</small></p>
     ${fld('pin','PIN 碼','<input id="pin" inputmode="numeric" maxlength="4" pattern="[0-9]*" autocomplete="off" placeholder="4 個數字" style="font-size:22px;letter-spacing:.3em;text-align:center">')}
     <div class="err" id="pinerr"></div><div class="row2"><button id="pinb">返回</button><button class="primary" id="pinok">登入</button></div>`,true);
   $('#pinb').onclick=back;setTimeout(()=>$('#pin')?.focus(),60);$('#pin').onkeydown=e=>{if(e.key==='Enter')$('#pinok').click()};
@@ -2854,7 +2891,7 @@ function joinStart(){
 function keyJoinFlow(hid){
   openModal(`<h3>🔑 我有家庭鑰匙碼</h3><p class="lead">選家人的家，輸入家人給你的 6 碼鑰匙碼</p>
     ${fld('kh','哪一個家？',famSel('kh',hid))}
-    ${fld('kk','家庭鑰匙碼','<input id="kk" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="例如：MAO8K2" style="font-size:20px;letter-spacing:.2em;text-align:center">','6 個英文或數字，家人在「😊 我的設定」看得到')}
+    ${fld('kk','家庭鑰匙碼','<input id="kk" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="例如：MAO8K2" style="font-size:20px;letter-spacing:.2em;text-align:center">','6 個英文或數字，家人在「👤 我的設定」看得到')}
     <div class="err" id="kerr"></div><div class="row2"><button id="kb">返回</button><button class="primary" id="kok">下一步</button></div>`,true);
   const ip=$('#kk');ip.oninput=()=>{ip.value=normKey(ip.value);$('#kerr').textContent=''};$('#kb').onclick=joinStart;
   $('#kok').onclick=async()=>{const h=house($('#kh').value),k=normKey(ip.value);if(k.length!==6)return $('#kerr').textContent='鑰匙碼是 6 個英文或數字';
@@ -2896,7 +2933,7 @@ function famPick(h,pw,list){
       if(list.length&&!warned){warned=true;$('#nerr').innerHTML=`你確定不是 ${list.map(m=>'「'+esc(m.nick)+'」').join('、')} 嗎？<br>如果你剛剛是在網頁玩，請按「返回」點自己的名字。<br>確定是新的家人，就再按一次「下一步」`;return false}
       return true})}
 function pinStep(h,pw,m,list){
-  openModal(`<h3>🔢 你是「${esc(m.nick)}」嗎？</h3><p class="lead">輸入 ${esc(m.nick)} 的 4 位數換機碼<br><small>在舊手機（或網頁版）的「😊 我的設定」可以看到；忘記的話請島主幫忙</small></p>
+  openModal(`<h3>🔢 你是「${esc(m.nick)}」嗎？</h3><p class="lead">輸入 ${esc(m.nick)} 的 4 位數換機碼<br><small>在舊手機（或網頁版）的「👤 我的設定」可以看到；忘記的話請島主幫忙</small></p>
     ${fld('pin','換機碼','<input id="pin" inputmode="numeric" maxlength="4" pattern="[0-9]*" autocomplete="off" placeholder="例如：3821" style="font-size:22px;letter-spacing:.3em;text-align:center">')}
     <div class="err" id="pinerr"></div><div class="row2"><button id="pinb">返回</button><button class="primary" id="pinok">接回帳號</button></div>`,true);
   $('#pinb').onclick=()=>famPick(h,pw,list);setTimeout(()=>$('#pin')?.focus(),60);
@@ -2931,7 +2968,7 @@ function inviteStep(){
 function nameStep(next,back,check){
   openModal(`<div class="deco"><img src="assets/logo_deco.webp" alt=""><span>取一個暱稱</span></div><p class="lead">大家在動態和便利貼上會看到這個名字</p>
     ${fld('nick','你的暱稱',`<input id="nick" maxlength="12" placeholder="例如：小麥" value="${esc(DB.me?.nick||'')}">`)}
-    ${ONLINE?fld('npin','我的 PIN 碼（4 個數字）',`<input id="npin" inputmode="numeric" maxlength="4" pattern="[0-9]*" autocomplete="off" placeholder="${nameStep.pp=DB.me?.pin||randPin()}">`,'換手機、被登出時登入用。不打的話就用灰字這組，之後在「😊 我的設定」看得到、也可以改'):''}
+    ${ONLINE?fld('npin','我的 PIN 碼（4 個數字）',`<input id="npin" inputmode="numeric" maxlength="4" pattern="[0-9]*" autocomplete="off" placeholder="${nameStep.pp=DB.me?.pin||randPin()}">`,'換手機、被登出時登入用。不打的話就用灰字這組，之後在「👤 我的設定」看得到、也可以改'):''}
     <div class="err" id="nerr"></div><div class="row2"><button id="nback">返回</button><button class="primary" id="nnext">下一步</button></div>`,true);
   $('#nback').onclick=back||onboarding;
   $('#nnext').onclick=async()=>{const n=$('#nick').value.trim();if(!n){$('#nerr').textContent='請先輸入暱稱';return}if(check&&!check(n))return;
@@ -2997,7 +3034,7 @@ function buildFlow(slot){
   function s3(){
     openModal(`<h3>🔑 設定家庭鑰匙碼</h3>${steps(3)}<p class="lead">家人要加入你家時，選你家＋打這組鑰匙碼就能一起照顧毛孩</p>
       ${ONLINE?fld('pinv','島主推薦碼',`<input id="pinv" placeholder="例如：MAO-4821" autocapitalize="characters" autocomplete="off" value="${esc(B.invite||PENDING_INVITE||'')}">`,'這是私人小島，要有邀請碼才能蓋房子'):''}
-      ${fld('p1','家庭鑰匙碼（6 個英文或數字）',`<input id="p1" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="${esc(B.kp||(B.kp=randKey()))}" value="${esc(B.pw1||'')}" style="letter-spacing:.2em">`,'不打的話就用灰字這組。之後在「😊 我的設定」看得到、也可以改')}
+      ${fld('p1','家庭鑰匙碼（6 個英文或數字）',`<input id="p1" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="${esc(B.kp||(B.kp=randKey()))}" value="${esc(B.pw1||'')}" style="letter-spacing:.2em">`,'不打的話就用灰字這組。之後在「👤 我的設定」看得到、也可以改')}
       <div class="err" id="perr"></div>
       <div class="row2"><button id="pb">上一步</button><button class="primary" id="b3">蓋好了！</button></div>`);
     $('#pb').onclick=s2;
@@ -3770,7 +3807,7 @@ function recForm(pid,kind){
 $('#me').onclick=()=>{
   if(!DB.me)return onboarding();
   const h=myHouse();
-  openModal(`<h3>🙂 ${esc(DB.me.nick)}</h3><p class="lead">${h?`你是「${esc(h.name)}」的家人`:'你還沒有家，正在島上逛逛'}</p>
+  openModal(`<h3>👤 ${esc(DB.me.nick)}</h3><p class="lead">${h?`你是「${esc(h.name)}」的家人`:'你還沒有家，正在島上逛逛'}</p>
     ${fld('mn','暱稱',`<input id="mn" maxlength="12" value="${esc(DB.me.nick)}">`)}
     <div class="row2"><button class="primary" id="msave">儲存暱稱</button></div>
     <div class="big3" style="margin-top:14px">
@@ -4010,7 +4047,7 @@ function homeGuide(auto,then){
       <div><span class="n">3</span><span class="ic">⊞</span><span>往下滑，點<b>「加入主畫面」</b></span></div>
       <div><span class="n">4</span><span class="ic" style="font-size:12px;color:#2f7cf6;font-weight:900">加入</span><span>右上角按<b>「加入」</b></span></div>
       <div><span class="n">5</span><span class="ic"><img src="assets/logo.webp" alt=""></span><span>回到主畫面，<b>點毛很多的圖示</b>打開</span></div></div>
-      ${DB.me&&DB.me.houseId?`<div class="a2tip">💡 從主畫面打開後選<b>「加入現有家庭」</b>→ 打家庭密碼 → 點自己的名字，再打這組<b>換機碼</b>就會接回你的帳號：<b class="a2pin">${pin?esc(pin):'－'}</b>${pin?'':'<br><small>（換機碼同步後會出現在「😊 我的設定」）</small>'}</div>`:''}`}
+      ${DB.me&&DB.me.houseId?`<div class="a2tip">💡 從主畫面打開後選<b>「加入現有家庭」</b>→ 打家庭密碼 → 點自己的名字，再打這組<b>換機碼</b>就會接回你的帳號：<b class="a2pin">${pin?esc(pin):'－'}</b>${pin?'':'<br><small>（換機碼同步後會出現在「👤 我的設定」）</small>'}</div>`:''}`}
   else if(installEvt){ttl='把毛很多裝到手機';body=lead+`<p class="lead" style="font-size:12px">按一下就好，不用去商店下載</p><div class="row2"><button class="primary" id="doinstall">📲 安裝到手機</button></div>`}
   else body=lead+`<ol class="steps2"><li>點瀏覽器右上角的「⋮」</li><li>選「<b>加到主畫面</b>」或「安裝應用程式」</li></ol>`;
   openModal(`<div style="text-align:center"><div class="giftopen">${ic}</div><h3>${ttl}</h3></div>${isStandalone()?'<p class="lead">你已經是從主畫面打開的了 ✅</p>':body}
@@ -8929,7 +8966,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v6.20';
+const APP_VER='v6.21';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
