@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v104
+ * 毛很多 babypets 後端・整理版 v105
+ * v105：🏰 豪宅三層樓：格局最多 3 層（h.mi2＝三樓物件）、每層 12 格；用途多「其他」other；農田、民宿、展示間哪層都可以（農田固定 1 格、只能 1 個，民宿最多 2 間）；民宿舒適度最多算 2 格（25×2 樣）；mhRent 收三樓；升級豪宅要先有第二間民宿（inn2）。
  * v104：🛁 洗澡／乾洗的錢改成「距離上次洗超過 1 小時」就給（原本 12 小時；毛孩要髒了才洗得到，12 小時會讓剛弄髒的毛孩洗了沒錢、乾洗噴霧白花）。
  * v103：🧴 乾洗（bathPet 收 dry＝1）：12 小時內第一次洗給 🪙200（一般洗澡還是 🪙300）。🪟 豪宅窗景可以選到第 10 款以上（t.v 上限 9 → 20）。
  * v102：🏠 豪宅可以變回一般房子（mhDown）：豪宅格局、擺設清掉（家具前端收回按的人的背包），外觀換回升級前那款（被別人用走就挑一款空的），房間背景換回升級前的，民宿、展示間（空的，買過的展示間背景還在）、農田保留；下次升級豪宅要重新付費。👔 島主也可以改毛二街店員（shopStaff 收 adminPw）。
@@ -3509,7 +3510,7 @@ const mhStyleOk_ = n => { n = Number(n); return n >= MH_STYLE0_ && n < MH_STYLE0
 function mhCell_(c) {
   c = c && typeof c === 'object' ? c : {};
   const s = v => (MH_K_.test(String(v || '')) ? String(v) : '');
-  const o = { u: ['live', 'room', 'kitchen', 'bath', 'study', 'inn', 'show', 'farm'].indexOf(c.u) >= 0 ? c.u : 'room', w: s(c.w), f: s(c.f), c: s(c.c), wl: c.wl ? 1 : 0 };
+  const o = { u: ['live', 'room', 'kitchen', 'bath', 'study', 'other', 'inn', 'show', 'farm'].indexOf(c.u) >= 0 ? c.u : 'room', w: s(c.w), f: s(c.f), c: s(c.c), wl: c.wl ? 1 : 0 };
   if (c.n) o.n = String(c.n).slice(0, 12);
   if (c.bg) o.bg = s(c.bg);
   if (c.pl) o.pl = s(c.pl);
@@ -3544,10 +3545,13 @@ function mhItems_(L) {
 function mhClean_(m, old) {
   m = m && typeof m === 'object' ? m : {};
   const R = Array.isArray(m.r) ? m.r : [];
-  const r = [0, 1].map(fi => (Array.isArray(R[fi]) ? R[fi] : []).slice(0, MH_CELLS_).map(mhCell_));
-  if (r[0].length < 2 || r[1].length < 1) throw new Error('豪宅格局不對');
+  const nF = Array.isArray(R[2]) && R[2].length ? 3 : 2;   // v105：三樓蓋了才有
+  const r = R.slice(0, nF).map(L => (Array.isArray(L) ? L : []).slice(0, MH_CELLS_).map(mhCell_));
+  if (r[0].length < 1 || r[1].length < 1) throw new Error('豪宅格局不對');
   if (r[0][0].u !== 'live') throw new Error('一樓第一格一定是客廳');
-  if (r[0][r[0].length - 1].u !== 'farm' || r[0].filter(c => c.u === 'farm').length !== 1) throw new Error('農田要在一樓最右邊');
+  const cnt = u => r.reduce((n, cells) => n + mhSpaces_(cells).filter(s => s.u === u).length, 0);
+  if (cnt('farm') !== 1) throw new Error('豪宅要有一個農田（只能一個）');
+  if (cnt('inn') > 2) throw new Error('民宿最多 2 間');
   const own = {};
   const O = m.own && typeof m.own === 'object' ? m.own : {};
   Object.keys(O).slice(0, 12).forEach(k => { if (/^[a-z]{1,6}$/.test(k) && Array.isArray(O[k])) own[k] = O[k].filter(x => MH_K_.test(String(x))).slice(0, 300); });
@@ -3574,7 +3578,7 @@ function mhComfort_(h, fi, a) {
   if (!sp || sp.u !== 'inn') return null;
   const L = Array.isArray(h['mi' + fi]) ? h['mi' + fi] : [], x0 = sp.a * MH_RW_, x1 = (sp.b + 1) * MH_RW_;
   const n = L.filter(t => !/^st_/.test(String(t.k)) && !t.ld && Number(t.x) >= x0 && Number(t.x) < x1).length;
-  return { comfort: Math.min(MH_INN_PER_ * (sp.b - sp.a + 1), n) * 2, sp: sp };
+  return { comfort: Math.min(MH_INN_PER_ * Math.min(2, sp.b - sp.a + 1), n) * 2, sp: sp };   // v105：民宿再大，舒適度最多算 2 格
 }
 // v95：12/7 下午 v4.00 那版升級的家，舊展示間牆上的東西（相框、壁櫃、霓虹燈、民宿牆上層板、倉庫）沒搬過來 → 給前端一次舊資料補回去
 const MH_FIX_BEFORE_ = 1796637000000;   // 2026-12-07 17:50（台灣）之前升級的
@@ -3589,6 +3593,7 @@ Object.assign(ACTIONS, {
   mhUp(req) {   // 升級成豪宅（前端已經把舊的一樓、民宿、展示間的東西排好放進 req.mh／req.mi0／req.mi1）
     const h = mustFam_(req), me = mustPlayer_(req.playerId);
     if (h.mh && typeof h.mh === 'object') throw new Error('你家已經是豪宅了');
+    if (!Number(h.inn2)) throw new Error('要先在島民中心擴建第二間民宿，才能升級成豪宅');
     if (Math.max(Number((me.game || {}).lv) || 0, Number(req.lv) || 0) < MH_LV_) throw new Error(`要 Lv.${MH_LV_} 以上才能升級豪宅`);
     const st = Math.floor(Number(req.st));
     if (!mhStyleOk_(st)) throw new Error('請選一款豪宅外觀');
@@ -3615,7 +3620,7 @@ Object.assign(ACTIONS, {
       if (!st) { const c = catalog_().styles.find(x => !x.off && !taken[Number(x.n)]); st = c ? Number(c.n) : 1; }
     }
     const sh = o.show && typeof o.show === 'object' ? o.show : null;
-    delete h.mh; delete h.mi0; delete h.mi1; delete h.mhOld; h.mhFix = 1;
+    delete h.mh; delete h.mi0; delete h.mi1; delete h.mi2; delete h.mhOld; h.mhFix = 1;
     h.style = st;
     ['room', 'room2', 'room3'].forEach(k => { if (o[k]) h[k] = o[k]; });
     h.toys = []; h.toys2 = []; h.toys3 = [];
@@ -3630,13 +3635,14 @@ Object.assign(ACTIONS, {
     if (req.rev !== undefined && Number(req.rev) !== Number(h.mh.rev)) throw new Error('家人剛剛也改了豪宅，先重新整理再改一次');
     const m = mhClean_(req.mh, h.mh);
     h.mh = m; h.mi0 = mhItems_(req.mi0); h.mi1 = mhItems_(req.mi1);
+    if (m.r.length > 2) h.mi2 = mhItems_(req.mi2); else delete h.mi2;
     put_('houses', h);
     return { rev: m.rev };
   },
   mhRent(req) {   // 收某一間民宿的房租（舒適度照那個空間裡的東西算，最多存 12 小時）
     const h = mustFam_(req);
     if (!h.mh) throw new Error('你家還不是豪宅');
-    const fi = Number(req.fl) === 1 ? 1 : 0, c = mhComfort_(h, fi, req.a);
+    const fi = [1, 2].indexOf(Number(req.fl)) >= 0 ? Number(req.fl) : 0, c = mhComfort_(h, fi, req.a);
     if (!c) throw new Error('這裡不是民宿');
     const key = fi + ':' + c.sp.a, inn = h.mh.inn || (h.mh.inn = {}), o = inn[key] && typeof inn[key] === 'object' ? inn[key] : { at: Date.now() };
     const now = Date.now(), hrs = Math.min(INN_CAP_H_, Math.max(0, (now - Number(o.at || now)) / HOUR_)), coins = Math.floor(hrs * c.comfort / 2);
