@@ -2,10 +2,12 @@
 # 重畫回來後照這個順序切格，存成 assets/icon_<名字>.webp（覆蓋原檔，記得加 ?v= 或改 CSS 讓手機重抓）
 01_小島主頁: sound mute music music_off bell mute2 ticket me rank tasks camera island home back coin xp online bag
 02_家裡按鈕與側邊選單: bowl note gift walk broom shop paws farm inn showcase expand deco rent harvest water idea2 door comfort family calendar
-03_島民中心與信件: mail mail_admin letter loveletter anon chat talk wish bug bug2 idea notice megaphone pin renew custom staff briefcase id inbox outbox guest book
+03_島民中心與信件: mail mail_admin letter anon chat wish bug idea notice megaphone renew custom staff briefcase id inbox outbox book（另一張單獨 notebook）
 04_玩個毛: claw mole pinball pusher circus chip10 stack50 moneyburst
-05_獎勵與購物: gold silver bronze medal crown pack redpacket cake popper purse wallet buy2 tag candy
-06_狀態與提示: check tick ok no close warn question new lock key siren hourglass alarm number search link install globe gear pencil
-07_箭頭與操作: add arrow_r next tri_d tri_l tri_r undo repeat swap sync flip reset down
-08_表情與特效: anger cry lol eye eyes hand wave pray dash fire bolt sparkle shooting heart flower sun moon cloud masks
+05_獎勵與購物: gold silver bronze medal crown redpacket purse buy2 tag
+06_狀態與提示: check ok no close warn question new lock key siren hourglass alarm number search link install globe gear pencil
+07_箭頭與操作: add arrow_r tri_d undo sync flip reset down
+08_表情與特效: anger cry lol smile eyes wave pray dash fire bolt sparkle heart flower sun moon cloud masks
 09_擺設與建造: toy bed box brick plank hammer palette closet flag
+
+v6.14 合併（同一張圖存成兩個檔名）：loveletter=letter talk=chat bug2=bug wallet=purse tick=check hand=wave eye=eyes shooting=wish next=arrow_r swap/repeat=sync pack=gift popper=sparkle candy=coin；tri_l/tri_r 由 tri_d 旋轉。切圖：tools/iconsheet/cut.py <圖> "[每排個數]" "名稱…" <輸出資料夾>
