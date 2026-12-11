@@ -1,6 +1,7 @@
 /*
- * 毛很多 babypets 後端・整理版 v111
- * v111：📹 裝了監視器（還在有效期間）的家，小偷不會挑它下手（以前是會來、被當場抓走）。
+ * 毛很多 babypets 後端・整理版 v112
+ * v112：🦹 取消 v111：有監視器的家小偷一樣會來、當場被抓、什麼都不偷、全家拿檢舉獎金。沒監視器又沒人抓到 → 被偷，寄給全家的信附上被偷的東西清單（letters.loot＝[{k:物品,s:1 表示流到毛二街}]），前端會顯示圖片。
+ * v111：（已取消）裝了監視器的家小偷不會來。
  * v110：🎨 訂製裝潢不再一個月一次——同一家上一件還在等島主做（st=wait）才不能再訂，做好或退回後隨時可以再訂。🦹 小偷同一家間隔 10 天 → 3 天（房子少，10 天會排到沒人可偷，所以最近都看不到小偷）。
  * v109：🏡 島主「換房子」可以跟已經選好房子的家互換（小島住滿 17 家時原本沒房子可換）：adminMoveHouse 對方自己選過的 → 兩家交換位置（原本沒位置的家不能換走別人的房子）。
  * v108：😈 拿掉餓魔（島主）：demonCheck_ 不再產生餓魔，只把現有的餓魔清掉一次（meta island.demonClr）；推播那段也不發了。
@@ -646,7 +647,7 @@ function lettersFor_(pid) {
   return all_('letters').filter(l => letterTo_(l, pid) && !(Array.isArray(l.hidden) && l.hidden.indexOf(pid) >= 0) && (l.to !== '*' || Number(l.at) >= since - 7 * DAY_))
     .sort((a, b) => b.at - a.at).slice(0, 50)
     .map(l => ({ id: l.id, title: l.title, body: l.body, at: Number(l.at), coins: Number(l.coins) || 0, tickets: Number(l.tickets) || 0, item: l.item || '', n: Number(l.n) || 0,
-      room: l.room || '', roomName: l.roomName || '',
+      room: l.room || '', roomName: l.roomName || '', loot: Array.isArray(l.loot) ? l.loot : undefined,
       read: Array.isArray(l.read) && l.read.indexOf(pid) >= 0, claimed: Array.isArray(l.claimed) && (l.claimed.indexOf(pid) >= 0 || (!!l.one && l.claimed.length > 0)),
       all: l.to === '*', fam: String(l.to || '').indexOf('h:') === 0 }));
 }
@@ -3241,10 +3242,9 @@ function thiefSpawn_(m, now, hops, skip) {
   const pets = all_('pets');
   const cands = [];
   all_('houses').filter(h => !isSpecialId_(h.id) && !isOut_(h) && h.id !== skip && !(now - (Number(h.thAt) || 0) < THIEF_GAP_)).forEach(h => {
-    if (h.mh) { [1, 2].forEach(fl => { if (camOn_(h, fl)) return; const L = mhLootable_(h, fl - 1); if (L.length) cands.push({ h: h, fl: fl, n: L.length, mh: 1 }); }); return; }   // v93 豪宅：一樓、二樓的家具玩具
+    if (h.mh) { [1, 2].forEach(fl => { const L = mhLootable_(h, fl - 1); if (L.length) cands.push({ h: h, fl: fl, n: L.length, mh: 1 }); }); return; }   // v93 豪宅：一樓、二樓的家具玩具
     [1, 2].forEach(fl => {
       if (fl === 2 && !Number(h.floor2)) return;
-      if (camOn_(h, fl)) return;   // v111 裝監視器的家小偷不會來
       const L = (Array.isArray(h[fl === 2 ? 'toys2' : 'toys']) ? h[fl === 2 ? 'toys2' : 'toys'] : []).filter(t => !THIEF_SAFE_.test(String(t.item || '')));
       if (L.length) cands.push({ h: h, fl: fl, n: L.length });
     });
@@ -3281,18 +3281,18 @@ function thiefSpawn_(m, now, hops, skip) {
 function thiefLeave_(m, now) {
   const c = m.cur; m.cur = null;
   if (!c) return;
-  const h = get_('houses', c.houseId), loot = Array.isArray(c.loot) ? c.loot : [], sold = [];
+  const h = get_('houses', c.houseId), loot = Array.isArray(c.loot) ? c.loot : [], sold = [], lost = [];
   if (loot.length) {
     const s = shop_(), stock = Array.isArray(s.stock) ? s.stock : [];
-    loot.forEach(t => { if (Math.random() < 0.5) { sold.push(t.item); stock.push({ id: uid_(), item: String(t.item), t: 'item', at: now, src: 'p', by: '🦹 神秘人' }); } });
+    loot.forEach(t => { const go = Math.random() < 0.5; lost.push({ k: String(t.item), s: go ? 1 : 0 }); if (go) { sold.push(t.item); stock.push({ id: uid_(), item: String(t.item), t: 'item', at: now, src: 'p', by: '🦹 神秘人' }); } });
     if (sold.length) { s.stock = shopTrim_(stock, s); put_('houses', s); }
   }
   if (h) {
     feed_(`🦹 小偷帶著 ${loot.length} 個玩具從「${h.name}」溜走了……`);
     const mem = all_('players').filter(p => p.houseId === h.id).map(p => p.id);
     if (mem.length && loot.length) put_('letters', { id: uid_(), to: 'h:' + h.id, mem: mem, one: 1, title: '🦹 家裡遭小偷了……', at: now,
-      body: `${flName_(c.fl)}被偷走了 ${loot.length} 個玩具 😭${sold.length ? `\n\n聽說毛二街的二手架上，最近多了 ${sold.length} 個很眼熟的東西……去看看說不定買得回來！` : ''}\n\n去島民中心「安裝監視器」，小偷一來就會被當場抓走喔 📹`,
-      coins: 0, tickets: 0, item: '', n: 0, read: [], claimed: [], hidden: [] });
+      body: `${flName_(c.fl)}被偷走了 ${loot.length} 個東西 😭（下面有照片）${sold.length ? `\n\n其中 ${sold.length} 個被拿去毛二街的二手架賣了，喜歡的話快去買回來！` : ''}\n\n去島民中心「安裝監視器」，小偷一來就會被當場抓走喔 📹`,
+      loot: lost, coins: 0, tickets: 0, item: '', n: 0, read: [], claimed: [], hidden: [] });
   }
   if ((Number(c.hops) || 0) < THIEF_HOPS_ && Math.random() < 0.5) thiefSpawn_(m, now, (Number(c.hops) || 0) + 1, c.houseId);
 }
