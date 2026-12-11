@@ -1547,19 +1547,19 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
 .kpile{position:absolute;bottom:18%;aspect-ratio:2.4;pointer-events:none}.kpile b{position:absolute;width:24%;aspect-ratio:1.15;border-radius:50%;background:radial-gradient(circle at 35% 35%,#eeae63,#a8581f);box-shadow:0 1px 1px rgba(0,0,0,.2)}.kpile b:nth-child(1){left:2%;top:42%}.kpile b:nth-child(2){left:20%;top:22%}.kpile b:nth-child(3){left:38%;top:38%}.kpile b:nth-child(4){left:56%;top:18%}.kpile b:nth-child(5){left:73%;top:42%}.kpile b:nth-child(6){left:29%;top:2%}.kpile b:nth-child(7){left:48%;top:0}
 .tpkib{border-radius:50%;background:radial-gradient(circle at 35% 35%,#e9a55a,#a3561f);animation:tpkib 1s cubic-bezier(.5,0,.8,.6) forwards}
 @keyframes tpkib{0%{opacity:0;transform:translate(0,0)}10%{opacity:1}70%{opacity:1;transform:translate(var(--dx),var(--dy))}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
-/* v5.11 🍡 低飽和糖果麻糬按鈕：奶油底＋同色系深字，底下一層厚度；動作、右側選單各一個淡色 */
-:root{--mo-t:#fffdf8;--mo-m:#faf3e7;--mo-e:#e6d4bb;--mo-x:#6b4f3a}
-.act,.pill,.ftog,.row2 button,.circle,#mhv .act,#mhv .ftog{background:linear-gradient(var(--t,var(--mo-t)),var(--m,var(--mo-m)))!important;color:var(--x,var(--mo-x))!important;border:0!important;border-radius:999px!important;font-weight:800;box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 -2px 0 rgba(0,0,0,.04),0 3px 0 var(--e,var(--mo-e)),0 5px 7px rgba(90,60,40,.14)!important;transition:transform .08s,box-shadow .08s}
+/* v5.11 🍡 糖果麻糬按鈕（v5.12 換成「島上房子色」＋統一咖啡字、字距開一點）：奶油底、沒框，底下一層厚度；動作、右側選單各一個顏色 */
+:root{--mo-t:#fffaf1;--mo-m:#f8ecd6;--mo-e:#ddc39c;--mo-x:#6b4a35}
+.act,.pill,.ftog,.row2 button,.circle,#mhv .act,#mhv .ftog{background:linear-gradient(var(--t,var(--mo-t)),var(--m,var(--mo-m)))!important;color:var(--mo-x)!important;border:0!important;border-radius:999px!important;font-weight:800;letter-spacing:.06em;box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 -2px 0 rgba(0,0,0,.04),0 3px 0 var(--e,var(--mo-e)),0 5px 7px rgba(90,60,40,.14)!important;transition:transform .08s,box-shadow .08s}
 .circle{border-radius:50%!important}
 .act:active,.pill:active,.ftog:active,.row2 button:active,.circle:active{transform:translateY(2px);box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 1px 0 var(--e,var(--mo-e)),0 2px 3px rgba(90,60,40,.16)!important}
-#feed{--t:#fdf0e9;--m:#f7dccd;--e:#e2b8a2;--x:#8a5038}
-#addnote,#mhv .act.sb,.act.sb{--t:#eff5fa;--m:#d9e6f1;--e:#b3c8db;--x:#46637d}
-#giftbtn,#ftxm,#mhv .act.ib,.act.ib{--t:#fcf0f2;--m:#f3dae0;--e:#dbb5be;--x:#844656}
-#walkbtn,#ftfarm,#mhv .act.fb{--t:#f0f7f2;--m:#dbece0;--e:#b5d0bd;--x:#456a57}
-#sweep{--t:#f5f2fa;--m:#e5def0;--e:#c5badb;--x:#5d4e84}
-#bagA,#mhLt{--t:#fdf8e8;--m:#f5ebc9;--e:#dcc995;--x:#735a24}
-.row2 button.primary,button.primary{--t:#fbe3d6;--m:#f4c4aa;--e:#d99b7c;--x:#7a3a1e}
-.row2 button.danger,button.danger{--t:#fbeceb;--m:#f3d0cc;--e:#d8a39d;--x:#a3382e}
+#feed{--t:#ffe1d6;--m:#ffc0a8;--e:#e88b6c}
+#addnote,#mhv .act.sb,.act.sb{--t:#e1ecfb;--m:#c0d6f5;--e:#8aa9da}
+#giftbtn,#ftxm,#mhv .act.ib,.act.ib{--t:#fde6ee;--m:#f8c6d6;--e:#e392ad}
+#walkbtn,#ftfarm,#mhv .act.fb{--t:#e1f3ef;--m:#bfe5dc;--e:#86c7b7}
+#sweep{--t:#efe5fa;--m:#dbc9f3;--e:#ac93d7}
+#bagA,#mhLt{--t:#fff3cc;--m:#ffe393;--e:#e8bf4f}
+.row2 button.primary,button.primary{--t:#ffe1d6;--m:#ffc0a8;--e:#e88b6c}
+.row2 button.danger,button.danger{--t:#fde8e6;--m:#f6c9c4;--e:#d99a92}
 #mhv .act.cur{transform:translateY(2px);box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 1px 0 var(--e,var(--mo-e)),0 2px 3px rgba(90,60,40,.18)!important;filter:saturate(1.4)}
 button:disabled.act,.row2 button:disabled{opacity:.55}
 </style>
@@ -6878,6 +6878,8 @@ function pkTick(){if(!DB.me||!DB.game)return false;const s=pkS(),d=todayTW();let
   s.L.forEach(e=>{if(/^g:/.test(e.k)&&pkLeft(e)){const here=pkGuests();if(!here.some(g=>'g:'+g.i===e.k)){const busy=qBusy(),c=here.filter(g=>!busy.has(g.i)&&!s.L.some(x=>x.k==='g:'+g.i));if(c.length){e.k='g:'+c[Math.floor(Math.random()*c.length)].i;ch=true}}}});
   const cur=Math.floor((Date.now()+8*3600e3)/PKM.SLOT);if(!s.sl||s.sl<cur-2)s.sl=cur-2;
   for(let k=s.sl+1;k<=cur;k++){pkSpawn(s,k);s.sl=k;ch=true}
+  // v5.12：放了 6 小時（2 格）還沒被找到的東西換個地方，免得卡在找不到的角落
+  {const cells=pkCells(s.u,1);if(cells.length)s.it.forEach(t=>{const at=+t.at||parseInt(t.id)||cur;if(cur-at<2)return;const R=pkRnd('pkM'+t.id+':'+cur),c=cells[Math.floor(R()*cells.length)];t.x=Math.round(c.x+(R()-.5)*14);t.y=Math.round(c.y+(R()-.5)*10);t.at=cur;t.id=String(t.id).split('~')[0]+'~'+cur;ch=true})}
   if(ch)save();return ch}
 // ---- 畫面 ----
 const PKV={z:0,sig:''};
@@ -8587,7 +8589,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v5.11';
+const APP_VER='v5.12';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
