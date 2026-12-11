@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v107
+ * 毛很多 babypets 後端・整理版 v108
+ * v108：😈 拿掉餓魔（島主）：demonCheck_ 不再產生餓魔，只把現有的餓魔清掉一次（meta island.demonClr）；推播那段也不發了。
  * v107：🏝️ 沒有外島了，全部回主島：stateTick_ 把不在 200～216 的家（舊主島、外島）隨機放到空房子，標 h.r3＝1（系統先幫你排的、還沒自己選）；外島回來的冬眠重新計時。pick3 改成：r3 的家可以選空房子或別的 r3 家（那家被隨機排到別的空房子，沒空的就換到你原本那格）；自己選過的（沒有 r3）先搶先贏不能搶。選目前這間＝確定。豪宅外觀跟著格子。島主搬家只收 200～216（不能搬外島）、搬完算選好。17 棟住滿時，多出來的家暫時沒位置（還是 r3，可以去搶 r3 的房子）。
  * v106：🛋️ 裝潢店：decoBuy kind 'scene' 直接買舊的房間場景（SCENES_＋島主上傳的 N／R／SSR／限定款）；一番賞下架（kujiDraw 一律擋）。
  * v106：🏝️ 新小島：主島換成一整張圖，17 棟房子（slot 200～216）用認領的、不能選外型（buildHouse 只收 200～216，style 0）；舊的家（slot 0～15）用 pick3 自己選一棟搬進去（一次）；豪宅外觀＝那一格（style 1001＋格子），不再檢查重複；adminMoveHouse 主島也改 200～216；外島判斷改成 100～199。
@@ -545,6 +546,10 @@ function seenSince_() {
 }
 function demonCheck_(now) {
   const isl = meta_('island');
+  if (isl.demonClr) return;   // v108：餓魔拿掉了，下面只跑一次把舊的清掉
+  isl.demonClr = now; put_('meta', isl);
+  all_('houses').forEach(h => { if (h.demon) { h.demon = ''; h.demonOff = now; put_('houses', h); } });
+  return;
   if (now - (Number(isl.demonChk) || 0) < 10 * 60000) return;
   isl.demonChk = now; if (!isl.seenSince) isl.seenSince = now; put_('meta', isl);
   const since = Number(isl.seenSince), P = all_('players'), pets = all_('pets');
@@ -2544,7 +2549,7 @@ function pushChecks_(now) {
     if (late_()) return;
     // 😈 變成餓魔
     const dm = h.demon && typeof h.demon === 'object' ? h.demon : null;
-    if (dm && !dm.pushed) {
+    if (false && dm && !dm.pushed) {   // v108：餓魔拿掉了
       notify_(mem(h.id), 'demon', `😈 ${pets.filter(p => p.houseId === h.id).map(p => p.name).join('、') || '毛孩'} 餓到變成餓魔了！快回來救救牠！`);
       dm.pushed = 1; h.demon = dm; put_('houses', h);
     }
