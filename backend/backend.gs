@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v109
+ * 毛很多 babypets 後端・整理版 v110
+ * v110：🎨 訂製裝潢不再一個月一次——同一家上一件還在等島主做（st=wait）才不能再訂，做好或退回後隨時可以再訂。🦹 小偷同一家間隔 10 天 → 3 天（房子少，10 天會排到沒人可偷，所以最近都看不到小偷）。
  * v109：🏡 島主「換房子」可以跟已經選好房子的家互換（小島住滿 17 家時原本沒房子可換）：adminMoveHouse 對方自己選過的 → 兩家交換位置（原本沒位置的家不能換走別人的房子）。
  * v108：😈 拿掉餓魔（島主）：demonCheck_ 不再產生餓魔，只把現有的餓魔清掉一次（meta island.demonClr）；推播那段也不發了。
  * v107：🏝️ 沒有外島了，全部回主島：stateTick_ 把不在 200～216 的家（舊主島、外島）隨機放到空房子，標 h.r3＝1（系統先幫你排的、還沒自己選）；外島回來的冬眠重新計時。pick3 改成：r3 的家可以選空房子或別的 r3 家（那家被隨機排到別的空房子，沒空的就換到你原本那格）；自己選過的（沒有 r3）先搶先贏不能搶。選目前這間＝確定。豪宅外觀跟著格子。島主搬家只收 200～216（不能搬外島）、搬完算選好。17 棟住滿時，多出來的家暫時沒位置（還是 r3，可以去搶 r3 的房子）。
@@ -2167,7 +2168,7 @@ const ACTIONS = {
     if (f2 && !Number(h.floor2)) throw new Error('你家還沒有民宿喔，先申請擴建吧');
     const code = String(req.code || '').trim(), free = !!code && code === String(meta_('deco').code || '我毛很多');
     if (code && !free) throw new Error('折扣碼不對喔');
-    if (Number(h.decoAt) && now - Number(h.decoAt) < DECO_DAYS_ * DAY_) throw new Error(`你家這個月已經申請過了，${Math.ceil((Number(h.decoAt) + DECO_DAYS_ * DAY_ - now) / DAY_)} 天後可以再申請`);   // v74：折扣碼也一個月一次
+    if (all_('adminmail').some(x => x.type === 'deco' && x.st === 'wait' && x.houseId === h.id)) throw new Error('你家上一件訂製還在做，做好之後就可以再訂囉');   // v110：不再一個月一次，一次一件
     if (!free) {
       if (all_('adminmail').filter(m => m.type === 'deco' && m.st === 'wait').length >= DECO_QUEUE_) throw new Error('訂製裝潢目前排滿了，過幾天再來看看');
     }
@@ -3211,7 +3212,7 @@ Object.assign(ACTIONS, {
 // 監視器：一樓、民宿分開租，🪙500 七天（金幣由 App 扣）；有小偷、有掉錢就推播（每人每天最多 5 則，不佔一般推播的 10 則）
 const THIEF_STAY_ = 15 * 60000, THIEF_STAY_CAM_ = 30 * 60000, THIEF_BARK_ = 5 * 60000, THIEF_HOPS_ = 2, THIEF_HERO_ = 200;
 const THIEF_SAFE_ = /^(t_teepee|t_astro|t_ufo|crown|starlamp|rainbow|castle|xmastree|crystal|unicorn|balloonair|gacha|bb\d.*|xm_.*)$/;   // 限定、生日、公仔不偷
-const CAM_DAYS_ = 7, CAM_PUSH_MAX_ = 5, THIEF_GAP_ = 10 * 86400000, THIEF_BOUNTY_ = 300;
+const CAM_DAYS_ = 7, CAM_PUSH_MAX_ = 5, THIEF_GAP_ = 3 * 86400000, THIEF_BOUNTY_ = 300;
 const flName_ = fl => Number(fl) === 2 ? '民宿' : '一樓';
 function camOn_(h, fl) { const c = h && h.cam && typeof h.cam === 'object' ? h.cam : null; if (!c) return false; if (Number(c.p)) return true; const now = Date.now(); return Number(c.f1) > now || Number(c.f2) > now; }
 function camNotify_(h, fl, kind) {
