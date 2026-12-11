@@ -2484,11 +2484,11 @@ function adminIsleSec(d){const H=(d.houses||[]).filter(h=>!isSpecialH(h)),P=d.pl
   return `<div class="sec adm"><h4>🏝️ 島上的家<span>空房子 ${freeMain.length}・還沒自己選 ${nR3}</span></h4><p class="lead" style="font-size:12px">照「全家最後一次上線」排，最久沒來的在最上面。沒有外島了：大家都在主島，還沒自己選的家是系統隨機排的，有人選走那間就會被自動換到別間。</p>
     <div class="islelist">${L.map(({h,s,M})=>{const nd=need3(h),out=!is3(h.slot);return `<div class="frow"><span><b>${esc(h.name)}</b>${out?' <i class="islet">沒位置</i>':nd?' <i class="islet">還沒自己選</i>':''}<small style="display:block;color:var(--soft)">${M.length} 人・最後上線：${ago2(s)}</small></span><button data-imain="${h.id}">${nd?'幫他選':'換房子'}</button></div>`}).join('')}</div></div>`}
 function adminIsleBind(d){const S=$('#sheet'),H=(d.houses||[]).filter(h=>!isSpecialH(h)),used=()=>new Set(H.map(h=>+h.slot));
-  const mv=async(id,slot,btn,msg)=>{btn.disabled=true;try{await adminCall('adminMoveHouse',{houseId:id,slot});const h=H.find(x=>x.id===id);if(h)h.slot=slot;const hh=house(id);if(hh)hh.slot=slot;toast(msg);sync(true);adminSheet()}catch(e){btn.disabled=false;toast(e.message)}};
+  const mv=async(id,slot,btn,msg)=>{btn.disabled=true;try{await adminCall('adminMoveHouse',{houseId:id,slot});const h=H.find(x=>x.id===id);if(h)h.slot=slot;const hh=house(id);if(hh)hh.slot=slot;toast(msg);sync(true);adminSheet();return true}catch(e){btn.disabled=false;toast(e.message)}};
   S.querySelectorAll('[data-iout]').forEach(b=>b.onclick=()=>{const h=H.find(x=>x.id===b.dataset.iout),u=used(),f=OSLOTS.map((s,i)=>OUT_BASE+i).find(i=>!u.has(i));if(f==null)return toast('外島滿了');if(!armBtn(b,`確定把「${h.name}」搬到外島？`))return;mv(h.id,f,b,`「${h.name}」搬到外島了 🏝️`)});
-  S.querySelectorAll('[data-imain]').forEach(b=>b.onclick=()=>{const h=H.find(x=>x.id===b.dataset.imain),F=H3.map((_,i)=>S3+i).filter(i=>{const o=H.find(x=>+x.slot===i);return i!==+h.slot&&(!o||need3(o))});if(!F.length)return toast('沒有可以換的房子了');
-    openModal(`<h3>🏡 幫「${esc(h.name)}」選房子</h3><p class="lead">空房子、或還沒自己選的家住的房子都可以（那家會被換到別間）</p><div class="xcpl">${F.map(i=>`<button data-ito="${i}"><img src="${h3img(i-S3,isMH(h),'day')}" alt="" style="width:56px;display:block;margin:0 auto">第 ${i-S3+1} 棟</button>`).join('')}</div><div class="row2"><button id="ibk">← 回去</button></div>`);
-    $('#ibk').onclick=adminSheet;$('#sheet').querySelectorAll('[data-ito]').forEach(x=>x.onclick=()=>mv(h.id,+x.dataset.ito,x,`「${h.name}」選好房子了 🏡`))})}
+  S.querySelectorAll('[data-imain]').forEach(b=>b.onclick=()=>{const h=H.find(x=>x.id===b.dataset.imain),F=H3.map((_,i)=>S3+i).filter(i=>{const o=H.find(x=>+x.slot===i);return i!==+h.slot&&(!o||need3(o)||is3(h.slot))});if(!F.length)return toast('沒有可以換的房子了');const oc=i=>H.find(x=>+x.slot===i);   // v6.07：住滿時也能跟選好的家互換（後端 v109）
+    openModal(`<h3>🏡 幫「${esc(h.name)}」選房子</h3><p class="lead">點一間房子：空的直接搬；還沒自己選的家會被換到別間；已經選好的家會跟「${esc(h.name)}」互換位置</p><div class="xcpl" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center">${F.map(i=>{const o=oc(i);return `<button data-ito="${i}"><img src="${h3img(i-S3,isMH(h),'day')}" alt="" style="width:56px;display:block;margin:0 auto">第 ${i-S3+1} 棟<small style="display:block;font-size:10px;color:var(--soft);max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${o?(need3(o)?'':'互換・')+esc(o.name):'空房子'}</small></button>`}).join('')}</div><div class="row2"><button id="ibk">← 回去</button></div>`);
+    $('#ibk').onclick=adminSheet;$('#sheet').querySelectorAll('[data-ito]').forEach(x=>x.onclick=()=>{const i=+x.dataset.ito,o=oc(i),sw=o&&!need3(o),h0slot=h.slot;if(sw&&!armBtn(x,`再按一次：跟「${o.name}」互換`))return;mv(h.id,i,x,sw?`「${h.name}」跟「${o.name}」互換房子了 🏡`:`「${h.name}」選好房子了 🏡`).then(ok=>{if(ok&&sw){o.slot=+h0slot;const oo=house(o.id);if(oo)oo.slot=o.slot}})})})}
 // ================= 🏝️ 外島（v2.65）：島主把沒在玩的家搬過來，冬眠中（不會餓、不長便便、小偷不來），只有島主能搬回主島 =================
 const OUT_BASE=100,OSLOTS=[[253,277],[550,202],[861,317],[144,479],[536,533],[901,527],[185,743],[847,756],[503,858],[104,986],[888,986],[307,1169],[712,1135]];
 let ISLE='main';
@@ -8724,7 +8724,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v6.06';
+const APP_VER='v6.07';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
