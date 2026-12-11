@@ -2513,11 +2513,10 @@ function renderMain3(box,p,used,hungry){
     const el=document.createElement('div');el.className='h3'+(h?'':' e')+(!h&&picking?' pick':'');el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label',h?h.name:'空房子，可以認領');
     Object.assign(el.style,box3(h?r:b),{zIndex:b[3]});if(h)el.innerHTML=`<img src="${h3img(k,mh,p)}" alt="" draggable="false">`;
     el.onclick=()=>h?openHome(h.id):lotClick(slot);box.appendChild(el);
-    if(!h){const lb=document.createElement('div');lb.className='claim3'+(picking?' pick':'');lb.innerHTML='<img src="assets/claim3.webp" alt=""><span>可認領</span>';Object.assign(lb.style,p3(cx,b[3]+6),{zIndex:b[3]+1,width:(SIGN_W*SG3*.78/I3W*100)+'%'});lb.onclick=()=>lotClick(slot);box.appendChild(lb);return}
+    if(!h){const lb=document.createElement('div');lb.className='claim3'+(picking?' pick':'');lb.innerHTML='<img src="assets/claim3.webp" alt=""><span>可認領</span>';Object.assign(lb.style,p3(cx,b[3]+6),{zIndex:b[3]+1,width:(SIGN_W*SG3*.64/I3W*100)+'%'});lb.onclick=()=>lotClick(slot);box.appendChild(lb);return}
     {const s=signEl(h.name,cx,b[3]-12,isFamily(h.id)?'mine':'',h);s.style.zIndex=b[3]+1;box.appendChild(s)}
     const sw=SIGN_W*SG3*(mh?SIGN_K.mh:SIGN_K['']).w/2;
-    if(hasF2(h)){const t=document.createElement('div');t.className='f2tag';t.textContent='民宿';Object.assign(t.style,p3(cx+sw-4,b[3]-12),{zIndex:b[3]+2});box.appendChild(t)}
-    if(hasFarm(h)){const t=document.createElement('div');t.className='f2tag farm';t.innerHTML='<img src="assets/icon_farm.webp" alt="">';Object.assign(t.style,p3(cx-sw+4,b[3]-12),{zIndex:b[3]+2});box.appendChild(t)}
+        if(hasFarm(h)){const t=document.createElement('div');t.className='f2tag farm';t.innerHTML='<img src="assets/icon_farm.webp" alt="">';Object.assign(t.style,p3(cx-sw+4,b[3]-12),{zIndex:b[3]+2});box.appendChild(t)}
     if(guestsOf(h.id).length)bub('🐾',cx-30,top+8);
     if(demonShown(h))bub('',cx,top+10,'ibub demonb','<img src="assets/demon_head.webp" alt="">餓魔出沒！');
     else if(hungry.has(h.id))bub('',cx,top+10,'ibub',`<img src="${petHead(hungry.get(h.id))}" alt="">肚子餓了🍖`);
@@ -2560,7 +2559,7 @@ async function shot3(x,W,H,FONT){const pr=period(),k=W/I3W,Y0=Math.max(0,Math.mi
   const SI={};for(const k of Object.keys(SIGN_K))SI[k]=await loadImg(signSrc(k));
   S.forEach(o=>{const im=SI[o.sk]||SI[''],SK=SIGN_K[o.sk]||SIGN_K[''],sw=SIGN_W*SG3*SK.w*k,sh=im?sw*im.naturalHeight/im.naturalWidth:sw*.64,[cx,t0]=T(o.x,o.y),top=t0-sh*signTY(SK)/100;
     if(im){x.save();if(o.mine){x.shadowColor='rgba(255,140,80,.95)';x.shadowBlur=10}x.drawImage(im,cx-sw/2,top,sw,sh);x.restore()}
-    const fs=W*signFs(o.n)*SG3*1024/I3W/100,L=signLines(o.n),cy=top+sh*(SK.b[1]+SK.b[3])/200;x.font=`bold ${fs}px ${FONT}`;x.fillStyle=o.c;x.textAlign='center';x.textBaseline='middle';
+    const fs=W*signFs(o.n)*SG3*1024/I3W/100*(o.sk===''||o.sk==='mh'?Math.min(1,SK.w/1.05)*(signLines(o.n).length>1?.86:1):1),L=signLines(o.n),cy=top+sh*(SK.b[1]+SK.b[3])/200;x.font=`bold ${fs}px ${FONT}`;x.fillStyle=o.c;x.textAlign='center';x.textBaseline='middle';
     L.forEach((t,j)=>x.fillText(t,cx,cy+(j-(L.length-1)/2)*fs*1.12))})}
 // 🎨 裝潢店（取代遊樂小舖）
 function decoStore(){typeof decoShop==='function'?decoShop():toast('裝潢店準備中')}
@@ -2595,13 +2594,13 @@ function renderIsland(){
 }
 // 🪧 木頭名牌：插在房子前面，名字寫在牌子上（太長會自動縮小、最多兩行）
 const SIGN_W=122,SIGN_UP=22,SG3=.86;   // SG3：新島的名牌比例（房子比較小）
-function signLines(t){const c=[...String(t)],n=c.length;if(n<=5)return [t];const k=Math.ceil(n/2);return [c.slice(0,k).join(''),c.slice(k).join('')]}
-function signFs(t){const n=[...String(t)].length;return n<=4?2.35:n===5?1.95:n<=8?2.15:1.9}
+function signLines(t){const c=[...String(t)],n=c.length;if(n<=5)return [t];let k=Math.ceil(n/2);const L=x=>/[A-Za-z0-9]/.test(x||'');for(const d of [0,1,-1,2,-2,3,-3]){const j=k+d;if(j>0&&j<n&&(c[j]===' '||c[j-1]===' '||L(c[j-1])!==L(c[j]))){k=j;break}}return [c.slice(0,k).join('').trim(),c.slice(k).join('').trim()]}
+function signFs(t){const n=[...String(t)].length;return n<=4?2.35:n===5?1.8:n<=8?2.15:1.9}
 function signKind(cls,h,fk){return fk||(h&&+h.style>=1001?'mh':'')}
-const SIGN_K={'shop':{w:1.3,b:[12.8,58.6,87.0,87.9]},'shop2':{w:1.3,b:[11.4,44.0,88.4,87.9]},'center':{w:1.3,b:[11.6,44.3,88.1,87.4]},'arc':{w:1.3,b:[10.8,54.0,88.7,89.8]},'deco':{w:1.3,b:[13.2,54.2,86.8,86.4]},'park':{w:1.3,b:[9.2,42.4,95.2,88.1]},'':{w:1.15,b:[8.4,49.1,90.3,89.9]},'mh':{w:1.25,b:[9.2,35.5,90.6,83.8]}};   // v6.00：每棟建築自己的木牌，b＝寫字的板子 [左,上,右,下]%（tools/ui6/signbox.py 量的）
+const SIGN_K={'shop':{w:1.3,b:[12.8,58.6,87.0,87.9]},'shop2':{w:1.3,b:[11.4,44.0,88.4,87.9]},'center':{w:1.3,b:[11.6,44.3,88.1,87.4]},'arc':{w:1.3,b:[10.8,54.0,88.7,89.8]},'deco':{w:1.3,b:[13.2,54.2,86.8,86.4]},'park':{w:1.3,b:[9.2,42.4,95.2,88.1]},'':{w:.85,b:[8.4,49.1,90.3,89.9]},'mh':{w:.95,b:[9.2,35.5,90.6,83.8]}};   // v6.00：每棟建築自己的木牌，b＝寫字的板子 [左,上,右,下]%（tools/ui6/signbox.py 量的）
 const signTY=SK=>Math.max(0,SK.b[1]-6);const signSrc=k=>`assets/sign${k?'_'+k:''}.webp?v=601`;   // v6.01：檔名沒變，手機會拿到舊圖（島主看到大白板），加版本號
 function signEl(name,x,y,cls,h,fk){const el=document.createElement('div'),sk=signKind(cls,h,fk),SK=SIGN_K[sk]||SIGN_K[''],B=SK.b;el.className='sign'+(cls?' '+cls:'')+(sk?' s'+sk:'');
-  el.innerHTML=`${XMS()?`<img class="xlt" src="assets/xm_lights_${cls==='shop'||cls==='shop2'||cls==='center'?'w':'c'}.webp" alt="">`:''}<img src="${signSrc(sk)}" alt=""><span style="left:${B[0]+4}%;right:${100-B[2]+4}%;top:${B[1]+2}%;height:${B[3]-B[1]-4}%;font-size:${signFs(name)*(ISLE!=='out'?SG3*1024/I3W:1)}cqw">${signLines(name).map(esc).join('<br>')}</span>`;
+  el.innerHTML=`${XMS()?`<img class="xlt" src="assets/xm_lights_${cls==='shop'||cls==='shop2'||cls==='center'?'w':'c'}.webp" alt="">`:''}<img src="${signSrc(sk)}" alt=""><span style="left:${B[0]+4}%;right:${100-B[2]+4}%;top:${B[1]+2}%;height:${B[3]-B[1]-4}%;font-size:${signFs(name)*(ISLE!=='out'?SG3*1024/I3W:1)*(sk===''||sk==='mh'?Math.min(1,SK.w/1.05)*(signLines(name).length>1?.86:1):1)}cqw;line-height:1.05">${signLines(name).map(esc).join('<br>')}</span>`;
   el.style.transform=`translate(-50%,-${signTY(SK)}%)`;if(ISLE!=='out')Object.assign(el.style,ipct(x,y),{width:(SIGN_W*SG3*SK.w/I3W*100)+'%',zIndex:y+1});else Object.assign(el.style,ipct(x,y-SIGN_UP),{width:(SIGN_W*SK.w/1024*100)+'%',zIndex:y+1});return el}
 function renderMe(){
   const h=myHouse();const p=h&&petsOf(h.id)[0];
@@ -8717,7 +8716,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v6.01';
+const APP_VER='v6.02';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
