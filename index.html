@@ -1562,6 +1562,28 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
 .row2 button.danger,button.danger{--t:#fde8e6;--m:#f6c9c4;--e:#d99a92}
 #mhv .act.cur{transform:translateY(2px);box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 1px 0 var(--e,var(--mo-e)),0 2px 3px rgba(90,60,40,.18)!important;filter:saturate(1.4)}
 button:disabled.act,.row2 button:disabled{opacity:.55}
+/* v5.13：圓鈕各一色、天色列／人在島上改麻糬、等級金幣拆成粉膠囊＋黃膠囊 */
+.onpill,.bar{border:0!important;background:linear-gradient(#fffaf1,#f8ecd6)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 3px 0 #ddc39c,0 5px 7px rgba(90,60,40,.14)!important}
+.onpill{background:linear-gradient(#e1f3ef,#bfe5dc)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 3px 0 #86c7b7,0 5px 7px rgba(90,60,40,.14)!important;color:#3f6150!important;letter-spacing:.04em}
+.bar button{color:#6b4a35!important;font-weight:800;letter-spacing:.06em}
+.bar button.on{background:linear-gradient(#ffe1d6,#ffc0a8)!important;color:#6b4a35!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 2px 0 #e88b6c!important}
+#sndI,#sndH{--t:#ffe1d6;--m:#ffc0a8;--e:#e88b6c}
+#musI,#musH{--t:#efe5fa;--m:#dbc9f3;--e:#ac93d7}
+#bell{--t:#fff3cc;--m:#ffe393;--e:#e8bf4f}
+#tix{--t:#fde6ee;--m:#f8c6d6;--e:#e392ad}
+#me{--t:#e1ecfb;--m:#c0d6f5;--e:#8aa9da}
+#rankb{--t:#fff3cc;--m:#ffe393;--e:#e8bf4f}
+#isleb{--t:#e1f3ef;--m:#bfe5dc;--e:#86c7b7}
+#qbI,#qbH,.qquick{--t:#e1ecfb;--m:#c0d6f5;--e:#8aa9da}
+.camb,#camh{--t:#e1f3ef;--m:#bfe5dc;--e:#86c7b7}
+.hud{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;gap:6px!important;overflow:visible}
+.hud .xpw,.hud .cn{background:linear-gradient(#fffaf1,#f8ecd6);border-radius:999px;box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 3px 0 #ddc39c,0 5px 7px rgba(90,60,40,.14);padding:4px 10px 5px 18px}
+.hud .xpw{background:linear-gradient(#fde6ee,#f8c6d6);box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 3px 0 #e392ad,0 5px 7px rgba(90,60,40,.14);margin-left:-20px;padding-left:22px;min-width:70px!important}
+.hud .xpl{color:#88304e!important;font-weight:800;font-size:10.5px}
+.hud .xpb{background:rgba(255,255,255,.75)!important;height:6px}
+.hud .cn{background:linear-gradient(#fff3cc,#ffe393);box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 3px 0 #e8bf4f,0 5px 7px rgba(90,60,40,.14);padding:6px 12px 7px 8px;color:#6b4a35!important;font-weight:800}
+.hud .cn b{font-weight:800!important}
+.hud .hlv{z-index:2;transform:scale(1.15)}
 </style>
 </head>
 <body>
@@ -8589,7 +8611,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v5.12';
+const APP_VER='v5.13';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
