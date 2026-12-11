@@ -1,5 +1,7 @@
 /*
- * 毛很多 babypets 後端・整理版 v105
+ * 毛很多 babypets 後端・整理版 v106
+ * v106：🛋️ 裝潢店：decoBuy kind 'scene' 直接買舊的房間場景（SCENES_＋島主上傳的 N／R／SSR／限定款）；一番賞下架（kujiDraw 一律擋）。
+ * v106：🏝️ 新小島：主島換成一整張圖，17 棟房子（slot 200～216）用認領的、不能選外型（buildHouse 只收 200～216，style 0）；舊的家（slot 0～15）用 pick3 自己選一棟搬進去（一次）；豪宅外觀＝那一格（style 1001＋格子），不再檢查重複；adminMoveHouse 主島也改 200～216；外島判斷改成 100～199。
  * v105：🏰 豪宅三層樓：格局最多 3 層（h.mi2＝三樓物件）、每層 12 格；用途多「其他」other；農田、民宿、展示間哪層都可以（農田固定 1 格、只能 1 個，民宿最多 2 間）；民宿舒適度最多算 2 格（25×2 樣）；mhRent 收三樓；升級豪宅要先有第二間民宿（inn2）。
  * v104：🛁 洗澡／乾洗的錢改成「距離上次洗超過 1 小時」就給（原本 12 小時；毛孩要髒了才洗得到，12 小時會讓剛弄髒的毛孩洗了沒錢、乾洗噴霧白花）。
  * v103：🧴 乾洗（bathPet 收 dry＝1）：12 小時內第一次洗給 🪙200（一般洗澡還是 🪙300）。🪟 豪宅窗景可以選到第 10 款以上（t.v 上限 9 → 20）。
@@ -103,7 +105,9 @@ const SHEET_NAMES = ['players','houses','pets','weights','medical','expenses','n
 const HOUR_ = 3600000, DAY_ = 86400000, TW_ = 8 * HOUR_;
 const FLOOR = { x0: 150, x1: 710, y0: 890, y1: 1170 };
 const SLOT_COUNT_ = 16, OUT_BASE_ = 100, OUT_N_ = 13;
-const isOut_ = h => !!h && Number(h.slot) >= OUT_BASE_;   // v67：外島的家（冬眠）
+const isOut_ = h => !!h && Number(h.slot) >= OUT_BASE_ && Number(h.slot) < 200;   // v67：外島的家（冬眠）
+const S3_ = 200, S3N_ = 17, is3_ = n => Number(n) >= S3_ && Number(n) < S3_ + S3N_;   // v106：新小島的 17 棟房子
+const isOld3_ = h => !!h && !isSpecialId_(h.id) && Number(h.slot) >= 0 && Number(h.slot) < OUT_BASE_;   // 改版前的家，還沒選新房子
 const STAR_ROOM_ = 'starhouse', STAR_COINS_ = 500, STAR_GOAL_ = 10, STAR_DAYS_ = 14;
 const STYLE_COUNT_ = 42;                                 // 房子款式（13～16：草莓蛋糕屋、鳳梨屋、雪人小屋、恐龍屋）                                  // 小島上的地（第 7 塊是毛二街）
 
@@ -914,13 +918,11 @@ const ACTIONS = {
     const me = mustPlayer_(req.playerId);
     if (me.houseId && get_('houses', me.houseId)) throw new Error('你已經有家了');
     const b = req.house || {}, houses = all_('houses');
-    const slot = Number(b.slot), style = Number(b.style), name = String(b.name || '').trim().slice(0, 10);
-    if (!(slot >= 0 && slot < SLOT_COUNT_) || slot === SHOP_SLOT_ || slot === CENTER_SLOT_) throw new Error('位置不對');
-    if (!styleOk_(style)) throw new Error('房子款式不對');
+    const slot = Number(b.slot), style = 0, name = String(b.name || '').trim().slice(0, 10);
+    if (!is3_(slot)) throw new Error('位置不對，請重新整理再選一次');
     if (!name) throw new Error('請幫你的家取名字');
     if (!req.pw || String(req.pw).length < 20) throw new Error('密碼格式不對');
-    if (houses.some(h => h.slot === slot)) throw new Error('這塊地剛剛被別人蓋走了，換一塊吧');
-    if (houses.some(h => h.style === style)) throw new Error('這款房子剛剛被選走了，換一款吧');
+    if (houses.some(h => Number(h.slot) === slot)) throw new Error('這間房子剛剛被別人認領了，換一間吧');
     if (houses.some(h => h.name === name)) throw new Error('島上已經有同名的家了');
     const key = normKey_(req.key);
     const h = { id: uid_(), slot: slot, style: style, name: name, motto: String(b.motto || '').slice(0, 20), room: b.room || 'basic1', key: keyOk_(key) ? key : newKey_(),
@@ -1418,6 +1420,7 @@ const ACTIONS = {
     return true;
   },
   kujiDraw(req) {
+    throw new Error('一番賞已經下架了，房間場景改到小島右下的裝潢店買 🛋️');   // v106
     kujiSync_(req);
     const h = mustFam_(req), me = get_('players', req.playerId);
     if (!me || me.houseId !== h.id) throw new Error('要先住進這個家才能抽');
@@ -1767,17 +1770,29 @@ const ACTIONS = {
     return true;
   },
   // v67：🏝️ 搬家到外島／搬回主島（只有島主能搬）
+  pick3(req) {   // v106：改版前的家自己選一棟新房子（只能一次）
+    const h = mustFam_(req), to = Number(req.slot);
+    if (!isOld3_(h)) throw new Error(is3_(h.slot) ? '你家已經選好新房子了' : '外島的家要請島主搬回主島');
+    if (!is3_(to)) throw new Error('位置不對');
+    if (all_('houses').some(x => x.id !== h.id && Number(x.slot) === to)) throw new Error('這間房子剛剛被別人選走了，換一間吧');
+    h.slot = to;
+    if (h.mh && typeof h.mh === 'object') { h.style = MH_STYLE0_ + (to - S3_); h.mh.st = h.style; }
+    put_('houses', h);
+    feed_(`🏡 「${h.name}」搬進新小島的房子了！`);
+    return { slot: to, style: h.style };
+  },
   adminMoveHouse(req) {
     isAdmin_(req);
     noShop_(req.houseId);
     const h = get_('houses', req.houseId);
     if (!h || isSpecialId_(h.id)) throw new Error('找不到這個家');
     const to = Number(req.slot), now = Date.now();
-    const okMain = to >= 0 && to < SLOT_COUNT_ && to !== SHOP_SLOT_ && to !== CENTER_SLOT_, okOut = to >= OUT_BASE_ && to < OUT_BASE_ + OUT_N_;
+    const okMain = is3_(to), okOut = to >= OUT_BASE_ && to < OUT_BASE_ + OUT_N_;
     if (!okMain && !okOut) throw new Error('位置不對');
     if (all_('houses').some(x => x.id !== h.id && Number(x.slot) === to)) throw new Error('那塊地已經有人住了');
     const wasOut = isOut_(h);
     h.slot = to;
+    if (okMain && h.mh && typeof h.mh === 'object') { h.style = MH_STYLE0_ + (to - S3_); h.mh.st = h.style; }
     if (okOut) { h.poops = []; h.poopPush = ''; h.demon = null; }
     else if (wasOut) {   // 從外島回來：冬眠結束，重新計時
       h.poopAt = now; h.poops = []; h.demon = null; h.demonOff = now;
@@ -2832,6 +2847,14 @@ Object.assign(ACTIONS, {
   // ---------- 🛋️ 裝潢目錄：民宿背景（金幣由 App 扣，跟其他商店一樣） ----------
   decoBuy(req) {
     const h = mustFam_(req), id = String(req.id || '');
+    if (String(req.kind) === 'scene') {   // v106：🛋️ 裝潢店直接買舊的房間場景（取代一番賞；錢前端扣）
+      const cr = roomsView_().find(r => r.id === id && ['N', 'R', 'SSR', 'LTD'].indexOf(r.r) >= 0 && !r.off);
+      if (SCENES_.indexOf(id) < 0 && !cr) throw new Error('沒有這個場景');
+      const o = ownedOf_(h);
+      if (o.indexOf(id) >= 0) throw new Error('你家已經有這個場景了');
+      o.push(id); h.owned = o; put_('houses', h);
+      return { owned: o };
+    }
     const cr = roomsView_().find(r => r.id === id && r.r === 'F2' && !r.off);   // v78：島主上傳的民宿裝潢
     if (String(req.kind) !== 'f2room' || !(has_(DECO_F2_, id) || cr)) throw new Error('沒有這個商品');
     if (!Number(h.floor2)) throw new Error('要先擴建民宿才能買民宿背景');
@@ -2841,6 +2864,7 @@ Object.assign(ACTIONS, {
     return { owned: o };
   }
 });
+const SCENES_ = ['study','garden','cafe','beach','sakura','forest','cloud','xmas','ocean','star','space','dessert','library','cabin','arcade','washitsu','circus','party','surf','redcheck','pinkroom','street','nightmkt','hiphop','hawaiicat','sweetdevil','ufobase','pearl','princess','calibeach','snoopy','stussy','spacecat','crystalstar','magicattic','clouddream','catbakery','monsterroom','starcircus','mushroomstudy','sunnypet','cattreehouse'];   // v106：裝潢店賣的內建場景（星星探險屋是活動獎勵，不賣）
 const DECO_F2_ = { f2shop_pig: 1500, f2shop_xmas: 2000, f2shop_ghost: 2000, f2shop_space: 2000, f2shop_loftblack: 2000, f2shop_loftgreen: 2000, f2shop_daisy: 1500, f2shop_creampaw: 1500, f2shop_spacewhite: 2000, f2shop_spacemint: 2000, f2shop_princess2: 2000, f2shop_crystal2: 2000, f2shop_mine: 2000, f2shop_fairyforest: 2000 };   // v57：3000 → 2000（買過的補差價，見 econFix_）
 
 // ================= 🎁 島主上傳的盲盒系列（v51） =================
@@ -3595,9 +3619,8 @@ Object.assign(ACTIONS, {
     if (h.mh && typeof h.mh === 'object') throw new Error('你家已經是豪宅了');
     if (!Number(h.inn2)) throw new Error('要先在島民中心擴建第二間民宿，才能升級成豪宅');
     if (Math.max(Number((me.game || {}).lv) || 0, Number(req.lv) || 0) < MH_LV_) throw new Error(`要 Lv.${MH_LV_} 以上才能升級豪宅`);
-    const st = Math.floor(Number(req.st));
-    if (!mhStyleOk_(st)) throw new Error('請選一款豪宅外觀');
-    if (all_('houses').some(x => x.id !== h.id && Number(x.style) === st)) throw new Error('這款豪宅島上已經有人用了，換一款吧');
+    if (!is3_(h.slot)) throw new Error('小島改版了，要先在小島上選好新房子才能升級');
+    const st = MH_STYLE0_ + (Number(h.slot) - S3_);   // v106：豪宅外觀＝這一格的豪宅
     const m = mhClean_(req.mh, { st: st, at: Date.now() });
     m.rev = 1;
     h.mhOld = { style: h.style, room: h.room, room2: h.room2, room3: h.room3, toys: h.toys || [], toys2: h.toys2 || [], toys3: h.toys3 || [], show: h.show || null, at: Date.now() };
