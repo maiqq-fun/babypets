@@ -367,7 +367,12 @@ function fit(keep,cxw,cyw,ax,ay){const v=$m('#mhview');if(!v)return;const fa=!$m
   M.scale=k0*M.Z;const w=$m('#mhworld');w.style.transform=`scale(${M.scale})`;w.style.setProperty('--k',M.scale);sizeFloor();M.oy=Math.max(0,((M.vh||v.clientHeight)-H*M.scale)/2);w.style.top=M.oy+'px';extH();
   let sz=$m('#mhsz');if(!sz){sz=document.createElement('div');sz.id='mhsz';v.appendChild(sz)}sz.style.cssText=`width:${maxW()*M.scale}px;height:${H*M.scale+2*M.oy}px`;if(keep){const atL=v.scrollLeft<=2;v.scrollLeft=atL?0:cx*M.scale-ox;v.scrollTop=cy*M.scale+M.oy-oy}
   try{localStorage.setItem('mh_z4',String(M.Z))}catch(e){}}
-function go(fi,room){const ch=fi!==M.cur;if(ch){M.cur=fi;select(null);fit();flBtn()}const v=$m('#mhview'),k=M.scale,top=Math.max(0,(H/2)*k+M.oy-v.clientHeight/2);v.scrollTo({left:room!=null?(room+.5)*RW*k-v.clientWidth/2:ch?0:v.scrollLeft,top,behavior:room!=null&&room>0&&!ch?'smooth':'auto'});setTimeout(top_,400)}
+function go(fi,room){const ch=fi!==M.cur;if(ch){M.cur=fi;select(null);fit();flBtn()}const v=$m('#mhview'),k=M.scale,top=Math.max(0,(H/2)*k+M.oy-v.clientHeight/2);const L=room!=null?(room+.5)*RW*k-v.clientWidth/2:ch?0:v.scrollLeft;if(room!=null&&room>0&&!ch)glide(v,L,top);else{glideStop();v.scrollTo(L,top)}setTimeout(top_,400)}
+// v6.40：自己做的平滑捲動（iPhone 原生 smooth 連點幾次會卡住畫面，收合左邊選單才恢復）：新的會取消舊的，手指一碰畫面就停
+let GL=0;function glideStop(){if(GL)cancelAnimationFrame(GL);GL=0}
+function glide(v,L,T){glideStop();const x0=v.scrollLeft,y0=v.scrollTop,t0=performance.now(),D=320;L=Math.max(0,Math.min(L,v.scrollWidth-v.clientWidth));
+  if(!v._gl){v._gl=1;['touchstart','pointerdown','wheel'].forEach(e=>v.addEventListener(e,glideStop,{passive:true}))}
+  const f=now=>{const a=Math.min(1,(now-t0)/D),e=1-Math.pow(1-a,3);v.scrollLeft=x0+(L-x0)*e;v.scrollTop=y0+(T-y0)*e;GL=a<1?requestAnimationFrame(f):0};GL=requestAnimationFrame(f)}
 // v5.00：上下左右鍵：上＝二樓、下＝一樓（停在同一格附近）、左右＝往旁邊一格（一個空間有兩格就按兩次）
 function flBtn(){const P=$m('#mhPad');if(!P||!M)return;const n=M.F[M.cur].r.length,i=viewRoom();P.querySelector('[data-d=u]').classList.toggle('off',M.cur>=M.F.length-1);P.querySelector('[data-d=d]').classList.toggle('off',M.cur===0);P.querySelector('[data-d=l]').classList.toggle('off',i<=0);P.querySelector('[data-d=r]').classList.toggle('off',i>=n-1)}
 function padGo(d){const i=viewRoom();if(d==='l'||d==='r'){const n=M.F[M.cur].r.length,j=Math.max(0,Math.min(n-1,i+(d==='r'?1:-1)));if(j===i)return toast(d==='r'?'已經到最右邊了':'已經到最左邊了');go(M.cur,j)}
