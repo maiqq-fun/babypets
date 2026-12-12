@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v112
+ * 毛很多 babypets 後端・整理版 v113
+ * v113：🏡 修「選好的家被搬走」：h.r3 存回試算表讀出來是文字 "0"（不在 NUM 裡），!o.r3 把選好的家當成還沒選 → 島主後台換房子時，選好的家被隨機丟到別的空房子（應該互換）、選好的人也能再選一次。r3 加進 NUM，判斷一律用 r3_(h)。
  * v112：🦹 取消 v111：有監視器的家小偷一樣會來、當場被抓、什麼都不偷、全家拿檢舉獎金。沒監視器又沒人抓到 → 被偷，寄給全家的信附上被偷的東西清單（letters.loot＝[{k:物品,s:1 表示流到毛二街}]），前端會顯示圖片。
  * v111：（已取消）裝了監視器的家小偷不會來。
  * v110：🎨 訂製裝潢不再一個月一次——同一家上一件還在等島主做（st=wait）才不能再訂，做好或退回後隨時可以再訂。🦹 小偷同一家間隔 10 天 → 3 天（房子少，10 天會排到沒人可偷，所以最近都看不到小偷）。
@@ -106,7 +107,7 @@
  */
 
 // ================= 設定 =================
-const NUM = ['slot','style','no','createdAt','poopAt','at','kg','cost','amount','nextNo','lastFed','meals','treatN','wakeUntil','bathAt','until','amt','seen','on','pushAt'];
+const NUM = ['r3','slot','style','no','createdAt','poopAt','at','kg','cost','amount','nextNo','lastFed','meals','treatN','wakeUntil','bathAt','until','amt','seen','on','pushAt'];
 const SHEET_NAMES = ['players','houses','pets','weights','medical','expenses','notes','feed','meta','tlogs','letters','adminmail'];
 const HOUR_ = 3600000, DAY_ = 86400000, TW_ = 8 * HOUR_;
 const FLOOR = { x0: 150, x1: 710, y0: 890, y1: 1170 };
@@ -115,6 +116,7 @@ const isOut_ = h => !!h && Number(h.slot) >= OUT_BASE_ && Number(h.slot) < 200; 
 const S3_ = 200, S3N_ = 17, is3_ = n => Number(n) >= S3_ && Number(n) < S3_ + S3N_;   // v106：新小島的 17 棟房子
 const isOld3_ = h => !!h && !isSpecialId_(h.id) && Number(h.slot) >= 0 && Number(h.slot) < OUT_BASE_;   // 改版前的家，還沒選新房子
 const mhSt3_ = h => { if (is3_(h.slot) && h.mh && typeof h.mh === 'object') { h.style = MH_STYLE0_ + (Number(h.slot) - S3_); h.mh.st = h.style; } };
+const r3_ = h => Number(h && h.r3) === 1;   // v113：系統先排、還沒自己選
 const free3_ = (houses, skip) => { const used = {}; houses.forEach(x => { if (is3_(x.slot)) used[Number(x.slot)] = 1; }); const a = []; for (let s = S3_; s < S3_ + S3N_; s++) if (!used[s] && s !== skip) a.push(s); return shuffle_(a); };
 function wake3_(h, now) {   // 從外島回來：冬眠結束，重新計時
   h.poopAt = now; h.poops = []; h.demon = null; h.demonOff = now;
@@ -125,7 +127,7 @@ function place3_(now) {   // v107：不在新小島 17 棟裡的家，隨機排�
   if (!need.length) return;
   const free = free3_(houses);
   shuffle_(need).forEach(h => {
-    if (!free.length) { if (!h.r3) { h.r3 = 1; put_('houses', h); } return; }
+    if (!free.length) { if (!r3_(h)) { h.r3 = 1; put_('houses', h); } return; }
     const wasOut = isOut_(h);
     h.slot = free.pop(); h.r3 = 1; mhSt3_(h);
     if (wasOut) wake3_(h, now);
@@ -1801,11 +1803,11 @@ const ACTIONS = {
   // v67：🏝️ 搬家到外島／搬回主島（只有島主能搬）
   pick3(req) {   // v107：系統先排的家（r3）自己選一棟（只能一次，先搶先贏）
     const h = mustFam_(req), to = Number(req.slot);
-    if (!h.r3 && is3_(h.slot)) throw new Error('你家已經選好房子了');
+    if (!r3_(h) && is3_(h.slot)) throw new Error('你家已經選好房子了');
     if (!is3_(to)) throw new Error('位置不對');
     const houses = all_('houses'), from = Number(h.slot);
     const o = houses.find(x => x.id !== h.id && Number(x.slot) === to);
-    if (o && !o.r3) throw new Error('這間房子剛剛被別人選走了，換一間吧');
+    if (o && !r3_(o)) throw new Error('這間房子剛剛被別人選走了，換一間吧');
     if (o) {   // 原本住的是還沒選的家：把他隨機排到別的空房子
       const free = free3_(houses, to);
       o.slot = free.length ? free.pop() : from; mhSt3_(o);
@@ -1825,7 +1827,7 @@ const ACTIONS = {
     if (!is3_(to)) throw new Error('位置不對（沒有外島了）');   // v107
     const houses = all_('houses'), from = Number(h.slot);
     const o = houses.find(x => x.id !== h.id && Number(x.slot) === to);
-    if (o && !o.r3) {   // v109：兩家互換
+    if (o && !r3_(o)) {   // v109：兩家互換
       if (!is3_(from)) throw new Error('這家現在沒位置，不能跟別人互換（先選空房子或還沒自己選的家）');
       o.slot = from; mhSt3_(o); put_('houses', o);
     } else if (o) { const free = free3_(houses, to); o.slot = free.length ? free.pop() : from; mhSt3_(o); put_('houses', o); }
