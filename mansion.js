@@ -242,6 +242,7 @@ function refresh(){if(!M||M.edit||$m('#mhv.sh'))return;const h=houseRaw(M.hid);i
 // ---------- 牆、地板、天花板 ----------
 const WPT={};function wpTile(k,im){if(WPT[k])return WPT[k];const dx=WPP[k]||0,w=im.width,th=im.height,n=Math.ceil(700/th)+1,c=document.createElement('canvas');c.width=w;c.height=th*n;const x=c.getContext('2d');for(let j=0;j<n;j++){const o=((j*dx)%w+w)%w;x.drawImage(im,o,j*th);if(o)x.drawImage(im,o-w,j*th)}return WPT[k]=c}   // 壁紙圖已經切成上下接得起來的一段（v4.42）；dx＝往下一排錯開多少，先在原尺寸疊成一長條，縮小時才不會在接縫取樣到錯的地方
 // v6.11：圖載不到會再試 2 次；還是失敗就不記住（下次重畫再載），並記 TEXMISS 讓 paint 等一下重畫（不然 JPEG 透明的地方會變一片黑）
+const FGEO=/^f2_(15|17|18|25|26|28|29|30|31|32|53|58|59|63|64|65)$/;   // v6.31：格子磁磚地板透視放輕（八角磚、方格磚的線原本會歪成斜的）
 const TEX={};let TEXMISS=0;function tex(k){return TEX[k]||(TEX[k]=new Promise(ok=>{let n=0;const go=()=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>{if(++n<3)return setTimeout(go,800*n);delete TEX[k];TEXMISS++;ok(null)};im.src=img(k)+(n?(img(k).includes('?')?'&':'?')+'r='+n:'')};go()}))}
 async function paint(fi){const F=M.F[fi],cv=F.cv,g=cv.getContext('2d'),Wd=W(F),SPS=spaces(F),miss0=TEXMISS,pid=F.pid=(F.pid||0)+1;if(cv.width!==Wd)cv.width=Wd;if(cv.height!==H)cv.height=H;cv.style.width=Wd+'px';cv.style.height=H+'px';g.fillStyle='#e9d6bd';g.fillRect(0,0,Wd,H);   // v6.11：先鋪底色（圖沒載到也不會黑一片）
   const XT=document.createElement('canvas'),XB=document.createElement('canvas');XT.width=XB.width=Wd;XT.height=XB.height=EXH;const gt=XT.getContext('2d'),gb=XB.getContext('2d');   // 縮小時天花板往上、地板往下接著鋪（同一個花樣）
@@ -255,7 +256,7 @@ async function paint(fi){const F=M.F[fi],cv=F.cv,g=cv.getContext('2d'),Wd=W(F),S
           dv=(c,oy)=>{for(let i=-3;i<=3;i++){const lx=vc-BVW/2+i*BVW;if(lx+BVW<sa||lx>sb)continue;c.save();if(i&1){c.translate(2*lx+BVW,0);c.scale(-1,1)}c.drawImage(sv,lx,ty+oy,BVW,hs);if(ty+oy>0)c.drawImage(sv,0,0,sv.width,2,lx,0,BVW,ty+oy+1);c.restore()}};
         g.save();g.beginPath();g.rect(x0,0,RW,FY+8);g.clip();dv(g,0);g.restore();
         gt.save();gt.beginPath();gt.rect(x0,0,RW,EXH);gt.clip();dv(gt,EXH);gt.restore()}   // 風景：整個陽台空間共用一張（至少 3 格寬），白天／晚上換圖
-      strip(tf,FY,H,1.1,.6,false);
+      (FGEO.test(z.f||DEF.f)?strip(tf,FY,H,1.1,.85,false,.1):strip(tf,FY,H,1.1,.6,false));
       if(tr){const k=RAILH/tr.height,p=g.createPattern(tr,'repeat-x');p.setTransform(new DOMMatrix([k,0,0,k,0,FY+6-RAILH]));g.fillStyle=p;g.fillRect(x0,FY+6-RAILH,RW,RAILH)}   // 欄杆：照整層樓對齊，打通的格子接得起來
       if(tt){const k=TOPH/tt.height,p=g.createPattern(tt,'repeat-x');p.setTransform(new DOMMatrix([k,0,0,k,0,0]));g.fillStyle=p;g.fillRect(x0,0,RW,TOPH)}
       let gb2=g.createLinearGradient(0,FY,0,H);gb2.addColorStop(0,'rgba(80,40,10,.22)');gb2.addColorStop(.25,'rgba(80,40,10,0)');gb2.addColorStop(1,'rgba(255,240,220,.12)');g.fillStyle=gb2;g.fillRect(x0,FY,ww,H-FY);
@@ -264,7 +265,7 @@ async function paint(fi){const F=M.F[fi],cv=F.cv,g=cv.getContext('2d'),Wd=W(F),S
     // 壁紙、護牆板分開：護牆板照原尺寸貼在牆的最下面，壁紙從天花板往下鋪到護牆板（壁紙不夠高就整張等比放大，不上下重複）
     {const yb=FY+2-(tb?Math.round(tb.height*WS):0);if(tw){if(W3){const pw=g.createPattern(wpTile(wk,tw),'repeat-x');pw.setTransform(new DOMMatrix([WS,0,0,WS,0,CH]));g.fillStyle=pw;g.fillRect(x0,CH,ww,yb-CH+1)}else{const k=.55,pw=g.createPattern(tw,'repeat');pw.setTransform(new DOMMatrix([k,0,0,k,0,CH]));g.fillStyle=pw;g.fillRect(x0,CH,ww,yb-CH+1)}}
       if(tb){const pb=g.createPattern(tb,'repeat-x');pb.setTransform(new DOMMatrix([WS,0,0,WS,0,yb]));g.fillStyle=pb;g.fillRect(x0,yb,ww,FY+2-yb)}}
-    strip(tf,FY,H,1.1,.6,false);if(/^c_wd/.test(z.c||''))strip(tc,0,CH,1.1,.8,true,.12);else strip(tc,0,CH,1.1,.38,true);   // v6.26：木頭天花板（格子、直板）透視放輕，格子不會扭成斜線
+    (FGEO.test(z.f||DEF.f)?strip(tf,FY,H,1.1,.85,false,.1):strip(tf,FY,H,1.1,.6,false));if(/^c_wd/.test(z.c||''))strip(tc,0,CH,1.1,.8,true,.12);else strip(tc,0,CH,1.1,.38,true);   // v6.26：木頭天花板（格子、直板）透視放輕，格子不會扭成斜線
     let gr=g.createLinearGradient(0,CH,0,CH+60);gr.addColorStop(0,'rgba(90,50,20,.25)');gr.addColorStop(1,'rgba(90,50,20,0)');g.fillStyle=gr;g.fillRect(x0,CH,ww,60);
     gr=g.createLinearGradient(0,0,0,CH);gr.addColorStop(0,'rgba(90,50,20,.18)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(x0,0,ww,CH);g.fillStyle='rgba(90,50,20,.18)';g.fillRect(x0,CH-2,ww,3);
     gr=g.createLinearGradient(0,FY,0,H);gr.addColorStop(0,'rgba(80,40,10,.22)');gr.addColorStop(.25,'rgba(80,40,10,0)');gr.addColorStop(1,'rgba(255,240,220,.12)');g.fillStyle=gr;g.fillRect(x0,FY,ww,H-FY);g.fillStyle='rgba(80,40,10,.25)';g.fillRect(x0,FY,ww,4);
