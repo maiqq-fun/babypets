@@ -352,3 +352,4 @@
 - v6.21：設計系統擴到其他彈窗（我的設定代碼卡、抽卡與等級、每日任務、簽到、衣櫃、島主信箱、毛二街、輸入框）。個人資料標題改用 👤（icon_me）。截圖測試 tools/isle3/test/ui4.js。
 - v6.22：島主信新素材（GPT 2×2 表 cut.py 切）：icon_letter＝未讀信封（信箱列表未讀改用它）、icon_mail_open＝已讀（封蠟裂開）、icon_mail＝島主信箱郵筒、icon_mail_admin＝打開的信（新信跳窗／信裡標題）；icon_loveletter 沒換。新信紙 letter_paper.webp 600×810，border-image 112 34 116 34（裝飾只在上下帶）。圖示版本號 ?v=622（index.html＋mansion.js），mansion.js?v=6.22。信裡禮物框、分隔線改設計系統樣式。截圖 tools/isle3/test/letter.js。
 - v6.23：下排右下 #gohome 自己家時改成「去小島」（icon_island，按了＝#back），別人家照舊「回我家」（icon_home）；setHname 換圖、不再隱形佔位。豪宅擺設「上一步」#mhUndo 改成圓形 icon_undo 按鈕。截圖 tools/isle3/test/v623.js。
+- v6.24：豪宅壁紙 w3_95（奶油鵝卵石＋綠苜蓿）下架（從 OSX.W 拿掉，圖檔和 AR 留著，已經貼的照樣顯示）。
