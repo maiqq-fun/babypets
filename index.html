@@ -1828,7 +1828,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 #sheet .si.pick.on{background:var(--t-apricot,#fff0e8);box-shadow:0 0 0 3px var(--c-apricot,#f4a582),var(--sh-1);transform:translateY(-2px)}
 #sheet .si.pick.on::after{content:'✓';position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:var(--c-apricot,#f4a582);color:#fff;font:700 14px/22px sans-serif;text-align:center}
 #sheet .npcpl{display:flex;flex-direction:column;gap:8px;margin:10px 0}#sheet .npcpr{display:flex;align-items:center;gap:6px}#sheet .npcpr img{width:44px;height:44px;border-radius:12px;background:var(--t-honey,#fff3d6);flex:none}#sheet .npcpr select{flex:1.3;min-width:0}#sheet .npcpr input{flex:1;min-width:0}#sheet .npcpr .act{flex:none;padding:6px 10px}
-.islebtn.wood{border:0;border-radius:0;background:none;box-shadow:none;padding:0;width:30%;aspect-ratio:480/184;display:block;color:#7a4a2a;filter:drop-shadow(0 3px 3px rgba(80,50,20,.3))}.islebtn.wood>img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}.islebtn.wood>span{position:absolute;left:38%;right:8%;top:50%;transform:translateY(-52%);text-align:center;font-size:clamp(14px,4.2vw,19px);font-weight:900;letter-spacing:.08em}.islebtn.wood:active{transform:translate(-50%,-47%)}
+.irows .bar{align-self:flex-start}.islebtn.wood{border:0;border-radius:0;background:none;box-shadow:none;padding:0;width:22%;aspect-ratio:480/184;display:block;color:#7a4a2a;filter:drop-shadow(0 3px 3px rgba(80,50,20,.3))}.islebtn.wood>img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}.islebtn.wood>span{position:absolute;left:38%;right:8%;top:50%;transform:translateY(-52%);text-align:center;font-size:clamp(11px,3.1vw,15px);font-weight:900;letter-spacing:.04em}.islebtn.wood:active{transform:translate(-50%,-47%)}
 </style>
 </head>
 <body>
@@ -2706,7 +2706,7 @@ function renderOuter(box,p){const OH=DB.houses.filter(h=>!isSpecialH(h)&&isOutH(
     Object.assign(el.style,box3(r),{zIndex:b[3]});el.innerHTML=`<img src="assets/isle4/h${k}_${p}.webp" alt="" draggable="false">`;el.onclick=()=>openHome(h.id);box.appendChild(el);
     {const s=signEl(h.name,cx,b[3]-12,isFamily(h.id)?'mine':'',h);s.style.zIndex=1900+Math.round(b[3]/100);box.appendChild(s)}
     const z=document.createElement('div');z.className='bubble';z.textContent='💤';Object.assign(z.style,p3(cx+30,r[1]+10),{zIndex:2001});box.appendChild(z)});
-  box.appendChild(isleBtn('home','回主島',812,1362,()=>goIsle('main')));
+  box.appendChild(isleBtn('home','回主島',748,1458,()=>goIsle('main')));
   if(!OH.length){const n=document.createElement('div');n.className='islenote';n.textContent='外島現在沒有人住，大家都在主島玩 🏝️';Object.assign(n.style,p3(470,800),{zIndex:2500});box.appendChild(n)}}
 function isleBtn(k,t,x,y,go){const bt=document.createElement('button');bt.className='islebtn wood';bt.innerHTML=`<img src="assets/isle4/btn_${k}.webp" alt=""><span>${t}</span>`;Object.assign(bt.style,p3(x,y),{zIndex:3000});bt.onclick=e=>{e.stopPropagation();go()};return bt}   // v6.36 島主做的木牌按鈕底圖
 // ================= 🏝️ v6.00 新小島：一整張 941×1672 的圖（tools/isle3），17 棟房子用「認領」的（slot 200～216），不能選外型 =================
@@ -2752,7 +2752,7 @@ function renderMain3(box,p,used,hungry){
   {const pk=house(PARK_ID),sp=fac('park','毛毛公園',null,()=>pk?openHome(PARK_ID):toast('公園還在整理中，等島主更新後端'));
     {const s=signEl('毛毛公園',(F3.park[0]+F3.park[2])/2,1262,'center',null,'park');box.appendChild(s)}
     if(pk&&(guestsOf(PARK_ID).length||workersAt(PARK_ID).length))bub('🐾',sp.x-40,sp.y+40);if(pk&&jobOpen('park').length)bub('📋',sp.x+40,sp.y+40)}
-  if(DB.houses.some(isOutH))box.appendChild(isleBtn('out','去外島',812,1362,()=>goIsle('out')));   // v6.35：右下角小船＝去外島
+  if(DB.houses.some(isOutH))box.appendChild(isleBtn('out','去外島',770,1466,()=>goIsle('out')));   // v6.35：右下角小船＝去外島
   if(need3(myHouse())&&!picking){const bt=document.createElement('button');bt.className='islebtn mv3';bt.innerHTML='<img src="assets/icon_home.webp?v=622" alt="">選房子';Object.assign(bt.style,p3(470,1395),{zIndex:3000});bt.onclick=e=>{e.stopPropagation();pick3()};box.appendChild(bt)}
 }
 // 舊的家（slot 0～15）：小島改版後還沒選新房子 → 第一次進來問一次，可以先不選（小島上看不到，按「選新家」再選）
@@ -9057,7 +9057,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v6.36';
+const APP_VER='v6.37';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
