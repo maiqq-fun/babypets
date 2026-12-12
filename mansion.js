@@ -324,7 +324,15 @@ function topOf(q){if(isWsh(q.k))return shelfTop(q);return q.y-hOf(q)*(1-(SURF[q.
 const isTbl=k=>(ITEMS[k]||{}).cat==='table'||/桌|茶几|中島|吧台|流理台/.test((ITEMS[k]||{}).name||'');
 function bandOf(q){if(isWsh(q.k))return 6;const b=Math.max(4,hOf(q)*(SURF[q.k]!=null?Math.min(.18,SURF[q.k]*.6):.06));return isTbl(q.k)?Math.max(b,hOf(q)*.16):b}
 const under=(t,q)=>{while(q){if(q===t)return true;q=q.o}return false};
-function zOf(t){const mt=mountOf(t.k);if(t.o)return zOf(t.o)+1+Math.round(t.dy||0)+(t.z||0)*3+(t.tr!=null?t.tr:0);if(mt)return (mt==='c'?6:isWsh(t.k)?4:2)+(t.z||0);if(flatOf(t.k))return 2+(t.z||0);if(isStair(t.k))return 3;return Math.round(t.y)+(t.z||0)*25}
+function zOf(t){const mt=mountOf(t.k);if(t.o)return zOf(t.o)+1+Math.round((t.dy||0)+(t.z||0)*3)+(t.tr!=null?t.tr:0);if(mt)return Math.round((mt==='c'?6:isWsh(t.k)?4:2)+(t.z||0));if(flatOf(t.k))return Math.round(2+(t.z||0));if(isStair(t.k))return t.z?Math.round(t.y+t.z*25):3;return Math.round(t.y+(t.z||0)*25)}
+// v6.27：往前／往後＝直接蓋過（躲到）跟它疊在一起的下一樣東西；樓梯平常在最後面（z 0），往前後照位置排
+function zMove(s,dir){const F=M.F[s.fl];if(!s.el)return;const r0=s.el.getBoundingClientRect(),ov=q=>{if(q===s||!q.el||under(s,q)||under(q,s))return false;const r=q.el.getBoundingClientRect();return r.width&&r.left<r0.right-4&&r.right>r0.left+4&&r.top<r0.bottom-4&&r.bottom>r0.top+4};
+  const z0=zOf(s),L=F.it.filter(ov),q=dir>0?L.filter(q=>zOf(q)>=z0).sort((a,b)=>zOf(a)-zOf(b))[0]:L.filter(q=>zOf(q)<=z0).sort((a,b)=>zOf(b)-zOf(a))[0];
+  if(!q)return toast(L.length?(dir>0?'已經在最前面了':'已經在最後面了'):'沒有跟別的東西疊在一起');
+  const st=isStair(s.k)&&!s.o,k=s.o?3:mountOf(s.k)||flatOf(s.k)?1:25,old=s.z;s.z=0;const base=st?Math.round(s.y):zOf(s),want=dir>0?zOf(q)+1:zOf(q)-1;let z=(want-base)/k;z=dir>0?Math.ceil(z*10-1e-6)/10:Math.floor(z*10+1e-6)/10;
+  if(st&&dir<0&&z<-20)z=0;else if(st&&!z)z=dir>0?.1:-.1;s.z=Math.max(-20,Math.min(20,z));
+  if(dir>0?zOf(s)<=zOf(q):zOf(s)>=zOf(q)){s.z=old;return toast(dir>0?'不能再往前了':'不能再往後了')}
+  toast(dir>0?`蓋到「${nm(q.k)}」前面了`:`躲到「${nm(q.k)}」後面了`)}
 function drawItem(t){const F=M.F[t.fl];if(!t.el){t.el=document.createElement('div');t.el.className='it'+(flatOf(t.k)?' flat':'');F.div.appendChild(t.el);t.el.onpointerdown=e=>itemDown(e,t)}
   const key=t.k+'|'+(isBowl(t.k)?(bwFull(t)?'F':'E'):'')+'|'+(t.ph||'')+'|'+(t.v||1)+'|'+(t.cf?t.cf.join():'')+'|'+(isXt(t.k)?xtSig():'')+(t.nt||'')+(t.nc||'');if(isXt(t.k))t.el.style.display=xtOn(houseRaw(M.hid))?'':'none';if(t.el._k!==key){t.el.innerHTML=itemHTML(t);t.el._k=key;if(t.ph&&(isPh(t.k)||isWfr(t.k)))phRetry(t);{const an=(ITEMS[t.k]||{}).an;t.el.className=t.el.className.replace(/ ?an-\w+/g,'')+(an&&!flatOf(t.k)?' an-'+an:'')}
     const im=t.el.querySelector('img');if(im&&!D.AR[t.k]&&!isCab(t.k)&&!isWsh(t.k)&&!NAT[t.k])im.onload=()=>{if(im.naturalWidth){NAT[t.k]=im.naturalWidth/im.naturalHeight;M&&M.F.forEach(Fl=>Fl.it.forEach(q=>{if(q.k===t.k)posItem(q)}))}};
@@ -462,9 +470,9 @@ function itemDown(e,t){if(!M.edit||!isFamily(M.hid)){tapItem(t);return}
     deco(t.fl)};
   addEventListener('pointermove',mv);addEventListener('pointerup',up)}
 function select(t){if(M.sel&&M.sel.el)M.sel.el.classList.remove('sel');M.sel=t;if(t&&t.el)t.el.classList.add('sel');const st=$m('#mhSel');if(!st)return;if(!t||!M.edit){st.classList.remove('on');return}
-  const fam=famOf(t.k);st.innerHTML=[['sm','縮小'],['bg','放大'],['fw','往前'],['bk','往後'],flatOf(t.k)?['tu','躺平一點']:null,flatOf(t.k)?['td','立起來一點']:null,['fp','翻面'],(fam&&fam.length>1&&t.np)||isStair(t.k)||/^nb_/.test(t.k)?['sw','換款式']:null,/^wn_/.test(t.k)?['vw','換風景']:null,/^wn_/.test(t.k)?['va','調整風景']:null,isPh(t.k)||isWfr(t.k)?['ph','換照片']:null,isXt(t.k)?['xt','佈置聖誕樹']:null,isNeon(t.k)?['nt','換款式']:null,SWP(t.k)?['sw2','換款式']:null,isCab(t.k)?['cf','放公仔']:null,(fixed(t.k)&&!isNeon(t.k))||t.ld?(t.np?['del','不要了']:null):['del',t.np?'不要了':'收起來']].filter(Boolean).map(([a,n])=>`<button data-a="${a}" class="${a==='del'?'del':''}">${n}</button>`).join('');st.classList.add('on');
+  const fam=famOf(t.k);st.innerHTML=[['sm','縮小'],['bg','放大'],['fw','蓋到前面'],['bk','躲到後面'],flatOf(t.k)?['tu','躺平一點']:null,flatOf(t.k)?['td','立起來一點']:null,['fp','翻面'],(fam&&fam.length>1&&t.np)||isStair(t.k)||/^nb_/.test(t.k)?['sw','換款式']:null,/^wn_/.test(t.k)?['vw','換風景']:null,/^wn_/.test(t.k)?['va','調整風景']:null,isPh(t.k)||isWfr(t.k)?['ph','換照片']:null,isXt(t.k)?['xt','佈置聖誕樹']:null,isNeon(t.k)?['nt','換款式']:null,SWP(t.k)?['sw2','換款式']:null,isCab(t.k)?['cf','放公仔']:null,(fixed(t.k)&&!isNeon(t.k))||t.ld?(t.np?['del','不要了']:null):['del',t.np?'不要了':'收起來']].filter(Boolean).map(([a,n])=>`<button data-a="${a}" class="${a==='del'?'del':''}">${n}</button>`).join('');st.classList.add('on');
   st.onclick=e=>{const b=e.target.closest('button');if(!b||!M.sel)return;const s=M.sel,a=b.dataset.a;if(a!=='ph'&&a!=='xt')uMark();
-    if(a==='sm'||a==='bg'){const o0=s.s||1;s.s=a==='sm'?Math.max(.4,o0/1.15):Math.min(2.5,o0*1.15);const f=s.s/o0;M.F[s.fl].it.forEach(q=>{if(q.o===s){if(q.dx)q.dx*=f;if(q.dy)q.dy*=f}})}else if(a==='fw'){s.z=(s.z||0)+1;toast('往前一層')}else if(a==='bk'){s.z=(s.z||0)-1;toast('往後一層')}
+    if(a==='sm'||a==='bg'){const o0=s.s||1;s.s=a==='sm'?Math.max(.4,o0/1.15):Math.min(2.5,o0*1.15);const f=s.s/o0;M.F[s.fl].it.forEach(q=>{if(q.o===s){if(q.dx)q.dx*=f;if(q.dy)q.dy*=f}})}else if(a==='fw')zMove(s,1);else if(a==='bk')zMove(s,-1);
     else if(a==='tu')s.tp=Math.min(72,(s.tp||0)+8);else if(a==='td')s.tp=Math.max(0,(s.tp||0)-8);else if(a==='fp')s.fp=s.fp?0:1;
     else if(a==='vw'){s.v=(s.v||1)%VIEWN.length+1;drawItem(s);toast(VIEWN[s.v-1])}
     else if(a==='va')return vwAdj(s);else if(a==='ph')return photoPick(s);else if(a==='xt')return xtMenu2();else if(a==='nt')return neonStyle(s);else if(a==='sw2')return swapPick(s);else if(a==='cf')return cabEdit(s);
@@ -951,7 +959,7 @@ function loop(now){LOOP=requestAnimationFrame(loop);if(!M)return;const dt=Math.m
     else if(p.jp){const J=p.jp;J.t+=Dd/J.d;if(J.t>=1){p.jp=null;p.x=J.x1;if(J.then)J.then()}}
     else{p.wait-=Dd;if(p.wait<=0){if(p.st==='do'&&p.after){const f=p.after;p.after=null;p.st='idle';f();if(p.st==='walk'||p.jp)return}p.st='idle';p.perch=null;think(p)}}
     let jy=null;if(p.jp){const J=p.jp,k=Math.min(1,J.t);p.x=J.x0+(J.x1-J.x0)*k;jy=J.y0+(J.y1-J.y0)*k-J.h*4*k*(1-k)}
-    const q=pet(p.id),sc=q&&typeof hungerScale==='function'?hungerScale(q):1,W2=94*depth(p.y)*MUL*sc,y=jy!=null?jy:p.perch?p.perch.y:p.y,zi=p.perch?zOf(p.perch.t)+1:p.jp&&p.jp.z?p.jp.z:p.onSt?4:Math.round(p.y)+1;
+    const q=pet(p.id),sc=q&&typeof hungerScale==='function'?hungerScale(q):1,W2=94*depth(p.y)*MUL*sc,y=jy!=null?jy:p.perch?p.perch.y:p.y,zi=p.perch?zOf(p.perch.t)+1:p.jp&&p.jp.z?p.jp.z:p.onSt?Math.max(4,...M.F[p.fl].it.filter(q=>isStair(q.k)&&!q.ld).map(q=>zOf(q)+1)):Math.round(p.y)+1;
     const k=(p.x|0)+','+(y|0)+','+(W2|0)+','+zi;if(p.el._k!==k){p.el._k=k;Object.assign(p.el.style,{left:p.x+'px',top:y+'px',width:W2+'px',zIndex:zi})}p.el.classList.toggle('walk',p.st==='walk');p.el.classList.toggle('flip',p.dir<0)})}
 // ---------- 綁按鈕 ----------
 function bindUI(){
