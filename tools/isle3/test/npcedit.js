@@ -1,0 +1,20 @@
+// v6.36：搬幾家去外島才出現幾間 NPC 豪宅；NPC 毛孩；島主 NPC 設定（換毛孩、改佈置免費存檔）
+const H=require('../../mhtest/h.js');const out=process.argv[2]||'/tmp';
+(async()=>{const {br,pg,B}=await H({dpr:1,pre:S=>{S.houses.h1.slot=200;S.houses.h1.r3=0;S.houses.h2.slot=203;S.houses.h2.r3=0}});
+  await H.ready(pg);
+  const a=await pg.evaluate(async()=>{localStorage.setItem('mhd_admin','x');await adminCall('adminMoveHouse',{houseId:'h2',out:1});await sync(true);return {from:house('h2').outFrom,bag:JSON.stringify(bag())}});
+  await pg.evaluate(()=>{document.querySelector('#back').click()});await pg.waitForTimeout(1500);
+  const n=await pg.evaluate(()=>[...document.querySelectorAll('.h3')].filter(e=>/的家/.test(e.getAttribute('aria-label')||'')&&!/阿麥|h1/.test(e.getAttribute('aria-label'))).map(e=>e.getAttribute('aria-label')));
+  await pg.screenshot({path:out+'/n1_isle.png'});
+  await pg.evaluate(()=>openHome('npc203'));await pg.waitForTimeout(3500);await pg.evaluate(()=>{try{closeModal()}catch(e){}});
+  await pg.screenshot({path:out+'/n2_home.png'});
+  const pets=await pg.evaluate(()=>petsOf('npc203').map(p=>p.name+'/'+p.species));
+  await pg.evaluate(()=>npcAdmin('npc203'));await pg.waitForTimeout(500);await pg.screenshot({path:out+'/n3_admin.png'});
+  await pg.evaluate(()=>{const s=document.querySelector('[data-npk="0"]');s.value='s4_3';s.onchange();const i=document.querySelector('[data-npn="0"]');i.value='小布';i.oninput();document.querySelector('#npSave').click()});
+  await pg.waitForTimeout(3500);await pg.evaluate(()=>{try{closeModal()}catch(e){}});
+  const pets2=await pg.evaluate(()=>petsOf('npc203').map(p=>p.name+'/'+p.species));
+  await pg.evaluate(()=>npcAdmin('npc203'));await pg.waitForTimeout(300);await pg.evaluate(()=>document.querySelector('#npDeco').click());await pg.waitForTimeout(800);
+  await pg.screenshot({path:out+'/n4_edit.png'});
+  await pg.evaluate(()=>{try{closeModal()}catch(e){}const b=document.querySelector('#mhDone');window.__hasDone=!!b;b&&b.click()});await pg.waitForTimeout(3000);
+  const r=await pg.evaluate(()=>({cfg:Object.keys((DB.npc||{}).s203||{}),d:!!(DB.npc.s203.d&&DB.npc.s203.d.mi0.length),bag:JSON.stringify(bag()),cus:houseRaw('npc203').npc.cus,hd:window.__hasDone}));
+  console.log(JSON.stringify({a,n,pets,pets2,r,same:a.bag===r.bag}));await br.close()})();
