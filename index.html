@@ -2710,12 +2710,19 @@ const p3=(x,y)=>({left:x/I3W*100+'%',top:y/I3H*100+'%'}),box3=b=>({left:b[0]/I3W
 const isMH=h=>!!(h&&h.mh&&typeof h.mh==='object'),h3img=(k,mh,p)=>`assets/isle3/${mh?'m':'h'}${k}_${p||'day'}.webp`;
 const h3pos=h=>{if(!h)return null;if(is3(h.slot)){const b=H3[h.slot-S3][0];return {x:(b[0]+b[2])/2,y:b[3]}}return null};
 const f3pos=k=>{const b=F3[k];return {x:(b[0]+b[2])/2,y:b[3]}};
+// v6.29：房子靠很近，長方形點擊框會蓋到隔壁 → 照房子圖的透明度判斷點到哪一棟（前面的優先），都沒點到實心處就挑房子中心最近的
+const A3={};function a3Load(src){if(A3[src])return;A3[src]={};const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);A3[src]={w:c.width,h:c.height,d:x.getImageData(0,0,c.width,c.height).data}}catch(e){A3[src]={}}};im.src=src}
+function a3Hit(o,ix,iy){const R=o.R;if(ix<R[0]||ix>R[2]||iy<R[1]||iy>R[3])return -1;const m=A3[o.src];if(!m||!m.d)return .5;const px=Math.min(m.w-1,Math.floor((ix-R[0])/(R[2]-R[0])*m.w)),py=Math.min(m.h-1,Math.floor((iy-R[1])/(R[3]-R[1])*m.h));return m.d[(py*m.w+px)*4+3]>60?1:0}
+function tap3(e,box,k0){const L=box._h3||[],br=box.getBoundingClientRect(),ix=(e.clientX-br.left)/br.width*I3W,iy=(e.clientY-br.top)/br.height*I3H;
+  const C=L.map((o,k)=>o&&{o,k,v:a3Hit(o,ix,iy)}).filter(c=>c&&c.v>=0),hit=C.filter(c=>c.v===1).sort((a,b)=>b.o.z-a.o.z)[0];if(hit)return hit.o.act();
+  const fe=[...box.querySelectorAll('.h3.fac')].find(f=>{const r=f.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom});if(fe)return fe.click();
+  const d=c=>{const b=c.o.b;return Math.hypot((ix-(b[0]+b[2])/2)/(b[2]-b[0]),(iy-(b[1]+b[3])/2)/(b[3]-b[1]))},n=C.sort((a,b)=>d(a)-d(b))[0];(n?n.o:L[k0]).act()}
 function renderMain3(box,p,used,hungry){
   const bub=(t,x,y,cls,html)=>{const b=document.createElement('div');b.className=cls||'bubble';if(html)b.innerHTML=html;else b.textContent=t;Object.assign(b.style,p3(x,y),{zIndex:cls==='bubble'||!cls?2001:2002});box.appendChild(b)};
   H3.forEach(([b,hb,mb],k)=>{const slot=S3+k,h=used.get(slot),mh=isMH(h),r=mh?mb:hb,cx=(b[0]+b[2])/2,top=r[1];
     const el=document.createElement('div');el.className='h3'+(h?'':' e')+(!h&&picking?' pick':'');el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label',h?h.name:'空房子，可以認領');
     Object.assign(el.style,box3(h?r:b),{zIndex:b[3]});if(h)el.innerHTML=`<img src="${h3img(k,mh,p)}" alt="" draggable="false">`;
-    el.onclick=()=>h?openHome(h.id):lotClick(slot);box.appendChild(el);
+    el.onclick=e=>tap3(e,box,k);(box._h3=box._h3||[])[k]={act:()=>h?openHome(h.id):lotClick(slot),R:mh?mb:hb,src:h3img(k,mh,p),z:b[3],b};a3Load(h3img(k,mh,p));box.appendChild(el);
     if(!h){const lb=document.createElement('div');lb.className='claim3'+(picking?' pick':'');lb.innerHTML='<img src="assets/claim3.webp" alt=""><span>可認領</span>';Object.assign(lb.style,p3(cx,b[3]+6),{zIndex:b[3]+1,width:(SIGN_W*SG3*.64/I3W*100)+'%'});lb.onclick=()=>lotClick(slot);box.appendChild(lb);return}
     {const s=signEl(h.name,cx,b[3]-12,isFamily(h.id)?'mine':'',h);s.style.zIndex=1900+Math.round(b[3]/100);box.appendChild(s)}   // v6.06：門牌一律蓋在房子上面（原本被前面那排房子擋住）
     const sw=SIGN_W*SG3*(mh?SIGN_K.mh:SIGN_K['']).w/2;
@@ -8969,7 +8976,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v6.28';
+const APP_VER='v6.29';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
