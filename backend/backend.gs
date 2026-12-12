@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v113
+ * 毛很多 babypets 後端・整理版 v114
+ * v114：🏝️ 外島回來了（島主選）：adminMoveHouse req.out＝1 把家搬到外島（slot 100～199、冬眠），place3_ 不再把外島的家拉回小島；外島的家用 pick3 自己選小島空房子回來（冬眠結束重新計時）。🏰 升級豪宅不看等級，改成要有第二間民宿＋展示間＋農田。
  * v113：🏡 修「選好的家被搬走」：h.r3 存回試算表讀出來是文字 "0"（不在 NUM 裡），!o.r3 把選好的家當成還沒選 → 島主後台換房子時，選好的家被隨機丟到別的空房子（應該互換）、選好的人也能再選一次。r3 加進 NUM，判斷一律用 r3_(h)。
  * v112：🦹 取消 v111：有監視器的家小偷一樣會來、當場被抓、什麼都不偷、全家拿檢舉獎金。沒監視器又沒人抓到 → 被偷，寄給全家的信附上被偷的東西清單（letters.loot＝[{k:物品,s:1 表示流到毛二街}]），前端會顯示圖片。
  * v111：（已取消）裝了監視器的家小偷不會來。
@@ -107,7 +108,7 @@
  */
 
 // ================= 設定 =================
-const NUM = ['r3','slot','style','no','createdAt','poopAt','at','kg','cost','amount','nextNo','lastFed','meals','treatN','wakeUntil','bathAt','until','amt','seen','on','pushAt'];
+const NUM = ['r3','slot','style','no','createdAt','poopAt','at','kg','cost','amount','nextNo','lastFed','meals','treatN','wakeUntil','bathAt','until','amt','seen','on','pushAt','outAt'];
 const SHEET_NAMES = ['players','houses','pets','weights','medical','expenses','notes','feed','meta','tlogs','letters','adminmail'];
 const HOUR_ = 3600000, DAY_ = 86400000, TW_ = 8 * HOUR_;
 const FLOOR = { x0: 150, x1: 710, y0: 890, y1: 1170 };
@@ -123,7 +124,7 @@ function wake3_(h, now) {   // 從外島回來：冬眠結束，重新計時
   all_('pets').filter(p => p.houseId === h.id).forEach(p => { p.lastFed = now; p.hungPush = ''; put_('pets', p); });
 }
 function place3_(now) {   // v107：不在新小島 17 棟裡的家，隨機排到空房子（r3＝還沒自己選）
-  const houses = all_('houses'), need = houses.filter(h => !isSpecialId_(h.id) && !is3_(h.slot));
+  const houses = all_('houses'), need = houses.filter(h => !isSpecialId_(h.id) && !is3_(h.slot) && !isOut_(h));   // v114：外島的家留在外島
   if (!need.length) return;
   const free = free3_(houses);
   shuffle_(need).forEach(h => {
@@ -1813,9 +1814,11 @@ const ACTIONS = {
       o.slot = free.length ? free.pop() : from; mhSt3_(o);
       put_('houses', o);
     }
+    const wasOut = isOut_(h);
     h.slot = to; h.r3 = 0; mhSt3_(h);
+    if (wasOut) wake3_(h, Date.now());   // v114：從外島回來
     put_('houses', h);
-    feed_(`🏡 「${h.name}」選好新小島的房子了！`);
+    feed_(wasOut ? `⛵ 「${h.name}」從外島搬回小島了！` : `🏡 「${h.name}」選好新小島的房子了！`);
     return { slot: to, style: h.style };
   },
   adminMoveHouse(req) {
@@ -1823,8 +1826,17 @@ const ACTIONS = {
     noShop_(req.houseId);
     const h = get_('houses', req.houseId);
     if (!h || isSpecialId_(h.id)) throw new Error('找不到這個家');
-    const to = Number(req.slot), now = Date.now();
-    if (!is3_(to)) throw new Error('位置不對（沒有外島了）');   // v107
+    const now = Date.now();
+    if (Number(req.out) === 1) {   // v114：搬去外島（冬眠）
+      if (isOut_(h)) throw new Error('這家已經在外島了');
+      const used = {}; all_('houses').forEach(x => { if (isOut_(x)) used[Number(x.slot)] = 1; });
+      let s = OUT_BASE_; while (used[s] && s < 199) s++;
+      if (used[s]) throw new Error('外島住滿了');
+      h.slot = s; h.r3 = 0; h.outAt = now; put_('houses', h);
+      return { slot: s };
+    }
+    const to = Number(req.slot);
+    if (!is3_(to)) throw new Error('位置不對');   // v107
     const houses = all_('houses'), from = Number(h.slot);
     const o = houses.find(x => x.id !== h.id && Number(x.slot) === to);
     if (o && !r3_(o)) {   // v109：兩家互換
@@ -3652,8 +3664,7 @@ Object.assign(ACTIONS, {
   mhUp(req) {   // 升級成豪宅（前端已經把舊的一樓、民宿、展示間的東西排好放進 req.mh／req.mi0／req.mi1）
     const h = mustFam_(req), me = mustPlayer_(req.playerId);
     if (h.mh && typeof h.mh === 'object') throw new Error('你家已經是豪宅了');
-    if (!Number(h.inn2)) throw new Error('要先在島民中心擴建第二間民宿，才能升級成豪宅');
-    if (Math.max(Number((me.game || {}).lv) || 0, Number(req.lv) || 0) < MH_LV_) throw new Error(`要 Lv.${MH_LV_} 以上才能升級豪宅`);
+    if (!Number(h.inn2) || !(h.show && typeof h.show === 'object') || !h.farm) throw new Error('要先在島民中心擴建好第二間民宿、展示間、農田，才能升級成豪宅');   // v114：不看等級
     if (!is3_(h.slot)) throw new Error('小島改版了，要先在小島上選好新房子才能升級');
     const st = MH_STYLE0_ + (Number(h.slot) - S3_);   // v106：豪宅外觀＝這一格的豪宅
     const m = mhClean_(req.mh, { st: st, at: Date.now() });
