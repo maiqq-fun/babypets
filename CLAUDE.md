@@ -350,3 +350,4 @@
 
 - v6.20：UI 設計系統。index.html 樣式最後一段「v6.20 毛很多 UI 設計系統」定義品牌色（--c-bg/card/bg2/honey/apricot/berry/sage/sky/lav/ink/soft/line，另有淡底 --t-* 與深字 --d-*）、圓角 --r-*、陰影 --sh-1/2、字級 --fs-*、間距 --sp-*。彈窗內元件扁平化：卡片無框＋淡陰影；按鈕三級（預設＝扁平線框、.primary＝蜂蜜黃、購買＝杏桃淡底、.danger＝草莓淡底）。新畫面請沿用這些變數。截圖測試 tools/isle3/test/ui3.js。
 - v6.21：設計系統擴到其他彈窗（我的設定代碼卡、抽卡與等級、每日任務、簽到、衣櫃、島主信箱、毛二街、輸入框）。個人資料標題改用 👤（icon_me）。截圖測試 tools/isle3/test/ui4.js。
+- v6.22：島主信新素材（GPT 2×2 表 cut.py 切）：icon_letter＝未讀信封（信箱列表未讀改用它）、icon_mail_open＝已讀（封蠟裂開）、icon_mail＝島主信箱郵筒、icon_mail_admin＝打開的信（新信跳窗／信裡標題）；icon_loveletter 沒換。新信紙 letter_paper.webp 600×810，border-image 112 34 116 34（裝飾只在上下帶）。圖示版本號 ?v=622（index.html＋mansion.js），mansion.js?v=6.22。信裡禮物框、分隔線改設計系統樣式。截圖 tools/isle3/test/letter.js。
