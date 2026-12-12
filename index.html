@@ -1868,7 +1868,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </div>
   <div class="top hbar"><button class="pill" id="back">← 小島</button><div class="pill housename" id="hname"></div><button class="pill cam" id="camh" aria-label="拍照">📷</button></div>
   <div class="actions hbar"><button class="act" id="feed">🍖 餵飯</button><button class="act" id="addnote">📝 留言</button><button class="act" id="giftbtn">🎁 送禮</button><button class="act" id="walkbtn">🦮 遛遛</button><button class="act" id="sweep">🧹 打掃</button><button class="act" id="notebook">📒</button><button class="act" id="bagA">🏪 商店</button></div>
-  <div class="hrow hbar" id="hrow"><button class="circle sndb noic" id="sndH" aria-label="音效開關"></button><button class="circle musb noic" id="musH" aria-label="音樂開關"></button><span id="hudslot"></span><button class="circle qquick noic" id="bagH" aria-label="背包"><img src="assets/icon_bag.webp?v=622" alt="" style="width:26px;height:26px"></button><button class="circle qquick noic" id="qbH" aria-label="委託板"><img src="assets/icon_tasks.webp?v=622" alt="" style="width:26px;height:26px"><span class="badge" id="qbHn"></span></button><button class="circle gohome" id="gohome" aria-label="回我家">🏠</button></div>
+  <div class="hrow hbar" id="hrow"><button class="circle sndb noic" id="sndH" aria-label="音效開關"></button><button class="circle musb noic" id="musH" aria-label="音樂開關"></button><span id="hudslot"></span><button class="circle qquick noic" id="bagH" aria-label="背包"><img src="assets/icon_bag.webp?v=622" alt="" style="width:26px;height:26px"></button><button class="circle qquick noic" id="qbH" aria-label="委託板"><img src="assets/icon_tasks.webp?v=622" alt="" style="width:26px;height:26px"><span class="badge" id="qbHn"></span></button><button class="circle gohome noic" id="gohome" aria-label="回我家"><img src="assets/icon_home.webp?v=622" alt=""></button></div>
 </div>
 <div class="foot" id="foot"></div>
 <div id="modal" class="modal hidden"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
@@ -8372,7 +8372,7 @@ $('#homewrap').appendChild($('#foot'));
 const updTix0=updTix;updTix=function(){const g=DB.game;if(g&&typeof g.coins==='number'&&g.coins!==Math.round(g.coins)){g.coins=Math.round(g.coins)||0;save()}updTix0();updHud()};
 
 // ================= 👑 島主 =================
-function setHname(h){const mh=myHouse();$('#gohome').style.visibility=mh&&h&&mh.id!==h.id?'':'hidden';   // v5.03：自己家時隱形但佔位，委託鈕位置不跳
+function setHname(h){const mh=myHouse(),gb=$('#gohome'),own=!!(mh&&h&&mh.id===h.id),k=own?'island':'home';gb.style.visibility=mh&&h?'':'hidden';if(gb.dataset.k!==k){gb.dataset.k=k;gb.innerHTML=`<img src="assets/icon_${k}.webp?v=622" alt="">`;gb.setAttribute('aria-label',own?'去小島':'回我家')}   // v6.23：自己家時這格變「去小島」   // v5.03：自己家時隱形但佔位，委託鈕位置不跳
 $('#hname').innerHTML=`<b>${esc(h.name)}</b>${h.motto?`<small>${esc(h.motto)}</small>`:''}`}
 let logoTaps=0,logoT=0;
 (function(){const lg=document.querySelector('#island .logo');lg.style.setProperty('pointer-events','auto','important');
@@ -8681,7 +8681,7 @@ function demonWelcome(h){const d=demonOf(h);if(!d)return;const ps=petsOf(h.id),n
     const t=`${ps.map(p=>p.name).join('、')} 變成餓魔 ${days} 天，${hlp.length?hlp.join('、')+' 有來救牠 💕':'還好主人回來了 💕'}`;if(ONLINE)feedPush(t);
     call('demonEnd',cred(),true).catch(()=>{})}}
 // ================= 🏠 從別人家直接回自己家 =================
-$('#gohome').onclick=()=>{const mh=myHouse();if(!mh||!home)return;const h=house(home.id),mine=petsOf(mh.id).map(p=>p.id);
+$('#gohome').onclick=()=>{const mh=myHouse();if(!mh||!home)return;if(home.id===mh.id)return $('#back').click();const h=house(home.id),mine=petsOf(mh.id).map(p=>p.id);
   const here=guestsOf(h.id).filter(g=>mine.includes(g.petId));
   const go=()=>{closeModal();openHome(mh.id)};
   if(!here.length)return go();
@@ -8969,7 +8969,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v6.22';
+const APP_VER='v6.23';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -8981,6 +8981,6 @@ function checkUpdate(){
 setTimeout(checkUpdate,2000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 </script>
-<script src="mansion.js?v=6.22"></script>
+<script src="mansion.js?v=6.23"></script>
 </body>
 </html>
