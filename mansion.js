@@ -231,6 +231,7 @@ function open(hid){const h=houseRaw(hid);if(!on(h))return;const same=M&&M.hid===
   const world=$m('#mhworld');M.F.forEach((Fl,fi)=>{Fl.div=document.createElement('div');Fl.div.className='flr'+(fi===0?' on':'');Fl.cv=document.createElement('canvas');Fl.cv.height=H;Fl.bg=new Image();Fl.bg.alt='';Fl.bg.style.cssText='position:absolute;left:0;top:0;pointer-events:none';Fl.div.appendChild(Fl.bg);
     const n=document.createElement('div');n.className='nt';Fl.div.appendChild(n);world.appendChild(Fl.div)});
   M.F.forEach((Fl,fi)=>{fixLanding(fi);paint(fi).catch(e=>console.warn('paint',e));Fl.it.forEach(drawItem)});{const M0=M;setTimeout(()=>{if(M!==M0)return;M.F.forEach((Fl,fi)=>{if(!(Fl.bg.naturalWidth>0)&&!Fl.cv.parentNode)paint(fi).catch(()=>{})})},5000)}
+  if(h.npc){M.npcR=h.npc.r;NPC_A='assets/npc/'+h.npc.r+'_';NPC_N=h.npc.n;NPC_Q='.webp';NPC_SAY=NPC_SAY2;npcLay()}
   xtEnsure();try{camEnsure()}catch(e){console.warn(e)}bindUI();fit();try{if(window.ResizeObserver){let rh=0;const ro=new ResizeObserver(()=>{const v=$m('#mhview');if(!M||!v)return ro.disconnect();if(v.clientHeight!==rh&&!$m('#mhv.sh')){rh=v.clientHeight;fit(1)}});ro.observe($m('#mhview'))}}catch(e){}petsInit();live();go(0,0);$m('#mhview').scrollLeft=0;bar();menu();top();if(isFamily(hid))setTimeout(()=>recoverAsk(hid),1200);if(isFamily(hid)){let tf=0;try{tf=localStorage.getItem('mh_tidy_'+hid)}catch(e){}if(tf){try{localStorage.removeItem('mh_tidy_'+hid)}catch(e){}setTimeout(()=>{if(M&&M.hid===hid){tidyAll(true);toast('東西都幫你排整齊了；之後想重排可以按「擺設」→「一鍵整理」')}},500)}}nightSet();
   clearInterval(M.fk);let fkT=0;M.fk=setInterval(()=>{if(!$m('#mhv')||!M)return clearInterval(M&&M.fk);if(document.hidden||M.edit)return;fkT++;if(fkT%60===0)nightSet();const fi=M.cur,F=M.F[fi];(F.it||[]).forEach((t,i)=>{const k=(ITEMS[t.k]||{}).fxk;if(!k||!t.el)return;const w=itemW(t),x=t.x,y=t.y-w*.8;if(k==='bubble'){if(fkT%2)return;for(let n=0;n<2;n++){const b=document.createElement('div');b.className='bub';const s=(10+Math.random()*14)*1.6;Object.assign(b.style,{left:(x+Math.random()*60-20)+'px',top:y+'px',width:s+'px',height:s+'px',zIndex:9400});b.style.setProperty('--dx',(Math.random()*80-40)+'px');F.div.appendChild(b);setTimeout(()=>b.remove(),3200)}}else if(k==='cloud'&&(fkT+i)%6===0)fx(fi,'☁️',x,y);else if(k==='heart'&&(fkT+i)%8===0)fx(fi,'💕',x,y);else if(k==='squawk'&&(fkT+i)%9===0)fx(fi,'嘎！',x,y);else if(k==='notes'&&(fkT+i)%5===0)fx(fi,'🎵',x+10,y);else if(k==='tick'&&(fkT+i)%10===0)fx(fi,'噹～',x,y-30)})},1000);
   clearInterval(M.tk);M.tk=setInterval(()=>{if(!$m('#mhv'))return clearInterval(M&&M.tk);live();bar();top()},20000);
@@ -424,7 +425,7 @@ function tidyFloor(fi){const F=M.F[fi];let nb=0;const kids=t=>F.it.some(q=>q.o==
     const rows=[Y0+30,Y0+140,Y0+230,Y0+300,Y1-5];let ri=0,cx=x0;const leftover=[],RW_=[[],[],[],[],[]];
     const fit=(t,rr)=>{for(;ri<rr.length;){const y=rows[rr[ri]],w=wAt(t,y);let s=cx;for(const [a,b] of obs)if(s<b&&s+w>a&&rr[ri]===0)s=b;if(s+w<=x1){t.x=s+w/2;t.y=y;cx=s+w+12;RW_[rr[ri]].push(t);return true}ri++;cx=x0}return false};
     const R1=[0,1],R2=[2,3,4];ri=0;cx=x0;big.forEach(t=>{if(!fit(t,R1))leftover.push(t)});
-    ri=0;cx=x0;small.concat(leftover).forEach(t=>{if(!fit(t,R2)){if(kids(t)){t.x=x1-40;t.y=Y1-5}else{F.it.splice(F.it.indexOf(t),1);if(t.el)t.el.remove();bagAdd(t.k,1);nb++}}});
+    ri=0;cx=x0;small.concat(leftover).forEach(t=>{if(!fit(t,R2)){if(kids(t)){t.x=x1-40;t.y=Y1-5}else{F.it.splice(F.it.indexOf(t),1);if(t.el)t.el.remove();if(!M.npcR)bagAdd(t.k,1);nb++}}});
     RW_.forEach((L,r)=>{if(!L.length||r===0&&obs.some(([a,b])=>a<x1&&b>x0))return;const ws=L.map(t=>wAt(t,t.y)),tot=ws.reduce((a,b)=>a+b,0),gap=(x1-x0-tot)/(L.length+1);let x=x0+gap;L.forEach((t,i)=>{t.x=x+ws[i]/2;x+=ws[i]+gap})})}
   F.it.forEach(t=>drawItem(t));deco(fi);return nb}
 function tidyAll(silent){uMark();let nb=0;M.F.forEach((F,fi)=>{nb+=tidyFloor(fi)});board();saveSoon(300);if(!silent)toast(nb?`整理好了！放不下的 ${nb} 樣收進背包`:'整理好了！');return nb}
@@ -934,18 +935,19 @@ function think(p){const F=M.F[p.fl];if(sleepThink(p,F))return;
     return goTo(p,fx,fy,()=>{const py=spot(t);if(py==null)return;jump(p,fx,py,.55,()=>{p.st='do';p.perch={y:py,t,x:fx};p.wait=4+Math.random()*6;say(p,['好軟～','Zzz','這裡看得好遠','嘿咻！','我是最高的'][Math.floor(Math.random()*5)],2.6);p.after=()=>{const ex=fx+(Math.random()<.5?-1:1)*40;p.perch=null;jump(p,ex,fy,.5,null,py)}})})}
   let x=0;for(let k=0;k<8;k++){const fiX=W(F);x=60+Math.random()*(fiX-120);if(okX(F,x))break}goTo(p,x,Y0+Math.random()*(Y1-Y0),null)}
 // ---------- 🧪 試住居民（v4.56 原型：島主在管理頁打開才出現）：走路、坐沙發椅子、睡床（只露頭，蓋床自己的被子）、吃東西、摸毛孩、點她有表情 ----------
-const NPC_A='assets/npc/cafe_',NPC_N='咖啡店小栗',NPC_Q='.webp?v=467',NPC_SAY=[['f_happy','今天的拿鐵拉花超成功！'],['f_happy','哇，你家好漂亮！'],['f_happy','毛孩好可愛喔～'],['f_happy','這張沙發好好坐！'],['f_happy','今天天氣真好～']];   // 平常只用開心的臉；哭、生氣、擔心、困擾留給之後的任務（NPC_EMO）
-const npcOn=()=>false;   // v4.97：試住居民（小栗）拿掉了（島主：新居民已上線，不用再試住）；程式先留著
+let NPC_A='assets/npc/cafe_',NPC_N='咖啡店小栗',NPC_Q='.webp?v=467',NPC_SAY=[['f_happy','今天的拿鐵拉花超成功！'],['f_happy','哇，你家好漂亮！'],['f_happy','毛孩好可愛喔～'],['f_happy','這張沙發好好坐！'],['f_happy','今天天氣真好～']];   // 平常只用開心的臉；哭、生氣、擔心、困擾留給之後的任務（NPC_EMO）
+const npcOn=()=>!!(M&&M.npcR);   // v6.35：NPC 豪宅的屋主在家裡走動   // v4.97：試住居民（小栗）拿掉了（島主：新居民已上線，不用再試住）；程式先留著
 function npcSync(){if(!M)return;if(!npcOn()){if(M.npc){M.npc.el.remove();M.npc=null}return}if(M.npc)return;
   const F=M.F[0],x=npcX(F,0);
   const n={fl:0,x,y:Y0+80,st:'idle',wait:1,dir:1,ft:0,el:document.createElement('div')};n.el.className='mnpc';n.el.innerHTML=`<div class="nsay"></div><img src="${NPC_A}stand${NPC_Q}" alt=""><span class="zzz">Zz</span>`;n.el.onpointerdown=e=>{e.stopPropagation();npcTap(n)};F.div.appendChild(n.el);M.npc=n;['walk1','walk2','walk3','walk4','sitc','eat','pet2','bed1','bed2','cry','angry','worry','trouble','f_happy','f_sad','f_angry','f_wow','f_worry'].forEach(k=>{const im=new Image();im.src=NPC_A+k+NPC_Q})}
+const NPC_SAY2=[['f_happy','歡迎來我家玩！'],['f_happy','隨便坐～不用客氣'],['f_happy','這週換了新佈置，好看嗎？'],['f_happy','要不要喝杯茶？'],['f_happy','今天天氣真好～'],['f_happy','我最喜歡這張沙發了']];
 const NPC_HS={stand:1,walk:.957,sit:.997,eat:1,pet:.951,cry:1.006,angry:1.012,worry:1.009,trouble:1.009},npcH=(y,k)=>185*depth(y)*MUL*(NPC_HS[k]||1);
 function npcImg(n,k){const im=n.el.querySelector(':scope>img'),u=NPC_A+k+NPC_Q;if(n.img!==k){n.img=k;im.src=u}}
 function npcSay(n,f,t,s){const b=n.el.querySelector('.nsay');b.innerHTML=`<img src="${NPC_A}${f}${NPC_Q}" alt=""><span>${esc(t)}</span>`;n.el.classList.add('talk');clearTimeout(n.sT);n.sT=setTimeout(()=>n.el.classList.remove('talk'),(s||2.6)*1000)}
 function npcTap(n){if(M.edit)return;if(n.st==='sleep'){npcSay(n,n.slv||'bed1','嗯…再睡五分鐘…',2.4);return}const L=NPC_SAY[Math.floor(Math.random()*NPC_SAY.length)];npcSay(n,L[0],L[1],2.8)}
 const NPC_EMO={f_angry:'angry',f_sad:'cry',f_worry:'worry',f_wow:'trouble'};   // 點她講話時，身體換成對應的心情動作（開心＝照舊站著）
 function npcFloor(n,fi){if(n.fl===fi)return;n.fl=fi;M.F[fi].div.appendChild(n.el)}
-function npcSp(F,fi){return spaces(F).filter(sp=>fi===0?sp.a===0&&sp.u!=='farm':sp.u!=='show'&&sp.u!=='farm')}   // 居民能去的空間：一樓只有客廳，二樓展示間以外都可以
+function npcSp(F,fi){if(M&&M.npcR)return spaces(F).filter(sp=>sp.u!=='farm');return spaces(F).filter(sp=>fi===0?sp.a===0&&sp.u!=='farm':sp.u!=='show'&&sp.u!=='farm')}   // 居民能去的空間：一樓只有客廳，二樓展示間以外都可以
 const npcXin=sp=>sp.a*RW+90+Math.random()*Math.max(1,(sp.b-sp.a+1)*RW-180),npcOk=(F,fi,x)=>{const sp=spaceOf(F,roomAt(F,x));return !!sp&&npcSp(F,fi).some(o=>o.a===sp.a)},npcX=(F,fi)=>{const S=npcSp(F,fi);return S.length?npcXin(S[Math.floor(Math.random()*S.length)]):W(F)/2};
 function npcGo(n,x,y,then){n.st='walk';n.tx=x;n.ty=Math.max(Y0,Math.min(Y1,y));n.then=then||null}
 function npcThink(n){const pick=a=>a[Math.floor(Math.random()*a.length)],r=Math.random();if(M.cur!=null&&M.F[M.cur]&&n.fl!==M.cur){npcFloor(n,M.cur);n.x=npcX(M.F[n.fl],n.fl);n.y=Y0+80}const F=M.F[n.fl];
@@ -1025,16 +1027,18 @@ function mapSheet(){if(!M)return;const o=oxs(),mn=Math.min(...o),nF=M.F.length,s
       html+=`<button class="mpc${cur?' on':''}" data-f="${fi}" data-a="${sp.a}" data-b="${sp.b}" style="left:${x0+sp.a*cw}px;top:${top}px;width:${sp.units*cw-4}px;height:${ch}px;background:${UC[sp.u]||'#eee'}"><span>${esc(sp.n)}</span>${pets.slice(0,3).map((p,j)=>{const q=pet(p.id);return q?`<img class="mph" src="${petHead(q)}" style="right:${j*15-6}px" alt="">`:''}).join('')}${rent?'<i class="mpcn"></i>':''}${sp.u==='farm'&&ripe?'<i class="mpdot"></i>':''}${stc>=sp.a&&stc<=sp.b?`<i class="mpst" style="left:${(stc-sp.a)*cw+3}px">上樓</i>`:''}${ldc>=sp.a&&ldc<=sp.b?`<i class="mpld" style="left:${(ldc-sp.a)*cw+3}px">下樓</i>`:''}</button>`})});
   openModal(`<h3>格局圖</h3><p class="lead" style="font-size:12px;margin:-4px 0 6px">點一間直接跳過去・橘框是你現在的位置</p><div class="mpw"><div class="mpg" style="width:${34+span*cw+8}px;height:${nF*(ch+18)+14}px">${html}</div></div><div class="mpleg">${['live','room','kitchen','bath','bal','other','inn','show','farm'].map(k=>`<span><i style="background:${UC[k]}"></i>${TN[k]}</span>`).join('')}</div><p class="lead" style="font-size:11px;margin-top:6px">頭像＝毛孩在哪・<img src="assets/icon_coin.webp?v=622" style="width:13px;vertical-align:-2px" alt="">＝可以收房租・紅點＝可以收成</p><div class="row2"><button data-close>關閉</button></div>`);
   document.querySelectorAll('#sheet .mpc').forEach(b=>b.onclick=()=>{closeModal();const f=+b.dataset.f;go(f,(+b.dataset.a + +b.dataset.b)/2);setTimeout(flBtn,450)})}
+const showN=h=>{const s=h&&h.show;return s&&typeof s==='object'?1+(s.b?1:0)+(s.c?1:0):0};
+function upMiss(h){return [!+h.inn2&&'第二間民宿',!hasShow(h)&&'展示間',!hasFarm(h)&&'農田'].filter(Boolean)}   // v6.35：升級豪宅不看等級
 function upSheet(){const h=myHouse(),g=DB.game,lv=g.lv||1;if(!h)return toast('要有家才能升級');if(on(h))return toast('你家已經是豪宅了');
-  if(!+h.inn2)return openModal(`<h3 class="mh3"><img class="mic" src="assets/icon_expand.webp?v=622" alt="" style="width:34px;height:34px">升級成豪宅</h3><p class="lead">要先在島民中心擴建<b>第二間民宿</b>${typeof expCostOf==='function'?`（🪙${expCostOf('inn2',h)}）`:''}，才能升級成豪宅（🪙${MH_COST}）。<br>豪宅固定有 2 間民宿。</p><div class="row2"><button data-close>好</button></div>`);
+  {const miss=upMiss(h);if(miss.length)return openModal(`<h3 class="mh3"><img class="mic" src="assets/icon_expand.webp?v=622" alt="" style="width:34px;height:34px">升級成豪宅</h3><p class="lead">要先在島民中心擴建好<b>第二間民宿、展示間、農田</b>，才能升級成豪宅（🪙${MH_COST}）。<br>你還差：<b>${miss.join('、')}</b></p><div class="row2"><button data-close>好</button></div>`)}
   const c3=typeof is3==='function'&&is3(h.slot);if(!c3&&typeof isOld3==='function'&&isOld3(h))return openModal(`<h3 class="mh3">升級成豪宅</h3><p class="lead">小島改版了，要先在小島上選好新房子，才能升級成豪宅。</p><div class="row2"><button data-close>好</button></div>`);
   const taken=new Set(DB.houses.filter(x=>x.id!==h.id).map(x=>+x.style));let pick=c3?MH_STYLE0+(+h.slot-S3):0;
   openModal(`<h3 class="mh3"><img class="mic" src="assets/icon_expand.webp?v=622" alt="" style="width:34px;height:34px">升級成豪宅</h3>
-    <p class="lead">Lv.${MH_LV} 以上・🪙${MH_COST}<br>一樓：客廳、房間、房間、農田；二樓：民宿、民宿、展示間、展示間<br>之後還可以加蓋三樓<br>現在一樓、民宿、展示間的東西都會搬進豪宅<br>你現在 Lv.${lv}・🪙${g.coins||0}</p>
+    <p class="lead">🪙${MH_COST}<br>照你家現在的樣子蓋：<br>一樓：客廳、農田（菜圃 ${(h.farm&&+h.farm.n)||0} 格）<br>二樓：民宿 2 間、展示間 ${showN(h)} 間<br>之後還可以擴建、加蓋三樓<br>現在一樓、民宿、展示間的東西都會搬進豪宅<br>你現在 🪙${g.coins||0}</p>
     ${c3?`<div style="text-align:center"><img src="${h3img(+h.slot-S3,1,'day')}" alt="" style="width:150px"></div><p class="lead" style="margin-top:6px">升級後你家會變成這個樣子</p>`:`<div class="styles" id="mhSty">${MH_LOOK.map((k,i)=>{const n=MH_STYLE0+i;return `<button data-s="${n}" ${taken.has(n)?'disabled':''} aria-label="${MH_LOOKN[i]}"><img src="${mhLookImg(n)}" alt="" loading="lazy"></button>`}).join('')}</div><p class="lead" id="mhStN" style="margin-top:6px">點一款豪宅外觀</p>`}
     <div class="err" id="mhUE"></div><div class="row2"><button data-close>先不要</button><button class="primary" id="mhUY" ${pick?'':'disabled'}>升級！（🪙${MH_COST}）</button></div>`);
   document.querySelectorAll('#mhSty button').forEach(b=>b.onclick=()=>{pick=+b.dataset.s;document.querySelectorAll('#mhSty button').forEach(x=>x.classList.toggle('on',x===b));$m('#mhStN').textContent=MH_LOOKN[pick-MH_STYLE0];$m('#mhUY').disabled=false});
-  $m('#mhUY').onclick=async e=>{if(lv<MH_LV)return $m('#mhUE').textContent=`要 Lv.${MH_LV} 以上才能升級豪宅`;if((g.coins||0)<MH_COST)return $m('#mhUE').textContent=`金幣不夠，要 🪙${MH_COST}`;if(!pick)return;const btn=e.currentTarget;btn.disabled=true;
+  $m('#mhUY').onclick=async e=>{if((g.coins||0)<MH_COST)return $m('#mhUE').textContent=`金幣不夠，要 🪙${MH_COST}`;if(!pick)return;const btn=e.currentTarget;btn.disabled=true;
     try{const mv=migrate(houseRaw(h.id),pick);const r=await call('mhUp',Object.assign(cred(),{houseId:h.id,st:pick,lv,mh:mv.mh,mi0:mv.mi0,mi1:mv.mi1}));
       g.coins=(g.coins||0)-MH_COST;mv.bag.forEach(([k,n])=>{const b=bag();b[k]=(b[k]||0)+n});save();sfx&&sfx('levelup');typeof updTix==='function'&&updTix();
       const hh=houseRaw(h.id);Object.assign(hh,{mh:r.mh,mi0:r.mi0,mi1:r.mi1,style:r.style,farm:r.farm||hh.farm,toys:[],toys2:[],toys3:[],show:null});closeModal();renderIsland&&renderIsland();
@@ -1058,13 +1062,14 @@ async function recoverAsk(hid){const h=houseRaw(hid);if(!h||!h.mhNeed||!isFamily
   const L=out.filter(o=>!o.o).map(o=>nm(o.k)).concat(bag.map(([k,n])=>nm(k)+(n>1?'×'+n:'')));if(!L.length)return;
   openModal(`<h3>找回舊展示間的東西了</h3><p class="lead" style="font-size:13px">升級豪宅那時候，舊展示間牆上的東西沒有一起搬過來，現在幫你補回來了：<br>${L.slice(0,20).map(esc).join('、')}${L.length>20?` 等 ${L.length} 樣`:''}</p><p class="lead" style="font-size:12px">牆上的放在二樓（展示間那幾格的牆上），倉庫裡的放回背包；可以按「擺設」移到喜歡的地方</p><div class="row2"><button data-close class="primary">好</button></div>`);go(1,2)}
 function migrate(h,st){const C=(u,w,f,c,wl)=>({u,w,f,c,wl:wl?1:0});
-  const r=[[C('live','w3_05','f2_01','c_beam',1),C('room','w3_06','f2_05','c_beam_p',1),C('room','w3_22','f2_17','c_beam_w',1),Object.assign(C('farm','','f2_01',''),{bg:'fbg_green',pl:'pl_white'})],
-    [C('inn','w3_08','f2_03','c_beam_d',1),C('inn','w3_12','f2_10','c_beam',1),C('show','w3_17','f2_09','c_beam_w',0),C('show','w3_17','f2_09','c_beam_w',1)]];
+  const nS=Math.max(1,showN(h));   // v6.35：照原本的家蓋：一樓客廳＋農田、二樓民宿 2 間＋展示間（原本幾間就幾格）
+  const r=[[C('live','w3_05','f2_01','c_beam',1),Object.assign(C('farm','','f2_01',''),{bg:'fbg_green',pl:'pl_white'})],
+    [C('inn','w3_08','f2_03','c_beam_d',1),C('inn','w3_12','f2_10','c_beam',1)].concat(Array.from({length:nS},(_,i)=>C('show','w3_17','f2_09','c_beam_w',i===nS-1)))];
   const mi=[[],[]],bagL=[],I=(fi,o)=>{const t=Object.assign({i:nid()},o);mi[fi].push(t);return t};
   const px=(a,x)=>a*RW+40+Math.max(0,Math.min(1,(x-110)/640))*(RW-80),py=y=>Y0+Math.max(0,Math.min(1,(y-840)/330))*(Y1-Y0);
-  I(0,{k:'st_cream1',x:600,y:602});I(1,{k:'st_cream2',x:230,y:FY+70,ld:1});I(0,{k:'nb_10',x:310,y:340,s:1.25});I(0,{k:'door_cream',x:85,y:FY+2});I(0,{k:'pend_ball',x:330,y:40});I(0,{k:'wn_lace',x:1125,y:330,v:1});I(0,{k:'wn_round',x:1875,y:330,v:7});
+  I(0,{k:'st_cream1',x:600,y:602});I(1,{k:'st_cream2',x:230,y:FY+70,ld:1});I(0,{k:'nb_10',x:310,y:340,s:1.25});I(0,{k:'door_cream',x:85,y:FY+2});I(0,{k:'pend_ball',x:330,y:40});
   I(1,{k:'wn_cat',x:375,y:330,v:3});I(1,{k:'wn_french',x:1125,y:330,v:5});
-  (h.toys||[]).forEach((t,i)=>I(0,{k:t.item,x:px(i<12?0:1,t.x),y:py(t.y),fp:t.flip?1:0}));
+  (h.toys||[]).forEach((t,i)=>I(0,{k:t.item,x:px(0,t.x),y:py(t.y),fp:t.flip?1:0}));
   const S0=h.show&&typeof h.show==='object'?showNorm(JSON.parse(JSON.stringify(h.show))):null;
   // 民宿牆上的層板、相框（民宿 1＝二樓第 1 格、民宿 2＝第 2 格），層板上的玩具跟著放上去
   const innWall=(W,cell)=>{const map={};if(!W||!Array.isArray(W.w))return map;W.w.forEach((w,i)=>{if(!w)return;const [kk,id]=String(w).split(':'),x=cell*RW+200+(i%2)*350,y=CH+120+Math.floor(i/2)*130;
@@ -1073,8 +1078,8 @@ function migrate(h,st){const C=(u,w,f,c,wl)=>({u,w,f,c,wl:wl?1:0});
   (h.toys2||[]).forEach(t=>{const sh=t.w!=null&&M1[t.w];sh?I(1,{k:t.item,x:sh.x,y:0,o:sh.i,dx:((+t.c||0)-2)*45}):I(1,{k:t.item,x:px(0,t.x),y:t.w!=null?Y0+30:py(t.y),fp:t.flip?1:0})});
   (h.toys3||[]).forEach(t=>{const sh=t.w!=null&&M2[t.w];sh?I(1,{k:t.item,x:sh.x,y:0,o:sh.i,dx:((+t.c||0)-2)*45}):I(1,{k:t.item,x:px(1,t.x),y:t.w!=null?Y0+30:py(t.y),fp:t.flip?1:0})});
   if(S0){const s=S0;let ci=0;
-    const putCabs=(S,si)=>{const bx=2*RW+Math.min(si,1)*RW;
-      (S.pos||[]).forEach((cid,p)=>{if(!cid)return;const it=(S.it[cabIt(p)]||[]).slice(0,20);I(1,{k:'cab_'+cid,x:bx+90+(p%3)*230+(si>1?40:0),y:Y0+40+Math.floor(p/3)*150,cf:it});ci++});
+    const putCabs=(S,si)=>{const bx=(2+si)*RW;
+      (S.pos||[]).forEach((cid,p)=>{if(!cid)return;const it=(S.it[cabIt(p)]||[]).slice(0,20);I(1,{k:'cab_'+cid,x:bx+90+(p%3)*230,y:Y0+40+Math.floor(p/3)*150,cf:it});ci++});
       (S.wsh||[]).forEach((wid,k)=>{if(!wid)return;const sh=I(1,{k:'wsh_'+wid,x:bx+190+(k%2)*370,y:CH+110+Math.floor(k/2)*115});(S.it[shIt(k)]||[]).filter(Boolean).forEach((x,j)=>I(1,{k:x,x:sh.x,y:0,o:sh.i,dx:-90+j*45}))});
       (S.wfr||[]).forEach((fid,r)=>{if(!fid)return;I(1,{k:'wfr_'+fid,x:bx+90+(r%2)*570,y:CH+120+Math.floor(r/2)*170,ph:wallPhoto((S.wfp||[])[r],r,S)||''})});
       if(S.wcb&&WCB[S.wcb]){const c=I(1,{k:'wcb_'+S.wcb,x:bx+375,y:CH+210});const n=WCB[S.wcb].y.length;(S.it[5]||[]).forEach((x,j)=>{if(!x)return;const r=Math.floor(j/3);if(r<n)I(1,{k:x,x:c.x,y:0,o:c.i,tr:r,dx:((j%3)-1)*55});else bagL.push([x,1])})}
@@ -1137,7 +1142,50 @@ async function snap(){const v=$m('#mhview');if(!v||!M)return null;const R=v.getB
 const mhPop=txt=>{const v=$m('#mhv');if(!v)return;const d=document.createElement('div');d.className='mfx mpop';d.innerHTML=txt;Object.assign(d.style,{left:'50%',top:'42%',fontSize:'22px',fontWeight:'700',color:'#7a4a2a',whiteSpace:'nowrap',background:'rgba(255,250,240,.92)',borderRadius:'16px',padding:'4px 12px',display:'flex',alignItems:'center',gap:'4px'});v.appendChild(d);setTimeout(()=>d.remove(),1300)};
 ['fan_06','ac_04','ac_05','wa_24','wa_25','pend_11'].forEach(k=>{if(ITEMS[k])ITEMS[k].off=1});
 if(ITEMS.ka_10)ITEMS.ka_10.cat='kitch';   // v4.49：貓掌飲水機是人用的   // v4.46：跟原本的太像（灰圓扇、白／黑冷氣、氣球狗畫、月球畫、吊掛盆栽），下架
-window.MH={SUB:MH_SUB,nbNotes,nbLay,nbBox,board:()=>{try{if(M&&M.F&&M.F[0])board()}catch(e){}},subKeys,add3,has3:h=>on(h)&&((PEND[h.id]||h).mh.r||[]).length>=3,F3C:MH_F3C,walkIn,pop:mhPop,snap,on,spName,sweepAnim,farmFx,open,close,refresh,keep,comfortN,innCount,upSheet,downSheet,renewSheet,lookImg:mhLookImg,isLook:n=>+n>=MH_STYLE0&&+n<MH_STYLE0+MH_LOOK.length,LV:MH_LV,COST:MH_COST,get cur(){return M},price,nm,img,D};
+// ---------- v6.35 🏠 NPC 豪宅：小島空房子給島民住，每週一換一套主題（前端用「週數＋房子」算出來，不存檔、不能改）----------
+// sp：每個空間 [牆, 地板, 天花板]（陽台＝[風景, 欄杆, 頂]）；it：每個空間的家具（地上的，一鍵整理排位置）；wn 窗戶、wa 掛畫、pd 吊燈、kw 廚房牆上、bw 浴室牆上
+const NPC_TH=[
+ {n:'奶油粉',sp:{live:['w3_12','f2_05','c_beam_p'],kitchen:['w3_23','f2_31','c_beam_p'],room:['w3_04','f2_09','c_beam_p'],bath:['w3_27','f2_18','c_beam_w'],bal:['bv_03','br_01','btp_02']},
+  it:{live:['bp_01','bp_09','ps_03','fc_06','fc_05','lp_03','pt_05','pbd_08','rug_43'],kitchen:['ps_07','bp_06','ap_01','ka_08','rug_37'],room:['bp_03','ps_02','ps_01','bp_07','pbd_03','rug_40'],bath:['ps_04','ps_05','ps_06'],bal:['ba_01','ba_20','ba_24']},
+  wn:['wn_x39','wn_lace','wn_x46'],wa:['wa_03','wa_43','wa_15','clk_15'],pd:'pend_01',kw:['wdx_70','wdx_76'],bw:['wdx_27','wdx_34'],door:'door_pink',st:'st_candy'},
+ {n:'黑金摩登',sp:{live:['w3_73','f2_03','c_wd1'],kitchen:['w3_72','f2_24','c_wd1'],room:['w3_68','f2_03','c_wd1'],bath:['w3_37','f2_23','c_wd1'],bal:['bv_05','br_03','btp_00']},
+  it:{live:['dk_05','dk_03','fm_06','fm_05','ub_03','lp_09','pt_01','rug_46'],kitchen:['dk_09','in_01','in_08','fm_07'],room:['dk_04','dk_02','dk_01','ub_02','mr_16','rug_49'],bath:['dk_06','dk_08','dk_07'],bal:['ba_02','ba_22']},
+  wn:['wn_x44','wn_x53','wn_x48'],wa:['wa_36','wa_26','wa_32','clk_18'],pd:'pend_20',kw:['wdx_66','wdx_77'],bw:['wdx_20','wdx_38'],door:'door_p10',st:'st_loft'},
+ {n:'清水模',sp:{live:['w3_41','f2_21','c_wd4'],kitchen:['w3_42','f2_22','c_wd4'],room:['w3_55','f2_24','c_wd4'],bath:['w3_34','f2_23','c_wd4'],bal:['bv_04','br_04','btp_00']},
+  it:{live:['cc_05','cc_03','fm_09','fm_05','in_06','lp_12','pt_07','rug_56'],kitchen:['cc_09','in_01','dn_05','ka_01'],room:['cc_04','cc_02','cc_01','in_07','pbd_06','rug_50'],bath:['cc_06','cc_08','cc_07'],bal:['ba_04','ba_07']},
+  wn:['wn_x44','wn_x55','wn_x53'],wa:['wa_39','wa_02','wa_11','clk_12'],pd:'pend_18',kw:['wdx_80','wdx_68'],bw:['wdx_42','wdx_52'],door:'door_p1',st:'st_glass'},
+ {n:'繽紛派對',sp:{live:['w3_28','f2_02','c_beam'],kitchen:['w3_30','f2_15','c_beam'],room:['w3_09','f2_39','c_beam_p'],bath:['w3_27','f2_26','c_beam_w'],bal:['bv_06','br_02','btp_01']},
+  it:{live:['mp_01','mp_06','mp_04','mp_07','mp_09','mp_10','bn_06','rug_42'],kitchen:['kc_09','mp_08','ap_08','ka_09'],room:['mp_03','mp_02','mp_05','cbn_06','pbd_01','rug_41'],bath:['bt_11','tlt_04','sk_08'],bal:['ba_05','ba_21','ba_23']},
+  wn:['wn_x42','wn_x41','wn_awning'],wa:['wa_06','wa_15','wa_19','clk_09'],pd:'pend_05',kw:['wdx_67','wdx_75'],bw:['wdx_35','wdx_25'],door:'door_mint',st:'st_candy'},
+ {n:'復古咖啡',sp:{live:['w3_87','f2_03','c_beam_d'],kitchen:['w3_40','f2_61','c_beam_d'],room:['w3_79','f2_11','c_beam_d'],bath:['w3_44','f2_28','c_beam_d'],bal:['bv_02','br_02','btp_03']},
+  it:{live:['rt_01','rt_02','rt_04','rt_05','rt_10','fr_06','bf_08','rt_08','rug_53'],kitchen:['kc_13','dn_03','ap_09','rt_12'],room:['bd_23','fr_02','rt_06','rt_07','rt_11','rug_51'],bath:['bt_03','tlt_05','sk_05'],bal:['ba_03','ba_19']},
+  wn:['wn_x56','wn_x47','wn_x51'],wa:['wa_37','wa_08','wa_22','clk_07'],pd:'pend_19',kw:['wdx_69','wdx_73'],bw:['wdx_30','wdx_43'],door:'door_carve',st:'st_book'},
+ {n:'和風溫泉',sp:{live:['w3_107','f2_62','c_wd2'],kitchen:['w3_103','f2_56','c_wd2'],room:['w3_108','f2_62','c_wd2'],bath:['w3_104','f2_66','c_wd2'],bal:['bv_08','br_05','btp_05']},
+  it:{live:['os_tbl_1','os_scr_1','os_tea_a','os_pine_b','bn_05','os_lan_a','bf_09'],kitchen:['kc_17','os_milk_b','os_tbl_2'],room:['bd_01','os_scr_3','pbd_02','os_maple_b'],bath:['os_pool_b','os_stool_b','os_towel_b','os_spout_a'],bal:['os_bench_a','os_lan_b','os_tbl_3']},
+  wn:['wn_y01','wn_y03','wn_y04','wn_y02'],wa:['wa_51','wa_08','clk_06'],pd:'pend_wa1',kw:['wdx_73'],bw:['wdx_30'],door:'door_p5',st:'st_forest'},
+ {n:'森林原木',sp:{live:['w3_89','f2_06','c_wd3'],kitchen:['w3_22','f2_25','c_wd3'],room:['w3_26','f2_01','c_wd3'],bath:['w3_22','f2_32','c_wd3'],bal:['bv_07','br_02','btp_02']},
+  it:{live:['bf_02','fc_09','fc_05','pt_01','pt_08','bn_03','ba_06','bf_05','rug_54'],kitchen:['kc_03','dn_06','ka_01','pt_06'],room:['bd_26','cbn_04','uc_06','pbd_02','rug_45'],bath:['bt_04','tlt_05','sk_07'],bal:['ba_10','ba_09','ba_19']},
+  wn:['wn_x45','wn_x56','wn_x40'],wa:['wa_09','wa_13','wa_14','clk_08'],pd:'pend_12',kw:['wdx_67','wdx_79'],bw:['wdx_28','wdx_35'],door:'door_vine',st:'st_forest'},
+ {n:'夢幻雲朵',sp:{live:['w3_02','f2_39','c_beam_p'],kitchen:['w3_16','f2_41','c_beam_w'],room:['w3_09','f2_37','c_beam_p'],bath:['w3_27','f2_59','c_beam_w'],bal:['bv_01','br_01','btp_04']},
+  it:{live:['bf_01','tb_01','tb_08','bn_04','bf_05','mr_03','lp_05','rug_40'],kitchen:['kc_11','dn_02','ap_06','ka_08'],room:['bd_16','bf_04','cbn_06','pbd_03','rug_41'],bath:['bt_11','tlt_02','sk_01'],bal:['ba_05','ba_17','ba_20']},
+  wn:['wn_x46','wn_x41','wn_cat'],wa:['wa_17','wa_24','wa_07','clk_13'],pd:'pend_09',kw:['wdx_70','wdx_75'],bw:['wdx_25','wdx_31'],door:'door_starry',st:'st_dream'}];
+const npcWk=()=>Math.floor((Date.now()+8*3600e3-4*864e5)/(7*864e5));   // 台灣時間每週一換
+function npcRnd(s){let a=s>>>0||1;return()=>{a^=a<<13;a>>>=0;a^=a>>17;a^=a<<5;a>>>=0;return a/4294967296}}
+function npcHome(slot,wk){wk=wk==null?npcWk():wk;const T=NPC_TH[(wk+slot*3)%NPC_TH.length],R=npcRnd(wk*131+slot*977+7),pk=a=>a[Math.floor(R()*a.length)],ok=k=>!!ITEMS[k];
+  const C=(u,s,wl)=>u==='bal'?{u:'room',w:s[0],wb:s[1],c:s[2],f:'f2_49',wl:wl?1:0}:{u,w:s[0],f:s[1],c:s[2],wl:wl?1:0};
+  const r=[[C('live',T.sp.live,0),C('live',T.sp.live,1),C('kitchen',T.sp.kitchen,1)],[C('room',T.sp.room,1),C('bath',T.sp.bath,1),C('bal',T.sp.bal,1)]];
+  const mi=[[],[]];let n=0;const I=(fi,o)=>{if(!ok(o.k))return;mi[fi].push(Object.assign({i:'n'+(n++)},o))};
+  const fl=(fi,cell,L)=>L.forEach((k,j)=>I(fi,{k,x:cell*RW+80+(j*137)%600,y:Y0+40+(j%4)*80,fp:R()<.3?1:0}));
+  fl(0,0,T.it.live.slice(0,5));fl(0,1,T.it.live.slice(5));fl(0,2,T.it.kitchen);fl(1,0,T.it.room);fl(1,1,T.it.bath);fl(1,2,T.it.bal);
+  {const s=T.st;mi[0].push({i:'n'+(n++),k:s+'1',x:600,y:602});mi[1].push({i:'n'+(n++),k:s+'2',x:230,y:FY+70,ld:1})}
+  I(0,{k:T.door,x:85,y:FY+2});
+  const wa=T.wa.slice().sort(()=>R()-.5),wn=T.wn.slice().sort(()=>R()-.5),v=()=>1+Math.floor(R()*10);
+  I(0,{k:wa[0],x:300,y:300});I(0,{k:wn[0],x:RW+250,y:330,v:v()});I(0,{k:wa[1],x:RW+560,y:290});I(0,{k:pk(T.kw),x:2*RW+220,y:320});I(0,{k:wn[1],x:2*RW+540,y:330,v:v()});
+  I(1,{k:wn[2]||wn[0],x:470,y:330,v:v()});I(1,{k:wa[2]||wa[0],x:660,y:280});I(1,{k:pk(T.bw),x:RW+220,y:320});I(1,{k:wa[3]||wa[1],x:RW+540,y:280});
+  [[0,0],[0,1],[0,2],[1,0],[1,1]].forEach(([fi,c])=>I(fi,{k:T.pd,x:c*RW+375,y:40}));
+  return {th:T.n,mh:{st:0,rev:1,r,own:{},inn:{}},mi0:mi[0],mi1:mi[1]}}
+function npcLay(){M.F.forEach((F,fi)=>{try{tidyFloor(fi)}catch(e){console.warn('npcLay',e)}})}
+window.MH={npcHome,npcWk,NPC_TH,SUB:MH_SUB,nbNotes,nbLay,nbBox,board:()=>{try{if(M&&M.F&&M.F[0])board()}catch(e){}},subKeys,add3,has3:h=>on(h)&&((PEND[h.id]||h).mh.r||[]).length>=3,F3C:MH_F3C,walkIn,pop:mhPop,snap,on,spName,sweepAnim,farmFx,open,close,refresh,keep,comfortN,innCount,upSheet,upMiss,downSheet,renewSheet,lookImg:mhLookImg,isLook:n=>+n>=MH_STYLE0&&+n<MH_STYLE0+MH_LOOK.length,LV:MH_LV,COST:MH_COST,get cur(){return M},price,nm,img,D};
 if(window.DB&&DB.catDefs&&typeof applyCatDefs==='function')applyCatDefs(DB.catDefs);
 if(window.DB&&DB.cats&&typeof applyCats==='function')applyCats(DB.cats);
 })();
