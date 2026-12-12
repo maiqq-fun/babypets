@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v114
+ * 毛很多 babypets 後端・整理版 v115
+ * v115：🏠 NPC 豪宅：搬去外島時記住原本的房子 h.outFrom（NPC 住進那間）；島主改 NPC 家的佈置、毛孩（adminNpc，存 meta 'npc' 每間一欄 s<房子>＝{d:佈置,p:[[毛孩,名字]]}），getState 帶 npc。
  * v114：🏝️ 外島回來了（島主選）：adminMoveHouse req.out＝1 把家搬到外島（slot 100～199、冬眠），place3_ 不再把外島的家拉回小島；外島的家用 pick3 自己選小島空房子回來（冬眠結束重新計時）。🏰 升級豪宅不看等級，改成要有第二間民宿＋展示間＋農田。
  * v113：🏡 修「選好的家被搬走」：h.r3 存回試算表讀出來是文字 "0"（不在 NUM 裡），!o.r3 把選好的家當成還沒選 → 島主後台換房子時，選好的家被隨機丟到別的空房子（應該互換）、選好的人也能再選一次。r3 加進 NUM，判斷一律用 r3_(h)。
  * v112：🦹 取消 v111：有監視器的家小偷一樣會來、當場被抓、什麼都不偷、全家拿檢舉獎金。沒監視器又沒人抓到 → 被偷，寄給全家的信附上被偷的東西清單（letters.loot＝[{k:物品,s:1 表示流到毛二街}]），前端會顯示圖片。
@@ -108,7 +109,7 @@
  */
 
 // ================= 設定 =================
-const NUM = ['r3','slot','style','no','createdAt','poopAt','at','kg','cost','amount','nextNo','lastFed','meals','treatN','wakeUntil','bathAt','until','amt','seen','on','pushAt','outAt'];
+const NUM = ['r3','slot','style','no','createdAt','poopAt','at','kg','cost','amount','nextNo','lastFed','meals','treatN','wakeUntil','bathAt','until','amt','seen','on','pushAt','outAt','outFrom'];
 const SHEET_NAMES = ['players','houses','pets','weights','medical','expenses','notes','feed','meta','tlogs','letters','adminmail'];
 const HOUR_ = 3600000, DAY_ = 86400000, TW_ = 8 * HOUR_;
 const FLOOR = { x0: 150, x1: 710, y0: 890, y1: 1170 };
@@ -279,6 +280,7 @@ function stateView_(req, now) {
     center: centerView_(),
     rooms: roomsView_(),
     roompos: (get_('meta', 'roompos') || {}).pos || {},
+    npc: npcView_(),
     cats: (get_('meta', 'cats') || {}).m || {},
     catDefs: catDefs_(),
     bbx: bbxView_(),
@@ -387,6 +389,7 @@ function delWhere_(name, test) {
 }
 function uid_() { return Utilities.getUuid().replace(/-/g, '').slice(0, 10); }
 function meta_(id) { return get_('meta', id) || { id: id }; }
+function npcView_() { const m = get_('meta', 'npc') || {}, o = {}; Object.keys(m).forEach(k => { if (/^s\d+$/.test(k) && m[k] && typeof m[k] === 'object') o[k] = m[k]; }); return o; }   // v115
 // ⭐ 星寶活動：島主按開始後兩週（星寶出現的時間、躲在哪家，前端照同一套公式各自算）
 // 公告：過期就不回傳
 function noticeView_(isl) { const n = isl && isl.notice; if (!n || !n.t) return null; if (Number(n.until) && Date.now() > Number(n.until)) return null; return n; }
@@ -1832,7 +1835,7 @@ const ACTIONS = {
       const used = {}; all_('houses').forEach(x => { if (isOut_(x)) used[Number(x.slot)] = 1; });
       let s = OUT_BASE_; while (used[s] && s < 199) s++;
       if (used[s]) throw new Error('外島住滿了');
-      h.slot = s; h.r3 = 0; h.outAt = now; put_('houses', h);
+      h.outFrom = is3_(h.slot) ? Number(h.slot) : ''; h.slot = s; h.r3 = 0; h.outAt = now; put_('houses', h);
       return { slot: s };
     }
     const to = Number(req.slot);
@@ -1891,6 +1894,21 @@ const ACTIONS = {
   // v41：島主自己上傳背景（也用來改名字、類別、軟木板、地板範圍、下架）
   // r：N／R／SSR（可抽卡、一番賞）、LTD 限定款（只進一番賞）、CU 訂製款（不抽、不進一番賞，送給島民）
   // v75：調整內建背景的位置（id 不在上傳清單裡的）；空的 board＝用原本的
+  adminNpc(req) {   // v115：島主改 NPC 家（d＝佈置 {mh,mi0,mi1}、d:null＝恢復每週自動換；p＝毛孩 [[代號,名字]]、p:null＝恢復隨機）
+    isAdmin_(req);
+    const slot = Number(req.slot); if (!is3_(slot)) throw new Error('位置不對');
+    const m = meta_('npc'), k = 's' + slot, o = m[k] && typeof m[k] === 'object' ? m[k] : {};
+    if (req.d !== undefined) {
+      if (req.d === null) delete o.d;
+      else { const d = req.d && typeof req.d === 'object' ? { mh: req.d.mh, mi0: req.d.mi0, mi1: req.d.mi1 } : null; if (!d || !d.mh || !Array.isArray(d.mh.r) || !Array.isArray(d.mi0) || !Array.isArray(d.mi1)) throw new Error('佈置資料不對'); if (JSON.stringify(d).length > 45000) throw new Error('東西太多了，收一些再存'); o.d = d; }
+    }
+    if (req.p !== undefined) {
+      if (req.p === null) delete o.p;
+      else o.p = (Array.isArray(req.p) ? req.p : []).slice(0, 3).map(x => [String((x || [])[0] || '').replace(/[^a-z0-9_]/g, '').slice(0, 20), String((x || [])[1] || '').slice(0, 8)]).filter(x => x[0]);
+    }
+    m[k] = Object.keys(o).length ? o : null; put_('meta', m);
+    return { npc: npcView_() };
+  },
   adminRoomPos(req) {
     isAdmin_(req);
     const id = String(req.room || '').slice(0, 40);
