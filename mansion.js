@@ -211,14 +211,14 @@ function css(){if($m('#mhcss'))return;const s=document.createElement('style');s.
 #mhv .msheet.pal .hs .pc{position:absolute;left:3px;bottom:18px;background:#ff8a3d;color:#fff;border-radius:8px;padding:0 5px;font-size:10.5px;font-style:normal}
 #mhv .hs .hm.hm2{background:#fde5c8;color:#8a5020}#mhv .hs .hm.lo{top:21px}
 #mhv .msheet.pal .swh{font-size:11px;color:#9a7a5e;text-align:center;margin:-2px 0 4px}
-#mhUndo{position:absolute;left:8px;top:70px;z-index:42;display:none;border:0;border-radius:14px;background:#fff7ec;color:#6b4630;padding:7px 12px;font-size:13px;box-shadow:0 2px 6px rgba(0,0,0,.3)}#mhv.edit #mhUndo{display:block}#mhv.mdeco #mhUndo{display:none}#mhUndo.dis{opacity:.45}#mhv .paybar.on~#mhUndo{top:118px}
+#mhUndo{position:absolute;left:8px;top:70px;z-index:42;display:none;border:0;border-radius:50%;background:#FFFCF6;width:44px;height:44px;padding:0;box-shadow:0 2px 8px rgba(89,70,56,.25)}#mhUndo>img{width:70%;height:70%;object-fit:contain;display:block;margin:auto}#mhv.edit #mhUndo{display:block}#mhv.mdeco #mhUndo{display:none}#mhUndo.dis{opacity:.45}#mhv .paybar.on~#mhUndo{top:118px}
 `;document.head.appendChild(s)}
 function build(){const old=$m('#mhv');if(old)old.remove();css();const v=document.createElement('div');v.id='mhv';v.innerHTML=`
 <div class="mtop"><button class="pill" id="mhIsle"><img class="mic" src="assets/icon_island.webp?v=622" alt="">小島</button><div class="ctitle" id="mhT"><b></b><small></small></div><button class="pill cam" id="mhFl" aria-label="拍照">📷</button></div>
 <div id="mhview"><div id="mhworld"></div></div>
 <div class="lcol"><div class="av"><button class="circle sndb noic" id="mhSnd" aria-label="音效開關"></button><button class="circle musb noic" id="mhMus" aria-label="音樂開關"></button></div><button class="pill fam" id="mhFam"></button><button class="ftog noic" id="mhHT"></button><div class="heads" id="mhHeads"></div></div><div class="rmenu" id="mhMenu"></div>
 <div class="mzm"><span class="mzz noic" id="mhZz"><button id="mhZi" class="noic" aria-label="放大"><img class="uic" src="assets/mh/ui_zi.webp" alt="" draggable="false"></button><button id="mhZo" class="noic" aria-label="縮小"><img class="uic" src="assets/mh/ui_zo.webp" alt="" draggable="false"></button></span><div class="mpad noic" id="mhPad"><button data-d="u" class="noic" aria-label="上樓"><img class="uic" src="assets/mh/ui_u.webp" alt="" draggable="false"></button><button data-d="l" class="noic" aria-label="往左"><img class="uic" src="assets/mh/ui_l.webp" alt="" draggable="false"></button><button data-d="r" class="noic" aria-label="往右"><img class="uic" src="assets/mh/ui_r.webp" alt="" draggable="false"></button><button data-d="d" class="noic" aria-label="下樓"><img class="uic" src="assets/mh/ui_d.webp" alt="" draggable="false"></button></div></div>
-<div class="seltool" id="mhSel"></div><div class="paybar" id="mhPay"></div><button id="mhUndo" class="dis noic">↶ 上一步</button>
+<div class="seltool" id="mhSel"></div><div class="paybar" id="mhPay"></div><button id="mhUndo" class="dis noic" aria-label="上一步"><img src="assets/icon_undo.webp?v=622" alt=""></button>
 <div class="mbar" id="mhBar"></div>
 <div class="msheet" id="mhSheet"><div class="hd" id="mhSH"></div><div class="mtabs" id="mhTabs"></div><div class="sbody" id="mhSB"></div></div>`;
   document.body.appendChild(v);return v}
