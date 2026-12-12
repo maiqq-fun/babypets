@@ -4151,7 +4151,7 @@ function shopSheet(tab){
   let body='';
   if(shopTab==='treat'||shopTab==='toy'||shopTab==='seed'||shopTab==='xdeco'){
     const list=Object.entries(ITEMS).filter(([id,it])=>(it.kind===shopTab||shopTab==='toy'&&it.kind==='care')&&!it.limited&&!it.off&&!it.mho&&!it.wdeco&&(!it.bday||bd)&&(shopTab!=='toy'||toyCatOk(it,toyCat)));
-    SHOPL=list;
+    if(shopTab==='toy')list.splice(0,list.length,...byNew(list));SHOPL=list;
     body=`${shopTab==='toy'?toyCatBar(toyCat,'data-tc'):''}<div class="shopgrid" id="shopg">${list.slice(0,SHOP_PG).map(([id,it])=>shopCard(id,it,coins)).join('')}</div>${list.length>SHOP_PG?`<div class="shmore" data-n="${SHOP_PG}">往下滑看更多（共 ${list.length} 樣）</div>`:''}
       <div class="hint">${shopTab==='xdeco'?'聖誕樹的掛飾、燈串彩帶、樹頂，買了到一樓點聖誕樹「佈置聖誕樹」掛上去。收樹的時候掛飾會換成一個隨機盲盒公仔':shopTab==='seed'?'種子要種在農田裡（在島民中心申請擴建農田），小番茄 4 小時、南瓜和金蘋果 8 小時成熟，收成拿去毛二街賣':shopTab==='treat'?`零食可以去任何人家餵毛孩，每隻毛孩一天最多吃 ${TREAT_MAX} 個；也可以包成禮物送人`:'玩具可以擺在自己家，也可以送給朋友，會放在他們家的地上'}</div>`}
   if(shopTab==='kuji')body=kujiBody(coins);
@@ -8173,7 +8173,12 @@ for(const id in ITEMS)catFix2(id);
 const TOY_CATS=[['all','全部'],['new','🆕 新品'],['xmas','🎄 聖誕節'],['toy','🧸 玩具'],['pet','🐾 寵物用品'],['sofa','🛋️ 沙發'],['table','🪑 桌椅'],['bed','🛏️ 床'],['pbed','🧺 睡窩'],['bowl','🍚 寵物碗'],['store','🗄️ 櫃子'],['rug','🧶 地毯'],['furn','🪵 其他家具'],['lamp','💡 燈具'],['deco','🌸 擺飾'],['kitch','☕ 廚房家電'],['tech','📺 3C 影音'],['appl','🏠 生活家電'],['plant','🪴 植物'],['food','🍰 甜點水果'],['hobby','🎨 興趣'],['daily','🧹 生活雜貨'],['bath','🧴 盥洗保養']];let toyCat='all';
 const TOY0=TOY_CATS.slice(),BOWL7=['fountain','z6_54','n_bowl','g_slowbowl','g_autofeed','z6_53','dinerbowl'];
 BOWL7.forEach(k=>{const it=ITEMS[k];if(it){it.mho=1;it.msub='bowl';it.off=1}});   // 島主：舊碗全部下架，等新的一批   // v4.49：寵物碗改成豪宅限定（一般家按餵飯會自己出現碗）；貓掌飲水機 ka_10 在 mansion.js 改放廚房家電
-const toyCatOk=(it,c)=>c==='all'||(c==='new'?!!it.nw:(it.cat||'toy')===c);
+// v6.34：新品＝最近 NEW_DAYS 天上架的（ITEMS.nd＝上架日 YYYYMMDD；以後新東西都要給 nd）。超過 7 天都沒新東西時，至少列最近那一批。商店照上架日新的排前面
+const NEW_DAYS=7,ndOf=it=>+it.nd||(it.nw?20261130:0),ndT=d=>Date.UTC(Math.floor(d/1e4),Math.floor(d/100)%100-1,d%100);let NCUT=null;
+function newCut(){if(NCUT&&Date.now()-NCUT.t<6e4)return NCUT.v;let mx=0;for(const k in ITEMS){const it=ITEMS[k];if(it.kind==='toy'&&!it.mho&&!it.off)mx=Math.max(mx,ndOf(it))}const v=Math.min(Date.now()-NEW_DAYS*864e5,mx?ndT(mx):0);NCUT={t:Date.now(),v};return v}
+const isNewIt=it=>{const d=ndOf(it);return !!d&&ndT(d)>=newCut()};
+const byNewId=L=>L.map((k,i)=>[k,i]).sort((a,b)=>ndOf(ITEMS[b[0]]||{})-ndOf(ITEMS[a[0]]||{})||a[1]-b[1]).map(x=>x[0]),byNew=L=>{const m=new Map(L);return byNewId(L.map(x=>x[0])).map(k=>[k,m.get(k)])};
+const toyCatOk=(it,c)=>c==='all'||(c==='new'?isNewIt(it):(it.cat||'toy')===c);
 function toyCatBar(cur,attr){return `<div class="tcats">${TOY_CATS.map(([k,n])=>`<button ${attr}="${k}" class="${k===cur?'on':''}">${n}</button>`).join('')}</div>`}
 // ================= 💼 毛孩打工（v1.90） =================
 // 毛二街「賣萌」、毛毛公園「撿垃圾」：徵才單隨機時間貼在公布欄（1～2 小時就撕掉）→ 投履歷 → 隔天早上 4 點抽籤、寄信公布
@@ -9010,7 +9015,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v6.33';
+const APP_VER='v6.34';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -9022,6 +9027,6 @@ function checkUpdate(){
 setTimeout(checkUpdate,2000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 </script>
-<script src="mansion.js?v=6.33"></script>
+<script src="mansion.js?v=6.34"></script>
 </body>
 </html>
