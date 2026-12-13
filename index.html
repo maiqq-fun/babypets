@@ -1856,6 +1856,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .sv.sel{outline:2px dashed #e0823d;outline-offset:3px;border-radius:6px}
 .spk{background:#fff;border:0;border-radius:12px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px}
 .spk img{width:100%;height:64px;object-fit:contain}
+/* v6.71 我的收藏（寶可夢圖鑑式） */
+.colsec{margin:0 0 14px}.colsec>h4{font-size:14px;margin:0 0 6px;color:var(--ink);display:flex;justify-content:space-between}.colsec>h4 span{color:var(--soft);font-weight:500}
+.colsum{font-size:13px;color:var(--ink);margin:0 0 8px}
+.colrow{display:flex;gap:8px;align-items:center;background:#fffdf6;border-radius:14px;padding:8px;box-shadow:0 2px 6px rgba(120,80,40,.1)}.colrow.done{box-shadow:0 0 0 2px #e8b34a,0 2px 6px rgba(120,80,40,.1)}
+.colbox{flex:0 0 32%;aspect-ratio:1;display:flex;align-items:center;justify-content:center}.colbox img{width:100%;height:100%;object-fit:contain}
+.colgrid5{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.colgrid5.colonly{background:#fffdf6;border-radius:14px;padding:8px}
+.colt{border:0;background:transparent;padding:0;aspect-ratio:1;display:flex;align-items:center;justify-content:center;min-width:0}
+.colt img{width:100%;height:100%;object-fit:contain}.colt.half{opacity:.35}.colt.off img{filter:brightness(0)}
+.colbub{position:fixed;z-index:99995;background:#fffdf6;border-radius:12px;padding:8px 10px;box-shadow:0 4px 12px rgba(0,0,0,.2);font-size:12px;color:#6b4a2b;max-width:60vw}
+.colbub b{display:block;margin-bottom:2px}.colbub i{font-style:normal;color:#a58a73}
 </style>
 </head>
 <body>
@@ -6052,10 +6062,10 @@ function renderShow(){const v=$('#shv');if(!v||!SHV)return;const h=house(SHV.hid
   if(!s.pos.some(c=>c)){const tip=document.createElement('div');tip.className='f2hint';tip.textContent=fam?'展示間空空的，先買一個櫃子吧！':own?'展示間空空的，按「✏️ 編輯」開始擺吧！':'展示間還在布置中';st.appendChild(tip)}
   const n=s.it.reduce((a,x)=>a+x.filter(Boolean).length,0);if(own&&ONLINE&&!SHV.hon){SHV.hon=1;call('showEdit',Object.assign(cred(),{houseId:h.id,op:'honor'}),true).then(r=>{if(r&&r.show&&Array.isArray(r.show.hon)){const hh=house(h.id);if(hh){const hon=r.show.hon;hh.show=Object.assign(showNorm(hh.show),{hon});if(SHOWP[h.id])SHOWP[h.id].s.hon=hon;renderShow()}}}).catch(()=>{})}   // v2.20：榮譽牆只更新徽章，不然慢回來的舊資料會蓋掉剛剛的擺設
   v.querySelector('.cbtns').innerHTML=fam?`<button class="act" id="shcabs">🗄️ 櫃子</button><button class="act" id="shwall">🧱 牆面</button><button class="act" id="shroom">🎨 裝潢</button><button class="act" id="shview">👀 完成</button>`
-    :`${own?'<button class="act" id="shedit">✏️ 編輯</button>':''}${own?`<div class="cbpair"><button class="act" id="shinfo">🧸 收藏 ${n} 件</button><button class="act cbrn" id="shrn2" aria-label="改名字">✏️</button></div>`:`<button class="act" id="shinfo">🧸 收藏 ${n} 件</button>`}<button class="act" id="shhon">🏆 榮譽牆</button><button class="act" id="shxc">🔄 公仔交換</button>`;
+    :`${own?'<button class="act" id="shedit">✏️ 編輯</button>':''}${own?'<button class="act" id="shcol">📚 我的收藏</button>':''}${own?`<div class="cbpair"><button class="act" id="shinfo">🧸 收藏 ${n} 件</button><button class="act cbrn" id="shrn2" aria-label="改名字">✏️</button></div>`:`<button class="act" id="shinfo">🧸 收藏 ${n} 件</button>`}<button class="act" id="shhon">🏆 榮譽牆</button><button class="act" id="shxc">🔄 公仔交換</button>`;
   if($('#shhon'))$('#shhon').onclick=()=>honorSheet(s);if($('#shxc'))$('#shxc').onclick=()=>xcSheet(own?undefined:'new');
   if($('#shrn2'))$('#shrn2').onclick=()=>roomRename(h.id,SHV.b===2?'sh3':SHV.b?'sh2':'sh');if($('#shedit'))$('#shedit').onclick=()=>{SHV.edit=true;sfx('tap');renderShow()};if($('#shview'))$('#shview').onclick=()=>{SHV.edit=false;sfx('tap');renderShow()};
-  if($('#shcabs'))$('#shcabs').onclick=()=>showCabShop();if($('#shwall'))$('#shwall').onclick=()=>decoShop('wall');if($('#shroom'))$('#shroom').onclick=()=>showRoomShop();if($('#shinfo'))$('#shinfo').onclick=()=>{if(!own)return toast(`${h.name} 的${showName(h,SHV.b)}擺了 ${n} 件收藏`);openModal(`<div style="text-align:center"><h3>🗄️ ${esc(showName(h,SHV.b))}</h3><p class="lead">擺了 ${n} 件收藏</p></div><div class="row2"><button id="shrn">✏️ 改名字</button><button data-close class="primary">好</button></div>`);$('#shrn').onclick=()=>roomRename(h.id,SHV.b===2?'sh3':SHV.b?'sh2':'sh')}}
+  if($('#shcabs'))$('#shcabs').onclick=()=>showCabShop();if($('#shwall'))$('#shwall').onclick=()=>decoShop('wall');if($('#shroom'))$('#shroom').onclick=()=>showRoomShop();if($('#shcol'))$('#shcol').onclick=()=>myCollectSheet();if($('#shinfo'))$('#shinfo').onclick=()=>{if(!own)return toast(`${h.name} 的${showName(h,SHV.b)}擺了 ${n} 件收藏`);openModal(`<div style="text-align:center"><h3>🗄️ ${esc(showName(h,SHV.b))}</h3><p class="lead">擺了 ${n} 件收藏</p></div><div class="row2"><button id="shrn">✏️ 改名字</button><button data-close class="primary">好</button></div>`);$('#shrn').onclick=()=>roomRename(h.id,SHV.b===2?'sh3':SHV.b?'sh2':'sh')}}
 // 近看一個櫃子
 function showClose(p,sel){if(p===5||itSh(p)>=0)return wallClose(p,sel);const h=house(SHV.hid),s=showNorm(h.show),cid=s.pos[itCab(p)],fam=isFamily(h.id)&&!!SHV.edit;if(!cid)return;const C=SHOW_CABS[cid],n=s.it[p].filter(Boolean).length;
   openModal(`<h3>🗄️ ${esc(C.n)}<small style="font-weight:normal;font-size:13px;color:var(--soft)">　${n}/${SHOW_N}</small></h3>
@@ -6291,6 +6301,34 @@ function xcSheet(tab){if(!needMe())return;tab=tab||(xcIn().length?'in':'new');co
 // 對方有的公仔：背包＋他家展示櫃
 // v2.24：每一款有幾隻（背包＋展示櫃）。後端舊版沒給背包數量時，背包算 1 隻
 function showAllIt(h){if(!h||!hasShow(h))return [];const s=showNorm(h.show),L=s.it.slice();['b','c'].forEach(F=>{if(s[F]&&Array.isArray(s[F].it))L.push(...s[F].it)});return L}
+// v6.71：我的收藏（只看自己）。盲盒：抽過（抽取紀錄／背包／寄賣中）彩色，家人放在展示間的半透明，其他黑影；島民公仔、明信片：背包／家裡／展示間／寄賣中有才顯示
+const COL_CNT=(h,id)=>{let sh=0,fl=0;
+  if(h&&hasShow(h))showAllIt(h).forEach(a=>a.forEach(x=>{if(x===id)sh++}));
+  if(h)['mi0','mi1','mi2'].forEach(k=>(Array.isArray(h[k])?h[k]:[]).forEach(t=>{if(!t)return;if(Array.isArray(t.cf))t.cf.forEach(x=>{if(x===id)sh++});else if(t.k===id)fl++}));
+  if(h)['toys','toys2','toys3'].forEach(k=>(Array.isArray(h[k])?h[k]:[]).forEach(t=>{if(t&&t.item===id)fl++}));
+  if(h&&h.xt&&Array.isArray(h.xt.d))h.xt.d.forEach(d=>{if(d&&d.k===id)fl++});
+  const cs=consL().filter(x=>x.item===id&&x.pid===(DB.me&&DB.me.id)).length;
+  return {sh,fl,bg:bag()[id]||0,cs}};
+function myCollectSheet(){if(!needMe())return;const h=myHouse(),dr=bbData().d,me=DB.me&&DB.me.id;
+  const shown=new Set();if(h){showAllIt(h).forEach(a=>a.forEach(x=>{if(x)shown.add(x)}));['mi0','mi1','mi2'].forEach(k=>(Array.isArray(h[k])?h[k]:[]).forEach(t=>{if(t&&Array.isArray(t.cf))t.cf.forEach(x=>{if(x)shown.add(x)})}))}
+  const fam=bbFamSet();
+  const tile=(id,nm,img,st)=>`<button class="colt ${st}" data-cid="${esc(id)}" data-cn="${esc(nm)}" data-st="${st}"><img src="${img}" alt="" loading="lazy"></button>`;
+  let secs='',nB=0,nT=0;
+  bbAll().forEach(S=>{const d=Array.isArray(dr[S.id])?dr[S.id]:[];let got=0;const T=S.f.map((nm,i)=>{const id=bbId(S.id,i),c=COL_CNT(h,id);const ever=(+d[i]>0)||c.bg>0||c.cs>0;if(ever)got++;const st=ever?'on':shown.has(id)||fam.has(id)?'half':'off';return {id,nm,img:bbImg(S.id,i),st}});
+    nB+=got;nT+=S.f.length;
+    if(S.off&&!got)return;
+    const list=S.off?T.filter(x=>x.st==='on'):T;
+    secs+=`<div class="colsec"><h4>${esc(S.n)}<span>${got} / ${S.f.length}</span></h4><div class="colrow${got===S.f.length?' done':''}"><div class="colbox"><img src="${bbBox(S.id)}" alt=""></div><div class="colgrid5">${list.map(x=>tile(x.id,x.nm,x.img,x.st)).join('')}</div></div></div>`});
+  const pick=(pre)=>Object.keys(ITEMS).filter(k=>pre.test(k)&&!ITEMS[k].off).filter(k=>{const c=COL_CNT(h,k);return c.sh+c.fl+c.bg+c.cs>0});
+  const pcs=pick(/^qpc_/),figs=pick(/^qfig_/);
+  if(pcs.length)secs+=`<div class="colsec"><h4>🎴 風景明信片<span>${pcs.length}</span></h4><div class="colgrid5 colonly">${pcs.map(k=>tile(k,ITEMS[k].name||k,shopImgOf({k}),'on')).join('')}</div></div>`;
+  if(figs.length)secs+=`<div class="colsec"><h4>🧑‍🤝‍🧑 島民公仔<span>${figs.length}</span></h4><div class="colgrid5 colonly">${figs.map(k=>tile(k,ITEMS[k].name||k,shopImgOf({k}),'on')).join('')}</div></div>`;
+  openModal(`<h3>📚 我的收藏</h3><p class="lead">盲盒抽過的會彩色，家人放在展示間的半透明，還沒有的是黑影。點一下看在哪裡。</p><p class="colsum">盲盒 ${nB} / ${nT} 隻</p>${secs||'<div class="locked">還沒有收藏，去盲盒店抽一抽吧</div>'}<div class="row2" style="margin-top:12px"><button data-close class="primary">好</button></div>`);
+  $('#sheet').querySelectorAll('[data-cid]').forEach(b=>b.onclick=e=>{e.stopPropagation();colBub(b)})}
+function colBub(b){document.querySelectorAll('.colbub').forEach(x=>x.remove());const id=b.dataset.cid,st=b.dataset.st,c=COL_CNT(myHouse(),id),r=b.getBoundingClientRect();
+  const d=document.createElement('div');d.className='colbub';d.innerHTML=`<b>${esc(b.dataset.cn)}</b>`+(st==='on'?`<span>展示間 ${c.sh}・家裡 ${c.fl}・背包 ${c.bg}${c.cs?'・寄賣中 '+c.cs:''}</span>`:st==='half'?'<span>家人放在展示間</span>':'<i>還沒抽到</i>');
+  document.body.appendChild(d);const w=d.offsetWidth;d.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';d.style.top=(r.bottom+6+d.offsetHeight>innerHeight?r.top-d.offsetHeight-6:r.bottom+6)+'px';
+  setTimeout(()=>document.addEventListener('click',function k(){d.remove();document.removeEventListener('click',k)}),0)}
 function houseFigs(h){const L=[];showAllIt(h).forEach(a=>a.forEach(x=>{if(x)L.push(x)}));if(h)['toys','toys2','toys3'].forEach(k=>(Array.isArray(h[k])?h[k]:[]).forEach(t=>{if(t&&t.item)L.push(t.item)}));if(h)['mi0','mi1','mi2'].forEach(k=>(Array.isArray(h[k])?h[k]:[]).forEach(t=>{if(t&&t.k)L.push(t.k);if(t&&Array.isArray(t.cf))t.cf.forEach(x=>{if(x)L.push(x)})}));return L}
 function xcShowN(h,id){let n=0;houseFigs(h).forEach(x=>{if(x===id)n++});return n}
 function xcCnt(p,id){const b=(p.figs||[]).includes(id)?(p.figN&&p.figN[id]!=null?+p.figN[id]||0:1):0;return {b,s:xcShowN(house(p.houseId),id),t:b+xcShowN(house(p.houseId),id)}}
@@ -6855,8 +6893,9 @@ const bbOn=()=>bbAll().filter(S=>!S.off).sort((a,b)=>b.id-a.id);   // v2.33：�
 const bbIdx=S=>S.f.map((n,i)=>i).filter(i=>!(S.x||[]).includes(i));
 function bbData(){const b=DB.bb&&typeof DB.bb==='object'?DB.bb:(DB.bb={});b.p=b.p||{};b.d=b.d||{};return b}
 // v2.34：收集紀錄＝後端紀錄＋背包、展示櫃裡有的公仔（後端紀錄不見時也算得回來）
-const bbDex=sid=>{const d=bbData().d[sid],out=Array.isArray(d)?d.slice():[],S=bbSer(sid),n=S?S.f.length:10,b=bag(),h=myHouse(),sv=h&&hasShow(h)?showNorm(h.show):null,inShow=id=>!!(sv&&sv.it.some(a=>a.includes(id)));
-  for(let i=0;i<n;i++){const id=bbId(sid,i);if(!(+out[i]>0)&&((b[id]||0)>0||inShow(id)))out[i]=1}return out};
+// v6.71：展示間裡的（可能是家人抽的）不算自己的收集，只看抽取紀錄＋背包
+const bbDex=sid=>{const d=bbData().d[sid],out=Array.isArray(d)?d.slice():[],S=bbSer(sid),n=S?S.f.length:10,b=bag();
+  for(let i=0;i<n;i++){const id=bbId(sid,i);if(!(+out[i]>0)&&(b[id]||0)>0)out[i]=1}return out};
 // v2.67：自己的（抽過的紀錄、自己背包）vs 只有家人有（家裡展示櫃、家人背包）
 const bbMine=(sid,i)=>{const d=bbData().d[sid];return (Array.isArray(d)&&+d[i]>0)||(bag()[bbId(sid,i)]||0)>0};
 let BBFC={t:0,s:null};
@@ -9199,7 +9238,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v6.70';
+const APP_VER='v6.71';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -9211,6 +9250,6 @@ function checkUpdate(){
 setTimeout(checkUpdate,2000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 </script>
-<script src="mansion.js?v=6.70"></script>
+<script src="mansion.js?v=6.71"></script>
 </body>
 </html>
