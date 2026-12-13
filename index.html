@@ -2100,7 +2100,7 @@ async function sync(quiet){
   try{const t0=Date.now(),d=await api('getState',Object.assign(cred(),{where:curWhere()}));if(+d.now){const o=+d.now-(t0+Date.now())/2;T_OFF=Math.abs(o)<5000?0:o}
     Object.assign(DB,{houses:d.houses,pets:d.pets,weights:d.weights,medical:d.medical,expenses:d.expenses,notes:d.notes,feed:d.feed,famOk:d.famOk,players:d.players||[],tlogs:d.tlogs||[]});
     DB.houses.forEach(h=>{if(!Array.isArray(h.poops))h.poops=[]});
-    keepPending();xtMemoDefs();DB.shopLay=d.shopLay||null;setTimeout(()=>{xtSync();xtRemind()},600);DB.letters=(d.letters||[]).filter(l=>!LGONE[l.id]).map(l=>Object.assign(l,LSTATE[l.id]||{},CLAIMED['l:'+l.id]?{claimed:true}:{}));DB.drops=(d.drops||[]).filter(x=>!PICKED.has(x.id));DB.notice=d.notice&&d.notice.t&&!(+d.notice.until&&Date.now()>+d.notice.until)?d.notice:null;DB.center=d.center||DB.center||null;DB.applies=d.applies||[];DB.rooms=d.rooms||DB.rooms||[];if(d.roompos)applyRoomPos(d.roompos);if(d.npc&&typeof d.npc==='object')DB.npc=d.npc;if(d.catDefs)applyCatDefs(d.catDefs);if(d.cats)applyCats(d.cats);if(Array.isArray(d.bbx)){DB.bbx=d.bbx;bbRegister()}applyRooms();DB.amail=+d.amail||0;setTimeout(updAdminBadge,0);DB.kuji=d.kuji||DB.kuji||null;DB.online=d.online||[];setTimeout(checkAdminGifts,600);DB.rank=d.rank||DB.rank||null;osLogin();pushCheckLater();setTimeout(noticePop,1200);DB.dbl=d.dbl||'';DB.adminId=d.adminId||'';DB.star=d.star||null;DB.xmas=d.xmas||null;DB.trades=Array.isArray(d.trades)?d.trades:(DB.trades||[]);if(typeof xcSync==='function')setTimeout(xcSync,0);if(typeof bgmSync==='function')setTimeout(bgmSync,0);DB.jobs=d.jobs||null;DB.thief=d.thief||null;setTimeout(jobPayCheck,1500);if(d.player){DB.starDone=+d.player.starDone||0;DB.xmasDone=+d.player.xmasDone||0}   // v2.29：後端找不到玩家（無痕、資料被換掉）時不要整個卡住
+    keepPending();xtMemoDefs();if(!SHOPLAY_AT||SHOPLAY_AT<t0)DB.shopLay=d.shopLay||null;setTimeout(()=>{xtSync();xtRemind()},600);DB.letters=(d.letters||[]).filter(l=>!LGONE[l.id]).map(l=>Object.assign(l,LSTATE[l.id]||{},CLAIMED['l:'+l.id]?{claimed:true}:{}));DB.drops=(d.drops||[]).filter(x=>!PICKED.has(x.id));DB.notice=d.notice&&d.notice.t&&!(+d.notice.until&&Date.now()>+d.notice.until)?d.notice:null;DB.center=d.center||DB.center||null;DB.applies=d.applies||[];DB.rooms=d.rooms||DB.rooms||[];if(d.roompos)applyRoomPos(d.roompos);if(d.npc&&typeof d.npc==='object')DB.npc=d.npc;if(d.catDefs)applyCatDefs(d.catDefs);if(d.cats)applyCats(d.cats);if(Array.isArray(d.bbx)){DB.bbx=d.bbx;bbRegister()}applyRooms();DB.amail=+d.amail||0;setTimeout(updAdminBadge,0);DB.kuji=d.kuji||DB.kuji||null;DB.online=d.online||[];setTimeout(checkAdminGifts,600);DB.rank=d.rank||DB.rank||null;osLogin();pushCheckLater();setTimeout(noticePop,1200);DB.dbl=d.dbl||'';DB.adminId=d.adminId||'';DB.star=d.star||null;DB.xmas=d.xmas||null;DB.trades=Array.isArray(d.trades)?d.trades:(DB.trades||[]);if(typeof xcSync==='function')setTimeout(xcSync,0);if(typeof bgmSync==='function')setTimeout(bgmSync,0);DB.jobs=d.jobs||null;DB.thief=d.thief||null;setTimeout(jobPayCheck,1500);if(d.player){DB.starDone=+d.player.starDone||0;DB.xmasDone=+d.player.xmasDone||0}   // v2.29：後端找不到玩家（無痕、資料被換掉）時不要整個卡住
     if(!d.player&&DB.me&&DB.me.houseId&&!d.houses.some(h=>h.id===DB.me.houseId))DB.me.houseId=null;   // 家不在島上了 → 可以重新蓋／加入
     setTimeout(announceLetters,0);setTimeout(updGuestBar,0);setTimeout(notePop,500);
     if(d.player&&DB.me){DB.me.code=d.player.code||DB.me.code;if(d.player.pin)DB.me.pin=d.player.pin;const ml=Array.isArray(d.player.mail)?d.player.mail:[];if(ml.length)claimMail(ml)}
@@ -5023,6 +5023,7 @@ const SHOP_STF={mgr:[265,0],clerk:[235,1],vegman:[240,2]};           // 站姿�
 const SHOP_DEF=[{id:'counter',k:'counter',x:250,y:930,s:1,m:0,z:0},{id:'bb',k:'bb',x:470,y:930,s:1,m:0,z:0},{id:'cons',k:'cons',x:600,y:930,s:1,m:0,z:0},{id:'clr',k:'clr',x:720,y:930,s:1,m:0,z:0},{id:'mao2',k:'mao2',x:860,y:930,s:1,m:0,z:0},{id:'veg',k:'veg',x:1030,y:930,s:1,m:0,z:0},{id:'mgr',k:'mgr',x:360,y:950,s:1,m:0,z:0},{id:'clerk',k:'clerk',x:560,y:950,s:1,m:0,z:0},{id:'vegman',k:'vegman',x:1210,y:950,s:1,m:0,z:0}];
 let SHOPED=null;   // 島主擺設中：{list,sel}
 const shopImgOf=o=>SHOP_IMGS[o.k]||(ITEMS[o.k]&&ITEMS[o.k].img)||`assets/item_${o.k}.webp`;
+let SHOPLAY_AT=0;   // v6.66：島主剛存好的擺設，之後才開始的同步不蓋掉（不然舊的同步回來會跳回原始版）
 function shopLayList(){return Array.isArray(DB.shopLay)&&DB.shopLay.length?DB.shopLay.map(o=>Object.assign({},o)):SHOP_DEF.map(o=>Object.assign({},o))}
 function shopLayOf(id){return (SHOPED?SHOPED.list:shopLayList()).find(o=>o.id===id)}
 function staffPos(i){const id=['mgr','clerk','vegman'][i],o=shopLayOf(id)||SHOP_DEF[6+i];return {x:o.x,y:o.y,h:SHOP_STF[o.k||id][0]*o.s}}
@@ -5075,7 +5076,7 @@ function shopPick(){const have=new Set(SHOPED.list.map(o=>o.k));
     const id=isFix?k:'d'+Math.random().toString(36).slice(2,9);
     const o={id,k,x:750,y:600,s:1,m:0,z:0};SHOPED.list.push(o);SHOPED.sel=id;closeModal();renderFloor();shopEdBar()}}
 async function shopEdSave(){const v=SHOPED.list.map(o=>({id:o.id,k:o.k,x:Math.round(o.x),y:Math.round(o.y),s:o.s,m:o.m?1:0,z:o.z||0}));
-  try{await adminCall('shopLay',{v});DB.shopLay=v;toast('毛二街擺好了 ✨');shopEdOff()}catch(e){toast(e.message||'存不起來，再試一次')}}
+  try{await adminCall('shopLay',{v});DB.shopLay=v;SHOPLAY_AT=Date.now();toast('毛二街擺好了 ✨');shopEdOff()}catch(e){toast(e.message||'存不起來，再試一次')}}
 // 店員會在店裡走來走去，過一陣子再走回原位（第 1 位在櫃檯後面來回）
 function staffWalk(){if(!home||home.id!==SHOP_ID||$('#home').classList.contains('hidden')||document.hidden||SHOPED)return;
   staffEls.forEach((el,i)=>{if(!el||!el.isConnected||el._busy||Math.random()<.45)return;const P=staffPos(i),cx=el._x==null?P.x:el._x,cy=el._y==null?P.y:el._y;let tx,ty;
@@ -9185,7 +9186,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v6.65';
+const APP_VER='v6.66';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
