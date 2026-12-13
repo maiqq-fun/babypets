@@ -1840,6 +1840,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .sheet .rtabs button:nth-child(5n+4){--t:#f1e8ff;--m:#dccbff;--e:#b09ae0}
 .sheet .rtabs button:nth-child(5n+5){--t:#ffe7dc;--m:#ffcdb8;--e:#e8a085}
 .sheet .rtabs button.on,.sheet .rtabs button:active{transform:translateY(3px)!important;box-shadow:0 1px 0 var(--e),0 2px 6px rgba(80,55,20,.12)!important}
+/* v6.51：盲盒店「抽一盒」改成立體圓鈕（白底、下面一層深色、按下去沉下去）；價錢做成小金幣膠囊 */
+.bbcard .buy{border-radius:999px;background:linear-gradient(#fffdf6,#fff1d2);color:#6b4a35;font-weight:800;padding:9px 18px;box-shadow:0 5px 0 #d8bb8a,0 8px 12px rgba(40,25,10,.25);transition:transform .08s,box-shadow .08s}
+.bbcard .buy:active{transform:translateY(3px);box-shadow:0 2px 0 #d8bb8a,0 4px 8px rgba(40,25,10,.2)}
+.bbcard .buy small{display:inline-block;margin-top:3px;font-size:12px;font-weight:700;opacity:1;background:#ffe39a;color:#7a4f10;border-radius:999px;padding:1px 9px 1px 5px;box-shadow:0 2px 0 #e0b04a}
 </style>
 </head>
 <body>
@@ -9096,7 +9100,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v6.50';
+const APP_VER='v6.51';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
