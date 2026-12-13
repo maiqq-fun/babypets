@@ -5063,7 +5063,7 @@ function shopEl(o){const st=SHOP_STF[o.k],b=document.createElement('button');
 function renderStaff(f,h){staffEls=[];const S=shopStage(),L=SHOPED?SHOPED.list:shopLayList();
   L.forEach(o=>{const b=shopEl(o);S.appendChild(b);if(SHOP_STF[o.k])staffEls[SHOP_STF[o.k][1]]=b});
   // v6.63：高價收購板掛在背景的牆上（原本的 #board 在毛二街是隱藏的，所以不見了）
-  const sb=document.createElement('div');sb.id='shopwant';sb.className='board wantb one';Object.assign(sb.style,{left:'17.4%',top:'26%',width:'25%',height:'22%',zIndex:'5'});S.appendChild(sb);wantBoard(sb,house(SHOP_ID));
+  const sb=document.createElement('div');sb.id='shopwant';sb.className='board wantb one';Object.assign(sb.style,{left:'17.4%',top:'26%',width:'25%',height:'22%',zIndex:'5',transform:'scale(.9)',transformOrigin:'50% 50%'});S.appendChild(sb);wantBoard(sb,house(SHOP_ID));
   if(SHOPED)bindShopEdit(S)}
 // ---- 島主擺設（只有島主看得到按鈕）----
 function shopEdOn(){if(!adminPw())return toast('只有島主可以擺設');SHOPED={list:shopLayList(),sel:null};renderFloor();shopEdBar()}
@@ -9245,7 +9245,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v6.74';
+const APP_VER='v6.75';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
