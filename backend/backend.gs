@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v115
+ * 毛很多 babypets 後端・整理版 v116
+ * v116：💼 毛孩打工紀錄＋「本週工作狂」排行榜：每班結算時記在毛孩身上（pet.wk：上班次數、累積時數、各地點幾班、加薪／收禮／遲到／翹班／被開除次數、闖禍次數與賠償、總共賺的錢）；本週上班時數進排行榜（rank.s.work），每週結算第 1～3 名寄零食 20／10／5 個到家裡信箱。
  * v115：🏠 NPC 豪宅：搬去外島時記住原本的房子 h.outFrom（NPC 住進那間）；島主改 NPC 家的佈置、毛孩（adminNpc，存 meta 'npc' 每間一欄 s<房子>＝{d:佈置,p:[[毛孩,名字]]}），getState 帶 npc。
  * v114：🏝️ 外島回來了（島主選）：adminMoveHouse req.out＝1 把家搬到外島（slot 100～199、冬眠），place3_ 不再把外島的家拉回小島；外島的家用 pick3 自己選小島空房子回來（冬眠結束重新計時）。🏰 升級豪宅不看等級，改成要有第二間民宿＋展示間＋農田。
  * v113：🏡 修「選好的家被搬走」：h.r3 存回試算表讀出來是文字 "0"（不在 NUM 裡），!o.r3 把選好的家當成還沒選 → 島主後台換房子時，選好的家被隨機丟到別的空房子（應該互換）、選好的人也能再選一次。r3 加進 NUM，判斷一律用 r3_(h)。
@@ -162,7 +163,8 @@ const OS_APP_ = 'd95f593b-a072-4dd2-a00c-a057b8467137';
 const PUSH_DAY_MAX_ = 10, PUSH_SAME_MS_ = HOUR_;
 const PUSH_QUEUE_ = ['gift','rank','notice','note','letter','mail'];   // 半夜發生的這幾種，早上 8 點再推
 const PUSH_ST_ = ['on','off','denied','home','na'], PUSH_GIFT_ = { coins: 80, tickets: 1 };
-const RANK_BOARDS_ = { coin: '💰財神爺欽點', poop: '💩專業鏟屎官', visit: '🚪社牛里長伯', pop: '🐾本週人氣王' };
+const RANK_BOARDS_ = { coin: '💰財神爺欽點', poop: '💩專業鏟屎官', visit: '🚪社牛里長伯', pop: '🐾本週人氣王', work: '💼本週工作狂' };
+const WORK_HOUR_ = 4, WORK_SNACK_ = 'fish', WORK_SNACK_N_ = [20, 10, 5];   // v116：每班 4 小時；工作狂獎勵＝小魚乾 20／10／5 個
 const RANK_REWARD_ = [{ coins: 1000, tickets: 1 }, { coins: 600, tickets: 0 }, { coins: 300, tickets: 0 }];   // v65：150/80/40 → 1000/600/300
 const POP_DAY_MAX_ = 5;
 const MISS_GAP_ = 5 * HOUR_, MISS_LONG_ = 2 * DAY_;
@@ -778,6 +780,11 @@ function rankSettle_(r) {
   Object.keys(RANK_BOARDS_).forEach(b => {
     win[b] = rankTop_(r.s[b], 3);
     win[b].forEach((w, i) => {
+      if (b === 'work') {   // v116：本週工作狂 → 零食（不給金幣）
+        const wp = pets.find(p => p.id === w.id); w.name = wp ? wp.name : '';
+        if (wp) put_('letters', { id: uid_(), to: 'h:' + wp.houseId, mem: P.filter(p => p.houseId === wp.houseId).map(p => p.id), title: `💼 ${wp.name} 拿到上週「本週工作狂」第 ${i + 1} 名`, body: `${wp.name} 上週工作很認真（${Math.round(w.v)} 小時），送你 ${WORK_SNACK_N_[i]} 個小魚乾當獎勵！`, at: now, coins: 0, tickets: 0, item: WORK_SNACK_, n: WORK_SNACK_N_[i], read: [], claimed: [], hidden: [] });
+        return;
+      }
       const rw = RANK_REWARD_[i], title = `🏆 上週排行榜「${RANK_BOARDS_[b]}」第 ${i + 1} 名`;
       const body = i === 0 ? `恭喜！這週你的名字旁會掛上「${RANK_BOARDS_[b]}」稱號 🎉` : '恭喜上榜，這週再接再厲！';
       const base = { id: uid_(), title: title, body: body, at: now, coins: rw.coins, tickets: rw.tickets, item: '', n: 0, read: [], claimed: [], hidden: [] };
@@ -2408,6 +2415,24 @@ function jobRoll_(trait, days) {
   }
   return s;
 }
+// v116：打工紀錄（記在毛孩身上 pet.wk）＋本週工作時數進排行榜
+function jobStat_(petId, code, earn, brk, place) {
+  const p = get_('pets', petId); if (!p) return;
+  const w = p.wk && typeof p.wk === 'object' ? p.wk : { n: 0, h: 0, pl: {}, g: 0, p: 0, l: 0, s: 0, f: 0, br: 0, brAmt: 0, earn: 0 };
+  w.pl = w.pl && typeof w.pl === 'object' ? w.pl : {};
+  if (code === 's') w.s = (Number(w.s) || 0) + 1;
+  else if (code === 'f') w.f = (Number(w.f) || 0) + 1;
+  else {
+    w.n = (Number(w.n) || 0) + 1; w.h = (Number(w.h) || 0) + WORK_HOUR_; w.earn = (Number(w.earn) || 0) + (Number(earn) || 0);
+    w.pl[place] = (Number(w.pl[place]) || 0) + 1;
+    if (code === 'g') w.g = (Number(w.g) || 0) + 1;
+    if (code === 'p') w.p = (Number(w.p) || 0) + 1;
+    if (code === 'l') w.l = (Number(w.l) || 0) + 1;
+  }
+  if (brk) { w.br = (Number(w.br) || 0) + 1; w.brAmt = (Number(w.brAmt) || 0) + (Number(brk.amt) || 0); }
+  p.wk = w; put_('pets', p);
+  if (code !== 's' && code !== 'f') rankAdd_('work', petId, WORK_HOUR_);
+}
 function jobLetter_(to, title, body) {
   put_('letters', { id: uid_(), to: to, title: title, body: body, at: Date.now(), coins: 0, tickets: 0, item: '', n: 0, read: [], claimed: [], hidden: [] });
 }
@@ -2562,6 +2587,7 @@ Object.assign(ACTIONS, {
         const last = paid === len, bonus = last && Number(c.days) >= 3 && len === Number(c.days) && !/[sf]/.test(res) ? JOB_BONUS_ : 0;
         const brk = code !== 's' && code !== 'f' ? jobBreak_(c.id + ':' + paid, req.playerId) : null;   // v80：闖禍要賠償
         out.push({ petId: c.petId, place: c.place, slot: Number(c.slot), day: dAdd_(c.from, paid - 1), code: code, coins: coins + bonus, bonus: bonus, gift: code === 'p' ? 1 : 0, last: last ? 1 : 0, days: Number(c.days), brk: brk });
+        try { jobStat_(c.petId, code, coins + bonus, brk, c.place); } catch (e) {}
         if (code === 'f') { const p = pets.find(x => x.id === c.petId); feed_(`🍪 ${p ? p.name : '毛孩'} 在${JOB_PLACE_NAME_[c.place]}偷吃餅乾，被開除了……`); }
       }
       if (paid !== (Number(c.paid) || 0)) c.paid = paid;
@@ -3386,7 +3412,7 @@ function honAdd_(wk, win, pets) {
   const m = honMeta_(), L = m.L;
   Object.keys(win).forEach(b => (win[b] || []).forEach((w, i) => {
     const e = { wk: wk, b: b, i: i, id: w.id, v: w.v };
-    if (b === 'pop') { const p = (pets || []).find(x => x.id === w.id); if (p) { e.hid = p.houseId; e.n = p.name; } }
+    if (b === 'pop' || b === 'work') { const p = (pets || []).find(x => x.id === w.id); if (p) { e.hid = p.houseId; e.n = p.name; } }
     if (!L.some(x => x.wk === wk && x.b === b && x.i === i)) L.push(e);
   }));
   put_('meta', m);
