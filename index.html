@@ -9238,7 +9238,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v6.71';
+const APP_VER='v6.72';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -9249,7 +9249,16 @@ function checkUpdate(){
   }).catch(()=>{})}
 setTimeout(checkUpdate,2000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
+// v6.72：一般房子也能右滑回小島（手指從左往右滑，跟毛二街、豪宅一樣）。在房子裡點東西、摸毛孩、拖擺設時不觸發
+(()=>{let sx=0,sy=0,st=0,on=false;
+  document.addEventListener('touchstart',e=>{on=false;const hm=$('#home');if(!hm||hm.classList.contains('hidden')||hm.classList.contains('shopmode')||hm.classList.contains('pkmode')||SHOPED)return;
+    const mv=$('#mhv');if(mv&&mv.style.display!=='none'&&getComputedStyle(mv).display!=='none')return;
+    if(e.target.closest('button,a,input,textarea,select,.pet,.it,.toy,.item,.mguest,.walker,.note,.sv,.board,.mzm,.actions,.hbar,#famtools,.cbtns,.top'))return;
+    if(e.touches.length!==1)return;const t=e.touches[0];sx=t.clientX;sy=t.clientY;st=Date.now();on=true},{passive:true,capture:true});
+  document.addEventListener('touchend',e=>{if(!on)return;on=false;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+    if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900&&home&&!SHOPED&&$('#home')&&!$('#home').classList.contains('edit')){const b=$('#back');if(b)b.click()}},{passive:true,capture:true})})();
 </script>
-<script src="mansion.js?v=6.71"></script>
+<script src="mansion.js?v=6.72">
+</script>
 </body>
 </html>
