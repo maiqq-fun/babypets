@@ -5053,6 +5053,7 @@ function shopStage(){const hm=$('#home');let v=$('#shopv');if(!v){v=document.cre
   const inner=$('#shopvi'),H=hm.clientHeight||560,W=Math.round(H*SHOP_W0/SHOP_H0);inner.style.width=W+'px';inner.style.height=H+'px';inner.innerHTML='';v.classList.toggle('edit',!!SHOPED);return inner}
 function shopEl(o){const st=SHOP_STF[o.k],b=document.createElement('button');
   b.className='sv noic'+(st?' staff':'')+(o.m?' wall':'')+(SHOPED&&SHOPED.sel===o.id?' sel':'');b.dataset.lid=o.id;
+  if(st)b.dataset.sk=['mgr','clerk','veg'][st[1]];
   b.innerHTML=`<img src="${esc(shopImgOf(o))}" alt="" onerror="this.style.display='none'">`+(st?`<span class="snm">${esc(SHOP_STAFF0[st[1]].name)}</span>`:'');
   if(st)Object.assign(b.style,{height:(st[0]*o.s/SHOP_H0*100)+'%'});else Object.assign(b.style,{width:((SHOP_BASE[o.k]||120)*o.s/SHOP_W0*100)+'%'});
   Object.assign(b.style,spos(o.x,o.y),{zIndex:Math.round(o.y)+(o.z||0)});
@@ -5108,6 +5109,11 @@ function staffWalk(){if(!home||home.id!==SHOP_ID||$('#home').classList.contains(
     el.style.transition=`left ${dur}s linear,top ${dur}s linear`;el.style.zIndex=Math.round(ty);Object.assign(el.style,spos(tx,ty));
     setTimeout(()=>{el._busy=0;el.classList.remove('walking');if(!el._away)el.classList.remove('flip');el.style.zIndex=Math.round(ty)},dur*1000)})}
 setInterval(staffWalk,4000);
+// v6.77：店員走路時換成走路的 4 張圖（跟島民中心的旅客一樣），站住就換回站姿
+function shopWalkTick(){document.querySelectorAll('#shopvi .sv.staff[data-sk]').forEach(el=>{const sk=el.dataset.sk,im=el.querySelector(':scope>img');if(!im)return;
+  if(el.classList.contains('walking')){el._wf=((el._wf||0)%4)+1;const u=`assets/shop2/npc_${sk}_walk${el._wf}.webp`;if(im.getAttribute('src')!==u)im.src=u}
+  else{const u=`assets/shop2/npc_${sk}_stand.webp`;if(im.getAttribute('src')!==u)im.src=u}})}
+setInterval(()=>{if(!document.hidden)shopWalkTick()},166);
 const VEG_SAY=['新鮮蔬菜剛到喔！','要買種子跟肥料找我～','菜收來是半價的，記得喔','早上澆水，中午就長大！','今天的番茄超甜的！'];
 function staffTap(i){if(i===2){const el=staffEls[2];if(el&&el.isConnected)staffSay(2,VEG_SAY[Math.floor(Math.random()*VEG_SAY.length)]);return vegMenu()}const st=shopStaffList(house(SHOP_ID))[i]||SHOP_STAFF0[0],el=staffEls[i];
   if(el&&st.img2){const im=el.querySelector('img');im.src=st.img2;clearTimeout(el._t);el._t=setTimeout(()=>{if(im.isConnected)im.src=st.img||SHOP_STAFF0[0].img},2600)}
@@ -9245,7 +9251,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v6.76';
+const APP_VER='v6.77';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
