@@ -1832,6 +1832,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .irows .bar{align-self:flex-start}.islebtn.wood{border:0;border-radius:0;background:none;box-shadow:none;padding:0;width:13%;aspect-ratio:480/184;display:block;color:#7a4a2a;opacity:.88;filter:drop-shadow(0 2px 2px rgba(80,50,20,.22))}.islebtn.wood>img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}.islebtn.wood>span{position:absolute;left:38%;right:8%;top:50%;transform:translateY(-52%);text-align:center;font-size:clamp(8px,2vw,10px);font-weight:900;letter-spacing:0}.islebtn.wood:active{transform:translate(-50%,-47%)}
 .islebtn.wood::before{content:"";position:absolute;left:-35%;right:-35%;top:-330%;bottom:-5%}   /* v6.43：點擊範圍蓋到上面的船（看得到的船也能點） */
 .irows{pointer-events:none!important}.irows>*{pointer-events:auto}   /* v6.43：天色列是整排透明的框，會擋住船和字牌；空白處讓點擊穿過去 */
+/* v6.50：排行榜分類按鈕改成立體圓鈕（每顆一個顏色，下面一層深色；按下去往下沉） */
+.sheet .rtabs button{background:linear-gradient(var(--t),var(--m))!important;border:0!important;border-radius:999px!important;box-shadow:0 4px 0 var(--e),0 6px 10px rgba(80,55,20,.18)!important;color:#6b4a35!important;font-weight:700!important;padding:9px 14px!important;transform:none!important;transition:transform .08s,box-shadow .08s}
+.sheet .rtabs button:nth-child(5n+1){--t:#fff3cc;--m:#ffe393;--e:#e0b04a}
+.sheet .rtabs button:nth-child(5n+2){--t:#e4f8ec;--m:#c4eed6;--e:#8fcaa6}
+.sheet .rtabs button:nth-child(5n+3){--t:#e3f1ff;--m:#bfe0ff;--e:#8cbde6}
+.sheet .rtabs button:nth-child(5n+4){--t:#f1e8ff;--m:#dccbff;--e:#b09ae0}
+.sheet .rtabs button:nth-child(5n+5){--t:#ffe7dc;--m:#ffcdb8;--e:#e8a085}
+.sheet .rtabs button.on,.sheet .rtabs button:active{transform:translateY(3px)!important;box-shadow:0 1px 0 var(--e),0 2px 6px rgba(80,55,20,.12)!important}
 </style>
 </head>
 <body>
@@ -9088,7 +9096,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v6.49';
+const APP_VER='v6.50';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
