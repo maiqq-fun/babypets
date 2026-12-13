@@ -252,6 +252,9 @@ const WPT={};function wpTile(k,im){if(WPT[k])return WPT[k];const dx=WPP[k]||0,w=
 // v6.11：圖載不到會再試 2 次；還是失敗就不記住（下次重畫再載），並記 TEXMISS 讓 paint 等一下重畫（不然 JPEG 透明的地方會變一片黑）
 const FGEO=/^f2_(15|17|18|25|26|28|29|30|31|32|53|58|59|63|64|65)$/;   // v6.31：格子磁磚地板透視放輕（八角磚、方格磚的線原本會歪成斜的）
 const TEX={};let TEXMISS=0;function tex(k){return TEX[k]||(TEX[k]=new Promise(ok=>{let n=0;const go=()=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>{if(++n<3)return setTimeout(go,800*n);delete TEX[k];TEXMISS++;ok(null)};im.src=img(k)+(n?(img(k).includes('?')?'&':'?')+'r='+n:'')};go()}))}
+// v6.89：天花板統一光影（所有款式同一套，不管顏色材質）：上方稍暗、靠牆交界稍亮，交界處加一圈環境陰影
+function ceilLight(g,x0,ww){let q=g.createLinearGradient(0,0,0,CH);q.addColorStop(0,'rgba(50,32,18,.2)');q.addColorStop(.55,'rgba(50,32,18,.04)');q.addColorStop(1,'rgba(255,246,232,.16)');g.fillStyle=q;g.fillRect(x0,0,ww,CH);
+  q=g.createLinearGradient(0,CH-22,0,CH);q.addColorStop(0,'rgba(50,30,15,0)');q.addColorStop(1,'rgba(50,30,15,.2)');g.fillStyle=q;g.fillRect(x0,CH-22,ww,22)}
 async function paint(fi){const F=M.F[fi],cv=F.cv,g=cv.getContext('2d'),Wd=W(F),SPS=spaces(F),miss0=TEXMISS,pid=F.pid=(F.pid||0)+1;if(cv.width!==Wd)cv.width=Wd;if(cv.height!==H)cv.height=H;cv.style.width=Wd+'px';cv.style.height=H+'px';g.fillStyle='#e9d6bd';g.fillRect(0,0,Wd,H);   // v6.11：先鋪底色（圖沒載到也不會黑一片）
   const XT=document.createElement('canvas'),XB=document.createElement('canvas');XT.width=XB.width=Wd;XT.height=XB.height=EXH;const gt=XT.getContext('2d'),gb=XB.getContext('2d');   // 縮小時天花板往上、地板往下接著鋪（同一個花樣）
   for(let i=0;i<F.r.length;i++){const z=F.r[i],x0=i*RW,x1=x0+RW,ww=RW,sp=SPS.find(q=>i>=q.a&&i<=q.b),vc=(sp.a+sp.b+1)*RW/2;g.save();g.beginPath();g.rect(x0,0,ww,H);g.clip();
@@ -275,7 +278,7 @@ async function paint(fi){const F=M.F[fi],cv=F.cv,g=cv.getContext('2d'),Wd=W(F),S
       if(tb){const pb=g.createPattern(tb,'repeat-x');pb.setTransform(new DOMMatrix([WS,0,0,WS,0,yb]));g.fillStyle=pb;g.fillRect(x0,yb,ww,FY+2-yb)}}
     (FGEO.test(z.f||DEF.f)?strip(tf,FY,H,1.1,.85,false,.1):strip(tf,FY,H,1.1,.6,false));if(/^c_wd/.test(z.c||''))strip(tc,0,CH,1.1,.8,true,.12);else strip(tc,0,CH,1.1,.38,true);   // v6.26：木頭天花板（格子、直板）透視放輕，格子不會扭成斜線
     let gr=g.createLinearGradient(0,CH,0,CH+60);gr.addColorStop(0,'rgba(90,50,20,.25)');gr.addColorStop(1,'rgba(90,50,20,0)');g.fillStyle=gr;g.fillRect(x0,CH,ww,60);
-    gr=g.createLinearGradient(0,0,0,CH);gr.addColorStop(0,'rgba(90,50,20,.18)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(x0,0,ww,CH);g.fillStyle='rgba(90,50,20,.18)';g.fillRect(x0,CH-2,ww,3);
+    ceilLight(g,x0,ww);g.fillStyle='rgba(90,50,20,.18)';g.fillRect(x0,CH-2,ww,3);
     gr=g.createLinearGradient(0,FY,0,H);gr.addColorStop(0,'rgba(80,40,10,.22)');gr.addColorStop(.25,'rgba(80,40,10,0)');gr.addColorStop(1,'rgba(255,240,220,.12)');g.fillStyle=gr;g.fillRect(x0,FY,ww,H-FY);g.fillStyle='rgba(80,40,10,.25)';g.fillRect(x0,FY,ww,4);
     g.restore()}
   try{gt.fillStyle='rgba(90,50,20,.18)';gt.fillRect(0,0,Wd,EXH);gb.fillStyle='rgba(255,240,220,.12)';gb.fillRect(0,0,Wd,EXH);[['xt',XT],['xb',XB]].forEach(([c,X])=>{let d=F[c];if(!d){d=F[c]=document.createElement('div');d.style.cssText='position:absolute;left:0;pointer-events:none;background-repeat:no-repeat;background-position:left '+(c==='xb'?'top;top:'+H+'px':'bottom');F.div.insertBefore(d,F.div.firstChild)}d.style.width=Wd+'px';d.style.backgroundSize=Wd+'px '+EXH+'px';d.style.backgroundImage=`url(${X.toDataURL('image/jpeg',.88)})`;X.width=X.height=0});extH()}catch(e){}
