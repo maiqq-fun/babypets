@@ -5016,7 +5016,7 @@ function staffWalk(){if(!home||home.id!==SHOP_ID||$('#home').classList.contains(
     setTimeout(()=>{el._busy=0;el.classList.remove('walking');if(!el._away)el.classList.remove('flip');el.style.zIndex=1100},dur*1000)})}
 setInterval(staffWalk,4000);
 const VEG_SAY=['新鮮蔬菜剛到喔！','要買種子跟肥料找我～','菜收來是半價的，記得喔','早上澆水，中午就長大！','今天的番茄超甜的！'];
-function staffTap(i){if(i===2){const el=staffEls[2];if(el&&el.isConnected)staffSay(2,VEG_SAY[Math.floor(Math.random()*VEG_SAY.length)]);return vegSheet()}const st=shopStaffList(house(SHOP_ID))[i]||SHOP_STAFF0[0],el=staffEls[i];
+function staffTap(i){if(i===2){const el=staffEls[2];if(el&&el.isConnected)staffSay(2,VEG_SAY[Math.floor(Math.random()*VEG_SAY.length)]);return vegMenu()}const st=shopStaffList(house(SHOP_ID))[i]||SHOP_STAFF0[0],el=staffEls[i];
   if(el&&st.img2){const im=el.querySelector('img');im.src=st.img2;clearTimeout(el._t);el._t=setTimeout(()=>{if(im.isConnected)im.src=st.img||SHOP_STAFF0[0].img},2600)}
   staffSay(i);staffMenu(i)}
 function staffSay(i,text){const el=staffEls[i];if(!el||!el.isConnected)return;const st=shopStaffList(house(SHOP_ID))[i]||{};
@@ -5027,6 +5027,12 @@ function staffMenu(i){document.querySelectorAll('.petmenu').forEach(m=>m.remove(
   const m=document.createElement('div');m.className='petmenu';Object.assign(m.style,hp(clamp(P.x,150,700),P.y-P.h-60));
   m.innerHTML=`<div class="pm-h"><b>${esc(st.name)}</b><span class="tr">毛二街店員</span></div><div class="pm-b"><button data-a="buy">🛍️ 買東西</button><button data-a="sell">💰 賣東西</button>${isMgr(SHOP_ID)||adminPw()?'<button data-a="mgr">👔</button>':''}</div>`;
   m.onclick=e=>{const b=e.target.closest('button');if(!b)return;m.remove();if(b.dataset.a==='mgr')return shopMgrSheet('staff');tradeSheet(b.dataset.a)};
+  $('#floor').appendChild(m);setTimeout(()=>document.addEventListener('click',function c(ev){if(!m.contains(ev.target)){m.remove();document.removeEventListener('click',c)}}),0)}
+// v6.56：點菜叔只在他頭上跳兩顆按鈕（買種子／賣菜），不開整個畫面、不要工作證
+function vegMenu(){document.querySelectorAll('.petmenu').forEach(m=>m.remove());const P=STAFF_POS[2];
+  const m=document.createElement('div');m.className='petmenu vegmenu';Object.assign(m.style,hp(clamp(P.x,150,700),P.y-P.h-60));
+  m.innerHTML='<div class="pm-b"><button data-a="seed">🌱 買種子</button><button data-a="crop">🥬 賣菜</button></div>';
+  m.onclick=e=>{const b=e.target.closest('button');if(!b)return;m.remove();if(b.dataset.a==='seed')return shopSheet('seed');tradeSheet('sell','crop')};
   $('#floor').appendChild(m);setTimeout(()=>document.addEventListener('click',function c(ev){if(!m.contains(ev.target)){m.remove();document.removeEventListener('click',c)}}),0)}
 setInterval(()=>{if(!home||!isShopH(house(home.id))||$('#home').classList.contains('hidden')||document.hidden||!$('#modal').classList.contains('hidden'))return;
   if(Math.random()<.35){const n=staffEls.filter(Boolean).length;if(n)staffSay(Math.floor(Math.random()*n))}},8000);
@@ -9103,7 +9109,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v6.55';
+const APP_VER='v6.56';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
