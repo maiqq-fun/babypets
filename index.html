@@ -890,7 +890,7 @@ img{-webkit-user-drag:none}
 .counter{position:absolute;transform:translate(-50%,-100%);border:0;background:none;padding:0;cursor:pointer}
 .counter img{display:block;width:100%;pointer-events:none;filter:drop-shadow(0 6px 4px rgba(60,35,15,.25))}
 .placing .staff,.placing .counter{pointer-events:none}
-.shopdeco{position:absolute;transform:translate(-50%,-100%);pointer-events:none}.shopdeco img{display:block;width:100%;filter:drop-shadow(0 6px 4px rgba(60,35,15,.25))}
+.shopdeco{position:absolute;transform:translate(-50%,-100%);pointer-events:none}button.shopdeco{border:0;background:none;padding:0;cursor:pointer;pointer-events:auto}.shopdeco img{display:block;width:100%;filter:drop-shadow(0 6px 4px rgba(60,35,15,.25))}
 .cstage.placing .toy,.cstage.placing .f2hint,.cstage.placing .rentjar{pointer-events:none}
 .si s{color:#b0a090}
 .tm .ic img.stf{width:34px;height:42px;object-fit:contain;display:block}
@@ -5003,7 +5003,7 @@ function renderStaff(f,h){staffEls=[];
     Object.assign(b.style,hp(CONS_POS.x,CONS_POS.y),{width:(CONS_POS.w/RW*100)+'%',zIndex:CONS_POS.y});b.onclick=e=>{e.stopPropagation();if(placing)return;consSheet()};f.appendChild(b)}
   const c=document.createElement('button');c.className='counter noic';c.setAttribute('aria-label','櫃檯');c.innerHTML='<img src="assets/shop2/shop_counter.webp" alt="">';
   Object.assign(c.style,hp(COUNTER.x,COUNTER.y),{width:(COUNTER.w/RW*100)+'%',zIndex:COUNTER.y});c.onclick=e=>{e.stopPropagation();if(placing)return;staffTap(0)};f.appendChild(c);
-  {const m=document.createElement('div');m.className='shopdeco noic';m.innerHTML='<img src="assets/shop2/shop_mao2.webp" alt="">';Object.assign(m.style,hp(SHOP_MAO2.x,SHOP_MAO2.y),{width:(SHOP_MAO2.w/RW*100)+'%',zIndex:SHOP_MAO2.y});f.appendChild(m);
+  {const m=document.createElement('button');m.className='shopdeco noic';m.setAttribute('aria-label','二手選物');m.innerHTML='<img src="assets/shop2/shop_mao2.webp" alt="">';Object.assign(m.style,hp(SHOP_MAO2.x,SHOP_MAO2.y),{width:(SHOP_MAO2.w/RW*100)+'%',zIndex:SHOP_MAO2.y});m.onclick=e=>{e.stopPropagation();if(placing)return;tradeSheet('buy')};f.appendChild(m);
    const v=document.createElement('div');v.className='shopdeco noic';v.innerHTML='<img src="assets/shop2/shop_veg.webp" alt="">';Object.assign(v.style,hp(SHOP_VEG.x,SHOP_VEG.y),{width:(SHOP_VEG.w/RW*100)+'%',zIndex:SHOP_VEG.y});f.appendChild(v)}
   const bb=document.createElement('button');bb.className='bbshelf noic';bb.setAttribute('aria-label','盲盒櫃');bb.innerHTML='<img src="assets/shop2/shop_blindbox.webp" alt="">';
   Object.assign(bb.style,hp(BBSHELF.x,BBSHELF.y),{width:(BBSHELF.w/RW*100)+'%',zIndex:BBSHELF.y});bb.onclick=e=>{e.stopPropagation();if(placing)return;bbShop()};f.appendChild(bb)}
@@ -6749,7 +6749,7 @@ const bbId=(sid,i)=>`bb${sid}_${String(i+1).padStart(2,'0')}`;
 // v2.86：圖片偶爾沒載到（網路斷一下）會變成破圖：自動重抓兩次，還是不行就先藏起來，不顯示破圖
 function imgRetry(im){const n=+(im.dataset.rt||0);if(n>=2){im.style.visibility='hidden';return}im.dataset.rt=n+1;const u=im.src.replace(/([?&])rt=\d+/,'').replace(/[?&]$/,'');setTimeout(()=>{im.src=u+(u.includes('?')?'&':'?')+'rt='+(n+1)},600*(n+1))}
 const bbImg=(sid,i)=>{const S=bbSer(sid);return S&&Array.isArray(S.img)&&S.img[i]?S.img[i]:`assets/${bbId(sid,i)}.webp${(sid===46&&(i===3||i===4))||(sid===45&&i>=1&&i<=3)?'?v=3':sid>=29&&sid<=48?'?v=2':''}`};   // v3.20：29～48 重切過（被切到的耳朵、邊邊補回來），讓手機重抓
-const bbBox=sid=>{const S=bbSer(sid);return S&&S.box?S.box:`assets/bb${sid}_box.webp${[3,4,5,7,9].includes(+sid)?'?v=7':''}`};   // v6.46：3、4、5、7、9 盒子重做，?v=7 讓手機重抓
+const bbBox=sid=>{const S=bbSer(sid);return S&&S.box?S.box:`assets/bb${sid}_box.webp?v=8`};   // v6.46：3、4、5、7、9 盒子重做，?v=7 讓手機重抓
 function bbRegister(){bbAll().filter(S=>!S.off).forEach(S=>S.f.forEach((n,i)=>{if((S.x||[]).includes(i))return;ITEMS[bbId(S.id,i)]={name:n,emo:'🎁',kind:'fig',price:0,img:bbImg(S.id,i),bb:S.id}}))}
 bbRegister();
 const bbOn=()=>bbAll().filter(S=>!S.off).sort((a,b)=>b.id-a.id);   // v2.33：新的系列排前面
@@ -9100,7 +9100,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v6.51';
+const APP_VER='v6.53';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
