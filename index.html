@@ -9187,7 +9187,7 @@ function xtMenu(h,fl){const fam=isFamily(h.id),x=h.xt,lv=+x.lv||0,fin=xtNow()>=X
   document.querySelectorAll('[data-xf]').forEach(b=>b.onclick=async()=>{const f=+b.dataset.xf;if(f===fl)return;const p=xtFind(h,f);if(!p)return toast('那裡已經擺滿了，先收一些玩具吧');closeModal();await xtPlace(h,f,p[0],p[1]);toast('聖誕樹搬好了')});
   if($('#xtpk'))$('#xtpk').onclick=()=>xtShoot(h,true)}
 // 不是家人：放大看
-function xtView(h){openModal(`<h3>${esc(h.name)}的聖誕樹</h3><div class="xtbig"><div class="xtbox"><img class="xtt" src="assets/xt_tree.webp" alt=""><div class="xtdl">${xtDecoHTML(h.xt.d)}</div></div></div><div class="row2"><button data-close class="primary">好漂亮</button></div>`)}
+function xtView(h){openModal(`<h3>${esc(h.name)}的聖誕樹</h3><div class="xtbig" style="overflow:hidden;max-height:58vh;padding-top:10px"><div class="xtbox" style="width:min(62vw,300px,calc(58vh * 0.6272));height:auto;max-width:none;aspect-ratio:700/1116"><img class="xtt" src="assets/xt_tree.webp" alt=""><div class="xtdl">${xtDecoHTML(h.xt.d)}</div></div></div><div class="row2"><button data-close class="primary">好漂亮</button></div>`)}
 // ---------- 佈置（像換裝：拖、縮放、旋轉） ----------
 function xtDecorate(h){if(!isFamily(h.id))return;const me=DB.me.id,lv=+h.xt.lv||0,orig=JSON.parse(JSON.stringify(h.xt.d||[]));let D=JSON.parse(JSON.stringify(orig)),SEL=-1,TAB='o';
   const cnt=(L,k,mine)=>L.filter(d=>d.k===k&&(!mine||d.p===me)).length;
@@ -9287,7 +9287,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v6.82';
+const APP_VER='v6.83';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
