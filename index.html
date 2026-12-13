@@ -4343,7 +4343,7 @@ function nbEdit(k){if(!window.MH||!MH.nbBox)return toast('豪宅程式還沒載�
     <div class="row2"><button id="nbcan">← 佈告欄列表</button><button class="primary" id="nbok">儲存</button></div>${has?'<div class="row2"><button id="nbreset">恢復原本的位置</button></div>':''}`);
   const box=$('#nbe'),bd=$('#nbb'),inn=$('#nbin');
   const draw=()=>{Object.assign(bd.style,{left:B[0]*100+'%',top:B[1]*100+'%',width:(B[2]-B[0])*100+'%',height:(B[3]-B[1])*100+'%'});const r=box.getBoundingClientRect(),bw=(B[2]-B[0])*r.width,NF=bw/360,bh=(B[3]-B[1])*r.height/NF;
-    Object.assign(inn.style,{width:'360px',height:bh+'px',transform:`scale(${NF})`});inn.innerHTML=MH.nbNotes(T.slice(0,N).map((t,i)=>({text:t,by:W[i],color:C[i]})));MH.nbLay(inn,360,bh)};
+    Object.assign(inn.style,{width:'360px',height:bh+'px',transform:`scale(${NF})`});inn.innerHTML=MH.nbNotes(T.slice(0,N).map((t,i)=>({text:t,by:W[i],color:C[i]})));MH.nbLay(inn,360,bh);inn.querySelectorAll('.note').forEach(el=>{const cw=parseFloat(el.style.width),ch=parseFloat(el.style.height);el.style.setProperty('font-size',(cw*.19).toFixed(1)+'px','important');el.style.setProperty('padding',`${(ch*.13).toFixed(1)}px ${(cw*.1).toFixed(1)}px ${(ch*.1).toFixed(1)}px`,'important')})};   // v6.79：預覽的字放大、上方留白縮小（字比較看得到）
   const im=box.querySelector('img');if(im.complete)draw();else im.onload=draw;
   const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
   const drag=(t,fn)=>{t.onpointerdown=ev=>{ev.preventDefault();ev.stopPropagation();const r=box.getBoundingClientRect(),sx=ev.clientX,sy=ev.clientY,st=B.slice();
@@ -9285,7 +9285,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v6.78';
+const APP_VER='v6.79';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
