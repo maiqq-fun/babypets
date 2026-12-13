@@ -2407,8 +2407,8 @@ function rewearHome(pid){if(!home)return;const r=home.pets.find(x=>x.id===pid),p
 function shopCloset(){const h=myHouse(),ps=h?petsOf(h.id):[];if(!h)return toast('有家之後才能買衣服喔');if(!ps.length)return toast('家裡還沒有毛孩，先新增一隻吧');closetSheet(ps[0].id,'head',{shop:true})}
 // ---------- 🏆 排行榜 ----------
 const RB={coin:{t:'💰財神爺欽點',d:'這週撿最多錢的人',u:v=>'$'+v.toLocaleString()},poop:{t:'💩專業鏟屎官',d:'這週清最多便便的人',u:v=>v+' 坨'},
-  visit:{t:'🚪社牛里長伯',d:'這週去最多家串門子的人（每天每家算 1 次）',u:v=>v+' 家次'},pop:{t:'🐾本週人氣王',d:'這週最受朋友疼愛的毛孩（別家的朋友來摸、餵、請零食才算，自己家人摸不算；每位朋友每天對同一隻最多 5 分）',u:v=>v+' 分'},
-  help:{t:'🙋熱心好厝邊',d:'幫旅客完成最多委託的人',u:v=>v+' 件'}};let helpMode='all';
+  visit:{t:'🚪社牛里長伯',d:'這週去最多家串門子的人（每天每家算 1 次）',u:v=>v+' 家次'},
+  help:{t:'🙋熱心好厝邊',d:'幫旅客完成最多委託的人',u:v=>v+' 件'},pop:{t:'🐾本週人氣王',d:'這週最受朋友疼愛的毛孩（別家的朋友來摸、餵、請零食才算，自己家人摸不算；每位朋友每天對同一隻最多 5 分）',u:v=>v+' 分'}};let helpMode='all';
 // v3.41：🏅 個人榮譽榜（後端 v81 honors：每週排行前三名的紀錄）
 let HON=null;
 function honorBook(pid){pid=pid||(DB.me&&DB.me.id);if(!pid)return;const p0=(DB.players||[]).find(x=>x.id===pid)||(DB.me&&DB.me.id===pid?DB.me:null),hid=p0&&p0.houseId,nick=nickOf(pid);
