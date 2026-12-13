@@ -890,6 +890,7 @@ img{-webkit-user-drag:none}
 .counter{position:absolute;transform:translate(-50%,-100%);border:0;background:none;padding:0;cursor:pointer}
 .counter img{display:block;width:100%;pointer-events:none;filter:drop-shadow(0 6px 4px rgba(60,35,15,.25))}
 .placing .staff,.placing .counter{pointer-events:none}
+.shopdeco{position:absolute;transform:translate(-50%,-100%);pointer-events:none}.shopdeco img{display:block;width:100%;filter:drop-shadow(0 6px 4px rgba(60,35,15,.25))}
 .cstage.placing .toy,.cstage.placing .f2hint,.cstage.placing .rentjar{pointer-events:none}
 .si s{color:#b0a090}
 .tm .ic img.stf{width:34px;height:42px;object-fit:contain;display:block}
@@ -4932,7 +4933,7 @@ async function takePhoto(){
 
 document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&!t.dataset.fb&&/googleusercontent/.test(t.src)){t.dataset.fb=1;t.src='assets/pet_head_other.webp'}},true);
 // ================= 🛍️ 毛二街（二手店・v1.56） =================
-const CONS_POS={x:429,y:999,w:135},COUNTER={x:4,y:1001,w:165},BBSHELF={x:304,y:994,w:125},SHOP_MAO2={x:169,y:998,w:135},SHOP_VEG={x:694,y:985,w:150},STAFF_POS=[{x:110,y:800,h:320},{x:370,y:840,h:280},{x:640,y:820,h:300}];   // v6.48：左到右一排（櫃檯、二手選物、盲盒、寄賣、出清、菜叔）
+const CONS_POS={x:534,y:1150,w:112},COUNTER={x:129,y:1150,w:254},BBSHELF={x:424,y:1150,w:104},SHOP_MAO2={x:314,y:1150,w:112},SHOP_VEG={x:772,y:1150,w:140},STAFF_POS=[{x:200,y:1120,h:320},{x:400,y:1130,h:280},{x:640,y:1140,h:300}];   // v6.48：左到右一排（櫃檯、二手選物、盲盒、寄賣、出清、菜叔）
 const STAFF_SAY=['歡迎光臨毛二街！','今天有新貨喔～','用不到的玩具可以拿來賣','撿便宜要趁早！','這件超划算的啦','收購、賣出都是半價喔'];
 function shopMgrs(){const s=house(SHOP_ID);return s&&Array.isArray(s.mgr)?s.mgr.map(String):[]}
 function isMgr(hid){return !!(DB.me&&isShopH(house(hid))&&shopMgrs().includes(DB.me.id))}
@@ -4997,7 +4998,7 @@ function renderStaff(f,h){staffEls=[];
 // 店員會在店裡走來走去，過一陣子再走回原位（第 1 位在櫃檯後面來回）
 function staffWalk(){if(!home||home.id!==SHOP_ID||$('#home').classList.contains('hidden')||document.hidden)return;
   staffEls.forEach((el,i)=>{if(!el||!el.isConnected||el._busy||Math.random()<.45)return;const P=STAFF_POS[i]||STAFF_POS[0],cx=el._x==null?P.x:el._x,cy=el._y==null?P.y:el._y;let tx,ty;
-    if(el._away&&Math.random()<.6){tx=P.x;ty=P.y;el._away=0}else if(i===0){tx=270+Math.random()*320;ty=P.y;el._away=1}else{tx=140+Math.random()*560;ty=800+Math.random()*60;el._away=1}
+    if(el._away&&Math.random()<.6){tx=P.x;ty=P.y;el._away=0}else if(i===0){tx=270+Math.random()*320;ty=P.y;el._away=1}else{tx=140+Math.random()*560;ty=1090+Math.random()*50;el._away=1}
     const d=Math.hypot(tx-cx,ty-cy);if(d<30)return;const dur=d/110;el._busy=1;el._x=tx;el._y=ty;el.classList.toggle('flip',tx<cx);el.classList.add('walking');
     el.style.transition=`left ${dur}s linear,top ${dur}s linear`;el.style.zIndex=1100;Object.assign(el.style,hp(tx,ty));
     setTimeout(()=>{el._busy=0;el.classList.remove('walking');if(!el._away)el.classList.remove('flip');el.style.zIndex=1100},dur*1000)})}
@@ -5036,7 +5037,7 @@ async function shopBuyBg(x,pr,nm,clr){let err=null;
   if(clr){const s=house(SHOP_ID),it=s&&(s.clr||[]).find(y=>y.id===x.id);if(it&&/買走/.test(err.message))it.sold=1;else if(it)it.sold=0;if($('#clrsh'))clrSheet()}
   if($('#sheet')&&/毛二街/.test(($('#sheet h3')||{}).textContent||''))keepScroll(()=>tradeSheet());if(ONLINE)sync(true)}
 // ---------- v2.81：出清籃（二手架擠下來的貨，每天換一批 6 樣，二手價的 1/4；後端 v72） ----------
-const CLR_POS={x:564,y:1029,w:130};   // v6.48：出清區
+const CLR_POS={x:646,y:1150,w:108};   // v6.49：出清區，櫃檯跟展示櫃同寬（254）
 const clrList=s=>(s&&Array.isArray(s.clr)?s.clr:[]).filter(x=>x&&(x.t==='acc'?ACC[x.item]:x.t==='cab'?SHOW_CABS[x.item]:x.t==='w'?wDef(x.item):ITEMS[x.item]));
 const clrPrice=x=>Math.max(1,Math.round(shopPrice(x.t,x.item)/4));
 function clrSheet(){if(!needMe())return;const s=house(SHOP_ID);if(!s)return toast('毛二街還在裝潢中');const g=DB.game,coins=g.coins||0,mh=myHouse(),own=mh?accOwn(mh.id):new Set(),L=clrList(s);
@@ -9087,7 +9088,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v6.48';
+const APP_VER='v6.49';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
