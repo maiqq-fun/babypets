@@ -1866,6 +1866,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .colt img{width:100%;height:100%;object-fit:contain}.colt.half{opacity:.35}.colt.off img{filter:brightness(0)}
 .colbub{position:fixed;z-index:99995;background:#fffdf6;border-radius:12px;padding:8px 10px;box-shadow:0 4px 12px rgba(0,0,0,.2);font-size:12px;color:#6b4a2b;max-width:60vw}
 .colbub b{display:block;margin-bottom:2px}.colbub i{font-style:normal;color:#a58a73}
+.vsi{height:1.6em;width:auto;vertical-align:-.35em;margin-right:2px}
+.vqbox{background:var(--c-card,#fff);border-radius:16px;padding:14px;text-align:center;margin-top:10px}.vqtop{display:flex;gap:12px;align-items:center;justify-content:center;text-align:left}.vqtop img{width:84px;height:auto}.vqtop small{display:block;color:var(--soft,#A58A73)}
 </style>
 </head>
 <body>
@@ -2314,7 +2316,8 @@ const accT=b=>`translate(-50%,-50%) perspective(260px) rotate(${b.r||0}deg) rota
 function wearHTML(p,only){const w=p.wear||{};let o='';SLOTS3.forEach(s=>{const id=w[s];if(!id||!ACC[id]||(only&&only!==s&&only!=='all'))return;const b=accBox(p,s,id);
   o+=`<img class="acc a-${s}" data-s="${s}" src="${accImg(id)}" alt="" style="left:${b.x}%;top:${b.y}%;width:${b.w}%;transform:${accT(b)}">`});return o?`<div class="wear">${o}</div>`:''}
 const accOwn=hid=>new Set((house(hid)||{}).acc||[]);
-const accLeft=hid=>Object.keys(ACC).filter(id=>!accOwn(hid).has(id));
+Object.assign(ACC,{lcap_r:{n:'紅色經典棒球帽',s:'head',p:0,oy:3,ow:1.1,off:1},lcap_b:{n:'黑色經典棒球帽',s:'head',p:0,oy:3,ow:1.1,off:1}});   // 限定帽子：off＝不進商店、不進抽卡，之後再發
+const accLeft=hid=>Object.keys(ACC).filter(id=>!ACC[id].off&&!accOwn(hid).has(id));
 const WPEND={},APEND={};let wq=Promise.resolve();
 function keepWear(){if(CDRAFT)for(const id in CDRAFT.cur){const p=pet(id);if(p){p.wear=CDRAFT.cur[id].wear;p.wadj=CDRAFT.cur[id].wadj}}const now=Date.now();for(const id in WPEND){const w=WPEND[id],p=pet(id);if(now-w.t>120000){delete WPEND[id];continue}if(p){p.wear=w.wear;p.wadj=w.wadj}}
   for(const hid in APEND){const a=APEND[hid],h=house(hid);if(now-a.t>120000){delete APEND[hid];continue}if(h)h.acc=[...new Set([...(h.acc||[]),...a.ids])]}}
@@ -2351,7 +2354,7 @@ function closetSheet(pid,tab,o){o=o||{};const p=pet(pid);if(!p)return;if(!isFami
   if(tab)closetTab=tab;if(!o.keep){for(const k in TRY)delete TRY[k];for(const k in TRYADJ)delete TRYADJ[k];closetShop=!!o.shop;closetSel=null;CDRAFT=null}draftStart(p.houseId);CLPID=pid;
   const hid=p.houseId,own=accOwn(hid),g=DB.game,w=p.wear||{},T=tryOf(pid),VP=viewPet(p),view=VP.wear,sibs=petsOf(hid);
   if(o.sel!==undefined)closetSel=o.sel;if(closetSel&&!view[closetSel])closetSel=null;if(closetSel==null&&view[closetTab])closetSel=closetTab;
-  const ids=Object.keys(ACC).filter(id=>ACC[id].s===closetTab).sort((a,b)=>closetShop?((ACC[b].nw?1:0)-(ACC[a].nw?1:0))||ACC[a].p-ACC[b].p:((own.has(b)-own.has(a))||ACC[a].p-ACC[b].p));
+  const ids=Object.keys(ACC).filter(id=>ACC[id].s===closetTab&&(!ACC[id].off||own.has(id))).sort((a,b)=>closetShop?((ACC[b].nw?1:0)-(ACC[a].nw?1:0))||ACC[a].p-ACC[b].p:((own.has(b)-own.has(a))||ACC[a].p-ACC[b].p));
   const tried=SLOTS3.slice().reverse().filter(s=>T[s]),sid=closetSel&&view[closetSel],sb=sid?accBox(VP,closetSel,sid):null;
   closetOpening=true;openModal(`<div class="clstick"><h3>${closetShop?'👗 毛毛服飾店':`👗 ${esc(p.name)} 的衣櫃`}<small class="coinv">🪙 ${g.coins||0}</small></h3>
     ${sibs.length>1?`<div class="sibs">${sibs.map(s=>`<button data-sib="${s.id}" class="${s.id===pid?'on':''}"><img src="${petHead(s)}" alt=""><span>${esc(s.name)}</span></button>`).join('')}</div>`:''}
@@ -5019,7 +5022,7 @@ function renderShopHome(h){const mg=isMgr(h.id);if(SHOPED){renderFloor();shopEdB
   jobBtn('shop');
   $('#feed').textContent='🛍️ 買二手';$('#feed').onclick=()=>tradeSheet('buy');
   $('#giftbtn').textContent='💰 賣東西';$('#giftbtn').onclick=()=>tradeSheet('sell');$('#giftbtn').style.display='';
-  $('#walkbtn').style.display='';$('#sweep').style.display='none';{const wb=$('#walkbtn');if(wb){if(wb._o==null)wb._o=wb.innerHTML;wb.textContent='🍅 賣菜';wb.onclick=()=>vegSheet('crop')}}
+  $('#walkbtn').style.display='';$('#sweep').style.display='none';{const wb=$('#walkbtn');if(wb){if(wb._o==null)wb._o=wb.innerHTML;wb.innerHTML='<img class="vsi" src="assets/icon_vegsell.webp" alt="">賣菜';wb.onclick=()=>vegSheet('crop')}}
   {const bA=$('#bagA');if(bA){if(bA._o==null)bA._o=bA.innerHTML;bA.textContent='🦮 遛遛';bA.onclick=walkForm;bA.style.display=''}}   // v6.60：毛二街下排＝買二手、賣東西、賣菜、遛遛（不要商店）
   $('#emptyhome').innerHTML='';renderBoard();renderFloor();renderFoot2()}
 let staffEls=[];
@@ -5130,8 +5133,8 @@ function staffMenu(i){document.querySelectorAll('.petmenu').forEach(m=>m.remove(
 // v6.56：點菜叔只在他頭上跳兩顆按鈕（買種子／賣菜），不開整個畫面、不要工作證
 function vegMenu(){document.querySelectorAll('.petmenu').forEach(m=>m.remove());const P=staffPos(2);
   const m=document.createElement('div');m.className='petmenu vegmenu';Object.assign(m.style,spos(clamp(P.x,150,1350),P.y-P.h-40));
-  m.innerHTML='<div class="pm-b"><button data-a="seed">🌱 買種子</button><button data-a="crop">🥬 賣菜</button></div>';
-  m.onclick=e=>{const b=e.target.closest('button');if(!b)return;m.remove();vegSheet(b.dataset.a==='seed'?'seed':'crop')};
+  m.innerHTML='<div class="pm-b"><button data-a="seed">🌱 買種子</button><button data-a="crop"><img class="vsi" src="assets/icon_vegsell.webp" alt="">賣菜</button><button data-a="quest">📜 任務</button></div>';
+  m.onclick=e=>{const b=e.target.closest('button');if(!b)return;m.remove();vegSheet(b.dataset.a)};
   $('#shopvi').appendChild(m);setTimeout(()=>document.addEventListener('click',function c(ev){if(!m.contains(ev.target)){m.remove();document.removeEventListener('click',c)}}),0)}
 setInterval(()=>{if(!home||!isShopH(house(home.id))||$('#home').classList.contains('hidden')||document.hidden||!$('#modal').classList.contains('hidden'))return;
   if(Math.random()<.35){const n=staffEls.filter(Boolean).length;if(n)staffSay(Math.floor(Math.random()*n))}},8000);
@@ -5622,14 +5625,32 @@ const EXPN={floor2:'民宿',farm:'農田',show:'展示間',renew:'都更・外�
 const exp2N=h=>(h&&+h.inn2?1:0)+(h&&h.show&&typeof h.show==='object'&&h.show.b?1:0);
 const SHOW3_COST=9000;const expCostOf=(k,h)=>k==='show3'?SHOW3_COST:k==='show'?SHOW_COST:k==='renew'?RENEW_COST:(k==='inn2'||k==='show2')?[3000,6000][Math.min(1,exp2N(h||myHouse()))]:EXP_COST;   // v3.10：第二間，第 1 次加蓋 3000、第 2 次 6000
 const RENEW_COST=500,RENEW_LV=7,RENEW_DAYS=30;
-const CROP={tomato:{n:'小番茄',seed:'seed_tomato',item:'c_tomato'},pumpkin:{n:'南瓜',seed:'seed_pumpkin',item:'c_pumpkin'},apple:{n:'金蘋果',seed:'seed_apple',item:'c_apple'}};
+const CROP={tomato:{n:'小番茄',seed:'seed_tomato',item:'c_tomato'},pumpkin:{n:'南瓜',seed:'seed_pumpkin',item:'c_pumpkin'},apple:{n:'金蘋果',seed:'seed_apple',item:'c_apple'},blueberry:{n:'藍莓',seed:'seed_blueberry',item:'c_blueberry'},corn:{n:'玉米',seed:'seed_corn',item:'c_corn'},swpot:{n:'地瓜',seed:'seed_swpot',item:'c_swpot'},watermelon:{n:'西瓜',seed:'seed_watermelon',item:'c_watermelon'},banana:{n:'香蕉',seed:'seed_banana',item:'c_banana'}};
 Object.assign(ITEMS,{
   seed_tomato:{name:'小番茄種子',emo:'🌱',kind:'seed',price:30,crop:'tomato'},     // v2.22：利潤 +50（長得快）
   seed_pumpkin:{name:'南瓜種子',emo:'🌱',kind:'seed',price:50,crop:'pumpkin'},    // +70
   seed_apple:{name:'金蘋果種子',emo:'🌱',kind:'seed',price:90,crop:'apple'},      // +60，有機會多一個錢袋
   c_tomato:{name:'小番茄',emo:'🍅',kind:'crop',price:80},
   c_pumpkin:{name:'南瓜',emo:'🎃',kind:'crop',price:120},
-  c_apple:{name:'金蘋果',emo:'🍎',kind:'crop',price:150}});
+  c_apple:{name:'金蘋果',emo:'🍎',kind:'crop',price:150},
+  seed_blueberry:{name:'藍莓種子',emo:'🌱',kind:'seed',price:60,crop:'blueberry',img:'assets/seed_blueberry.webp',nw:1,nd:'20261213'},   // v6.84：6 小時，澆 2 次
+  seed_corn:{name:'玉米種子',emo:'🌱',kind:'seed',price:70,crop:'corn',img:'assets/seed_corn.webp',nw:1,nd:'20261213'},             // 6 小時，澆 2 次
+  seed_swpot:{name:'地瓜種子',emo:'🌱',kind:'seed',price:40,crop:'swpot',img:'assets/seed_swpot.webp',nw:1,nd:'20261213'},          // 5 小時，澆 2 次（最快）
+  seed_watermelon:{name:'西瓜種子',emo:'🌱',kind:'seed',price:110,crop:'watermelon',img:'assets/seed_watermelon.webp',nw:1,nd:'20261213'}, // 8 小時，澆 3 次
+  seed_banana:{name:'香蕉種子',emo:'🌱',kind:'seed',price:150,crop:'banana',img:'assets/seed_banana.webp',nw:1,nd:'20261213'},           // 10 小時，澆 3 次（最久）
+  c_blueberry:{name:'藍莓',emo:'🫐',kind:'crop',price:130,nw:1,nd:'20261213'},
+  c_corn:{name:'玉米',emo:'🌽',kind:'crop',price:130,nw:1,nd:'20261213'},
+  c_swpot:{name:'地瓜',emo:'🍠',kind:'crop',price:100,nw:1,nd:'20261213'},
+  c_watermelon:{name:'西瓜',emo:'🍉',kind:'crop',price:200,nw:1,nd:'20261213'},
+  c_banana:{name:'香蕉',emo:'🍌',kind:'crop',price:260,nw:1,nd:'20261213'},
+  lim_scooter:{name:'肉球電動滑板車',emo:'🛴',kind:'toy',price:0,limited:true,off:true,sz:1.2},
+  lim_ebike:{name:'電動腳踏車',emo:'🚲',kind:'toy',price:0,limited:true,off:true,sz:1.5},
+  lim_shoes:{name:'球鞋收納櫃',emo:'👟',kind:'toy',price:0,limited:true,off:true,sz:2.4},
+  lim_wine:{name:'復古酒櫃',emo:'🍷',kind:'toy',price:0,limited:true,off:true,sz:2.6},
+  car_w:{name:'白色跑車',emo:'🚗',kind:'toy',price:0,limited:true,off:true,sz:1.1},
+  car_r:{name:'紅色跑車',emo:'🚗',kind:'toy',price:0,limited:true,off:true,sz:1.1},
+  car_wp:{name:'白色賽車',emo:'🚗',kind:'toy',price:0,limited:true,off:true,sz:1.1},
+  car_y:{name:'黃色超跑',emo:'🚗',kind:'toy',price:0,limited:true,off:true,sz:1.1}});
 REW.water={x:2,c:1,cap:10,after:{x:0,c:0},n:'幫忙澆水'};
 const hasF2=h=>!!(h&&(window.MH&&MH.on(h)?MH.innCount(h)>0:+h.floor2)),hasFarm=h=>!!(h&&h.farm&&typeof h.farm==='object');
 // 毛孩上民宿：每 30 分鐘決定一次（大家看到的一樣）；肚子餓、睡覺、出門玩的留在一樓
@@ -5800,7 +5821,7 @@ const PLOTS6=[[255,650],[595,650],[255,895],[595,895],[255,1140],[595,1140]],PLO
 // v3.57：開到 6 格以上（看得到第 7 格）就換成小一點的 10 格排法
 const plotShow=f=>Math.max(6,Math.min(FARM_MAX,f.n+1));
 // v2.22：小番茄 4 小時（澆水最多快 1 小時），南瓜、金蘋果 8 小時（澆 3 次快 3 小時）
-const FARM_GROW={tomato:4,pumpkin:8,apple:8},FARM_WM={tomato:1,pumpkin:3,apple:3},cropGrow=c=>FARM_GROW[c.c]||FARM_GROW_H,cropWMax=c=>FARM_WM[c.c]||FARM_WMAX;
+const FARM_GROW={tomato:4,pumpkin:8,apple:8,blueberry:6,corn:6,swpot:5,watermelon:8,banana:10},FARM_WM={tomato:1,pumpkin:3,apple:3,blueberry:2,corn:2,swpot:2,watermelon:3,banana:3},cropGrow=c=>FARM_GROW[c.c]||FARM_GROW_H,cropWMax=c=>FARM_WM[c.c]||FARM_WMAX;
 const FERT_MAX=2;   // v3.31：一批作物最多施肥 2 次，每次快 1 小時（後端 FERT_MAX_）
 const ripeAt=c=>+c.at+(cropGrow(c)-Math.min(cropWMax(c),(c.w||[]).length)-Math.min(FERT_MAX,(c.f||[]).length))*HOUR;
 const lastW=c=>{const w=c.w||[];if(!w.length)return 0;const x=w[w.length-1];return +(x&&x.t||x)||0};
@@ -5916,11 +5937,21 @@ function cropSwap(id){const it=ITEMS[id],T=Object.entries(ITEMS).filter(([k,x])=
 let vegTab='seed';
 // v6.60：菜叔的蔬果車（點菜叔的小選單或攤位進來）：兩個分類「買種子（含肥料）」「賣菜」；種子跟肥料同時也在毛毛商店
 function vegSheet(tab){if(!needMe())return;if(tab)vegTab=tab;const coins=(DB.game&&DB.game.coins)||0;
-  const body=vegTab==='seed'?`<div class="shopgrid" id="shopg">${Object.entries(ITEMS).filter(([id,it])=>it.kind==='seed'&&!it.limited&&!it.off&&!it.mho&&!it.wdeco&&!it.bday).map(([id,it])=>shopCard(id,it,coins)).join('')}</div>`:cropSellBody();
-  openModal(`<div style="text-align:center"><img src="assets/shop2/shop_veg.webp" alt="" style="width:100px"><h3>菜叔的蔬果車</h3><p class="lead">我的金幣：<b class="coinv">🪙 ${coins}</b>・收購的菜是原價的一半</p></div><div class="tabs3"><button data-vt="seed" class="${vegTab==='seed'?'on':''}">🌱 買種子</button><button data-vt="crop" class="${vegTab==='crop'?'on':''}">🥬 賣菜</button></div>${body}<div class="row2" style="margin-top:12px"><button data-close>關閉</button></div>`);
+  const body=vegTab==='seed'?`<div class="shopgrid" id="shopg">${Object.entries(ITEMS).filter(([id,it])=>it.kind==='seed'&&!it.limited&&!it.off&&!it.mho&&!it.wdeco&&!it.bday).map(([id,it])=>shopCard(id,it,coins)).join('')}</div>`:vegTab==='quest'?vqBody():cropSellBody();
+  openModal(`<div style="text-align:center"><img src="assets/shop2/shop_veg.webp" alt="" style="width:100px"><h3>菜叔的蔬果車</h3><p class="lead">我的金幣：<b class="coinv">🪙 ${coins}</b>・收購的菜是原價的一半</p></div><div class="tabs3"><button data-vt="seed" class="${vegTab==='seed'?'on':''}">🌱 買種子</button><button data-vt="crop" class="${vegTab==='crop'?'on':''}"><img class="vsi" src="assets/icon_vegsell.webp" alt="">賣菜</button><button data-vt="quest" class="${vegTab==='quest'?'on':''}">📜 任務</button></div>${body}<div class="row2" style="margin-top:12px"><button data-close>關閉</button></div>`);
   const S=$('#sheet');S.querySelectorAll('[data-vt]').forEach(x=>x.onclick=()=>vegSheet(x.dataset.vt));
   if(vegTab==='crop')cropBind(S);
+  if(vegTab==='quest'){const qb=S.querySelector('[data-vq]');if(qb)qb.onclick=vqDo}
   const G=S.querySelector('#shopg');if(G)G.onclick=e=>{const x=e.target.closest('[data-buy]');if(!x||x.disabled)return;const it=ITEMS[x.dataset.buy];if((DB.game.coins||0)<it.price)return;DB.game.coins-=it.price;sfx('coin');bagAdd(x.dataset.buy,1);dmTick('buy');toast(`買了 ${it.emo||''}${it.name}，放進背包了`);const sm=x.parentElement.querySelector('small');if(sm)sm.textContent=`背包裡有 ${bag()[x.dataset.buy]||0}`;S.querySelectorAll('[data-buy]').forEach(y=>{const p=(ITEMS[y.dataset.buy]||{}).price||0;y.disabled=(DB.game.coins||0)<p});const cv=S.querySelector('.coinv');if(cv)cv.textContent=DB.game.coins||0;if(typeof updHud==='function')updHud()}}
+// v6.85：菜叔每天一個小任務（簡單版）：要 3 個指定的菜，交給他得到金幣＋一包一般種子（前端自己算，不用改後端）
+const VQ_N=3;
+const vqDay=()=>new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
+const vqSeeds=()=>Object.keys(ITEMS).filter(id=>{const it=ITEMS[id];return it.kind==='seed'&&!it.limited&&!it.off&&!it.mho&&!it.wdeco&&!it.bday});
+function vqGet(){const g=DB.game,d=vqDay();if(!g.vq||g.vq.d!==d){const ks=Object.keys(CROP),sd=vqSeeds();g.vq={d,c:ks[Math.floor(Math.random()*ks.length)],n:VQ_N,rs:sd[Math.floor(Math.random()*sd.length)],done:0};save()}return g.vq}
+const vqReward=q=>({coins:ITEMS[CROP[q.c].item].price*q.n+100,seed:q.rs});
+function vqBody(){const q=vqGet(),c=CROP[q.c],have=bag()[c.item]||0,rw=vqReward(q),ok=!q.done&&have>=q.n;
+  return `<div class="vqbox"><div class="vqtop"><img src="${itemSrc(c.item)}" alt=""><div><b>菜叔今天想要 ${c.n} ×${q.n}</b><small>${q.done?'今天的任務已經完成了，明天再來':`背包裡有 ${have} 個`}</small></div></div><p class="lead">交給我的話：🪙 ${rw.coins} 和一包 ${ITEMS[rw.seed].name}</p><div class="row2"><button class="primary" data-vq="1" ${ok?'':'disabled'}>交給菜叔</button></div></div>`}
+function vqDo(){const q=vqGet(),c=CROP[q.c];if(q.done)return toast('今天的任務已經完成了');if((bag()[c.item]||0)<q.n)return toast(`背包裡的${c.n}不夠 ${q.n} 個`);const rw=vqReward(q);bagAdd(c.item,-q.n);bagAdd(rw.seed,1);DB.game.coins=(DB.game.coins||0)+rw.coins;q.done=1;save();sfx('coin');if(typeof updHud==='function')updHud();toast(`謝謝！收到 🪙${rw.coins} 和 ${ITEMS[rw.seed].name}`);vegSheet('quest')}
 // ================= 🗄️ 展示間（v1.94）=================
 // 家裡擴建一間展示間：買裝潢、買櫃子（左中右 3 個位置），每個櫃子 4 層 × 5 格，放背包裡的玩具
 const SHOW_COST=1500,SHOW_ROWS=4,SHOW_COLS=5,SHOW_N=SHOW_ROWS*SHOW_COLS,SHOW_POS=6,SHOW_IT=13;   // v3.98：地上櫃子 5 → 6 個（第 6 個放 it[12]）
@@ -8569,7 +8600,7 @@ if(ONLINE){
 else setTimeout(dailyLogin,800);
 
 // ================= 圖示：自動把 emoji 換成素材 =================
-const ICMAP={'📺':'assets/item_t_cattv.webp','☕':'assets/item_e_coffee.webp','🪴':'assets/item_z3_01.webp','🍰':'assets/item_z2_13.webp','🧴':'toothbrush','🔄':'sync','🗄':'showcase','🎨':'palette','🌟':'sparkle','💼':'briefcase','👋':'wave','🔕':'mute2','👀':'eyes','🟢':'online','🙏':'pray','🏅':'medal','🚨':'siren','🥇':'gold','🥈':'silver','🥉':'bronze','💢':'anger','💨':'dash','🔥':'fire','🪵':'plank','🔨':'hammer','🧱':'brick','💌':'loveletter','👛':'purse','🎭':'masks','⚡':'bolt','🆕':'new','🌸':'flower','📥':'inbox','📤':'outbox','🎪':'circus','💡':'idea2','🐞':'bug2','🌠':'shooting','😆':'lol','😢':'cry','🎊':'popper','🍅':'assets/item_c_tomato.webp','🎃':'assets/item_c_pumpkin.webp','🍎':'assets/item_c_apple.webp','🐟':'assets/item_fish.webp','🍪':'assets/item_cookie.webp','🎄':'assets/item_xmastree.webp','🌱':'assets/item_seed_tomato.webp','🛋':'assets/item_sofa.webp','🪑':'assets/mh/fc_07.webp','🧺':'assets/mh/pbd_02.webp','🧶':'assets/mh/rug_05.webp','😈':'assets/demon_head.webp','📹':'assets/pet_cam.webp','🦹':'assets/thief_w1.webp','🔍':'search','🏆':'assets/icon_rank.webp?v=622','👗':'assets/icon_closet.webp?v=622','📣':'megaphone','🔒':'lock','🌐':'globe','♂':'male','♀':'female','🎒':'bag','✅':'check','⚠':'warn','🏷':'tag','🎴':'pack','⏳':'hourglass','🛏':'bed','🌙':'moon','☀':'sun','🏥':'clinic','⏰':'alarm','☁':'cloud','🧧':'redpacket','📌':'pin','💧':'drop','🌡':'thermo','💉':'syringe','💊':'pill','🪥':'toothbrush','👁':'eye','🪮':'comb','🚶':'walk','💦':'pee','🤢':'vomit','🛁':'bath','✂':'scissors','🏃':'shoes','😴':'sleep','🔢':'number','🔁':'repeat','🐕':'dog','🐈':'cat','🐇':'rabbit','🐹':'hamster','🐦':'bird',
+const ICMAP={'📺':'assets/item_t_cattv.webp','☕':'assets/item_e_coffee.webp','🪴':'assets/item_z3_01.webp','🍰':'assets/item_z2_13.webp','🧴':'toothbrush','🔄':'sync','🗄':'showcase','🎨':'palette','🌟':'sparkle','💼':'briefcase','👋':'wave','🔕':'mute2','👀':'eyes','🟢':'online','🙏':'pray','🏅':'medal','🚨':'siren','🥇':'gold','🥈':'silver','🥉':'bronze','💢':'anger','💨':'dash','🔥':'fire','🪵':'plank','🔨':'hammer','🧱':'brick','💌':'loveletter','👛':'purse','🎭':'masks','⚡':'bolt','🆕':'new','🌸':'flower','📥':'inbox','📤':'outbox','🎪':'circus','💡':'idea2','🐞':'bug2','🌠':'shooting','😆':'lol','😢':'cry','🎊':'popper','🍅':'assets/item_c_tomato.webp','🎃':'assets/item_c_pumpkin.webp','🍎':'assets/item_c_apple.webp','🫐':'assets/item_c_blueberry.webp','🌽':'assets/item_c_corn.webp','🍠':'assets/item_c_swpot.webp','🍉':'assets/item_c_watermelon.webp','🍌':'assets/item_c_banana.webp','🐟':'assets/item_fish.webp','🍪':'assets/item_cookie.webp','🎄':'assets/item_xmastree.webp','🌱':'assets/item_seed_tomato.webp','🛋':'assets/item_sofa.webp','🪑':'assets/mh/fc_07.webp','🧺':'assets/mh/pbd_02.webp','🧶':'assets/mh/rug_05.webp','😈':'assets/demon_head.webp','📹':'assets/pet_cam.webp','🦹':'assets/thief_w1.webp','🔍':'search','🏆':'assets/icon_rank.webp?v=622','👗':'assets/icon_closet.webp?v=622','📣':'megaphone','🔒':'lock','🌐':'globe','♂':'male','♀':'female','🎒':'bag','✅':'check','⚠':'warn','🏷':'tag','🎴':'pack','⏳':'hourglass','🛏':'bed','🌙':'moon','☀':'sun','🏥':'clinic','⏰':'alarm','☁':'cloud','🧧':'redpacket','📌':'pin','💧':'drop','🌡':'thermo','💉':'syringe','💊':'pill','🪥':'toothbrush','👁':'eye','🪮':'comb','🚶':'walk','💦':'pee','🤢':'vomit','🛁':'bath','✂':'scissors','🏃':'shoes','😴':'sleep','🔢':'number','🔁':'repeat','🐕':'dog','🐈':'cat','🐇':'rabbit','🐹':'hamster','🐦':'bird',
   '✨':'assets/fx_star.webp','⭐':'assets/fx_star.webp','★':'assets/fx_star.webp','🎉':'assets/fx_firework.webp','💕':'assets/fx_heart.webp','💖':'assets/fx_heart.webp','❤':'assets/fx_heart.webp','💤':'assets/fx_z.webp','🎵':'assets/fx_notes.webp','💰':'assets/money_bag.webp','💩':'assets/poop.webp','🍤':'assets/item_cookie.webp','🍚':'bowl','🦴':'assets/item_bone.webp','🏡':'cottage','🙋':'family','👥':'family','🐾':'paws','🏠':'home','←':'back','＋':'add','🙂':'smile','📲':'install','🔗':'link','🔊':'sound','🔇':'mute','📅':'calendar','📋':'tasks','🔑':'key','👑':'crown','💬':'chat','💛':'mood','✏':'pencil','⚖':'scale','🩺':'medical','🧾':'wallet','🎂':'cake','🍖':'bowl','📝':'note','🎁':'gift','🦮':'leash','🧹':'broom','📒':'notebook','🧸':'toy','📷':'camera','🔔':'bell','🎟':'ticket','🪙':'coin','💗':'heart','🏪':'shop','⚙':'gear','🛍':'buy2','👔':'staff','🤚':'hand','🪪':'id',
   '✉':'letter','😊':'smile','📮':'mail','📢':'megaphone','📜':'note','🗓':'calendar','📆':'calendar','⏱':'alarm','🛠':'gear','🏗':'hammer','🚧':'hammer','👉':'next','👆':'hand','✋':'hand','👏':'hand','✌':'hand','❌':'no','🌏':'globe','🌍':'globe','👤':'me','🧭':'globe','📖':'book','🙈':'eye','⛄':'assets/xm_snowman.webp','🦌':'assets/acc_reindeer.webp','💪':'bolt','🎯':'pinball','🔵':'assets/token5.webp','🟣':'assets/token.webp','🏛':'home','🖼':'deco','🪄':'idea','🛒':'buy2','🎲':'renew','🗑':'broom',
   '🥫':'assets/item_meat.webp','🍗':'assets/item_chicken.webp','🧀':'assets/item_cheese.webp','🥕':'assets/item_carrot.webp','🌻':'assets/item_seeds.webp','💎':'assets/item_crystal.webp','😭':'cry','🥺':'cry','🏝':'island','❔':'question','❓':'question','🍬':'candy','🚪':'door','🏁':'flag','🔴':'chip10','✕':'close','✓':'tick','➜':'arrow_r','◀':'tri_l','▶':'tri_r','▼':'tri_d','⇄':'swap','↺':'undo','↔':'flip'};
@@ -9287,7 +9318,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v6.83';
+const APP_VER='v6.85';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
