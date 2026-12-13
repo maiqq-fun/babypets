@@ -5066,13 +5066,19 @@ function bindShopEdit(S){S.querySelectorAll('.sv').forEach(b=>{b.onpointerdown=e
   const mvf=ev=>{const dx=(ev.clientX-sx)/r.width*SHOP_W0,dy=(ev.clientY-sy)/r.height*SHOP_H0;o.x=Math.round(clamp(ox+dx,0,SHOP_W0));o.y=Math.round(clamp(oy+dy,0,SHOP_H0));Object.assign(b.style,spos(o.x,o.y),{zIndex:Math.round(o.y)+(o.z||0)})};
   const up=()=>{window.removeEventListener('pointermove',mvf);window.removeEventListener('pointerup',up);shopEdMark();shopEdBar()};
   window.addEventListener('pointermove',mvf);window.addEventListener('pointerup',up)}})}
+let SPC='all';
 function shopPick(){const have=new Set(SHOPED.list.map(o=>o.k));
   const fixed=Object.keys(SHOP_NAMEOF).filter(k=>!have.has(k)).map(k=>({k,n:SHOP_NAMEOF[k]}));
-  openModal(`<h3>🧸 加東西到毛二街</h3><p class="lead">找到要的東西，點一下就放到畫面中間（可以拖來拖去、掛牆、放大縮小）。</p><input id="spq" placeholder="打名字找，例如：燈、貓、櫃子" style="width:100%"><div id="spg" class="shopgrid"></div><div class="row2"><button data-close>關閉</button></div>`);
-  const draw=q=>{const L=fixed.filter(x=>!q||x.n.includes(q)).concat(Object.keys(ITEMS).filter(id=>!ITEMS[id].off&&(!q||String(ITEMS[id].name||id).includes(q))).slice(0,q?60:30).map(id=>({k:id,n:ITEMS[id].name||id})));
-    $('#spg').innerHTML=L.map(x=>`<button class="spk" data-k="${esc(x.k)}"><img src="${esc(shopImgOf({k:x.k}))}" alt=""><span>${esc(x.n)}</span></button>`).join('')||'<div class="locked">找不到</div>'};
+  // v6.67：分類分頁＋全部東西（以前只列前 30 樣，要打字才找得到）
+  openModal(`<h3>🧸 加東西到毛二街</h3><p class="lead">找到要的東西，點一下就放到畫面中間（可以拖來拖去、掛牆、放大縮小）。</p><input id="spq" placeholder="打名字找，例如：燈、貓、櫃子" style="width:100%"><div id="spcat">${toyCatBar(SPC,'data-sc')}</div><div id="spg" class="shopgrid"></div><div class="row2"><button data-close>關閉</button></div>`);
+  let SPN=60,lastQ='';
+  const draw=(q,more)=>{if(q!==lastQ){SPN=60;lastQ=q}if(more)SPN+=60;
+    const all=fixed.filter(x=>!q||x.n.includes(q)).concat(Object.keys(ITEMS).filter(id=>!ITEMS[id].off&&toyCatOk(ITEMS[id],SPC)&&(!q||String(ITEMS[id].name||id).includes(q))).map(id=>({k:id,n:ITEMS[id].name||id})));
+    const L=all.slice(0,SPN);
+    $('#spg').innerHTML=L.map(x=>`<button class="spk" data-k="${esc(x.k)}"><img src="${esc(shopImgOf({k:x.k}))}" alt=""><span>${esc(x.n)}</span></button>`).join('')+(all.length>SPN?`<button class="shmore" data-spm="1">往下滑看更多（共 ${all.length} 樣）</button>`:'')||'<div class="locked">找不到</div>'};
   draw('');$('#spq').oninput=e=>draw(e.target.value.trim());
-  $('#spg').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,isFix=!!SHOP_NAMEOF[k]&&!ITEMS[k];
+  $('#spcat').onclick=e=>{const b=e.target.closest('[data-sc]');if(!b)return;SPC=b.dataset.sc;$('#spcat').innerHTML=toyCatBar(SPC,'data-sc');draw($('#spq').value.trim())};
+  $('#spg').onclick=e=>{if(e.target.closest('[data-spm]')){draw($('#spq').value.trim(),true);return}const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,isFix=!!SHOP_NAMEOF[k]&&!ITEMS[k];
     const id=isFix?k:'d'+Math.random().toString(36).slice(2,9);
     const o={id,k,x:750,y:600,s:1,m:0,z:0};SHOPED.list.push(o);SHOPED.sel=id;closeModal();renderFloor();shopEdBar()}}
 async function shopEdSave(){const v=SHOPED.list.map(o=>({id:o.id,k:o.k,x:Math.round(o.x),y:Math.round(o.y),s:o.s,m:o.m?1:0,z:o.z||0}));
@@ -9186,7 +9192,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v6.66';
+const APP_VER='v6.67';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
