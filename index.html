@@ -5512,13 +5512,13 @@ setInterval(()=>{if(!document.hidden)staffFrameTick()},166);
 // v6.78：毛毛商店、毛宅裝潢＝跟島民中心一樣的場景：點櫃檯開商店選單，店員會走動，右滑回小島
 const PSC={
   pet:{title:'毛毛商店',sub:'寵物玩具・用品',bg:'assets/shop_pet_bg.webp',counter:'assets/shop_pet_counter.webp',
-    staff:{name:'Miffy',img:'assets/shop2/npc_pclerk_stand.webp',wk:'assets/shop2/npc_pclerk',say:['歡迎光臨毛毛商店！','今天有新的玩具喔','想買什麼就點櫃檯喔～','寵物的東西都在這裡！']},
+    staff:{name:'Miffy',img:'assets/shop2/npc_pclerk_stand.webp',wave:'assets/shop2/npc_pclerk_sitc.webp',wk:'assets/shop2/npc_pclerk',hi:'歡迎光臨毛毛商店！需要服務請點櫃檯喔～',say:['今天有新的玩具喔！','想買什麼就點櫃檯喔～','寵物的東西都在這裡哦！','今天的寵物零食超好吃的！','需要幫忙就跟我說一聲～']},
     foot:'毛毛商店：點櫃檯買東西，點 Miffy 可以跟她打招呼',
     menu:'<button class="act" id="psSell"><img class="mic" src="assets/icon_tag.webp?v=622" alt="">寄賣</button>',
     bind:()=>{if($('#psSell'))$('#psSell').onclick=()=>consSheet()},
     open:()=>shopSheet()},
   deco:{title:'毛宅裝潢',sub:'家的樣子，由你決定',bg:'assets/shop_deco_bg.webp',counter:'assets/shop_deco_counter.webp',
-    staff:{name:'Jessica',img:'assets/shop2/npc_dclerk_stand.webp',wk:'assets/shop2/npc_dclerk',say:['歡迎來到毛宅裝潢！','想換個新的樣子嗎？','有想要的家具，可以許願喔','訂製裝潢也可以找我們～']},
+    staff:{name:'Jessica',img:'assets/shop2/npc_dclerk_stand.webp',wave:'assets/shop2/npc_dclerk_sitc.webp',wk:'assets/shop2/npc_dclerk',hi:'歡迎來到毛宅裝潢！需要服務請點櫃檯喔～',say:['想換個新的樣子嗎？','有想要的家具，可以許願喔！','訂製裝潢也可以找我們哦～','今天的新款地板超漂亮！','需要幫忙就跟我說一聲～']},
     foot:'毛宅裝潢：點櫃檯買裝潢，點 Jessica 可以跟她打招呼',
     menu:'<button class="act" id="pdForm"><img class="mic" src="assets/icon_deco.webp?v=622" alt="">訂製</button><button class="act" id="pdWish">🌠 許願</button>',
     bind:()=>{if($('#pdForm'))$('#pdForm').onclick=()=>decoForm();if($('#pdWish'))$('#pdWish').onclick=()=>mailAdminSheet('wish')},
@@ -5530,14 +5530,16 @@ function openShopScene(k){const c=PSC[k];if(!c)return;sfx&&sfx('tap');let v=$('#
     <div class="cfoot">${c.foot}</div>`;
   const ct=document.createElement('div');ct.className='famtools ctools';ct.id='ctools';ct.innerHTML=c.menu;
   document.body.appendChild(v);const st=$('#cstage');st.appendChild(ct);
-  const P={x:110,y:1170,h:300},el=document.createElement('button');el.className='staff noic';el.setAttribute('aria-label','店員 '+c.staff.name);el.dataset.wk=c.staff.wk;el.dataset.stand=c.staff.img;
+  const P={x:110,y:1170,h:300},el=document.createElement('button');el._home=P;el.className='staff noic';el.setAttribute('aria-label','店員 '+c.staff.name);el.dataset.wk=c.staff.wk;el.dataset.stand=c.staff.img;
   el.innerHTML=`<img src="${c.staff.img}" alt=""><span class="snm cs">${esc(c.staff.name)}</span>`;
   Object.assign(el.style,hp(P.x,P.y),{height:(P.h/RH*100)+'%',zIndex:Math.round(P.y)});
-  el.onclick=e=>{e.stopPropagation();const b=document.createElement('div');b.className='say';b.textContent=c.staff.say[Math.floor(Math.random()*c.staff.say.length)];el.querySelectorAll('.say').forEach(x=>x.remove());el.appendChild(b);setTimeout(()=>{b.classList.add('out');setTimeout(()=>b.remove(),400)},4000)};
+  el.onclick=e=>{e.stopPropagation();psBub(el,c.staff.say[Math.floor(Math.random()*c.staff.say.length)])};
   st.appendChild(el);cEls=[el];
   const cn=document.createElement('button');cn.className='counter noic';cn.setAttribute('aria-label','櫃檯');cn.innerHTML=`<img src="${c.counter}" alt="">`;
   Object.assign(cn.style,hp(CTR.x,CTR.y),{width:(CTR.w/RW*100)+'%',zIndex:CTR.y});cn.onclick=e=>{e.stopPropagation();c.open()};st.appendChild(cn);
-  c.bind();ctTog();$('#cback').onclick=closeCenter}
+  c.bind();ctTog();$('#cback').onclick=closeCenter;
+  setTimeout(()=>{if(!el.isConnected)return;el.dataset.wave='1';const im=el.querySelector('img');im.src=c.staff.wave;psBub(el,c.staff.hi);setTimeout(()=>{delete el.dataset.wave;if(im.isConnected)im.src=c.staff.img},2600)},400)}
+function psBub(el,t){el.querySelectorAll('.say').forEach(x=>x.remove());const b=document.createElement('div');b.className='say';b.textContent=t;el.appendChild(b);setTimeout(()=>{b.classList.add('out');setTimeout(()=>b.remove(),400)},4000)}
 let CT_FOLD=false;
 function ctTog(){const ft=$('#ctools');if(!ft)return;let t=ft.querySelector('.ftog');if(!t){t=document.createElement('button');t.className='act ftog noic';t.onclick=e=>{e.stopPropagation();CT_FOLD=!CT_FOLD;ctTog()};ft.prepend(t)}
   ft.classList.toggle('fold',CT_FOLD);t.innerHTML=`<img src="assets/icon_tri_d.webp?v=622" alt="">${CT_FOLD?'<span>展開</span>':''}`;t.setAttribute('aria-label',CT_FOLD?'展開按鈕':'收起按鈕')}
@@ -5565,7 +5567,7 @@ function centerMenu(s){openModal(`<div class="mqd"><img src="${esc(s.img2||s.img
   <div class="row2"><button data-close>掰掰</button></div>`);
   $('#cm7').onclick=questBoard;$('#cm1').onclick=()=>mailAdminSheet();$('#cm2').onclick=centerRenew;$('#cm3').onclick=centerExpand;$('#cm5').onclick=decoForm;$('#cm6').onclick=()=>introCards('help');$('#cm4').onclick=()=>{closeModal();$('#cboard')&&$('#cboard').click()};if($('#cm8'))$('#cm8').onclick=centerStaffSheet}
 // 工讀生在島民中心走來走去（跟毛二街店員一樣）
-setInterval(()=>{if(!$('#centerv')||document.hidden)return;cEls.forEach((el,i)=>{if(!el||!el.isConnected||el._busy||Math.random()<.45)return;const P=CSTAFF_POS[i]||CSTAFF_POS[0],cx=el._x==null?P.x:el._x,cy=el._y==null?P.y:el._y;let tx,ty;
+setInterval(()=>{if(!$('#centerv')||document.hidden)return;cEls.forEach((el,i)=>{if(!el||!el.isConnected||el._busy||Math.random()<(el._home?.15:.45))return;const P=el._home||CSTAFF_POS[i]||CSTAFF_POS[0],cx=el._x==null?P.x:el._x,cy=el._y==null?P.y:el._y;let tx,ty;
   if(el._away&&Math.random()<.6){tx=P.x;ty=P.y;el._away=0}else if(i===0){tx=250+Math.random()*350;ty=P.y;el._away=1}else{tx=140+Math.random()*560;ty=1060+Math.random()*130;el._away=1}
   const d=Math.hypot(tx-cx,ty-cy);if(d<30)return;const dur=d/110;el._busy=1;el._x=tx;el._y=ty;el.classList.toggle('flip',tx<cx);el.classList.add('walking');
   el.style.transition=`left ${dur}s linear,top ${dur}s linear`;el.style.zIndex=Math.round(Math.max(cy,ty));Object.assign(el.style,hp(tx,ty));
@@ -9285,7 +9287,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v6.79';
+const APP_VER='v6.80';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
