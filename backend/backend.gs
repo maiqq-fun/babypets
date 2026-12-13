@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v117
+ * 毛很多 babypets 後端・整理版 v118
+ * v118：🌱 新作物 5 種（藍莓、玉米、地瓜、西瓜、香蕉）：CROPS_、FARM_GROW_、FARM_WMAX_ 加進去（島主還沒部署）。
  * v117：🛍️ 毛二街豪宅版：島主擺設（shopLay，要島主密碼）存毛二街的擺設（櫃檯、盲盒櫃、寄賣、二手選物、菜叔車、掛牆與擺飾），存在 meta 'shoplay'，getState 帶 shopLay。
  * v116：💼 毛孩打工紀錄＋「本週工作狂」排行榜：每班結算時記在毛孩身上（pet.wk：上班次數、累積時數、各地點幾班、加薪／收禮／遲到／翹班／被開除次數、闖禍次數與賠償、總共賺的錢）；本週上班時數進排行榜（rank.s.work），每週結算第 1～3 名寄零食 20／10／5 個到家裡信箱。
  * v115：🏠 NPC 豪宅：搬去外島時記住原本的房子 h.outFrom（NPC 住進那間）；島主改 NPC 家的佈置、毛孩（adminNpc，存 meta 'npc' 每間一欄 s<房子>＝{d:佈置,p:[[毛孩,名字]]}），getState 帶 npc。
@@ -2285,7 +2286,7 @@ const ACTIONS = {
 
 // ================= 📐 擴建：民宿＋農田（v33） =================
 const EXP_COST_ = 1000, EXP_LV_ = 7, INN_CAP_H_ = 12, FARM_N0_ = 4, FARM_MAX_ = 10, FARM_GROW_H_ = 8, FARM_WATER_MAX_ = 3;
-const CROPS_ = { tomato: 1, pumpkin: 1, apple: 1 };
+const CROPS_ = { tomato: 1, pumpkin: 1, apple: 1, blueberry: 1, corn: 1, swpot: 1, watermelon: 1, banana: 1 };
 const EXP_NAME_ = { floor2: '民宿', farm: '農田', show: '展示間', renew: '都更・外牆整修', inn2: '第二間民宿', show2: '第二間展示間', show3: '第三間展示間' };
 const EXP2_COST_ = [3000, 6000];   // v76：第二間民宿／展示間，這個家第 1 次加蓋 3000、第 2 次 6000
 const exp2N_ = h => (Number(h.inn2) ? 1 : 0) + (h.show && typeof h.show === 'object' && h.show.b ? 1 : 0);
@@ -2306,7 +2307,7 @@ const innComfort_ = h => Math.min(TOY2_MAX_, (Array.isArray(h.toys2) ? h.toys2 :
 function farmLog_(f, req, a, i, c) { const p = req.playerId ? get_('players', req.playerId) : null; f.log = (Array.isArray(f.log) ? f.log : []).concat([{ t: Date.now(), by: p ? p.nick : '', a: a, i: i, c: c || '' }]).slice(-30); }
 function farm_(h) { const f = h.farm && typeof h.farm === 'object' ? h.farm : null; if (!f) throw new Error('這個家還沒有農田'); f.n = clampN_(f.n || FARM_N0_, 1, FARM_MAX_); f.p = Array.isArray(f.p) ? f.p : []; while (f.p.length < FARM_MAX_) f.p.push(null); return f; }
 // v57：小番茄長得快（4 小時、澆水最多快 1 小時），南瓜、金蘋果 8 小時（澆 3 次快 3 小時）
-const FARM_GROW_ = { tomato: 4, pumpkin: 8, apple: 8 }, FARM_WMAX_ = { tomato: 1, pumpkin: 3, apple: 3 };
+const FARM_GROW_ = { tomato: 4, pumpkin: 8, apple: 8, blueberry: 6, corn: 6, swpot: 5, watermelon: 8, banana: 10 }, FARM_WMAX_ = { tomato: 1, pumpkin: 3, apple: 3, blueberry: 2, corn: 2, swpot: 2, watermelon: 3, banana: 3 };
 const cropGrow_ = c => FARM_GROW_[c.c] || FARM_GROW_H_, cropWMax_ = c => FARM_WMAX_[c.c] || FARM_WATER_MAX_;
 const FERT_MAX_ = 2;   // v80：一批作物最多施肥 2 次，每次快 1 小時
 const ripeAt_ = c => Number(c.at) + (cropGrow_(c) - Math.min(cropWMax_(c), (Array.isArray(c.w) ? c.w : []).length) - Math.min(FERT_MAX_, (Array.isArray(c.f) ? c.f : []).length)) * HOUR_;
