@@ -1844,6 +1844,18 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .bbcard .buy{border-radius:999px;background:linear-gradient(#fffdf6,#fff1d2);color:#6b4a35;font-weight:800;padding:9px 18px;box-shadow:0 5px 0 #d8bb8a,0 8px 12px rgba(40,25,10,.25);transition:transform .08s,box-shadow .08s}
 .bbcard .buy:active{transform:translateY(3px);box-shadow:0 2px 0 #d8bb8a,0 4px 8px rgba(40,25,10,.2)}
 .bbcard .buy small{display:inline-block;margin-top:3px;font-size:12px;font-weight:700;opacity:1;background:#ffe39a;color:#7a4f10;border-radius:999px;padding:1px 9px 1px 5px;box-shadow:0 2px 0 #e0b04a}
+/* v6.58 毛二街寬版 */
+#home.shopmode #roombg,#home.shopmode #floor,#home.shopmode #board,#home.shopmode .nightdim{display:none}
+#shopv{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;z-index:2;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#shopv::-webkit-scrollbar{display:none}
+#shopvi{position:relative;background:url(assets/shop2_bg.webp) 0 0/100% 100% no-repeat}
+.sv{position:absolute;transform:translate(-50%,-100%);background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sv img{display:block;width:100%;height:auto;pointer-events:none}
+.sv.staff img{height:100%;width:auto;margin:0 auto}
+#shopv.edit .sv{touch-action:none;cursor:move}
+.sv.sel{outline:2px dashed #e0823d;outline-offset:3px;border-radius:6px}
+.spk{background:#fff;border:0;border-radius:12px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px}
+.spk img{width:100%;height:64px;object-fit:contain}
 </style>
 </head>
 <body>
@@ -2088,7 +2100,7 @@ async function sync(quiet){
   try{const t0=Date.now(),d=await api('getState',Object.assign(cred(),{where:curWhere()}));if(+d.now){const o=+d.now-(t0+Date.now())/2;T_OFF=Math.abs(o)<5000?0:o}
     Object.assign(DB,{houses:d.houses,pets:d.pets,weights:d.weights,medical:d.medical,expenses:d.expenses,notes:d.notes,feed:d.feed,famOk:d.famOk,players:d.players||[],tlogs:d.tlogs||[]});
     DB.houses.forEach(h=>{if(!Array.isArray(h.poops))h.poops=[]});
-    keepPending();xtMemoDefs();setTimeout(()=>{xtSync();xtRemind()},600);DB.letters=(d.letters||[]).filter(l=>!LGONE[l.id]).map(l=>Object.assign(l,LSTATE[l.id]||{},CLAIMED['l:'+l.id]?{claimed:true}:{}));DB.drops=(d.drops||[]).filter(x=>!PICKED.has(x.id));DB.notice=d.notice&&d.notice.t&&!(+d.notice.until&&Date.now()>+d.notice.until)?d.notice:null;DB.center=d.center||DB.center||null;DB.applies=d.applies||[];DB.rooms=d.rooms||DB.rooms||[];if(d.roompos)applyRoomPos(d.roompos);if(d.npc&&typeof d.npc==='object')DB.npc=d.npc;if(d.catDefs)applyCatDefs(d.catDefs);if(d.cats)applyCats(d.cats);if(Array.isArray(d.bbx)){DB.bbx=d.bbx;bbRegister()}applyRooms();DB.amail=+d.amail||0;setTimeout(updAdminBadge,0);DB.kuji=d.kuji||DB.kuji||null;DB.online=d.online||[];setTimeout(checkAdminGifts,600);DB.rank=d.rank||DB.rank||null;osLogin();pushCheckLater();setTimeout(noticePop,1200);DB.dbl=d.dbl||'';DB.adminId=d.adminId||'';DB.star=d.star||null;DB.xmas=d.xmas||null;DB.trades=Array.isArray(d.trades)?d.trades:(DB.trades||[]);if(typeof xcSync==='function')setTimeout(xcSync,0);if(typeof bgmSync==='function')setTimeout(bgmSync,0);DB.jobs=d.jobs||null;DB.thief=d.thief||null;setTimeout(jobPayCheck,1500);if(d.player){DB.starDone=+d.player.starDone||0;DB.xmasDone=+d.player.xmasDone||0}   // v2.29：後端找不到玩家（無痕、資料被換掉）時不要整個卡住
+    keepPending();xtMemoDefs();DB.shopLay=d.shopLay||null;setTimeout(()=>{xtSync();xtRemind()},600);DB.letters=(d.letters||[]).filter(l=>!LGONE[l.id]).map(l=>Object.assign(l,LSTATE[l.id]||{},CLAIMED['l:'+l.id]?{claimed:true}:{}));DB.drops=(d.drops||[]).filter(x=>!PICKED.has(x.id));DB.notice=d.notice&&d.notice.t&&!(+d.notice.until&&Date.now()>+d.notice.until)?d.notice:null;DB.center=d.center||DB.center||null;DB.applies=d.applies||[];DB.rooms=d.rooms||DB.rooms||[];if(d.roompos)applyRoomPos(d.roompos);if(d.npc&&typeof d.npc==='object')DB.npc=d.npc;if(d.catDefs)applyCatDefs(d.catDefs);if(d.cats)applyCats(d.cats);if(Array.isArray(d.bbx)){DB.bbx=d.bbx;bbRegister()}applyRooms();DB.amail=+d.amail||0;setTimeout(updAdminBadge,0);DB.kuji=d.kuji||DB.kuji||null;DB.online=d.online||[];setTimeout(checkAdminGifts,600);DB.rank=d.rank||DB.rank||null;osLogin();pushCheckLater();setTimeout(noticePop,1200);DB.dbl=d.dbl||'';DB.adminId=d.adminId||'';DB.star=d.star||null;DB.xmas=d.xmas||null;DB.trades=Array.isArray(d.trades)?d.trades:(DB.trades||[]);if(typeof xcSync==='function')setTimeout(xcSync,0);if(typeof bgmSync==='function')setTimeout(bgmSync,0);DB.jobs=d.jobs||null;DB.thief=d.thief||null;setTimeout(jobPayCheck,1500);if(d.player){DB.starDone=+d.player.starDone||0;DB.xmasDone=+d.player.xmasDone||0}   // v2.29：後端找不到玩家（無痕、資料被換掉）時不要整個卡住
     if(!d.player&&DB.me&&DB.me.houseId&&!d.houses.some(h=>h.id===DB.me.houseId))DB.me.houseId=null;   // 家不在島上了 → 可以重新蓋／加入
     setTimeout(announceLetters,0);setTimeout(updGuestBar,0);setTimeout(notePop,500);
     if(d.player&&DB.me){DB.me.code=d.player.code||DB.me.code;if(d.player.pin)DB.me.pin=d.player.pin;const ml=Array.isArray(d.player.mail)?d.player.mail:[];if(ml.length)claimMail(ml)}
@@ -3344,7 +3356,7 @@ $('#notebook').onclick=noteBook;
 const petScale=y=>0.78+0.32*(y-840)/(1170-840);
 function tentSpot(p,i){const k=hash01(p.id+'tent');return {x:FLOOR.x0+70+k*(FLOOR.x1-FLOOR.x0-140),y:FLOOR.y0+40+hash01(p.id+'ty')*120}}
 function renderFloor(){
-  const f=$('#floor');f.innerHTML='';const h=house(home.id);useRoom(h);
+  const f=$('#floor');f.innerHTML='';const h=house(home.id);useRoom(h);$('#home').classList.toggle('shopmode',isShopH(h));{const sv=$('#shopv');if(sv&&!isShopH(h))sv.style.display='none';if(!isShopH(h))SHOPED=null}
   (h.toys||[]).forEach(t=>{const it=ITEMS[t.item]||{},el=document.createElement('button');el.className='toy'+(t.flip?' flip':'')+(it.an?' an-'+it.an:'')+(it.flat?' flat':'');el.innerHTML=itemIcon(t.item,'toyi');el.setAttribute('aria-label',it.name||'玩具');
     if(it.sz)el.style.setProperty('--sz',it.sz);el.dataset.tid=t.id;
     Object.assign(el.style,hp(t.x,t.y),{zIndex:it.flat?1:Math.round(t.y)-300});el.onclick=e=>{e.stopPropagation();if(placing){if(placing.toy===t){placing=null;if($('#gcancel'))$('#gcancel').remove();renderFloor();return toast('沒有移動')}toast('這格已經有家具了，換一格放吧');return}toyPlay(el,t.item);toyMenu(t)};f.appendChild(el)});
@@ -4988,9 +5000,9 @@ function wantSheet(){if(!needMe())return;const s=house(SHOP_ID);if(!s)return;con
     try{const r=await call('shopWantSell',{playerId:DB.me.id,i,id:x.id});x.by=DB.me.nick;x.byId=DB.me.id;bagAdd(x.id,-1);const rc=b.getBoundingClientRect();sfx('levelup');grant(0,r.p||x.p,{x:rc.left+rc.width/2,y:rc.top});save();toast(`賣給店家，拿到 🪙${r.p||x.p}！`);wantSheet();if(home&&isShopH(house(home.id)))renderBoard()}
     catch(e){toast(e.message);if(/慢了一步/.test(e.message)){x.by='別人';wantSheet()}}})}
 // ---------- 店裡的畫面 ----------
-function renderShopHome(h){const mg=isMgr(h.id);
-  $('#famtools').innerHTML=mg?`<button class="act" id="fs1">👔 店員</button><button class="act" id="fs2">⚙️ 店</button><button class="act" id="fs3">🧸 擺設</button>`:adminPw()?'<button class="act" id="fs1">👔 店員</button>':'';
-  if(mg){$('#fs1').onclick=()=>shopMgrSheet('staff');$('#fs2').onclick=()=>shopMgrSheet('shop');$('#fs3').onclick=toyPlacer}else if($('#fs1'))$('#fs1').onclick=()=>shopMgrSheet('staff')
+function renderShopHome(h){const mg=isMgr(h.id);if(SHOPED){renderFloor();shopEdBar();return}   // 擺設中：不要被同步蓋掉
+  $('#famtools').innerHTML=mg?`<button class="act" id="fs1">👔 店員</button><button class="act" id="fs2">⚙️ 店</button><button class="act" id="fs3">🧸 擺設</button>`:adminPw()?'<button class="act" id="fs1">👔 店員</button><button class="act" id="fsed">🧸 擺設</button>':'';
+  if(mg){$('#fs1').onclick=()=>shopMgrSheet('staff');$('#fs2').onclick=()=>shopMgrSheet('shop');$('#fs3').onclick=toyPlacer}else if($('#fs1'))$('#fs1').onclick=()=>shopMgrSheet('staff');if($('#fsed'))$('#fsed').onclick=shopEdOn
   $('#famtools').insertAdjacentHTML('afterbegin','<button class="act" id="fsbb">🎁 盲盒</button><button class="act" id="fsxc">🔄 交換</button><button class="act" id="fsclr"><img class="mic" src="assets/clr_basket_full.webp" alt="">出清</button><button class="act" id="fscons"><img class="mic" src="assets/icon_tag.webp?v=622" alt="">寄賣</button>');$('#fsclr').onclick=clrSheet;$('#fscons').onclick=()=>consSheet();setTimeout(consAsk,1200);$('#fsbb').onclick=bbShop;$('#fsxc').onclick=()=>xcSheet();xcSync();
   jobBtn('shop');
   $('#feed').textContent='🛍️ 買二手';$('#feed').onclick=()=>tradeSheet('buy');
@@ -4998,28 +5010,72 @@ function renderShopHome(h){const mg=isMgr(h.id);
   $('#walkbtn').style.display='';$('#walkbtn').onclick=walkForm;$('#sweep').style.display='none';{const bA=$('#bagA');if(bA)bA.style.display='none'}   // v6.55：毛二街下排拿掉「商店」
   $('#emptyhome').innerHTML='';renderBoard();renderFloor();renderFoot2()}
 let staffEls=[];
-function renderStaff(f,h){staffEls=[];
-  shopStaffList(h).forEach((st,i)=>{const P=STAFF_POS[i]||STAFF_POS[0],el=document.createElement('button');el.className='staff noic';el.setAttribute('aria-label','店員 '+st.name);
-    el.innerHTML=`<img src="${esc(st.img||SHOP_STAFF0[0].img)}" alt="" onerror="this.onerror=null;this.src='${SHOP_STAFF0[0].img}'"><span class="snm">${esc(st.name)}</span>`;
-    Object.assign(el.style,hp(P.x,P.y),{height:(P.h/RH*100)+'%',zIndex:1100});
-    el.onclick=e=>{e.stopPropagation();if(placing)return;staffTap(i)};f.appendChild(el);staffEls[i]=el});
-  {const L=clrList(h),has=L.some(x=>!x.sold),b=document.createElement('button');b.className='clrbk noic';b.setAttribute('aria-label','出清籃');b.innerHTML=`<img src="assets/shop2/shop_clearance.webp" alt="">`;
-    Object.assign(b.style,hp(CLR_POS.x,CLR_POS.y),{width:(CLR_POS.w/RW*100)+'%',zIndex:CLR_POS.y});b.onclick=e=>{e.stopPropagation();if(placing)return;clrSheet()};f.appendChild(b)}
-  {const b=document.createElement('button');b.className='bbshelf consshelf noic';b.setAttribute('aria-label','公仔寄賣');b.innerHTML='<img src="assets/shop2/shop_consign.webp" alt="">';
-    Object.assign(b.style,hp(CONS_POS.x,CONS_POS.y),{width:(CONS_POS.w/RW*100)+'%',zIndex:CONS_POS.y});b.onclick=e=>{e.stopPropagation();if(placing)return;consSheet()};f.appendChild(b)}
-  const c=document.createElement('button');c.className='counter noic';c.setAttribute('aria-label','櫃檯');c.innerHTML='<img src="assets/shop2/shop_counter.webp" alt="">';
-  Object.assign(c.style,hp(COUNTER.x,COUNTER.y),{width:(COUNTER.w/RW*100)+'%',zIndex:COUNTER.y});c.onclick=e=>{e.stopPropagation();if(placing)return;staffTap(0)};f.appendChild(c);
-  {const m=document.createElement('button');m.className='shopdeco noic';m.setAttribute('aria-label','二手選物');m.innerHTML='<img src="assets/shop2/shop_mao2.webp" alt="">';Object.assign(m.style,hp(SHOP_MAO2.x,SHOP_MAO2.y),{width:(SHOP_MAO2.w/RW*100)+'%',zIndex:SHOP_MAO2.y});m.onclick=e=>{e.stopPropagation();if(placing)return;tradeSheet('buy')};f.appendChild(m);
-   const v=document.createElement('button');v.className='shopdeco noic';v.setAttribute('aria-label','菜叔的蔬果車');v.innerHTML='<img src="assets/shop2/shop_veg.webp" alt="">';Object.assign(v.style,hp(SHOP_VEG.x,SHOP_VEG.y),{width:(SHOP_VEG.w/RW*100)+'%',zIndex:SHOP_VEG.y});v.onclick=e=>{e.stopPropagation();if(placing)return;vegSheet()};f.appendChild(v)}
-  const bb=document.createElement('button');bb.className='bbshelf noic';bb.setAttribute('aria-label','盲盒櫃');bb.innerHTML='<img src="assets/shop2/shop_blindbox.webp" alt="">';
-  Object.assign(bb.style,hp(BBSHELF.x,BBSHELF.y),{width:(BBSHELF.w/RW*100)+'%',zIndex:BBSHELF.y});bb.onclick=e=>{e.stopPropagation();if(placing)return;bbShop()};f.appendChild(bb)}
+// ================= 🛍️ 毛二街（v6.58 寬版）：寬版背景 1500×1024，左右滑；島主可以擺設（後端 v117 shopLay）=================
+const SHOP_W0=1500,SHOP_H0=1024;
+const spos=(x,y)=>({left:(x/SHOP_W0*100)+'%',top:(y/SHOP_H0*100)+'%'});
+const SHOP_IMGS={counter:'assets/shop2/shop_counter.webp',bb:'assets/shop2/shop_blindbox.webp',cons:'assets/shop2/shop_consign.webp',clr:'assets/shop2/shop_clearance.webp',mao2:'assets/shop2/shop_mao2.webp',veg:'assets/shop2/shop_veg.webp',mgr:'assets/shop2/npc_mgr_stand.webp',clerk:'assets/shop2/npc_clerk_stand.webp',vegman:'assets/shop2/npc_veg_stand.webp'};
+const SHOP_NAMEOF={counter:'櫃檯',bb:'盲盒櫃',cons:'公仔寄賣',clr:'出清區',mao2:'二手選物攤',veg:'菜叔蔬果車'};
+const SHOP_BASE={counter:205,bb:84,cons:91,clr:87,mao2:91,veg:113};   // 寬（1500 寬座標）
+const SHOP_STF={mgr:[265,0],clerk:[235,1],vegman:[240,2]};           // 站姿高度、店員序號（同 SHOP_STAFF0）
+const SHOP_DEF=[{id:'counter',k:'counter',x:250,y:930,s:1,m:0,z:0},{id:'bb',k:'bb',x:470,y:930,s:1,m:0,z:0},{id:'cons',k:'cons',x:600,y:930,s:1,m:0,z:0},{id:'clr',k:'clr',x:720,y:930,s:1,m:0,z:0},{id:'mao2',k:'mao2',x:860,y:930,s:1,m:0,z:0},{id:'veg',k:'veg',x:1030,y:930,s:1,m:0,z:0},{id:'mgr',k:'mgr',x:360,y:950,s:1,m:0,z:0},{id:'clerk',k:'clerk',x:560,y:950,s:1,m:0,z:0},{id:'vegman',k:'vegman',x:1210,y:950,s:1,m:0,z:0}];
+let SHOPED=null;   // 島主擺設中：{list,sel}
+const shopImgOf=o=>SHOP_IMGS[o.k]||(ITEMS[o.k]&&ITEMS[o.k].img)||`assets/item_${o.k}.webp`;
+function shopLayList(){return Array.isArray(DB.shopLay)&&DB.shopLay.length?DB.shopLay.map(o=>Object.assign({},o)):SHOP_DEF.map(o=>Object.assign({},o))}
+function shopLayOf(id){return (SHOPED?SHOPED.list:shopLayList()).find(o=>o.id===id)}
+function staffPos(i){const id=['mgr','clerk','vegman'][i],o=shopLayOf(id)||SHOP_DEF[6+i];return {x:o.x,y:o.y,h:SHOP_STF[o.k||id][0]*o.s}}
+function shopStage(){const hm=$('#home');let v=$('#shopv');if(!v){v=document.createElement('div');v.id='shopv';v.innerHTML='<div id="shopvi"></div>';hm.appendChild(v);
+    // v6.59：最左邊再左滑＝回小島（跟一般家、豪宅一樣）
+    let sx=0,sy=0,sl=0;v.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;sl=v.scrollLeft},{passive:true});
+    v.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(dx<-70&&Math.abs(dy)<50&&sl<=2&&v.scrollLeft<=2&&!SHOPED)$('#back').click()},{passive:true})}
+  const inner=$('#shopvi'),H=hm.clientHeight||560,W=Math.round(H*SHOP_W0/SHOP_H0);inner.style.width=W+'px';inner.style.height=H+'px';inner.innerHTML='';v.classList.toggle('edit',!!SHOPED);return inner}
+function shopEl(o){const st=SHOP_STF[o.k],b=document.createElement('button');
+  b.className='sv noic'+(st?' staff':'')+(o.m?' wall':'')+(SHOPED&&SHOPED.sel===o.id?' sel':'');b.dataset.lid=o.id;
+  b.innerHTML=`<img src="${esc(shopImgOf(o))}" alt="" onerror="this.style.display='none'">`+(st?`<span class="snm">${esc(SHOP_STAFF0[st[1]].name)}</span>`:'');
+  if(st)Object.assign(b.style,{height:(st[0]*o.s/SHOP_H0*100)+'%'});else Object.assign(b.style,{width:((SHOP_BASE[o.k]||120)*o.s/SHOP_W0*100)+'%'});
+  Object.assign(b.style,spos(o.x,o.y),{zIndex:Math.round(o.y)+(o.z||0)});
+  b.onclick=e=>{e.stopPropagation();if(SHOPED)return;
+    if(st)return staffTap(st[1]);
+    const go={counter:()=>staffTap(0),bb:()=>bbShop(),cons:()=>consSheet(),clr:()=>clrSheet(),mao2:()=>tradeSheet('buy'),veg:()=>vegSheet()}[o.k];if(go)go()};
+  return b}
+function renderStaff(f,h){staffEls=[];const S=shopStage(),L=SHOPED?SHOPED.list:shopLayList();
+  L.forEach(o=>{const b=shopEl(o);S.appendChild(b);if(SHOP_STF[o.k])staffEls[SHOP_STF[o.k][1]]=b});
+  if(SHOPED)bindShopEdit(S)}
+// ---- 島主擺設（只有島主看得到按鈕）----
+function shopEdOn(){if(!adminPw())return toast('只有島主可以擺設');SHOPED={list:shopLayList(),sel:null};renderFloor();shopEdBar()}
+function shopEdOff(){SHOPED=null;renderFloor();renderShopHome(house(SHOP_ID))}
+function shopEdMark(){const S=$('#shopvi');if(S)S.querySelectorAll('.sv').forEach(x=>x.classList.toggle('sel',!!SHOPED&&x.dataset.lid===SHOPED.sel))}
+function shopEdBar(){if(!SHOPED)return;const sel=SHOPED.list.find(o=>o.id===SHOPED.sel),dis=sel?'':' disabled';
+  $('#famtools').innerHTML=`<button class="act" id="se_add">＋ 加東西</button><button class="act" id="se_big"${dis}>🔍 放大</button><button class="act" id="se_sm"${dis}>🔎 縮小</button><button class="act" id="se_wall"${dis}>${sel&&sel.m?'⬇️ 落地':'🖼️ 掛牆'}</button><button class="act" id="se_del"${sel&&!SHOP_STF[sel.k]?'':' disabled'}>🗑️ 收起來</button><button class="act" id="se_ok">✔️ 存好</button><button class="act" id="se_no">取消</button>`;
+  $('#se_add').onclick=shopPick;
+  const rs=f=>{if(!sel)return;f();renderFloor();shopEdBar()};
+  $('#se_big').onclick=()=>rs(()=>sel.s=Math.min(3,Math.round(sel.s*1.15*100)/100));
+  $('#se_sm').onclick=()=>rs(()=>sel.s=Math.max(.2,Math.round(sel.s/1.15*100)/100));
+  $('#se_wall').onclick=()=>rs(()=>sel.m=sel.m?0:1);
+  $('#se_del').onclick=()=>{if(!sel||SHOP_STF[sel.k])return;SHOPED.list=SHOPED.list.filter(o=>o!==sel);SHOPED.sel=null;renderFloor();shopEdBar()};
+  $('#se_ok').onclick=shopEdSave;$('#se_no').onclick=shopEdOff}
+function bindShopEdit(S){S.querySelectorAll('.sv').forEach(b=>{b.onpointerdown=e=>{if(!SHOPED)return;e.stopPropagation();const o=shopLayOf(b.dataset.lid);if(!o)return;
+  SHOPED.sel=o.id;const r=S.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,ox=o.x,oy=o.y;
+  const mvf=ev=>{const dx=(ev.clientX-sx)/r.width*SHOP_W0,dy=(ev.clientY-sy)/r.height*SHOP_H0;o.x=Math.round(clamp(ox+dx,0,SHOP_W0));o.y=Math.round(clamp(oy+dy,0,SHOP_H0));Object.assign(b.style,spos(o.x,o.y),{zIndex:Math.round(o.y)+(o.z||0)})};
+  const up=()=>{window.removeEventListener('pointermove',mvf);window.removeEventListener('pointerup',up);shopEdMark();shopEdBar()};
+  window.addEventListener('pointermove',mvf);window.addEventListener('pointerup',up)}})}
+function shopPick(){const have=new Set(SHOPED.list.map(o=>o.k));
+  const fixed=Object.keys(SHOP_NAMEOF).filter(k=>!have.has(k)).map(k=>({k,n:SHOP_NAMEOF[k]}));
+  openModal(`<h3>🧸 加東西到毛二街</h3><p class="lead">找到要的東西，點一下就放到畫面中間（可以拖來拖去、掛牆、放大縮小）。</p><input id="spq" placeholder="打名字找，例如：燈、貓、櫃子" style="width:100%"><div id="spg" class="shopgrid"></div><div class="row2"><button data-close>關閉</button></div>`);
+  const draw=q=>{const L=fixed.filter(x=>!q||x.n.includes(q)).concat(Object.keys(ITEMS).filter(id=>!ITEMS[id].off&&(!q||String(ITEMS[id].name||id).includes(q))).slice(0,q?60:30).map(id=>({k:id,n:ITEMS[id].name||id})));
+    $('#spg').innerHTML=L.map(x=>`<button class="spk" data-k="${esc(x.k)}"><img src="${esc(shopImgOf({k:x.k}))}" alt=""><span>${esc(x.n)}</span></button>`).join('')||'<div class="locked">找不到</div>'};
+  draw('');$('#spq').oninput=e=>draw(e.target.value.trim());
+  $('#spg').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,isFix=!!SHOP_NAMEOF[k]&&!ITEMS[k];
+    const id=isFix?k:'d'+Math.random().toString(36).slice(2,9);
+    const o={id,k,x:750,y:600,s:1,m:0,z:0};SHOPED.list.push(o);SHOPED.sel=id;closeModal();renderFloor();shopEdBar()}}
+async function shopEdSave(){const v=SHOPED.list.map(o=>({id:o.id,k:o.k,x:Math.round(o.x),y:Math.round(o.y),s:o.s,m:o.m?1:0,z:o.z||0}));
+  try{await adminCall('shopLay',{v});DB.shopLay=v;toast('毛二街擺好了 ✨');shopEdOff()}catch(e){toast(e.message||'存不起來，再試一次')}}
 // 店員會在店裡走來走去，過一陣子再走回原位（第 1 位在櫃檯後面來回）
-function staffWalk(){if(!home||home.id!==SHOP_ID||$('#home').classList.contains('hidden')||document.hidden)return;
-  staffEls.forEach((el,i)=>{if(!el||!el.isConnected||el._busy||Math.random()<.45)return;const P=STAFF_POS[i]||STAFF_POS[0],cx=el._x==null?P.x:el._x,cy=el._y==null?P.y:el._y;let tx,ty;
-    if(el._away&&Math.random()<.6){tx=P.x;ty=P.y;el._away=0}else if(i===0){tx=270+Math.random()*320;ty=P.y;el._away=1}else{tx=140+Math.random()*560;ty=1090+Math.random()*50;el._away=1}
-    const d=Math.hypot(tx-cx,ty-cy);if(d<30)return;const dur=d/110;el._busy=1;el._x=tx;el._y=ty;el.classList.toggle('flip',tx<cx);el.classList.add('walking');
-    el.style.transition=`left ${dur}s linear,top ${dur}s linear`;el.style.zIndex=1100;Object.assign(el.style,hp(tx,ty));
-    setTimeout(()=>{el._busy=0;el.classList.remove('walking');if(!el._away)el.classList.remove('flip');el.style.zIndex=1100},dur*1000)})}
+function staffWalk(){if(!home||home.id!==SHOP_ID||$('#home').classList.contains('hidden')||document.hidden||SHOPED)return;
+  staffEls.forEach((el,i)=>{if(!el||!el.isConnected||el._busy||Math.random()<.45)return;const P=staffPos(i),cx=el._x==null?P.x:el._x,cy=el._y==null?P.y:el._y;let tx,ty;
+    if(el._away&&Math.random()<.6){tx=P.x;ty=P.y;el._away=0}else if(i===0){tx=P.x+(Math.random()*2-1)*140;ty=P.y;el._away=1}else{tx=120+Math.random()*1260;ty=900+Math.random()*60;el._away=1}
+    const d=Math.hypot(tx-cx,ty-cy);if(d<30)return;const dur=d/150;el._busy=1;el._x=tx;el._y=ty;el.classList.toggle('flip',tx<cx);el.classList.add('walking');
+    el.style.transition=`left ${dur}s linear,top ${dur}s linear`;el.style.zIndex=Math.round(ty);Object.assign(el.style,spos(tx,ty));
+    setTimeout(()=>{el._busy=0;el.classList.remove('walking');if(!el._away)el.classList.remove('flip');el.style.zIndex=Math.round(ty)},dur*1000)})}
 setInterval(staffWalk,4000);
 const VEG_SAY=['新鮮蔬菜剛到喔！','要買種子跟肥料找我～','菜收來是半價的，記得喔','早上澆水，中午就長大！','今天的番茄超甜的！'];
 function staffTap(i){if(i===2){const el=staffEls[2];if(el&&el.isConnected)staffSay(2,VEG_SAY[Math.floor(Math.random()*VEG_SAY.length)]);return vegMenu()}const st=shopStaffList(house(SHOP_ID))[i]||SHOP_STAFF0[0],el=staffEls[i];
@@ -5029,17 +5085,17 @@ function staffSay(i,text){const el=staffEls[i];if(!el||!el.isConnected)return;co
   const own=String(st.about||'').split('\n').map(x=>x.trim()).filter(Boolean),L=own.length&&Math.random()<.6?own:STAFF_SAY,t=text||L[Math.floor(Math.random()*L.length)];
   el.querySelectorAll('.say').forEach(x=>x.remove());const b=document.createElement('div');b.className='say';b.textContent=t;el.appendChild(b);
   setTimeout(()=>{b.classList.add('out');setTimeout(()=>b.remove(),400)},4000)}
-function staffMenu(i){document.querySelectorAll('.petmenu').forEach(m=>m.remove());const st=shopStaffList(house(SHOP_ID))[i]||SHOP_STAFF0[0],P=STAFF_POS[i]||STAFF_POS[0];
-  const m=document.createElement('div');m.className='petmenu';Object.assign(m.style,hp(clamp(P.x,150,700),P.y-P.h-60));
+function staffMenu(i){document.querySelectorAll('.petmenu').forEach(m=>m.remove());const st=shopStaffList(house(SHOP_ID))[i]||SHOP_STAFF0[0],P=staffPos(i);
+  const m=document.createElement('div');m.className='petmenu';Object.assign(m.style,spos(clamp(P.x,150,1350),P.y-P.h-40));
   m.innerHTML=`<div class="pm-h"><b>${esc(st.name)}</b><span class="tr">毛二街店員</span></div><div class="pm-b"><button data-a="buy">🛍️ 買東西</button><button data-a="sell">💰 賣東西</button>${isMgr(SHOP_ID)||adminPw()?'<button data-a="mgr">👔</button>':''}</div>`;
   m.onclick=e=>{const b=e.target.closest('button');if(!b)return;m.remove();if(b.dataset.a==='mgr')return shopMgrSheet('staff');tradeSheet(b.dataset.a)};
-  $('#floor').appendChild(m);setTimeout(()=>document.addEventListener('click',function c(ev){if(!m.contains(ev.target)){m.remove();document.removeEventListener('click',c)}}),0)}
+  $('#shopvi').appendChild(m);setTimeout(()=>document.addEventListener('click',function c(ev){if(!m.contains(ev.target)){m.remove();document.removeEventListener('click',c)}}),0)}
 // v6.56：點菜叔只在他頭上跳兩顆按鈕（買種子／賣菜），不開整個畫面、不要工作證
-function vegMenu(){document.querySelectorAll('.petmenu').forEach(m=>m.remove());const P=STAFF_POS[2];
-  const m=document.createElement('div');m.className='petmenu vegmenu';Object.assign(m.style,hp(clamp(P.x,150,700),P.y-P.h-60));
+function vegMenu(){document.querySelectorAll('.petmenu').forEach(m=>m.remove());const P=staffPos(2);
+  const m=document.createElement('div');m.className='petmenu vegmenu';Object.assign(m.style,spos(clamp(P.x,150,1350),P.y-P.h-40));
   m.innerHTML='<div class="pm-b"><button data-a="seed">🌱 買種子</button><button data-a="crop">🥬 賣菜</button></div>';
   m.onclick=e=>{const b=e.target.closest('button');if(!b)return;m.remove();if(b.dataset.a==='seed')return shopSheet('seed');tradeSheet('sell','crop')};
-  $('#floor').appendChild(m);setTimeout(()=>document.addEventListener('click',function c(ev){if(!m.contains(ev.target)){m.remove();document.removeEventListener('click',c)}}),0)}
+  $('#shopvi').appendChild(m);setTimeout(()=>document.addEventListener('click',function c(ev){if(!m.contains(ev.target)){m.remove();document.removeEventListener('click',c)}}),0)}
 setInterval(()=>{if(!home||!isShopH(house(home.id))||$('#home').classList.contains('hidden')||document.hidden||!$('#modal').classList.contains('hidden'))return;
   if(Math.random()<.35){const n=staffEls.filter(Boolean).length;if(n)staffSay(Math.floor(Math.random()*n))}},8000);
 // ---------- 每天補貨（當天第一個進店的人觸發，後端只收一次） ----------
@@ -9115,7 +9171,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v6.57';
+const APP_VER='v6.59';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
