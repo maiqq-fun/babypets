@@ -2412,7 +2412,7 @@ function shopCloset(){const h=myHouse(),ps=h?petsOf(h.id):[];if(!h)return toast(
 // ---------- 🏆 排行榜 ----------
 const RB={coin:{t:'💰財神爺欽點',d:'這週撿最多錢的人',u:v=>'$'+v.toLocaleString()},poop:{t:'💩專業鏟屎官',d:'這週清最多便便的人',u:v=>v+' 坨'},
   visit:{t:'🚪社牛里長伯',d:'這週去最多家串門子的人（每天每家算 1 次）',u:v=>v+' 家次'},
-  help:{t:'🙋熱心好厝邊',d:'幫旅客完成最多委託的人',u:v=>v+' 件'},pop:{t:'🐾本週人氣王',d:'這週最受朋友疼愛的毛孩（別家的朋友來摸、餵、請零食才算，自己家人摸不算；每位朋友每天對同一隻最多 5 分）',u:v=>v+' 分'}};let helpMode='all';
+  help:{t:'🙋熱心好厝邊',d:'幫旅客完成最多委託的人',u:v=>v+' 件'},pop:{t:'🐾本週人氣王',d:'這週最受朋友疼愛的毛孩（別家的朋友來摸、餵、請零食才算，自己家人摸不算；每位朋友每天對同一隻最多 5 分）',u:v=>v+' 分'},work:{t:'💼本週工作狂',d:'這週上班最多的毛孩（每班 4 小時，時數越多排越前）',u:v=>v+' 小時'}};let helpMode='all';
 // v3.41：🏅 個人榮譽榜（後端 v81 honors：每週排行前三名的紀錄）
 let HON=null;
 function honorBook(pid){pid=pid||(DB.me&&DB.me.id);if(!pid)return;const p0=(DB.players||[]).find(x=>x.id===pid)||(DB.me&&DB.me.id===pid?DB.me:null),hid=p0&&p0.houseId,nick=nickOf(pid);
@@ -2431,22 +2431,23 @@ function titlesOf(pid){const L=DB.rank&&DB.rank.last&&DB.rank.last.win;if(!L||!p
 function popKing(petId){const L=DB.rank&&DB.rank.last&&DB.rank.last.win;return !!(L&&L.pop&&L.pop[0]&&L.pop[0].id===petId)}
 function titleTag(pid){return titlesOf(pid).concat(pid&&helpTop3().includes(pid)?['🙋熱心島民']:[]).concat(pid&&shopMgrs().includes(pid)?['👔毛二街店長']:[]).map(t=>`<b class="ttag">${t}</b>`).join('')}
 const nickOf=id=>((DB.players||[]).find(p=>p.id===id)||{}).nick||(DB.me&&DB.me.id===id?DB.me.nick:'（已離開）');
-function rankName(b,id){if(b==='pop'){const p=pet(id);return p?`${esc(p.name)}<small>${esc((house(p.houseId)||{}).name||'')}</small>`:'（已離開）'}return esc(nickOf(id))}
-const rkMe=(b,x)=>!!(DB.me&&(x.id===DB.me.id||(b==='pop'&&pet(x.id)&&isFamily(pet(x.id).houseId))));
+function rankName(b,id){if(PETB(b)){const p=pet(id);return p?`${esc(p.name)}<small>${esc((house(p.houseId)||{}).name||'')}</small>`:'（已離開）'}return esc(nickOf(id))}
+const PETB=b=>b==='pop'||b==='work';   // v6.57：人氣王、工作狂都是毛孩排行
+const rkMe=(b,x)=>!!(DB.me&&(x.id===DB.me.id||(PETB(b)&&pet(x.id)&&isFamily(pet(x.id).houseId))));
 function rankSheet(tab){if(tab)rankTab=tab;const R=DB.rank,b=rankTab,B=RB[b];
   if(!R){openModal(`<h3><img class="h3ic" src="assets/icon_rank.webp?v=622" alt="">排行榜</h3><div class="locked">${ONLINE?'排行榜同步中，等一下再看看':'試做版沒有排行榜，連上小島才會開始統計'}</div><div class="row2"><button data-close>關閉</button></div>`);return}
   const L=(b==='help'?(R.help&&R.help[helpMode]):(R.s&&R.s[b]))||[],left=Math.max(0,R.ends-Date.now()),dd=Math.floor(left/86400e3),hh=Math.floor(left%86400e3/HOUR);
-  let mine='';if(DB.me){if(b==='pop'){const my=myHouse()?petsOf(myHouse().id).map(p=>p.id):[];const i=L.findIndex(x=>my.includes(x.id));mine=i>=0?`${esc(pet(L[i].id).name)}：第 ${i+1} 名`:(my.length?'你家毛孩還沒上榜，請朋友來摸摸':'')}
+  let mine='';if(DB.me){if(PETB(b)){const my=myHouse()?petsOf(myHouse().id).map(p=>p.id):[];const i=L.findIndex(x=>my.includes(x.id));mine=i>=0?`${esc(pet(L[i].id).name)}：第 ${i+1} 名`:(my.length?'你家毛孩還沒上榜，請朋友來摸摸':'')}
     else{const i=L.findIndex(x=>x.id===DB.me.id);mine=i>=0?(i<3?`你：第 ${i+1} 名 🎉`:`你：第 ${i+1} 名・差 ${B.u(L[2].v-L[i].v+1)} 進前三`):'你還沒上榜，加油！'}}
   const W=R.last&&R.last.win;
   openModal(`<h3><img class="h3ic" src="assets/icon_rank.webp?v=622" alt="">排行榜・本週</h3><p class="lead">結算倒數 ${dd} 天 ${hh} 小時（每週一 00:00 結算）</p>
     <div class="rtabs">${Object.keys(RB).map(k=>`<button data-rt="${k}" class="${k===b?'on':''}">${RB[k].t}</button>`).join('')}</div>
     <p class="rdesc">${B.d}</p>${b==='help'?`<div class="rtabs hm"><button data-hm="all" class="${helpMode==='all'?'on':''}">累積（不歸零）</button><button data-hm="wk" class="${helpMode==='wk'?'on':''}">本週</button></div>`:''}
-    ${L.length?`<div class="rpod">${[1,0,2].filter(i=>L[i]).map(i=>{const x=L[i];return `<div ${b!=='pop'?`data-hb="${esc(x.id)}" `:''}class="rp p${i+1}${rkMe(b,x)?' me':''}"><img class="rpm" src="assets/icon_${['gold','silver','bronze'][i]}.webp?v=622" alt=""><div class="rpn">${rankName(b,x.id)}</div><div class="rpv">${B.u(x.v)}</div><div class="rpb">${i+1}</div></div>`}).join('')}</div>`:''}
-    <div class="rlist">${L.length?L.slice(3,10).map((x,i)=>`<div ${b!=='pop'?`data-hb="${esc(x.id)}" `:''}class="rrow${rkMe(b,x)?' me':''}"><span class="rk">${i+4}</span><span class="rn">${rankName(b,x.id)}</span><span class="rv">${B.u(x.v)}</span></div>`).join(''):'<div class="locked">這週還沒有人上榜，搶第一！</div>'}</div>
+    ${L.length?`<div class="rpod">${[1,0,2].filter(i=>L[i]).map(i=>{const x=L[i];return `<div ${!PETB(b)?`data-hb="${esc(x.id)}" `:''}class="rp p${i+1}${rkMe(b,x)?' me':''}"><img class="rpm" src="assets/icon_${['gold','silver','bronze'][i]}.webp?v=622" alt=""><div class="rpn">${rankName(b,x.id)}</div><div class="rpv">${B.u(x.v)}</div><div class="rpb">${i+1}</div></div>`}).join('')}</div>`:''}
+    <div class="rlist">${L.length?L.slice(3,10).map((x,i)=>`<div ${!PETB(b)?`data-hb="${esc(x.id)}" `:''}class="rrow${rkMe(b,x)?' me':''}"><span class="rk">${i+4}</span><span class="rn">${rankName(b,x.id)}</span><span class="rv">${B.u(x.v)}</span></div>`).join(''):'<div class="locked">這週還沒有人上榜，搶第一！</div>'}</div>
     ${mine?`<div class="rmine">${mine}</div>`:''}
-    ${b==='help'?`<div class="sec rwd"><h4>🎁 獎勵</h4><div class="frow"><span>累積前 3 名</span><span>名字旁掛「🙋熱心島民」</span></div><div class="frow"><span>本週前 3 名</span><span>🏆 金、銀、銅獎盃<small>每週造型都不一樣<br>可以擺在展示間</small></span></div><p class="rnote">每週一 00:00 結算本週<br>獎盃會寄到 ✉️ 信箱<br>累積的件數不會歸零</p></div>`:`<div class="sec"><h4>🎁 獎勵</h4><div class="frow"><span>🥇 第 1 名</span><span>稱號掛一週・🪙1000・🎟️1</span></div><div class="frow"><span>🥈 第 2 名</span><span>🪙600</span></div><div class="frow"><span>🥉 第 3 名</span><span>🪙300</span></div><p class="lead" style="margin-top:6px">獎勵會寄到 ✉️ 信箱；人氣王的獎勵寄給毛孩的全家，冠軍毛孩頭上會有 🏅</p></div>`}
-    ${W&&Object.keys(RB).some(k=>W[k]&&W[k][0])?`<div class="sec"><h4>👑 上週冠軍</h4>${Object.keys(RB).filter(k=>W[k]&&W[k][0]).map(k=>`<div class="frow"><span>${RB[k].t}</span><span>${k==='pop'?esc(W[k][0].name||(pet(W[k][0].id)||{}).name||''):esc(nickOf(W[k][0].id))}</span></div>`).join('')}</div>`:''}
+    ${b==='work'?`<div class="sec"><h4>🎁 獎勵</h4><div class="frow"><span>🥇 第 1 名</span><span>小魚乾 ×20</span></div><div class="frow"><span>🥈 第 2 名</span><span>小魚乾 ×10</span></div><div class="frow"><span>🥉 第 3 名</span><span>小魚乾 ×5</span></div><p class="lead" style="margin-top:6px">每週一結算，獎勵寄到毛孩的全家信箱 ✉️</p></div>`:b==='help'?`<div class="sec rwd"><h4>🎁 獎勵</h4><div class="frow"><span>累積前 3 名</span><span>名字旁掛「🙋熱心島民」</span></div><div class="frow"><span>本週前 3 名</span><span>🏆 金、銀、銅獎盃<small>每週造型都不一樣<br>可以擺在展示間</small></span></div><p class="rnote">每週一 00:00 結算本週<br>獎盃會寄到 ✉️ 信箱<br>累積的件數不會歸零</p></div>`:`<div class="sec"><h4>🎁 獎勵</h4><div class="frow"><span>🥇 第 1 名</span><span>稱號掛一週・🪙1000・🎟️1</span></div><div class="frow"><span>🥈 第 2 名</span><span>🪙600</span></div><div class="frow"><span>🥉 第 3 名</span><span>🪙300</span></div><p class="lead" style="margin-top:6px">獎勵會寄到 ✉️ 信箱；人氣王的獎勵寄給毛孩的全家，冠軍毛孩頭上會有 🏅</p></div>`}
+    ${W&&Object.keys(RB).some(k=>W[k]&&W[k][0])?`<div class="sec"><h4>👑 上週冠軍</h4>${Object.keys(RB).filter(k=>W[k]&&W[k][0]).map(k=>`<div class="frow"><span>${RB[k].t}</span><span>${PETB(k)?esc(W[k][0].name||(pet(W[k][0].id)||{}).name||''):esc(nickOf(W[k][0].id))}</span></div>`).join('')}</div>`:''}
     <div class="row2"><button id="rhon">🏅 我的榮譽榜</button><button data-close>關閉</button></div>`);
   $('#rhon').onclick=()=>honorBook();$('#sheet').querySelectorAll('[data-hb]').forEach(x=>{x.style.cursor='pointer';x.onclick=()=>honorBook(x.dataset.hb)});
   $('#sheet').querySelectorAll('[data-rt]').forEach(x=>x.onclick=()=>{const st=$('#sheet').scrollTop;rankSheet(x.dataset.rt);$('#sheet').scrollTop=st});
@@ -3754,6 +3755,10 @@ function photoView(pid,i){const p=pet(pid),fam=isFamily(p.houseId),ph=photosOf(p
     const old=p.photos;p.photos=list;idCard(pid);call('savePet',Object.assign(cred(),{pet:{id:pid,name:p.name,photos:JSON.stringify(list)}}),true).catch(err=>{p.photos=old;toast('沒刪成功：'+err.message)})};
 }
 // ---------- 身分證 ----------
+// v6.57：毛孩身分證的打工紀錄（後端 v116 pet.wk）
+function jobRecHTML(p){const w=p.wk||{},pl=w.pl||{};
+  const where=Object.keys(JOB_PLACE).filter(k=>pl[k]).map(k=>`${JOB_PLACE[k]} ${pl[k]} 班`).join('・')||'還沒上過班';
+  return `<div class="sec jobrec"><h4>💼 打工紀錄</h4><div class="frow"><span>上過班</span><span>${+w.n||0} 班</span></div><div class="frow"><span>累積時數</span><span>${+w.h||0} 小時</span></div><div class="frow"><span>各地點</span><span>${where}</span></div><div class="frow"><span>加薪 ／ 收禮</span><span>${+w.g||0} ／ ${+w.p||0} 次</span></div><div class="frow"><span>遲到 ／ 翹班 ／ 被開除</span><span>${+w.l||0} ／ ${+w.s||0} ／ ${+w.f||0} 次</span></div><div class="frow"><span>闖禍</span><span>${+w.br||0} 次（賠 🪙${+w.brAmt||0}）</span></div><div class="frow"><span>總共賺</span><span>🪙${+w.earn||0}</span></div></div>`}
 function idCard(pid){
   const p=pet(pid),h=house(p.houseId),fam=isFamily(p.houseId),sibs=petsOf(p.houseId);
   const ws=DB.weights.filter(w=>w.petId===pid).sort((a,b)=>b.date.localeCompare(a.date));
@@ -3783,6 +3788,7 @@ function idCard(pid){
       <img class="idsp" src="assets/ids_${idKey(p.card)}.webp" alt=""></div>
   </div>
   ${fam?`<div class="row2"><button id="ied">✏️ 編輯資料</button><button id="itm">⚙️ 紀錄項目</button></div><div class="row2"><button id="icl">👗 衣櫃・換裝</button></div>`:''}
+  ${jobRecHTML(p)}
   ${ph.length||fam?`<div class="sec"><h4>📷 生活照 <span>${ph.length} / 5</span></h4><div class="photos">${ph.map((u,i)=>`<button data-ph="${i}"><img src="${u}" alt=""></button>`).join('')}
     ${fam&&ph.length<5?`<label class="phadd">＋<input type="file" accept="image/*" id="phin" hidden></label>`:''}</div></div>`:''}
   <div class="sec"><h4>⚖️ 體重 ${fam?'<button data-add="weights">＋ 記錄</button>':'<span>公開</span>'}</h4>${sparkline(ws)}${fam?recList('weights',ws,fam):(ws.length?'':'<div class="locked">還沒有紀錄</div>')}</div>
@@ -9109,7 +9115,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v6.56';
+const APP_VER='v6.57';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
