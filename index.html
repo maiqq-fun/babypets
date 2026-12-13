@@ -5004,7 +5004,7 @@ function renderStaff(f,h){staffEls=[];
   const c=document.createElement('button');c.className='counter noic';c.setAttribute('aria-label','櫃檯');c.innerHTML='<img src="assets/shop2/shop_counter.webp" alt="">';
   Object.assign(c.style,hp(COUNTER.x,COUNTER.y),{width:(COUNTER.w/RW*100)+'%',zIndex:COUNTER.y});c.onclick=e=>{e.stopPropagation();if(placing)return;staffTap(0)};f.appendChild(c);
   {const m=document.createElement('button');m.className='shopdeco noic';m.setAttribute('aria-label','二手選物');m.innerHTML='<img src="assets/shop2/shop_mao2.webp" alt="">';Object.assign(m.style,hp(SHOP_MAO2.x,SHOP_MAO2.y),{width:(SHOP_MAO2.w/RW*100)+'%',zIndex:SHOP_MAO2.y});m.onclick=e=>{e.stopPropagation();if(placing)return;tradeSheet('buy')};f.appendChild(m);
-   const v=document.createElement('div');v.className='shopdeco noic';v.innerHTML='<img src="assets/shop2/shop_veg.webp" alt="">';Object.assign(v.style,hp(SHOP_VEG.x,SHOP_VEG.y),{width:(SHOP_VEG.w/RW*100)+'%',zIndex:SHOP_VEG.y});f.appendChild(v)}
+   const v=document.createElement('button');v.className='shopdeco noic';v.setAttribute('aria-label','菜叔的蔬果車');v.innerHTML='<img src="assets/shop2/shop_veg.webp" alt="">';Object.assign(v.style,hp(SHOP_VEG.x,SHOP_VEG.y),{width:(SHOP_VEG.w/RW*100)+'%',zIndex:SHOP_VEG.y});v.onclick=e=>{e.stopPropagation();if(placing)return;vegSheet()};f.appendChild(v)}
   const bb=document.createElement('button');bb.className='bbshelf noic';bb.setAttribute('aria-label','盲盒櫃');bb.innerHTML='<img src="assets/shop2/shop_blindbox.webp" alt="">';
   Object.assign(bb.style,hp(BBSHELF.x,BBSHELF.y),{width:(BBSHELF.w/RW*100)+'%',zIndex:BBSHELF.y});bb.onclick=e=>{e.stopPropagation();if(placing)return;bbShop()};f.appendChild(bb)}
 // 店員會在店裡走來走去，過一陣子再走回原位（第 1 位在櫃檯後面來回）
@@ -5770,6 +5770,8 @@ function cropSwap(id){const it=ITEMS[id],T=Object.entries(ITEMS).filter(([k,x])=
   $('#sheet').querySelectorAll('[data-tw]').forEach(b=>b.onclick=()=>{if(!(bag()[id]>0))return;const x=ITEMS[b.dataset.tw],p=Math.max(1,Math.round(x.price*.8)),n=Math.floor(it.price/p),r=it.price-n*p;
     bagAdd(id,-1);bagAdd(b.dataset.tw,n);if(r)grant(0,r);sfx('coin');toast(`換到 ${n} 個${x.name}${r?`＋${r} 金幣`:''}！`);tradeSheet('sell','crop')})}
 
+// v6.54：菜叔的蔬果車：只收購菜、賣種子和肥料
+function vegSheet(){if(!needMe())return;openModal(`<div style="text-align:center"><img src="assets/shop2/shop_veg.webp" alt="" style="width:120px"><h3>菜叔的蔬果車</h3><p class="lead">菜叔只收購農田的菜，也賣種子和肥料。</p></div><div class="row2"><button class="primary" id="vgb">🌱 買種子・肥料</button><button id="vgs">🥬 收購菜</button></div><div class="row2"><button data-close>取消</button></div>`);$('#vgb').onclick=()=>shopSheet('seed');$('#vgs').onclick=()=>tradeSheet('sell','crop')}
 // ================= 🗄️ 展示間（v1.94）=================
 // 家裡擴建一間展示間：買裝潢、買櫃子（左中右 3 個位置），每個櫃子 4 層 × 5 格，放背包裡的玩具
 const SHOW_COST=1500,SHOW_ROWS=4,SHOW_COLS=5,SHOW_N=SHOW_ROWS*SHOW_COLS,SHOW_POS=6,SHOW_IT=13;   // v3.98：地上櫃子 5 → 6 個（第 6 個放 it[12]）
@@ -9100,7 +9102,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v6.53';
+const APP_VER='v6.54';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
