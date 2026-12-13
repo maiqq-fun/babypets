@@ -5030,6 +5030,8 @@ function shopStage(){const hm=$('#home');let v=$('#shopv');if(!v){v=document.cre
     // v6.61：手指拖的時候原生捲動已經把 scrollLeft 往右推了，所以只看「一開始」是不是在最左邊
     let sx=0,sy=0,sl=0,st=0;v.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;sl=v.scrollLeft;st=Date.now()},{passive:true});
     v.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(dx<-70&&Math.abs(dy)<60&&sl<=2&&Date.now()-st<900&&!SHOPED)$('#back').click()},{passive:true})}
+  // v6.62：離開毛二街時 renderFloor 會把 #shopv 藏起來，回來要打開（不然只剩米色底，沒有背景和櫃子）
+  v.style.display='';
   const inner=$('#shopvi'),H=hm.clientHeight||560,W=Math.round(H*SHOP_W0/SHOP_H0);inner.style.width=W+'px';inner.style.height=H+'px';inner.innerHTML='';v.classList.toggle('edit',!!SHOPED);return inner}
 function shopEl(o){const st=SHOP_STF[o.k],b=document.createElement('button');
   b.className='sv noic'+(st?' staff':'')+(o.m?' wall':'')+(SHOPED&&SHOPED.sel===o.id?' sel':'');b.dataset.lid=o.id;
@@ -9181,7 +9183,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v6.61';
+const APP_VER='v6.62';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
