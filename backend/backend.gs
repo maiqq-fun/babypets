@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v116
+ * 毛很多 babypets 後端・整理版 v117
+ * v117：🛍️ 毛二街豪宅版：島主擺設（shopLay，要島主密碼）存毛二街的擺設（櫃檯、盲盒櫃、寄賣、二手選物、菜叔車、掛牆與擺飾），存在 meta 'shoplay'，getState 帶 shopLay。
  * v116：💼 毛孩打工紀錄＋「本週工作狂」排行榜：每班結算時記在毛孩身上（pet.wk：上班次數、累積時數、各地點幾班、加薪／收禮／遲到／翹班／被開除次數、闖禍次數與賠償、總共賺的錢）；本週上班時數進排行榜（rank.s.work），每週結算第 1～3 名寄零食 20／10／5 個到家裡信箱。
  * v115：🏠 NPC 豪宅：搬去外島時記住原本的房子 h.outFrom（NPC 住進那間）；島主改 NPC 家的佈置、毛孩（adminNpc，存 meta 'npc' 每間一欄 s<房子>＝{d:佈置,p:[[毛孩,名字]]}），getState 帶 npc。
  * v114：🏝️ 外島回來了（島主選）：adminMoveHouse req.out＝1 把家搬到外島（slot 100～199、冬眠），place3_ 不再把外島的家拉回小島；外島的家用 pick3 自己選小島空房子回來（冬眠結束重新計時）。🏰 升級豪宅不看等級，改成要有第二間民宿＋展示間＋農田。
@@ -283,6 +284,7 @@ function stateView_(req, now) {
     rooms: roomsView_(),
     roompos: (get_('meta', 'roompos') || {}).pos || {},
     npc: npcView_(),
+    shopLay: shopLayView_(),
     cats: (get_('meta', 'cats') || {}).m || {},
     catDefs: catDefs_(),
     bbx: bbxView_(),
@@ -391,6 +393,8 @@ function delWhere_(name, test) {
 }
 function uid_() { return Utilities.getUuid().replace(/-/g, '').slice(0, 10); }
 function meta_(id) { return get_('meta', id) || { id: id }; }
+// v117：毛二街擺設（島主擺的位置、大小、掛牆；沒有就用前端預設排法）
+function shopLayView_() { const m = get_('meta', 'shoplay'); return m && Array.isArray(m.v) ? m.v : null; }
 function npcView_() { const m = get_('meta', 'npc') || {}, o = {}; Object.keys(m).forEach(k => { if (/^s\d+$/.test(k) && m[k] && typeof m[k] === 'object') o[k] = m[k]; }); return o; }   // v115
 // ⭐ 星寶活動：島主按開始後兩週（星寶出現的時間、躲在哪家，前端照同一套公式各自算）
 // 公告：過期就不回傳
@@ -1901,6 +1905,18 @@ const ACTIONS = {
   // v41：島主自己上傳背景（也用來改名字、類別、軟木板、地板範圍、下架）
   // r：N／R／SSR（可抽卡、一番賞）、LTD 限定款（只進一番賞）、CU 訂製款（不抽、不進一番賞，送給島民）
   // v75：調整內建背景的位置（id 不在上傳清單裡的）；空的 board＝用原本的
+  shopLay(req) {   // v117：島主存毛二街擺設（v＝[{id,k,x,y,s,m,z}]，x 0～1500、y 0～1024）
+    isAdmin_(req);
+    const L = Array.isArray(req.v) ? req.v : null;
+    if (!L || L.length > 80) throw new Error('擺設資料不對');
+    const v = L.map(o => {
+      if (!o || !/^[a-z0-9_]{1,40}$/i.test(String(o.id || '')) || !/^[a-z0-9_]{1,40}$/i.test(String(o.k || ''))) throw new Error('擺設資料不對');
+      const c = (n, a, b) => Math.max(a, Math.min(b, Number(n) || 0));
+      return { id: String(o.id), k: String(o.k), x: Math.round(c(o.x, 0, 1500)), y: Math.round(c(o.y, 0, 1024)), s: Math.round(c(o.s, 0.2, 3) * 100) / 100, m: o.m ? 1 : 0, z: Math.round(c(o.z, -50, 50)) };
+    });
+    put_('meta', { id: 'shoplay', v: v, at: Date.now() });
+    return { ok: 1, n: v.length };
+  },
   adminNpc(req) {   // v115：島主改 NPC 家（d＝佈置 {mh,mi0,mi1}、d:null＝恢復每週自動換；p＝毛孩 [[代號,名字]]、p:null＝恢復隨機）
     isAdmin_(req);
     const slot = Number(req.slot); if (!is3_(slot)) throw new Error('位置不對');
