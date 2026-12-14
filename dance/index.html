@@ -25,6 +25,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#38c5d6;font:16px/1.4 
 @keyframes wd{50%{transform:translateY(-3px)}}
 @keyframes wdf{0%,100%{transform:scaleX(-1)}50%{transform:scaleX(-1) translateY(-3px)}}
 .sp.got{transition:opacity .7s;opacity:0}
+.sp.drop img{animation:drp .55s cubic-bezier(.3,1.6,.5,1)}@keyframes drp{from{transform:translateY(-70%) scale(.6);opacity:0}}
 .sp.got img{filter:brightness(1.3)}
 .fx{position:absolute;pointer-events:none;transform:translate(-50%,-50%);z-index:99999;font:900 40px/1 system-ui,sans-serif;-webkit-text-stroke:2px #fff;animation:up .9s ease-out forwards;white-space:nowrap}
 .fx.ok{color:var(--ok)}.fx.bad{color:var(--bad)}
@@ -190,7 +191,7 @@ html,body{background:#f3d3e6;color:#6b4a5a}
 <div id="lobby"><div class="lcard"><div class="lh"><img src="../assets/arc_dance.webp" alt=""><h1>舞池尋寶</h1></div>
   <ul class="lhow"><li>上面一次 <b>5 個</b>要找的，找到就換下一個</li><li><b>3 分鐘</b>裡找越多越好</li><li>清單裡偶爾有<b>時鐘、鬧鐘</b>，找到 <b>+10 秒</b></li><li>點錯要等一下才能再點，時間到會把沒找到的亮出來</li></ul>
   <p class="lpz">比這週找到最多個・前三名 <img class="coin" src="../assets/icon_coin.webp" alt="">1000／750／500</p>
-  <div class="lbtns"><button class="lb go" id="lbgo">開始遊戲<small>門票 <img class="coin" src="../assets/icon_coin.webp" alt="">199</small></button><button class="lb rk gonly" id="lbrank">本週排行<small>前三名有獎金</small></button></div>
+  <div class="lbtns"><button class="lb go" id="lbgo">開始遊戲<small>門票 <img class="coin" src="../assets/icon_coin.webp" alt="">100</small></button><button class="lb rk gonly" id="lbrank">本週排行<small>前三名有獎金</small></button></div>
   <p class="lbn" id="lbn">試玩：門票先不扣、排行榜只存在這支手機</p>
   <div class="lbb"><button class="h ltb">燈光：開</button><button class="h musb">音樂：開</button><button class="h gonly" id="lbexit">離開</button></div></div></div>
 <div id="modal"><div class="card" id="card"></div></div>
@@ -203,7 +204,7 @@ const AS='../assets/',C=DATA.C,WK=DATA.walk;
 /* v6.98：舞池尋寶改版：新島民（index.html 的 RES，撤下的不放）[代號,名字,走路圖高÷站姿高] */
 const RESL=[["r01","可可",0.963],["r02","小音",0.985],["r03","阿光",0.994],["r04","小銀",0.994],["r05","莓莓",1.045],["r06","豆豆",0.981],["r07","禾禾",1.009],["r09","楓楓",1.019],["r10","阿飛",1.025],["r11","花奶奶",1.028],["r12","木木叔",0.994],["r13","阿鐵",1.003],["r14","菇菇",0.972],["r15","小星",1.027],["r16","甜甜",1.027],["r17","橘子",1.012],["r18","皮皮",1.03],["r19","小夜",1.051],["r20","阿陽",1.027],["r21","奶茶",1.045],["r22","葡萄",1.039],["r23","阿雪",1.039],["r24","辣椒",1.042],["r25","藍莓",1.045],["r26","阿力",1.069],["r27","芝芝",1.027],["r28","阿哲",1.048],["r29","阿海",1.042],["r30","阿虎",1.051],["r31","丸子",1.048],["r32","小蕾",1.045],["r33","薄荷",1.051],["r34","捲捲",1.051],["r35","阿凱",1.042],["r36","小雨",1.054],["r37","糖糖",1.057],["r38","福伯",1.054],["r39","梅奶奶",1.054],["r40","小米",1.054],["r41","小灰",1.045],["r42","可頌",1.066],["r43","小熊",1.071],["r44","拿鐵",1.057],["r45","阿酷",1.032],["r48","阿龍",1.024],["r50","酷莉",1.021],["r51","電電",1.018],["r52","阿橙",1.003],["r53","月月",1.0],["r54","抹茶",1.012],["r55","泡泡",1.0],["r56","老大",1.035],["r57","閃電",1.033],["r58","阿汪",1.012],["r59","桃桃",1.015],["r61","小寶",1.009],["r62","雨雨",1.009],["r63","小櫻",1.017],["r64","花姐",1.012],["r65","美玲",1.003],["r66","阿芬",1.012],["r67","大壯",1.056],["r68","阿布",1.006],["r69","王老師",1.009],["r70","玉蘭嬤",1.018],["r71","阿土伯",1.009],["r72","海伯",1.009],["r73","麥香叔",1.006],["r74","棉花奶奶",1.015],["r75","阿信",1.026]];DATA.G=RESL.map(r=>[r[1],'npc/'+r[0]+'_stand.webp',r[0]]);
 const CLK=10,CLKN=3,CLKS=DATA.T.filter(t=>/鐘/.test(t[0]));   /* 時鐘、鬧鐘：每局放 CLKN 個，找到 +CLK 秒 */
-const SCN={party:{n:'毛毛舞池',img:AS+'dance_party_a.webp',img2:AS+'dance_party_b.webp',W:1536,H:2729,poly:[[277, 718], [1265, 718], [1306, 849], [1314, 1918], [1192, 2032], [1179, 2285], [367, 2285], [351, 2032], [229, 1918], [242, 849]],per:[718,2285,.9,1.08]},
+const SCN={party:{n:'毛毛舞池',img:AS+'dance_party_a.webp',img2:AS+'dance_party_b.webp',W:1536,H:2729,poly:[[277, 718], [1265, 718], [1306, 849], [1314, 1918], [1192, 2032], [1179, 2285], [367, 2285], [351, 2032], [229, 1918], [242, 849]],per:[718,2285,.9,1.08],door:[767,2560]},
   disco:{n:'Disco 舞廳',img:AS+'dance_disco.webp',W:1536,H:2729,poly:[[294,705],[1241,705],[1355,1012],[1477,1404],[1536,1632],[1536,2163],[0,2163],[0,1632],[59,1404],[183,1012]],per:[705,2163,.78,1.12]},
   roof:{n:'屋頂派對',img:AS+'dance_roof.webp',W:1536,H:2729,poly:[[351,718],[1200,718],[1281,914],[1298,1143],[1387,1518],[1404,1730],[1306,1893],[1290,2122],[1143,2261],[424,2261],[261,2122],[245,1893],[131,1747],[155,1469],[229,1143],[335,979]],per:[718,2261,.78,1.12]}};
 let scn='party';
@@ -261,13 +262,21 @@ function newGame(){
   DATA.L.forEach(l=>list.push({k:'l',n:l[0],img:l[1]}));
   shuffle(DATA.T.filter(t=>!/鐘/.test(t[0]))).slice(0,TOYS).forEach(t=>list.push({k:'t',n:t[0],img:t[1]}));shuffle(CLKS.slice()).slice(0,CLKN).forEach(t=>list.push({k:'t',n:t[0],img:t[1],clk:1}));
   if(GAME)try{GAME.pets().forEach(q=>list.push({k:'p',n:q.n,img:q.img,abs:1,dup:1}))}catch(e){}
-  list.forEach(o=>{const [x,y]=cellPt();o.x=x;o.y=y;const pk=perK(y)*BIG;const sz=o.k==='g'?1.6+Math.random()*.5:o.k==='p'?1.15+Math.random()*.25:.82+Math.random()*.4;if(o.k==='g'||o.k==='p'){o.h=(o.r?60+rnd(8):96+rnd(10))*pk*sz;o.w=o.h*(o.r?.7:.8);o.f=Math.random()<.5;o.sp=Math.random()<.45?62+Math.random()*16:30+Math.random()*28;o.wait=Math.random()*2;o.tx=x;o.ty=y}else{o.h=(o.k==='l'?44:50+rnd(10))*pk;o.w=o.h}mk(o)});
+  list.forEach(o=>{const [x,y]=cellPt();o.x=x;o.y=y;sizeO(o);mk(o)});
   if(isK())list.forEach(o=>{if(o.k==='g'||o.k==='p'){o.st=pick(['walk','walk','dance','dance','run','spin']);o.sp=KST[o.st].v[0]}});S={list,t:START,score:0,goals:[],gotList:[],over:false,started:false,miss:0,rad:0,q:shuffle(list.filter(o=>!o.dup)).slice(0,TOTAL),qi:0};
   for(let i=0;i<GOALS;i++)S.goals.push(newGoal());
   drawGoals();document.getElementById('tm').textContent=isK()?fmt(START):START;document.getElementById('sc').textContent=isK()?'找到 0':`0/${TOTAL}`;document.getElementById('el').textContent='計時 0:00';
   centerOn(MW/2,MH*.55,Math.max(minS(),innerWidth/1000));
   last=performance.now();raf=requestAnimationFrame(loop)}
-function newGoal(){return S.qi<S.q.length?{o:S.q[S.qi++],n:1}:null}
+function sizeO(o){const pk=perK(Math.max(o.y,700))*BIG;const sz=o.k==='g'?1.6+Math.random()*.5:o.k==='p'?1.15+Math.random()*.25:.82+Math.random()*.4;if(o.k==='g'||o.k==='p'){o.h=(o.r?60+rnd(8):96+rnd(10))*pk*sz;o.w=o.h*(o.r?.7:.8);o.f=Math.random()<.5;o.sp=Math.random()<.45?62+Math.random()*16:30+Math.random()*28;o.wait=Math.random()*2;o.tx=o.x;o.ty=o.y}else{o.h=(o.k==='l'?44:50+rnd(10))*pk;o.w=o.h}}
+function newGoal(){refill();return S.qi<S.q.length?{o:S.q[S.qi++],n:1}:null}
+/* v6.99：東西快被找完時（還沒輪到的 < REFILL 個）自然補貨：3 位新客人從下面紅毯走進舞池、2～3 位在跳舞的客人身上掉東西（偶爾是時鐘）。新加的會排進還沒輪到的清單裡（打散） */
+const REFILL=12;
+function refill(){if(!S||!isK()||S.q.length-S.qi>=REFILL)return;const on=new Set(S.list.filter(o=>o.k==='g').map(o=>o.r)),E=SCN[scn].door||[MW/2,MH-60],add=[];
+  shuffle(DATA.G.filter(g=>!on.has(g[2]))).slice(0,3).forEach((g,i)=>{const o={k:'g',n:g[0],img:g[1],r:g[2],x:E[0]+(i-1)*70,y:E[1]+i*30};sizeO(o);const [x,y]=cellPt();o.tx=x;o.ty=y;o.wait=0;o.f=x<o.x;o.st=pick(['walk','dance','run','spin']);o.sp=KST.walk.v[1];mk(o);o.el.classList.add('walk');S.list.push(o);add.push(o)});
+  const used=new Set(S.list.map(o=>o.img)),T=shuffle(DATA.T.filter(t=>!/鐘/.test(t[0])&&!used.has(t[1]))),D=shuffle(S.list.filter(o=>o.k==='g'&&!o.gone&&inPoly(o.x,o.y,SCN[scn].poly||[[0,0],[MW,0],[MW,MH],[0,MH]]))),n=2+rnd(2);
+  for(let i=0;i<n&&D[i];i++){const g=D[i],clk=Math.random()<.3&&CLKS.length,t=clk?pick(CLKS):T[i];if(!t)continue;const o={k:'t',n:t[0],img:t[1],x:g.x+(Math.random()-.5)*60,y:g.y+8};if(clk)o.clk=1;sizeO(o);mk(o);o.el.classList.add('drop');S.list.push(o);add.push(o)}
+  S.q=S.q.slice(0,S.qi).concat(shuffle(S.q.slice(S.qi).concat(add)))}
 const fmt=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 function drawGoals(){document.getElementById('goals').innerHTML=S.goals.map((g,i)=>g?`<div class="gt${g.n?' new':''}" data-i="${i}"><div class="im"><img src="${AS+g.o.img}" alt="">${g.o.clk?`<i class="clk">+${CLK}秒</i>`:''}</div><span>${g.o.n}</span></div>`:'<div class="gt"></div>').join('');
   S.goals.forEach(g=>{if(g)g.n=0});document.querySelectorAll('.gt[data-i]').forEach(b=>b.onclick=()=>{const g=S.goals[b.dataset.i];if(g)toast(g.o.k==='g'?`找「${g.o.n}」，他在舞池裡跳舞`:g.o.clk?`找到「${g.o.n}」可以 +${CLK} 秒！`:`找「${g.o.n}」，掉在地上`)})}
@@ -310,7 +319,7 @@ function end(win){S.over=true;cancelAnimationFrame(raf);const el=(performance.no
     <div class="row"><button class="btn g" id="tolobby">回大廳</button><button class="btn" id="again">再玩一局</button></div><div class="note">試玩版：排行榜只存在這支手機；放進遊戲後會變成全島排行。</div>`);
   document.getElementById('again').onclick=()=>{closeM();startGame()};document.getElementById('tolobby').onclick=()=>{closeM();lobby()};gameRank('rescue',tot,true)}
 const M=document.getElementById('modal');function modal(h,cls){const c=document.getElementById('card');c.className='card'+(cls?' '+cls:'');c.innerHTML=h;M.classList.add('on')}function closeM(){M.classList.remove('on')}
-const TIX=199,COIN='<img class=\"coin\" src=\"../assets/icon_coin.webp\" alt=\"金幣\">',n3=n=>Number(n).toLocaleString('en-US');
+const TIX=100,COIN='<img class=\"coin\" src=\"../assets/icon_coin.webp\" alt=\"金幣\">',n3=n=>Number(n).toLocaleString('en-US');
 function intro(){const k=isK(),R=(c,i,t)=>`<div class="rule"><i class="${c}">${i}</i><span>${t}</span></div>`,have=GAME?GAME.coins():null;
   modal(`<div class="ih"><i class="gb ${k?'bl':'pk'}">${k?'3<small>分鐘</small>':START+'<small>秒</small>'}</i><small>練舞室・小遊戲</small><h2>${k?'舞池尋寶王':'跳舞救援隊'}</h2><p class="tag">${k?'舞池裡的人跳得忽快忽慢，東西掉了一地！':'旅客在舞池裡跳來跳去，有人走丟了！'}</p></div>
   <div class="rules">${k?R('b','5','上面一次 <b>5 個</b>，找到就換下一個')+R('g','+1','<b>3 分鐘</b>裡找越多越好')+R('r','等等','點錯要等一下才能再點')+R('y','亮','時間到，會把還沒找到的亮出來')
@@ -363,7 +372,7 @@ function gameRank(mode,score,ok){if(!GAME)return;const c=document.getElementById
 function rankSheet(mode){mode=mode||'king';modal(`<h2>本週排行</h2><div class="tabs">${Object.keys(MNM).map(k=>`<button data-rt="${k}" class="${k===mode?'on':''}">${MNM[k]}</button>`).join('')}</div><div class="rk" id="rkb"><div><span>讀取中…</span></div></div><div class="note">每週一結算，前三名有獎金 1000／750／500 金幣</div><div class="row"><button class="btn" id="rkok">好</button></div>`);
   document.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>rankSheet(b.dataset.rt));document.getElementById('rkok').onclick=closeM;
   GAME.top(mode).then(t=>{const b=document.getElementById('rkb');if(!b)return;b.innerHTML=rkHtml(t.top||[],GAME.nick())+(t.last?`<div><span>上週冠軍：${t.last.nick}（${t.last.v} ${UNIT[mode]}）</span></div>`:'')}).catch(e=>{const b=document.getElementById('rkb');if(b)b.innerHTML=`<div><span>${e&&e.message||'讀不到排行'}</span></div>`})}
-if(GAME){document.body.classList.add('game');document.getElementById('lbn').innerHTML='按開始才會付門票，每局 '+COIN+'199';document.getElementById('lbrank').onclick=()=>rankSheet('king');document.getElementById('lbexit').onclick=()=>{au.pause();GAME.close()};document.getElementById('lbn').hidden=true;
+if(GAME){document.body.classList.add('game');document.getElementById('lbn').innerHTML='按開始才會付門票，每局 '+COIN+'100';document.getElementById('lbrank').onclick=()=>rankSheet('king');document.getElementById('lbexit').onclick=()=>{au.pause();GAME.close()};document.getElementById('lbn').hidden=true;
   }
 {const W={"fall": [1018, 141, 195, 331], "glints": [[1418, 2675], [454, 45], [1483, 116], [76, 2583], [52, 1919], [1515, 440], [23, 2243], [1437, 2424], [439, 2679], [1505, 1156], [1044, 2652], [20, 951], [42, 1135], [1495, 1638], [1342, 42], [46, 1656], [592, 2663], [1513, 922], [268, 2625], [828, 2677], [39, 371], [87, 129], [1070, 543], [219, 23], [1192, 38], [1494, 1842], [1508, 276], [1268, 2679], [1252, 2539], [1510, 673], [46, 1276], [30, 1457], [252, 211], [21, 2418], [21, 514], [1514, 1482], [153, 2312], [59, 807], [1515, 2256], [1515, 2096], [1243, 511], [20, 2102], [285, 2226]]};W.glints.forEach(([x,y],i)=>{const d=document.createElement('i');d.className='gl';d.style.left=(x-23)+'px';d.style.top=(y-6)+'px';d.style.animationDelay=(-(i*0.37)%3.6)+'s';d.style.animationDuration=(3+(i%5)*.4)+'s';map.insertBefore(d,map.children[1])})}
 
