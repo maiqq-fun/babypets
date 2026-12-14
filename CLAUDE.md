@@ -35,6 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- ✅ v7.42：感情愛心改用 icon_heart.webp（沒滿的灰色淡掉）；原本 ♥ 在 iPhone 變成紅色 emoji，空心的也是滿的。💕 標題、小島按鈕也換成同一個圖示
 - ✅ v7.41：櫃子、鞋櫃 34 件換島主新圖（ba_13..16、sr_01..09、cbn_01..09、tb_06、in_06／07、ub_01、uc_01 進 TBL2；n_bonecab、m_nlamp、m_closet、z4_40／44／45／46 用 CAB5I ?v=14），tools/cab5/cut.py
 - ✅ v7.40：💕 感情總表／我跟毛孩的感情美化（圓形頭像 .plav、卡片、每隻最多顯示 6 人）；外層加 noic（原本 iconize 把字變成房子圖示跑版）
 - ✅ v7.39：落地燈 18 盞（lp_09..18、rt_07、rt_09、ls_22..24、lamp_floor、lamp_mush、lamp_star）＋馬桶 11 個（tlt_01..09、m_toilet、in_03）換島主新圖，tools/lamp4/cut.py；mh 的進 TBL2（?v=12），m_toilet 用 LAMP4I ?v=14
