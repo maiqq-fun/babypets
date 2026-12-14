@@ -9084,6 +9084,7 @@ const BATH3I=['z6_50','z6_51','z6_52'];BATH3I.forEach(k=>{const it=ITEMS[k];if(i
 const WALLXI=['n_memoboard','z7_44','z7_45','z7_46','z7_52','z7_60','z7_61','z7_62','z7_63','z7_64','z7_65','z7_66'];WALLXI.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=13'});
 const CLK2I=['z7_40','z7_41'];CLK2I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=13'});
 const LAMP4I=['m_toilet'];LAMP4I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=14'});   // v7.39：奶茶馬桶換新圖
+const CAB5I=['n_bonecab','m_nlamp','m_closet','z4_40','z4_44','z4_45','z4_46'];CAB5I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=14'});   // v7.41：櫃子換新圖
 // 島主登入過後台的手機：這批原本在「下架」→ 一次放回原本分類（草地尿布盤放寵物用品）；做過記 localStorage，之後島主再下架不會被改回來
 async function pet2Fix(){try{if(!adminPw()||localStorage.getItem('mhd_pet2fix')||!DB.cats)return;const set={};PET2.forEach(k=>{if(DB.cats[k]==='off')set[k]=''});
   (CAT.items||[]).forEach(x=>{if(CUST_IMG[x.name]&&(DB.cats[x.id]==='off'||x.off||!DB.cats[x.id]))set[x.id]='pet'});
@@ -9949,7 +9950,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v7.40';
+const APP_VER='v7.41';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -9970,7 +9971,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
     if($('#centerv')){if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900){const b=$('#cback');if(b)b.click()}return}
     if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900&&home&&!SHOPED&&$('#home')&&!$('#home').classList.contains('edit')){const b=$('#back');if(b)b.click()}},{passive:true,capture:true})})();
 </script>
-<script src="mansion.js?v=7.40">
+<script src="mansion.js?v=7.41">
 </script>
 </body>
 </html>
