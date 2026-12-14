@@ -36,8 +36,6 @@ def sheet(path,names,th=200):
     o=Image.fromarray(out,'RGBA');o=o.resize((w,round(w*o.height/o.width)),Image.LANCZOS);o.save(p,quality=90)
     if 'mh/' in p:AR[nm]=round(o.width/o.height,4)
     print(nm,p,o.size)
-sheet('tools/rug2/sheet_a.png',A);sheet('tools/rug2/sheet_b.png',B,250)   # b 有兩對地毯邊緣黏在一起，門檻 250 才分得開
-json.dump(AR,open('tools/rug2/ar.json','w'))
 import sys
 D=sys.argv[1] if len(sys.argv)>1 else 'tools/lamp2'
 sheet(D+'/sheet_a.png',A);sheet(D+'/sheet_b.png',B);sheet(D+'/sheet_c.png',C)
