@@ -80,7 +80,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .fx{position:absolute;pointer-events:none;font-size:clamp(16px,5vw,24px);animation:float 1.3s ease-out forwards;z-index:2500}
 @keyframes float{0%{opacity:0;transform:translate(-50%,0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-70px) scale(1.15)}}
 .board{position:absolute;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:4%;padding:3%}.board .note{aspect-ratio:auto;min-height:0;min-width:0}
-.board.one .note{aspect-ratio:1/1;height:auto;align-self:center}
+.board.one .note{aspect-ratio:1/1;height:auto;align-self:center}.board.abs{display:block;padding:0}
 .note{aspect-ratio:1;border:0;padding:6%;font-size:clamp(8px,2.2vw,11px);line-height:1.25;text-align:left;overflow:hidden;
   box-shadow:0 2px 3px rgba(0,0,0,.18);color:#5a4030;display:flex;flex-direction:column;justify-content:space-between}
 .note small{font-size:.85em;opacity:.7;text-align:right}
@@ -3475,17 +3475,23 @@ setTimeout(()=>{const ft=document.getElementById('famtools');if(ft&&window.Mutat
 function famTog(){const ft=$('#famtools');if(!ft)return;const n=ft.querySelectorAll('.act:not(.ftog)').length;let t=ft.querySelector('.ftog');if(!n){if(t)t.remove();return}
   if(!t){t=document.createElement('button');t.className='act ftog noic';t.onclick=e=>{e.stopPropagation();FT.fold=!FT.fold;famTog()}}if(ft.firstElementChild!==t)ft.prepend(t);
   ft.classList.toggle('fold',FT.fold);t.innerHTML=`<img src="assets/icon_tri_d.webp?v=622" alt="">${FT.fold?'<span>展開</span>':''}`;t.setAttribute('aria-label',FT.fold?'展開按鈕':'收起按鈕')}
+// v7.43：便條改成照框的大小排、上下左右置中（原本 4~6 張時從上面排下來，很多房間會往下跑或下面空一截）
+function boardLay(b){const bw=b.clientWidth,bh=b.clientHeight,ns=[...b.querySelectorAll('.note')],n=ns.length;if(!bw||!bh||!n)return;const g=.1,A=268/240;let best=null;
+  for(let c=1;c<=Math.min(n,3);c++){const r=Math.ceil(n/c),cw=Math.min(bw/(c+(c+1)*g),bh/(r+(r+1)*g)/A,bw*.42);if(!best||cw>best.cw+.01)best={c,r,cw}}
+  const {c,r,cw}=best,ch=cw*A,gy=(bh-r*ch)/(r+1);ns.forEach((el,i)=>{const row=Math.floor(i/c),inRow=Math.min(c,n-row*c),gx=(bw-inRow*cw)/(inRow+1),col=i%c;
+    const V={position:'absolute',left:gx+col*(cw+gx)+'px',top:gy+row*(ch+gy)+'px',width:cw+'px',height:ch+'px','min-height':'0',margin:'0','box-sizing':'border-box',padding:`${(ch*.22).toFixed(1)}px ${(cw*.1).toFixed(1)}px ${(ch*.12).toFixed(1)}px`};for(const q in V)el.style.setProperty(q,V[q],'important')})}
 function renderBoard(){if(home&&FT.hid!==home.id){FT.hid=home.id}famTog();
   if(home&&isShopH(house(home.id))){$('#addnote').style.display='none';$('#notebook').style.display='none';const sb=$('#shopwant');if(sb)wantBoard(sb,house(home.id));return}
   const h=house(home.id),B=BOARDS[h.room]||BOARDS.basic1,ins=10;
   const b=$('#board');Object.assign(b.style,hp(B[0]+ins,B[1]+ins),{width:((B[2]-B[0]-2*ins)/RW*100)+'%',height:((B[3]-B[1]-2*ins)/RH*100)+'%'});
-  b.classList.toggle('wantb',isShopH(h));$('#addnote').style.display=isShopH(h)?'none':'';if(isShopH(h)){$('#notebook').style.display='none';return wantBoard(b,h)}
+  b.classList.toggle('wantb',isShopH(h));b.classList.remove('abs');$('#addnote').style.display=isShopH(h)?'none':'';if(isShopH(h)){$('#notebook').style.display='none';return wantBoard(b,h)}
   const all=DB.notes.filter(n=>n.houseId===home.id).sort((a,c)=>a.createdAt-c.createdAt),list=all.slice(-6);b.style.gridTemplateRows=list.length<=3?'repeat(1,minmax(0,1fr))':'';b.classList.toggle('one',list.length<=3);   // v2.83：3 張以下排一排，便條不會被壓扁
   b.innerHTML=list.map((n,i)=>{const rc=(n.replies||[]).length;return n.hidden?`<button class="note fold nimg" data-id="${n.id}" style="${noteBg(n.color)};transform:rotate(${[-4,3,-2,5,-3,2][i%6]}deg)"><span>🔒<br>秘密便條</span><small>— ${esc(n.by)}</small></button>`
     :`<button class="note nimg" data-id="${n.id}" style="${noteBg(n.color)};transform:rotate(${[-4,3,-2,5,-3,2][i%6]}deg)">
     <span>${n.secret?'🔒':''}${esc([...n.text].slice(0,12).join(''))}${[...n.text].length>12?'…':''}</span><small>${rc?`💬${rc} `:''}— ${esc(n.by)}</small></button>`}).join('')
     +(list.length?'':`<button class="note empty" id="boardadd" aria-label="貼便利貼">＋</button>`);
-  b.querySelectorAll('.note[data-id]').forEach(el=>el.onclick=()=>noteView(el.dataset.id));
+  b.querySelectorAll('.note[data-id]').forEach(el=>el.onclick=()=>noteView(el.dataset.id));b.classList.add('abs');boardLay(b);
+  if(!b._ro&&window.ResizeObserver){b._ro=new ResizeObserver(()=>{if(b.classList.contains('abs'))boardLay(b)});b._ro.observe(b)}
   if($('#boardadd'))$('#boardadd').onclick=noteForm;
   $('#notebook').textContent=`📒 ${all.length}`;
 }
@@ -4557,7 +4563,7 @@ function nbPick(){const P=DB.roompos||{},L=Object.keys(ITEMS).filter(k=>/^nb_/.t
 function nbEdit(k){if(!window.MH||!MH.nbBox)return toast('豪宅程式還沒載入');const B=MH.nbBox(k).slice(),has=!!(DB.roompos||{})['nbx_'+k];let N=6;
   const C=['#ffe98a','#ffc7d4','#bfe3ff','#c9f0c0','#ffd6a8','#ffe98a'],T=['今天好冷喔要多穿','毛毛好可愛','下次一起去公園玩吧','謝謝你的禮物','哈囉','晚安～'],W=['阿麥','小花','Momo','豆豆','阿光','星星'];
   openModal(`<h3>📌 佈告欄 ${+k.slice(3)} 號</h3><p class="lead" style="font-size:12px">拉黃色框到佈告欄上可以貼便條的地方（右下角圓點調大小）</p>
-    <div class="nbprev" id="nbe" style="position:relative;width:min(320px,100%);margin:10px auto;background:#e9dcc6;border-radius:10px;touch-action:none;user-select:none"><img src="${ITEMS[k].img}" alt="" style="display:block;width:100%;height:auto;pointer-events:none"><div class="rebd" id="nbb" style="position:absolute;overflow:visible"><div id="nbin" style="position:absolute;left:0;top:0;transform-origin:0 0"></div><i class="rh"></i></div></div>
+    <div class="nbprev" id="nbe" style="position:relative;width:min(320px,100%);margin:10px auto;background:#e9dcc6;border-radius:10px;touch-action:none;user-select:none"><img src="${ITEMS[k].img}" alt="" style="display:block;width:100%;height:auto;pointer-events:none"><div class="rebd" id="nbb" style="position:absolute;overflow:visible"><div id="nbin" style="position:absolute;left:-3px;top:-3px;transform-origin:0 0"></div><i class="rh"></i></div></div>
     <div class="row2"><button data-nbn="1">1 張</button><button data-nbn="3">3 張</button><button data-nbn="6">6 張</button></div><div class="err" id="nberr"></div>
     <div class="row2"><button id="nbcan">← 佈告欄列表</button><button class="primary" id="nbok">儲存</button></div>${has?'<div class="row2"><button id="nbreset">恢復原本的位置</button></div>':''}`);
   const box=$('#nbe'),bd=$('#nbb'),inn=$('#nbin');
@@ -9950,7 +9956,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v7.42';
+const APP_VER='v7.43';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -9971,7 +9977,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
     if($('#centerv')){if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900){const b=$('#cback');if(b)b.click()}return}
     if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900&&home&&!SHOPED&&$('#home')&&!$('#home').classList.contains('edit')){const b=$('#back');if(b)b.click()}},{passive:true,capture:true})})();
 </script>
-<script src="mansion.js?v=7.42">
+<script src="mansion.js?v=7.43">
 </script>
 </body>
 </html>
