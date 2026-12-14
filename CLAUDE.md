@@ -35,6 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- v7.54：窗戶 wn_x21～40 換新圖（tools/win2/cut.py：只留大塊本體、丟碎點和純紅色塊，再 defringe holes）；粉色拱窗 wn_x22 用島主另給的 pink.png。
 - v7.53：旅客委託台詞改成熟（島主覺得太幼稚）：Q_FIGHT 10 則換成大人之間的誤會（順序不能動）；找人／失物／跑腿多種說法用 qV(q,[…]) 照委託 id 固定挑一種；語氣少驚嘆號。
 - v7.52：新增貓跳台 ct_07～11（TREES 已設）、網格收納板 wdx_84～88（掛牆，島主要求橫向拉寬 1.08 倍）；tools/new7/cut.py。
 - v7.51：繽紛茶壺 r_kettle 換新圖，壺嘴的煙用程式拿掉（tools/kettle/cut.py；KET2I ?v=16）。同一張圖的球鞋展示盒沒換（uc_01／ub_01 已經是 v7.41 的版本）。
