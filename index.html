@@ -9045,6 +9045,7 @@ const TBL2I=['swing','cocoa','m_vanity','z4_30','z4_31','z4_32','z4_33','z4_34',
 const BED2I=['r_catbed','z3_51','z4_10','z4_11','z4_12','z4_13','z4_15','z4_16'];BED2I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=6'});TBL2I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=5'});
 const RUG2I=['blanket','g_pawmat','m_pawmat','z4_61','z4_62','z4_63','z4_64','z4_65','z4_66'];RUG2I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=7'});
 const LAMP2I=['t_lamp','n_pawlamp','n_lava','mushlamp','pumpkin','m_mlamp','k_lantern','v_lantern','z1_15','z1_32','z1_35','z1_36','z1_41','z1_51','z1_52','z1_55','z1_64','z1_65','z2_14','z2_30','z2_34','z2_35','z2_52','z2_63','z2_64','z3_10','z3_11','z3_12','z3_13','z3_14','z3_15','z4_50','z4_51','z4_52','z4_53','z4_54','z4_55','z4_56','z4_57','z6_10','z6_12','z6_13','z6_14','z6_15','z7_26','z7_30','z7_31','z7_32','z7_33','z7_34','z7_36'];LAMP2I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=8'});
+const DECO2I=['z1_46','z1_53','z2_00','z2_01','z2_02','z2_04','z2_05','z2_06','z2_12','z2_31','z2_53','z2_54','z2_56','z2_66','z5_50','z6_16','z7_25','z7_53','z7_54'];DECO2I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=9'});
 // 島主登入過後台的手機：這批原本在「下架」→ 一次放回原本分類（草地尿布盤放寵物用品）；做過記 localStorage，之後島主再下架不會被改回來
 async function pet2Fix(){try{if(!adminPw()||localStorage.getItem('mhd_pet2fix')||!DB.cats)return;const set={};PET2.forEach(k=>{if(DB.cats[k]==='off')set[k]=''});
   (CAT.items||[]).forEach(x=>{if(CUST_IMG[x.name]&&(DB.cats[x.id]==='off'||x.off||!DB.cats[x.id]))set[x.id]='pet'});
@@ -9910,7 +9911,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v7.22';
+const APP_VER='v7.23';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -9931,7 +9932,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
     if($('#centerv')){if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900){const b=$('#cback');if(b)b.click()}return}
     if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900&&home&&!SHOPED&&$('#home')&&!$('#home').classList.contains('edit')){const b=$('#back');if(b)b.click()}},{passive:true,capture:true})})();
 </script>
-<script src="mansion.js?v=7.22">
+<script src="mansion.js?v=7.23">
 </script>
 </body>
 </html>
