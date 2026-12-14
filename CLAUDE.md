@@ -35,6 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- v7.52：新增貓跳台 ct_07～11（TREES 已設）、網格收納板 wdx_84～88（掛牆，島主要求橫向拉寬 1.08 倍）；tools/new7/cut.py。
 - v7.51：繽紛茶壺 r_kettle 換新圖，壺嘴的煙用程式拿掉（tools/kettle/cut.py；KET2I ?v=16）。同一張圖的球鞋展示盒沒換（uc_01／ub_01 已經是 v7.41 的版本）。
 - v7.50：浴缸 bt_01～18 換新圖（tools/tub2/cut.py）；bt_17 水母浴缸→海星泡泡浴缸、bt_16 綠金浴缸→西瓜浴缸（圖變了）。
 - v7.49：新增 11 件（tools/new6/cut.py，mansion.js ls_ 那行下面一行 MH_GEN）：直立鋼琴 pn_01 黑／pn_02 奶油、長餐桌組 dt_01 清水模皮椅／dt_02 奶油圓椅／dt_03 藤編原木、貓跳台 ct_01～06（TREES 平台已設）；各 🪙300。
