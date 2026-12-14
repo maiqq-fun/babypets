@@ -35,6 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- v7.30 壁掛家具重切 67 件（wdx_17..83，tools/wall2；全是 mh 物件、進 TBL2 ?v=12）。c、d 兩張圖的 wdx_65..76 重複，用 d（畫質較大）；三瓶沐浴乳機（wdx_39、wdx_82）原圖瓶子分開，用 '&' 合併
 - ✅ v7.29（12/14）：盥洗保養補 10 件（tools/bath3，`python3 tools/bath3/cut.py`）：一般 z6_50 z6_51 z6_52（`BATH3I` ?v=12）、豪宅 ps_04 ps_05 dk_08 ps_06 tlt_01 tlt_02 tlt_04（`TBL2` ?v=12、D.AR）。粉粉洗手台出水口 TP_TAP ps_06 [.47,.1,.16]。島主畫叉的不換。
 - ✅ v7.28（12/14）：盥洗保養 40 件換島主新圖（原圖 tools/bath2/sheet_a／b.png，`python3 tools/bath2/cut.py`）：g_tissue、奶茶 m_ 19 件、v_comb v_mirror、繽紛 r_ 13 件、z3_44～46 z5_56 z5_63（index.html `BATH2I` ?v=12）。奶茶洗手台水龍頭出水口照新圖重量 TP_TAP m_sink [.43,.17,.14]。沒改名。
 - ✅ v7.27（12/14）：日用品補 4 件（tools/daily3，`python3 tools/daily3/cut.py`）：z3_36 熊熊行李箱、z3_40～42 三花貓／土星／櫻桃馬克杯（index.html `DAY3I` ?v=11）。島主畫叉的兩排（v7.26 已換）和那張光暈很重的重做圖沒用。
