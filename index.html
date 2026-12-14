@@ -7035,8 +7035,8 @@ function pusherGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/arcic_p
     const n=Math.min(6,Math.round((t-tLast)/16.7)||1);DT=Math.min(.1,(t-tLast)/1000);tLast=t;for(let i=0;i<n;i++)step();draw();requestAnimationFrame(loop)}
   requestAnimationFrame(loop)}
 // ================= 整理毛毛櫃（v6.92）：島主的櫃子 3 欄×10 層＝30 格，每格前面站 3 個、後面還疊好幾層貨（看得到淡淡影子） =================
-// 玩法：把商品拖到有空位的格子；同一格前面 3 個一樣就收掉，後面那層往前補；一格全部收完＝木板封起來；全部收完＝過關
-// 每種商品都是 3 的倍數（一定收得完）；前面沒有空位又收不了＝自動重新整理一次；連續收掉（COMBO 毫秒內）＝連鎖，分數加倍
+// 玩法（v7.18）：前面都是滿的，把商品拖到另一個商品上＝交換（拖到空位＝搬過去，只有最後一層會有空位）；同一格前面 3 個一樣就收掉，後面那層三個一起往前推；一格完全空了＝木板封起來；全部收完＝過關
+// 每種商品都是 3 的倍數（一定收得完）；前面沒有任何一種湊得到 3 個、也沒辦法把一格搬空＝自動重新整理一次；連續收掉（COMBO 毫秒內）＝連鎖，分數加倍
 // 兩種玩法：闖關（過關給金幣）、比賽（一局固定時間，分數＝收掉＋封板＋提早收完的秒數，每週排行，後端 danceScore mode 'tidy'）
 // 設定都在 TMG
 const TMG={LV_ON:0,   // v6.93：闖關練習先鎖起來（1＝打開；程式都還在）
@@ -7047,8 +7047,7 @@ const TMG={LV_ON:0,   // v6.93：闖關練習先鎖起來（1＝打開；程式�
   CH:4,            // 連鎖倍率最多 ×4
   COMBO:3500,      // 上一次收掉後幾毫秒內又收掉＝連鎖
   TB:10,           // 闖關：過關時剩下每 1 秒 +10 分
-  EMPTY:.2,
-  FE:4,            // v7.03：開局最前面那層只留幾個空位（其他空位都放在後面的貨裡）＝櫥窗看起來擺滿        // 空位大約佔全部位置的幾成（至少 4 個，多半在最前面那層）
+  EMPTY:.12,       // v7.18：最後一層少一個的格子大約幾成（每次 3 格一起算，才會是 3 的倍數）
   // 闖關：[商品種類, 用幾格（其他格一開始就封起來）, [每格最少, 最多幾層貨（含最前面）], 秒數]
   L:[[4,6,[1,2],90],[4,9,[1,2],100],[5,9,[2,2],110],[5,12,[1,2],110],[6,12,[2,2],120],[6,15,[1,2],120],[7,15,[2,2],130],[7,18,[1,3],140],[8,18,[2,3],150],[8,21,[1,3],150],[9,24,[1,3],160],[10,27,[2,3],170]],
   more(lv){const n=lv-12;return [Math.min(16,10+Math.ceil(n/2)),30,[2,3],Math.max(150,180-n*3)]},   // 第 13 關以後
@@ -7069,29 +7068,33 @@ const TMN=()=>TMG.CAB.ROWS*3;   // 幾格（每格前面 3 個）
 const tmRnd=n=>Math.floor(Math.random()*n);
 function tmShuf(a){for(let i=a.length-1;i>0;i--){const j=tmRnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 const tmTri=s=>!!(s&&s[0]&&s[0]===s[1]&&s[0]===s[2]);
-// 把 items 排進 cells 這幾格：dep[r]＝那格幾層；每層至少 1 個；空位先放最前面那層；開局任何一層都不會已經三個一樣
-function tmDeal(cells,items,dep){const F=[],Q=[];for(let r=0;r<TMN();r++){F.push([null,null,null]);Q.push([])}
-  const lay=[];cells.forEach(r=>{for(let l=0;l<(dep[r]||0);l++)lay.push({r,l,c:3})});if(!lay.length)return {F,Q};
-  let emp=lay.length*3-items.length;const fr=lay.filter(x=>x.l===0),bkL=lay.filter(x=>x.l>0);let fe=Math.min(emp,bkL.length?TMG.FE:emp);
-  while(emp>0){let pool=(fe>0||!bkL.length?fr:bkL).filter(x=>x.c>1);if(!pool.length)pool=lay.filter(x=>x.c>1);if(!pool.length)break;const p=pool[tmRnd(pool.length)];p.c--;emp--;if(p.l===0)fe--}
-  let S;for(let t=0;t<80;t++){const it=tmShuf(items.slice());let k=0;S=lay.map(x=>{const s=[null,null,null],js=tmShuf([0,1,2]).slice(0,x.c);js.forEach(j=>{s[j]=it[k++]});return s});if(!S.some(tmTri))break}
+// v7.18 島主改玩法：每格前面三個都是滿的；拖到別的商品上＝兩個交換；同一格三個一樣收掉 → 後面那層三個一起往前推出來
+// 只有某些格子的最後一層會少一個（空一格）；一格完全空了才封木板
+// lay＝[{r,l,c}]（第 r 格第 l 層放 c 個）；開局任何一層都不會已經三個一樣，而且前面至少有一種 ≥3 個（一定有得收）
+const tmCan=Fs=>{const c={};Fs.forEach(s=>s&&s.forEach(x=>{if(x)c[x]=(c[x]||0)+1}));return Object.values(c).some(v=>v>=3)};
+function tmDeal(lay,items){const F=[],Q=[];for(let r=0;r<TMN();r++){F.push([null,null,null]);Q.push([])}if(!lay.length)return {F,Q};
+  lay.sort((a,b)=>a.r-b.r||a.l-b.l);let S;
+  for(let t=0;t<120;t++){const it=tmShuf(items.slice());let k=0;S=lay.map(x=>{const s=[null,null,null],js=tmShuf([0,1,2]).slice(0,x.c);js.forEach(j=>{s[j]=it[k++]});return s});
+    if(!S.some(tmTri)&&tmCan(S.filter((s,i)=>lay[i].l===0)))break}
   lay.forEach((x,i)=>{if(x.l===0)F[x.r]=S[i];else Q[x.r].push(S[i])});return {F,Q}}
-function tmGen(L){const ks=TMG.K.slice(0,L.k),cells=[],dep={};let lt=0;
-  for(let r=0;r<L.n;r++){cells.push(r);dep[r]=L.d[0]+tmRnd(L.d[1]-L.d[0]+1);lt+=dep[r]}
-  const E=Math.max(4,Math.round(lt*3*TMG.EMPTY)),T=Math.floor((lt*3-E)/3),items=[];
-  const ko=tmShuf(ks.slice());for(let i=0;i<T;i++){const k=ko[i%ko.length];items.push(k,k,k)}
-  return Object.assign(tmDeal(cells,items,dep),{T})}
-// 卡住時重新整理：剩下的商品重新排進還沒封的格子（前面留空位）
+function tmGen(L){const ks=TMG.K.slice(0,L.k),lay=[];let lt=0;
+  for(let r=0;r<L.n;r++){const d=L.d[0]+tmRnd(L.d[1]-L.d[0]+1);for(let l=0;l<d;l++)lay.push({r,l,c:3});lt+=d}
+  const deep=tmShuf(lay.filter(x=>x.l>0&&!lay.some(y=>y.r===x.r&&y.l>x.l)));   // 每格最後一層（有後面的才算）
+  const E=3*Math.min(Math.floor(deep.length/3),Math.max(1,Math.round(lt*TMG.EMPTY/3)));deep.slice(0,E).forEach(x=>x.c=2);
+  const T=lt-E/3,items=[],ko=tmShuf(ks.slice());for(let i=0;i<T;i++){const k=ko[i%ko.length];items.push(k,k,k)}
+  return Object.assign(tmDeal(lay,items),{T})}
+// 卡住時重新整理：剩下的商品重新排進還沒封的格子（一層一層排滿，不夠每格一層就平均分在最前面）
 function tmRedeal(F,Q,open){const items=[];open.forEach(r=>{F[r].forEach(x=>x&&items.push(x));Q[r].forEach(s=>s.forEach(x=>x&&items.push(x)))});
-  const I=items.length,lt=Math.max(1,Math.min(I,Math.ceil((I+Math.max(4,Math.ceil(I*TMG.EMPTY)))/3))),dep={},o=tmShuf(open.slice());
-  for(let i=0;i<lt;i++){const r=o[i%o.length];dep[r]=(dep[r]||0)+1}return tmDeal(open,items,dep)}
+  const I=items.length,o=tmShuf(open.slice()),lay=[];
+  if(I>=o.length*3){const n=Math.floor(I/3),dep={};for(let i=0;i<n;i++){const r=o[i%o.length];lay.push({r,l:dep[r]||0,c:3});dep[r]=(dep[r]||0)+1}}else{const n=Math.min(o.length,I);for(let i=0;i<n;i++)lay.push({r:o[i],l:0,c:Math.floor(I/n)+(i<I%n?1:0)})}
+  return tmDeal(lay,items)}
 const tmLeft=(F,Q)=>F.reduce((n,s,r)=>n+s.filter(Boolean).length+Q[r].reduce((m,l)=>m+l.filter(Boolean).length,0),0);
 // ---- 遊戲畫面 ----
 function tmGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/arcic_tidy.webp" alt="">整貨王');ov.classList.add('tmov');
   TMG.K.forEach(k=>{const i=new Image();i.src=tmImg(k)});
   ov.insertAdjacentHTML('beforeend',`<div class="tmhud"><div><small class="tlvk">關卡</small><b class="tlv">1</b></div><div><small>分數</small><b class="tsc">0</b></div><div class="ttw"><small>時間</small><b class="ttm">0:00</b></div><div class="tgo"><small class="tgt">目標</small><i><s></s></i><b class="tgv">0</b></div></div>
     <div class="tmwrap"><div class="tmcab"><div class="tmfx"></div></div></div>
-    <div class="tmhint">把商品拖到有空位的格子</div>
+    <div class="tmhint">拖到別的商品上就交換</div>
     <div class="tmbtns"><button class="tmpa">暫停</button><button class="tmsn"></button><button class="tmmu"></button><button class="tmmn">主選單</button></div>
 <div class="tmpanel" hidden></div>`);
   const q=s=>ov.querySelector(s),wrap=q('.tmwrap'),cab=q('.tmcab'),fxl=q('.tmfx'),hint=q('.tmhint'),_mv=wrap.appendChild(hint),pan=q('.tmpanel'),K=TMG.CAB,NC=TMN(),T=TMG.T;
@@ -7109,7 +7112,7 @@ function tmGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/arcic_tidy.
     else{q('.tgt').textContent='目標：全部收完';q('.tgv').textContent=`${rows} / ${TT} 組`;q('.tgo s').style.width=Math.min(100,rows/Math.max(1,TT)*100)+'%'}
     q('.tgo').classList.toggle('ok',won)};
   const say=t=>{hint.textContent=t};
-  const idleHint=()=>say(tLeft<=10?`剩 ${Math.ceil(tLeft)} 秒！還有 ${TT-rows} 組`:'把商品拖到有空位的格子，同一格三個一樣就收掉');
+  const idleHint=()=>say(tLeft<=10?`剩 ${Math.ceil(tLeft)} 秒！還有 ${TT-rows} 組`:'拖到別的商品上就交換，同一格三個一樣就收掉');
   const snd=()=>{q('.tmsn').innerHTML=`<img src="assets/icon_${sndOn?'sound':'mute'}.webp?v=622" alt="">音效${sndOn?'開':'關'}`;q('.tmmu').innerHTML=`<img src="assets/icon_${musOn?'music':'music_off'}.webp?v=622" alt="">音樂${musOn?'開':'關'}`};snd();q('.tmsn')._r=q('.tmmu')._r=snd;
   const rc=(r,cls)=>{for(let j=0;j<3;j++){const s=C[r*3+j],k=F[r]&&F[r][j],b=Q[r]&&Q[r][0]&&Q[r][0][j];s.im.className='';s.im.style.cssText='';
       if(k){s.im.src=tmImg(k);if(cls){void s.im.offsetWidth;s.im.className=cls}}else{s.im.removeAttribute('src');s.im.style.visibility='hidden'}
@@ -7124,30 +7127,38 @@ function tmGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/arcic_tidy.
   function target(x,y,i){const s=Math.floor(i/3);let best=null,bd=1e9;
     for(const r of open()){if(lock[r])continue;const R=rcB(r),pad=R.height*.25,inn=x>=R.left-8&&x<=R.right+8&&y>=R.top-pad&&y<=R.bottom+pad;
       const cx=(R.left+R.right)/2,cy=(R.top+R.bottom)/2,dd=Math.hypot((x-cx)/R.width,(y-cy)/R.height);if(!inn&&dd>.9)continue;
-      const js=[0,1,2].filter(j=>!F[r][j]||r*3+j===i);if(!js.length||(r===s&&js.length===1))continue;if(dd<bd){bd=dd;best=r}}
-    if(best==null)return null;let bj=-1,bx=1e9;for(let j=0;j<3;j++){if(F[best][j]&&best*3+j!==i)continue;const R=rcC(best*3+j),d=Math.abs(x-(R.left+R.right)/2);if(d<bx){bx=d;bj=j}}
-    return best*3+bj===i?null:best*3+bj}
+      if(dd<bd){bd=dd;best=r}}
+    if(best==null)return null;let bj=-1,bx=1e9;for(let j=0;j<3;j++){if(best*3+j===i)continue;const R=rcC(best*3+j),d=Math.abs(x-(R.left+R.right)/2);if(d<bx){bx=d;bj=j}}
+    return bj<0?null:best*3+bj}
   function ghost(i){const im=C[i].im,R=im.getBoundingClientRect(),g=document.createElement('img');g.className='tmgh';g.src=im.src;Object.assign(g.style,{left:R.left+'px',top:R.top+'px',width:R.width+'px',height:R.height+'px'});document.body.appendChild(g);im.style.visibility='hidden';return {g,R}}
   // 從 i 搬到空位 t（資料馬上改，影子飛過去才畫出來）
   function moveTo(i,t,G){const r0=run,s=Math.floor(i/3),r=Math.floor(t/3);unsel();if(!G)G=ghost(i);const TR=C[t].el.getBoundingClientRect(),R=G.R;
     F[r][t%3]=F[s][i%3];F[s][i%3]=null;lock[r]=(lock[r]||0)+1;if(s!==r)rc(s);C[t].im.style.visibility='hidden';
     G.g.style.transition=`transform ${T.mv}ms ease-out`;G.g.style.transform=`translate(${TR.left+TR.width/2-(R.left+R.width/2)}px,${TR.bottom-R.bottom-TR.height*.02}px)`;sfx('click');
     setTimeout(()=>{G.g.remove();if(r0!==run)return;lock[r]--;rc(r);const im=C[t].im;im.className='land';after(s===r?[r]:[r,s])},T.mv+10)}
+  // v7.18：拖到別的商品上＝兩個交換（兩個影子交叉飛過去）
+  function swapTo(i,t,G){const r0=run,s=Math.floor(i/3),r=Math.floor(t/3);unsel();if(!G)G=ghost(i);const H=ghost(t),A=C[i].el.getBoundingClientRect(),B=C[t].el.getBoundingClientRect(),R=G.R;
+    const k=F[s][i%3];F[s][i%3]=F[r][t%3];F[r][t%3]=k;lock[r]=(lock[r]||0)+1;if(s!==r)lock[s]=(lock[s]||0)+1;
+    G.g.style.transition=H.g.style.transition=`transform ${T.mv}ms ease-out`;G.g.style.transform=`translate(${B.left+B.width/2-(R.left+R.width/2)}px,${B.bottom-R.bottom-B.height*.02}px)`;
+    H.g.style.transform=`translate(${A.left-B.left}px,${A.bottom-B.bottom}px)`;sfx('click');
+    setTimeout(()=>{G.g.remove();H.g.remove();if(r0!==run)return;lock[r]--;if(s!==r)lock[s]--;rc(r);if(s!==r)rc(s);C[t].im.className='land';C[i].im.className='land';after(s===r?[r]:[r,s])},T.mv+10)}
+  const place=(i,t,G)=>F[Math.floor(t/3)][t%3]?swapTo(i,t,G):moveTo(i,t,G);
   function back(d){const g=d.G.g;g.style.transition=`transform ${T.back}ms ease-out`;g.style.transform='';setTimeout(()=>{g.remove();rc(Math.floor(d.i/3))},T.back+10)}
   const canGrab=i=>{const r=Math.floor(i/3);return st==='play'&&!done&&!sealed[r]&&!lock[r]&&F[r]&&F[r][i%3]};
   cab.addEventListener('pointerdown',e=>{const el=e.target.closest('.tmc');if(!el||st!=='play'||done)return;e.preventDefault();const i=+el.dataset.i,r=Math.floor(i/3);if(sealed[r]||lock[r])return;
     if(!F[r][i%3]){if(sel>=0&&canGrab(sel))moveTo(sel,i);return}
+    if(sel>=0&&sel!==i&&canGrab(sel)){const a=sel;unsel();swapTo(a,i);return}
     drag={i,x0:e.clientX,y0:e.clientY,on:false,id:e.pointerId,G:null};window.addEventListener('pointermove',dmv);window.addEventListener('pointerup',dup);window.addEventListener('pointercancel',dup)});
   function dmv(e){const d=drag;if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x0,dy=e.clientY-d.y0;
     if(!d.on){if(Math.hypot(dx,dy)<8)return;if(!canGrab(d.i)){drag=null;return}d.on=true;unsel();rcSnap();d.G=ghost(d.i);sfx('tap')}
     e.preventDefault();d.mx=e.clientX;d.my=e.clientY;d.dx=dx;d.dy=dy;if(d.raf)return;d.raf=requestAnimationFrame(()=>{d.raf=0;if(drag!==d)return;d.G.g.style.transform=`translate3d(${d.dx}px,${d.dy-d.G.R.height*.15}px,0) scale(1.15)`;const t=target(d.mx,d.my,d.i);hov(t==null?-1:Math.floor(t/3))})}
   function dup(e){const d=drag;if(d&&e.pointerId!==d.id)return;window.removeEventListener('pointermove',dmv);window.removeEventListener('pointerup',dup);window.removeEventListener('pointercancel',dup);drag=null;hov(-1);if(!d)return;if(d.raf)cancelAnimationFrame(d.raf);
-    if(!d.on){if(!canGrab(d.i))return;if(sel===d.i){unsel();idleHint();return}unsel();sel=d.i;C[d.i].el.classList.add('on');sfx('tap');say('再點一個空位，或直接拖過去');return}
-    const t=e.type==='pointerup'&&st==='play'&&!done?target(e.clientX,e.clientY,d.i):null;if(t==null||!canGrab(d.i)){back(d);return}moveTo(d.i,t,d.G);RC=null}
+    if(!d.on){if(!canGrab(d.i))return;if(sel===d.i){unsel();idleHint();return}unsel();sel=d.i;C[d.i].el.classList.add('on');sfx('tap');say('再點另一個商品就交換，或直接拖過去');return}
+    const t=e.type==='pointerup'&&st==='play'&&!done?target(e.clientX,e.clientY,d.i):null;if(t==null||!canGrab(d.i)){back(d);RC=null;return}place(d.i,t,d.G);RC=null}
   // ---- 收掉／往前補／封板 ----
   const float=(txt,y,cls,x)=>{const f=document.createElement('span');f.className='tmfl '+(cls||'');f.textContent=txt;f.style.top=y+'%';f.style.left=(x==null?50:Math.max(16,Math.min(84,x)))+'%';fxl.appendChild(f);setTimeout(()=>f.remove(),1100)};
   function after(cells){if(done)return;cells=[...new Set(cells)].filter(r=>!sealed[r]&&!lock[r]);const M=cells.filter(r=>tmTri(F[r]));
-    cells.filter(r=>!M.includes(r)&&F[r].every(x=>!x)&&Q[r].length).forEach(pull);if(M.length)clear(M);else check()}
+    let sl=0;cells.filter(r=>!M.includes(r)&&F[r].every(x=>!x)).forEach(r=>{if(Q[r].length)pull(r);else{seal(r,1);planks++;sl++}});if(sl){sfx('click');hud()}if(M.length)clear(M);else check()}
   function pull(r){const r0=run;F[r]=Q[r].shift();lock[r]=(lock[r]||0)+1;rc(r,'fwd');setTimeout(()=>{if(r0!==run)return;lock[r]--;after([r])},T.fwd)}
   function clear(M){const r0=run,now=performance.now();combo=now-lastC<TMG.COMBO?combo+1:1;lastC=now;if(combo>=2)chains++;bestCh=Math.max(bestCh,combo);
     const pts=TMG.BASE[Math.min(M.length,5)]*Math.min(combo,TMG.CH);score+=pts;rows+=M.length;
@@ -7158,8 +7169,9 @@ function tmGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/arcic_tidy.
   function check(){if(done||won||busyN())return;
     if(!tmLeft(F,Q)){won=true;wonT=tLeft;open().forEach(r=>seal(r,1));hud();setTimeout(()=>{if(!done)end(true)},T.seal);return}
     const o=open();if(o.some(r=>tmTri(F[r])))return after(o);
-    if(o.some(r=>F[r].some(x=>!x))){if(sel<0)idleHint();return}
-    redeals++;unsel();const D=tmRedeal(F,Q,o);o.forEach(r=>{F[r]=D.F[r];Q[r]=D.Q[r];rc(r,'drop')});say('格子都滿了，幫你重新整理一次');sfx('jump')}
+    if(tmCan(o.map(r=>F[r]))){if(sel<0&&!drag)idleHint();return}
+    const E=o.reduce((a,r)=>a+F[r].filter(x=>!x).length,0);if(o.some(r=>{const n=F[r].filter(Boolean).length;return n&&n<=E-(3-n)})){if(sel<0&&!drag)idleHint();return}   // 還能把一格搬空
+    redeals++;unsel();const D=tmRedeal(F,Q,o);o.forEach(r=>{F[r]=D.F[r];Q[r]=D.Q[r];rc(r,'drop')});say('前面沒有三個一樣的了，幫你重新整理一次');sfx('jump')}
   function tick(){if(!document.body.contains(ov)){stop();return}if(st!=='play'||won||done)return;if(document.hidden){pause();return}
     const now=performance.now();tLeft-=(now-last)/1000;last=now;arcTk(TKt,tLeft);if(tLeft<=0){tLeft=0;hud();sfx('over');end(false);return}hud();if(tLeft<=10&&sel<0&&!drag)idleHint()}
   const stop=()=>{clearInterval(TI);TI=0;document.removeEventListener('visibilitychange',vis);if(RO)RO.disconnect();document.querySelectorAll('.tmgh').forEach(g=>g.remove())};
@@ -7197,7 +7209,7 @@ function tmGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/arcic_tidy.
       if(r.newBest&&!nb)sfx('fanfare');rk.innerHTML=`本週最高 <b>${(+r.best).toLocaleString()}</b> 分・目前第 <b>${r.rank}</b> 名${r.newBest?'<em>本週新紀錄</em>':''}`}).catch(e=>{if(r0!==run||!rk.isConnected)return;rk.classList.add('ng');rk.textContent='分數沒送到：'+(e.message||'網路有點慢')})}
   const home=(on,ex)=>{if(on)IN.show(ex);else IN.hide();q('.tmbtns').hidden=!!on;ov.classList.toggle('tmplay',!on)};
   const goComp=()=>{const c=TMG.COMP.cost;if(!arcCoin(c))return;upd();tab='comp';pan.hidden=true;home(0);arcCount(ov,()=>start('comp'),c)};
-  const ruleTxt=()=>{const P=TMG.COMP;return `<ul class="tmrule"><li>把商品<b>拖到有空位的格子</b>（也可以點一下再點空位）</li><li><b>同一格三個一樣</b>就收掉，後面的貨會往前補</li><li>一格收完就<b>封木板</b></li><li>一局 <b>${Math.round(P.t/60*10)/10} 分鐘</b>：收掉一組 100 分，<b>連鎖加倍</b></li><li>時間到每塊<b>封板 +${P.SEAL}</b>；提早全部收完，<b>每剩 1 秒 +${P.TB}</b></li><li>不限次數，<b>這週最高分</b>上排行榜</li><li>每週一結算：<b>第 1 名 1000、第 2 名 750、第 3 名 500</b> 金幣</li></ul>`};
+  const ruleTxt=()=>{const P=TMG.COMP;return `<ul class="tmrule"><li>把商品<b>拖到另一個商品上，兩個就交換</b>（也可以點一個再點一個）</li><li><b>同一格三個一樣</b>就收掉，後面那層三個一起往前推出來</li><li>最後一層可能少一個，把那格<b>整個清空</b>才會封木板</li><li>一局 <b>${Math.round(P.t/60*10)/10} 分鐘</b>：收掉一組 100 分，<b>連鎖加倍</b></li><li>時間到每塊<b>封板 +${P.SEAL}</b>；提早全部收完，<b>每剩 1 秒 +${P.TB}</b></li><li>不限次數，<b>這週最高分</b>上排行榜</li><li>每週一結算：<b>第 1 名 1000、第 2 名 750、第 3 名 500</b> 金幣</li></ul>`};
   function menu(){run++;clearInterval(TI);TI=0;st='menu';done=true;unsel();document.querySelectorAll('.tmgh').forEach(g=>g.remove());const d=tmD();pickLv=Math.min(pickLv,d.u);
     if(tab==='comp'){pan.hidden=true;cab.classList.remove('dim');lay(tmComp());score=rows=planks=0;tLeft=L.t;won=false;hud();say('');home(1,d.cn?`我的最高 <b>${d.chi.toLocaleString()}</b> 分・玩過 ${d.cn} 場`:'');return}
     home(0);cab.classList.add('dim');const N=Math.max(12,d.u+1);let g='';for(let lv=1;lv<=N;lv++){const Lx=tmLv(lv),lock=lv>d.u;g+=`<button class="tmlv${lock?' lock':''}${lv===pickLv?' on':''}${d.cl[lv]?' clr':''}" data-lv="${lv}" ${lock?'disabled':''}><b>${lv}</b><small>${lock?'未解鎖':tmGoalTxt(Lx)}</small>${d.b[lv]?`<em>最高 ${(+d.b[lv]).toLocaleString()}</em>`:''}</button>`}
@@ -7205,14 +7217,14 @@ function tmGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/arcic_tidy.
     pan.querySelectorAll('.tmlv:not(.lock)').forEach(x=>x.onclick=()=>{pickLv=+x.dataset.lv;pan.querySelectorAll('.tmlv').forEach(y=>y.classList.toggle('on',y===x));pan.querySelector('.tmpl').textContent=pickLv;sfx('tap')});
     pan.querySelector('.tmgo').onclick=()=>start(pickLv);pan.querySelector('.tmback').onclick=()=>{tab='comp';sfx('tap');menu()};const on=pan.querySelector('.tmlv.on');if(on)setTimeout(()=>on.scrollIntoView({block:'nearest'}),0);
     lay(tmLv(pickLv));score=rows=planks=0;tLeft=L.t;won=false;hud();say('選好關卡，按開始')}
-  const IN=arcIntro(ov,{name:'整貨王',ic:'assets/tidy_machine.webp',cost:`一局 🪙${TMG.COMP.cost}`,how:()=>{const P=TMG.COMP;return ['把商品<b>拖到有空位的格子</b>（也可以點一下再點空位）','<b>同一格三個一樣</b>就收掉，後面的貨會往前補','一格收完就<b>封木板</b>；連續收掉有<b>連鎖加倍</b>',`時間到每塊封板 <b>+${P.SEAL}</b>；提早全部收完，每剩 1 秒 <b>+${P.TB}</b>`,`一局 <b>${Math.round(P.t/60*10)/10} 分鐘</b>，每局都有獎品`]},prize:'比這週最高的一局・前三名 🪙1000／750／500',
+  const IN=arcIntro(ov,{name:'整貨王',ic:'assets/tidy_machine.webp',cost:`一局 🪙${TMG.COMP.cost}`,how:()=>{const P=TMG.COMP;return ['把商品<b>拖到另一個商品上，兩個就交換</b>','<b>同一格三個一樣</b>就收掉，後面那層三個一起往前推出來','一格整個清空才<b>封木板</b>；連續收掉有<b>連鎖加倍</b>',`時間到每塊封板 <b>+${P.SEAL}</b>；提早全部收完，每剩 1 秒 <b>+${P.TB}</b>`,`一局 <b>${Math.round(P.t/60*10)/10} 分鐘</b>，每局都有獎品`]},prize:'比這週最高的一局・前三名 🪙1000／750／500',
     start:()=>goComp(),rank:tmRank,more:TMG.LV_ON?'闖關練習':'',moreFn:()=>{tab='lv';sfx('tap');menu()}});
   q('.tmpa').onclick=()=>{if(st==='play')pause();else if(st==='pause')pan.querySelector('.tmgo').click()};
   q('.tmsn').onclick=()=>{sndOn=!sndOn;avSave('snd',sndOn);updSndBtns&&updSndBtns();snd();if(sndOn)sfx('tap')};
   q('.tmmu').onclick=()=>{musOn=!musOn;bgmUnlocked=true;avSave('mus',musOn);updMusBtns();snd()};
   q('.tmmn').onclick=()=>{if(st==='play'&&!done){pause();return}menu()};
   ov.querySelector('.x').addEventListener('click',()=>{run++;stop()});   // 中途離開：這局不算、沒有獎勵、不送排行
-  ov._tm={get F(){return F},get Q(){return Q},get st(){return st},get score(){return score},get rows(){return rows},get planks(){return planks},get TT(){return TT},get sealed(){return sealed},get lock(){return lock},get L(){return L},get redeals(){return redeals},get tLeft(){return tLeft},set tLeft(v){tLeft=v},moveTo:(i,t)=>moveTo(i,t),check:()=>check(),C};   // 給測試用
+  ov._tm={get F(){return F},get Q(){return Q},get st(){return st},get score(){return score},get rows(){return rows},get planks(){return planks},get TT(){return TT},get sealed(){return sealed},get lock(){return lock},get L(){return L},get redeals(){return redeals},get tLeft(){return tLeft},set tLeft(v){tLeft=v},moveTo:(i,t)=>moveTo(i,t),swapTo:(i,t)=>swapTo(i,t),place:(i,t)=>place(i,t),check:()=>check(),C};   // 給測試用
   menu()}
 // 比賽本週排行（後端跟練舞室共用 danceTop，mode 'tidy'）
 // v6.94：每個遊戲的開頭都一樣＝遊戲畫面模糊＋中間一張卡（名字、玩法、開始遊戲、本週排行）。o={name,ic,how:[]或函式,prize,cost,start,rank,more,moreFn}
@@ -9895,7 +9907,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v7.17';
+const APP_VER='v7.18';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
