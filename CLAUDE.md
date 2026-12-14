@@ -35,7 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
-- ⏳ v7.37（分支 claude/imerge-*，等島主部署後端 v126 才合併）：🔀 島主合併商品：整理商品分類選剛好 2 個 → 下面出現「留 A 刪 B」按鈕 → adminMergeItems。前端 applyMerge(d.imerge)：刪掉的 off＋gone（coIds、applyCats 都跳過）、背包換成留下的
+- ✅ v7.37（12/14 上線，後端 v126 島主已部署）：🔀 島主合併商品：整理商品分類選剛好 2 個 → 下面出現「留 A 刪 B」按鈕 → adminMergeItems。前端 applyMerge(d.imerge)：刪掉的 off＋gone（coIds、applyCats 都跳過）、背包換成留下的
 - ✅ v7.36：🛁 洗澡用跑的去浴缸（一般家 r.fast、豪宅 bathing 時速度 300）；洗完還髒＝走路途中同步把 DB.pets 換成新物件，bathAt 寫到舊物件 → bathCall 改寫到 DB.pets 裡現在那隻，bathAt 取 max(後端時間, 本機時間) 避免手機時間比較快時還算髒
 - ✅ 12/14 舊素材綠灰邊清理：1308 個素材（含 mh/ 與 item_）外緣 2.5px 換成往內最近的實心顏色＋最外 1px 淡出，tools/redo/defringe.py（只處理連到圖外的透明區，玻璃／半透明內部不動；窗戶內框的洞沒處理）。沒改 ?v，靠 GitHub Pages 10 分鐘快取過期
 - ✅ v7.35：切換視窗回來會突然響一串音效（像勝利音效）＝背景時 sfx 等 actx.resume 排隊，回來一起播。改成背景時不播不排隊、resume 超過 0.6 秒就丟掉
