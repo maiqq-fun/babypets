@@ -1,4 +1,4 @@
-# 溫泉 os_ 換新圖（島主 12/14）：sheet.png 19 件；white.png 白底 4 件先去白底再切：python3 tools/os2/cut.py
+# 溫泉 os_ 換新圖（島主 12/14）：sheet.png 19 件；sheet_b.png 取木桶凳、毛巾架、兩個茶盤：python3 tools/os2/cut.py
 import numpy as np,json,os
 from PIL import Image
 from scipy import ndimage as nd
@@ -39,16 +39,5 @@ def sheet(path,names,th=200):
     if 'mh/' in p:AR[nm]=round(o.width/o.height,4)
     print(nm,p,o.size)
 sheet('tools/os2/sheet.png','os_pine_b os_maple_b os_milk_a os_milk_b os_bench_a os_bench_b os_noren_a os_step_a os_sign_a os_sign_b os_tbl_1 os_tbl_2 os_tbl_3 os_scr_1 os_scr_2 os_scr_3 os_sau_1 os_sau_2 os_sau_3'.split())
-# 白底那張：從四邊灌進去的「接近白色」都當背景
-w=np.asarray(Image.open('tools/os2/white.png').convert('RGB')).astype(float)
-d=np.sqrt(((255-w)**2).sum(-1));H_,W_=d.shape;BR=np.zeros_like(d,bool);BR[H_//2:,W_//2:]=True;near=np.where(BR,d<12,d<40)   # 櫻花茶壺白色反光多，右下那格只把很白的當背景
-lab,_=nd.label(near);bl=set(np.unique(np.concatenate([lab[0],lab[-1],lab[:,0],lab[:,-1]])))-{0}
-bg=np.isin(lab,list(bl))
-h2,hn=nd.label(d<18);hs=np.bincount(h2.ravel());HC=nd.center_of_mass(np.ones_like(d),h2,range(1,hn+1));bg|=np.isin(h2,[i for i in range(1,hn+1) if hs[i]>150 and not (HC[i-1][0]>w.shape[0]/2 and HC[i-1][1]>w.shape[1]/2)])   # 右下的櫻花茶壺有白色反光，不挖   # 被包住的白底（毛巾架、茶壺把手中間）
-bg=nd.binary_dilation(bg,iterations=1)&np.where(BR,d<12,d<40)|bg;dist=nd.distance_transform_edt(~bg)
-al=np.clip((d-12)/28,0,1)*255;al=np.where(bg,np.where(dist>0,al,0),255);al=np.where(bg&(d<14),0,al)
-al=np.where((~bg)|(dist<=0),al,al)
-rgba=np.dstack([w,al]).astype(np.uint8);Image.fromarray(rgba,'RGBA').save('tools/os2/white_cut.png')
-# 島主說白底那張傳錯了，不用
-#sheet('tools/os2/white_cut.png','os_stool_b os_towel_b os_tea_a os_tea_b'.split())
+sheet('tools/os2/sheet_b.png',[None]*9+['os_stool_b','os_towel_b','os_tea_a','os_tea_b',None,None])   # 島主：這 4 件用這張
 json.dump(AR,open('tools/os2/ar.json','w'))
