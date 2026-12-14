@@ -1899,7 +1899,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .ml2 .mlham.on{opacity:1}.ml2 .mlham.dn{transform:translate(-54%,-86%)}
 .mlwho{display:flex;justify-content:center;gap:10px;margin:4px 0 6px}.mlwho span{display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:800;gap:2px}.mlwho img{width:58px}
 /* v6.92 整理毛毛櫃 */
-.tmov{background:radial-gradient(circle at 50% 20%,#fff3df,#f4d9b8 60%,#e7bf93)!important;color:#6b4a35}
+.tmov{background:radial-gradient(circle at 50% 18%,#f3b6f2,#c27ad8 55%,#9a52c2)!important;color:#6b4a35}
 .tmov .ah{color:#6b4a35}
 .tmhud{display:grid;grid-template-columns:.7fr 1fr .9fr 1.8fr;gap:6px;width:100%;max-width:440px;padding:2px 12px 6px;box-sizing:border-box}
 .tmhud>div{background:#fffaf2;border-radius:14px;padding:4px 6px 5px;text-align:center;box-shadow:0 2px 0 #e2c39d,0 4px 8px rgba(120,80,40,.12);min-width:0}
@@ -1910,18 +1910,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .tmhud .tgo i{display:block;height:7px;border-radius:9px;background:#f1e2cf;overflow:hidden;margin:3px 2px 2px}.tmhud .tgo s{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffcf6b,#ff9f7a);border-radius:9px;transition:width .3s}
 .tmhud .tgo b{font-size:12px}.tmhud .tgo.ok s{background:linear-gradient(90deg,#9fd77b,#5fbf7a)}
 .tmwrap{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;position:relative}
-.tmcab{position:relative;box-sizing:border-box;padding:4.2% 4.6% 6.5%;border-radius:26px;background:linear-gradient(#fbe6c8,#f0cfa3 55%,#e6bd8c);
-  box-shadow:inset 0 3px 0 rgba(255,255,255,.7),inset 0 -7px 0 #d3a372,0 9px 0 #b98a5a,0 18px 26px rgba(90,55,25,.32);transition:filter .25s}
-.tmcab::before{content:'';position:absolute;left:12%;right:12%;top:-3.2%;height:4.5%;border-radius:14px 14px 4px 4px;background:linear-gradient(#ffd7c8,#f7b9a3);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 3px 0 #d98f78}
-.tmcab.dim{filter:blur(5px) saturate(.6) brightness(.95)}
-.tmin{height:100%;display:flex;flex-direction:column;gap:3.6%}
-.tmrow{flex:1;display:flex;gap:3%;position:relative;padding:0 2.5%;border-radius:14px;background:linear-gradient(#e3c29d,#f2dcbf 45%,#f6e5cc);box-shadow:inset 0 7px 10px rgba(120,75,35,.3),inset 0 -2px 0 rgba(255,255,255,.4);transition:box-shadow .2s,background .2s}
-.tmrow::after{content:'';position:absolute;left:-3%;right:-3%;bottom:-8%;height:15%;border-radius:7px;background:linear-gradient(#fff0da,#e8c08f 60%,#d6a470);box-shadow:0 3px 0 #b98a5a,0 5px 7px rgba(80,45,20,.2);pointer-events:none;z-index:2}
-.tmrow.clr{background:linear-gradient(#fff1c6,#fff8e2);box-shadow:inset 0 0 0 3px #fff,0 0 18px #ffe27a}
-.tmc{flex:1;position:relative;border:0;background:none;padding:0;margin:0;display:flex;align-items:flex-end;justify-content:center;touch-action:none;-webkit-tap-highlight-color:transparent;min-width:0}
-.tmc img{position:relative;z-index:3;width:auto;height:auto;max-width:84%;max-height:78%;margin-bottom:9%;object-fit:contain;filter:drop-shadow(0 4px 3px rgba(90,50,20,.32));pointer-events:none;will-change:transform}
-.tmc img.mv{z-index:6}
-.tmc.on::before{content:'';position:absolute;inset:5% 1% 6%;border-radius:16px;border:3px solid #ffc93a;background:rgba(255,236,150,.35);box-shadow:0 0 0 3px rgba(255,255,255,.8),0 0 16px #ffcf3a;z-index:1;animation:tmglow .7s ease-in-out infinite alternate}
+.tmcab{position:relative;background:url(assets/tidy/cab.webp?v=692) 0 0/100% 100% no-repeat;filter:drop-shadow(0 10px 14px rgba(70,20,90,.35));transition:filter .25s}
+.tmcab.dim{filter:blur(5px) saturate(.6)}
+.tmbx{position:absolute;border-radius:8px;pointer-events:none;transition:background .2s,box-shadow .2s}
+.tmbx.clr{background:rgba(255,246,200,.75);box-shadow:0 0 0 2px #fff,0 0 14px #ffe27a}
+.tmc{position:absolute;border:0;background:none;padding:0;margin:0;display:flex;align-items:flex-end;justify-content:center;touch-action:none;-webkit-tap-highlight-color:transparent;z-index:2}
+.tmc img{position:relative;z-index:3;width:auto;height:auto;max-width:112%;max-height:94%;flex:none;object-fit:contain;filter:drop-shadow(0 2px 1.5px rgba(90,50,20,.35));pointer-events:none;will-change:transform}
+.tmc img.mv{z-index:6}.tmc:has(img.mv){z-index:6}
+.tmc.on::before{content:'';position:absolute;inset:2% 0 4%;border-radius:10px;border:2.5px solid #ffc93a;background:rgba(255,236,150,.35);box-shadow:0 0 0 3px rgba(255,255,255,.8),0 0 16px #ffcf3a;z-index:1;animation:tmglow .7s ease-in-out infinite alternate}
 .tmc.on img{transform:translateY(-7%) scale(1.08)}
 @keyframes tmglow{to{box-shadow:0 0 0 3px rgba(255,255,255,.8),0 0 26px #ffb92e}}
 .tmc img.pop{animation:tmpop .38s ease-in forwards}
@@ -1932,11 +1928,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   background:radial-gradient(circle,#fff 0 8%,transparent 9%) 20% 20%/30% 30% no-repeat,radial-gradient(circle,#ffe27a 0 9%,transparent 10%) 80% 30%/30% 30% no-repeat,radial-gradient(circle,#ffb3c7 0 8%,transparent 9%) 30% 85%/30% 30% no-repeat,radial-gradient(circle,#bfe8ff 0 8%,transparent 9%) 85% 80%/30% 30% no-repeat;animation:tmsp .6s ease-out forwards}
 @keyframes tmsp{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}100%{transform:translate(-50%,-50%) scale(1.6);opacity:0}}
 .tmfx{position:absolute;inset:0;pointer-events:none;z-index:8}
-.tmfl{position:absolute;left:50%;transform:translate(-50%,-50%);font-weight:900;font-size:26px;color:#fff;-webkit-text-stroke:5px #e8875f;paint-order:stroke fill;white-space:nowrap;animation:tmfl 1.1s ease-out forwards}
+.tmfl{position:absolute;left:50%;transform:translate(-50%,-50%);font-weight:900;font-size:22px;color:#fff;-webkit-text-stroke:5px #e8875f;paint-order:stroke fill;white-space:nowrap;animation:tmfl 1.1s ease-out forwards}
 .tmfl.big{font-size:32px;-webkit-text-stroke-color:#d9577a}
 .tmfl.combo{font-size:24px;color:#fff6c2;-webkit-text-stroke:5px #8a5bd6;letter-spacing:.04em}
 @keyframes tmfl{0%{transform:translate(-50%,-30%) scale(.5);opacity:0}20%{transform:translate(-50%,-50%) scale(1.15);opacity:1}70%{opacity:1}100%{transform:translate(-50%,-130%) scale(1);opacity:0}}
-.tmhint{min-height:20px;margin:4px 12px 2px;font-size:13px;font-weight:700;color:#8a6a52;text-align:center}
+.tmhint{min-height:20px;margin:2px 12px 2px;font-size:13px;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(80,30,100,.5);text-align:center}
 .tmbtns{display:flex;gap:8px;justify-content:center;padding:4px 12px max(12px,env(safe-area-inset-bottom));width:100%;max-width:440px;box-sizing:border-box}
 .tmbtns button,.tmrow2 button{flex:1;border:0;border-radius:999px;padding:9px 6px;font-weight:800;font-size:14px;color:#6b4a35;background:linear-gradient(#fffaf2,#ffe9c9);box-shadow:inset 0 2px 0 #fff,0 3px 0 #e2b98a,0 5px 7px rgba(90,60,40,.14);white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:4px}
 .tmbtns button img{width:20px;height:20px}
@@ -6933,16 +6929,17 @@ function pusherGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/icon_pu
   function loop(t){if(!document.body.contains(ov)){persist();return}if(t-tLast<30){requestAnimationFrame(loop);return}   // v3.95：每秒最多畫 30 次（推板速度不變）
     const n=Math.min(6,Math.round((t-tLast)/16.7)||1);DT=Math.min(.1,(t-tLast)/1000);tLast=t;for(let i=0;i<n;i++)step();draw();requestAnimationFrame(loop)}
   requestAnimationFrame(loop)}
-// ================= 整理毛毛櫃（v6.92）：3 欄×5 層，任選兩格交換（不用相鄰），同一層三個一樣就消除；補貨後又排好＝連鎖 =================
+// ================= 整理毛毛櫃（v6.92）：島主的櫃子 3 欄×10 層＝30 格，每格放 3 個；任選兩個交換（不用相鄰），同一格三個一樣就消除；補貨後又排好＝連鎖 =================
 // 設定都在 TMG：物品、分數、關卡表、獎勵、動畫時間。關卡 [種類數, 秒數, 目標 's'分數／'c'消除層數, 目標數字]
 const TMG={
-  K:['tuna','fishdoll','yarn','cookie','ball','n_catpillow','n_mouse','meat','scratch','fish'],   // 商品圖＝assets/item_<代號>.webp，前面幾種先用
-  BASE:[0,100,250,450,700,1000],   // 同時消除 1～5 層的基本分
+  K:['tuna','fishdoll','yarn','cookie','ball','n_catpillow','n_mouse','meat','scratch','fish','pudding','apple','n_spikyball','c_sushi','fishbowl','n_bonepillow'],   // 商品圖＝assets/item_<代號>.webp，關卡用前面幾種
+  CAB:{a:1024/1536,X:[[48,340],[364,658],[684,976]],Y0:266,DY:124,TOP:184,ROWS:10},   // 櫃子圖 assets/tidy/cab.webp：三欄左右、第一層板面高、每層間距、最上面格子頂（原圖 px）
+  BASE:[0,100,250,450,700,1000],   // 同時消除 1～5 格的基本分（超過 5 格算 1000）
   CH:4,                            // 連鎖倍率最多 ×4
-  L:[[4,90,'s',1000],[4,90,'c',12],[4,90,'s',1800],
-     [5,75,'s',1500],[5,75,'c',14],[6,75,'s',1800],[6,75,'c',16],
-     [7,60,'s',1400],[7,60,'c',14],[8,60,'s',1600],[8,60,'c',16],[8,60,'s',2000]],
-  more(lv){const n=lv-13;return [n<3?9:10,60,lv%2?'s':'c',lv%2?2000+n*100:18+Math.floor(n/2)]},   // 第 13 關以後
+  L:[[6,90,'s',1500],[6,90,'c',15],[7,90,'s',2500],
+     [8,75,'s',2000],[8,75,'c',18],[9,75,'s',2500],[9,75,'c',22],
+     [10,60,'s',2000],[11,60,'c',18],[12,60,'s',2400],[12,60,'c',22],[13,60,'s',3000]],
+  more(lv){const n=lv-13;return [Math.min(16,13+Math.floor(n/2)),60,lv%2?'s':'c',lv%2?3000+n*150:22+Math.floor(n/2)]},   // 第 13 關以後
   W:{},            // 出現機率權重（沒寫＝1），例如 {tuna:2}＝罐頭出現機率兩倍
   STARVE:3,        // 某種商品連續「種類數×3」次沒補到，下一個一定補它
   QUICK:1/3,       // 過關時剩下的時間 ≥ 全部的 1/3 → 快手獎 ×1.5
@@ -6953,38 +6950,41 @@ function tmLv(lv){const a=lv<=TMG.L.length?TMG.L[lv-1]:TMG.more(lv);return {lv,k
 function tmD(){const g=DB.game;if(!g.tm||typeof g.tm!=='object')g.tm={};const d=g.tm;d.u=Math.max(1,+d.u||1);if(!d.b||typeof d.b!=='object')d.b={};if(!d.cl||typeof d.cl!=='object')d.cl={};
   d.hi=+d.hi||0;d.n=+d.n||0;d.rows=+d.rows||0;d.ch=+d.ch||0;if(!Array.isArray(d.last))d.last=[];return d}
 const tmImg=k=>'assets/item_'+k+'.webp';
-const tmGoalTxt=L=>L.g==='c'?`消除 ${L.v} 層`:`${L.v.toLocaleString()} 分`;
+const tmGoalTxt=L=>L.g==='c'?`消除 ${L.v} 格`:`${L.v.toLocaleString()} 分`;
+const TMN=()=>TMG.CAB.ROWS*3;   // 幾格（每格 3 個）
 // ---- 核心邏輯（只動資料，不碰畫面）----
-function tmRows(b){const o=[];for(let r=0;r<5;r++)if(b[3*r]&&b[3*r]===b[3*r+1]&&b[3*r]===b[3*r+2])o.push(r);return o}   // 哪幾層三個一樣
+function tmRows(b){const o=[];for(let r=0;r*3<b.length;r++)if(b[3*r]&&b[3*r]===b[3*r+1]&&b[3*r]===b[3*r+2])o.push(r);return o}   // 哪幾格三個一樣
 function tmCan(b){const c={};return b.some(x=>(c[x]=(c[x]||0)+1)>=3)}   // 有沒有哪一種 ≥3 個（＝還排得出來）
-function tmOne(b){for(let r=0;r<5;r++)for(let a=0;a<3;a++){const x=b[3*r+(a+1)%3];if(x!==b[3*r+(a+2)%3])continue;for(let j=0;j<15;j++)if(Math.floor(j/3)!==r&&b[j]===x)return [3*r+a,j]}return null}   // 換一次就能消的組合
+function tmOne(b){for(let r=0;r*3<b.length;r++)for(let a=0;a<3;a++){const x=b[3*r+(a+1)%3];if(x!==b[3*r+(a+2)%3])continue;for(let j=0;j<b.length;j++)if(Math.floor(j/3)!==r&&b[j]===x)return [3*r+a,j]}return null}   // 換一次就能消的組合
 function tmGen(L){const ks=TMG.K.slice(0,L.k),miss={};ks.forEach(k=>miss[k]=0);
   const one=()=>{const lim=ks.length*TMG.STARVE,st=ks.filter(k=>miss[k]>=lim);let k=ks[ks.length-1];
     if(st.length)k=st[0];else{const w=ks.map(x=>TMG.W[x]||1);let r=Math.random()*w.reduce((a,c)=>a+c,0);for(let i=0;i<ks.length;i++){r-=w[i];if(r<0){k=ks[i];break}}}
     ks.forEach(x=>miss[x]=x===k?0:miss[x]+1);return k};
-  const board=()=>{let b,n=0;do{b=Array.from({length:15},one);n++}while((tmRows(b).length||!tmOne(b))&&n<500);return b};   // 開局：沒有現成的、至少一組換一次就能消
+  const board=()=>{let b,n=0;do{b=[];for(let r=0;r<TMN();r++){let c,t=0;do{c=[one(),one(),one()];t++}while(c[0]===c[1]&&c[1]===c[2]&&t<50);b.push(...c)}n++}while((tmRows(b).length||!tmOne(b))&&n<200);return b};   // 開局：沒有現成的、至少一組換一次就能消
   return {one,board}}
 // ---- 遊戲畫面 ----
 function tmGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/item_yarn.webp" alt="">整理毛毛櫃');ov.classList.add('tmov');
   TMG.K.forEach(k=>{const i=new Image();i.src=tmImg(k)});
   ov.insertAdjacentHTML('beforeend',`<div class="tmhud"><div><small>關卡</small><b class="tlv">1</b></div><div><small>分數</small><b class="tsc">0</b></div><div class="ttw"><small>時間</small><b class="ttm">0:00</b></div><div class="tgo"><small class="tgt">目標</small><i><s></s></i><b class="tgv">0</b></div></div>
-    <div class="tmwrap"><div class="tmcab"><div class="tmin"></div><div class="tmfx"></div></div></div>
+    <div class="tmwrap"><div class="tmcab"><div class="tmfx"></div></div></div>
     <div class="tmhint">點一個商品，再點另一個交換</div>
     <div class="tmbtns"><button class="tmpa">暫停</button><button class="tmsn"></button><button class="tmmn">主選單</button></div>
     <div class="tmpanel" hidden></div>`);
-  const q=s=>ov.querySelector(s),wrap=q('.tmwrap'),cab=q('.tmcab'),inn=q('.tmin'),fxl=q('.tmfx'),hint=q('.tmhint'),pan=q('.tmpanel');
-  const C=[];for(let r=0;r<5;r++){const row=document.createElement('div');row.className='tmrow';inn.appendChild(row);
-    for(let c=0;c<3;c++){const i=r*3+c,el=document.createElement('button');el.className='tmc';el.setAttribute('aria-label','格子 '+(i+1));const im=document.createElement('img');im.alt='';el.appendChild(im);row.appendChild(el);
-      el.addEventListener('pointerdown',e=>{e.preventDefault();tap(i)});C.push({el,im,row})}}
-  const fit=()=>{const w=wrap.clientWidth,h=wrap.clientHeight,ar=3/4.6,W=Math.max(200,Math.min(w-8,(h-14)*ar,430));cab.style.width=W+'px';cab.style.height=(W/ar)+'px'};
+  const q=s=>ov.querySelector(s),wrap=q('.tmwrap'),cab=q('.tmcab'),fxl=q('.tmfx'),hint=q('.tmhint'),pan=q('.tmpanel'),K=TMG.CAB,NS=TMN()*3;
+  // 每一格（3 欄×10 層）：.tmbx 格子亮光，3 個 .tmc 並排站在層板上；位置照原圖 px 換成 %
+  const C=[],BX=[],px=(v,w)=>v/(w?1024:1536)*100;for(let r=0;r<TMN();r++){const col=r%3,row=Math.floor(r/3),[x0,x1]=K.X[col],yb=K.Y0+K.DY*row,yt=row?yb-K.DY+34:K.TOP,w=(x1-x0)/3;
+    const bx=document.createElement('div');bx.className='tmbx';Object.assign(bx.style,{left:px(x0,1)+'%',top:px(yt)+'%',width:px(x1-x0,1)+'%',height:px(yb-yt+14)+'%'});cab.appendChild(bx);BX.push({el:bx,x:px((x0+x1)/2,1),y:px((yt+yb)/2)});
+    for(let j=0;j<3;j++){const i=r*3+j,el=document.createElement('button');el.className='tmc';el.setAttribute('aria-label','格子 '+(r+1));Object.assign(el.style,{left:px(x0+j*w,1)+'%',top:px(yt+8)+'%',width:px(w,1)+'%',height:px(yb+3-yt-8)+'%'});
+      const im=document.createElement('img');im.alt='';el.appendChild(im);cab.appendChild(el);el.addEventListener('pointerdown',e=>{e.preventDefault();tap(i)});C.push({el,im,r})}}
+  const fit=()=>{const w=wrap.clientWidth,h=wrap.clientHeight,ar=K.a,W=Math.max(200,Math.min(w-4,(h-6)*ar,460));cab.style.width=W+'px';cab.style.height=(W/ar)+'px'};
   const RO=window.ResizeObserver?new ResizeObserver(fit):null;if(RO)RO.observe(wrap);fit();
   let L=tmLv(1),G=null,b=[],sel=-1,busy=false,st='menu',score=0,rows=0,chains=0,bestCh=0,tLeft=0,last=0,TI=0,done=false,won=false,wonT=0,run=0,pickLv=tmD().u;
   const goalNow=()=>L.g==='c'?rows:score,goalOk=()=>goalNow()>=L.v;
   const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
   const hud=()=>{q('.tlv').textContent=L.lv;q('.tsc').textContent=score.toLocaleString();q('.ttm').textContent=fmt(tLeft);q('.ttw').classList.toggle('low',st==='play'&&tLeft<=10&&!won);
-    q('.tgt').textContent=L.g==='c'?'目標：消除層數':'目標：分數';q('.tgv').textContent=`${Math.min(goalNow(),L.v).toLocaleString()} / ${L.v.toLocaleString()}`;q('.tgo s').style.width=Math.min(100,goalNow()/L.v*100)+'%';q('.tgo').classList.toggle('ok',goalOk())};
+    q('.tgt').textContent=L.g==='c'?'目標：消除格數':'目標：分數';q('.tgv').textContent=`${Math.min(goalNow(),L.v).toLocaleString()} / ${L.v.toLocaleString()}`;q('.tgo s').style.width=Math.min(100,goalNow()/L.v*100)+'%';q('.tgo').classList.toggle('ok',goalOk())};
   const say=t=>{hint.textContent=t};
-  const idleHint=()=>say(tLeft<=10?`剩 ${Math.ceil(tLeft)} 秒！還差 ${L.g==='c'?(L.v-rows)+' 層':(L.v-score).toLocaleString()+' 分'}`:'點一個商品，再點另一個交換（哪兩格都可以）');
+  const idleHint=()=>say(tLeft<=10?`剩 ${Math.ceil(tLeft)} 秒！還差 ${L.g==='c'?(L.v-rows)+' 格':(L.v-score).toLocaleString()+' 分'}`:'點一個商品，再點另一個交換（哪兩個都可以）');
   const snd=()=>{q('.tmsn').innerHTML=`<img src="assets/icon_${sndOn?'sound':'mute'}.webp?v=622" alt="">音效${sndOn?'開':'關'}`};snd();
   const set=(i,cls)=>{const im=C[i].im;im.className='';im.style.transform='';im.style.transition='';im.src=tmImg(b[i]);if(cls){void im.offsetWidth;im.className=cls}};
   const unsel=()=>{if(sel>=0)C[sel].el.classList.remove('on');sel=-1};
@@ -6997,23 +6997,22 @@ function tmGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/item_yarn.w
     A.style.transform=`translate(${rb.left-ra.left}px,${rb.top-ra.top}px)`;B.style.transform=`translate(${ra.left-rb.left}px,${ra.top-rb.top}px)`;
     setTimeout(()=>{if(r!==run)return;[b[i],b[j]]=[b[j],b[i]];C[i].el.appendChild(B);C[j].el.appendChild(A);C[i].im=B;C[j].im=A;
       [A,B].forEach(x=>{x.style.transition='none';x.style.transform='';x.className=''});settle(0)},TMG.T.swap+10)}
-  const float=(txt,y,cls)=>{const f=document.createElement('span');f.className='tmfl '+(cls||'');f.textContent=txt;f.style.top=y+'%';fxl.appendChild(f);setTimeout(()=>f.remove(),1100)};
-  const rowY=r=>{const c=cab.getBoundingClientRect(),e=C[r*3].row.getBoundingClientRect();return (e.top+e.height/2-c.top)/c.height*100};
-  function settle(ch){const r=run;if(r!==run||done&&!won)return;const R=tmRows(b);
-    if(!R.length){busy=false;if(!tmCan(b)){b=G.board();for(let i=0;i<15;i++)set(i,'drop');say('櫃子太亂排不出來，幫你重新整理一次');busy=true;setTimeout(()=>{if(r!==run)return;busy=false;if(won)end(true)},TMG.T.drop);return}
+  const float=(txt,y,cls,x)=>{const f=document.createElement('span');f.className='tmfl '+(cls||'');f.textContent=txt;f.style.top=y+'%';f.style.left=(x==null?50:Math.max(16,Math.min(84,x)))+'%';fxl.appendChild(f);setTimeout(()=>f.remove(),1100)};
+    function settle(ch){const r=run;if(r!==run||done&&!won)return;const R=tmRows(b);
+    if(!R.length){busy=false;if(!tmCan(b)){b=G.board();for(let i=0;i<NS;i++)set(i,'drop');say('櫃子太亂排不出來，幫你重新整理一次');busy=true;setTimeout(()=>{if(r!==run)return;busy=false;if(won)end(true)},TMG.T.drop);return}
       if(won){end(true);return}idleHint();return}
-    ch++;if(ch>=2)chains++;bestCh=Math.max(bestCh,ch);const pts=TMG.BASE[R.length]*Math.min(ch,TMG.CH);score+=pts;rows+=R.length;
-    R.forEach(rr=>{C[rr*3].row.classList.add('clr');for(let c=0;c<3;c++){const s=document.createElement('i');s.className='tmsp';C[rr*3+c].el.appendChild(s);setTimeout(()=>s.remove(),600);C[rr*3+c].im.className='pop'}});
-    const y=R.reduce((a,rr)=>a+rowY(rr),0)/R.length;float('+'+pts,y,ch>1?'big':'');if(ch>1)float(`COMBO ×${Math.min(ch,TMG.CH)}`,Math.max(8,y-12),'combo');if(R.length>1)say(`一次 ${R.length} 層！`);
+    ch++;if(ch>=2)chains++;bestCh=Math.max(bestCh,ch);const pts=TMG.BASE[Math.min(R.length,5)]*Math.min(ch,TMG.CH);score+=pts;rows+=R.length;
+    R.forEach(rr=>{BX[rr].el.classList.add('clr');for(let c=0;c<3;c++){const s=document.createElement('i');s.className='tmsp';C[rr*3+c].el.appendChild(s);setTimeout(()=>s.remove(),600);C[rr*3+c].im.className='pop'}});
+    const each=Math.round(pts/R.length);R.forEach(rr=>float('+'+each,BX[rr].y,ch>1?'big':'',BX[rr].x));if(ch>1)float(`COMBO ×${Math.min(ch,TMG.CH)}`,Math.max(8,BX[R[0]].y-8),'combo');if(R.length>1)say(`一次 ${R.length} 格！`);
     sfx(ch>1||R.length>1?'levelup':'coin');if(!won&&goalOk()){won=true;wonT=tLeft}hud();
-    setTimeout(()=>{if(r!==run)return;R.forEach(rr=>{C[rr*3].row.classList.remove('clr');for(let c=0;c<3;c++){const i=rr*3+c;b[i]=G.one();set(i,'drop')}});
+    setTimeout(()=>{if(r!==run)return;R.forEach(rr=>{BX[rr].el.classList.remove('clr');for(let c=0;c<3;c++){const i=rr*3+c;b[i]=G.one();set(i,'drop')}});
       setTimeout(()=>settle(ch),TMG.T.drop)},TMG.T.pop)}
   function tick(){if(!document.body.contains(ov)){stop();return}if(st!=='play'||won||done)return;if(document.hidden){pause();return}
     const now=performance.now();tLeft-=(now-last)/1000;last=now;if(tLeft<=0){tLeft=0;hud();end(false);return}hud();if(tLeft<=10&&!busy&&sel<0)idleHint()}
   const stop=()=>{clearInterval(TI);TI=0;document.removeEventListener('visibilitychange',vis);if(RO)RO.disconnect()};
   const vis=()=>{if(document.hidden&&st==='play')pause()};document.addEventListener('visibilitychange',vis);
   function start(lv){run++;clearInterval(TI);unsel();L=tmLv(lv);G=tmGen(L);b=G.board();score=rows=chains=bestCh=0;tLeft=L.t;won=done=busy=false;wonT=0;
-    for(let i=0;i<15;i++){C[i].row.classList.remove('clr');set(i,'drop')}cab.classList.remove('dim');pan.hidden=true;st='play';last=performance.now();TI=setInterval(tick,100);hud();idleHint();sfx('tap')}
+    BX.forEach(x=>x.el.classList.remove('clr'));for(let i=0;i<NS;i++)set(i,'drop');cab.classList.remove('dim');pan.hidden=true;st='play';last=performance.now();TI=setInterval(tick,100);hud();idleHint();sfx('tap')}
   function pause(){if(st!=='play'||done||won)return;st='pause';unsel();cab.classList.add('dim');
     panel(`<h3>暫停中</h3><p class="tmsub">時間停住了，櫃子先蓋起來</p><button class="arcbig tmgo">繼續</button><div class="tmrow2"><button class="tmrs">重新挑戰</button><button class="tmhm">主選單</button></div>`);
     pan.querySelector('.tmgo').onclick=()=>{st='play';last=performance.now();cab.classList.remove('dim');pan.hidden=true;sfx('tap')};
@@ -7026,19 +7025,19 @@ function tmGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/item_yarn.w
     d.last.unshift({lv,s:score,r:rows,w:win?1:0,at:Date.now()});d.last=d.last.slice(0,10);save();updTix&&updTix();upd();sfx(win?'levelup':'tap');hud();say(win?'過關了！':'時間到了');
     const line=(k,v)=>`<div class="tmln"><span>${k}</span><b>${v}</b></div>`;
     panel(`<div class="tmres ${win?'win':'lose'}">${win?'過關！':'時間到'}</div><p class="tmsub">第 ${lv} 關・目標 ${tmGoalTxt(L)}</p>
-      ${line('本關得分',score.toLocaleString()+(nb&&score?' <em>新紀錄</em>':''))}${line('消除層數',rows+' 層')}${line('連鎖次數',chains+' 次（最高 '+bestCh+' 連）')}${line('剩餘時間',win?fmt(left):'0:00')}${line('關卡目標',win?'<span class="ok">達成</span>':'<span class="ng">差一點</span>')}
+      ${line('本關得分',score.toLocaleString()+(nb&&score?' <em>新紀錄</em>':''))}${line('消除格數',rows+' 格')}${line('連鎖次數',chains+' 次（最高 '+bestCh+' 連）')}${line('剩餘時間',win?fmt(left):'0:00')}${line('關卡目標',win?'<span class="ok">達成</span>':'<span class="ng">差一點</span>')}
       <div class="tmprz">${c?`拿到 <img src="assets/icon_coin.webp" alt=""><b>${c}</b>${first?'<small>第一次過關</small>':''}${quick?'<small>快手獎 ×1.5</small>':''}`:'這次沒有獎勵，再挑戰一次！'}</div>
       ${win?`<button class="arcbig tmnx">下一關（第 ${lv+1} 關）</button>`:''}<div class="tmrow2"><button class="tmrs">重新挑戰</button><button class="tmhm">主選單</button><button class="tmout">回遊樂場</button></div>`);
     if(win)pan.querySelector('.tmnx').onclick=()=>start(lv+1);pan.querySelector('.tmrs').onclick=()=>start(lv);pan.querySelector('.tmhm').onclick=menu;pan.querySelector('.tmout').onclick=()=>ov.querySelector('.x').click()}
   function menu(){run++;clearInterval(TI);TI=0;st='menu';done=true;busy=false;unsel();cab.classList.add('dim');const d=tmD();pickLv=Math.min(pickLv,d.u);const N=Math.max(12,d.u+1);
     let g='';for(let lv=1;lv<=N;lv++){const Lx=tmLv(lv),lock=lv>d.u;g+=`<button class="tmlv${lock?' lock':''}${lv===pickLv?' on':''}${d.cl[lv]?' clr':''}" data-lv="${lv}" ${lock?'disabled':''}><b>${lv}</b><small>${lock?'未解鎖':tmGoalTxt(Lx)}</small>${d.b[lv]?`<em>最高 ${(+d.b[lv]).toLocaleString()}</em>`:''}</button>`}
     panel(`<div class="tmtitle"><div class="tmdeco">${['tuna','yarn','fishdoll','cookie'].map(k=>`<img src="${tmImg(k)}" alt="">`).join('')}</div><h2>整理毛毛櫃</h2><p>把雜亂的商品整理整齊，挑戰你的收納速度！</p></div>
-      <ul class="tmrule"><li>任選兩格交換，<b>不用相鄰</b>、可以跨層</li><li><b>同一層三個一樣</b>就消除，補新貨</li><li>補貨又剛好排好＝<b>連鎖</b>，分數加倍</li></ul>
+      <ul class="tmrule"><li>任選兩個商品交換，<b>不用相鄰</b>、哪一格都可以</li><li><b>同一格三個一樣</b>就消除，補新貨</li><li>補貨又剛好排好＝<b>連鎖</b>，分數加倍</li></ul>
       <div class="tmst"><span>最高紀錄 <b>${d.hi.toLocaleString()}</b></span><span>已解鎖 <b>第 ${d.u} 關</b></span></div>
       <div class="tmlvs">${g}</div><button class="arcbig tmgo">開始第 <span class="tmpl">${pickLv}</span> 關</button>`);
     pan.querySelectorAll('.tmlv:not(.lock)').forEach(x=>x.onclick=()=>{pickLv=+x.dataset.lv;pan.querySelectorAll('.tmlv').forEach(y=>y.classList.toggle('on',y===x));pan.querySelector('.tmpl').textContent=pickLv;sfx('tap')});
     pan.querySelector('.tmgo').onclick=()=>start(pickLv);{const on=pan.querySelector('.tmlv.on');if(on)setTimeout(()=>on.scrollIntoView({block:'nearest'}),0)}
-    L=tmLv(pickLv);G=tmGen(L);b=G.board();for(let i=0;i<15;i++)set(i);score=rows=0;tLeft=L.t;hud();say('選好關卡，按開始')}
+    L=tmLv(pickLv);G=tmGen(L);b=G.board();for(let i=0;i<NS;i++)set(i);score=rows=0;tLeft=L.t;hud();say('選好關卡，按開始')}
   q('.tmpa').onclick=()=>{if(st==='play')pause();else if(st==='pause')pan.querySelector('.tmgo').click()};
   q('.tmsn').onclick=()=>{sndOn=!sndOn;avSave('snd',sndOn);updSndBtns&&updSndBtns();snd();if(sndOn)sfx('tap')};
   q('.tmmn').onclick=()=>{if(st==='play'&&!done){pause();return}menu()};
