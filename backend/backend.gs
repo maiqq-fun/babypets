@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v121
+ * 毛很多 babypets 後端・整理版 v122
+ * v122：🎪 玩個毛排行榜總覽：彈珠台（pin）、毛起來吃（catch）加入每週排行（前三 🪙1000／750／500）；每個遊戲多記「全部」最高分（推幣機＝全部累積賺多少），新動作 arcRanks 一次給所有遊戲的本週／全部前 10 名＋總排行（每個遊戲第 1 名 10 點、第 2 名 8、第 3 名 6、第 4 名起每名少 1 點、最少 1 點，加起來；只看名次不給獎金）。舞池尋寶王改名舞池尋寶。
  * v121：島上排行榜（財神爺、鏟屎官、社牛里長伯、人氣王）獎金改成跟遊戲排行一樣 🪙1000／750／500（第一名照舊多 1 張抽卡券）。
  * v120：🎪 玩個毛：「整理毛毛櫃」改名「整貨王」；推幣機也有每週排行（mode 'push'＝本週累積賺多少金幣，每局結束加進去，前三名 🪙1000／750／500）。含 v119（島主還沒部署 v119，直接部署 v120 就好）。
  * v119：🗄️ 玩個毛「整理毛毛櫃」比賽模式每週排行：跟練舞室共用 danceScore／danceTop（mode 'tidy'），每週一結算前三名 🪙1000／750／500（島主還沒部署）。
@@ -3219,7 +3220,11 @@ Object.assign(ACTIONS, {
     if (now - (Number(me.arcAt) || 0) < ARC_GAP_) throw new Error('打太快了，休息一下');
     me.arcAt = now; put_('players', me);
     const m = arcade_(), old = Number(m.s[me.id]) || 0, best = Math.max(old, sc);
-    if (best !== old) { m.s[me.id] = best; put_('meta', m); }
+    if (best !== old) m.s[me.id] = best;
+    m.a = m.a && typeof m.a === 'object' ? m.a : {};
+    const ab = Number(m.a[me.id]) || 0;
+    if (sc > ab) m.a[me.id] = sc;
+    if (best !== old || sc > ab) put_('meta', m);
     const top = arcTop_(m), rank = Object.keys(m.s).filter(k => (Number(m.s[k]) || 0) > best).length + 1;
     if (sc > old && rank === 1 && top.length > 1) feed_(`🔨 ${me.nick} 在玩個毛的打地鼠打出 ${sc} 分，登上本週第一！`);
     return { best: best, rank: rank, newBest: sc > old };
@@ -3233,7 +3238,7 @@ Object.assign(ACTIONS, {
 
 // ================= 🪩 練舞室：跳舞救援隊／舞池尋寶王 每週排行（v86） =================
 // 門票 🪙199 在 App 裡扣；這裡只記每個人這週兩個遊戲各自的最高分，每週一結算前三名 🪙1000／750／500
-const DANCE_MODES_ = { rescue: { n: '跳舞救援隊', max: 6000, u: '分' }, king: { n: '舞池尋寶王', max: 300, u: '個' }, tidy: { n: '整貨王', max: 200000, u: '分', p: '玩個毛' }, push: { n: '推幣機', max: 100000, u: '金幣', p: '玩個毛', sum: 1, v: '賺了' } }, DANCE_GAP_ = 25000, DANCE_WIN_ = [1000, 750, 500];
+const DANCE_MODES_ = { rescue: { n: '跳舞救援隊', max: 6000, u: '分' }, king: { n: '舞池尋寶', max: 300, u: '個', p: '玩個毛' }, tidy: { n: '整貨王', max: 200000, u: '分', p: '玩個毛' }, push: { n: '推幣機', max: 100000, u: '金幣', p: '玩個毛', sum: 1, v: '賺了' }, pin: { n: '彈珠台', max: 1000000, u: '分', p: '玩個毛' }, catch: { n: '毛起來吃', max: 10000000, u: '分', p: '玩個毛' } }, DANCE_GAP_ = 25000, DANCE_WIN_ = [1000, 750, 500];
 function dance_() {
   const m = meta_('dance'), wk = weekKey_();
   m.s = m.s && typeof m.s === 'object' ? m.s : {}; m.last = m.last && typeof m.last === 'object' ? m.last : {};
@@ -3267,7 +3272,7 @@ Object.assign(ACTIONS, {
     if (D.sum) {   // v120：推幣機＝本週累積賺多少（每局結束送這局的輸贏，可以是負的）
       if (!(Math.abs(sc) <= D.max)) throw new Error('分數怪怪的');
       const m = dance_(), S = m.s[mode], tot = (Number(S[me.id]) || 0) + sc;
-      S[me.id] = tot; put_('meta', m);
+      S[me.id] = tot; danceAll_(m, mode, me.id, sc, 1); put_('meta', m);
       const rank = Object.keys(S).filter(k => (Number(S[k]) || 0) > tot).length + 1;
       return { best: tot, rank: rank, newBest: false, sum: 1 };
     }
@@ -3276,7 +3281,8 @@ Object.assign(ACTIONS, {
     if (now - (Number(me.danceAt) || 0) < DANCE_GAP_) throw new Error('跳太快了，休息一下');
     me.danceAt = now; put_('players', me);
     const m = dance_(), S = m.s[mode], old = Number(S[me.id]) || 0, best = Math.max(old, sc);
-    if (best !== old) { S[me.id] = best; put_('meta', m); }
+    if (best !== old) S[me.id] = best;
+    if (danceAll_(m, mode, me.id, sc, 0) || best !== old) put_('meta', m);
     const rank = Object.keys(S).filter(k => (Number(S[k]) || 0) > best).length + 1;
     if (sc > old && rank === 1 && Object.keys(S).length > 1) feed_(`🪩 ${me.nick} 在${D.p || '練舞室'}的${D.n}拿到 ${sc} ${D.u}，登上本週第一！`);
     return { best: best, rank: rank, newBest: sc > old };
@@ -3288,6 +3294,43 @@ Object.assign(ACTIONS, {
     const top = Object.keys(S).map(k => ({ id: k, v: Number(S[k]) || 0 })).filter(x => x.v > 0).sort((a, b) => b.v - a.v).slice(0, 10)
       .map(x => ({ nick: (P.find(p => p.id === x.id) || {}).nick || '島民', v: x.v }));
     return { top: top, last: m.last[mode] || null };
+  }
+});
+
+// v122：每個遊戲的「全部」紀錄存在 meta dance 的 a[mode][玩家]（一般＝歷史最高分，sum＝歷史累積）；第一次用時把這週的分數補進去
+function danceAll_(m, mode, id, sc, sum) {
+  m.a = m.a && typeof m.a === 'object' ? m.a : {};
+  if (!m.a[mode] || typeof m.a[mode] !== 'object') { m.a[mode] = {}; const S = m.s[mode] || {}; Object.keys(S).forEach(k => { m.a[mode][k] = Number(S[k]) || 0; }); return true; }   // 這週的分數（已含這一局）當起點
+  const A = m.a[mode], o = Number(A[id]) || 0;
+  if (sum) { A[id] = o + sc; return true; }
+  if (sc > o) { A[id] = sc; return true; }
+  return false;
+}
+// v122：玩個毛排行榜總覽（本週／全部、每個遊戲前 10 名＋總排行）
+const ARC_GAMES_ = [['mole', '打地鼠', '分'], ['catch', '毛起來吃', '分'], ['tidy', '整貨王', '分'], ['king', '舞池尋寶', '個'], ['pin', '彈珠台', '分'], ['push', '推幣機', '金幣']];
+function arcPts_(i) { return i === 0 ? 10 : i === 1 ? 8 : i === 2 ? 6 : Math.max(1, 8 - i); }
+Object.assign(ACTIONS, {
+  arcRanks(req) {
+    const me = resident_(req), P = all_('players'), nk = id => (P.find(p => p.id === id) || {}).nick || '島民';
+    const am = arcade_(), dm = dance_();
+    if (!am.a) { am.a = {}; Object.keys(am.s).forEach(k => am.a[k] = Number(am.s[k]) || 0); }
+    const src = (k, all) => k === 'mole' ? (all ? am.a : am.s) : (all ? ((dm.a || {})[k] || dm.s[k] || {}) : (dm.s[k] || {}));
+    const out = { games: [], tot: {} };
+    ['wk', 'all'].forEach(w => {
+      const T = {};
+      ARC_GAMES_.forEach(([k, n, u]) => {
+        const S = src(k, w === 'all'), L = Object.keys(S).map(id => ({ id: id, v: Number(S[id]) || 0 })).filter(x => k === 'push' ? x.v !== 0 : x.v > 0).sort((a, b) => b.v - a.v);
+        L.forEach((x, i) => { T[x.id] = (T[x.id] || 0) + arcPts_(i); });
+        let g = out.games.find(x => x.k === k); if (!g) { g = { k: k, n: n, u: u, last: k === 'mole' ? (am.last || null) : (dm.last[k] || null) }; out.games.push(g); }
+        const mi = L.findIndex(x => x.id === me.id);
+        g[w] = L.slice(0, 10).map(x => ({ nick: nk(x.id), v: x.v, me: x.id === me.id ? 1 : 0 }));
+        g[w + 'Me'] = mi < 0 ? null : { r: mi + 1, v: L[mi].v };
+      });
+      const L = Object.keys(T).map(id => ({ id: id, v: T[id] })).sort((a, b) => b.v - a.v), mi = L.findIndex(x => x.id === me.id);
+      out.tot[w] = L.slice(0, 10).map(x => ({ nick: nk(x.id), v: x.v, me: x.id === me.id ? 1 : 0 }));
+      out.tot[w + 'Me'] = mi < 0 ? null : { r: mi + 1, v: L[mi].v };
+    });
+    return out;
   }
 });
 
