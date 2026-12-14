@@ -2173,7 +2173,8 @@ function seed(){
     game:{coins:30,tickets:1,prog:{poop:8,note:3,feed:4,weight:2},noteDay:['',0],feedAt:{},weightDay:''},owned:{},nextNo:no};
 }
 // v1.82：舊資料、從小島拿回來的遊戲資料可能少欄位（例如 noteDay、feedAt），補齊才不會在別人家貼便利貼、餵飯時出錯
-function fixGame(g){g=g&&typeof g==='object'?g:{};const e=emptyGame();Object.keys(e).forEach(k=>{if(g[k]==null)g[k]=e[k]});if(typeof g.prog!=='object')g.prog={};Object.keys(e.prog).forEach(k=>{if(g.prog[k]==null)g.prog[k]=0});if(!Array.isArray(g.noteDay))g.noteDay=['',0];if(typeof g.feedAt!=='object')g.feedAt={};if(typeof g.bag!=='object')g.bag={};return g}
+function fixGame(g){g=g&&typeof g==='object'?g:{};const e=emptyGame();Object.keys(e).forEach(k=>{if(g[k]==null)g[k]=e[k]});if(typeof g.prog!=='object')g.prog={};Object.keys(e.prog).forEach(k=>{if(g.prog[k]==null)g.prog[k]=0});if(!Array.isArray(g.noteDay))g.noteDay=['',0];if(typeof g.feedAt!=='object')g.feedAt={};if(typeof g.bag!=='object')g.bag={};if(!g.bunkV){let n=0;['bf_04','bp_04'].forEach(k=>{n+=Math.max(0,+g.bag[k]||0);delete g.bag[k]});g.bunkV=1;if(n>0){g.coins=(+g.coins||0)+300*n;g.bunkMsg=n;setTimeout(bunkPop,4000)}}return g}
+function bunkPop(){const g=typeof DB!=='undefined'&&DB&&DB.game;if(!g||!g.bunkMsg)return;if(typeof topPop!=='function'||!document.body)return setTimeout(bunkPop,2000);const n=g.bunkMsg;delete g.bunkMsg;save();updHud&&updHud();topPop(`雙層床有瑕疵先撤下來了，背包裡的 ${n} 張已經收走，退你 🪙${n*300}`)}
 function emptyGame(){return {coins:0,tickets:1,prog:{poop:0,note:0,feed:0,weight:0,treat:0,gift:0},bag:{},noteDay:['',0],feedAt:{},weightDay:''}}
 function load(){
   if(ONLINE){let o={};try{o=JSON.parse(localStorage.getItem(OKEY)||'{}')}catch(e){}
@@ -9919,7 +9920,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v7.33';
+const APP_VER='v7.34';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -9940,7 +9941,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
     if($('#centerv')){if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900){const b=$('#cback');if(b)b.click()}return}
     if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900&&home&&!SHOPED&&$('#home')&&!$('#home').classList.contains('edit')){const b=$('#back');if(b)b.click()}},{passive:true,capture:true})})();
 </script>
-<script src="mansion.js?v=7.33">
+<script src="mansion.js?v=7.34">
 </script>
 </body>
 </html>
