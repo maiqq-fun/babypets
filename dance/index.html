@@ -296,10 +296,10 @@ function tap(px,py){if(!S||S.over||!S.started)return;if(S.lock&&performance.now(
   const hits=S.list.filter(o=>!o.gone&&mx>=o.x-o.w*.45&&mx<=o.x+o.w*.45&&my>=o.y-o.h&&my<=o.y+6);if(!hits.length)return;
   const gi=S.goals.findIndex(g=>g&&hits.includes(g.o));
   if(gi>=0){const o=S.goals[gi].o;o.gone=1;o.el.classList.remove('walk');o.el.classList.add('got');setTimeout(()=>o.el.remove(),700);
-    if(!isK())S.end+=ADD;if(o.clk)S.end+=CLK;S.score++;S.gotList.push(o);fx(o.x,o.y-o.h*.6,o.clk?`+${CLK}秒`:isK()?'+1':`+${ADD}秒`,'ok');lightHit();
+    if(!isK())S.end+=ADD;if(o.clk)S.end+=CLK;S.score++;S.gotList.push(o);fx(o.x,o.y-o.h*.6,o.clk?`+${CLK}秒`:isK()?'+1':`+${ADD}秒`,'ok');lightHit();snd(o.clk?'jump':'pop');
     document.getElementById('sc').textContent=isK()?`找到 ${S.score}`:`${S.score}/${TOTAL}`;map.querySelectorAll('.radar').forEach(n=>n.remove());
     S.goals[gi]=newGoal();drawGoals();if(S.score>=TOTAL){end(true);return}toast(o.clk?`找到「${o.n}」，多 ${CLK} 秒！`:`找到「${o.n}」了！`);return}
-  const o=hits.sort((a,b)=>b.y-a.y)[0];if(o.k==='p'){toast(`這是${o.n}，跳得好開心`);return}S.miss++;if(isK()){S.lock=performance.now()+900;fx(mx,my,'等一下','bad')}else{S.end-=PEN;fx(mx,my,`−${PEN}秒`,'bad')}toast(`這是「${o.n}」，不在清單上`)}
+  const o=hits.sort((a,b)=>b.y-a.y)[0];if(o.k==='p'){toast(`這是${o.n}，跳得好開心`);return}S.miss++;snd('poo');if(isK()){S.lock=performance.now()+900;fx(mx,my,'等一下','bad')}else{S.end-=PEN;fx(mx,my,`−${PEN}秒`,'bad')}toast(`這是「${o.n}」，不在清單上`)}
 document.getElementById('radar').onclick=()=>{if(!S||S.over||!S.started)return;const live=S.goals.filter(Boolean);if(!live.length)return;
   const o=pick(live).o;S.end-=RADAR;S.rad++;map.querySelectorAll('.radar').forEach(n=>n.remove());const R=560,cx=o.x+(Math.random()-.5)*R*.5,cy=o.y-o.h/2+(Math.random()-.5)*R*.5;
   const h=document.createElement('div');h.className='radar';Object.assign(h.style,{left:cx+'px',top:cy+'px',width:R+'px',height:R+'px'});map.appendChild(h);setTimeout(()=>h.remove(),4000);
@@ -330,6 +330,7 @@ function intro(){const k=isK(),R=(c,i,t)=>`<div class="rule"><i class="${c}">${i
   document.getElementById('go').onclick=()=>{if(GAME){const t=GAME.ticket();if(t!==true){toast(t);return}}paySnd();closeM();playGrp(MODE);const cd=document.getElementById('cd');cd.classList.add('on');let n=3;
     const step=()=>{if(n<0){cd.classList.remove('on');S.started=true;S.t0=performance.now();S.end=START;toast('找上面那 5 個！');return}cd.innerHTML=`<b>${n||'開始！'}</b>`;n--;setTimeout(step,n<0?600:800)};step()}}
 const PAY=new Audio(AS+'sfx_coin.mp3');PAY.preload='auto';
+function snd(n){try{if(GAME&&GAME.sfx)GAME.sfx(n)}catch(e){}}
 function paySnd(){try{if(GAME&&GAME.sfx){GAME.sfx('coin');return}}catch(e){}try{PAY.currentTime=0;PAY.play().catch(()=>{})}catch(e){}}
 function startGame(){if(GAME){const t=GAME.ticket();if(t!==true){toast(t);lobby();return}}paySnd();closeM();document.getElementById('lobby').classList.remove('on');document.body.classList.remove('inlobby');newGame();playGrp(MODE);const cd=document.getElementById('cd');cd.classList.add('on');let n=3;
   const step=()=>{if(n<0){cd.classList.remove('on');S.started=true;S.t0=performance.now();S.end=START;toast('找上面那 5 個！');return}cd.innerHTML=`<b>${n||'開始！'}</b>`;n--;setTimeout(step,n<0?600:800)};step()}

@@ -1345,6 +1345,9 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
 .pbrules{list-style:none;margin:0;padding:0;display:grid;gap:5px;text-align:left;font-size:14px;line-height:1.4}.pbrules li{white-space:nowrap}.pbrules li::before{content:'';display:inline-block;width:1.1em;height:1.1em;margin-right:4px;vertical-align:-.15em;background:url(assets/icon_paws.webp?v=622) center/contain no-repeat}.pbrules b{color:#ffd23f}
 .pbbtns{display:flex;gap:8px;margin-top:10px;width:min(94vw,420px,calc((100dvh - 220px) * .6));box-sizing:border-box}.pbbtns button{flex:1;height:56px;border:0;border-radius:18px;font-weight:900;font-size:18px;color:#3b2433;background:#ff9ec0;box-shadow:0 5px 0 #c96a8e;touch-action:none;user-select:none;-webkit-user-select:none}.pbbtns .pbp{flex:none;width:16%;font-size:14px;margin-left:6px;padding:0;background:#ffd23f;box-shadow:0 5px 0 #b8860b}.pbbtns .pbr{background:#d4b5ef;box-shadow:0 5px 0 #9a7bbf}.pbbtns button.on{transform:translateY(3px);box-shadow:none}
 .arcrank{display:flex;flex-direction:column;gap:6px;margin:8px 0}.arcrank div{display:flex;gap:8px;align-items:center;background:#fffaf0;border:2px solid var(--wood);border-radius:12px;padding:6px 10px}
+.centerv .arccb .act{--t:#fffaf0;--m:#ffeccc;--e:#e6bf86;--x:#8a5a3c;min-height:50px;font-size:17px;letter-spacing:.08em;border-radius:999px;background:linear-gradient(var(--t),var(--m));color:var(--x);border:0;box-shadow:inset 0 2px 0 rgba(255,255,255,.85),0 4px 0 var(--e),0 7px 10px rgba(90,60,40,.18)}
+.centerv .arccb .act .mic,.centerv .arccb .act img{width:26px;height:26px}.centerv .arccb .arcrkb{--t:#fbf4ff;--m:#ecdcfb;--e:#bfa0dc;--x:#7a4f9a}.centerv .arccb .jobbtn{--t:#fff6f8;--m:#ffdfe8;--e:#e9a9bd;--x:#9a4f68}
+.centerv .arccb .act:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.85),0 1px 0 var(--e)}
 .arks{display:flex;gap:6px;margin:4px 0 8px}.arks button,.arkg button{flex:1;border:0;border-radius:999px;padding:7px 0;background:#f6ece2;color:var(--ink);font:inherit;font-weight:700}.arks button.on{background:#ffd98a;box-shadow:0 2px 0 #e0b25c}
 .arkg{display:flex;flex-wrap:wrap;gap:5px}.arkg button{flex:0 0 auto;padding:5px 11px;font-size:13px}.arkg button.on{background:#f7c6d8;box-shadow:0 2px 0 #d98fae}
 .arcrank .me{background:#fff0c9;border-color:#e6bf86}.arkme{text-align:center;margin:2px 0;font-size:14px}.arknote{font-size:12px;line-height:1.5}
@@ -6722,7 +6725,7 @@ function renderArcade(){const v=$('#arcv');if(!v)return;const st=v.querySelector
   put('tidy_machine',218,1200,168,'<img class="mic" src="assets/item_yarn.webp" alt="">整貨王',tmGame);
   put('arc_mole',428,1203,182,'<img class="mic" src="assets/icon_mole.webp?v=622" alt="">打地鼠',moleGame);
   put('arc_pusher',640,1200,150,'<img class="mic" src="assets/icon_pusher.webp?v=622" alt="">推幣機',pusherGame);
-  v.querySelector('.cbtns').innerHTML='<button class="act arcrkb"><img class="mic" src="assets/icon_rank.webp?v=622" alt="">排行榜</button>';v.querySelector('.arcrkb').onclick=arcRankSheet;if($('#arctm'))$('#arctm').onclick=tmGame;   // v6.11：下面只留買代幣＋徵才；排行移到打地鼠裡面
+  v.querySelector('.cbtns').classList.add('arccb');v.querySelector('.cbtns').innerHTML='<button class="act arcrkb"><img class="mic" src="assets/icon_rank.webp?v=622" alt="">排行榜</button>';v.querySelector('.arcrkb').onclick=arcRankSheet;if($('#arctm'))$('#arctm').onclick=tmGame;   // v6.11：下面只留買代幣＋徵才；排行移到打地鼠裡面
   if($('#arcpp'))$('#arcpp').onclick=ppGame;jobScene(st,'arcade',v.querySelector('.cbtns'))}
 function arcBuy(){const g=DB.game,a=arcG();openModal(`<h3>${tokIcon} 買代幣</h3><p class="lead">你有 🪙${g.coins||0}・代幣 ${a.tok} 枚<br>代幣只有<b>推幣機</b>用（1 枚 = 🪙10）<br>打地鼠、彈珠台直接付金幣</p>
   <div class="xcpl">${TOK_P.map(([n,c],i)=>`<button data-tk="${i}">${tokIcon} 代幣 ×${n}<small style="color:var(--soft)">　🪙${c}${n*10>c?`（省 ${n*10-c}）`:''}</small></button>`).join('')}</div><div class="row2"><button data-close>關閉</button></div>`);
@@ -7091,7 +7094,7 @@ function tmGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/item_yarn.w
     const pts=TMG.BASE[Math.min(M.length,5)]*Math.min(combo,TMG.CH);score+=pts;rows+=M.length;
     M.forEach(r=>{lock[r]=(lock[r]||0)+1;BX[r].el.classList.add('clr');for(let c=0;c<3;c++){const s=document.createElement('i');s.className='tmsp';C[r*3+c].el.appendChild(s);setTimeout(()=>s.remove(),600);C[r*3+c].im.className='pop'}});
     const each=Math.round(pts/M.length);M.forEach(r=>float('+'+each,BX[r].y,combo>1?'big':'',BX[r].x));if(combo>1)float(`COMBO ×${Math.min(combo,TMG.CH)}`,Math.max(8,BX[M[0]].y-8),'combo');if(M.length>1)say(`一次 ${M.length} 格！`);
-    sfx(combo>1||M.length>1?'levelup':'coin');hud();
+    sfx(combo>1||M.length>1?'levelup':'pop');hud();
     setTimeout(()=>{if(r0!==run)return;let sl=0;M.forEach(r=>{lock[r]--;BX[r].el.classList.remove('clr');F[r]=[null,null,null];if(Q[r].length)pull(r);else{seal(r,1);planks++;sl++}});if(sl)sfx('flip');hud();check()},T.pop)}
   function check(){if(done||won||busyN())return;
     if(!tmLeft(F,Q)){won=true;wonT=tLeft;open().forEach(r=>seal(r,1));hud();setTimeout(()=>{if(!done)end(true)},T.seal);return}
@@ -7313,9 +7316,9 @@ function moleGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/icon_mole
   M.addEventListener('pointerdown',e=>{if(!on||!e.target.closest('.mlh'))return;e.preventDefault();const h=pick(e);swing(h);
     if(!h.up||h.hit){combo=0;h.b.classList.remove('miss');void h.b.offsetWidth;h.b.classList.add('miss');return}
     h.hit=true;clearTimeout(h.t);const K=MOLE.K[h.k];if(K.hit)h.im.src=mlImg(K.hit);h.b.classList.add('bonk');
-    if(h.k==='hog'){score-=2;combo=0;fx(h,'−2 好痛！','#9be7ff',true);sfx&&sfx('tap');M.classList.remove('shake');void M.offsetWidth;M.classList.add('shake');setTimeout(()=>{if(h.hit&&h.up)h.im.src=mlImg('hog_mad')},300);hide(h,650)}
+    if(h.k==='hog'){score-=2;combo=0;fx(h,'−2 好痛！','#9be7ff',true);sfx&&sfx('poo');M.classList.remove('shake');void M.offsetWidth;M.classList.add('shake');setTimeout(()=>{if(h.hit&&h.up)h.im.src=mlImg('hog_mad')},300);hide(h,650)}
     else{combo++;const add=h.k==='gold'?3:combo>=5?2:1;score+=add;fx(h,add>1?`+${add}${combo>=5?' 🔥'+combo:''}`:'+1','#ffd23f',add>1);pic(h,'pow','mlpow');pic(h,'dizzy','mldz');
-      sfx&&sfx(h.k==='gold'?'coin':'pat');if(navigator.vibrate)try{navigator.vibrate(25)}catch(x){}hide(h,420)}
+      sfx&&sfx(h.k==='gold'?'coin':'pop');if(navigator.vibrate)try{navigator.vibrate(25)}catch(x){}hide(h,420)}
     show()});
   const go=()=>{if(on)return;if(!arcCoin(MOLE.cost))return;IN.hide();upd();score=0;combo=0;show();on=true;end=Date.now()+MOLE.sec*1000;msg.textContent='開始！';setTimeout(pop,400);
 
@@ -9223,7 +9226,7 @@ let lastTouchEnd=0;document.addEventListener('touchend',e=>{const n=Date.now();i
 // v2.77：音效、音樂開關除了存在這支手機，也存進帳號（DB.game.av），換手機、重裝、清掉暫存都會記得；預設還是開
 function avPref(k){try{const v=localStorage.getItem(k==='snd'?'mhd_snd':'mhd_mus');if(v!=null)return v!=='0'}catch(e){}const a=DB&&DB.game&&DB.game.av;return !(a&&a[k]===0)}
 function avSave(k,on){try{localStorage.setItem(k==='snd'?'mhd_snd':'mhd_mus',on?'1':'0')}catch(e){}if(DB&&DB.game){DB.game.av=Object.assign({},DB.game.av,{[k]:on?1:0});save()}}
-let sndOn=avPref('snd'),actx=null;const SBUF={},SRAW={},SVOL={tap:.35,coin:.6,bag:.8,levelup:.7,eat:.6,pat:.6,gift:.6,flip:.7,ssr:.8,sweep:.7};
+let sndOn=avPref('snd'),actx=null;const SBUF={},SRAW={},SVOL={tap:.35,coin:.6,bag:.8,levelup:.7,eat:.6,pat:.6,gift:.6,flip:.7,ssr:.8,sweep:.7,pop:.7,poo:.75,click:.45,jump:.55};   // v7.00：pop／poo／click／jump 是 airybrie 的音效
 // 一打開就先把音效檔下載好（只下載，不需要使用者點擊）
 Object.keys(SVOL).forEach(n=>fetch(`assets/sfx_${n}.mp3`).then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b){SRAW[n]=b;decodeOne(n)}}).catch(()=>{}));
 const SQ={};// 還沒準備好的音效先排隊（0.8 秒內準備好就補播）
