@@ -35,6 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- v7.47（後端 v128）：石牆戶外淋浴 ls_19 刪掉（島主說不要）：商店拿掉；fixGame 一次性（g.showerV）背包裡的收走、每個退 🪙300；後端 showerFix_ 收走擺在家裡的、寄信退錢。
 - v7.46：躺椅區 ls_11、12、13、14、15、18 換新圖（tools/ls2/cut.py）；ls_13 改名「原木藤編吊椅」（不是粉紅了）。
 - v7.45：黑鐵工業床 bd_03、黃色棋盤床 bd_04 換新圖（tools/bed6 sheet_c）。
 - v7.44：19 張床換新圖（tools/bed6/cut.py；bd_11~18、m_bed、bf_03、bp_03、mp_03、dk_04、cc_04、bd_01/02/05/06/07）。
