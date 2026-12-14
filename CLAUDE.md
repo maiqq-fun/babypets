@@ -35,6 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- ⏳ v6.97（12/14，同分支）：島主：捕魚機拿掉，換成「舞池尋寶」機台（src/dance.png → assets/arc_dance.webp，點了開原本的練舞室 danceOpen）；機台都縮小、後排往下放到地板上（不要像貼在牆上）；機台名牌改奶油色（.arcm .lbl 的 --t/--m/--e）。arc_cab 沒在用。
 - ⏳ v6.96（12/14，同分支 claude/mole-1797300000）：玩個毛新大廳（島主 GPT：tools/arcade/src/room.png → assets/arcade_room2.webp 848×1264，高度對齊、左右各裁 50）＋新機台 4 台（src/machines.png 洋紅底 → assets/arc_<pinball|pusher|cab|mole>.webp，寬 360，`python3 tools/arcade/cut.py`）。排法（renderArcade 的 put）：後排 彈珠台 215、捕魚機（暫用 arc_cab 街機，點了「準備中」）635；前排 整貨王（tidy_machine 照舊）205、打地鼠 428、推幣機 650。練舞室的門撤掉（danceOpen 等程式還在）。截圖 tools/arcade/shot.js。
 - ⏳ v6.95（12/14，同分支 claude/mole-1797300000）：推幣機不用代幣，直接用金幣玩（一枚 `PUSH_COST` 🪙10，`arcCoin`）；大廳「買代幣」拿掉；玩家手上的代幣一枚換 🪙10（`arcTokBack`，開玩個毛／推幣機時）。檯面上代幣→金幣、藍籌碼→一疊 🪙50、紅籌碼→一大疊 🪙100（新種類 big，用 stack 圖放大；舊檯面存的照 `PKOLD` 換），機率照舊＝平均回收不變。下面統計：這局花了／拿回／賺了或賠了。錢袋沒拿掉（規則照舊：檯面沒有錢袋時每投一枚 3% 掉一個；第一次開空檯面 50% 放一個）。截圖 tools/tidy/v695.js。arcBuy／arcPay／TOK_P 還留著沒用。
 - ⏳ v6.94（12/14，同分支 claude/mole-1797300000，跟玩個毛一起上線）＋**後端 v120（已合併 main PR #462，島主還沒部署；含 v119，上線前部署 v120 就好）**：①每個遊戲開頭都一樣：遊戲畫面模糊＋中間浮窗（名字、玩法、開始遊戲、本週排行、小字連結）＝`arcIntro(ov,{name,ic,how,prize,cost,start,rank,more,moreFn})`，回傳 {show(額外一行),hide}；打地鼠、整貨王、推幣機都用，玩完回到浮窗顯示這局結果。②「整理毛毛櫃」改名「整貨王」（後端 DANCE_MODES_.tidy 名字也改）。③推幣機每週排行：按開始遊戲到「結算」（或離開）＝一場，送 `danceScore` mode 'push' score＝這場賺的（拿回−花的，可以負），後端累加成本週總和（D.sum），前三 🪙1000／750／500。排行榜共用 `gRank(mode,名字,單位,說明)`（tmRank＝gRank('tidy'…)）。截圖 tools/tidy/v694.js。下一步：彈珠台改版、練舞室門換成捕魚機台（等島主圖和玩法）。

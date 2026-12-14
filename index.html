@@ -1614,7 +1614,7 @@ button:disabled.act,.row2 button:disabled{opacity:.55}
 .dclim{margin:-4px 0 10px;padding:6px 10px;border-radius:12px;background:#fff3cc;color:#8a6420;font-size:12.5px;font-weight:700;text-align:center}
 details.dcfold{margin:8px 0;border-radius:16px;background:#fffaf1;box-shadow:0 2px 0 var(--mo-e);overflow:hidden}details.dcfold>summary{list-style:none;cursor:pointer;padding:11px 14px;font-weight:800;color:var(--mo-x);letter-spacing:.06em;display:flex;align-items:center}
 details.dcfold>summary::-webkit-details-marker{display:none}details.dcfold>summary::after{content:'▾';margin-left:auto;transition:transform .2s}details.dcfold[open]>summary::after{transform:rotate(180deg)}details.dcfold>:not(summary){margin-left:10px;margin-right:10px}details.dcfold[open]{padding-bottom:8px}
-.arcm .lbl{--t:#efe5fa;--m:#dbc9f3;--e:#ac93d7;background:linear-gradient(var(--t),var(--m));color:var(--mo-x);border:0;font-weight:800;letter-spacing:.06em;box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 -2px 0 rgba(0,0,0,.04),0 3px 0 var(--e),0 5px 7px rgba(90,60,40,.14);border-radius:999px;padding:1px 12px}
+.arcm .lbl{--t:#fffaf0;--m:#ffeccc;--e:#e6bf86;background:linear-gradient(var(--t),var(--m));color:var(--mo-x);border:0;font-weight:800;letter-spacing:.06em;box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 -2px 0 rgba(0,0,0,.04),0 3px 0 var(--e),0 5px 7px rgba(90,60,40,.14);border-radius:999px;padding:1px 12px}
 .arcov .ah button{--t:var(--mo-t);--m:var(--mo-m);--e:var(--mo-e);background:linear-gradient(var(--t),var(--m));color:var(--mo-x);border:0;font-weight:800;letter-spacing:.06em;box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 -2px 0 rgba(0,0,0,.04),0 3px 0 var(--e),0 5px 7px rgba(90,60,40,.14);border-radius:999px}.arcov .ah .apill .abuy{--t:#ffe1d6;--m:#ffc0a8;--e:#e88b6c}
 .arcbig{--t:#fde6ee;--m:#f8c6d6;--e:#e392ad;background:linear-gradient(var(--t),var(--m));color:var(--mo-x);border:0;font-weight:800;letter-spacing:.06em;box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 -2px 0 rgba(0,0,0,.04),0 3px 0 var(--e),0 5px 7px rgba(90,60,40,.14);border-radius:999px}.arcbig:active{transform:translateY(3px);box-shadow:0 1px 0 var(--e)}
 .clwpad .mv{--t:var(--mo-t);--m:var(--mo-m);--e:var(--mo-e);background:linear-gradient(var(--t),var(--m));color:var(--mo-x);border:0;font-weight:800;letter-spacing:.06em;box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 -2px 0 rgba(0,0,0,.04),0 3px 0 var(--e),0 5px 7px rgba(90,60,40,.14)}.pbbtns button{--t:#fde6ee;--m:#f8c6d6;--e:#e392ad;background:linear-gradient(var(--t),var(--m));color:var(--mo-x);border:0;font-weight:800;letter-spacing:.06em;box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 -2px 0 rgba(0,0,0,.04),0 3px 0 var(--e),0 5px 7px rgba(90,60,40,.14)}
@@ -6713,11 +6713,11 @@ function openArcade(){if(!needMe())return;sfx&&sfx('tap');{const a=arcG();if(a.t
 function renderArcade(){const v=$('#arcv');if(!v)return;const st=v.querySelector('.cstage'),a=arcG();st.querySelectorAll('.arcm,.arcdoor').forEach(x=>x.remove());
   const put=(img,x,y,w,lbl,fn)=>{const el=document.createElement('button');el.className='arcm';el.innerHTML=`<img src="assets/${img}.webp" alt="">${lbl?`<span class="lbl">${lbl}</span>`:''}`;Object.assign(el.style,hp(x,y),{width:(w/RW*100)+'%',zIndex:Math.round(y)});el.onclick=e=>{e.stopPropagation();fn()};st.appendChild(el)};
   // v6.96：島主新大廳 arcade_room2＋新機台 arc_*（tools/arcade/cut.py）；練舞室的門撤掉，後排右邊先放「捕魚機」（準備中）
-  put('arc_pinball',215,800,165,'<img class="mic" src="assets/icon_pinball.webp?v=622" alt="">彈珠台',pinballGame);
-  put('arc_cab',635,800,165,'捕魚機',()=>toast('捕魚機準備中，敬請期待！'));
-  put('tidy_machine',205,1170,200,'<img class="mic" src="assets/item_yarn.webp" alt="">整貨王',tmGame);
-  put('arc_mole',428,1185,215,'<img class="mic" src="assets/icon_mole.webp?v=622" alt="">打地鼠',moleGame);
-  put('arc_pusher',650,1175,185,'<img class="mic" src="assets/icon_pusher.webp?v=622" alt="">推幣機',pusherGame);
+  put('arc_pinball',240,858,140,'<img class="mic" src="assets/icon_pinball.webp?v=622" alt="">彈珠台',pinballGame);
+  put('arc_dance',610,858,158,'<img class="mic" src="assets/icon_music.webp?v=622" alt="">舞池尋寶',danceOpen);   // v6.97：練舞室改成舞池尋寶機台（島主 tools/arcade/src/dance.png）
+  put('tidy_machine',218,1200,168,'<img class="mic" src="assets/item_yarn.webp" alt="">整貨王',tmGame);
+  put('arc_mole',428,1203,182,'<img class="mic" src="assets/icon_mole.webp?v=622" alt="">打地鼠',moleGame);
+  put('arc_pusher',640,1200,150,'<img class="mic" src="assets/icon_pusher.webp?v=622" alt="">推幣機',pusherGame);
   v.querySelector('.cbtns').innerHTML='';if($('#arctm'))$('#arctm').onclick=tmGame;   // v6.11：下面只留買代幣＋徵才；排行移到打地鼠裡面
   if($('#arcpp'))$('#arcpp').onclick=ppGame;jobScene(st,'arcade',v.querySelector('.cbtns'))}
 function arcBuy(){const g=DB.game,a=arcG();openModal(`<h3>${tokIcon} 買代幣</h3><p class="lead">你有 🪙${g.coins||0}・代幣 ${a.tok} 枚<br>代幣只有<b>推幣機</b>用（1 枚 = 🪙10）<br>打地鼠、彈珠台直接付金幣</p>
@@ -9668,7 +9668,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v6.96';
+const APP_VER='v6.97';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
