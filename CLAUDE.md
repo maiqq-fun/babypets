@@ -35,6 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- v7.32 掛牆擺飾重切 18 件（tools/wallx）：mh nb_35、wd_01..04、pend_11 進 TBL2；一般物品 n_memoboard、z7_44/45/46/52/60..66 用 WALLXI ?v=13。wd_04 新圖變綠色 → 改名「綠色網格板」。島主多做的三幅畫（月夜山丘／格紋／鬱金香）先不用換
 - v7.31 壁燈 17 件＋吊燈 20 件重切（tools/lamp3；sc2_25..38、sconce_cap/flower/paw、pend_02..20（沒有 11）、pend_wa1/wa2，全是 mh、進 TBL2 ?v=12）
 - v7.30 壁掛家具重切 67 件（wdx_17..83，tools/wall2；全是 mh 物件、進 TBL2 ?v=12）。c、d 兩張圖的 wdx_65..76 重複，用 d（畫質較大）；三瓶沐浴乳機（wdx_39、wdx_82）原圖瓶子分開，用 '&' 合併
 - ✅ v7.29（12/14）：盥洗保養補 10 件（tools/bath3，`python3 tools/bath3/cut.py`）：一般 z6_50 z6_51 z6_52（`BATH3I` ?v=12）、豪宅 ps_04 ps_05 dk_08 ps_06 tlt_01 tlt_02 tlt_04（`TBL2` ?v=12、D.AR）。粉粉洗手台出水口 TP_TAP ps_06 [.47,.1,.16]。島主畫叉的不換。
