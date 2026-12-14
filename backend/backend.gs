@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v118
+ * 毛很多 babypets 後端・整理版 v119
+ * v119：🗄️ 玩個毛「整理毛毛櫃」比賽模式每週排行：跟練舞室共用 danceScore／danceTop（mode 'tidy'），每週一結算前三名 🪙1000／750／500（島主還沒部署）。
  * v118：🌱 新作物 5 種（藍莓、玉米、地瓜、西瓜、香蕉）：CROPS_、FARM_GROW_、FARM_WMAX_ 加進去（島主還沒部署）。
  * v117：🛍️ 毛二街豪宅版：島主擺設（shopLay，要島主密碼）存毛二街的擺設（櫃檯、盲盒櫃、寄賣、二手選物、菜叔車、掛牆與擺飾），存在 meta 'shoplay'，getState 帶 shopLay。
  * v116：💼 毛孩打工紀錄＋「本週工作狂」排行榜：每班結算時記在毛孩身上（pet.wk：上班次數、累積時數、各地點幾班、加薪／收禮／遲到／翹班／被開除次數、闖禍次數與賠償、總共賺的錢）；本週上班時數進排行榜（rank.s.work），每週結算第 1～3 名寄零食 20／10／5 個到家裡信箱。
@@ -3230,7 +3231,7 @@ Object.assign(ACTIONS, {
 
 // ================= 🪩 練舞室：跳舞救援隊／舞池尋寶王 每週排行（v86） =================
 // 門票 🪙199 在 App 裡扣；這裡只記每個人這週兩個遊戲各自的最高分，每週一結算前三名 🪙1000／750／500
-const DANCE_MODES_ = { rescue: { n: '跳舞救援隊', max: 6000, u: '分' }, king: { n: '舞池尋寶王', max: 300, u: '個' } }, DANCE_GAP_ = 25000, DANCE_WIN_ = [1000, 750, 500];
+const DANCE_MODES_ = { rescue: { n: '跳舞救援隊', max: 6000, u: '分' }, king: { n: '舞池尋寶王', max: 300, u: '個' }, tidy: { n: '整理毛毛櫃', max: 200000, u: '分', p: '玩個毛' } }, DANCE_GAP_ = 25000, DANCE_WIN_ = [1000, 750, 500];
 function dance_() {
   const m = meta_('dance'), wk = weekKey_();
   m.s = m.s && typeof m.s === 'object' ? m.s : {}; m.last = m.last && typeof m.last === 'object' ? m.last : {};
@@ -3245,9 +3246,9 @@ function dance_() {
           const p = get_('players', top.id), nick = p ? p.nick : '', win = DANCE_WIN_[i];
           if (i === 0) m.last[mode] = { nick: nick, v: top.v, wk: m.wk };
           if (!p) return;
-          put_('letters', { id: uid_(), to: p.id, title: `${MED[i].slice(0, 2)} ${D.n}週${MED[i].slice(3)}！`, body: `上週你在練舞室的${D.n}拿到 ${top.v} ${D.u}，是全島${MED[i].slice(3)}！這是獎金 🎉`,
+          put_('letters', { id: uid_(), to: p.id, title: `${MED[i].slice(0, 2)} ${D.n}週${MED[i].slice(3)}！`, body: `上週你在${D.p || '練舞室'}的${D.n}拿到 ${top.v} ${D.u}，是全島${MED[i].slice(3)}！這是獎金 🎉`,
             at: Date.now(), coins: win, tickets: 0, item: '', n: 0, read: [], claimed: [], hidden: [] });
-          if (i === 0) feed_(`🪩 ${nick} 是上週練舞室${D.n}冠軍（${top.v} ${D.u}），拿走 🪙${win}！`);
+          if (i === 0) feed_(`🪩 ${nick} 是上週${D.p || '練舞室'}${D.n}冠軍（${top.v} ${D.u}），拿走 🪙${win}！`);
           notify_([p.id], 'letter', `🪩 你是上週${D.n}${MED[i].slice(3)}！獎金 🪙${win} 寄給你了`);
         });
         m.s[mode] = {};
@@ -3268,7 +3269,7 @@ Object.assign(ACTIONS, {
     const m = dance_(), S = m.s[mode], old = Number(S[me.id]) || 0, best = Math.max(old, sc);
     if (best !== old) { S[me.id] = best; put_('meta', m); }
     const rank = Object.keys(S).filter(k => (Number(S[k]) || 0) > best).length + 1;
-    if (sc > old && rank === 1 && Object.keys(S).length > 1) feed_(`🪩 ${me.nick} 在練舞室的${D.n}拿到 ${sc} ${D.u}，登上本週第一！`);
+    if (sc > old && rank === 1 && Object.keys(S).length > 1) feed_(`🪩 ${me.nick} 在${D.p || '練舞室'}的${D.n}拿到 ${sc} ${D.u}，登上本週第一！`);
     return { best: best, rank: rank, newBest: sc > old };
   },
   danceTop(req) {
