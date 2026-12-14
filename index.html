@@ -9051,6 +9051,7 @@ const HOB2I=['z3_65','z3_66','z4_43','z5_10','z5_11','z5_12','z5_13','z5_14','z5
 const DAY2I=['z5_66','z6_30','z6_31','z6_32','z6_33','z6_34','z6_40','z6_41','z6_42','z6_43','z6_44','z6_45','z6_46','z6_68','t_suitcase','coatrack','m_clock','m_sbox','m_blanket','k_clock','k_blanket','v_clock','v_sbox','v_blanket','r_clock','r_sbox','r_blanket','r_aclock','z3_30','z3_31','z3_32','z3_33','z3_34','z3_35'];DAY2I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=11'});
 const DAY3I=['z3_36','z3_40','z3_41','z3_42'];DAY3I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=11'});
 const BATH2I=['g_tissue','m_sink','m_robe','m_tcart','m_towels','m_tbskt','m_shampoo','m_tissue','m_tub','m_bath','m_shower','m_toilet','m_laundry','m_towelroll','m_lotion','m_spray','m_cream','m_tube','m_serum','m_brush','v_comb','v_mirror','r_towels','r_tbskt','r_lotion','r_tissue','r_spray','r_cream','r_tube','r_perfume','r_pump','r_brush','r_comb','r_mirror','r_bathset','z3_44','z3_45','z3_46','z5_56','z5_63'];BATH2I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=12'});
+const BATH3I=['z6_50','z6_51','z6_52'];BATH3I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=12'});
 // 島主登入過後台的手機：這批原本在「下架」→ 一次放回原本分類（草地尿布盤放寵物用品）；做過記 localStorage，之後島主再下架不會被改回來
 async function pet2Fix(){try{if(!adminPw()||localStorage.getItem('mhd_pet2fix')||!DB.cats)return;const set={};PET2.forEach(k=>{if(DB.cats[k]==='off')set[k]=''});
   (CAT.items||[]).forEach(x=>{if(CUST_IMG[x.name]&&(DB.cats[x.id]==='off'||x.off||!DB.cats[x.id]))set[x.id]='pet'});
@@ -9240,7 +9241,7 @@ function toyKind(id){const it=ITEMS[id]||{},n=it.name||'';if(TP_X.test(id))retur
   if(/推車|台車|滑板|嬰兒車|購物車|餐車/.test(n))return 'cart';
   return ''}
 // 洗手台／流理台的水龍頭出水口 [左右,上下,水柱長]（圖的比例；kc_ 流理台都在 [.805,.12,.14]）
-var TP_TAP={m_sink:[.43,.17,.14],ps_07:[.33,.135,.13],ps_06:[.51,.09,.2],dk_09:[.26,.2,.08],cc_09:[.33,.125,.13],dk_07:[.537,.19,.07],cc_07:[.57,.13,.1],sk_01:[.506,.4,.1],sk_02:[.52,.42,.08],sk_03:[.5,.36,.11],sk_04:[.5,.34,.11],sk_05:[.51,.34,.1],sk_06:[.51,.34,.11],sk_07:[.6,.35,.08],sk_08:[.58,.38,.09],sk_09:[.51,.38,.1],in_02:[.53,.37,.12]};
+var TP_TAP={m_sink:[.43,.17,.14],ps_07:[.33,.135,.13],ps_06:[.47,.1,.16],dk_09:[.26,.2,.08],cc_09:[.33,.125,.13],dk_07:[.537,.19,.07],cc_07:[.57,.13,.1],sk_01:[.506,.4,.1],sk_02:[.52,.42,.08],sk_03:[.5,.36,.11],sk_04:[.5,.34,.11],sk_05:[.51,.34,.1],sk_06:[.51,.34,.11],sk_07:[.6,.35,.08],sk_08:[.58,.38,.09],sk_09:[.51,.38,.1],in_02:[.53,.37,.12]};
 var TP_FEEDX={42:.67,43:.72,44:.7,45:.68,46:.7,47:.68,48:.73,49:.74,50:.61,51:.72,52:.67,53:.75,54:.72,55:.71,56:.72,57:.71,58:.7,59:.7};
 // el＝玩具外框（絕對定位）、u＝畫面上 1px 在這個座標裡是多少（豪宅＝1/縮放比）；回傳 true＝有動
 function toyPlay(el,id,u){const k=toyKind(id);if(!k||!el||el._tp)return false;u=u||1;const fc=el.firstElementChild;if(!fc||!fc.animate)return false;
@@ -9916,7 +9917,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v7.28';
+const APP_VER='v7.29';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -9937,7 +9938,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
     if($('#centerv')){if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900){const b=$('#cback');if(b)b.click()}return}
     if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900&&home&&!SHOPED&&$('#home')&&!$('#home').classList.contains('edit')){const b=$('#back');if(b)b.click()}},{passive:true,capture:true})})();
 </script>
-<script src="mansion.js?v=7.28">
+<script src="mansion.js?v=7.29">
 </script>
 </body>
 </html>
