@@ -6719,12 +6719,12 @@ function openArcade(){if(!needMe())return;sfx&&sfx('tap');{const a=arcG();if(a.t
 function renderArcade(){const v=$('#arcv');if(!v)return;const st=v.querySelector('.cstage'),a=arcG();st.querySelectorAll('.arcm,.arcdoor').forEach(x=>x.remove());
   const put=(img,x,y,w,lbl,fn)=>{const el=document.createElement('button');el.className='arcm';el.innerHTML=`<img src="assets/${img}.webp" alt="">${lbl?`<span class="lbl">${lbl}</span>`:''}`;Object.assign(el.style,hp(x,y),{width:(w/RW*100)+'%',zIndex:Math.round(y)});el.onclick=e=>{e.stopPropagation();fn()};st.appendChild(el)};
   // v6.96：島主新大廳 arcade_room2＋新機台 arc_*（tools/arcade/cut.py）；練舞室的門撤掉，後排右邊先放「捕魚機」（準備中）
-  put('arc_catch',424,858,128,'<img class="mic" src="assets/arcic_catch.webp" alt="">毛起來吃',()=>toast('毛起來吃準備中，快好了！'));
-  put('arc_pinball',165,858,128,'<img class="mic" src="assets/arcic_pinball.webp" alt="">彈珠台',pinballGame);
-  put('arc_dance',683,858,140,'<img class="mic" src="assets/arcic_dance.webp" alt="">舞池尋寶',danceOpen);   // v6.97：練舞室改成舞池尋寶機台（島主 tools/arcade/src/dance.png）
-  put('tidy_machine',218,1200,168,'<img class="mic" src="assets/arcic_tidy.webp" alt="">整貨王',tmGame);
-  put('arc_mole',428,1203,182,'<img class="mic" src="assets/arcic_mole.webp" alt="">打地鼠',moleGame);
-  put('arc_pusher',640,1200,150,'<img class="mic" src="assets/arcic_pusher.webp" alt="">推幣機',pusherGame);
+  put('arc_catch',424,876,148,'<img class="mic" src="assets/arcic_catch.webp" alt="">毛起來吃',()=>toast('毛起來吃準備中，快好了！'));
+  put('arc_pinball',198,876,148,'<img class="mic" src="assets/arcic_pinball.webp" alt="">彈珠台',pinballGame);
+  put('arc_dance',650,876,158,'<img class="mic" src="assets/arcic_dance.webp" alt="">舞池尋寶',danceOpen);   // v6.97：練舞室改成舞池尋寶機台（島主 tools/arcade/src/dance.png）
+  put('tidy_machine',158,1196,156,'<img class="mic" src="assets/arcic_tidy.webp" alt="">整貨王',tmGame);
+  put('arc_mole',424,1199,166,'<img class="mic" src="assets/arcic_mole.webp" alt="">打地鼠',moleGame);
+  put('arc_pusher',690,1196,138,'<img class="mic" src="assets/arcic_pusher.webp" alt="">推幣機',pusherGame);
   v.querySelector('.cbtns').classList.add('arccb');v.querySelector('.cbtns').innerHTML='<button class="act arcrkb"><img class="mic" src="assets/arcic_rank.webp" alt="">排行榜</button>';v.querySelector('.arcrkb').onclick=arcRankSheet;if($('#arctm'))$('#arctm').onclick=tmGame;   // v6.11：下面只留買代幣＋徵才；排行移到打地鼠裡面
   if($('#arcpp'))$('#arcpp').onclick=ppGame;jobScene(st,'arcade',v.querySelector('.cbtns'));const jb=v.querySelector('.arccb .jobbtn');if(jb)jb.innerHTML=jb.innerHTML.replace('📋','<img class="mic noic" src="assets/arcic_job.webp" alt="">')}
 function arcBuy(){const g=DB.game,a=arcG();openModal(`<h3>${tokIcon} 買代幣</h3><p class="lead">你有 🪙${g.coins||0}・代幣 ${a.tok} 枚<br>代幣只有<b>推幣機</b>用（1 枚 = 🪙10）<br>打地鼠、彈珠台直接付金幣</p>
@@ -6733,7 +6733,7 @@ function arcBuy(){const g=DB.game,a=arcG();openModal(`<h3>${tokIcon} 買代幣</
 // v6.95：推幣機改成直接用金幣玩，代幣取消：手上的代幣一枚換 🪙10
 function arcTokBack(){const a=arcG();if(a.tok>0){const n=a.tok,c=n*10;a.tok=0;a.paid=0;grant(0,c);save();updTix&&updTix();setTimeout(()=>toast(`代幣取消了，你的 ${n} 枚代幣換成 🪙${c}`),600)}}
 function arcPay(n){n=n||1;const a=arcG();if(a.tok<n){arcBuy();toast(`代幣不夠，要 ${n} 枚`);return false}const k=arcTokCost(n);a.tok-=n;a.paid=a.tok?Math.max(0,a.paid-k):0;arcPay.cost=k;save();renderArcade();return true}
-function arcOv(title,a){const ov=document.createElement('div');ov.className='arcov';const A=arcG();
+function arcOv(title,a){const ov=document.createElement('div');ov.className='arcov';{const m=/arcic_(\w+)/.exec(title);if(m)ov.dataset.bgm=m[1]}const A=arcG();
   ov.innerHTML=`<div class="ah"><button class="x">← 離開</button><b>${title}</b><span class="apill">🪙 <b class="acn">${(DB.game.coins||0).toLocaleString()}</b>${a&&a.tok?`<img style="margin-left:6px" src="assets/token.webp?v=3" alt=""><b class="atk">${A.tok}</b><button class="abuy noic">＋ 買</button>`:''}</span></div>`;
   document.body.appendChild(ov);ov.querySelector('.x').onclick=()=>{ov.remove();renderArcade()};if(ov.querySelector('.abuy'))ov.querySelector('.abuy').onclick=arcBuy;const upd=()=>{ov.querySelector('.acn').textContent=(DB.game.coins||0).toLocaleString();const t=ov.querySelector('.atk');if(t)t.textContent=arcG().tok};return {ov,upd}}
 
@@ -9440,10 +9440,13 @@ updSndBtns();
 // 整個 App 只有一個 <audio>，在小島、各家之間切換不會重新播放；活動開始才放活動音樂
 // 瀏覽器規定要使用者先點一下畫面才能出聲，所以第一次點擊時才開始播
 // 平常：三首隨機輪播（播完換下一首，不會連續同一首）；聖誕活動期間：聖誕歌一直重複
-const BGM={normal:['assets/bgm_n1.mp3','assets/bgm_n2.mp3','assets/bgm_n3.mp3'],xmas:['assets/bgm_xmas.mp3']};let bgmList='',bgmCur='';
+const BGM={normal:['assets/bgm_n1.mp3','assets/bgm_n2.mp3','assets/bgm_n3.mp3'],xmas:['assets/bgm_xmas.mp3'],
+  arcade:['assets/bgm_ga1.mp3','assets/bgm_ga2.mp3'],g_mole:['assets/bgm_gm.mp3'],g_tidy:['assets/bgm_gt.mp3'],g_pusher:['assets/bgm_gp.mp3'],g_pinball:['assets/bgm_gb.mp3'],g_catch:['assets/bgm_gc.mp3']};
+// v7.01：玩個毛大廳、各遊戲有自己的音樂（arcBgm 看畫面上開著哪個遊戲 .arcov[data-bgm]／#arcv）
+function arcBgm(){const o=[...document.querySelectorAll('.arcov[data-bgm]')].pop();if(o&&BGM['g_'+o.dataset.bgm])return 'g_'+o.dataset.bgm;return document.getElementById('arcv')?'arcade':''}let bgmList='',bgmCur='';
 let musOn=avPref('mus');
 const bgm=new Audio();bgm.loop=false;bgm.preload='none';bgm.volume=.45;let bgmUnlocked=false,bgmFade=0;
-function bgmWant(){if(typeof DANCE_ON!=='undefined'&&DANCE_ON)return '';const E=typeof xmEv==='function'&&xmEv();return (E&&E.on||XMS())&&BGM.xmas.length?'xmas':BGM.normal.length?'normal':''}
+function bgmWant(){if(typeof DANCE_ON!=='undefined'&&DANCE_ON)return '';const A=arcBgm();if(A)return A;const E=typeof xmEv==='function'&&xmEv();return (E&&E.on||XMS())&&BGM.xmas.length?'xmas':BGM.normal.length?'normal':''}
 function bgmNext(){const L=BGM[bgmList]||[];if(!L.length)return '';const C=L.length>1?L.filter(x=>x!==bgmCur):L;return C[Math.floor(Math.random()*C.length)]}
 bgm.addEventListener('ended',()=>{bgmCur=bgmNext();bgm.src=bgmCur;bgm.play().catch(()=>{})});
 function bgmSync(){const want=bgmWant();document.querySelectorAll('.musb').forEach(b=>b.classList.toggle('nobgm',!want));
@@ -9454,7 +9457,8 @@ function updMusBtns(){document.querySelectorAll('.musb').forEach(b=>{b.innerHTML
 document.querySelectorAll('.musb').forEach(b=>b.onclick=e=>{e.stopPropagation();musOn=!musOn;bgmUnlocked=true;avSave('mus',musOn);updMusBtns();toast(musOn?'音樂打開了 🎵':'音樂關掉了 🔕')});
 ['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{if(bgmUnlocked)return;bgmUnlocked=true;bgmSync()},{once:true,capture:true,passive:true}));
 document.addEventListener('visibilitychange',bgmSync);
-setInterval(bgmSync,30000);   // 活動開始或結束時自動換音樂
+setInterval(bgmSync,30000);
+{let bt=0;new MutationObserver(()=>{clearTimeout(bt);bt=setTimeout(()=>{if(bgmList!==bgmWant())bgmSync()},150)}).observe(document.body,{childList:true})}   // 活動開始或結束時自動換音樂
 updMusBtns();
 
 // ================= 📣 叫在外面玩的毛孩回家 =================
@@ -9696,7 +9700,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v7.00';
+const APP_VER='v7.01';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
