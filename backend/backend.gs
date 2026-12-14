@@ -1,5 +1,6 @@
 /*
  * 毛很多 babypets 後端・整理版 v124
+ * v125：🐭 三隻老鼠玩具合併成一隻：mouseFix_ 一次性把擺在家裡的 z3_55 小老鼠玩具、z6_63 粉紅小鼠改成 n_mouse 小老鼠玩偶（不退錢、直接換）。含 v124（還沒部署 v124 的直接部署 v125 就好）。
  * v124：🛏️ 雙層床（bf_04 雙層床、bp_04 奶油粉雙層床）撤掉：bunkFix_ 一次性把擺在家裡（一般／民宿／豪宅一二樓）的拿掉，每個家寄信退 🪙300／張（床有瑕疵）。背包裡的由前端自己退。
  * v123：🍤 零食改成每個玩家每隻毛孩每天 3 個（原本一隻毛孩每天全部人加起來 3 個）：pets 多一欄 treatBy。
  * v122：🎪 玩個毛排行榜總覽：彈珠台（pin）、毛起來吃（catch）加入每週排行（前三 🪙1000／750／500）；每個遊戲多記「全部」最高分（推幣機＝全部累積賺多少），新動作 arcRanks 一次給所有遊戲的本週／全部前 10 名＋總排行（每個遊戲第 1 名 10 點、第 2 名 8、第 3 名 6、第 4 名起每名少 1 點、最少 1 點，加起來；只看名次不給獎金）。舞池尋寶王改名舞池尋寶。
@@ -248,6 +249,7 @@ function stateTick_(req, now) {
   try { jobTick_(now); } catch (e) {}
   try { econFix_(); } catch (e) {}
   try { bunkFix_(); } catch (e) {}
+  try { mouseFix_(); } catch (e) {}
   try { keysTick_(); } catch (e) {}
   try { thiefTick_(now); } catch (e) {}
   try { xtAuto_(now); } catch (e) {}
@@ -2775,6 +2777,20 @@ function showNorm_(s) {
 // v57：櫃子、壁櫃降價 → 已經買的家寄一封補差價的信（全家共用一份，第一個打開的家人領）；只跑一次
 // v124：雙層床有瑕疵撤掉，擺在家裡的拿掉、每張退 🪙300（寄信給全家，第一個打開的家人領）
 const BUNK_ = ['bf_04', 'bp_04'];
+const MOUSE_={'z3_55':'n_mouse','z6_63':'n_mouse'};
+function mouseFix_() {
+  const isl = meta_('island');
+  if (Number(isl.mouseV) >= 1) return;
+  isl.mouseV = 1; put_('meta', isl);
+  all_('houses').forEach(h => {
+    let ch = false;
+    ['toys', 'toys2', 'toys3'].forEach(k => { if (!Array.isArray(h[k])) return; h[k].forEach(t => { if (t && MOUSE_[String(t.item)]) { t.item = MOUSE_[String(t.item)]; ch = true; } }); });
+    ['mi0', 'mi1', 'mi2'].forEach(k => { if (!Array.isArray(h[k])) return; h[k].forEach(t => { if (t && MOUSE_[String(t.k)]) { t.k = MOUSE_[String(t.k)]; ch = true; } }); });
+    if (!ch) return;
+    if (h.mh && typeof h.mh === 'object') h.mh.rev = (Number(h.mh.rev) || 0) + 1;
+    put_('houses', h);
+  });
+}
 function bunkFix_() {
   const isl = meta_('island');
   if (Number(isl.bunkV) >= 1) return;
