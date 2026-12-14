@@ -6713,8 +6713,9 @@ function openArcade(){if(!needMe())return;sfx&&sfx('tap');{const a=arcG();if(a.t
 function renderArcade(){const v=$('#arcv');if(!v)return;const st=v.querySelector('.cstage'),a=arcG();st.querySelectorAll('.arcm,.arcdoor').forEach(x=>x.remove());
   const put=(img,x,y,w,lbl,fn)=>{const el=document.createElement('button');el.className='arcm';el.innerHTML=`<img src="assets/${img}.webp" alt="">${lbl?`<span class="lbl">${lbl}</span>`:''}`;Object.assign(el.style,hp(x,y),{width:(w/RW*100)+'%',zIndex:Math.round(y)});el.onclick=e=>{e.stopPropagation();fn()};st.appendChild(el)};
   // v6.96：島主新大廳 arcade_room2＋新機台 arc_*（tools/arcade/cut.py）；練舞室的門撤掉，後排右邊先放「捕魚機」（準備中）
-  put('arc_pinball',240,858,140,'<img class="mic" src="assets/icon_pinball.webp?v=622" alt="">彈珠台',pinballGame);
-  put('arc_dance',610,858,158,'<img class="mic" src="assets/icon_music.webp?v=622" alt="">舞池尋寶',danceOpen);   // v6.97：練舞室改成舞池尋寶機台（島主 tools/arcade/src/dance.png）
+  put('arc_catch',424,858,128,'<img class="mic" src="assets/catch/can_y.webp" alt="">毛起來吃',()=>toast('毛起來吃準備中，快好了！'));
+  put('arc_pinball',165,858,128,'<img class="mic" src="assets/icon_pinball.webp?v=622" alt="">彈珠台',pinballGame);
+  put('arc_dance',683,858,140,'<img class="mic" src="assets/icon_music.webp?v=622" alt="">舞池尋寶',danceOpen);   // v6.97：練舞室改成舞池尋寶機台（島主 tools/arcade/src/dance.png）
   put('tidy_machine',218,1200,168,'<img class="mic" src="assets/item_yarn.webp" alt="">整貨王',tmGame);
   put('arc_mole',428,1203,182,'<img class="mic" src="assets/icon_mole.webp?v=622" alt="">打地鼠',moleGame);
   put('arc_pusher',640,1200,150,'<img class="mic" src="assets/icon_pusher.webp?v=622" alt="">推幣機',pusherGame);
