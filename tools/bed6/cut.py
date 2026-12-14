@@ -40,4 +40,5 @@ def sheet(path,names,th=200):
     print(nm,p,o.size)
 sheet('tools/bed6/sheet_a.png',['bd_11','bd_12','bd_13','bd_14','bd_15','bd_16','bd_17','bd_18'])
 sheet('tools/bed6/sheet_b.png',['m_bed','bf_03','bp_03','mp_03','dk_04','cc_04','bd_01','bd_02','bd_05','bd_06','bd_07',None,None,None,None,None,None])
+sheet('tools/bed6/sheet_c.png',['bd_03','bd_04'])
 json.dump(AR,open('tools/bed6/ar.json','w'))
