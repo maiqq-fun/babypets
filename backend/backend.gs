@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v125
+ * 毛很多 babypets 後端・整理版 v126
+ * v126：🔀 島主合併商品：新動作 adminMergeItems {from,to}：from 從此刪掉、只留 to；meta 'imerge'（{from: to}），getState 帶 imerge；所有家裡擺的（一般／民宿／豪宅）、玩家背包都換成 to（不退錢）。前端也會自己換背包、下架 from。
  * v125：🐭 三隻老鼠玩具合併成一隻：mouseFix_ 一次性把擺在家裡的 z3_55 小老鼠玩具、z6_63 粉紅小鼠改成 n_mouse 小老鼠玩偶（不退錢、直接換）。含 v124（還沒部署 v124 的直接部署 v125 就好）。
  * v124：🛏️ 雙層床（bf_04 雙層床、bp_04 奶油粉雙層床）撤掉：bunkFix_ 一次性把擺在家裡（一般／民宿／豪宅一二樓）的拿掉，每個家寄信退 🪙300／張（床有瑕疵）。背包裡的由前端自己退。
  * v123：🍤 零食改成每個玩家每隻毛孩每天 3 個（原本一隻毛孩每天全部人加起來 3 個）：pets 多一欄 treatBy。
@@ -296,6 +297,7 @@ function stateView_(req, now) {
     npc: npcView_(),
     shopLay: shopLayView_(),
     cats: (get_('meta', 'cats') || {}).m || {},
+    imerge: (get_('meta', 'imerge') || {}).m || {},
     catDefs: catDefs_(),
     bbx: bbxView_(),
     catVer: Number((get_('meta', 'catalog') || {}).ver) || 0,
@@ -1957,6 +1959,34 @@ const ACTIONS = {
     return { pos: pos };
   },
   // v98：島主整理商品分類（set：{玩具id: 分類 | 'm:豪宅分類' | 'off' 下架 | '' 恢復原本}）
+  // v126：島主合併商品（from 刪掉、只留 to）
+  adminMergeItems(req) {
+    isAdmin_(req);
+    const from = String(req.from || ''), to = String(req.to || ''), re = /^[a-z0-9_]{1,40}$/i;
+    if (!re.test(from) || !re.test(to) || from === to) throw new Error('要合併的兩個東西不對');
+    const m = meta_('imerge'), c = m.m && typeof m.m === 'object' ? m.m : {};
+    let fin = to, g = 0; while (c[fin] && g++ < 20) fin = c[fin];
+    if (fin === from) throw new Error('不能合併成自己');
+    Object.keys(c).forEach(k => { if (c[k] === from) c[k] = fin; });
+    c[from] = fin; m.m = c; put_('meta', m);
+    let nh = 0, np = 0;
+    all_('houses').forEach(h => {
+      let ch = false;
+      ['toys', 'toys2', 'toys3'].forEach(k => { if (!Array.isArray(h[k])) return; h[k].forEach(t => { if (t && String(t.item) === from) { t.item = fin; ch = true; } }); });
+      ['mi0', 'mi1', 'mi2'].forEach(k => { if (!Array.isArray(h[k])) return; h[k].forEach(t => { if (t && String(t.k) === from) { t.k = fin; ch = true; } }); });
+      if (!ch) return; nh++;
+      if (h.mh && typeof h.mh === 'object') h.mh.rev = (Number(h.mh.rev) || 0) + 1;
+      put_('houses', h);
+    });
+    all_('players').forEach(p => {
+      const b = p.game && p.game.bag;
+      if (!b || typeof b !== 'object' || !(from in b)) return;
+      const n = Math.max(0, Number(b[from]) || 0); delete b[from];
+      if (n) b[fin] = (Number(b[fin]) || 0) + n;
+      put_('players', p); np++;
+    });
+    return { imerge: c, houses: nh, players: np };
+  },
   adminCats(req) {
     isAdmin_(req);
     const m = meta_('cats'), c = m.m && typeof m.m === 'object' ? m.m : {}, set = req.set && typeof req.set === 'object' ? req.set : {};
