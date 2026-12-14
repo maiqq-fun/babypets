@@ -35,6 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- v7.44：19 張床換新圖（tools/bed6/cut.py；bd_11~18、m_bed、bf_03、bp_03、mp_03、dk_04、cc_04、bd_01/02/05/06/07）。
 - v7.43：一般家的佈告欄便條改成照框大小排、上下左右置中（boardLay，原本 4~6 張從上往下排會跑掉）；豪宅佈告欄調整預覽扣掉黃框 3px 邊框。
 - ✅ v7.42：感情愛心改用 icon_heart.webp（沒滿的灰色淡掉）；原本 ♥ 在 iPhone 變成紅色 emoji，空心的也是滿的。💕 標題、小島按鈕也換成同一個圖示
 - ✅ v7.41：櫃子、鞋櫃 34 件換島主新圖（ba_13..16、sr_01..09、cbn_01..09、tb_06、in_06／07、ub_01、uc_01 進 TBL2；n_bonecab、m_nlamp、m_closet、z4_40／44／45／46 用 CAB5I ?v=14），tools/cab5/cut.py
