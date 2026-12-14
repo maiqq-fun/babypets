@@ -180,6 +180,8 @@ html,body{background:#f3d3e6;color:#6b4a5a}
 .lhow{list-style:none;margin:10px 0 6px;padding:8px 12px;background:#fff0f6;border-radius:16px;text-align:left;font-size:14px;line-height:1.55}.lhow li{padding-left:14px;position:relative}.lhow li::before{content:"";position:absolute;left:0;top:.6em;width:7px;height:7px;border-radius:50%;background:#ff9cc4}.lhow b{color:#d0458a}
 .lpz{margin:0 0 4px;font-size:12px;color:#a58a8a}
 .lbtns{display:flex;gap:10px;margin-top:8px}.lb{flex:1;border:0;border-radius:999px;padding:10px 6px;font-size:18px;font-weight:900;line-height:1.15;display:flex;flex-direction:column;align-items:center;color:#7a3f5f;background:linear-gradient(#ffd6e6,#ffb8d3);box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 4px 0 #e08ab0}.lb small{font-size:12px;font-weight:700;opacity:.85}.lb.rk{background:linear-gradient(#efe6fb,#d9c8f3);box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 4px 0 #a98fd6;color:#5a4a7a}.lb:active{transform:translateY(2px)}
+.lbtns{align-items:stretch}.lbtns .lb.rk{margin:0;padding:10px 6px;border-radius:999px;font-size:18px;text-align:center}.lb{justify-content:center;min-width:0}.lb small{display:flex;align-items:center;justify-content:center;gap:2px;white-space:nowrap;line-height:1.25;margin-top:2px}.lb small img.coin{width:14px;height:14px;margin:0;vertical-align:0;flex:none}
+.lpz{white-space:nowrap;font-size:clamp(10px,3.2vw,12px)}.lpz img.coin{width:13px;height:13px}
 .lcard .lbb{margin-top:12px;display:flex;gap:8px;justify-content:center}.lcard .lbn{color:#b08aa0;margin-top:8px}
 </style></head><body>
 <div id="vp"><div id="map"><img class="bg" src="../assets/dance_disco.webp" alt="遊戲地圖"><img class="bg2" src="../assets/dance_party_b.webp" alt=""><div class="fall"></div><div class="dz spot a"></div><div class="dz spot b"></div><div class="dz spot c"></div><i class="dz twk" style="left:690px;top:60px"></i><i class="dz twk" style="left:820px;top:150px;animation-delay:-.5s"></i><i class="dz twk" style="left:720px;top:230px;animation-delay:-1s"></i><i class="dz twk" style="left:860px;top:40px;animation-delay:-1.3s"></i></div></div>
@@ -266,7 +268,7 @@ function newGame(){
   if(isK())list.forEach(o=>{if(o.k==='g'||o.k==='p'){o.st=pick(['walk','walk','dance','dance','run','spin']);o.sp=KST[o.st].v[0]}});S={list,t:START,score:0,goals:[],gotList:[],over:false,started:false,miss:0,rad:0,q:shuffle(list.filter(o=>!o.dup)).slice(0,TOTAL),qi:0};
   for(let i=0;i<GOALS;i++)S.goals.push(newGoal());
   drawGoals();document.getElementById('tm').textContent=isK()?fmt(START):START;document.getElementById('sc').textContent=isK()?'找到 0':`0/${TOTAL}`;document.getElementById('el').textContent='計時 0:00';
-  centerOn(MW/2,MH*.55,Math.max(minS(),innerWidth/1000));
+  centerOn(MW/2,MH*.55,minS());
   last=performance.now();raf=requestAnimationFrame(loop)}
 function sizeO(o){const pk=perK(Math.max(o.y,700))*BIG;const sz=o.k==='g'?1.6+Math.random()*.5:o.k==='p'?1.15+Math.random()*.25:.82+Math.random()*.4;if(o.k==='g'||o.k==='p'){o.h=(o.r?60+rnd(8):96+rnd(10))*pk*sz;o.w=o.h*(o.r?.7:.8);o.f=Math.random()<.5;o.sp=Math.random()<.45?62+Math.random()*16:30+Math.random()*28;o.wait=Math.random()*2;o.tx=o.x;o.ty=o.y}else{o.h=(o.k==='l'?44:50+rnd(10))*pk;o.w=o.h}}
 function newGoal(){refill();return S.qi<S.q.length?{o:S.q[S.qi++],n:1}:null}
@@ -327,13 +329,13 @@ function intro(){const k=isK(),R=(c,i,t)=>`<div class="rule"><i class="${c}">${i
   <div class="tix${have!==null&&have<TIX?' no':''}"><span class="lb">門票</span><span class="amt">${COIN}${TIX}</span><span class="have">${have===null?'試玩不扣錢':have<TIX?'金幣不夠<br>':'按開始才付<br>'}${have===null?'':`你有 ${COIN}${n3(have)}`}</span></div>
   <div class="row"><button class="btn g" id="back">回大廳</button><button class="btn go" id="go">開始！</button></div>`,'intro'+(k?' bl':''));
   document.getElementById('back').onclick=()=>{closeM();lobby()};
-  document.getElementById('go').onclick=()=>{if(GAME){const t=GAME.ticket();if(t!==true){toast(t);return}}paySnd();closeM();playGrp(MODE);const cd=document.getElementById('cd');cd.classList.add('on');let n=3;
-    const step=()=>{if(n<0){cd.classList.remove('on');S.started=true;S.t0=performance.now();S.end=START;toast('找上面那 5 個！');return}cd.innerHTML=`<b>${n||'開始！'}</b>`;n--;setTimeout(step,n<0?600:1000)};step()}}
+  document.getElementById('go').onclick=()=>{if(GAME){const t=GAME.ticket();if(t!==true){toast(t);return}}paySnd();closeM();playGrp(MODE);const cd=document.getElementById('cd');cd.classList.add('on');let n=3;let gd=null;try{gd=GAME&&GAME.goAt?GAME.goAt():null}catch(e){}if(gd==null)snd('go');
+    const step=()=>{if(n<0){cd.classList.remove('on');S.started=true;S.t0=performance.now();S.end=START;toast('找上面那 5 個！');return}cd.innerHTML=`<b>${n||'開始！'}</b>`;n--;setTimeout(step,n<0?600:1000)};cd.innerHTML='<b>3</b>';setTimeout(step,gd||0)}}
 const PAY=new Audio(AS+'sfx_coin.mp3');PAY.preload='auto';
 function snd(n){try{if(GAME&&GAME.sfx)GAME.sfx(n)}catch(e){}}
 function paySnd(){try{if(GAME&&GAME.sfx){GAME.sfx('coin');return}}catch(e){}try{PAY.currentTime=0;PAY.play().catch(()=>{})}catch(e){}}
-function startGame(){if(GAME){const t=GAME.ticket();if(t!==true){toast(t);lobby();return}}paySnd();closeM();document.getElementById('lobby').classList.remove('on');document.body.classList.remove('inlobby');newGame();playGrp(MODE);const cd=document.getElementById('cd');cd.classList.add('on');let n=3;snd('go');
-  const step=()=>{if(n<0){cd.classList.remove('on');S.started=true;S.t0=performance.now();S.end=START;toast('找上面那 5 個！');return}cd.innerHTML=`<b>${n||'開始！'}</b>`;n--;setTimeout(step,n<0?600:1000)};step()}
+function startGame(){if(GAME){const t=GAME.ticket();if(t!==true){toast(t);lobby();return}}paySnd();closeM();document.getElementById('lobby').classList.remove('on');document.body.classList.remove('inlobby');newGame();playGrp(MODE);const cd=document.getElementById('cd');cd.classList.add('on');let n=3;let gd=null;try{gd=GAME&&GAME.goAt?GAME.goAt():null}catch(e){}if(gd==null)snd('go');
+  const step=()=>{if(n<0){cd.classList.remove('on');S.started=true;S.t0=performance.now();S.end=START;toast('找上面那 5 個！');return}cd.innerHTML=`<b>${n||'開始！'}</b>`;n--;setTimeout(step,n<0?600:1000)};cd.innerHTML='<b>3</b>';setTimeout(step,gd||0)}
 function kingEnd(){S.over=true;snd('over');const left=S.goals.filter(Boolean).map(g=>g.o).filter(o=>!o.gone);
   left.forEach(o=>{const h=document.createElement('div');h.className='reveal';const r=Math.max(o.w,o.h)*1.25;Object.assign(h.style,{left:o.x+'px',top:(o.y-o.h/2)+'px',width:r+'px',height:r+'px'});map.appendChild(h);o.el.classList.remove('walk');o.el.classList.add('glow')});
   centerOn(MW/2,MH*.58,minS());toast(left.length?'時間到！還沒找到的在這裡':'時間到！');lightHit();
@@ -345,7 +347,7 @@ function kingEnd(){S.over=true;snd('over');const left=S.goals.filter(Boolean).ma
       <div class="row"><button class="btn g" id="tolobby">回大廳</button><button class="btn" id="again">再玩一局</button></div><div class="note">試玩版：排行榜只存在這支手機；放進遊戲後會變成全島每週排行。</div>`);
     document.getElementById('again').onclick=()=>{closeM();startGame()};document.getElementById('tolobby').onclick=()=>{closeM();lobby()};gameRank('king',S.score,S.score>=KOK)},3200)}
 /* ---------- 練舞室大廳、音樂、燈光 ---------- */
-const TR={lobby:[['bgm_dl1',92]],rescue:[['bgm_dr1',144],['bgm_dr2',136]],king:[['bgm_dk1',117],['bgm_dk2',123],['bgm_dk3',103]]};
+const TR={lobby:[['bgm_dl1',92]],rescue:[['bgm_dr1',144],['bgm_dr2',136]],king:[['bgm_dk1',117],['bgm_dk2',123],['bgm_dk3',103],['bgm_ga1',92],['bgm_ga2',129],['bgm_ga3',120],['bgm_gm',88],['bgm_gt',120],['bgm_gp',103],['bgm_gb',110],['bgm_gc',132]]};
 const au=new Audio();au.volume=.6;let musOn=true,grp='',cur='';try{musOn=localStorage.getItem('mh_dance_mus')!=='0'}catch(e){}if(GAME)try{musOn=GAME.mus()}catch(e){}
 const LT=document.getElementById('lights');
 function playGrp(g){grp=g;nextTrack()}
