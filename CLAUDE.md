@@ -35,6 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- ✅ v7.17（12/14）：桌椅第三批 18 件（豪宅家具 bn_06 泡泡蛋椅（玻璃球半透明）、dn_01～08、rt_04、ba_01～05、ba_24、gd_01／02 電競桌組）換島主新圖，原圖 tools/tbl4/sheet_a／b.png，`python3 tools/tbl4/cut.py`；加進 mansion.js `TBL2`（?v=12，排在 SOFA2 前面所以 bn_06 也用 v12）、D.AR 更新。（圖在 PR #485 合併，版本號 v7.17 另外補，因為另一個帳號同時用了 v7.16）
 - ✅ v7.16（12/14）：舞池尋寶結算畫面「這局找到」的小圖拿掉白底（dance/index.html `.got img` 透明＋淡影子）。
 - ✅ v7.15（12/14）：商品名字裡的「＋」會被 ICMAP 換成綠色加號圖示（島主問為什麼有＋）→ 改名 ba_02 露營椅木箱小桌、ba_13 百葉花盆木櫃、ba_23 格紋小花抱枕。商品取名不要用「＋」（也不要用 ICMAP 裡的符號）。
 - ✅ v7.14（12/14）：桌椅第二批 20 件（豪宅家具：fc_／fm_／fr_ 01 03 04 05 07、mp_02 mp_08 bp_06 bp_08 bf_06）換島主新圖，原圖 tools/tbl3/sheet_a～c.png，`python3 tools/tbl3/cut.py`（給資料夾參數＝只試切 b、c 比較）。b、c 重複 3 件（bf_06 bp_06 mp_08）用 c（原圖比較大、比較清楚）。加進 mansion.js `TBL2`（?v=12）、D.AR 更新。
