@@ -35,6 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- v7.48：三角鋼琴 bf_08、餐桌椅組 bf_06、奶油粉餐桌椅組 bp_06 重做的圖換上（tools/pdt/cut.py）。
 - v7.47：躺椅 ls_01~10 換新圖（tools/ls2/cut.py sheet_a）。石牆戶外淋浴 ls_19 島主說先不刪（後端 v128 已還原回 v127）。
 - v7.46：躺椅區 ls_11、12、13、14、15、18 換新圖（tools/ls2/cut.py）；ls_13 改名「原木藤編吊椅」（不是粉紅了）。
 - v7.45：黑鐵工業床 bd_03、黃色棋盤床 bd_04 換新圖（tools/bed6 sheet_c）。
