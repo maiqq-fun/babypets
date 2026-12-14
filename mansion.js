@@ -395,9 +395,9 @@ function padGo(d){const i=viewRoom();if(d==='l'||d==='r'){const n=M.F[M.cur].r.l
   else{const fi=M.cur+(d==='u'?1:-1);if(fi<0||fi>=M.F.length)return toast(d==='u'?(M.F.length<3?'已經在最上面了（二樓擺樓梯可以加蓋三樓）':'已經在最上面了'):'已經在一樓了');const o=oxs();go(fi,Math.max(0,Math.min(M.F[fi].r.length-1,i+o[M.cur]-o[fi])))}setTimeout(flBtn,450)}
 const top_=()=>top();
 function pinch(){const v=$m('#mhview'),P=new Map();let g=null;
-  v.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===2){const [a,b]=[...P.values()],rc=v.getBoundingClientRect(),mx=(a[0]+b[0])/2-rc.left,my=(a[1]+b[1])/2-rc.top;g={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,z:M.Z,ax:mx,ay:my,cx:(v.scrollLeft+mx)/M.scale,cy:(v.scrollTop+my)/M.scale}}},true);
+  v.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;if(e.isPrimary){P.clear();g=null}P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===2){const [a,b]=[...P.values()],rc=v.getBoundingClientRect(),mx=(a[0]+b[0])/2-rc.left,my=(a[1]+b[1])/2-rc.top;g={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,z:M.Z,ax:mx,ay:my,cx:(v.scrollLeft+mx)/M.scale,cy:(v.scrollTop+my)/M.scale}}},true);
   v.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,[e.clientX,e.clientY]);if(g&&P.size===2){const [a,b]=[...P.values()];M.Z=Math.max(zmin(),Math.min(ZMAX,g.z*Math.hypot(a[0]-b[0],a[1]-b[1])/g.d));fit(1,g.cx,g.cy,g.ax,g.ay)}},true);
-  const end=e=>{P.delete(e.pointerId);if(P.size<2)g=null};v.addEventListener('pointerup',end,true);v.addEventListener('pointercancel',end,true)}
+  const end=e=>{P.delete(e.pointerId);if(P.size<2)g=null};v.addEventListener('pointerup',end,true);v.addEventListener('pointercancel',end,true);document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true)}   // v7.59：手指下面的東西（愛心、說話泡泡）消失時 iPhone 收不到放開 → 殘留一根手指＝之後單指都被當成兩指縮放，觸控失靈；新的第一根手指就清掉
 const viewRoom=()=>{const v=$m('#mhview');return roomAt(M.F[M.cur],(v.scrollLeft+v.clientWidth/2)/M.scale)};
 function curSp(){const F=M.F[M.cur],i=viewRoom();return spaces(F).find(sp=>i>=sp.a&&i<=sp.b)||spaces(F)[0]}
 const fx=(fi,ch,x,y)=>{const d=document.createElement('div');d.className='mfx';d.textContent=ch;Object.assign(d.style,{left:x+'px',top:y+'px'});M.F[fi].div.appendChild(d);setTimeout(()=>d.remove(),1300)};
