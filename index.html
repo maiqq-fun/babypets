@@ -1873,6 +1873,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .mlbtns .mlrk{--t:#efe6fb;--m:#d9c8f3;--e:#a98fd6;flex-direction:column}.mlbtns .mlrk .mic{width:22px;height:22px;vertical-align:-4px;margin-right:2px}
 .mlrl{margin-top:8px;background:none;border:0;color:#fff;opacity:.8;text-decoration:underline;font-size:13px;font-weight:700}
 .mlprzw{text-align:center}.mlprz{display:flex;justify-content:center;gap:12px;margin:8px 0}.mlprz i{display:flex;flex-direction:column;align-items:center;gap:4px;font-style:normal;background:var(--t-honey,#fff4d6);border-radius:16px;padding:10px 14px;min-width:96px}.mlprz .ii{width:72px;height:72px}.mlprz .ii img{width:100%;height:100%;object-fit:contain}.mlprz em{font-style:normal;font-size:13px;font-weight:800}
+.arccv.psh2{background:none;box-shadow:none;padding:0;width:min(96vw,440px,calc(62vh * var(--a)))}.arccv.psh2 canvas{border-radius:0}
 /* v6.91 打地鼠改版 */
 .arcmach.mlm.ml2{width:min(96vw,460px,calc(64vh * var(--a)))}
 .ml2 .mlh{position:absolute;border:0;background:none;padding:0}
@@ -6796,6 +6797,8 @@ function clawGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/icon_claw
 
 // ---------- 🪙 推幣機：點檯面任何位置投下代幣，推板會一直推，從前緣掉下來的是你的、從兩邊掉下去就沒了 ----------
 const PSX={W:360,H:520,L:34,R:326,front:470,pt:60,pl:120,pmin:88,pmax:150,r:15};
+// v6.91：立體畫面。S＝[圖, 寬倍數, 錨點（圖由上往下幾成＝放在物理位置）]
+const PSX2={W:360,H:538,FB:[44.5,25.5,74.5],FF:[71,10.5,89.5],SLOT:41,SL:[28,72],RAIL:26,S:{c:['coin',1.25,.42],t:['token',1.25,.42],t5:['chip5',1.25,.42],t10:['chip10',1.25,.42],t20:['chip10',1.25,.42],stk:['stack',1.15,.83],bag:['bag',1.4,.86]}};
 const PSK={c:{img:'assets/icon_coin.webp?v=622',r:15},t:{img:'assets/token.webp?v=3',r:16},t5:{img:'assets/token5.webp',r:17},t10:{img:'assets/icon_chip10.webp?v=622',r:18,n:10},t20:{r:19,col:'#f2b51c',n:20},bag:{img:'assets/luckybag.webp',r:28},stk:{img:'assets/icon_stack50.webp?v=622',r:21}};
 // v2.36：籌碼多了紅色 ×10、金色 ×20（拿藍綠籌碼的圖重新上色）；機率調過，平均回收還是約 9 成
 function pushKind(){const r=Math.random();return r<.0045?'t10':r<.0085?'t5':r<.0165?'stk':r<.167?'t':'c'}   // v2.64：一疊金幣 🪙50（從藍籌碼分出來，平均回收不變）   // v2.42：拿掉金色 ×20，紅色 ×10 變多一點，平均回收不變
@@ -6806,10 +6809,11 @@ const chipCv={};function chipImg(k){const K=PSK[k];if(!K.col)return arcLoad(K.im
   x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=4;x.setLineDash([7,6]);x.beginPath();x.arc(60,60,36,0,7);x.stroke();x.setLineDash([]);x.fillStyle=K.col;x.beginPath();x.arc(60,60,33,0,7);x.fill();
   x.fillStyle='rgba(255,255,255,.25)';x.beginPath();x.ellipse(48,40,22,12,-.5,0,7);x.fill();x.fillStyle='#fff';x.strokeStyle='rgba(80,20,30,.6)';x.lineWidth=5;x.font='900 34px sans-serif';x.textAlign='center';x.textBaseline='middle';x.strokeText('×'+K.n,60,62);x.fillText('×'+K.n,60,62);
   c.complete=true;c.naturalWidth=120;return chipCv[k]=c}
-function pusherGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/icon_pusher.webp?v=622" alt="">推幣機',{tok:1});const {box,cv,ctx,toXY}=arcCanvas(ov,PSX.W,PSX.H,'psh');const X=PSX;
-  const msg=document.createElement('div');msg.className='arcmsg';msg.className='arcmsg pshmsg';msg.innerHTML='點檯面投下代幣・1 枚 = 🪙10<div class="pshlg"><span><img src="assets/icon_coin.webp?v=622" alt="">金幣<b>🪙10</b></span><span><img src="assets/icon_stack50.webp?v=622" alt="">一疊金幣<b>🪙50</b></span><span><img src="assets/token.webp?v=3" alt="">代幣<b>+1 枚</b></span><span><img src="assets/token5.webp" alt="">藍籌碼<b>+5 枚</b></span><span><img src="assets/icon_chip10.webp?v=622" alt="">紅籌碼<b>+10 枚</b></span><span class="w"><img src="assets/luckybag.webp" alt="">錢袋<b>🪙60～500</b></span></div>';ov.appendChild(msg);
+function pusherGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/icon_pusher.webp?v=622" alt="">推幣機',{tok:1});const {box,cv,ctx,toXY}=arcCanvas(ov,PSX2.W,PSX2.H,'psh psh2');const X=PSX;
+  const toP=e=>{const q=toXY(e),f=Math.max(0,Math.min(1,(q.y/PSX2.H*100-PSX2.FB[0])/(PSX2.FF[0]-PSX2.FB[0]))),l=PSX2.FB[1]+(PSX2.FF[1]-PSX2.FB[1])*f,r=PSX2.FB[2]+(PSX2.FF[2]-PSX2.FB[2])*f;return {x:X.L+(q.x/PSX2.W*100-l)/(r-l)*(X.R-X.L)}};
+  const msg=document.createElement('div');msg.className='arcmsg';msg.className='arcmsg pshmsg';msg.innerHTML='點檯面投下代幣・1 枚 = 🪙10<div class="pshlg"><span><img src="assets/psh/coin.webp?v=691" alt="">金幣<b>🪙10</b></span><span><img src="assets/psh/stack.webp?v=691" alt="">一疊金幣<b>🪙50</b></span><span><img src="assets/psh/token.webp?v=691" alt="">代幣<b>+1 枚</b></span><span><img src="assets/psh/chip5.webp?v=691" alt="">藍籌碼<b>+5 枚</b></span><span><img src="assets/psh/chip10.webp?v=691" alt="">紅籌碼<b>+10 枚</b></span><span class="w"><img src="assets/psh/bag.webp?v=691" alt="">錢袋<b>🪙60～500</b></span></div>';ov.appendChild(msg);
   const sum=document.createElement('div');sum.className='pshsum';ov.appendChild(sum);let got={c:0,t:0,n:0,s:0};const updSum=()=>{if(!got.n&&!got.c&&!got.t){sum.textContent='';return}const net=got.c-got.s;sum.innerHTML=`<span>投入<b>${got.n} 枚</b><small>花了 🪙${got.s}</small></span><span>拿回<b>🪙${got.c}</b><small>${got.t?`推出代幣 ${got.t} 枚`:'　'}</small></span><span class="${net>=0?'up':'dn'}">${net>=0?'賺':'少'}<b>🪙${Math.abs(net)}</b><small>　</small></span>`};
-  Object.values(PSK).forEach(k=>arcLoad(k.img));
+  Object.values(PSK).forEach(k=>arcLoad(k.img));['machine','pusher','coin','stack','token','chip5','chip10','bag','coin_up','spark'].forEach(k=>arcLoad('assets/psh/'+k+'.webp?v=691'));
   // 檯面上的東西會記住（下次打開還在，不會每次都是滿的）
   const a=arcG();let cs=Array.isArray(a.psh)&&a.psh.length?a.psh.map(o=>({x:+o.x,y:+o.y,k:o.k==='t20'?'t10':PSK[o.k]?o.k:'c'})):[];
   if(!cs.length){for(let i=0;i<46;i++)cs.push({x:X.L+X.r+Math.random()*(X.R-X.L-2*X.r),y:X.pmax+30+Math.random()*(X.front-X.pmax-60),k:pushKind()});if(Math.random()<.5)cs.push({x:180,y:X.pmax+60,k:'bag'})}
@@ -6830,34 +6834,29 @@ function pusherGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/icon_pu
     updSum();upd();clearTimeout(award.t);award.t=setTimeout(persist,800)}
   function drop(x){if(!arcPay(1))return;got.n++;got.s+=arcPay.cost;updSum();upd();sfx&&sfx('tap');x=Math.max(X.L+X.r,Math.min(X.R-X.r,x));
     const k=Math.random()<.03&&!cs.some(c=>c.k==='bag'&&!c.out)?'bag':pushKind();fx.push({x,y:X.pt,k,t:0,drop:1,to:py+R({k})+2,cb:()=>cs.push({x,y:py+R({k})+2,k})});clearTimeout(award.t);award.t=setTimeout(persist,1500)}
-  cv.addEventListener('pointerdown',e=>{const p=toXY(e);aim=p.x;const n=Date.now();if(n-dropT<180)return;dropT=n;drop(p.x)});
-  cv.addEventListener('pointermove',e=>{aim=toXY(e).x});
-  // v3.95：不會動的檯面先畫好存起來，每一格直接貼上；代幣連影子也先畫好（原本每一格全部重畫，手機很燙）
-  const DPR=Math.min(2,window.devicePixelRatio||1);let bgc=null,bgOk=false,DT=1/60;const sprC={};
-  function spr(k){const im=chipImg(k);if(!(im.complete&&im.naturalWidth))return null;if(sprC[k])return sprC[k];const r=PSK[k].r,big=k==='bag',w=Math.ceil((big?r*2.4:r*2)+8),h=Math.ceil((big?r*2.6:r*2)+10),cv2=document.createElement('canvas');cv2.width=w*DPR;cv2.height=h*DPR;const x=cv2.getContext('2d');x.scale(DPR,DPR);
-    const cx=w/2,cy=big?r*1.4+2:r+2;x.fillStyle='rgba(120,40,70,.18)';x.beginPath();x.ellipse(cx+2,cy+3,r,r*.7,0,0,7);x.fill();if(big)x.drawImage(im,cx-r*1.2,cy-r*1.4,r*2.4,r*2.6);else x.drawImage(im,cx-r,cy-r,r*2,r*2);return sprC[k]={c:cv2,w,h,cx,cy}}
-  function draw(){const c=ctx;c.clearRect(0,0,X.W,X.H);
-    if(bgc&&bgOk){c.drawImage(bgc,0,0,X.W,X.H)}else{const keep=ctx;bgc=bgc||document.createElement('canvas');bgc.width=X.W*DPR;bgc.height=X.H*DPR;const c=bgc.getContext('2d');c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,X.W,X.H);
-    const bg=c.createLinearGradient(0,0,0,X.H);bg.addColorStop(0,'#ffd6e4');bg.addColorStop(1,'#ffb7cf');c.fillStyle=bg;rrect(c,6,6,X.W-12,X.H-12,22);c.fill();
-    c.fillStyle='#7a3b55';c.fillRect(8,X.pt,X.L-8,X.front-X.pt+10);c.fillRect(X.R,X.pt,X.W-8-X.R,X.front-X.pt+10);   // 兩邊的溝
-    const tb=c.createLinearGradient(0,X.pt,0,X.front);tb.addColorStop(0,'#fff2f6');tb.addColorStop(1,'#ffd9e6');c.fillStyle=tb;c.fillRect(X.L,X.pt,X.R-X.L,X.front-X.pt);
-    c.fillStyle='rgba(255,140,180,.12)';for(let y=X.pt+20;y<X.front;y+=40)c.fillRect(X.L,y,X.R-X.L,2);
-    c.fillStyle='#ffd23f';c.fillRect(X.L,X.front-3,X.R-X.L,6);c.fillStyle='#3b2433';rrect(c,X.L-6,X.front+8,X.R-X.L+12,X.H-X.front-20,12);c.fill();
-    c.fillStyle='#ffd23f';c.font='bold 14px sans-serif';c.textAlign='center';c.fillText('⬇ 掉到這裡的都是你的',X.W/2,X.front+30);
-    c.fillStyle='#3b2433';rrect(c,X.W/2-60,12,120,26,12);c.fill();c.fillStyle='#ffd23f';c.font='bold 13px sans-serif';c.fillText('點這排投幣',X.W/2,30);const td=arcLoad('assets/icon_tri_d.webp?v=622');bgOk=!!(td.complete&&td.naturalWidth);if(bgOk){c.drawImage(td,X.W/2-54,19,13,13);c.drawImage(td,X.W/2+41,19,13,13)}
-    keep.drawImage(bgc,0,0,X.W,X.H)}
-    // 推板
-    const pg=c.createLinearGradient(0,X.pt,0,py);pg.addColorStop(0,'#f7a9c0');pg.addColorStop(1,'#ffe0ea');c.fillStyle=pg;rrect(c,X.L,X.pt-20,X.R-X.L,py-X.pt+20,8);c.fill();
-    c.fillStyle='rgba(0,0,0,.12)';c.fillRect(X.L,py,X.R-X.L,5);
-    const dr=(k,x,y,s,al)=>{const im=chipImg(k),r=PSK[k].r*(s||1);c.globalAlpha=al==null?1:al;if(im.complete&&im.naturalWidth){if(k==='bag'){c.drawImage(im,x-r*1.2,y-r*1.4,r*2.4,r*2.6)}else c.drawImage(im,x-r,y-r,r*2,r*2)}else{c.fillStyle='#ffd23f';c.beginPath();c.arc(x,y,r,0,7);c.fill()}c.globalAlpha=1};
-    cs.filter(c=>!c.out).sort((a,b)=>a.y-b.y).forEach(o=>{const S=spr(o.k);if(S){c.drawImage(S.c,o.x-S.cx,o.y-S.cy,S.w,S.h);return}c.fillStyle='rgba(120,40,70,.18)';c.beginPath();c.ellipse(o.x+2,o.y+3,R(o),R(o)*.7,0,0,7);c.fill();dr(o.k,o.x,o.y)});
-    for(const f of fx){f.t+=DT;if(f.drop){const k=Math.min(1,f.t/.35);dr(f.k,f.x,X.pt-30+(f.to-X.pt+30)*k*k,1.3-.3*k);if(k>=1){f.done=1;f.cb()}}
-      else{const k=Math.min(1,f.t/.5);dr(f.k,f.x+(f.lost?(f.x<180?-1:1)*k*20:0),f.y+k*40,1-k*.6,1-k);if(k>=1)f.done=1}}
+  cv.addEventListener('pointerdown',e=>{const p=toP(e);aim=p.x;const n=Date.now();if(n-dropT<180)return;dropT=n;drop(p.x)});
+  cv.addEventListener('pointermove',e=>{aim=toP(e).x});
+  // v6.91：立體機台（島主 GPT 新圖，tools/pusher/cut.py → assets/psh/）。物理照舊在平面座標（PSX），畫的時候投影到斜角檯面：
+  // FB／FF＝檯面後緣／前緣（machine.webp 的 %：上下、左、右），SLOT＝推板出來的洞上緣，RAIL＝投幣軌道
+  const MW=PSX2.W,MH=PSX2.H,FB=PSX2.FB,FF=PSX2.FF,KK=(FF[2]-FF[1])/(FB[2]-FB[1]);
+  const proj=(x,y)=>{const t=Math.max(-.4,Math.min(1.6,(y-X.pt)/(X.front-X.pt))),f=t*KK/(1+t*(KK-1)),l=FB[1]+(FF[1]-FB[1])*f,r=FB[2]+(FF[2]-FB[2])*f,w=(r-l)/100*MW;return {x:l/100*MW+(x-X.L)/(X.R-X.L)*w,y:(FB[0]+(FF[0]-FB[0])*f)/100*MH,s:w/(X.R-X.L)}};
+  const IMG=k=>arcLoad('assets/psh/'+k+'.webp?v=691'),ok=im=>im.complete&&im.naturalWidth;
+  function dr(k,x,y,sc,al,up){const S=PSX2.S[k]||PSX2.S.c,im=IMG(up?'coin_up':S[0]),P=proj(x,y);if(!ok(im))return;const r=PSK[k]?PSK[k].r:15,w=2*r*P.s*S[1]*(sc||1),h=w*im.naturalHeight/im.naturalWidth;
+    c0.globalAlpha=al==null?1:al;if(!up&&al==null){c0.fillStyle='rgba(110,40,70,.2)';c0.beginPath();c0.ellipse(P.x+1,P.y+r*P.s*.35,r*P.s*1.05,r*P.s*.5,0,0,7);c0.fill()}c0.drawImage(im,P.x-w/2,P.y-h*S[2],w,h);c0.globalAlpha=1}
+  const c0=ctx;let bgC=null;   // 機台圖先縮好存起來（每一格直接貼，手機比較不燙）
+  function draw(){const c=ctx;c.clearRect(0,0,MW,MH);const bg=IMG('machine');if(ok(bg)){if(!bgC){bgC=document.createElement('canvas');bgC.width=MW*2;bgC.height=MH*2;bgC.getContext('2d').drawImage(bg,0,0,MW*2,MH*2)}c.drawImage(bgC,0,0,MW,MH)}else{c.fillStyle='#ffd6e4';c.fillRect(0,0,MW,MH)}
+    // 推板：從後面的洞滑出來（只畫在洞口＋檯面裡）
+    const pu=IMG('pusher');if(ok(pu)){c.save();c.beginPath();const pt=(a,b)=>c.lineTo(a/100*MW,b/100*MH);c.moveTo(PSX2.SL[0]/100*MW,PSX2.SLOT/100*MH);pt(PSX2.SL[1],PSX2.SLOT);pt(FB[2],FB[0]);pt(FF[2],FF[0]);pt(FF[1],FF[0]);pt(FB[1],FB[0]);c.closePath();c.clip();
+      const A=proj(X.L,py),B=proj(X.R,py),pw=(B.x-A.x)*1.04,ph=pw*pu.naturalHeight/pu.naturalWidth;c.fillStyle='rgba(90,30,60,.16)';c.fillRect(A.x,A.y-1,B.x-A.x,4*A.s);c.drawImage(pu,(A.x+B.x)/2-pw/2,A.y-ph*.96,pw,ph);c.restore()}
+    cs.filter(c=>!c.out).sort((a,b)=>a.y-b.y).forEach(o=>dr(o.k,o.x,o.y));
+    for(const f of fx){f.t+=DT;if(f.drop){const k=Math.min(1,f.t/.35),P=proj(f.x,f.to),y0=PSX2.RAIL/100*MH,yy=y0+(P.y-y0)*k*k,im=IMG('coin_up');
+        if(ok(im)){const w=34*P.s*(1.15-.15*k),h=w*im.naturalHeight/im.naturalWidth;c.drawImage(im,P.x-w/2,yy-h,w,h)}if(k>=1){f.done=1;f.cb()}}
+      else{const k=Math.min(1,f.t/.5);dr(f.k,f.x+(f.lost?(f.x<180?-1:1)*k*24:0),f.y+k*(f.lost?10:70),1-k*.4,1-k);if(!f.lost&&f.t<.45){const im=IMG('spark'),P=proj(f.x,X.front);if(ok(im)&&['t5','t10','stk','bag'].includes(f.k)){const w=60*(.6+k);c.globalAlpha=1-k;c.drawImage(im,P.x-w/2,P.y-w*.8,w,w*im.naturalHeight/im.naturalWidth);c.globalAlpha=1}}if(k>=1)f.done=1}}
     for(let i=fx.length-1;i>=0;i--)if(fx[i].done)fx.splice(i,1);
-    {const ci=arcLoad('assets/icon_coin.webp?v=622');for(const l of lb){l.t+=DT;const k=Math.min(1,l.t/(l.big?1.8:1.1)),y=X.front-14-l.off-k*(l.big?70:40),fs=l.big?26:16;c.globalAlpha=k>.7?(1-k)/.3:1;c.font=`900 ${fs}px sans-serif`;c.textAlign='left';c.textBaseline='middle';const tw=c.measureText(l.txt).width,iw=l.coin?fs*1.1:0,x0=l.x-(tw+iw)/2;
-      if(l.coin&&ci.complete&&ci.naturalWidth)c.drawImage(ci,x0+c.measureText('+').width-1,y-iw/2,iw,iw);const tx=l.coin?l.txt.replace('+','+'+'\u2003'.repeat(0)):l.txt;c.lineWidth=5;c.strokeStyle='#5a2040';const draw2=(s,xx)=>{c.strokeText(s,xx,y);c.fillStyle=l.big?'#ffe14d':'#fff';c.fillText(s,xx,y)};if(l.coin){draw2('+',x0);draw2(l.txt.slice(1),x0+c.measureText('+').width+iw)}else draw2(tx,x0);c.globalAlpha=1;if(k>=1)l.done=1}
+    {const ci=arcLoad('assets/icon_coin.webp?v=622');for(const l of lb){l.t+=DT;const k=Math.min(1,l.t/(l.big?1.8:1.1)),y=MH*.79-l.off-k*(l.big?70:40),fs=l.big?26:16,lx=Math.max(50,Math.min(MW-50,proj(l.x,X.front).x));c.globalAlpha=k>.7?(1-k)/.3:1;c.font=`900 ${fs}px sans-serif`;c.textAlign='left';c.textBaseline='middle';const tw=c.measureText(l.txt).width,iw=l.coin?fs*1.1:0,x0=lx-(tw+iw)/2;
+      if(l.coin&&ci.complete&&ci.naturalWidth)c.drawImage(ci,x0+c.measureText('+').width-1,y-iw/2,iw,iw);c.lineWidth=5;c.strokeStyle='#5a2040';const draw2=(s,xx)=>{c.strokeText(s,xx,y);c.fillStyle=l.big?'#ffe14d':'#fff';c.fillText(s,xx,y)};if(l.coin){draw2('+',x0);draw2(l.txt.slice(1),x0+c.measureText('+').width+iw)}else draw2(l.txt,x0);c.globalAlpha=1;if(k>=1)l.done=1}
       for(let i=lb.length-1;i>=0;i--)if(lb[i].done)lb.splice(i,1);c.textAlign='center';c.textBaseline='alphabetic'}
-    if(aim!=null){c.strokeStyle='rgba(255,90,140,.5)';c.setLineDash([4,6]);c.lineWidth=2;c.beginPath();c.moveTo(aim,X.pt-28);c.lineTo(aim,X.pt+40);c.stroke();c.setLineDash([])}
+    if(aim!=null){const A=proj(aim,X.pt);c.strokeStyle='rgba(255,90,140,.6)';c.setLineDash([4,6]);c.lineWidth=2;c.beginPath();c.moveTo(A.x,PSX2.RAIL/100*MH+8);c.lineTo(A.x,A.y);c.stroke();c.setLineDash([])}
     }
   function loop(t){if(!document.body.contains(ov)){persist();return}if(t-tLast<30){requestAnimationFrame(loop);return}   // v3.95：每秒最多畫 30 次（推板速度不變）
     const n=Math.min(6,Math.round((t-tLast)/16.7)||1);DT=Math.min(.1,(t-tLast)/1000);tLast=t;for(let i=0;i<n;i++)step();draw();requestAnimationFrame(loop)}
