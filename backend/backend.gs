@@ -1,6 +1,5 @@
 /*
- * 毛很多 babypets 後端・整理版 v128
- * v128：🚿 石牆戶外淋浴（ls_19）刪掉：showerFix_ 一次性把擺在家裡的拿掉，每個家寄信退 🪙300／個。背包裡的由前端自己退。
+ * 毛很多 babypets 後端・整理版 v127
  * v127：💕 getState 的 players 多帶 pl（每個人跟每隻毛孩的感情點數，只帶 >0 的），小島「感情總表」用。
  * v126：🔀 島主合併商品：新動作 adminMergeItems {from,to}：from 從此刪掉、只留 to；meta 'imerge'（{from: to}），getState 帶 imerge；所有家裡擺的（一般／民宿／豪宅）、玩家背包都換成 to（不退錢）。前端也會自己換背包、下架 from。
  * v125：🐭 三隻老鼠玩具合併成一隻：mouseFix_ 一次性把擺在家裡的 z3_55 小老鼠玩具、z6_63 粉紅小鼠改成 n_mouse 小老鼠玩偶（不退錢、直接換）。含 v124（還沒部署 v124 的直接部署 v125 就好）。
@@ -252,7 +251,6 @@ function stateTick_(req, now) {
   try { jobTick_(now); } catch (e) {}
   try { econFix_(); } catch (e) {}
   try { bunkFix_(); } catch (e) {}
-  try { showerFix_(); } catch (e) {}
   try { mouseFix_(); } catch (e) {}
   try { keysTick_(); } catch (e) {}
   try { thiefTick_(now); } catch (e) {}
@@ -2823,31 +2821,6 @@ function mouseFix_() {
     if (!ch) return;
     if (h.mh && typeof h.mh === 'object') h.mh.rev = (Number(h.mh.rev) || 0) + 1;
     put_('houses', h);
-  });
-}
-function showerFix_() {
-  const isl = meta_('island'), DEL = ['ls_19'];
-  if (Number(isl.showerV) >= 1) return;
-  isl.showerV = 1; put_('meta', isl);
-  const P = all_('players');
-  all_('houses').forEach(h => {
-    let n = 0, ch = false;
-    ['toys', 'toys2', 'toys3'].forEach(k => { if (!Array.isArray(h[k])) return; const L = h[k].filter(t => !(t && DEL.indexOf(String(t.item)) >= 0)); n += h[k].length - L.length; if (L.length !== h[k].length) { h[k] = L; ch = true; } });
-    ['mi0', 'mi1', 'mi2'].forEach(k => {
-      if (!Array.isArray(h[k])) return;
-      const gone = h[k].filter(t => t && DEL.indexOf(String(t.k)) >= 0).map(t => String(t.i));
-      if (!gone.length) return;
-      n += gone.length; ch = true;
-      h[k] = h[k].filter(t => !(t && gone.indexOf(String(t.i)) >= 0)).map(t => { if (t && t.o && gone.indexOf(String(t.o)) >= 0) delete t.o; return t; });
-    });
-    if (!ch) return;
-    if (h.mh && typeof h.mh === 'object') h.mh.rev = (Number(h.mh.rev) || 0) + 1;
-    put_('houses', h);
-    const mem = P.filter(p => p.houseId === h.id).map(p => p.id);
-    if (!mem.length) return;
-    put_('letters', { id: uid_(), to: 'h:' + h.id, mem: mem, one: 1, title: '🚿 戶外淋浴退錢', at: Date.now(),
-      body: `石牆戶外淋浴島主決定不賣了 🙏 你們家擺的 ${n} 個已經收走，每個 🪙300 全部退給你們，一共 🪙${n * 300}。\n\n（全家共用一份，第一個打開的家人領）`,
-      coins: n * 300, tickets: 0, item: '', n: 0, read: [], claimed: [], hidden: [] });
   });
 }
 function bunkFix_() {
