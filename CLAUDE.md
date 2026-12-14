@@ -35,6 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- ✅ v7.15（12/14）：商品名字裡的「＋」會被 ICMAP 換成綠色加號圖示（島主問為什麼有＋）→ 改名 ba_02 露營椅木箱小桌、ba_13 百葉花盆木櫃、ba_23 格紋小花抱枕。商品取名不要用「＋」（也不要用 ICMAP 裡的符號）。
 - ✅ v7.14（12/14）：桌椅第二批 20 件（豪宅家具：fc_／fm_／fr_ 01 03 04 05 07、mp_02 mp_08 bp_06 bp_08 bf_06）換島主新圖，原圖 tools/tbl3/sheet_a～c.png，`python3 tools/tbl3/cut.py`（給資料夾參數＝只試切 b、c 比較）。b、c 重複 3 件（bf_06 bp_06 mp_08）用 c（原圖比較大、比較清楚）。加進 mansion.js `TBL2`（?v=12）、D.AR 更新。
 - ✅ v7.13（12/14）：桌椅 14 件換島主新圖（原圖 tools/tbl2/sheet_a.png，`python3 tools/tbl2/cut.py`）：swing cocoa m_vanity z4_30～36（index.html `TBL2I` ?v=5）、豪宅 fc_08 fm_08 fr_08 mp_04（mansion.js `TBL2` ?v=12、D.AR 更新）。玻璃桌 z4_32／z4_35 玻璃 alpha 只有 150～200：cut.py 把跟主體相連、alpha≥90 的都保留原本透明度。島主確認：換圖＝同檔名直接覆蓋，舊圖不留。
 - ✅ v7.12（12/14）：寵物用品第二批 12 件換島主重新做的圖（原圖 tools/pet3/sheet_a.png，`python3 tools/pet3/cut.py` 直接覆蓋；洞／縫照原本透明度不硬填）：c_cubehouse c_post z3_53 z4_14 z4_20 z4_22～26 z6_35 z6_36，`PET3` 加 ?v=4（PET2 裡的 z3_53 z4_20 z6_36 被蓋成 v4）。款式都跟名字一樣沒改名。貓跳台新圖平台位置重量 mansion.js `TREES`（z4_20 23 24 25 26）。島主說還有很多批要換：照這個做法，直接上傳不用問。
