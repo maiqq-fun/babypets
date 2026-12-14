@@ -2287,7 +2287,7 @@ async function sync(quiet){
   try{const t0=Date.now(),d=await api('getState',Object.assign(cred(),{where:curWhere()}));if(+d.now){const o=+d.now-(t0+Date.now())/2;T_OFF=Math.abs(o)<5000?0:o}
     Object.assign(DB,{houses:d.houses,pets:d.pets,weights:d.weights,medical:d.medical,expenses:d.expenses,notes:d.notes,feed:d.feed,famOk:d.famOk,players:d.players||[],tlogs:d.tlogs||[]});
     DB.houses.forEach(h=>{if(!Array.isArray(h.poops))h.poops=[]});
-    keepPending();xtMemoDefs();if(!SHOPLAY_AT||SHOPLAY_AT<t0)DB.shopLay=d.shopLay||null;setTimeout(()=>{xtSync();xtRemind();pet2Fix()},600);DB.letters=(d.letters||[]).filter(l=>!LGONE[l.id]).map(l=>Object.assign(l,LSTATE[l.id]||{},CLAIMED['l:'+l.id]?{claimed:true}:{}));DB.drops=(d.drops||[]).filter(x=>!PICKED.has(x.id));DB.notice=d.notice&&d.notice.t&&!(+d.notice.until&&Date.now()>+d.notice.until)?d.notice:null;DB.center=d.center||DB.center||null;DB.applies=d.applies||[];DB.rooms=d.rooms||DB.rooms||[];if(d.roompos)applyRoomPos(d.roompos);if(d.npc&&typeof d.npc==='object')DB.npc=d.npc;if(d.catDefs)applyCatDefs(d.catDefs);if(d.cats)applyCats(d.cats);if(Array.isArray(d.bbx)){DB.bbx=d.bbx;bbRegister()}applyRooms();DB.amail=+d.amail||0;setTimeout(updAdminBadge,0);DB.kuji=d.kuji||DB.kuji||null;DB.online=d.online||[];setTimeout(checkAdminGifts,600);DB.rank=d.rank||DB.rank||null;osLogin();pushCheckLater();setTimeout(noticePop,1200);DB.dbl=d.dbl||'';DB.adminId=d.adminId||'';DB.star=d.star||null;DB.xmas=d.xmas||null;DB.trades=Array.isArray(d.trades)?d.trades:(DB.trades||[]);if(typeof xcSync==='function')setTimeout(xcSync,0);if(typeof bgmSync==='function')setTimeout(bgmSync,0);DB.jobs=d.jobs||null;DB.thief=d.thief||null;setTimeout(jobPayCheck,1500);if(d.player){DB.starDone=+d.player.starDone||0;DB.xmasDone=+d.player.xmasDone||0}   // v2.29：後端找不到玩家（無痕、資料被換掉）時不要整個卡住
+    keepPending();xtMemoDefs();if(!SHOPLAY_AT||SHOPLAY_AT<t0)DB.shopLay=d.shopLay||null;setTimeout(()=>{xtSync();xtRemind();pet2Fix()},600);DB.letters=(d.letters||[]).filter(l=>!LGONE[l.id]).map(l=>Object.assign(l,LSTATE[l.id]||{},CLAIMED['l:'+l.id]?{claimed:true}:{}));DB.drops=(d.drops||[]).filter(x=>!PICKED.has(x.id));DB.notice=d.notice&&d.notice.t&&!(+d.notice.until&&Date.now()>+d.notice.until)?d.notice:null;DB.center=d.center||DB.center||null;DB.applies=d.applies||[];DB.rooms=d.rooms||DB.rooms||[];if(d.roompos)applyRoomPos(d.roompos);if(d.npc&&typeof d.npc==='object')DB.npc=d.npc;if(d.catDefs)applyCatDefs(d.catDefs);if(d.cats)applyCats(d.cats);applyMerge(d.imerge);if(Array.isArray(d.bbx)){DB.bbx=d.bbx;bbRegister()}applyRooms();DB.amail=+d.amail||0;setTimeout(updAdminBadge,0);DB.kuji=d.kuji||DB.kuji||null;DB.online=d.online||[];setTimeout(checkAdminGifts,600);DB.rank=d.rank||DB.rank||null;osLogin();pushCheckLater();setTimeout(noticePop,1200);DB.dbl=d.dbl||'';DB.adminId=d.adminId||'';DB.star=d.star||null;DB.xmas=d.xmas||null;DB.trades=Array.isArray(d.trades)?d.trades:(DB.trades||[]);if(typeof xcSync==='function')setTimeout(xcSync,0);if(typeof bgmSync==='function')setTimeout(bgmSync,0);DB.jobs=d.jobs||null;DB.thief=d.thief||null;setTimeout(jobPayCheck,1500);if(d.player){DB.starDone=+d.player.starDone||0;DB.xmasDone=+d.player.xmasDone||0}   // v2.29：後端找不到玩家（無痕、資料被換掉）時不要整個卡住
     if(!d.player&&DB.me&&DB.me.houseId&&!d.houses.some(h=>h.id===DB.me.houseId))DB.me.houseId=null;   // 家不在島上了 → 可以重新蓋／加入
     setTimeout(announceLetters,0);setTimeout(updGuestBar,0);setTimeout(notePop,500);
     if(d.player&&DB.me){DB.me.code=d.player.code||DB.me.code;if(d.player.pin)DB.me.pin=d.player.pin;const ml=Array.isArray(d.player.mail)?d.player.mail:[];if(ml.length)claimMail(ml)}
@@ -4431,6 +4431,13 @@ function bgOrg(tab,keep){if(!keep)BGP={};const L=tab==='scene'?CARDS.filter(c=>!
 // v4.46：🗂️ 島主整理商品分類（後台）。後端 meta 'cats'＝{玩具id: 分類 | 'm:豪宅限定分類' | 'off' 下架}，沒寫的＝原本的分類
 const CAT0={};
 const CO_FIX=/^(cab_|wsh_|wfr_|wcb_|bw[fwd]_|st_)/;   // 豪宅特殊物件（展示櫃、層板、相框、壁櫃、碗、樓梯）不能搬去一般商店
+// v7.37：🔀 島主合併商品（{刪掉的: 留下的}）：刪掉的下架、背包裡的換成留下的；家裡擺的後端 adminMergeItems 換好了
+function mergeTo(id){const m=DB.imerge||{};let k=id,g=0;while(m[k]&&g++<20)k=m[k];return k}
+function applyMerge(m){if(!m||typeof m!=='object')return;DB.imerge=m;Object.keys(m).forEach(id=>{const it=ITEMS[id];if(it){it.off=1;it.gone=1}});
+  const b=DB.game&&DB.game.bag;if(!b||typeof b!=='object')return;let ch=0;Object.keys(m).forEach(id=>{if(!(id in b))return;const n=Math.max(0,+b[id]||0),to=mergeTo(id);delete b[id];if(n)b[to]=(+b[to]||0)+n;ch=1});if(ch)save()}
+async function coMerge(keep,drop){const a=ITEMS[keep],d=ITEMS[drop];if(!a||!d)return;
+  if(!confirm(`留下「${a.name||keep}」\n徹底刪掉「${d.name||drop}」\n\n買過「${d.name||drop}」的人，家裡擺的跟背包裡的都會自動換成「${a.name||keep}」（不退錢）。\n刪掉後不能復原，確定嗎？`))return;
+  try{const r=await adminCall('adminMergeItems',{from:drop,to:keep});applyMerge(r.imerge);CO.sel.clear();delete CO.P[drop];toast(`合併好了：換了 ${r.houses} 個家、${r.players} 個玩家的背包`);coList(false)}catch(e){toast(e.message)}}
 function applyCats(m){if(!m||typeof m!=='object')return;DB.cats=m;
   const back=(it,o)=>{it.cat=o.c;it.msub=o.s;it.off=o.o;it.mho=o.m;it.price=o.p;it.wdeco=o.w;it.limited=o.l;it.hid=o.h};
   Object.keys(CAT0).forEach(id=>{if(!(id in m)){const it=ITEMS[id];if(it)back(it,CAT0[id]);delete CAT0[id]}});
@@ -4481,7 +4488,7 @@ const HIDF=/^(lim_|car_|pool_)/,hidOf=(id,h)=>h!=null?!!h:HIDF.test(id);   // v7
 function coState(id,o){const it=ITEMS[id];o=o||{c:it.cat,s:it.msub,o:it.off,m:it.mho,w:it.wdeco,h:it.hid};if(hidOf(id,o.h))return 'hid';if(o.o)return 'off';if(o.w)return 'm:wdeco';if(o.m){const s=coMsub(id,o.s);return s?'m:'+s:null}return o.c||'toy'}
 const coCur=id=>coState(id),coOrig=id=>coState(id,CAT0[id]),coNow=id=>id in CO.P?CO.P[id]:coCur(id);
 const LIMF=/^(lim_|car_)/,LIMF_P=1000;   // v7.04：限定傢俱（跑車、懶骨頭…）也能在整理分類裡看到、搬去上架（上架時價錢 🪙1000）
-function coIds(){return Object.keys(ITEMS).filter(id=>{const it=ITEMS[id];return it.kind==='toy'&&(!it.limited||HIDF.test(id))&&!it.honor&&coCur(id)})}
+function coIds(){return Object.keys(ITEMS).filter(id=>{const it=ITEMS[id];return it.kind==='toy'&&!it.gone&&(!it.limited||HIDF.test(id))&&!it.honor&&coCur(id)})}
 function coTabsL(){return TOY_CATS.filter(([k])=>k!=='all'&&k!=='new').concat(coSub().map(([k,n])=>['m:'+k,'🏰 '+n]),[['hid','🔒 隱藏限定'],['off','🚫 下架（不賣）']])}
 const coName=k=>(coTabsL().find(x=>x[0]===k)||[,k])[1];
 function catOrg(){let el=$('#catorg');if(!el){el=document.createElement('div');el.id='catorg';document.body.appendChild(el)}
@@ -4497,7 +4504,7 @@ function catOrg(){let el=$('#catorg');if(!el){el=document.createElement('div');e
   $('#cogrid').onclick=e=>{const c=e.target.closest('[data-coi]');if(c){const id=c.dataset.coi;if(CO.sel.has(id))CO.sel.delete(id);else CO.sel.add(id);c.classList.toggle('sel',CO.sel.has(id));coBar();return}
     if(e.target.closest('#comore')){CO.n+=120;coList(false)}};
   $('#cobar').onclick=e=>{if(e.target.closest('#coclr')){CO.sel.clear();coList(false);return}if(e.target.closest('#coall')){coShown().forEach(id=>CO.sel.add(id));coList(false);return}
-    const b=e.target.closest('[data-cto]');if(b)coMove(b.dataset.cto)};
+    const mg=e.target.closest('[data-cmk]');if(mg)return coMerge(mg.dataset.cmk,mg.dataset.cmd);const b=e.target.closest('[data-cto]');if(b)coMove(b.dataset.cto)};
   coList(true)}
 function coShown(){const q=CO.q;return coIds().filter(id=>q?((ITEMS[id].name||'').includes(q)||id.includes(q)):coNow(id)===CO.t)}
 function coList(top){const ids=coIds(),cnt={};ids.forEach(id=>{const c=coNow(id);cnt[c]=(cnt[c]||0)+1});const q=CO.q,L=coShown();
@@ -4510,7 +4517,7 @@ function coBar(){const b=$('#cobar'),n=CO.sel.size;b.classList.toggle('on',true)
   if(!n){b.innerHTML=`<div class="cobt">還沒選東西 <button id="coall">全選這頁</button></div>`;return}
   const ids=[...CO.sel],fx=ids.some(id=>CO_FIX.test(id));
   const T=coTabsL().filter(([k])=>k==='off'||k==='hid'||k.startsWith('m:')||!fx);
-  b.innerHTML=`<div class="cobt">已選 ${n} 件，搬到： <button id="coclr">取消選取</button></div>${fx?'<p class="colead">選到的有展示櫃、層板、相框、壁櫃、碗或樓梯，這些只能留在豪宅，不能搬到一般商店</p>':'<p class="colead">搬到 🏰 分類＝變成豪宅限定（一般商店不賣）；豪宅的搬到一般分類＝一般商店也會賣</p>'}<div class="cotg">${T.map(([k,nm])=>`<button data-cto="${k}">${esc(nm)}</button>`).join('')}</div>`}
+  b.innerHTML=`<div class="cobt">已選 ${n} 件，搬到： <button id="coclr">取消選取</button></div>${fx?'<p class="colead">選到的有展示櫃、層板、相框、壁櫃、碗或樓梯，這些只能留在豪宅，不能搬到一般商店</p>':'<p class="colead">搬到 🏰 分類＝變成豪宅限定（一般商店不賣）；豪宅的搬到一般分類＝一般商店也會賣</p>'}<div class="cotg">${T.map(([k,nm])=>`<button data-cto="${k}">${esc(nm)}</button>`).join('')}</div>${n===2?`<p class="colead">🔀 兩個長得很像？合併＝刪掉其中一個，只留一個（買過的人自動換）</p><div class="cotg">${[[ids[0],ids[1]],[ids[1],ids[0]]].map(([k,d])=>`<button data-cmk="${k}" data-cmd="${d}">🔀 留「${esc(ITEMS[k].name||k)}」刪「${esc(ITEMS[d].name||d)}」</button>`).join('')}</div>`:''}`}
 function coMove(k){CO.sel.forEach(id=>{if(k===coCur(id))delete CO.P[id];else CO.P[id]=k});const n=CO.sel.size;CO.sel.clear();toast(`${n} 件搬到「${coName(k)}」，記得按儲存`);coList(false)}
 async function coSave(){const set={};Object.keys(CO.P).forEach(id=>{const v=CO.P[id];set[id]=v===coOrig(id)?'':v});
   const b=$('#cosv');b.disabled=true;b.textContent='儲存中…';
@@ -9920,7 +9927,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v7.36';
+const APP_VER='v7.37';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -9941,7 +9948,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
     if($('#centerv')){if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900){const b=$('#cback');if(b)b.click()}return}
     if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900&&home&&!SHOPED&&$('#home')&&!$('#home').classList.contains('edit')){const b=$('#back');if(b)b.click()}},{passive:true,capture:true})})();
 </script>
-<script src="mansion.js?v=7.36">
+<script src="mansion.js?v=7.37">
 </script>
 </body>
 </html>
