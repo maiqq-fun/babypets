@@ -193,7 +193,7 @@ html,body{background:#f3d3e6;color:#6b4a5a}
 <div id="lobby"><div class="lcard"><div class="lh"><img src="../assets/arc_dance.webp" alt=""><h1>舞池尋寶</h1></div>
   <ul class="lhow"><li>上面一次 <b>5 個</b>要找的，找到就換下一個</li><li><b>3 分鐘</b>裡找越多越好</li><li>清單裡偶爾有<b>時鐘、鬧鐘</b>，找到 <b>+10 秒</b></li><li>點錯要等一下才能再點，時間到會把沒找到的亮出來</li></ul>
   <p class="lpz">比這週找到最多個・前三名 <img class="coin" src="../assets/icon_coin.webp" alt="">1000／750／500</p>
-  <div class="lbtns"><button class="lb go" id="lbgo">開始遊戲<small>門票 <img class="coin" src="../assets/icon_coin.webp" alt="">100</small></button><button class="lb rk gonly" id="lbrank">本週排行<small>前三名有獎金</small></button></div>
+  <div class="lbtns"><button class="lb go" id="lbgo">開始遊戲<small>一局 <img class="coin" src="../assets/icon_coin.webp" alt="">100</small></button><button class="lb rk gonly" id="lbrank">本週排行<small>前三名有獎金</small></button></div>
   <p class="lbn" id="lbn">試玩：門票先不扣、排行榜只存在這支手機</p>
   <div class="lbb"><button class="h ltb">燈光：開</button><button class="h musb">音樂：開</button><button class="h gonly" id="lbexit">離開</button></div></div></div>
 <div id="modal"><div class="card" id="card"></div></div>
@@ -326,7 +326,7 @@ function intro(){const k=isK(),R=(c,i,t)=>`<div class="rule"><i class="${c}">${i
   modal(`<div class="ih"><i class="gb ${k?'bl':'pk'}">${k?'3<small>分鐘</small>':START+'<small>秒</small>'}</i><small>練舞室・小遊戲</small><h2>${k?'舞池尋寶王':'跳舞救援隊'}</h2><p class="tag">${k?'舞池裡的人跳得忽快忽慢，東西掉了一地！':'旅客在舞池裡跳來跳去，有人走丟了！'}</p></div>
   <div class="rules">${k?R('b','5','上面一次 <b>5 個</b>，找到就換下一個')+R('g','+1','<b>3 分鐘</b>裡找越多越好')+R('r','等等','點錯要等一下才能再點')+R('y','亮','時間到，會把還沒找到的亮出來')
     :R('pk',START+'秒','倒數開始，清單共 <b>'+TOTAL+' 個</b>')+R('g','+'+ADD,'找到一個 <b>+'+ADD+' 秒</b>')+R('r','−'+PEN,'點錯扣 '+PEN+' 秒，歸零就結束')+R('y','雷達','卡住可以用雷達（−'+RADAR+' 秒）')}</div>
-  <div class="tix${have!==null&&have<TIX?' no':''}"><span class="lb">門票</span><span class="amt">${COIN}${TIX}</span><span class="have">${have===null?'試玩不扣錢':have<TIX?'金幣不夠<br>':'按開始才付<br>'}${have===null?'':`你有 ${COIN}${n3(have)}`}</span></div>
+  <div class="tix${have!==null&&have<TIX?' no':''}"><span class="lb">一局</span><span class="amt">${COIN}${TIX}</span><span class="have">${have===null?'試玩不扣錢':have<TIX?'金幣不夠<br>':'按開始才付<br>'}${have===null?'':`你有 ${COIN}${n3(have)}`}</span></div>
   <div class="row"><button class="btn g" id="back">回大廳</button><button class="btn go" id="go">開始！</button></div>`,'intro'+(k?' bl':''));
   document.getElementById('back').onclick=()=>{closeM();lobby()};
   document.getElementById('go').onclick=()=>{if(GAME){const t=GAME.ticket();if(t!==true){toast(t);return}}paySnd();closeM();playGrp(MODE);const cd=document.getElementById('cd');cd.classList.add('on');let n=3;let gd=null;try{gd=GAME&&GAME.goAt?GAME.goAt():null}catch(e){}if(gd==null)snd('go');
@@ -375,7 +375,7 @@ function gameRank(mode,score,ok){if(!GAME)return;const c=document.getElementById
 function rankSheet(mode){mode=mode||'king';modal(`<h2>本週排行</h2><div class="tabs">${Object.keys(MNM).map(k=>`<button data-rt="${k}" class="${k===mode?'on':''}">${MNM[k]}</button>`).join('')}</div><div class="rk" id="rkb"><div><span>讀取中…</span></div></div><div class="note">每週一結算，前三名有獎金 1000／750／500 金幣</div><div class="row"><button class="btn" id="rkok">好</button></div>`);
   document.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>rankSheet(b.dataset.rt));document.getElementById('rkok').onclick=closeM;
   GAME.top(mode).then(t=>{const b=document.getElementById('rkb');if(!b)return;b.innerHTML=rkHtml(t.top||[],GAME.nick())+(t.last?`<div><span>上週冠軍：${t.last.nick}（${t.last.v} ${UNIT[mode]}）</span></div>`:'')}).catch(e=>{const b=document.getElementById('rkb');if(b)b.innerHTML=`<div><span>${e&&e.message||'讀不到排行'}</span></div>`})}
-if(GAME){document.body.classList.add('game');document.getElementById('lbn').innerHTML='按開始才會付門票，每局 '+COIN+'100';document.getElementById('lbrank').onclick=()=>rankSheet('king');document.getElementById('lbexit').onclick=()=>{au.pause();GAME.close()};document.getElementById('lbn').hidden=true;
+if(GAME){document.body.classList.add('game');document.getElementById('lbn').innerHTML='按開始遊戲才扣錢，一局 '+COIN+'100';document.getElementById('lbrank').onclick=()=>rankSheet('king');document.getElementById('lbexit').onclick=()=>{au.pause();GAME.close()};document.getElementById('lbn').hidden=true;
   }
 {const W={"fall": [1018, 141, 195, 331], "glints": [[1418, 2675], [454, 45], [1483, 116], [76, 2583], [52, 1919], [1515, 440], [23, 2243], [1437, 2424], [439, 2679], [1505, 1156], [1044, 2652], [20, 951], [42, 1135], [1495, 1638], [1342, 42], [46, 1656], [592, 2663], [1513, 922], [268, 2625], [828, 2677], [39, 371], [87, 129], [1070, 543], [219, 23], [1192, 38], [1494, 1842], [1508, 276], [1268, 2679], [1252, 2539], [1510, 673], [46, 1276], [30, 1457], [252, 211], [21, 2418], [21, 514], [1514, 1482], [153, 2312], [59, 807], [1515, 2256], [1515, 2096], [1243, 511], [20, 2102], [285, 2226]]};W.glints.forEach(([x,y],i)=>{const d=document.createElement('i');d.className='gl';d.style.left=(x-23)+'px';d.style.top=(y-6)+'px';d.style.animationDelay=(-(i*0.37)%3.6)+'s';d.style.animationDuration=(3+(i%5)*.4)+'s';map.insertBefore(d,map.children[1])})}
 
