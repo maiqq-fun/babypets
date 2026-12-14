@@ -35,6 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- ✅ v7.25（12/14）：植物 17 件＋嗜好 19 件換島主新圖（原圖 tools/plant2/sheet_a／b.png，`python3 tools/plant2/cut.py`）：植物全是豪宅家具 pt_05～09 rt_08 ba_06～10 ba_19～22 ls_21 ls_25；嗜好一般 z3_65 z3_66 z4_43 z5_10～16 z5_20～24 z5_40 z6_66（index.html `HOB2I` ?v=10，蓋過木吉他／電吉他舊的 ?v=2）、豪宅 bf_08 三角鋼琴 rt_12 唱片架（mansion.js `TBL2` ?v=12、D.AR）。沒改名。
 - ✅ v7.24（12/14）：擺飾第二頁 20 件換島主新圖（原圖 tools/deco3/sheet_a.png，`python3 tools/deco3/cut.py`）：k_／v_／r_ 擴香瓶・香氛蠟燭・糖果罐・雪花球、r_lucky、z1_20 21 30 33 34 42～45（index.html `DECO3I` ?v=9）。沒改名。
 - ✅ v7.23（12/14）：擺飾 20 件換島主新圖（原圖 tools/deco2/sheet_a.png，`python3 tools/deco2/cut.py`）：一般 z1_46 z1_53 z2_00 01 02 04 05 06 12 31 53 54 56 66 z5_50 z6_16 z7_25 z7_53 z7_54（index.html `DECO2I` ?v=9）、豪宅 rt_11 熊熊擺飾（mansion.js `TBL2` ?v=12、D.AR）。水晶球、玻璃罩照原本半透明。沒改名。
 - ✅ v7.22（12/14）：燈具 60 件換島主新圖（原圖 tools/lamp2/sheet_a～c.png，`python3 tools/lamp2/cut.py`）：一般 51 件（t_lamp n_pawlamp n_lava mushlamp pumpkin m_mlamp k_lantern v_lantern z1_15…z7_36，index.html `LAMP2I` ?v=8）、豪宅 mp_09 繽紛落地燈＋lp_01～08 落地燈（mansion.js `TBL2` ?v=12、D.AR）。款式跟名字都一樣，沒改名。霓虹燈（z7_30～32）中間透明、光暈拿掉。
