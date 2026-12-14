@@ -35,6 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- ✅ v7.06（12/14）：🍖 毛起來吃上線（`catchGame`，設定 `CT`）：照 airybrie 玩法（/home/user/maiqq-fun/airybrie）——自己的毛孩（`DB.game.ccp`，開頭「換一隻毛孩」）左右拖接零食（bone fish 10、stick can_b 15、can_y bag 20），便便 poo1～3 碰到就結束；愛心擋一次（最多 3）；技能 coins +500、chest +1000、star 10 倍、rain 零食雨、magnet 磁鐵、litter 不怕便便（shield 泡泡）、poorain 便便雨（GLOW 那幾種 25% 變大顆＝10 秒）；每 30 秒喘口氣 7 秒；巨大零食 10 倍分。一局 🪙100，獎品 arcPrize（PZ [2000,5000]，門檻是猜的），分數送 danceScore mode 'catch'。背景 assets/catch/bg.webp。沒有成就。測試 tools/catch/test.js。
 - ✅ v7.05（12/14）：整理商品分類新分頁「🔒 隱藏限定」（key 'hid'，不賣、抽卡抽不到＝it.off＋it.hid）：lim_／car_／pool_ 預設在這裡（`HIDF`，不用存後端）；其他東西也能搬進來（存 meta cats 'hid'，後端 v122 本來就收）。
 - ✅ v7.04（12/14）：整理商品分類看得到限定傢俱 10 件（lim_／car_，`LIMF`；原本 coIds 排除 limited），在「下架」分頁；搬到任何分類＝上架（applyCats 把 limited 拿掉、價錢 0 的給 `LIMF_P` 🪙1000；CAT0 多記 l，恢復時還原）。
 - ✅ v7.03（12/14）：①倒數改跟音效時鐘同步 `sfxAt`（音效準備好才開始數，最多等 0.8 秒；舞池用 danceAPI.goAt）。②選遊戲、開始、排行不再播 ui（島主說嘶聲）。③整貨王：拖曳改 rAF＋拖之前先量好格子位置（RC），拿掉整個櫃子和 90 個商品的 filter（iPhone 卡），移動音效 click、封板 click、重新整理 jump（不用抽卡 flip）；暫停不再用 blur（.dim 藏商品＋白霧），開局最前面那層只留 TMG.FE 4 個空位；下排多音樂開關。④每個遊戲上排多音效／音樂鈕 `.aav`（arcAV）。⑤舞池尋寶：音樂多 8 首（玩個毛那批），開頭一開始就看整個舞池（minS），開頭浮窗按鈕被 .rk 樣式撐歪修好。⑥推幣機一疊 1.15→.85、大疊 1.5→1.1、錢袋 1.4→1.15。⑦買種子按鈕不換行（.seedg）。毛起來吃還沒做。
