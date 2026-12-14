@@ -3344,15 +3344,15 @@ function dirtLook(c,p){if(!c)return;const d=p&&dirtOf(p),f=p&&!d&&freshOf(p),key
 // 浴缸上的泡泡
 function bathFoam(el,on){if(!el)return;if(on){el.querySelectorAll('.bfoam').forEach(e=>e.remove());const s=document.createElement('span');s.className='bfoam noic';s.innerHTML=`<img class="fm" src="${BA}bub_1.webp" alt=""><img class="fm2" src="${BA}bub_2.webp" alt=""><img class="br" src="${BA}bub_row.webp" alt=""><img class="spl" src="${BA}splash.webp" alt="">`;el.appendChild(s)}else el.querySelectorAll('.bfoam').forEach(e=>{e.classList.add('out');setTimeout(()=>e.remove(),500)})}
 function bathNoTub(p){openModal(`<h3>🛁 這裡沒有浴缸</h3><p class="lead">${esc(p.name)} 身上臭臭的，可是這裡沒有浴缸或淋浴間。<br>可以在家裡擺一個浴缸（商店「盥洗」分類），或帶牠去有浴缸的朋友家遛遛，在那邊洗香香。</p><div class="row2" style="margin-top:12px"><button data-close>知道了</button></div>`)}
-async function bathCall(p,dry){if(!DB.me)return;const now=Date.now(),b0=p.bathAt;plAdd(p,3);p.bathAt=now;PEND.bath[p.id]={v:now,t:now};
+async function bathCall(p,dry){if(!DB.me)return;const live=()=>(DB.pets||[]).find(x=>x.id===p.id)||p;p=live();const now=Date.now(),b0=p.bathAt;plAdd(p,3);p.bathAt=now;PEND.bath[p.id]={v:now,t:now};
   const give=c=>{DB.game.coins=(DB.game.coins||0)+c;save();typeof updTix==='function'&&updTix()};
   // v4.88：乾洗不用等小島：馬上香香、馬上拿 🪙200，小島在背景慢慢存（沒存到再重試一次；還是不行才收回）
   if(dry){give(200);rewardPop(0,200);toast(`${p.name} 乾洗得香香的！拿到 🪙200`)}
   let x=null,err=null;for(let i=0;i<(dry?2:1);i++){try{x=await call('bathPet',{playerId:DB.me.id,petId:p.id,dry:dry?1:0},true);err=null;break}catch(e){err=e;if(dry&&i===0)await new Promise(r=>setTimeout(r,4000))}}
-  if(err){delete PEND.bath[p.id];p.bathAt=b0;
+  if(err){p=live();delete PEND.bath[p.id];p.bathAt=b0;
     if(dry){give(-200);bagAdd(DRY_ID,1);save()}   // v4.86：沒洗成功 → 錢收回、噴霧退回背包
     return openModal(`<h3 style="text-align:center">${dry?'乾洗':'洗澡'}沒有存到小島</h3><p class="lead" style="text-align:center">${dry?'剛剛的 🪙200 先收回，乾洗噴霧退回背包了，等一下再洗一次就好。<br>':''}小島回答：<b>${esc(err.message)}</b><br><small>（可以截圖給島主看）</small></p><div class="row2"><button class="primary" data-close>知道了</button></div>`)}
-  if(x&&x.bathAt){p.bathAt=+x.bathAt;PEND.bath[p.id].v=+x.bathAt;PEND.bath[p.id].t=Date.now()}
+  p=live();if(x&&x.bathAt){p.bathAt=Math.max(+x.bathAt,now);PEND.bath[p.id].v=+x.bathAt;PEND.bath[p.id].t=Date.now()}
   if(dry)return;
   if(x&&x.coin>0){give(x.coin);rewardPop(0,x.coin);toast(`${p.name} 洗得香香的！拿到 🪙${x.coin}`)}else toast(`${p.name} 洗得香香的！`)}
 // v4.83：🧴 乾洗：這裡沒有浴缸 → 用一罐乾洗噴霧（背包沒有就當場買，可以選數量），乾洗完賺錢（後端 bathPet dry＝🪙200）
@@ -3369,7 +3369,7 @@ function dryWash(p,go){const g=DB.game,n=bag()[DRY_ID]||0,pr=ITEMS[DRY_ID].price
   $('#dwbuy').onclick=()=>{const t=q*pr;if((g.coins||0)<t)return toast('金幣不夠喔');g.coins-=t;sfx('coin');bagAdd(DRY_ID,q);typeof updHud==='function'&&updHud();typeof updTix==='function'&&updTix();toast(`買了 ${q} 罐乾洗噴霧`);use()}}
 // 一般家：走到浴缸 → 躲進泡泡 → 香香出來
 function bathGo(r,p){if(!needMe()||r.bathing)return;const h=house(home.id),T=(h.toys||[]).filter(t=>isTub(t.item));if(!T.length)return dryWash(p,()=>{sfx('sweep');bathCall(p,1);fx('✨',r.x,r.y-170*petScale(r.y));petSay(r,null,'香香的～');startAnim(r,'pop');petLook(r)});
-  const t=T.sort((a,b)=>Math.hypot(a.x-r.x,a.y-r.y)-Math.hypot(b.x-r.x,b.y-r.y))[0];r.bathing=1;r.anim=null;r.goal='bath';r.bt=t;r.tx=t.x;r.ty=Math.min(FLOOR.y1,t.y+6);r.fast=false;r.state='walk';petSay(r,null,'要洗澡了嗎…')}
+  const t=T.sort((a,b)=>Math.hypot(a.x-r.x,a.y-r.y)-Math.hypot(b.x-r.x,b.y-r.y))[0];r.bathing=1;r.anim=null;r.goal='bath';r.bt=t;r.tx=t.x;r.ty=Math.min(FLOOR.y1,t.y+6);r.fast=true;r.legs=1;r.state='walk';petSay(r,null,'要洗澡了嗎…')}
 function bathIn(r){const p=pet(r.id),t=r.bt,te=document.querySelector(`#floor .toy[data-tid="${t.id}"]`);r.state='bath';r.el.style.visibility='hidden';bathFoam(te,1);sfx('sweep');bathCall(p);
   setTimeout(()=>{bathFoam(te,0);if(!r.el)return;r.el.style.visibility='';r.bathing=0;r.state='idle';r.until=performance.now()+1500;r.y=Math.min(FLOOR.y1,t.y+30);startAnim(r,'pop');fx('✨',r.x,r.y-170*petScale(r.y));petSay(r,null,'香香的～');petLook(r)},3800)}
 // 自己家的毛孩弄髒了：上面跳一張小卡（每次只跳一次）
@@ -3637,7 +3637,7 @@ function tick(now){
         if(r.goal==='eat'){r.goal=null;r.state='happy';r.until=now+2200;fx('❤️',r.x,r.y-160*petScale(r.y));sfx('eat');
           if(r.revive){r.revive=false;r.keepS=null;petLook(r);fx('💨',r.x,r.y-90*petScale(r.y));if(r.el){r.el.classList.add('revive');setTimeout(()=>r.el&&r.el.classList.remove('revive'),1800)}startAnim(r,'pop');setTimeout(()=>petSay(r,null,'活過來了！'),700)}
           else setTimeout(()=>petSay(r,'full'),1200);setTimeout(()=>fx('💕',r.x+30,r.y-170*petScale(r.y)),400)}
-        else if(r.goal==='bath'){r.goal=null;bathIn(r)}
+        else if(r.goal==='bath'){r.goal=null;r.fast=false;bathIn(r)}
         else if(r.goal==='welcome'){r.goal=null;startAnim(r,'jump');r.state='idle';r.until=now+1500;fx('👋',r.x,r.y-170*petScale(r.y))}
         else if(r.goal==='play'){r.goal=null;r.fast=false;const o=r.tgt;r.facing=o&&o.x>r.x?1:-1;startAnim(r,'jump');r.state='idle';r.until=now+1800;if(o&&!o.sleep&&o.state!=='walk'){o.facing=-r.facing;startAnim(o,'jump');o.until=now+1800}fx('🎵',(r.x+(o?o.x:r.x))/2,r.y-180*petScale(r.y))}
         else if(r.goal==='toy'){r.goal=null;startAnim(r,Math.random()<0.5?'roll':'wiggle');r.state='idle';r.until=now+2200;const T=(house(home.id).toys||[]).sort((a,b)=>Math.hypot(a.x-r.x,a.y-r.y)-Math.hypot(b.x-r.x,b.y-r.y))[0];if(T)fx((ITEMS[T.item]||{}).emo||'✨',T.x,T.y-50)}
@@ -9920,7 +9920,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v7.35';
+const APP_VER='v7.36';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -9941,7 +9941,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
     if($('#centerv')){if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900){const b=$('#cback');if(b)b.click()}return}
     if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900&&home&&!SHOPED&&$('#home')&&!$('#home').classList.contains('edit')){const b=$('#back');if(b)b.click()}},{passive:true,capture:true})})();
 </script>
-<script src="mansion.js?v=7.35">
+<script src="mansion.js?v=7.36">
 </script>
 </body>
 </html>

@@ -999,7 +999,7 @@ function loop(now){LOOP=requestAnimationFrame(loop);if(!M)return;const dt=Math.m
   if((XTC+=Dd)>1){XTC=0;M.pets.forEach(p=>{if(!p.bathing)try{dirtLook(p.el.querySelector('.b'),pet(p.id))}catch(e){}});M.F.forEach(F=>F.it.forEach(t=>{if(isXt(t.k)){const s=xtSig();if(t._xs!==s){t._xs=s;drawItem(t)}}else if(isBowl(t.k)&&t.el&&t.el._k&&t.el._k.split('|')[1]!==(bwFull(t)?'F':'E'))drawItem(t)}))}
   (M.guests||[]).forEach(q=>guestTick(q,Dd));npcSync();npcTick(Dd);
   M.pets.forEach(p=>{p.hun+=Dd*.02;p.thi+=Dd*.016;p.pot+=Dd*.012;
-    if(p.st==='walk'){const n=p.path[0];if(!n){p.st='idle';p.wait=1+Math.random()*2.5;if(p.then){const f=p.then;p.then=null;f()}}else{const dx=n.x-p.x,dy=n.y-p.y,d=Math.hypot(dx,dy),sp=110*Dd;if(Math.abs(dx)>1)p.dir=dx>0?1:-1;if(d<=sp){p.x=n.x;p.y=n.y;p.path.shift()}else{p.x+=dx/d*sp;p.y+=dy/d*sp}}}
+    if(p.st==='walk'){const n=p.path[0];if(!n){p.st='idle';p.wait=1+Math.random()*2.5;if(p.then){const f=p.then;p.then=null;f()}}else{const dx=n.x-p.x,dy=n.y-p.y,d=Math.hypot(dx,dy),sp=(p.bathing?300:110)*Dd;if(Math.abs(dx)>1)p.dir=dx>0?1:-1;if(d<=sp){p.x=n.x;p.y=n.y;p.path.shift()}else{p.x+=dx/d*sp;p.y+=dy/d*sp}}}
     else if(p.jp){const J=p.jp;J.t+=Dd/J.d;if(J.t>=1){p.jp=null;p.x=J.x1;if(J.then)J.then()}}
     else{p.wait-=Dd;if(p.wait<=0){if(p.st==='do'&&p.after){const f=p.after;p.after=null;p.st='idle';f();if(p.st==='walk'||p.jp)return}p.st='idle';p.perch=null;think(p)}}
     let jy=null;if(p.jp){const J=p.jp,k=Math.min(1,J.t);p.x=J.x0+(J.x1-J.x0)*k;jy=J.y0+(J.y1-J.y0)*k-J.h*4*k*(1-k)}
