@@ -35,6 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- v7.50：浴缸 bt_01～18 換新圖（tools/tub2/cut.py）；bt_17 水母浴缸→海星泡泡浴缸、bt_16 綠金浴缸→西瓜浴缸（圖變了）。
 - v7.49：新增 11 件（tools/new6/cut.py，mansion.js ls_ 那行下面一行 MH_GEN）：直立鋼琴 pn_01 黑／pn_02 奶油、長餐桌組 dt_01 清水模皮椅／dt_02 奶油圓椅／dt_03 藤編原木、貓跳台 ct_01～06（TREES 平台已設）；各 🪙300。
 - v7.48：三角鋼琴 bf_08、餐桌椅組 bf_06、奶油粉餐桌椅組 bp_06 重做的圖換上（tools/pdt/cut.py）。
 - v7.47：躺椅 ls_01~10 換新圖（tools/ls2/cut.py sheet_a）。石牆戶外淋浴 ls_19 島主說先不刪（後端 v128 已還原回 v127）。
