@@ -35,6 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- ⏳ v6.98（12/14，同分支）：🪩 舞池尋寶（原練舞室，dance/index.html）改版：只留尋寶王玩法（3 分鐘找越多越好，mode 'king'，排行照舊）；開頭改成跟其他遊戲一樣的浮窗（#lobby .lcard：開始遊戲＝付門票 🪙199 直接倒數 startGame、本週排行、燈光／音樂／離開）。新背景 assets/dance_party_a／_b.webp（島主 2 張，原圖 tools/dance/src），場景 SCN.party（顯示成 1536×2729，舞池 poly 從 941 寬原圖×1.632），b 圖 img.bg2 跟著節拍 --bt 閃（燈光關掉就不閃）。旅客換成新島民 RESL（index.html RES 去掉撤下的，走路換 walk1～4）。每局放 CLKN 3 個時鐘／鬧鐘（DATA.T 名字有「鐘」），在清單裡會標「+10秒」，找到 +CLK 10 秒。配色粉紫奶油（style 最後一段 v6.98）。舊的救援隊、disco／roof 場景程式還在沒用。截圖 tools/dance/shot.js。
 - ⏳ v6.97（12/14，同分支）：島主：捕魚機拿掉，換成「舞池尋寶」機台（src/dance.png → assets/arc_dance.webp，點了開原本的練舞室 danceOpen）；機台都縮小、後排往下放到地板上（不要像貼在牆上）；機台名牌改奶油色（.arcm .lbl 的 --t/--m/--e）。arc_cab 沒在用。
 - ⏳ v6.96（12/14，同分支 claude/mole-1797300000）：玩個毛新大廳（島主 GPT：tools/arcade/src/room.png → assets/arcade_room2.webp 848×1264，高度對齊、左右各裁 50）＋新機台 4 台（src/machines.png 洋紅底 → assets/arc_<pinball|pusher|cab|mole>.webp，寬 360，`python3 tools/arcade/cut.py`）。排法（renderArcade 的 put）：後排 彈珠台 215、捕魚機（暫用 arc_cab 街機，點了「準備中」）635；前排 整貨王（tidy_machine 照舊）205、打地鼠 428、推幣機 650。練舞室的門撤掉（danceOpen 等程式還在）。截圖 tools/arcade/shot.js。
 - ⏳ v6.95（12/14，同分支 claude/mole-1797300000）：推幣機不用代幣，直接用金幣玩（一枚 `PUSH_COST` 🪙10，`arcCoin`）；大廳「買代幣」拿掉；玩家手上的代幣一枚換 🪙10（`arcTokBack`，開玩個毛／推幣機時）。檯面上代幣→金幣、藍籌碼→一疊 🪙50、紅籌碼→一大疊 🪙100（新種類 big，用 stack 圖放大；舊檯面存的照 `PKOLD` 換），機率照舊＝平均回收不變。下面統計：這局花了／拿回／賺了或賠了。錢袋沒拿掉（規則照舊：檯面沒有錢袋時每投一枚 3% 掉一個；第一次開空檯面 50% 放一個）。截圖 tools/tidy/v695.js。arcBuy／arcPay／TOK_P 還留著沒用。
