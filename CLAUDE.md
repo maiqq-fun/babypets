@@ -35,6 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- v7.58：生活家電 40 件換新圖（tools/appl2/cut.py）：一般 32 件 index.html APL2I ?v=17；豪宅 ap_04 ap_05 in_04 fan_01/02/04/05 ba_12 進 TBL3 ?v=13。
 - v7.57：木桶凳、毛巾架、兩個茶盤改用島主指定的 sheet_b.png（tools/os2/cut.py）；用 TBL3 ?v=13 避開 v7.55 那版的快取。
 - v7.56：島主說白底那張傳錯了 → 木桶凳、毛巾架、兩個茶盤（os_stool_b／os_towel_b／os_tea_a／os_tea_b）換回原本的圖。
 - v7.55：溫泉 23 件換新圖（tools/os2/cut.py）：盆栽、楓樹、牛奶櫃、竹椅、暖簾、踏腳石、立牌、矮桌、屏風、烤箱等 19 件＋白底那張的木桶凳、毛巾架、兩個茶盤。石燈籠、竹筒、檜木桶浴、岩石池 8 件島主給的是原圖，沒換。
