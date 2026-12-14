@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v126
+ * 毛很多 babypets 後端・整理版 v127
+ * v127：💕 getState 的 players 多帶 pl（每個人跟每隻毛孩的感情點數，只帶 >0 的），小島「感情總表」用。
  * v126：🔀 島主合併商品：新動作 adminMergeItems {from,to}：from 從此刪掉、只留 to；meta 'imerge'（{from: to}），getState 帶 imerge；所有家裡擺的（一般／民宿／豪宅）、玩家背包都換成 to（不退錢）。前端也會自己換背包、下架 from。
  * v125：🐭 三隻老鼠玩具合併成一隻：mouseFix_ 一次性把擺在家裡的 z3_55 小老鼠玩具、z6_63 粉紅小鼠改成 n_mouse 小老鼠玩偶（不退錢、直接換）。含 v124（還沒部署 v124 的直接部署 v125 就好）。
  * v124：🛏️ 雙層床（bf_04 雙層床、bp_04 奶油粉雙層床）撤掉：bunkFix_ 一次性把擺在家裡（一般／民宿／豪宅一二樓）的拿掉，每個家寄信退 🪙300／張（床有瑕疵）。背包裡的由前端自己退。
@@ -279,6 +280,7 @@ function stateView_(req, now) {
       o.figs = Object.keys(bag).filter(k => TRADE_FIG_.test(k) && Number(bag[k]) > 0);   // v53：交換所看得到的公仔（背包裡的）
       o.figN = {}; o.figs.forEach(k => { o.figN[k] = Number(bag[k]) || 0; });            // v58：每一款有幾隻
       if (me && me.houseId && p.houseId === me.houseId) o.coins = Number(g.coins) || 0;
+      if (g.pl && typeof g.pl === 'object') { const pl = {}; Object.keys(g.pl).forEach(k => { const n = Number(g.pl[k]) || 0; if (n > 0) pl[k] = n; }); o.pl = pl; }   // v127
       return o;
     }),
     // 自訂紀錄：家人全看，外人只看公開的
