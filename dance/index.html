@@ -16,7 +16,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#38c5d6;font:16px/1.4 
 @keyframes fall{from{background-position:0 0}to{background-position:0 34px}}
 .gl{position:absolute;width:46px;height:12px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,0));pointer-events:none;opacity:0;animation:gl 3.6s ease-in-out infinite}
 @keyframes gl{0%,100%{opacity:0;transform:translateX(-10px) scaleX(.6)}45%{opacity:.9;transform:translateX(6px) scaleX(1)}}
-.sp{position:absolute;left:0;top:0;pointer-events:none;will-change:transform;contain:layout style}
+.sp{position:absolute;left:0;top:0;transform-origin:50% 100%;pointer-events:none;will-change:transform;contain:layout style}
 .sp img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block}
 .sp::before{content:"";position:absolute;left:18%;right:18%;bottom:-3%;height:9%;border-radius:50%;background:rgba(40,0,40,.22)}
 .sp.f img{transform:scaleX(-1)}
@@ -206,7 +206,7 @@ const AS='../assets/',C=DATA.C,WK=DATA.walk;
 /* v6.98：舞池尋寶改版：新島民（index.html 的 RES，撤下的不放）[代號,名字,走路圖高÷站姿高] */
 const RESL=[["r01","可可",0.963],["r02","小音",0.985],["r03","阿光",0.994],["r04","小銀",0.994],["r05","莓莓",1.045],["r06","豆豆",0.981],["r07","禾禾",1.009],["r09","楓楓",1.019],["r10","阿飛",1.025],["r11","花奶奶",1.028],["r12","木木叔",0.994],["r13","阿鐵",1.003],["r14","菇菇",0.972],["r15","小星",1.027],["r16","甜甜",1.027],["r17","橘子",1.012],["r18","皮皮",1.03],["r19","小夜",1.051],["r20","阿陽",1.027],["r21","奶茶",1.045],["r22","葡萄",1.039],["r23","阿雪",1.039],["r24","辣椒",1.042],["r25","藍莓",1.045],["r26","阿力",1.069],["r27","芝芝",1.027],["r28","阿哲",1.048],["r29","阿海",1.042],["r30","阿虎",1.051],["r31","丸子",1.048],["r32","小蕾",1.045],["r33","薄荷",1.051],["r34","捲捲",1.051],["r35","阿凱",1.042],["r36","小雨",1.054],["r37","糖糖",1.057],["r38","福伯",1.054],["r39","梅奶奶",1.054],["r40","小米",1.054],["r41","小灰",1.045],["r42","可頌",1.066],["r43","小熊",1.071],["r44","拿鐵",1.057],["r45","阿酷",1.032],["r48","阿龍",1.024],["r50","酷莉",1.021],["r51","電電",1.018],["r52","阿橙",1.003],["r53","月月",1.0],["r54","抹茶",1.012],["r55","泡泡",1.0],["r56","老大",1.035],["r57","閃電",1.033],["r58","阿汪",1.012],["r59","桃桃",1.015],["r61","小寶",1.009],["r62","雨雨",1.009],["r63","小櫻",1.017],["r64","花姐",1.012],["r65","美玲",1.003],["r66","阿芬",1.012],["r67","大壯",1.056],["r68","阿布",1.006],["r69","王老師",1.009],["r70","玉蘭嬤",1.018],["r71","阿土伯",1.009],["r72","海伯",1.009],["r73","麥香叔",1.006],["r74","棉花奶奶",1.015],["r75","阿信",1.026]];DATA.G=RESL.map(r=>[r[1],'npc/'+r[0]+'_stand.webp',r[0]]);
 const CLK=10,CLKN=3,CLKS=DATA.T.filter(t=>/鐘/.test(t[0]));   /* 時鐘、鬧鐘：每局放 CLKN 個，找到 +CLK 秒 */
-const SCN={party:{n:'毛毛舞池',img:AS+'dance_party_a.webp',img2:AS+'dance_party_b.webp',W:1536,H:2729,poly:[[277, 718], [1265, 718], [1306, 849], [1314, 1918], [1192, 2032], [1179, 2285], [367, 2285], [351, 2032], [229, 1918], [242, 849]],per:[718,2285,.9,1.08],door:[767,2560]},
+const SCN={party:{n:'毛毛舞池',img:AS+'dance_party_a.webp',img2:AS+'dance_party_b.webp',W:1536,H:2729,poly:[[277, 718], [1265, 718], [1306, 849], [1314, 1918], [1192, 2032], [1179, 2285], [367, 2285], [351, 2032], [229, 1918], [242, 849]],per:[718,2285,.72,1.16],door:[767,2560]},
   disco:{n:'Disco 舞廳',img:AS+'dance_disco.webp',W:1536,H:2729,poly:[[294,705],[1241,705],[1355,1012],[1477,1404],[1536,1632],[1536,2163],[0,2163],[0,1632],[59,1404],[183,1012]],per:[705,2163,.78,1.12]},
   roof:{n:'屋頂派對',img:AS+'dance_roof.webp',W:1536,H:2729,poly:[[351,718],[1200,718],[1281,914],[1298,1143],[1387,1518],[1404,1730],[1306,1893],[1290,2122],[1143,2261],[424,2261],[261,2122],[245,1893],[131,1747],[155,1469],[229,1143],[335,979]],per:[718,2261,.78,1.12]}};
 let scn='party';
@@ -252,8 +252,8 @@ let S=null,raf=0,last=0,KT=0;
 const toastEl=document.getElementById('toast');let tt=0;
 function toast(t){toastEl.textContent=t;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),1400)}
 function fx(x,y,t,c){const d=document.createElement('div');d.className='fx '+c;d.textContent=t;d.style.left=x+'px';d.style.top=y+'px';map.appendChild(d);setTimeout(()=>d.remove(),900)}
-function mk(o){const d=document.createElement('div');d.className='sp'+(o.f?' f':'');d.style.width=o.w+'px';d.style.height=o.h+'px';d.innerHTML=`<img src="${o.abs?o.img:AS+o.img}" alt="" decoding="async">`;o.el=d;place(o);map.appendChild(d)}
-function place(o){o.dirty=0;o.el.style.transform=`translate3d(${Math.round(o.x-o.w/2)}px,${Math.round(o.y-o.h)}px,0)`;const z=Math.round(o.y/12);if(z!==o.z){o.z=z;o.el.style.zIndex=z}}
+function mk(o){const d=document.createElement('div');d.className='sp'+(o.f?' f':'');d.style.width=(o.bw||o.w)+'px';d.style.height=(o.bh||o.h)+'px';d.innerHTML=`<img src="${o.abs?o.img:AS+o.img}" alt="" decoding="async">`;o.el=d;place(o);map.appendChild(d)}
+function place(o){o.dirty=0;if(o.bh){const k=perK(o.y);o.h=o.bh*k;o.w=o.bw*k;o.el.style.transform=`translate3d(${Math.round(o.x-o.bw/2)}px,${Math.round(o.y-o.bh)}px,0) scale(${k.toFixed(3)})`}else o.el.style.transform=`translate3d(${Math.round(o.x-o.w/2)}px,${Math.round(o.y-o.h)}px,0)`;const z=Math.round(o.y/12);if(z!==o.z){o.z=z;o.el.style.zIndex=z}}
 function newGame(){
   cancelAnimationFrame(raf);clearTimeout(KT);map.querySelectorAll('.sp,.fx,.radar,.reveal').forEach(n=>n.remove());document.getElementById('tm').classList.remove('low');
   const G=shuffle(DATA.G.slice()).slice(0,NG),dupG=G.slice(0,6),list=[];
@@ -270,7 +270,7 @@ function newGame(){
   drawGoals();document.getElementById('tm').textContent=isK()?fmt(START):START;document.getElementById('sc').textContent=isK()?'找到 0':`0/${TOTAL}`;document.getElementById('el').textContent='計時 0:00';
   centerOn(MW/2,MH*.55,minS());
   last=performance.now();raf=requestAnimationFrame(loop)}
-function sizeO(o){const pk=perK(Math.max(o.y,700))*BIG;const sz=o.k==='g'?1.6+Math.random()*.5:o.k==='p'?1.15+Math.random()*.25:.82+Math.random()*.4;if(o.k==='g'||o.k==='p'){o.h=(o.r?60+rnd(8):96+rnd(10))*pk*sz;o.w=o.h*(o.r?.7:.8);o.f=Math.random()<.5;o.sp=Math.random()<.45?62+Math.random()*16:30+Math.random()*28;o.wait=Math.random()*2;o.tx=o.x;o.ty=o.y}else{o.h=(o.k==='l'?44:50+rnd(10))*pk;o.w=o.h}}
+function sizeO(o){const pk=perK(Math.max(o.y,700))*BIG;const sz=o.k==='g'?(isK()?pick([1.3,1.5,1.7,1.85,2,2.25])*(.95+Math.random()*.1):1.6+Math.random()*.5):o.k==='p'?1.15+Math.random()*.25:.82+Math.random()*.4;if(o.k==='g'||o.k==='p'){o.h=(o.r?60+rnd(8):96+rnd(10))*pk*sz;o.w=o.h*(o.r?.7:.8);if(isK()){const k0=perK(Math.max(o.y,700));o.bh=o.h/k0;o.bw=o.w/k0;o.vm=pick([.7,.85,1,1,1.2,1.4])}o.f=Math.random()<.5;o.sp=Math.random()<.45?62+Math.random()*16:30+Math.random()*28;o.wait=Math.random()*2;o.tx=o.x;o.ty=o.y}else{o.h=(o.k==='l'?44:50+rnd(10))*pk;o.w=o.h}}
 function newGoal(){refill();return S.qi<S.q.length?{o:S.q[S.qi++],n:1}:null}
 /* v6.99：東西快被找完時（還沒輪到的 < REFILL 個）自然補貨：3 位新客人從下面紅毯走進舞池、2～3 位在跳舞的客人身上掉東西（偶爾是時鐘）。新加的會排進還沒輪到的清單裡（打散） */
 const REFILL=12;
@@ -289,10 +289,10 @@ function loop(now){if(now-last<30){raf=requestAnimationFrame(loop);return}   // 
   for(const o of S.list){if((o.k!=='g'&&o.k!=='p')||o.gone)continue;
     {const v=vis(o);if(o.v!==v){o.v=v;o.el.classList.toggle('off',!v)}}   // v3.95：畫面外的不畫、不跳舞
     if(o.dirty&&vis(o))place(o);
-    if(o.wait>0){o.wait-=dt;if(o.wait<=0){const K=isK()&&o.st?KST[o.st]:null,[x,y]=nearPt(o.x,o.y,K?K.r:380);o.tx=x;o.ty=y;if(K)o.sp=(K.v[0]+Math.random()*(K.v[1]-K.v[0]))*(Math.random()<.2?1.6:1);const f=o.tx<o.x;if(f!==o.f){o.f=f;o.el.classList.toggle('f',f)}o.el.classList.remove('dance','d1','d2','d3');o.el.classList.add('walk')}continue}
+    if(o.wait>0){o.wait-=dt;if(o.wait<=0){const K=isK()&&o.st?KST[o.st]:null,[x,y]=nearPt(o.x,o.y,K?K.r:380);o.tx=x;o.ty=y;if(K)o.sp=(K.v[0]+Math.random()*(K.v[1]-K.v[0]))*(Math.random()<.2?1.6:1)*(o.vm||1);const f=o.tx<o.x;if(f!==o.f){o.f=f;o.el.classList.toggle('f',f)}o.el.classList.remove('dance','d1','d2','d3');o.el.classList.add('walk')}continue}
     const dx=o.tx-o.x,dy=o.ty-o.y,d=Math.hypot(dx,dy),st=o.sp*dt;
     if(d<=st){o.x=o.tx;o.y=o.ty;o.el.classList.remove('walk');if(isK()&&o.st){const K=KST[o.st];o.wait=K.w[0]+Math.random()*(K.w[1]-K.w[0]);if(Math.random()<K.dp)o.el.classList.add('dance',pick(K.dv))}else o.wait=Math.random()<.6?.2+Math.random()*.6:1.5+Math.random()*2}else{o.x+=dx/d*st;o.y+=dy/d*st}
-    if(vis(o)){place(o);if(o.r){const f=o.wait>0?'stand':'walk'+(1+((now/166|0)%4));if(o.fr!==f){o.fr=f;o.el.firstChild.src=AS+'npc/'+o.r+'_'+f+'.webp'}}}else o.dirty=1}
+    if(vis(o)){place(o);if(o.r){const f=o.wait>0?'stand':'walk'+(1+((now/Math.max(90,Math.min(260,166*95/(o.sp||95)))|0)%4));if(o.fr!==f){o.fr=f;o.el.firstChild.src=AS+'npc/'+o.r+'_'+f+'.webp'}}}else o.dirty=1}
   raf=requestAnimationFrame(loop)}
 function tap(px,py){if(!S||S.over||!S.started)return;if(S.lock&&performance.now()<S.lock)return;const mx=(px-tx)/s,my=(py-ty)/s;
   const hits=S.list.filter(o=>!o.gone&&mx>=o.x-o.w*.45&&mx<=o.x+o.w*.45&&my>=o.y-o.h&&my<=o.y+6);if(!hits.length)return;
