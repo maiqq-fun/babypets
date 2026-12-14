@@ -49,5 +49,6 @@ bg=nd.binary_dilation(bg,iterations=1)&np.where(BR,d<12,d<40)|bg;dist=nd.distanc
 al=np.clip((d-12)/28,0,1)*255;al=np.where(bg,np.where(dist>0,al,0),255);al=np.where(bg&(d<14),0,al)
 al=np.where((~bg)|(dist<=0),al,al)
 rgba=np.dstack([w,al]).astype(np.uint8);Image.fromarray(rgba,'RGBA').save('tools/os2/white_cut.png')
-sheet('tools/os2/white_cut.png','os_stool_b os_towel_b os_tea_a os_tea_b'.split())
+# 島主說白底那張傳錯了，不用
+#sheet('tools/os2/white_cut.png','os_stool_b os_towel_b os_tea_a os_tea_b'.split())
 json.dump(AR,open('tools/os2/ar.json','w'))
