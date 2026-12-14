@@ -6709,7 +6709,7 @@ function arcTokCost(n){const a=arcG();return a.tok>0?Math.round(a.paid*Math.min(
 const tokIcon='<img class="mic" src="assets/token.webp?v=3" alt="" style="width:1.3em;height:1.3em;vertical-align:-.3em">';
 // 娃娃機裡的公仔：上架系列的普通款
 function arcPool(){const L=[];bbOn().forEach(S=>S.t.forEach(i=>{const id=bbId(S.id,i);if(ITEMS[id])L.push(id)}));return L}
-function openArcade(){if(!needMe())return;sfx&&sfx('tap');{const a=arcG();if(a.tkt>0){const n=a.tkt;a.tkt=0;grant(0,n);save();updTix&&updTix();setTimeout(()=>toast(`🎟️ 票券取消了，你的 ${n} 張票券換成 🪙${n}`),500)}}const v=sceneOpen('arcv','玩個毛','🎪 遊樂場','assets/arcade_room.webp','<img class="mic" src="assets/icon_down.webp?v=622" alt="">小島');renderArcade()}
+function openArcade(){if(!needMe())return;sfx&&sfx('tap');{const a=arcG();if(a.tkt>0){const n=a.tkt;a.tkt=0;grant(0,n);save();updTix&&updTix();setTimeout(()=>toast(`🎟️ 票券取消了，你的 ${n} 張票券換成 🪙${n}`),500)}arcTokBack()}const v=sceneOpen('arcv','玩個毛','🎪 遊樂場','assets/arcade_room.webp','<img class="mic" src="assets/icon_down.webp?v=622" alt="">小島');renderArcade()}
 function renderArcade(){const v=$('#arcv');if(!v)return;const st=v.querySelector('.cstage'),a=arcG();st.querySelectorAll('.arcm,.arcdoor').forEach(x=>x.remove());
   const put=(img,x,y,w,lbl,fn)=>{const el=document.createElement('button');el.className='arcm';el.innerHTML=`<img src="assets/${img}.webp" alt="">${lbl?`<span class="lbl">${lbl}</span>`:''}`;Object.assign(el.style,hp(x,y),{width:(w/RW*100)+'%',zIndex:Math.round(y)});el.onclick=e=>{e.stopPropagation();fn()};st.appendChild(el)};
   put('pinball',625,850,150,'<img class="mic" src="assets/icon_pinball.webp?v=622" alt="">彈珠台',pinballGame);   // v2.42：獎品櫃台拿掉，換成彈珠台（貼牆）
@@ -6718,11 +6718,13 @@ function renderArcade(){const v=$('#arcv');if(!v)return;const st=v.querySelector
   put('pusher',655,1195,185,'<img class="mic" src="assets/icon_pusher.webp?v=622" alt="">推幣機',pusherGame);   // 手機上舞台左右會被裁掉，三台往中間靠
   const d=document.createElement('button');d.className='arcdoor';d.innerHTML='<img src="assets/dance_door_open.webp" alt="">';Object.assign(d.style,hp(275,732),{width:(250*447/412/RW*100)+'%',height:(250*520/412/RH*100)+'%',zIndex:700});   // 門底貼著牆和地板的交界，看起來像牆後面的房間
   d.onclick=e=>{e.stopPropagation();danceOpen()};st.appendChild(d);
-  v.querySelector('.cbtns').innerHTML=`<button class="act" id="arcbuy">${tokIcon} 買代幣</button>`;if($('#arctm'))$('#arctm').onclick=tmGame;   // v6.11：下面只留買代幣＋徵才；排行移到打地鼠裡面
-  $('#arcbuy').onclick=arcBuy;if($('#arcpp'))$('#arcpp').onclick=ppGame;jobScene(st,'arcade',v.querySelector('.cbtns'))}
+  v.querySelector('.cbtns').innerHTML='';if($('#arctm'))$('#arctm').onclick=tmGame;   // v6.11：下面只留買代幣＋徵才；排行移到打地鼠裡面
+  if($('#arcpp'))$('#arcpp').onclick=ppGame;jobScene(st,'arcade',v.querySelector('.cbtns'))}
 function arcBuy(){const g=DB.game,a=arcG();openModal(`<h3>${tokIcon} 買代幣</h3><p class="lead">你有 🪙${g.coins||0}・代幣 ${a.tok} 枚<br>代幣只有<b>推幣機</b>用（1 枚 = 🪙10）<br>打地鼠、彈珠台直接付金幣</p>
   <div class="xcpl">${TOK_P.map(([n,c],i)=>`<button data-tk="${i}">${tokIcon} 代幣 ×${n}<small style="color:var(--soft)">　🪙${c}${n*10>c?`（省 ${n*10-c}）`:''}</small></button>`).join('')}</div><div class="row2"><button data-close>關閉</button></div>`);
   $('#sheet').querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{const [n,c]=TOK_P[+b.dataset.tk];if((g.coins||0)<c)return toast(`金幣不夠，要 🪙${c}`);g.coins-=c;a.tok+=n;a.paid+=c;save();updTix&&updTix();sfx('coin');toast(`買了 ${n} 枚代幣！`);renderArcade();document.querySelectorAll('.arcov .atk').forEach(e=>e.textContent=a.tok);if(document.querySelector('.arcov'))closeModal();else arcBuy()})}
+// v6.95：推幣機改成直接用金幣玩，代幣取消：手上的代幣一枚換 🪙10
+function arcTokBack(){const a=arcG();if(a.tok>0){const n=a.tok,c=n*10;a.tok=0;a.paid=0;grant(0,c);save();updTix&&updTix();setTimeout(()=>toast(`代幣取消了，你的 ${n} 枚代幣換成 🪙${c}`),600)}}
 function arcPay(n){n=n||1;const a=arcG();if(a.tok<n){arcBuy();toast(`代幣不夠，要 ${n} 枚`);return false}const k=arcTokCost(n);a.tok-=n;a.paid=a.tok?Math.max(0,a.paid-k):0;arcPay.cost=k;save();renderArcade();return true}
 function arcOv(title,a){const ov=document.createElement('div');ov.className='arcov';const A=arcG();
   ov.innerHTML=`<div class="ah"><button class="x">← 離開</button><b>${title}</b><span class="apill">🪙 <b class="acn">${(DB.game.coins||0).toLocaleString()}</b>${a&&a.tok?`<img style="margin-left:6px" src="assets/token.webp?v=3" alt=""><b class="atk">${A.tok}</b><button class="abuy noic">＋ 買</button>`:''}</span></div>`;
@@ -6898,10 +6900,11 @@ function clawGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/icon_claw
 // ---------- 🪙 推幣機：點檯面任何位置投下代幣，推板會一直推，從前緣掉下來的是你的、從兩邊掉下去就沒了 ----------
 const PSX={W:360,H:520,L:34,R:326,front:470,pt:60,pl:120,pmin:88,pmax:150,r:15};
 // v6.91：立體畫面。S＝[圖, 寬倍數, 錨點（圖由上往下幾成＝放在物理位置）]
-const PSX2={W:360,H:538,FB:[44.5,25.5,74.5],FF:[71,10.5,89.5],SLOT:41,SL:[28,72],RAIL:26,S:{c:['coin',1.25,.42],t:['token',1.25,.42],t5:['chip5',1.25,.42],t10:['chip10',1.25,.42],t20:['chip10',1.25,.42],stk:['stack',1.15,.83],bag:['bag',1.4,.86]}};
-const PSK={c:{img:'assets/icon_coin.webp?v=622',r:15},t:{img:'assets/token.webp?v=3',r:16},t5:{img:'assets/token5.webp',r:17},t10:{img:'assets/icon_chip10.webp?v=622',r:18,n:10},t20:{r:19,col:'#f2b51c',n:20},bag:{img:'assets/luckybag.webp',r:28},stk:{img:'assets/icon_stack50.webp?v=622',r:21}};
+const PSX2={W:360,H:538,FB:[44.5,25.5,74.5],FF:[71,10.5,89.5],SLOT:41,SL:[28,72],RAIL:26,S:{c:['coin',1.25,.42],t:['token',1.25,.42],t5:['chip5',1.25,.42],t10:['chip10',1.25,.42],t20:['chip10',1.25,.42],stk:['stack',1.15,.83],big:['stack',1.5,.83],bag:['bag',1.4,.86]}};
+const PSK={c:{img:'assets/icon_coin.webp?v=622',r:15},t:{img:'assets/token.webp?v=3',r:16},t5:{img:'assets/token5.webp',r:17},t10:{img:'assets/icon_chip10.webp?v=622',r:18,n:10},t20:{r:19,col:'#f2b51c',n:20},bag:{img:'assets/luckybag.webp',r:28},stk:{img:'assets/icon_stack50.webp?v=622',r:21},big:{img:'assets/icon_stack50.webp?v=622',r:24}};
 // v2.36：籌碼多了紅色 ×10、金色 ×20（拿藍綠籌碼的圖重新上色）；機率調過，平均回收還是約 9 成
-function pushKind(){const r=Math.random();return r<.0045?'t10':r<.0085?'t5':r<.0165?'stk':r<.167?'t':'c'}   // v2.64：一疊金幣 🪙50（從藍籌碼分出來，平均回收不變）   // v2.42：拿掉金色 ×20，紅色 ×10 變多一點，平均回收不變
+function pushKind(){const r=Math.random();return r<.0045?'big':r<.0165?'stk':'c'}   // v6.95：代幣取消：代幣→金幣 🪙10、藍籌碼(5 枚)→一疊 🪙50、紅籌碼(10 枚)→一大疊 🪙100，平均回收不變
+const PUSH_COST=10,PKOLD={t:'c',t5:'stk',t10:'big',t20:'big'};   // v2.64：一疊金幣 🪙50（從藍籌碼分出來，平均回收不變）   // v2.42：拿掉金色 ×20，紅色 ×10 變多一點，平均回收不變
 // 紅色 ×10、金色 ×20 籌碼：用畫的（賭場籌碼的樣子：邊緣白色色塊、中間圓圈寫數字）
 const chipCv={};function chipImg(k){const K=PSK[k];if(!K.col)return arcLoad(K.img);if(chipCv[k])return chipCv[k];
   const c=document.createElement('canvas');c.width=c.height=120;const x=c.getContext('2d');x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.arc(62,64,56,0,7);x.fill();
@@ -6909,13 +6912,13 @@ const chipCv={};function chipImg(k){const K=PSK[k];if(!K.col)return arcLoad(K.im
   x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=4;x.setLineDash([7,6]);x.beginPath();x.arc(60,60,36,0,7);x.stroke();x.setLineDash([]);x.fillStyle=K.col;x.beginPath();x.arc(60,60,33,0,7);x.fill();
   x.fillStyle='rgba(255,255,255,.25)';x.beginPath();x.ellipse(48,40,22,12,-.5,0,7);x.fill();x.fillStyle='#fff';x.strokeStyle='rgba(80,20,30,.6)';x.lineWidth=5;x.font='900 34px sans-serif';x.textAlign='center';x.textBaseline='middle';x.strokeText('×'+K.n,60,62);x.fillText('×'+K.n,60,62);
   c.complete=true;c.naturalWidth=120;return chipCv[k]=c}
-function pusherGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/icon_pusher.webp?v=622" alt="">推幣機',{tok:1});const {box,cv,ctx,toXY}=arcCanvas(ov,PSX2.W,PSX2.H,'psh psh2');const X=PSX;
+function pusherGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/icon_pusher.webp?v=622" alt="">推幣機');arcTokBack();const {box,cv,ctx,toXY}=arcCanvas(ov,PSX2.W,PSX2.H,'psh psh2');const X=PSX;
   const toP=e=>{const q=toXY(e),f=Math.max(0,Math.min(1,(q.y/PSX2.H*100-PSX2.FB[0])/(PSX2.FF[0]-PSX2.FB[0]))),l=PSX2.FB[1]+(PSX2.FF[1]-PSX2.FB[1])*f,r=PSX2.FB[2]+(PSX2.FF[2]-PSX2.FB[2])*f;return {x:X.L+(q.x/PSX2.W*100-l)/(r-l)*(X.R-X.L)}};
-  const msg=document.createElement('div');msg.className='arcmsg';msg.className='arcmsg pshmsg';const PLG='<div class="pshlg"><span><img src="assets/psh/coin.webp?v=691" alt="">金幣<b>🪙10</b></span><span><img src="assets/psh/stack.webp?v=691" alt="">一疊金幣<b>🪙50</b></span><span><img src="assets/psh/token.webp?v=691" alt="">代幣<b>+1 枚</b></span><span><img src="assets/psh/chip5.webp?v=691" alt="">藍籌碼<b>+5 枚</b></span><span><img src="assets/psh/chip10.webp?v=691" alt="">紅籌碼<b>+10 枚</b></span><span class="w"><img src="assets/psh/bag.webp?v=691" alt="">錢袋<b>🪙60～500</b></span></div>';msg.innerHTML='點檯面投下代幣<button class="pshlb">獎品說明</button><button class="pshlb pshend">結算</button>';ov.appendChild(msg);msg.querySelector('.pshlb').onclick=()=>openModal(`<h3>推幣機獎品</h3>${PLG}<p class="lead" style="font-size:12px">推下洞口的東西都是你的</p><div class="row2"><button data-close class="primary">知道了</button></div>`);   // v6.93：獎品說明收進按鈕，機台放大
-  const sum=document.createElement('div');sum.className='pshsum';ov.appendChild(sum);let got={c:0,t:0,n:0,s:0};const updSum=()=>{if(!got.n&&!got.c&&!got.t){sum.textContent='';return}const net=got.c-got.s;sum.innerHTML=`<span>投入<b>${got.n} 枚</b><small>花了 🪙${got.s}</small></span><span>拿回<b>🪙${got.c}</b><small>${got.t?`推出代幣 ${got.t} 枚`:'　'}</small></span><span class="${net>=0?'up':'dn'}">${net>=0?'賺':'少'}<b>🪙${Math.abs(net)}</b><small>　</small></span>`};
+  const msg=document.createElement('div');msg.className='arcmsg';msg.className='arcmsg pshmsg';const PLG='<div class="pshlg"><span><img src="assets/psh/coin.webp?v=691" alt="">金幣<b>🪙10</b></span><span><img src="assets/psh/stack.webp?v=691" alt="">一疊金幣<b>🪙50</b></span><span class="w"><img src="assets/psh/stack.webp?v=691" alt="" style="width:26px;height:26px">一大疊金幣<b>🪙100</b></span><span class="w"><img src="assets/psh/bag.webp?v=691" alt="">錢袋<b>🪙60～500</b></span></div>';msg.innerHTML=`點檯面投一枚 🪙${PUSH_COST}`+'<button class="pshlb">獎品說明</button><button class="pshlb pshend">結算</button>';ov.appendChild(msg);msg.querySelector('.pshlb').onclick=()=>openModal(`<h3>推幣機獎品</h3>${PLG}<p class="lead" style="font-size:12px">推下洞口的東西都是你的</p><div class="row2"><button data-close class="primary">知道了</button></div>`);   // v6.93：獎品說明收進按鈕，機台放大
+  const sum=document.createElement('div');sum.className='pshsum';ov.appendChild(sum);let got={c:0,t:0,n:0,s:0};const updSum=()=>{if(!got.n&&!got.c&&!got.t){sum.textContent='';return}const net=got.c-got.s;sum.innerHTML=`<span>這局花了<b>🪙${got.s}</b><small>投了 ${got.n} 枚</small></span><span>拿回<b>🪙${got.c}</b><small>推下來的</small></span><span class="${net>=0?'up':'dn'}">${net>=0?'賺了':'賠了'}<b>🪙${Math.abs(net)}</b><small>　</small></span>`};
   Object.values(PSK).forEach(k=>arcLoad(k.img));['machine','pusher','coin','stack','token','chip5','chip10','bag','coin_up','spark'].forEach(k=>arcLoad('assets/psh/'+k+'.webp?v=691'));
   // 檯面上的東西會記住（下次打開還在，不會每次都是滿的）
-  const a=arcG();let cs=Array.isArray(a.psh)&&a.psh.length?a.psh.map(o=>({x:+o.x,y:+o.y,k:o.k==='t20'?'t10':PSK[o.k]?o.k:'c'})):[];
+  const a=arcG();let cs=Array.isArray(a.psh)&&a.psh.length?a.psh.map(o=>({x:+o.x,y:+o.y,k:PKOLD[o.k]||(PSK[o.k]?o.k:'c')})):[];
   if(!cs.length){for(let i=0;i<46;i++)cs.push({x:X.L+X.r+Math.random()*(X.R-X.L-2*X.r),y:X.pmax+30+Math.random()*(X.front-X.pmax-60),k:pushKind()});if(Math.random()<.5)cs.push({x:180,y:X.pmax+60,k:'bag'})}
   const fx=[],lb=[];const lab=(x,txt,coin,big)=>lb.push({x:Math.max(X.L+40,Math.min(X.R-40,x)),txt,coin,big,t:0,off:Math.min(4,lb.filter(l=>!l.done&&l.t<.6).length)*30});let py=X.pmin,pdir=1,aim=null,tLast=performance.now(),dropT=0;
   const persist=()=>{a.psh=cs.filter(c=>!c.out).map(c=>({x:Math.round(c.x),y:Math.round(c.y),k:c.k}));save()};
@@ -6929,16 +6932,16 @@ function pusherGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/icon_pu
     for(const c of L){const r=R(c);if(c.y-r*.2>X.front){c.out='win';award(c)}else if(c.x<X.L-r*.2||c.x>X.R+r*.2){c.out='lost';award(c)}}
     if(cs.length>140)cs=cs.filter(c=>!c.out)}
   function award(c){if(c.out!=='win'){fx.push({x:c.x,y:c.y,k:c.k,t:0,lost:1});return}fx.push({x:c.x,y:c.y,k:c.k,t:0});const A=arcG();
-    if(c.k==='c'){grant(0,10);got.c+=10;sfx('coin');lab(c.x,'+10',1)}else if(c.k==='stk'){grant(0,50);got.c+=50;sfx('levelup');lab(c.x,'+50',1,1)}else if(c.k==='t'){A.tok+=1;got.t+=1;sfx('coin');lab(c.x,'代幣 +1')}else if(c.k==='t5'||c.k==='t10'||c.k==='t20'){const v=c.k==='t5'?5:PSK[c.k].n;A.tok+=v;got.t+=v;sfx('levelup');lab(c.x,`代幣 +${v}`,0,1);if(v>=20)bbSpark(box,18,['✨','🎉','💰'])}
+    if(c.k==='c'){grant(0,10);got.c+=10;sfx('coin');lab(c.x,'+10',1)}else if(c.k==='stk'){grant(0,50);got.c+=50;sfx('levelup');lab(c.x,'+50',1,1)}else if(c.k==='big'){grant(0,100);got.c+=100;sfx('levelup');lab(c.x,'+100',1,1);bbSpark(box,14,['✨','💰'])}
     else if(c.k==='bag'){const v=Math.random()<.15?300+Math.floor(Math.random()*5)*50:60+Math.floor(Math.random()*10)*10;grant(0,v);got.c+=v;sfx('levelup');lab(c.x,'+'+v,1,1);arcFloat(box,`💰 錢袋！🪙${v}`,1);bbSpark(box,22,['💰','✨','🎉']);if(ONLINE)feedPush(`🪙 ${DB.me.nick} 在玩個毛的推幣機推出錢袋，拿到 🪙${v}！`)}
     updSum();upd();clearTimeout(award.t);award.t=setTimeout(persist,800)}
-  function drop(x){if(!arcPay(1))return;got.n++;got.s+=arcPay.cost;updSum();upd();sfx&&sfx('tap');x=Math.max(X.L+X.r,Math.min(X.R-X.r,x));
+  function drop(x){if(!arcCoin(PUSH_COST))return;got.n++;got.s+=PUSH_COST;updSum();upd();sfx&&sfx('tap');x=Math.max(X.L+X.r,Math.min(X.R-X.r,x));
     const k=Math.random()<.03&&!cs.some(c=>c.k==='bag'&&!c.out)?'bag':pushKind();fx.push({x,y:X.pt,k,t:0,drop:1,to:py+R({k})+2,cb:()=>cs.push({x,y:py+R({k})+2,k})});clearTimeout(award.t);award.t=setTimeout(persist,1500)}
   // v6.94：一場＝按「開始遊戲」到「結算」（或離開），這場賺的（拿回的金幣−投代幣花的錢）加進本週排行（後端 danceScore mode 'push'，累加）
   let play=false,sent=true;const send=async quiet=>{if(sent)return null;sent=true;const net=got.c-got.s;if(!got.n)return null;try{return await call('danceScore',Object.assign(cred(),{mode:'push',score:net}),true)}catch(e){if(!quiet)toast('排行榜沒送到：'+(e.message||'網路有點慢'));return null}};
-  const IN=arcIntro(ov,{name:'推幣機',ic:'assets/psh/machine.webp?v=691',cost:'1 枚代幣 🪙10',how:['點檯面<b>投下代幣</b>，推板會把東西往前推','掉出前面洞口的<b>金幣、代幣、錢袋</b>都是你的','按「<b>結算</b>」算這場賺多少，加進本週排行','排行比的是<b>這週一共賺了多少金幣</b>'],prize:'本週賺最多的前三名 🪙1000／750／500',
+  const IN=arcIntro(ov,{name:'推幣機',ic:'assets/psh/machine.webp?v=691',cost:`投一枚 🪙${PUSH_COST}`,how:[`點檯面<b>投一枚金幣</b>（🪙${PUSH_COST}），推板會把東西往前推`,'掉出前面洞口的<b>金幣、錢袋</b>都是你的','按「<b>結算</b>」算這場賺多少，加進本週排行','排行比的是<b>這週一共賺了多少金幣</b>'],prize:'本週賺最多的前三名 🪙1000／750／500',
     start:()=>{got={c:0,t:0,n:0,s:0};updSum();play=true;sent=false;IN.hide()},rank:()=>gRank('push','推幣機','金幣','本週一共賺多少'),more:'獎品說明',moreFn:()=>msg.querySelector('.pshlb').click()});IN.show();
-  msg.querySelector('.pshend').onclick=async()=>{if(!play)return;play=false;sfx&&sfx('tap');const net=got.c-got.s,ex=got.n?`這場投了 ${got.n} 枚・${net>=0?'賺':'少'} <b>🪙${Math.abs(net)}</b>`:'這場還沒投代幣';IN.show(ex);const r=await send();if(r&&r.sum)IN.show(ex+`<br>這週一共賺 <b>🪙${(+r.best).toLocaleString()}</b>・第 <b>${r.rank}</b> 名`)};
+  msg.querySelector('.pshend').onclick=async()=>{if(!play)return;play=false;sfx&&sfx('tap');const net=got.c-got.s,ex=got.n?`這局花了 🪙${got.s}・拿回 🪙${got.c}・${net>=0?'賺了':'賠了'} <b>🪙${Math.abs(net)}</b>`:'這局還沒投金幣';IN.show(ex);const r=await send();if(r&&r.sum)IN.show(ex+`<br>這週一共${+r.best>=0?'賺':'賠'} <b>🪙${Math.abs(+r.best).toLocaleString()}</b>・第 <b>${r.rank}</b> 名`)};
   ov.querySelector('.x').addEventListener('click',()=>{if(play)send(1)});
   cv.addEventListener('pointerdown',e=>{if(!play)return;const p=toP(e);aim=p.x;const n=Date.now();if(n-dropT<180)return;dropT=n;drop(p.x)});
   cv.addEventListener('pointermove',e=>{aim=toP(e).x});
@@ -6957,7 +6960,7 @@ function pusherGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/icon_pu
     cs.filter(c=>!c.out).sort((a,b)=>a.y-b.y).forEach(o=>dr(o.k,o.x,o.y));
     for(const f of fx){f.t+=DT;if(f.drop){const k=Math.min(1,f.t/.35),P=proj(f.x,f.to),y0=PSX2.RAIL/100*MH,yy=y0+(P.y-y0)*k*k,im=IMG('coin_up');
         if(ok(im)){const w=34*P.s*(1.15-.15*k),h=w*im.naturalHeight/im.naturalWidth;c.drawImage(im,P.x-w/2,yy-h,w,h)}if(k>=1){f.done=1;f.cb()}}
-      else{const k=Math.min(1,f.t/.5);dr(f.k,f.x+(f.lost?(f.x<180?-1:1)*k*24:0),f.y+k*(f.lost?10:70),1-k*.4,1-k);if(!f.lost&&f.t<.45){const im=IMG('spark'),P=proj(f.x,X.front);if(ok(im)&&['t5','t10','stk','bag'].includes(f.k)){const w=60*(.6+k);c.globalAlpha=1-k;c.drawImage(im,P.x-w/2,P.y-w*.8,w,w*im.naturalHeight/im.naturalWidth);c.globalAlpha=1}}if(k>=1)f.done=1}}
+      else{const k=Math.min(1,f.t/.5);dr(f.k,f.x+(f.lost?(f.x<180?-1:1)*k*24:0),f.y+k*(f.lost?10:70),1-k*.4,1-k);if(!f.lost&&f.t<.45){const im=IMG('spark'),P=proj(f.x,X.front);if(ok(im)&&['big','stk','bag'].includes(f.k)){const w=60*(.6+k);c.globalAlpha=1-k;c.drawImage(im,P.x-w/2,P.y-w*.8,w,w*im.naturalHeight/im.naturalWidth);c.globalAlpha=1}}if(k>=1)f.done=1}}
     for(let i=fx.length-1;i>=0;i--)if(fx[i].done)fx.splice(i,1);
     {const ci=arcLoad('assets/icon_coin.webp?v=622');for(const l of lb){l.t+=DT;const k=Math.min(1,l.t/(l.big?1.8:1.1)),y=MH*.79-l.off-k*(l.big?70:40),fs=l.big?26:16,lx=Math.max(50,Math.min(MW-50,proj(l.x,X.front).x));c.globalAlpha=k>.7?(1-k)/.3:1;c.font=`900 ${fs}px sans-serif`;c.textAlign='left';c.textBaseline='middle';const tw=c.measureText(l.txt).width,iw=l.coin?fs*1.1:0,x0=lx-(tw+iw)/2;
       if(l.coin&&ci.complete&&ci.naturalWidth)c.drawImage(ci,x0+c.measureText('+').width-1,y-iw/2,iw,iw);c.lineWidth=5;c.strokeStyle='#5a2040';const draw2=(s,xx)=>{c.strokeText(s,xx,y);c.fillStyle=l.big?'#ffe14d':'#fff';c.fillText(s,xx,y)};if(l.coin){draw2('+',x0);draw2(l.txt.slice(1),x0+c.measureText('+').width+iw)}else draw2(l.txt,x0);c.globalAlpha=1;if(k>=1)l.done=1}
@@ -9665,7 +9668,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v6.94';
+const APP_VER='v6.95';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
