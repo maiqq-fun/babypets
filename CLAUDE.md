@@ -35,6 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- ✅ v7.39：落地燈 18 盞（lp_09..18、rt_07、rt_09、ls_22..24、lamp_floor、lamp_mush、lamp_star）＋馬桶 11 個（tlt_01..09、m_toilet、in_03）換島主新圖，tools/lamp4/cut.py；mh 的進 TBL2（?v=12），m_toilet 用 LAMP4I ?v=14
 - ✅ v7.38（12/14 上線，後端 v127 島主已部署）：💕 抽卡券頁「✨ 限定玩具」換成「我跟毛孩的感情」（plMineHTML）；小島委託板旁 💕 按鈕＝毛孩感情總表 plBoard（別人的點數用 players.pl）；限定玩具 unLimit() 全部改商店賣（沒價錢＝🪙500，lim_/car_/pool_ 不動，自訂玩具也算），卡包不再出限定（權重 0、保底改金幣）
 - ✅ v7.37（12/14 上線，後端 v126 島主已部署）：🔀 島主合併商品：整理商品分類選剛好 2 個 → 下面出現「留 A 刪 B」按鈕 → adminMergeItems。前端 applyMerge(d.imerge)：刪掉的 off＋gone（coIds、applyCats 都跳過）、背包換成留下的
 - ✅ v7.36：🛁 洗澡用跑的去浴缸（一般家 r.fast、豪宅 bathing 時速度 300）；洗完還髒＝走路途中同步把 DB.pets 換成新物件，bathAt 寫到舊物件 → bathCall 改寫到 DB.pets 裡現在那隻，bathAt 取 max(後端時間, 本機時間) 避免手機時間比較快時還算髒
