@@ -22,7 +22,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1};
   const drag=async(i,t)=>{const a=await ctr(i),b=await ctr(t);await pg.mouse.move(a[0],a[1]);await pg.mouse.down();for(let k=1;k<=6;k++)await pg.mouse.move(a[0]+(b[0]-a[0])*k/6,a[1]+(b[1]-a[1])*k/6);await pg.mouse.up();await pg.waitForTimeout(260)};
   const tap=async i=>{const a=await ctr(i);await pg.mouse.click(a[0],a[1]);await pg.waitForTimeout(60)};
   const idle=async()=>{for(let k=0;k<40;k++){if(!(await st()).lock)return;await pg.waitForTimeout(100)}};
-  await T(()=>{TMG.L[0]=[4,6,[2,2],90];document.querySelector('.tmpanel .tmgo').click()});await pg.waitForTimeout(600);
+  await T(()=>document.querySelector('.tmlvl').click());await shot({path:OUT+'/tm_lvmenu.png'});await T(()=>{TMG.L[0]=[4,6,[2,2],90];document.querySelector('.tmpanel .tmgo').click()});await pg.waitForTimeout(600);
   let s=await st();ok(s.sealed.filter(Boolean).length===24,'第 1 關只用 6 格，其他 24 格一開始就封起來');
   ok(await T(()=>[...document.querySelectorAll('.tmc img.bk')].filter(x=>x.style.visibility!=='hidden').length)>0,'看得到後面那層的淡淡影子');
   // 拖到有空位的格子
@@ -74,8 +74,8 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1};
   s=await st();const d=await T(()=>DB.game.tm);ok(s.st==='end'&&d.cl[1]&&d.u>=2,'全部收完＝過關、解鎖第 2 關');ok(await T(()=>DB.game.coins)>c0,'過關拿到金幣');
   ok(await T(()=>/過關/.test(document.querySelector('.tmres').textContent)),'跳出過關畫面');
   // 比賽：時間到 → 封板加分 → 送排行
-  await T(()=>document.querySelector('.tmpanel .tmhm').click());await pg.waitForTimeout(300);await T(()=>document.querySelector('.tmtabs [data-t=comp]').click());await pg.waitForTimeout(300);
-  await shot({path:OUT+'/tm_compmenu.png'});await T(()=>document.querySelector('.tmpanel .tmgo').click());await pg.waitForTimeout(600);
+  await T(()=>document.querySelector('.tmpanel .tmhm').click());await pg.waitForTimeout(300);await T(()=>document.querySelector('.tmpanel .tmback').click());await pg.waitForTimeout(300);
+  await shot({path:OUT+'/tm_compmenu.png'});ok(await T(()=>!document.querySelector('.tmhome').hidden&&document.querySelector('.tmpanel').hidden),'主畫面：開始遊戲＋本週排行');await T(()=>document.querySelector('.tmst1').click());await pg.waitForTimeout(600);
   s=await st();ok(s.sealed.filter(Boolean).length===0&&s.TT>40,'比賽：30 格全部要整理（'+s.TT+' 組）');await shot({path:OUT+'/tm_comp.png'});
   await solve(160);await idle();s=await st();const base=s.score,pl=s.planks;await T(()=>{document.querySelector('.arcov')._tm.tLeft=.2});await pg.waitForTimeout(1500);
   s=await st();ok(s.st==='end'&&s.score===base+pl*300,`時間到：總分＝收掉 ${base}＋封板 ${pl}×300`);await pg.waitForTimeout(800);
