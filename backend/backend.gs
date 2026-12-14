@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v120
+ * 毛很多 babypets 後端・整理版 v121
+ * v121：島上排行榜（財神爺、鏟屎官、社牛里長伯、人氣王）獎金改成跟遊戲排行一樣 🪙1000／750／500（第一名照舊多 1 張抽卡券）。
  * v120：🎪 玩個毛：「整理毛毛櫃」改名「整貨王」；推幣機也有每週排行（mode 'push'＝本週累積賺多少金幣，每局結束加進去，前三名 🪙1000／750／500）。含 v119（島主還沒部署 v119，直接部署 v120 就好）。
  * v119：🗄️ 玩個毛「整理毛毛櫃」比賽模式每週排行：跟練舞室共用 danceScore／danceTop（mode 'tidy'），每週一結算前三名 🪙1000／750／500（島主還沒部署）。
  * v118：🌱 新作物 5 種（藍莓、玉米、地瓜、西瓜、香蕉）：CROPS_、FARM_GROW_、FARM_WMAX_ 加進去（島主還沒部署）。
@@ -169,7 +170,7 @@ const PUSH_QUEUE_ = ['gift','rank','notice','note','letter','mail'];   // 半夜
 const PUSH_ST_ = ['on','off','denied','home','na'], PUSH_GIFT_ = { coins: 80, tickets: 1 };
 const RANK_BOARDS_ = { coin: '💰財神爺欽點', poop: '💩專業鏟屎官', visit: '🚪社牛里長伯', pop: '🐾本週人氣王', work: '💼本週工作狂' };
 const WORK_HOUR_ = 4, WORK_SNACK_ = 'fish', WORK_SNACK_N_ = [20, 10, 5];   // v116：每班 4 小時；工作狂獎勵＝小魚乾 20／10／5 個
-const RANK_REWARD_ = [{ coins: 1000, tickets: 1 }, { coins: 600, tickets: 0 }, { coins: 300, tickets: 0 }];   // v65：150/80/40 → 1000/600/300
+const RANK_REWARD_ = [{ coins: 1000, tickets: 1 }, { coins: 750, tickets: 0 }, { coins: 500, tickets: 0 }];   // v121：600/300 → 750/500   // v65：150/80/40 → 1000/600/300
 const POP_DAY_MAX_ = 5;
 const MISS_GAP_ = 5 * HOUR_, MISS_LONG_ = 2 * DAY_;
 const MAIL_TYPES_ = { bug: '🐞 回報問題', idea: '💡 建議', wish: '🌠 許願', talk: '💬 想說的話' }, MAIL_DAY_MAX_ = 3;
