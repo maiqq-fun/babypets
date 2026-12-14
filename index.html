@@ -8648,6 +8648,8 @@ function toyKind(id){const it=ITEMS[id]||{},n=it.name||'';if(TP_X.test(id))retur
   if(/洗手台|水槽|流理台|洗臉/.test(n))return 'sink';
   if(/推車|台車|滑板|嬰兒車|購物車|餐車/.test(n))return 'cart';
   return ''}
+// 洗手台／流理台的水龍頭出水口 [左右,上下,水柱長]（圖的比例；kc_ 流理台都在 [.805,.12,.14]）
+var TP_TAP={m_sink:[.38,.14,.18],ps_07:[.33,.135,.13],ps_06:[.51,.09,.2],dk_09:[.26,.2,.08],cc_09:[.33,.125,.13],dk_07:[.537,.19,.07],cc_07:[.57,.13,.1],sk_01:[.506,.4,.1],sk_02:[.52,.42,.08],sk_03:[.5,.36,.11],sk_04:[.5,.34,.11],sk_05:[.51,.34,.1],sk_06:[.51,.34,.11],sk_07:[.6,.35,.08],sk_08:[.58,.38,.09],sk_09:[.51,.38,.1],in_02:[.53,.37,.12]};
 var TP_FEEDX={42:.67,43:.72,44:.7,45:.68,46:.7,47:.68,48:.73,49:.74,50:.61,51:.72,52:.67,53:.75,54:.72,55:.71,56:.72,57:.71,58:.7,59:.7};
 // el＝玩具外框（絕對定位）、u＝畫面上 1px 在這個座標裡是多少（豪宅＝1/縮放比）；回傳 true＝有動
 function toyPlay(el,id,u){const k=toyKind(id);if(!k||!el||el._tp)return false;u=u||1;const fc=el.firstElementChild;if(!fc||!fc.animate)return false;
@@ -8665,8 +8667,8 @@ function toyPlay(el,id,u){const k=toyKind(id);if(!k||!el||el._tp)return false;u=
   if(k==='tv'||k==='game'||k==='pc'){const sw=Math.max(S(120),Math.min(S(170),W*1.1)),sh=sw*.66,c=part('tpscr '+k,{left:px(W/2-sw/2),top:px(-sh-S(14)),width:px(sw),height:px(sh)},k==='pc'?3600:3300,
       k==='tv'?'<b class="bars"></b><b class="show"><img src="assets/icon_cat.webp?v=622" alt=""></b>':k==='game'?'<b class="gm"><img src="assets/icon_sparkle.webp?v=622" alt=""><em>PLAY!</em></b>':'<b class="pc1"></b><b class="pc2"></b><b class="pc3"><img src="assets/icon_cat.webp?v=622" alt=""></b><b class="pc4"></b>');
     c.querySelectorAll('img').forEach(im=>im.onerror=()=>im.remove());const B=[...c.children],on=i=>B.forEach((b,j)=>b.classList.toggle('on',j===i)),T0=330;if(k==='pc')B.forEach((b,i)=>setTimeout(()=>on(i),T0+i*700));else{on(0);if(B.length>1)setTimeout(()=>on(1),900)}fc.animate([{scale:'1'},{scale:'1.05'},{scale:'1'}],{duration:300});done(k==='pc'?3650:3350);return true}
-  if(k==='sink'){const x=W*.5,y=H*.22;part('tpstream',{left:px(x-S(3)),top:px(y),width:px(S(6)),height:px(H*.25)},2300);
-    for(let i=0;i<10;i++)setTimeout(()=>{const s=S(15+Math.random()*5);part('tpdrop',{left:px(x-s/2+(Math.random()-.5)*S(18)),top:px(y+H*.2),width:px(s),height:px(s),'--dx':px((Math.random()-.5)*S(40))},700,'<img src="assets/icon_drop.webp?v=622" alt="">')},i*200);done(2350);return true}
+  if(k==='sink'){const q=TP_TAP[id]||(/^kc_/.test(id)?[.805,.12,.14]:[.5,.22,.2]),fl=el.classList.contains('flip')||/scaleX\(-1\)/.test(fc.style.transform||''),x=W*(fl?1-q[0]:q[0]),y=H*q[1],L=H*q[2],sw=Math.max(S(4),Math.min(S(7),W*.012));part('tpstream',{left:px(x-sw/2),top:px(y),width:px(sw),height:px(L)},2300);
+    for(let i=0;i<10;i++)setTimeout(()=>{const s=S(11+Math.random()*4);part('tpdrop',{left:px(x-s/2+(Math.random()-.5)*S(10)),top:px(y+L-s*.6),width:px(s),height:px(s),'--dx':px((Math.random()-.5)*S(40))},700,'<img src="assets/icon_drop.webp?v=622" alt="">')},i*200);done(2350);return true}
   if(k==='cart'){fc.animate([{translate:'0 0',rotate:'0deg'},{translate:'28% 0',rotate:'2deg',offset:.25},{translate:'-24% 0',rotate:'-2deg',offset:.6},{translate:'10% 0',rotate:'1deg',offset:.85},{translate:'0 0',rotate:'0deg'}],{duration:2200,easing:'ease-in-out'});done(2250);return true}
   if(k==='food'||k==='water'){const n=+String(id).split('_')[1],bx=W*(TP_FEEDX[n]||.5),y0=TP_FEEDX[n]?H*.55:-S(30),y1=H*.82;
     for(let i=0;i<12;i++)setTimeout(()=>{const s=k==='food'?W*(.05+Math.random()*.025):W*(.08+Math.random()*.03);part(k==='food'?'tpkib':'tpdrop',{left:px(bx-s/2+(Math.random()-.5)*S(16)),top:px(y0),width:px(s),height:px(s),'--dy':px(y1-y0),'--dx':px((Math.random()-.5)*S(24))},1000,k==='water'?'<img src="assets/icon_drop.webp?v=622" alt="">':'')},i*90);done(1300);return true}
@@ -9319,7 +9321,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v6.88';
+const APP_VER='v6.89';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
