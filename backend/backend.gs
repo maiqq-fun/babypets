@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v119
+ * 毛很多 babypets 後端・整理版 v120
+ * v120：🎪 玩個毛：「整理毛毛櫃」改名「整貨王」；推幣機也有每週排行（mode 'push'＝本週累積賺多少金幣，每局結束加進去，前三名 🪙1000／750／500）。含 v119（島主還沒部署 v119，直接部署 v120 就好）。
  * v119：🗄️ 玩個毛「整理毛毛櫃」比賽模式每週排行：跟練舞室共用 danceScore／danceTop（mode 'tidy'），每週一結算前三名 🪙1000／750／500（島主還沒部署）。
  * v118：🌱 新作物 5 種（藍莓、玉米、地瓜、西瓜、香蕉）：CROPS_、FARM_GROW_、FARM_WMAX_ 加進去（島主還沒部署）。
  * v117：🛍️ 毛二街豪宅版：島主擺設（shopLay，要島主密碼）存毛二街的擺設（櫃檯、盲盒櫃、寄賣、二手選物、菜叔車、掛牆與擺飾），存在 meta 'shoplay'，getState 帶 shopLay。
@@ -3231,7 +3232,7 @@ Object.assign(ACTIONS, {
 
 // ================= 🪩 練舞室：跳舞救援隊／舞池尋寶王 每週排行（v86） =================
 // 門票 🪙199 在 App 裡扣；這裡只記每個人這週兩個遊戲各自的最高分，每週一結算前三名 🪙1000／750／500
-const DANCE_MODES_ = { rescue: { n: '跳舞救援隊', max: 6000, u: '分' }, king: { n: '舞池尋寶王', max: 300, u: '個' }, tidy: { n: '整理毛毛櫃', max: 200000, u: '分', p: '玩個毛' } }, DANCE_GAP_ = 25000, DANCE_WIN_ = [1000, 750, 500];
+const DANCE_MODES_ = { rescue: { n: '跳舞救援隊', max: 6000, u: '分' }, king: { n: '舞池尋寶王', max: 300, u: '個' }, tidy: { n: '整貨王', max: 200000, u: '分', p: '玩個毛' }, push: { n: '推幣機', max: 100000, u: '金幣', p: '玩個毛', sum: 1, v: '賺了' } }, DANCE_GAP_ = 25000, DANCE_WIN_ = [1000, 750, 500];
 function dance_() {
   const m = meta_('dance'), wk = weekKey_();
   m.s = m.s && typeof m.s === 'object' ? m.s : {}; m.last = m.last && typeof m.last === 'object' ? m.last : {};
@@ -3246,7 +3247,7 @@ function dance_() {
           const p = get_('players', top.id), nick = p ? p.nick : '', win = DANCE_WIN_[i];
           if (i === 0) m.last[mode] = { nick: nick, v: top.v, wk: m.wk };
           if (!p) return;
-          put_('letters', { id: uid_(), to: p.id, title: `${MED[i].slice(0, 2)} ${D.n}週${MED[i].slice(3)}！`, body: `上週你在${D.p || '練舞室'}的${D.n}拿到 ${top.v} ${D.u}，是全島${MED[i].slice(3)}！這是獎金 🎉`,
+          put_('letters', { id: uid_(), to: p.id, title: `${MED[i].slice(0, 2)} ${D.n}週${MED[i].slice(3)}！`, body: `上週你在${D.p || '練舞室'}的${D.n}${D.v || '拿到'} ${top.v} ${D.u}，是全島${MED[i].slice(3)}！這是獎金 🎉`,
             at: Date.now(), coins: win, tickets: 0, item: '', n: 0, read: [], claimed: [], hidden: [] });
           if (i === 0) feed_(`🪩 ${nick} 是上週${D.p || '練舞室'}${D.n}冠軍（${top.v} ${D.u}），拿走 🪙${win}！`);
           notify_([p.id], 'letter', `🪩 你是上週${D.n}${MED[i].slice(3)}！獎金 🪙${win} 寄給你了`);
@@ -3262,6 +3263,13 @@ Object.assign(ACTIONS, {
   danceScore(req) {
     const me = resident_(req), mode = String(req.mode || ''), D = DANCE_MODES_[mode], sc = Math.floor(Number(req.score));
     if (!D) throw new Error('沒有這個遊戲');
+    if (D.sum) {   // v120：推幣機＝本週累積賺多少（每局結束送這局的輸贏，可以是負的）
+      if (!(Math.abs(sc) <= D.max)) throw new Error('分數怪怪的');
+      const m = dance_(), S = m.s[mode], tot = (Number(S[me.id]) || 0) + sc;
+      S[me.id] = tot; put_('meta', m);
+      const rank = Object.keys(S).filter(k => (Number(S[k]) || 0) > tot).length + 1;
+      return { best: tot, rank: rank, newBest: false, sum: 1 };
+    }
     if (!(sc >= 0 && sc <= D.max)) throw new Error('分數怪怪的');
     const now = Date.now();
     if (now - (Number(me.danceAt) || 0) < DANCE_GAP_) throw new Error('跳太快了，休息一下');
