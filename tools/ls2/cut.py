@@ -38,5 +38,6 @@ def sheet(path,names,th=200):
     o=Image.fromarray(out,'RGBA');o=o.resize((w,round(w*o.height/o.width)),Image.LANCZOS);o.save(p,quality=90)
     if 'mh/' in p:AR[nm]=round(o.width/o.height,4)
     print(nm,p,o.size)
-sheet('tools/ls2/sheet.png',['ls_11','ls_12','ls_13','ls_14','ls_15','ls_18',None])
-json.dump(AR,open('tools/ls2/ar.json','w'))
+sheet('tools/ls2/sheet_a.png',['ls_01','ls_02','ls_03','ls_04','ls_05','ls_06','ls_07','ls_08','ls_09','ls_10'])
+#sheet('tools/ls2/sheet.png',['ls_11','ls_12','ls_13','ls_14','ls_15','ls_18',None])
+json.dump(AR,open('tools/ls2/ar_a.json','w'))
