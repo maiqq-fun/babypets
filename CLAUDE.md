@@ -35,6 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- v7.33 掛牆時鐘重切 19 件（tools/clock2）：mh clk_01..15、17、18 進 TBL2；一般物品 z7_40 肉球時鐘、z7_41 小花時鐘用 CLK2I ?v=13（clk_16 不在這批）
 - v7.32 掛牆擺飾重切 18 件（tools/wallx）：mh nb_35、wd_01..04、pend_11 進 TBL2；一般物品 n_memoboard、z7_44/45/46/52/60..66 用 WALLXI ?v=13。wd_04 新圖變綠色 → 改名「綠色網格板」。島主多做的三幅畫（月夜山丘／格紋／鬱金香）先不用換
 - v7.31 壁燈 17 件＋吊燈 20 件重切（tools/lamp3；sc2_25..38、sconce_cap/flower/paw、pend_02..20（沒有 11）、pend_wa1/wa2，全是 mh、進 TBL2 ?v=12）
 - v7.30 壁掛家具重切 67 件（wdx_17..83，tools/wall2；全是 mh 物件、進 TBL2 ?v=12）。c、d 兩張圖的 wdx_65..76 重複，用 d（畫質較大）；三瓶沐浴乳機（wdx_39、wdx_82）原圖瓶子分開，用 '&' 合併
