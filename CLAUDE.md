@@ -35,6 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- ✅ v7.21（12/14）：地毯 40 件換島主新圖（原圖 tools/rug2/sheet_a／b.png，`python3 tools/rug2/cut.py`）：一般 blanket g_pawmat m_pawmat z4_61～66（index.html `RUG2I` ?v=7）、豪宅 rug_01 02 03 05 06 07 08 10～19 21～26 28～35（mansion.js `TBL2` ?v=12、D.AR）。sheet_b 有兩對地毯邊緣黏在一起：門檻 250＋照最近的主體分＋rug_26／rug_14 頂端照顏色清掉。綠棋盤格 rug_04／rug_12 很像，這次換的是 rug_12（rug_04 沒動）。
 - ✅ v7.20（12/14）：睡窩 19 件換島主新圖（原圖 tools/bed2/sheet_a.png，`python3 tools/bed2/cut.py`）：一般 r_catbed z3_51 z4_10～13 z4_15 z4_16（index.html `BED2I` ?v=6，在 PET2 之後所以 z3_51 也是 v6）、豪宅 pbd_01～09 ba_17 ba_18（mansion.js `TBL2` ?v=12、D.AR）。毛孩躺的位置照新圖重量：`PBY`、`CAVE`。島主同一次又傳了桌椅第三批（跟 v7.17 一樣的圖），沒重做。
 - ✅ v7.19（12/14）：舞池尋寶遊戲中上方清單（要找的人／東西）的小圖拿掉白底（dance/index.html `.gt .im` 透明＋淡影子）。島主說的「小圖白底」是這個。
 - ✅ v7.18（12/14）：整貨王玩法改成島主要的：前面每格三個都是滿的，**拖到別的商品上＝兩個交換**（點一個再點一個也行；拖到空位＝搬過去）；三個一樣收掉後，後面那層三個一起往前推出來；開局只有某些格子的最後一層少一個（`TMG.EMPTY` .12，每次 3 格一起算）；一格完全空了才封木板（after 裡也會封）。核心 `tmDeal(lay,items)`（lay＝[{r,l,c}]）、`tmGen`、`tmRedeal`、`tmCan`（前面有沒有一種 ≥3）；畫面 `swapTo`、`place`。卡住＝前面湊不到 3 個、也沒辦法把一格搬空 → 自動重新整理。TMG.FE 拿掉。測試 tools/tidy/test.js（30 項）。
