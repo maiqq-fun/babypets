@@ -6719,14 +6719,14 @@ function openArcade(){if(!needMe())return;sfx&&sfx('tap');{const a=arcG();if(a.t
 function renderArcade(){const v=$('#arcv');if(!v)return;const st=v.querySelector('.cstage'),a=arcG();st.querySelectorAll('.arcm,.arcdoor').forEach(x=>x.remove());
   const put=(img,x,y,w,lbl,fn)=>{const el=document.createElement('button');el.className='arcm';el.innerHTML=`<img src="assets/${img}.webp" alt="">${lbl?`<span class="lbl">${lbl}</span>`:''}`;Object.assign(el.style,hp(x,y),{width:(w/RW*100)+'%',zIndex:Math.round(y)});el.onclick=e=>{e.stopPropagation();fn()};st.appendChild(el)};
   // v6.96：島主新大廳 arcade_room2＋新機台 arc_*（tools/arcade/cut.py）；練舞室的門撤掉，後排右邊先放「捕魚機」（準備中）
-  put('arc_catch',424,858,128,'<img class="mic" src="assets/catch/can_y.webp" alt="">毛起來吃',()=>toast('毛起來吃準備中，快好了！'));
-  put('arc_pinball',165,858,128,'<img class="mic" src="assets/icon_pinball.webp?v=622" alt="">彈珠台',pinballGame);
-  put('arc_dance',683,858,140,'<img class="mic" src="assets/icon_music.webp?v=622" alt="">舞池尋寶',danceOpen);   // v6.97：練舞室改成舞池尋寶機台（島主 tools/arcade/src/dance.png）
-  put('tidy_machine',218,1200,168,'<img class="mic" src="assets/item_yarn.webp" alt="">整貨王',tmGame);
-  put('arc_mole',428,1203,182,'<img class="mic" src="assets/icon_mole.webp?v=622" alt="">打地鼠',moleGame);
-  put('arc_pusher',640,1200,150,'<img class="mic" src="assets/icon_pusher.webp?v=622" alt="">推幣機',pusherGame);
-  v.querySelector('.cbtns').classList.add('arccb');v.querySelector('.cbtns').innerHTML='<button class="act arcrkb"><img class="mic" src="assets/icon_rank.webp?v=622" alt="">排行榜</button>';v.querySelector('.arcrkb').onclick=arcRankSheet;if($('#arctm'))$('#arctm').onclick=tmGame;   // v6.11：下面只留買代幣＋徵才；排行移到打地鼠裡面
-  if($('#arcpp'))$('#arcpp').onclick=ppGame;jobScene(st,'arcade',v.querySelector('.cbtns'))}
+  put('arc_catch',424,858,128,'<img class="mic" src="assets/arcic_catch.webp" alt="">毛起來吃',()=>toast('毛起來吃準備中，快好了！'));
+  put('arc_pinball',165,858,128,'<img class="mic" src="assets/arcic_pinball.webp" alt="">彈珠台',pinballGame);
+  put('arc_dance',683,858,140,'<img class="mic" src="assets/arcic_dance.webp" alt="">舞池尋寶',danceOpen);   // v6.97：練舞室改成舞池尋寶機台（島主 tools/arcade/src/dance.png）
+  put('tidy_machine',218,1200,168,'<img class="mic" src="assets/arcic_tidy.webp" alt="">整貨王',tmGame);
+  put('arc_mole',428,1203,182,'<img class="mic" src="assets/arcic_mole.webp" alt="">打地鼠',moleGame);
+  put('arc_pusher',640,1200,150,'<img class="mic" src="assets/arcic_pusher.webp" alt="">推幣機',pusherGame);
+  v.querySelector('.cbtns').classList.add('arccb');v.querySelector('.cbtns').innerHTML='<button class="act arcrkb"><img class="mic" src="assets/arcic_rank.webp" alt="">排行榜</button>';v.querySelector('.arcrkb').onclick=arcRankSheet;if($('#arctm'))$('#arctm').onclick=tmGame;   // v6.11：下面只留買代幣＋徵才；排行移到打地鼠裡面
+  if($('#arcpp'))$('#arcpp').onclick=ppGame;jobScene(st,'arcade',v.querySelector('.cbtns'));const jb=v.querySelector('.arccb .jobbtn');if(jb)jb.innerHTML=jb.innerHTML.replace('📋','<img class="mic noic" src="assets/arcic_job.webp" alt="">')}
 function arcBuy(){const g=DB.game,a=arcG();openModal(`<h3>${tokIcon} 買代幣</h3><p class="lead">你有 🪙${g.coins||0}・代幣 ${a.tok} 枚<br>代幣只有<b>推幣機</b>用（1 枚 = 🪙10）<br>打地鼠、彈珠台直接付金幣</p>
   <div class="xcpl">${TOK_P.map(([n,c],i)=>`<button data-tk="${i}">${tokIcon} 代幣 ×${n}<small style="color:var(--soft)">　🪙${c}${n*10>c?`（省 ${n*10-c}）`:''}</small></button>`).join('')}</div><div class="row2"><button data-close>關閉</button></div>`);
   $('#sheet').querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{const [n,c]=TOK_P[+b.dataset.tk];if((g.coins||0)<c)return toast(`金幣不夠，要 🪙${c}`);g.coins-=c;a.tok+=n;a.paid+=c;save();updTix&&updTix();sfx('coin');toast(`買了 ${n} 枚代幣！`);renderArcade();document.querySelectorAll('.arcov .atk').forEach(e=>e.textContent=a.tok);if(document.querySelector('.arcov'))closeModal();else arcBuy()})}
@@ -6919,7 +6919,7 @@ const chipCv={};function chipImg(k){const K=PSK[k];if(!K.col)return arcLoad(K.im
   x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=4;x.setLineDash([7,6]);x.beginPath();x.arc(60,60,36,0,7);x.stroke();x.setLineDash([]);x.fillStyle=K.col;x.beginPath();x.arc(60,60,33,0,7);x.fill();
   x.fillStyle='rgba(255,255,255,.25)';x.beginPath();x.ellipse(48,40,22,12,-.5,0,7);x.fill();x.fillStyle='#fff';x.strokeStyle='rgba(80,20,30,.6)';x.lineWidth=5;x.font='900 34px sans-serif';x.textAlign='center';x.textBaseline='middle';x.strokeText('×'+K.n,60,62);x.fillText('×'+K.n,60,62);
   c.complete=true;c.naturalWidth=120;return chipCv[k]=c}
-function pusherGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/icon_pusher.webp?v=622" alt="">推幣機');arcTokBack();const {box,cv,ctx,toXY}=arcCanvas(ov,PSX2.W,PSX2.H,'psh psh2');const X=PSX;
+function pusherGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/arcic_pusher.webp" alt="">推幣機');arcTokBack();const {box,cv,ctx,toXY}=arcCanvas(ov,PSX2.W,PSX2.H,'psh psh2');const X=PSX;
   const toP=e=>{const q=toXY(e),f=Math.max(0,Math.min(1,(q.y/PSX2.H*100-PSX2.FB[0])/(PSX2.FF[0]-PSX2.FB[0]))),l=PSX2.FB[1]+(PSX2.FF[1]-PSX2.FB[1])*f,r=PSX2.FB[2]+(PSX2.FF[2]-PSX2.FB[2])*f;return {x:X.L+(q.x/PSX2.W*100-l)/(r-l)*(X.R-X.L)}};
   const msg=document.createElement('div');msg.className='arcmsg';msg.className='arcmsg pshmsg';const PLG='<div class="pshlg"><span><img src="assets/psh/coin.webp?v=691" alt="">金幣<b>🪙10</b></span><span><img src="assets/psh/stack.webp?v=691" alt="">一疊金幣<b>🪙50</b></span><span class="w"><img src="assets/psh/stack.webp?v=691" alt="" style="width:26px;height:26px">一大疊金幣<b>🪙100</b></span><span class="w"><img src="assets/psh/bag.webp?v=691" alt="">錢袋<b>🪙60～500</b></span></div>';msg.innerHTML=`點檯面投一枚 🪙${PUSH_COST}`+'<button class="pshlb">獎品說明</button><button class="pshlb pshend">結算</button>';ov.appendChild(msg);msg.querySelector('.pshlb').onclick=()=>openModal(`<h3>推幣機獎品</h3>${PLG}<p class="lead" style="font-size:12px">推下洞口的東西都是你的</p><div class="row2"><button data-close class="primary">知道了</button></div>`);   // v6.93：獎品說明收進按鈕，機台放大
   const sum=document.createElement('div');sum.className='pshsum';ov.appendChild(sum);let got={c:0,t:0,n:0,s:0};const updSum=()=>{if(!got.n&&!got.c&&!got.t){sum.textContent='';return}const net=got.c-got.s;sum.innerHTML=`<span>這局花了<b>🪙${got.s}</b><small>投了 ${got.n} 枚</small></span><span>拿回<b>🪙${got.c}</b><small>推下來的</small></span><span class="${net>=0?'up':'dn'}">${net>=0?'賺了':'賠了'}<b>🪙${Math.abs(net)}</b><small>　</small></span>`};
@@ -7029,7 +7029,7 @@ function tmRedeal(F,Q,open){const items=[];open.forEach(r=>{F[r].forEach(x=>x&&i
   for(let i=0;i<lt;i++){const r=o[i%o.length];dep[r]=(dep[r]||0)+1}return tmDeal(open,items,dep)}
 const tmLeft=(F,Q)=>F.reduce((n,s,r)=>n+s.filter(Boolean).length+Q[r].reduce((m,l)=>m+l.filter(Boolean).length,0),0);
 // ---- 遊戲畫面 ----
-function tmGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/item_yarn.webp" alt="">整貨王');ov.classList.add('tmov');
+function tmGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/arcic_tidy.webp" alt="">整貨王');ov.classList.add('tmov');
   TMG.K.forEach(k=>{const i=new Image();i.src=tmImg(k)});
   ov.insertAdjacentHTML('beforeend',`<div class="tmhud"><div><small class="tlvk">關卡</small><b class="tlv">1</b></div><div><small>分數</small><b class="tsc">0</b></div><div class="ttw"><small>時間</small><b class="ttm">0:00</b></div><div class="tgo"><small class="tgt">目標</small><i><s></s></i><b class="tgv">0</b></div></div>
     <div class="tmwrap"><div class="tmcab"><div class="tmfx"></div></div></div>
@@ -7185,7 +7185,7 @@ async function arcRankSheet(){const T='玩個毛排行榜';
 // ---------- 🎯 彈珠台（v2.42）：一局 🪙30、90 秒，珠子掉了會補但倍率歸零；100 分 = 🪙1，大獎洞 +1000 ----------
 const PB={cost:100,pay:30,mode:'pin',sec:90,W:360,H:600,R:6,G:.16,SUB:6,MAXV:15,LANE:324,
   spr:{bg:[720,1200],bump:[197,200],bumpon:[200,197],ball:[197,197],flipL:[426,118],flipR:[426,118],lamp:[163,165],lampon:[176,172],tgt:[91,200],tgton:[104,200],plunger:[132,200],star:[173,165]}};
-function pinballGame(){const g=DB.game;const {ov,upd}=arcOv('<img class="mic" src="assets/icon_pinball.webp?v=622" alt="">彈珠台');ov.classList.add('pbov');const P=PB,W=P.W,H=P.H,R=P.R,SUB=P.SUB,LANE=P.LANE;
+function pinballGame(){const g=DB.game;const {ov,upd}=arcOv('<img class="mic" src="assets/arcic_pinball.webp" alt="">彈珠台');ov.classList.add('pbov');const P=PB,W=P.W,H=P.H,R=P.R,SUB=P.SUB,LANE=P.LANE;
   const IM={};Object.keys(P.spr).forEach(k=>IM[k]=arcLoad(`assets/pb_${k}.webp`));
   ov.insertAdjacentHTML('beforeend',`<div class="pbhud"><span>分數 <b class="pbsc">0</b></span><span>時間 <b class="pbtm">1:30</b></span><span>倍率 <b class="pbmu">×1</b></span><span>🪙 <b class="pbcn">0</b></span></div>`);
   const {box,cv,ctx}=arcCanvas(ov,W,H,'pbcab');
@@ -7282,7 +7282,7 @@ function arcPrize(tier){const T=qBuyable('treat'),Y=m=>qBuyable('toy',m).filter(
   out.forEach(id=>bagAdd(id,1));save();return out}
 function arcPrizeShow(name,sc,pz,hint){setTimeout(()=>openModal(`<div class="mlprzw"><h3>${name}獎品</h3><p class="lead">得分 <b>${sc}</b>，送你：</p><div class="mlprz">${pz.map(id=>`<i>${itemIcon(id,'big')}<em>${esc(ITEMS[id].name)}</em></i>`).join('')}</div><p class="lead" style="font-size:12px">放進背包了${hint?'・'+hint:''}</p></div><div class="row2"><button data-close class="primary">好耶</button></div>`),500)}
 function molePrize(sc){return arcPrize(sc>=30?2:sc>=15?1:0)}
-function moleGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/icon_mole.webp?v=622" alt="">打地鼠');const M=document.createElement('div');M.className='arcmach mlm ml2';M.style.setProperty('--a',MOLE.a);M.innerHTML=`<img class="bg" src="${mlImg('machine')}" alt="">`;ov.appendChild(M);
+function moleGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/arcic_mole.webp" alt="">打地鼠');const M=document.createElement('div');M.className='arcmach mlm ml2';M.style.setProperty('--a',MOLE.a);M.innerHTML=`<img class="bg" src="${mlImg('machine')}" alt="">`;ov.appendChild(M);
   ['m1_up','m1_hit','m1_laugh','m2_up','m3_up','gold_up','hog_up','hog_hit','hog_mad','ham_swing','ham_hit','pow','dizzy','dust'].forEach(k=>{const i=new Image();i.src=mlImg(k)});
   const [dx,dy,dw,dh]=MOLE.disp,disp=document.createElement('div');disp.className='disp';Object.assign(disp.style,{left:dx+'%',top:dy+'%',width:dw+'%',height:dh+'%'});disp.textContent='0';M.appendChild(disp);
   const bar=document.createElement('div');bar.className='mlbar';bar.innerHTML='<i></i>';ov.appendChild(bar);
