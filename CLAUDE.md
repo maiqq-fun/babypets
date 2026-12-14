@@ -35,6 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- ✅ v7.13（12/14）：桌椅 14 件換島主新圖（原圖 tools/tbl2/sheet_a.png，`python3 tools/tbl2/cut.py`）：swing cocoa m_vanity z4_30～36（index.html `TBL2I` ?v=5）、豪宅 fc_08 fm_08 fr_08 mp_04（mansion.js `TBL2` ?v=12、D.AR 更新）。玻璃桌 z4_32／z4_35 玻璃 alpha 只有 150～200：cut.py 把跟主體相連、alpha≥90 的都保留原本透明度。島主確認：換圖＝同檔名直接覆蓋，舊圖不留。
 - ✅ v7.12（12/14）：寵物用品第二批 12 件換島主重新做的圖（原圖 tools/pet3/sheet_a.png，`python3 tools/pet3/cut.py` 直接覆蓋；洞／縫照原本透明度不硬填）：c_cubehouse c_post z3_53 z4_14 z4_20 z4_22～26 z6_35 z6_36，`PET3` 加 ?v=4（PET2 裡的 z3_53 z4_20 z6_36 被蓋成 v4）。款式都跟名字一樣沒改名。貓跳台新圖平台位置重量 mansion.js `TREES`（z4_20 23 24 25 26）。島主說還有很多批要換：照這個做法，直接上傳不用問。
 - ✅ v7.11（12/14）：島主選 A＝拿掉心情條：毛孩選單（petMenu）、身分證（idCard）、豪宅毛孩選單（mansion.js petTap）不再顯示 💛 心情。`mood()` 還在，只拿來算生氣臉（<20）。mansion.js?v=7.11。
 - ✅ v7.10（12/14）：島主重新去背的寵物用品 22 件直接覆蓋（原圖 tools/pet2/sheet_a／b.png，`python3 tools/pet2/cut.py`，照 sofa2 做法）：z6_54 55 56 60 61 62 64 65 67、z3_51 52 53 55 56 61 62、z4_20 21、z6_11 32 36，`PET2` 加 ?v=3；島主自己上架的自訂商品「草地尿布盤」（後端目錄 ci…）照名字換圖 `CUST_IMG`→assets/item_cg_grasspad.webp（applyCatalog 套用後會再跑 applyCats）。改名：z3_51 粉紅貓砂盆→粉紅貓掌睡窩（新圖是床，catFix2 自動到睡窩、不再當貓砂盆）、z3_52 藍色尿布墊→雪花涼感墊。原本都在下架：`pet2Fix()`（島主登入過後台的手機開遊戲時跑一次，localStorage mhd_pet2fix）把下架的改回原本分類、草地尿布盤放寵物用品。
