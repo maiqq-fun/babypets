@@ -35,6 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- ✅ 12/14 舊素材綠灰邊清理：1308 個素材（含 mh/ 與 item_）外緣 2.5px 換成往內最近的實心顏色＋最外 1px 淡出，tools/redo/defringe.py（只處理連到圖外的透明區，玻璃／半透明內部不動；窗戶內框的洞沒處理）。沒改 ?v，靠 GitHub Pages 10 分鐘快取過期
 - ✅ v7.35：切換視窗回來會突然響一串音效（像勝利音效）＝背景時 sfx 等 actx.resume 排隊，回來一起播。改成背景時不播不排隊、resume 超過 0.6 秒就丟掉
 - ✅ v7.34（12/14 上線，後端 v125 島主已部署）：雙層床 bf_04／bp_04 撤掉（島主說有瑕疵）：MH_GEN、豪宅加東西「臥室」、夢幻雲朵套組拿掉；fixGame 一次性（g.bunkV）把背包裡的收走、每張退 🪙300、topPop 通知。後端 bunkFix_（island.bunkV）收走擺在家裡的、寄信每張退 🪙300。；另外三隻老鼠合併：z3_55 小老鼠玩具、z6_63 粉紅小鼠下架（ITEMS 加 off:1,gone:1，applyCats 跳過 gone），背包裡的換成 n_mouse 小老鼠玩偶（g.mouseV），家裡擺的由後端 v125 mouseFix_ 換
 - v7.33 掛牆時鐘重切 19 件（tools/clock2）：mh clk_01..15、17、18 進 TBL2；一般物品 z7_40 肉球時鐘、z7_41 小花時鐘用 CLK2I ?v=13（clk_16 不在這批）
