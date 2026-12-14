@@ -15,7 +15,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1};
   ok(r.gen,'開局 300 盤：每種都是 3 的倍數、每層至少 1 個、沒有現成三個一樣、前面至少 3 個空位、層數照設定 '+r.why);
   ok(r.red,'重新整理：商品一個都沒少、前面留空位');
   // ---- 畫面 ----
-  await pg.evaluate(()=>{closeModal&&closeModal();tmGame()});await pg.waitForTimeout(900);await shot({path:OUT+'/tm_menu.png'});
+  await pg.evaluate(()=>{closeModal&&closeModal();TMG.LV_ON=1;tmGame()});await pg.waitForTimeout(900);await shot({path:OUT+'/tm_menu.png'});
   const T=(f,a)=>pg.evaluate(f,a);const st=()=>T(()=>{const t=document.querySelector('.arcov')._tm;return {F:t.F,Q:t.Q,score:t.score,rows:t.rows,planks:t.planks,TT:t.TT,sealed:t.sealed,lock:t.lock.reduce((a,b)=>a+(b||0),0),st:t.st}});
   const S=()=>T(()=>({sc:+document.querySelector('.tsc').textContent.replace(/,/g,''),tm:document.querySelector('.ttm').textContent}));
   const ctr=i=>T(i=>{const R=document.querySelectorAll('.tmc')[i].getBoundingClientRect();return [R.left+R.width/2,R.top+R.height*.6]},i);
