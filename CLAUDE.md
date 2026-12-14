@@ -35,6 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- v7.59：豪宅點毛孩跳選單時偶爾觸控失靈：兩指縮放 pinch() 記手指的 P，手指下面的東西（愛心、說話泡泡、重畫的毛孩）消失時 iPhone 收不到放開 → 殘留一根 → 之後單指滑動都被當成兩指縮放。改成新的第一根手指（isPrimary）先清空。
 - v7.58：生活家電 40 件換新圖（tools/appl2/cut.py）：一般 32 件 index.html APL2I ?v=17；豪宅 ap_04 ap_05 in_04 fan_01/02/04/05 ba_12 進 TBL3 ?v=13。
 - v7.57：木桶凳、毛巾架、兩個茶盤改用島主指定的 sheet_b.png（tools/os2/cut.py）；用 TBL3 ?v=13 避開 v7.55 那版的快取。
 - v7.56：島主說白底那張傳錯了 → 木桶凳、毛巾架、兩個茶盤（os_stool_b／os_towel_b／os_tea_a／os_tea_b）換回原本的圖。
