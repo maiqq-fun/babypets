@@ -75,7 +75,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1};
   ok(await T(()=>/過關/.test(document.querySelector('.tmres').textContent)),'跳出過關畫面');
   // 比賽：時間到 → 封板加分 → 送排行
   await T(()=>document.querySelector('.tmpanel .tmhm').click());await pg.waitForTimeout(300);await T(()=>document.querySelector('.tmpanel .tmback').click());await pg.waitForTimeout(300);
-  await shot({path:OUT+'/tm_compmenu.png'});ok(await T(()=>!document.querySelector('.aint').hidden&&document.querySelector('.tmpanel').hidden),'主畫面：開始遊戲＋本週排行');await T(()=>document.querySelector('.aist').click());await pg.waitForTimeout(600);
+  await shot({path:OUT+'/tm_compmenu.png'});ok(await T(()=>!document.querySelector('.aint').hidden&&document.querySelector('.tmpanel').hidden),'主畫面：開始遊戲＋本週排行');await T(()=>document.querySelector('.aist').click());await pg.waitForTimeout(3900);
   s=await st();ok(s.sealed.filter(Boolean).length===0&&s.TT>40,'比賽：30 格全部要整理（'+s.TT+' 組）');await shot({path:OUT+'/tm_comp.png'});
   await solve(160);await idle();s=await st();const base=s.score,pl=s.planks;await T(()=>{document.querySelector('.arcov')._tm.tLeft=.2});await pg.waitForTimeout(1500);
   s=await st();ok(s.st==='end'&&s.score===base+pl*300,`時間到：總分＝收掉 ${base}＋封板 ${pl}×300`);await pg.waitForTimeout(800);
