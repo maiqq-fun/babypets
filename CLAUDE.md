@@ -35,6 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- ✅ v7.28（12/14）：盥洗保養 40 件換島主新圖（原圖 tools/bath2/sheet_a／b.png，`python3 tools/bath2/cut.py`）：g_tissue、奶茶 m_ 19 件、v_comb v_mirror、繽紛 r_ 13 件、z3_44～46 z5_56 z5_63（index.html `BATH2I` ?v=12）。奶茶洗手台水龍頭出水口照新圖重量 TP_TAP m_sink [.43,.17,.14]。沒改名。
 - ✅ v7.27（12/14）：日用品補 4 件（tools/daily3，`python3 tools/daily3/cut.py`）：z3_36 熊熊行李箱、z3_40～42 三花貓／土星／櫻桃馬克杯（index.html `DAY3I` ?v=11）。島主畫叉的兩排（v7.26 已換）和那張光暈很重的重做圖沒用。
 - ✅ v7.26（12/14）：日用品 39 件換島主新圖（原圖 tools/daily2/sheet_a／b.png，`python3 tools/daily2/cut.py`）：一般 34 件 z5_66 z6_30～34 z6_40～46 z6_68 t_suitcase coatrack m_／k_／v_／r_ 鬧鐘・收納盒・毛毯捲 r_aclock z3_30～35（index.html `DAY2I` ?v=11）、豪宅 ba_23 ls_14 ls_17 pf_12（照片馬克杯格子款，照片照 MUGR 貼）clk_16（mansion.js `TBL2` ?v=12、D.AR）。沒改名。cut.py 名字可寫 '&'＝跟前一塊算同一件。
 - ✅ v7.25（12/14）：植物 17 件＋嗜好 19 件換島主新圖（原圖 tools/plant2/sheet_a／b.png，`python3 tools/plant2/cut.py`）：植物全是豪宅家具 pt_05～09 rt_08 ba_06～10 ba_19～22 ls_21 ls_25；嗜好一般 z3_65 z3_66 z4_43 z5_10～16 z5_20～24 z5_40 z6_66（index.html `HOB2I` ?v=10，蓋過木吉他／電吉他舊的 ?v=2）、豪宅 bf_08 三角鋼琴 rt_12 唱片架（mansion.js `TBL2` ?v=12、D.AR）。沒改名。
