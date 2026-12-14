@@ -35,6 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- ✅ v7.23（12/14）：擺飾 20 件換島主新圖（原圖 tools/deco2/sheet_a.png，`python3 tools/deco2/cut.py`）：一般 z1_46 z1_53 z2_00 01 02 04 05 06 12 31 53 54 56 66 z5_50 z6_16 z7_25 z7_53 z7_54（index.html `DECO2I` ?v=9）、豪宅 rt_11 熊熊擺飾（mansion.js `TBL2` ?v=12、D.AR）。水晶球、玻璃罩照原本半透明。沒改名。
 - ✅ v7.22（12/14）：燈具 60 件換島主新圖（原圖 tools/lamp2/sheet_a～c.png，`python3 tools/lamp2/cut.py`）：一般 51 件（t_lamp n_pawlamp n_lava mushlamp pumpkin m_mlamp k_lantern v_lantern z1_15…z7_36，index.html `LAMP2I` ?v=8）、豪宅 mp_09 繽紛落地燈＋lp_01～08 落地燈（mansion.js `TBL2` ?v=12、D.AR）。款式跟名字都一樣，沒改名。霓虹燈（z7_30～32）中間透明、光暈拿掉。
 - ✅ v7.21（12/14）：地毯 40 件換島主新圖（原圖 tools/rug2/sheet_a／b.png，`python3 tools/rug2/cut.py`）：一般 blanket g_pawmat m_pawmat z4_61～66（index.html `RUG2I` ?v=7）、豪宅 rug_01 02 03 05 06 07 08 10～19 21～26 28～35（mansion.js `TBL2` ?v=12、D.AR）。sheet_b 有兩對地毯邊緣黏在一起：門檻 250＋照最近的主體分＋rug_26／rug_14 頂端照顏色清掉。綠棋盤格 rug_04／rug_12 很像，這次換的是 rug_12（rug_04 沒動）。
 - ✅ v7.20（12/14）：睡窩 19 件換島主新圖（原圖 tools/bed2/sheet_a.png，`python3 tools/bed2/cut.py`）：一般 r_catbed z3_51 z4_10～13 z4_15 z4_16（index.html `BED2I` ?v=6，在 PET2 之後所以 z3_51 也是 v6）、豪宅 pbd_01～09 ba_17 ba_18（mansion.js `TBL2` ?v=12、D.AR）。毛孩躺的位置照新圖重量：`PBY`、`CAVE`。島主同一次又傳了桌椅第三批（跟 v7.17 一樣的圖），沒重做。
