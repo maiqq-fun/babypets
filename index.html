@@ -743,7 +743,9 @@ html,body,button,.island,.imap,.logo{touch-action:manipulation}
 .islelist .frow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}.islelist .frow button{flex:none}.islet{font-style:normal;font-size:11px;background:#9fd8f0;color:#fff;border-radius:8px;padding:0 6px}
 .xchave{display:block;margin-top:3px;font-size:11px;font-weight:800;color:#3d9a5b}.xchave.none{color:#c0506e}
 .islenote{position:absolute;transform:translate(-50%,-50%);background:rgba(255,250,240,.92);border-radius:16px;padding:8px 14px;font-weight:800;color:#7a4a2a;font-size:clamp(12px,3.4vw,15px);white-space:nowrap}
-.rankb img{width:72%;height:72%;object-fit:contain}
+.rankb img{width:72%;height:72%;object-fit:contain}.plbtn{font-size:22px;line-height:1}
+.plgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}.plc{background:#fff8ef;border-radius:12px;padding:6px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1px}.plc img{width:44px;height:44px;object-fit:contain}.plc b{font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.plc small{font-size:11px;color:var(--soft)}.plc.z{opacity:.55}.plc .plh{font-size:12px}
+.plbd{display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto}.plrow{display:flex;gap:10px;background:#fff8ef;border-radius:12px;padding:8px}.plpet{width:76px;flex:none;display:flex;flex-direction:column;align-items:center;text-align:center}.plpet img{width:48px;height:48px;object-fit:contain}.plpet b{font-size:13px}.plpet small{font-size:10px;color:var(--soft)}.plppl{flex:1;display:flex;flex-direction:column;gap:3px;justify-content:center}.plppl>div{display:flex;justify-content:space-between;gap:6px;font-size:13px}.plppl>div.me{font-weight:700}.plppl em{font-size:12px;color:var(--soft)}
 .onpill{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--wood);background:rgba(255,250,238,.94);border-radius:999px;padding:5px 11px;font-size:13px;color:#4f7a3a;font-weight:bold;box-shadow:0 2px 0 rgba(0,0,0,.12)}
 .ondot{display:inline-block;width:9px;height:9px;border-radius:50%;border:1.5px solid #b9a58c;background:transparent;vertical-align:1px;flex:none}
 .ondot.on{background:#46c35a;border-color:#2f9a42;box-shadow:0 0 0 2px rgba(70,195,90,.25)}
@@ -2666,8 +2668,8 @@ function onlineSheet(){const L=(DB.online||[]).slice();if(DB.me&&myHouse()&&!L.s
   openModal(`<h3>🟢 ${L.length} 人在島上</h3><p class="lead">3 分鐘內有打開毛很多的人</p>
     ${L.map(o=>`<div class="frow"><span>${onDot(o.id)} ${esc(nickOf(o.id))}${o.id===(DB.me&&DB.me.id)?'（我）':''} ${lvTag(o.id)}</span><span class="ago">${esc(o.id===(DB.me&&DB.me.id)?(curWhere()==='island'?'在島上逛逛':whereText({id:o.id,where:curWhere()})):whereText(o))}</span></div>`).join('')}
     <div class="row2"><button data-close>關閉</button></div>`)}
-function updOnline(){let r=$('#irow2');if(!r){r=document.createElement('div');r.id='irow2';r.className='irow2';r.innerHTML=`<button class="circle rankb noic" id="rankb" aria-label="排行榜"><img src="assets/icon_rank.webp?v=622" alt="" onerror="this.replaceWith('🏆')"></button><button class="circle rankb noic" id="isleb" aria-label="外島"><img src="assets/icon_island.webp?v=622" alt=""></button><button class="circle rankb qquick noic" id="qbI" aria-label="委託板"><img src="assets/icon_tasks.webp?v=622" alt=""><span class="badge" id="qbIn"></span></button><button class="onpill noic" id="onpill"></button>`;$('#icol').appendChild(r);
-    $('#rankb').onclick=()=>{sfx&&sfx('tap');rankSheet()};$('#isleb').onclick=()=>goIsle(ISLE==='out'?'main':'out');$('#qbI').onclick=()=>questBoard();qQuick();$('#onpill').onclick=onlineSheet}
+function updOnline(){let r=$('#irow2');if(!r){r=document.createElement('div');r.id='irow2';r.className='irow2';r.innerHTML=`<button class="circle rankb noic" id="rankb" aria-label="排行榜"><img src="assets/icon_rank.webp?v=622" alt="" onerror="this.replaceWith('🏆')"></button><button class="circle rankb noic" id="isleb" aria-label="外島"><img src="assets/icon_island.webp?v=622" alt=""></button><button class="circle rankb qquick noic" id="qbI" aria-label="委託板"><img src="assets/icon_tasks.webp?v=622" alt=""><span class="badge" id="qbIn"></span></button><button class="circle rankb noic plbtn" id="plI" aria-label="感情總表">💕</button><button class="onpill noic" id="onpill"></button>`;$('#icol').appendChild(r);
+    $('#rankb').onclick=()=>{sfx&&sfx('tap');rankSheet()};$('#isleb').onclick=()=>goIsle(ISLE==='out'?'main':'out');$('#qbI').onclick=()=>questBoard();$('#plI').onclick=()=>{sfx&&sfx('tap');plBoard()};qQuick();$('#onpill').onclick=onlineSheet}
   const n=ONSET().size,pl=$('#onpill');pl.style.display=ONLINE&&n?'':'none';pl.innerHTML=`<i class="ondot on"></i>${n} 人在島上`;r.classList.toggle('hidden',picking);updStarBtn();updAdminBadge()}
 // ---------- 🔑 改轉移碼 ----------
 // ---------- 🔔 推播通知（OneSignal） ----------
@@ -4357,7 +4359,7 @@ function hsrc(n,p){if(+n>=1001&&+n<1001+MH_LOOK0.length)return `assets/mh_${MH_L
 const FAV_SP=v=>String(v||'').split(/[、,，\s]+/).filter(Boolean);
 function applyCatalog(){
   (CAT.styles||[]).forEach(x=>{STYLE_NAMES[x.n]=x.name;STYLE_IMG[x.n]=x.img||{};if(x.off)STYLE_OFF.add(+x.n);else STYLE_OFF.delete(+x.n)});
-  (CAT.items||[]).forEach(x=>{ITEMS[x.id]=Object.assign(ITEMS[x.id]||{},{name:x.name,emo:'',kind:x.kind==='toy'?'toy':'treat',price:+x.price||0,fav:x.fav?FAV_SP(x.fav):undefined,limited:!!x.limited,img:CUST_IMG[x.name]||x.img,off:!!x.off,custom:1})});if(DB&&DB.cats&&typeof applyCats==='function')applyCats(DB.cats)}
+  (CAT.items||[]).forEach(x=>{ITEMS[x.id]=Object.assign(ITEMS[x.id]||{},{name:x.name,emo:'',kind:x.kind==='toy'?'toy':'treat',price:+x.price||0,fav:x.fav?FAV_SP(x.fav):undefined,limited:!!x.limited,img:CUST_IMG[x.name]||x.img,off:!!x.off,custom:1})});if(typeof unLimit==='function')unLimit();if(DB&&DB.cats&&typeof applyCats==='function')applyCats(DB.cats)}
 applyCatalog();
 let catLoading=false;
 async function loadCatalog(ver){if(catLoading||!ONLINE)return;catLoading=true;try{const c=await api('getCatalog',{});CAT={ver:+c.ver||+ver||0,styles:c.styles||[],items:c.items||[]};try{localStorage.setItem(OKEY+'_cat',JSON.stringify(CAT))}catch(e){}applyCatalog();rerender()}catch(e){}finally{catLoading=false}}
@@ -4377,6 +4379,19 @@ const PL_LV=[5,15,35,60,100],PL_DAY=10,PL_RW=[100,200,300,500,1000],PL_NM=['剛�
 const plPts=id=>+((DB.game&&DB.game.pl||{})[id])||0,plLv=id=>PL_LV.filter(t=>plPts(id)>=t).length;
 function plHearts(id){const lv=plLv(id);return '<span class="plh">'+'♥'.repeat(lv)+'<i>'+'♡'.repeat(5-lv)+'</i></span>'}
 function plLine(p){if(!DB.me||!p)return '';const lv=plLv(p.id),n=plPts(p.id);return `<span class="pll">你們的感情 ${plHearts(p.id)} <small>${PL_NM[lv]}${lv<5?`・${n}/${PL_LV[lv]}`:''}</small></span>`}
+// v7.38：💕 感情一覽（抽卡券頁＝我跟每隻毛孩；小島按鈕＝每隻毛孩跟每個人，別人的點數要後端 v127 的 players.pl）
+const plLvN=n=>PL_LV.filter(t=>n>=t).length,plH=n=>{const lv=plLvN(n);return '<span class="plh">'+'♥'.repeat(lv)+'<i>'+'♡'.repeat(5-lv)+'</i></span>'};
+const plPets=()=>(DB.pets||[]).filter(p=>p&&p.id&&p.name&&!p.gone);
+const plImg=p=>`<img src="${petHead(p)}" alt="" onerror="this.onerror=null;this.src='${defHead(p.species)}'">`;
+function plMineHTML(){const L=plPets().map(p=>[p,plPts(p.id)]).sort((a,b)=>b[1]-a[1]||String(a[0].name).localeCompare(b[0].name));if(!L.length)return '';
+  return `<div class="sec"><h4>💕 我跟毛孩的感情</h4><div class="plgrid">${L.map(([p,n])=>`<div class="plc${n?'':' z'}">${plImg(p)}<b>${esc(p.name)}</b>${plH(n)}<small>${PL_NM[plLvN(n)]}</small></div>`).join('')}</div><div class="hint">摸摸、餵飯、給零食、洗澡都會加感情，每隻每天最多 +${PL_DAY}</div></div>`}
+function plBoard(){if(!needMe())return;const P=(DB.players||[]).filter(x=>x&&x.nick),me=DB.me.id,hn=id=>{const h=house(id);return h?h.name:''};
+  const ptsOf=(x,pid)=>x.id===me?plPts(pid):+((x.pl||{})[pid])||0;
+  const L=plPets().map(p=>{const R=P.map(x=>[x,ptsOf(x,p.id)]).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]);return {p,R,t:R.reduce((a,r)=>a+r[1],0)}}).sort((a,b)=>b.t-a.t);
+  const noData=!P.some(x=>x.id!==me&&x.pl);
+  openModal(`<h3 style="text-align:center">💕 毛孩感情總表</h3><p class="lead" style="text-align:center">每隻毛孩跟島上每個人的感情</p>${noData?'<div class="hint" style="text-align:center">別人的感情要等小島更新完才看得到</div>':''}
+    <div class="plbd">${L.map(({p,R})=>`<div class="plrow"><div class="plpet">${plImg(p)}<b>${esc(p.name)}</b><small>${esc(hn(p.houseId))}</small></div><div class="plppl">${R.length?R.map(([x,n])=>`<div class="${x.id===me?'me':''}"><span>${esc(x.nick)}${x.id===me?'（我）':''}</span>${plH(n)}</div>`).join(''):'<em>還沒有人跟牠培養感情</em>'}</div></div>`).join('')}</div>
+    <div class="row2" style="margin-top:12px"><button data-close>關閉</button></div>`)}
 function plAdd(p,n){if(!DB.me||!DB.game||!p||!p.id)return;const g=DB.game,d=todayTW();g.pl=g.pl||{};if(!g.plD||g.plD.d!==d)g.plD={d,m:{}};const used=+g.plD.m[p.id]||0,add=Math.min(n,PL_DAY-used);if(add<=0)return;
   const lv0=plLv(p.id);g.plD.m[p.id]=used+add;g.pl[p.id]=plPts(p.id)+add;save();const lv=plLv(p.id);if(lv>lv0)setTimeout(()=>plUp(p,lv),1200)}
 function plUp(p,lv){const c=PL_RW[lv-1]||0;grant(0,c);save();try{updHud&&updHud()}catch(e){}sfx('fanfare');
@@ -4963,11 +4978,11 @@ function missionsSheet(){
   <div class="tk coin"><div><div style="font-size:13px;color:var(--soft)">我的金幣</div><div class="n">🪙 ${g.coins||0}</div></div><button id="toshop">🏪 去商店</button></div>
   <div class="howto"><p>💗 <b>怎麼升級</b>：在島上做任何事都會加愛心，集滿就升一級，送 1 張抽卡券＋🪙${LV_BONUS}</p>
     <p>🪙 <b>怎麼賺錢</b>：照顧毛孩、去別人家串門子、跟旅客聊天、做每日任務都會給金幣；路上的錢袋要快點撿！等級到了還可以蓋民宿、種菜賺更多</p>
-    <p>🎴 <b>卡包裡有</b>：零食、玩具、金幣、房間、配件、限定玩具</p></div>
+    <p>🎴 <b>卡包裡有</b>：零食、玩具、金幣、房間、配件</p></div>
   <details class="earn"><summary>看詳細獎勵</summary><div class="frow"><span>每日簽到</span><span>見簽到卡・連續 7 天送抽卡券</span></div>${Object.values(REW).map(e=>`<div class="frow"><span>${e.n}</span><span>${e.x?`+${e.x} 💗`:''}${e.c?` +${e.c} 🪙`:''}${e.cap?`・前 ${e.cap} 次`:''}${e.cap&&e.after&&(e.after.x||e.after.c)?`<small class="aft">之後 ${e.after.x?`+${e.after.x} 💗`:''}${e.after.c?` +${e.after.c} 🪙`:''}</small>`:e.cap?'<small class="aft">之後沒有</small>':''}</span></div>`).join('')}</details>
   <div class="sec"><h4>🎴 卡包裡有什麼</h4>
     <div class="frow"><span>🍤 零食包（隨機 3 個）</span><span>35%</span></div><div class="frow"><span>🧸 玩具</span><span>23%</span></div><div class="frow"><span>💰 金幣（🪙100～2000）</span><span>15%</span></div>
-    <div class="frow"><span>🏠 房間（不會重複）</span><span>12%</span></div><div class="frow"><span>👗 配件</span><span>10%</span></div><div class="frow"><span>✨ 限定玩具（商店不賣）</span><span>4%</span></div>
+    <div class="frow"><span>🏠 房間（不會重複）</span><span>12%</span></div><div class="frow"><span>👗 配件</span><span>10%</span></div>
     </div>
   ${h&&isMH?`<div class="sec"><h4>🏰 ${esc(h.name)}・豪宅</h4><details class="earn"><summary>🏠 房間收藏（${CARDS.filter(c=>c.r!=='H'&&own.has(c.id)).length} / ${CARDS.filter(c=>c.r!=='H'&&!c.off).length}）・換回一般房子可使用</summary>`:''}
   ${h?`<div class="sec"${isMH?' style="margin:0;border:0;padding:0;background:none;box-shadow:none"':''}>${isMH?'':`<h4>🏠 ${esc(h.name)}・房間收藏<span>${CARDS.filter(c=>c.r!=='H'&&own.has(c.id)).length} / ${CARDS.filter(c=>c.r!=='H'&&!c.off).length}</span></h4>`}
@@ -4975,7 +4990,8 @@ function missionsSheet(){
   ${CARDS.filter(c=>(c.r!=='H'&&!c.off)||own.has(c.id)).map(c=>{const o=own.has(c.id);return `<div class="mini ${o?'':'locked'}" style="--rc:${RAR[c.r].color}" title="${o?c.name:'未收集'}"><div class="art">${cardArt(c)}</div>${o?'':'<span>？</span>'}</div>`}).join('')}</div>
   <div class="hint">外框：<span style="color:${RAR.N.color}">■ 普通</span>　<span style="color:${RAR.R.color}">■ 稀有</span>　<span style="color:${RAR.SSR.color}">■ 超稀有</span>${CARDS.some(c=>c.r==='H'&&own.has(c.id))?`　<span style="color:${RAR.H.color}">■ 限定款</span>`:''}・${isMH?'豪宅不能用這些房間，換回一般房子就能在「⚙️ 家」換':'在「⚙️ 家」可以換房間'}</div></div>
   ${isMH?`</details>${isFamily(h.id)?'<div class="row2" style="margin-top:8px"><button id="mhdown">🏠 變回一般房子</button></div><div class="hint">豪宅專區的傢俱將無法使用，且下次要升級成豪宅要重新付費</div>':''}</div>`:''}
-  <div class="sec"><h4>✨ 限定玩具</h4><div class="shopgrid">${(HF=>Object.entries(ITEMS).filter(([,i])=>i.limited&&!i.honor&&i.kind==='toy').map(([id,i])=>`<div class="si ${bag()[id]||HF.has(id)?'':'locked2'}">${itemIcon(id,'big')}<div class="sn">${i.name}</div></div>`).join(''))(new Set(houseFigs(h)))}</div></div>`:''}
+`:''}
+  ${DB.me?plMineHTML():''}
   <div class="row2" style="margin-top:14px"><button data-close>關閉</button></div>`);
   $('#draw').onclick=()=>{closeModal();openPack()};
   $('#toshop').onclick=()=>shopSheet();if($('#mhdown'))$('#mhdown').onclick=()=>MH.downSheet();
@@ -4985,8 +5001,8 @@ function mhfPick(){const L=Object.keys(ITEMS).filter(id=>{const it=ITEMS[id];ret
 function rollPack(h){
   const g=DB.game,own=owned(h.id),left=h.mh?[]:CARDS.filter(c=>c.r!=='H'&&!c.off&&!bgOff(c.id)&&!own.has(c.id));g.pity=(g.pity||0)+1;   // v4.30：豪宅的家抽不到房間背景
   let type;
-  if(g.pity>=10)type=h.mh&&mhfPick()?'mhf':left.length?'room':'limited';
-  else{const w={treat:42,toy:28,room:left.length?6:0,mhf:h.mh&&mhfPick()?15:0,limited:5,acc:accLeft(h.id).length?12:0,coin:18,cab:hasShow(h)?10:0};let x=Math.random()*Object.values(w).reduce((a,b)=>a+b,0);for(const k in w){if((x-=w[k])<0){type=k;break}}}
+  if(g.pity>=10)type=h.mh&&mhfPick()?'mhf':left.length?'room':'coin';
+  else{const w={treat:42,toy:28,room:left.length?6:0,mhf:h.mh&&mhfPick()?15:0,limited:0,acc:accLeft(h.id).length?12:0,coin:18,cab:hasShow(h)?10:0};let x=Math.random()*Object.values(w).reduce((a,b)=>a+b,0);for(const k in w){if((x-=w[k])<0){type=k;break}}}
   if(type==='coin'){const r=Math.random(),pick=a=>a[Math.floor(Math.random()*a.length)];   // v2.14：卡包抽到金幣 100～2000
     return {type,amt:r<.017?2000:r<.083?pick([1000,1200,1500]):r<.306?pick([400,500,600,800]):pick([100,150,200,300])}}
   if(type==='room'){g.pity=0;const avail=Object.keys(RAR).filter(r=>left.some(c=>c.r===r));let x=Math.random()*avail.reduce((a,r)=>a+RAR[r].w,0),r=avail[0];for(const k of avail){if((x-=RAR[k].w)<0){r=k;break}}
@@ -5340,7 +5356,7 @@ let restocking=false;
 async function shopRestockMaybe(){const s=house(SHOP_ID);if(!s||!DB.me||s.rday===todayTW()||restocking)return;if(ONLINE&&!myHouse())return;restocking=true;
   const pick=f=>{const ids=Object.keys(ITEMS).filter(id=>f(ITEMS[id])&&!ITEMS[id].off);return ids[Math.floor(Math.random()*ids.length)]},A=Object.keys(ACC);
   const items=[{t:'item',item:pick(it=>it.kind==='toy'&&!it.limited)},{t:'item',item:pick(it=>!it.limited&&!it.bday)},Math.random()<.5?{t:'acc',item:A[Math.floor(Math.random()*A.length)]}:{t:'item',item:pick(it=>it.kind==='treat'&&!it.bday)}];
-  if(Math.random()<.1)items[1]={t:'item',item:pick(it=>it.limited)};
+  if(Math.random()<.1&&Object.values(ITEMS).some(it=>it.limited&&!it.off))items[1]={t:'item',item:pick(it=>it.limited)};
   try{const r=await call('shopRestock',{playerId:DB.me.id,items},true);if(r&&Array.isArray(r.stock)){s.stock=r.stock;s.rday=todayTW()}}catch(e){}finally{restocking=false}}
 // ---------- 買二手・賣東西 ----------
 let tradeTab='buy',sellSub='bag';
@@ -9046,6 +9062,7 @@ z7_66:{name:'星球吊飾',emo:'🧸',kind:'toy',price:70,sz:0.9,cat:'deco',an:'
   for(const a in A)A[a].split(' ').forEach(id=>{if(ITEMS[id])ITEMS[id].an=a});if(ITEMS.z1_06&&!ITEMS.z1_06.fxk)ITEMS.z1_06.fxk='notes'}
 // v4.13：家具細分（島主：地毯散在很多分類、家具太亂）
 // v7.10：島主重新去背的寵物用品 22 件（tools/pet2/cut.py 直接覆蓋圖檔）：換圖不換檔名＝加 ?v=3；cg_grasspad＝島主自己上架的「草地尿布盤」（自訂商品，照名字換圖 CUST_IMG）
+function unLimit(){Object.keys(ITEMS).forEach(id=>{const it=ITEMS[id];if(it&&it.limited&&it.kind==='toy'&&!it.honor&&!/^(lim_|car_|pool_)/.test(id)){it.limited=false;if(!(+it.price))it.price=500}})}unLimit();   // v7.38：限定玩具全部改成商店買（🪙500），島主的限定傢俱、泳池不動
 const PET2=['z6_54','z6_55','z6_56','z6_60','z6_61','z6_62','z6_64','z6_65','z6_67','z3_51','z3_52','z3_53','z3_56','z3_61','z3_62','z4_20','z4_21','z6_11','z6_32','z6_36'],CUST_IMG={'草地尿布盤':'assets/item_cg_grasspad.webp?v=3'};
 PET2.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=3'});
 const PET3=['c_cubehouse','c_post','z3_53','z4_14','z4_20','z4_22','z4_23','z4_24','z4_25','z4_26','z6_35','z6_36'];PET3.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=4'});
@@ -9927,7 +9944,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v7.37';
+const APP_VER='v7.38';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -9948,7 +9965,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
     if($('#centerv')){if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900){const b=$('#cback');if(b)b.click()}return}
     if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900&&home&&!SHOPED&&$('#home')&&!$('#home').classList.contains('edit')){const b=$('#back');if(b)b.click()}},{passive:true,capture:true})})();
 </script>
-<script src="mansion.js?v=7.37">
+<script src="mansion.js?v=7.38">
 </script>
 </body>
 </html>
