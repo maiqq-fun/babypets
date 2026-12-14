@@ -35,6 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- ✅ v7.12（12/14）：寵物用品第二批 12 件換島主重新做的圖（原圖 tools/pet3/sheet_a.png，`python3 tools/pet3/cut.py` 直接覆蓋；洞／縫照原本透明度不硬填）：c_cubehouse c_post z3_53 z4_14 z4_20 z4_22～26 z6_35 z6_36，`PET3` 加 ?v=4（PET2 裡的 z3_53 z4_20 z6_36 被蓋成 v4）。款式都跟名字一樣沒改名。貓跳台新圖平台位置重量 mansion.js `TREES`（z4_20 23 24 25 26）。島主說還有很多批要換：照這個做法，直接上傳不用問。
 - ✅ v7.11（12/14）：島主選 A＝拿掉心情條：毛孩選單（petMenu）、身分證（idCard）、豪宅毛孩選單（mansion.js petTap）不再顯示 💛 心情。`mood()` 還在，只拿來算生氣臉（<20）。mansion.js?v=7.11。
 - ✅ v7.10（12/14）：島主重新去背的寵物用品 22 件直接覆蓋（原圖 tools/pet2/sheet_a／b.png，`python3 tools/pet2/cut.py`，照 sofa2 做法）：z6_54 55 56 60 61 62 64 65 67、z3_51 52 53 55 56 61 62、z4_20 21、z6_11 32 36，`PET2` 加 ?v=3；島主自己上架的自訂商品「草地尿布盤」（後端目錄 ci…）照名字換圖 `CUST_IMG`→assets/item_cg_grasspad.webp（applyCatalog 套用後會再跑 applyCats）。改名：z3_51 粉紅貓砂盆→粉紅貓掌睡窩（新圖是床，catFix2 自動到睡窩、不再當貓砂盆）、z3_52 藍色尿布墊→雪花涼感墊。原本都在下架：`pet2Fix()`（島主登入過後台的手機開遊戲時跑一次，localStorage mhd_pet2fix）把下架的改回原本分類、草地尿布盤放寵物用品。
 - ✅ v7.09（12/14 上線 PR #477，後端 v123 島主已部署；原分支 claude/petlove-1797257672，**等島主部署後端 v123 才合併**）＋後端 v123（已合併 main PR #476）：①🍤 零食改成每個玩家每隻毛孩每天 3 個（後端 pets.treatBy＝{d,m:{玩家id:個數}}；前端 `treatsToday`／`treatMine`；NPC 毛孩本來就是每人一份 NPS）。p.treatN 照舊是這隻今天總共吃幾個（心情用）。②💗 玩家跟毛孩的感情（純前端，存 DB.game.pl＝{毛孩id:點數}、今天加了多少 DB.game.plD）：摸摸 +1（doPat 30 秒算一次）、零食 +2／最愛 +3、餵飯 +2（feedNow 的 fed）、洗澡 +3（bathCall）；每隻每天最多 `PL_DAY` 10；等級 `PL_LV` [5,15,35,60,100]、名稱 `PL_NM`、升級謝禮 `PL_RW` 🪙100／200／300／500／1000（`plUp` 跳視窗）。顯示：毛孩選單（一般家、豪宅 mansion.js）、身分證 `plLine`。NPC、外島毛孩都算。③舞池尋寶「門票」字改「一局」。④心情指標：島主說不懂意義（現在只拿來算生氣臉 <20），等島主選要怎麼改。
