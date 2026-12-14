@@ -2173,7 +2173,7 @@ function seed(){
     game:{coins:30,tickets:1,prog:{poop:8,note:3,feed:4,weight:2},noteDay:['',0],feedAt:{},weightDay:''},owned:{},nextNo:no};
 }
 // v1.82：舊資料、從小島拿回來的遊戲資料可能少欄位（例如 noteDay、feedAt），補齊才不會在別人家貼便利貼、餵飯時出錯
-function fixGame(g){g=g&&typeof g==='object'?g:{};const e=emptyGame();Object.keys(e).forEach(k=>{if(g[k]==null)g[k]=e[k]});if(typeof g.prog!=='object')g.prog={};Object.keys(e.prog).forEach(k=>{if(g.prog[k]==null)g.prog[k]=0});if(!Array.isArray(g.noteDay))g.noteDay=['',0];if(typeof g.feedAt!=='object')g.feedAt={};if(typeof g.bag!=='object')g.bag={};if(!g.bunkV){let n=0;['bf_04','bp_04'].forEach(k=>{n+=Math.max(0,+g.bag[k]||0);delete g.bag[k]});g.bunkV=1;if(n>0){g.coins=(+g.coins||0)+300*n;g.bunkMsg=n;setTimeout(bunkPop,4000)}}return g}
+function fixGame(g){g=g&&typeof g==='object'?g:{};const e=emptyGame();Object.keys(e).forEach(k=>{if(g[k]==null)g[k]=e[k]});if(typeof g.prog!=='object')g.prog={};Object.keys(e.prog).forEach(k=>{if(g.prog[k]==null)g.prog[k]=0});if(!Array.isArray(g.noteDay))g.noteDay=['',0];if(typeof g.feedAt!=='object')g.feedAt={};if(typeof g.bag!=='object')g.bag={};if(!g.mouseV){['z3_55','z6_63'].forEach(k=>{const n=Math.max(0,+g.bag[k]||0);if(n)g.bag.n_mouse=(+g.bag.n_mouse||0)+n;delete g.bag[k]});g.mouseV=1}if(!g.bunkV){let n=0;['bf_04','bp_04'].forEach(k=>{n+=Math.max(0,+g.bag[k]||0);delete g.bag[k]});g.bunkV=1;if(n>0){g.coins=(+g.coins||0)+300*n;g.bunkMsg=n;setTimeout(bunkPop,4000)}}return g}
 function bunkPop(){const g=typeof DB!=='undefined'&&DB&&DB.game;if(!g||!g.bunkMsg)return;if(typeof topPop!=='function'||!document.body)return setTimeout(bunkPop,2000);const n=g.bunkMsg;delete g.bunkMsg;save();updHud&&updHud();topPop(`雙層床有瑕疵先撤下來了，背包裡的 ${n} 張已經收走，退你 🪙${n*300}`)}
 function emptyGame(){return {coins:0,tickets:1,prog:{poop:0,note:0,feed:0,weight:0,treat:0,gift:0},bag:{},noteDay:['',0],feedAt:{},weightDay:''}}
 function load(){
@@ -4434,7 +4434,7 @@ const CO_FIX=/^(cab_|wsh_|wfr_|wcb_|bw[fwd]_|st_)/;   // 豪宅特殊物件（�
 function applyCats(m){if(!m||typeof m!=='object')return;DB.cats=m;
   const back=(it,o)=>{it.cat=o.c;it.msub=o.s;it.off=o.o;it.mho=o.m;it.price=o.p;it.wdeco=o.w;it.limited=o.l;it.hid=o.h};
   Object.keys(CAT0).forEach(id=>{if(!(id in m)){const it=ITEMS[id];if(it)back(it,CAT0[id]);delete CAT0[id]}});
-  Object.keys(m).forEach(id=>{const it=ITEMS[id];if(!it)return;if(!CAT0[id])CAT0[id]={c:it.cat,s:it.msub,o:it.off,m:it.mho,p:it.price,w:it.wdeco,l:it.limited,h:it.hid};const o=CAT0[id],v=String(m[id]||'');back(it,o);
+  Object.keys(m).forEach(id=>{const it=ITEMS[id];if(!it||it.gone)return;if(!CAT0[id])CAT0[id]={c:it.cat,s:it.msub,o:it.off,m:it.mho,p:it.price,w:it.wdeco,l:it.limited,h:it.hid};const o=CAT0[id],v=String(m[id]||'');back(it,o);
     if(v==='hid'){it.off=1;it.hid=1}else if(v)it.hid=0;
     if(v==='off'||v==='hid')it.off=1;
     else if(v.startsWith('m:')){const sb=v.slice(2);it.off=0;if(!(sb==='wdeco'&&o.w)){it.wdeco=0;it.msub=sb;it.mho=1}}
@@ -8844,7 +8844,7 @@ z3_51:{name:'粉紅貓掌睡窩',emo:'🧸',kind:'toy',price:50,sz:1.0,cat:'pet'
 z3_52:{name:'雪花涼感墊',emo:'🧸',kind:'toy',price:30,sz:1.0,cat:'pet',nw:1},
 z3_53:{name:'貓草罐',emo:'🧸',kind:'toy',price:40,sz:0.8,cat:'pet',nw:1},
 z3_54:{name:'藍色魚玩具',emo:'🧸',kind:'toy',price:30,sz:0.8,cat:'pet',nw:1},
-z3_55:{name:'小老鼠玩具',emo:'🧸',kind:'toy',price:30,sz:0.8,cat:'pet',nw:1},
+z3_55:{name:'小老鼠玩具',off:1,gone:1,emo:'🧸',kind:'toy',price:30,sz:0.8,cat:'pet',nw:1},
 z3_56:{name:'粉紅逗貓棒',emo:'🧸',kind:'toy',price:30,sz:0.9,cat:'pet',nw:1},
 z3_61:{name:'彩色麻花繩',emo:'🧸',kind:'toy',price:30,sz:0.8,cat:'pet',nw:1,img:'assets/item_z3_61.webp?v=2'},
 z3_62:{name:'肉球刺刺球',emo:'🧸',kind:'toy',price:30,sz:0.8,cat:'pet',nw:1},
@@ -8993,7 +8993,7 @@ z6_56:{name:'綠色尿布墊',emo:'🧸',kind:'toy',price:30,sz:1.0,cat:'pet',nw
 z6_60:{name:'貓臉零食罐',emo:'🧸',kind:'toy',price:40,sz:0.8,cat:'pet',nw:1},
 z6_61:{name:'紫羽逗貓棒',emo:'🧸',kind:'toy',price:30,sz:0.9,cat:'pet',nw:1},
 z6_62:{name:'斑點魚玩具',emo:'🧸',kind:'toy',price:30,sz:0.8,cat:'pet',nw:1},
-z6_63:{name:'粉紅小鼠',emo:'🧸',kind:'toy',price:30,sz:0.8,cat:'pet',nw:1},
+z6_63:{name:'粉紅小鼠',off:1,gone:1,emo:'🧸',kind:'toy',price:30,sz:0.8,cat:'pet',nw:1},
 z6_64:{name:'骨頭咬咬',emo:'🧸',kind:'toy',price:30,sz:0.8,cat:'pet',nw:1},
 z6_65:{name:'肉球飛盤',emo:'🧸',kind:'toy',price:30,sz:0.8,cat:'pet',nw:1},
 z6_66:{name:'白羽毛球',emo:'🧸',kind:'toy',price:30,sz:0.7,cat:'hobby',nw:1},
@@ -9039,7 +9039,7 @@ z7_66:{name:'星球吊飾',emo:'🧸',kind:'toy',price:70,sz:0.9,cat:'deco',an:'
   for(const a in A)A[a].split(' ').forEach(id=>{if(ITEMS[id])ITEMS[id].an=a});if(ITEMS.z1_06&&!ITEMS.z1_06.fxk)ITEMS.z1_06.fxk='notes'}
 // v4.13：家具細分（島主：地毯散在很多分類、家具太亂）
 // v7.10：島主重新去背的寵物用品 22 件（tools/pet2/cut.py 直接覆蓋圖檔）：換圖不換檔名＝加 ?v=3；cg_grasspad＝島主自己上架的「草地尿布盤」（自訂商品，照名字換圖 CUST_IMG）
-const PET2=['z6_54','z6_55','z6_56','z6_60','z6_61','z6_62','z6_64','z6_65','z6_67','z3_51','z3_52','z3_53','z3_55','z3_56','z3_61','z3_62','z4_20','z4_21','z6_11','z6_32','z6_36'],CUST_IMG={'草地尿布盤':'assets/item_cg_grasspad.webp?v=3'};
+const PET2=['z6_54','z6_55','z6_56','z6_60','z6_61','z6_62','z6_64','z6_65','z6_67','z3_51','z3_52','z3_53','z3_56','z3_61','z3_62','z4_20','z4_21','z6_11','z6_32','z6_36'],CUST_IMG={'草地尿布盤':'assets/item_cg_grasspad.webp?v=3'};
 PET2.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=3'});
 const PET3=['c_cubehouse','c_post','z3_53','z4_14','z4_20','z4_22','z4_23','z4_24','z4_25','z4_26','z6_35','z6_36'];PET3.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=4'});
 const TBL2I=['swing','cocoa','m_vanity','z4_30','z4_31','z4_32','z4_33','z4_34','z4_35','z4_36'];

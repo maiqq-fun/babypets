@@ -35,7 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
-- ⏳ v7.34（分支 claude/bunkbed-*，等島主部署後端 v124 才合併）：雙層床 bf_04／bp_04 撤掉（島主說有瑕疵）：MH_GEN、豪宅加東西「臥室」、夢幻雲朵套組拿掉；fixGame 一次性（g.bunkV）把背包裡的收走、每張退 🪙300、topPop 通知。後端 bunkFix_（island.bunkV）收走擺在家裡的、寄信每張退 🪙300。
+- ⏳ v7.34（分支 claude/bunkbed-*，等島主部署後端 v125（含 v124）才合併）：雙層床 bf_04／bp_04 撤掉（島主說有瑕疵）：MH_GEN、豪宅加東西「臥室」、夢幻雲朵套組拿掉；fixGame 一次性（g.bunkV）把背包裡的收走、每張退 🪙300、topPop 通知。後端 bunkFix_（island.bunkV）收走擺在家裡的、寄信每張退 🪙300。；另外三隻老鼠合併：z3_55 小老鼠玩具、z6_63 粉紅小鼠下架（ITEMS 加 off:1,gone:1，applyCats 跳過 gone），背包裡的換成 n_mouse 小老鼠玩偶（g.mouseV），家裡擺的由後端 v125 mouseFix_ 換
 - v7.33 掛牆時鐘重切 19 件（tools/clock2）：mh clk_01..15、17、18 進 TBL2；一般物品 z7_40 肉球時鐘、z7_41 小花時鐘用 CLK2I ?v=13（clk_16 不在這批）
 - v7.32 掛牆擺飾重切 18 件（tools/wallx）：mh nb_35、wd_01..04、pend_11 進 TBL2；一般物品 n_memoboard、z7_44/45/46/52/60..66 用 WALLXI ?v=13。wd_04 新圖變綠色 → 改名「綠色網格板」。島主多做的三幅畫（月夜山丘／格紋／鬱金香）先不用換
 - v7.31 壁燈 17 件＋吊燈 20 件重切（tools/lamp3；sc2_25..38、sconce_cap/flower/paw、pend_02..20（沒有 11）、pend_wa1/wa2，全是 mh、進 TBL2 ?v=12）
