@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v122
+ * 毛很多 babypets 後端・整理版 v123
+ * v123：🍤 零食改成每個玩家每隻毛孩每天 3 個（原本一隻毛孩每天全部人加起來 3 個）：pets 多一欄 treatBy。
  * v122：🎪 玩個毛排行榜總覽：彈珠台（pin）、毛起來吃（catch）加入每週排行（前三 🪙1000／750／500）；每個遊戲多記「全部」最高分（推幣機＝全部累積賺多少），新動作 arcRanks 一次給所有遊戲的本週／全部前 10 名＋總排行（每個遊戲第 1 名 10 點、第 2 名 8、第 3 名 6、第 4 名起每名少 1 點、最少 1 點，加起來；只看名次不給獎金）。舞池尋寶王改名舞池尋寶。
  * v121：島上排行榜（財神爺、鏟屎官、社牛里長伯、人氣王）獎金改成跟遊戲排行一樣 🪙1000／750／500（第一名照舊多 1 張抽卡券）。
  * v120：🎪 玩個毛：「整理毛毛櫃」改名「整貨王」；推幣機也有每週排行（mode 'push'＝本週累積賺多少金幣，每局結束加進去，前三名 🪙1000／750／500）。含 v119（島主還沒部署 v119，直接部署 v120 就好）。
@@ -1240,9 +1241,12 @@ const ACTIONS = {
   treat(req) {
     const me = resident_(req), p = get_('pets', req.petId);
     if (!p) throw new Error('找不到這隻毛孩');
+    // v123：每個玩家每隻毛孩每天 3 個（treatBy＝{d:日期, m:{玩家id:個數}}）；treatN 照舊記這隻今天一共吃幾個（給心情算）
     const day = twDay_(), n = p.treatDay === day ? Number(p.treatN) || 0 : 0;
-    if (n >= TREAT_MAX_) throw new Error(`${p.name} 今天已經吃了 ${TREAT_MAX_} 個零食`);
-    p.treatDay = day; p.treatN = n + 1; put_('pets', p);
+    const tb = p.treatBy && typeof p.treatBy === 'object' && p.treatBy.d === day ? p.treatBy : { d: day, m: {} };
+    tb.m = tb.m || {}; const mine = Number(tb.m[me.id]) || 0;
+    if (mine >= TREAT_MAX_) throw new Error(`你今天已經請 ${p.name} 吃了 ${TREAT_MAX_} 個零食`);
+    tb.m[me.id] = mine + 1; p.treatBy = tb; p.treatDay = day; p.treatN = n + 1; put_('pets', p);
     feed_(`${me.nick} 請 ${p.name} 吃了 ${String(req.name || ITEM_NAMES_[req.item] || '零食').slice(0, 12)}`);
     addInbox_(guestOwner_(p.id, me.id));
     popAdd_(me.id, p.id, 2);
