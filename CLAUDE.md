@@ -35,6 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- ✅ v7.07（12/14）：沙發 29 件換島主重新去背的圖（原圖 tools/sofa2/sheet_a／b.png，`python3 tools/sofa2/cut.py` 直接覆蓋 assets/item_<id>／assets/mh/<id>.webp、更新 D.AR）：n_armchair sofa z4_00～06 fc／fm／fr／mp_06 fc／fm／fr_09 ub_03 uc_03 bn_01～05,07～09 rt_01～03。換圖不換檔名＝mansion.js `SOFA2` 加 ?v=11（img() 和 ITEMS.img）；mansion.js?v=7.07。
 - ✅ v7.06（12/14）：🍖 毛起來吃上線（`catchGame`，設定 `CT`）：照 airybrie 玩法（/home/user/maiqq-fun/airybrie）——自己的毛孩（`DB.game.ccp`，開頭「換一隻毛孩」）左右拖接零食（bone fish 10、stick can_b 15、can_y bag 20），便便 poo1～3 碰到就結束；愛心擋一次（最多 3）；技能 coins +500、chest +1000、star 10 倍、rain 零食雨、magnet 磁鐵、litter 不怕便便（shield 泡泡）、poorain 便便雨（GLOW 那幾種 25% 變大顆＝10 秒）；每 30 秒喘口氣 7 秒；巨大零食 10 倍分。一局 🪙100，獎品 arcPrize（PZ [2000,5000]，門檻是猜的），分數送 danceScore mode 'catch'。背景 assets/catch/bg.webp。沒有成就。測試 tools/catch/test.js。
 - ✅ v7.05（12/14）：整理商品分類新分頁「🔒 隱藏限定」（key 'hid'，不賣、抽卡抽不到＝it.off＋it.hid）：lim_／car_／pool_ 預設在這裡（`HIDF`，不用存後端）；其他東西也能搬進來（存 meta cats 'hid'，後端 v122 本來就收）。
 - ✅ v7.04（12/14）：整理商品分類看得到限定傢俱 10 件（lim_／car_，`LIMF`；原本 coIds 排除 limited），在「下架」分頁；搬到任何分類＝上架（applyCats 把 limited 拿掉、價錢 0 的給 `LIMF_P` 🪙1000；CAT0 多記 l，恢復時還原）。
