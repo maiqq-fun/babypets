@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v127
+ * 毛很多 babypets 後端・整理版 v129
+ * v129：💞 毛孩好朋友存到後端，大家看到一樣：毛孩多 pf（{對方毛孩id: 次數}）、pfT（最後一起玩的時間）、pfD（今天加了幾次）。新動作 petPlay {list:[[a,b,n],…]}（豪宅裡一起玩，前端整批送）；遛遛 walkPet 時跟那家每隻毛孩各 +2。每一對每天最多 +PF_DAY_（5）。含 v127（還沒部署 v127 的直接部署 v129 就好）。
  * v127：💕 getState 的 players 多帶 pl（每個人跟每隻毛孩的感情點數，只帶 >0 的），小島「感情總表」用。
  * v126：🔀 島主合併商品：新動作 adminMergeItems {from,to}：from 從此刪掉、只留 to；meta 'imerge'（{from: to}），getState 帶 imerge；所有家裡擺的（一般／民宿／豪宅）、玩家背包都換成 to（不退錢）。前端也會自己換背包、下架 from。
  * v125：🐭 三隻老鼠玩具合併成一隻：mouseFix_ 一次性把擺在家裡的 z3_55 小老鼠玩具、z6_63 粉紅小鼠改成 n_mouse 小老鼠玩偶（不退錢、直接換）。含 v124（還沒部署 v124 的直接部署 v125 就好）。
@@ -423,6 +424,20 @@ function roomsView_() { const m = get_('meta', 'rooms'); return m && Array.isArr
 const DECO_COST_ = 1000, DECO_DAYS_ = 30, DECO_QUEUE_ = 3;
 function starView_() { const m = get_('meta', 'star'); return m && Number(m.start) ? { start: Number(m.start), end: Number(m.end) || Number(m.start) + STAR_DAYS_ * DAY_ } : null; }
 function starOn_() { const v = starView_(), t = Date.now(); return !!(v && t >= v.start && t < v.end); }
+// v129：毛孩好朋友（兩邊都記；每一對每天最多 PF_DAY_）
+const PF_DAY_ = 5;
+function pfAdd_(p, q, n, now) {
+  if (!p || !q || p.id === q.id) return 0;
+  const d = twDay_(now), day = a => { if (!a.pfD || typeof a.pfD !== 'object' || a.pfD.d !== d) a.pfD = { d: d, m: {} }; return a.pfD; };
+  const used = Number(day(p).m[q.id]) || 0, add = Math.max(0, Math.min(n, PF_DAY_ - used));
+  if (!add) return 0;
+  [[p, q], [q, p]].forEach(([a, b]) => {
+    a.pf = a.pf && typeof a.pf === 'object' ? a.pf : {}; a.pf[b.id] = (Number(a.pf[b.id]) || 0) + add;
+    a.pfT = a.pfT && typeof a.pfT === 'object' ? a.pfT : {}; a.pfT[b.id] = now;
+    const D = day(a); D.m[b.id] = (Number(D.m[b.id]) || 0) + add;
+  });
+  return add;
+}
 function twDay_(t) { return Utilities.formatDate(t ? new Date(t) : new Date(), 'Asia/Taipei', 'yyyy-MM-dd'); }
 function twHour_(t) { return new Date((t || Date.now()) + TW_).getUTCHours(); }
 function isQuiet_(t) { const h = twHour_(t); return h >= 23 || h < 8; }
@@ -1299,11 +1314,25 @@ const ACTIONS = {
     all_('pets').filter(x => x.houseId === h.id).forEach(q => {
       fr.add(q.id);
       const f2 = new Set(Array.isArray(q.friends) ? q.friends : []);
-      if (!f2.has(p.id)) { f2.add(p.id); q.friends = [...f2]; put_('pets', q); }
+      let chg = pfAdd_(p, q, 2, now) > 0;   // v129：一起玩 +2
+      if (!f2.has(p.id)) { f2.add(p.id); q.friends = [...f2]; chg = true; }
+      if (chg) put_('pets', q);
     });
     p.friends = [...fr]; put_('pets', p);
     feed_(`${me.nick} 帶 ${p.name} 去 ${h.name} 玩 🐾`);
     return g;
+  },
+  petPlay(req) {   // v129：毛孩一起玩（豪宅裡打招呼、追逐、玩玩具、一起睡），前端整批送
+    mustPlayer_(req.playerId);
+    const now = Date.now(), P = {}, ch = {}, g = id => (P[id] = P[id] || get_('pets', String(id)));
+    (Array.isArray(req.list) ? req.list.slice(0, 30) : []).forEach(x => {
+      if (!Array.isArray(x)) return;
+      const p = g(x[0]), q = g(x[1]), n = Math.max(1, Math.min(3, Number(x[2]) || 1));
+      if (pfAdd_(p, q, n, now)) { ch[p.id] = 1; ch[q.id] = 1; }
+    });
+    const out = {};
+    Object.keys(ch).forEach(id => { put_('pets', P[id]); out[id] = P[id].pf; });
+    return { pf: out };
   },
   walkHome(req) {
     const me = mustPlayer_(req.playerId);
