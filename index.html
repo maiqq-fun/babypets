@@ -175,6 +175,7 @@ details summary{font-size:13px;color:var(--accent-d);cursor:pointer}
 .tent .zz i{position:absolute;font-style:normal;font-size:clamp(13px,3.8cqw,20px);opacity:0;animation:zz 3s linear infinite;color:#2a2420;font-family:"MH Round","Huninn","Arial Rounded MT Bold","PingFang TC",sans-serif;font-weight:900;-webkit-text-stroke:.05em #2a2420;paint-order:stroke fill;text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 4px #fff}
 .tent .zz i:nth-child(2){animation-delay:1s}.tent .zz i:nth-child(3){animation-delay:2s}
 @keyframes zz{0%{opacity:0;transform:translate(0,0) scale(.7)}20%{opacity:1}100%{opacity:0;transform:translate(22px,-40px) scale(1.3)}}
+.tent.hp>img:not(.tsp){visibility:hidden}.tent>img.tsp{position:absolute;left:50%;bottom:6%;translate:-50% 0;animation:breathe 3.2s ease-in-out infinite;transform-origin:50% 100%;filter:drop-shadow(0 4px 3px rgba(90,55,25,.25));pointer-events:none}.tent.hp .zz{left:62%;top:38%}
 .tent .flag{position:absolute;left:-4%;top:28%;width:28%;aspect-ratio:1;border-radius:50%;overflow:hidden;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .tent .flag img{width:100%;height:100%;object-fit:cover}
 .tent .nm{position:absolute;left:50%;bottom:-1.7em;transform:translateX(-50%);font-size:clamp(10px,2.6cqw,13px);background:rgba(255,250,238,.9);border-radius:999px;padding:0 8px;white-space:nowrap}
@@ -230,6 +231,9 @@ b.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff
 .tm button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:4px 7px;font-size:12px;white-space:nowrap}
 .tm button.x2{color:var(--danger)}
 .guide{background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 10px}
+.pmode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}.pmode button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 6px;border-radius:14px;background:#fff;border:2px solid var(--line);color:var(--ink,#79583F)}.pmode button small{font-size:11px;color:var(--soft,#A58A73)}.pmode button.on{background:#fff3df;border-color:#f0b35a;box-shadow:0 2px 0 #e8c48e}
+.pmexp{font-size:12px;line-height:1.55;color:var(--soft,#A58A73);background:#fffaf0;border-radius:12px;padding:6px 10px;margin-bottom:8px}.pmexp b{color:var(--ink,#79583F)}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/14px 14px;border-radius:14px;padding:8px}.pgrid span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;min-height:76px}.pgrid img{max-width:64px;max-height:56px;display:block}.pgrid i{display:block}.pgrid em{font-style:normal;font-size:10px;color:var(--soft,#A58A73);background:rgba(255,255,255,.85);border-radius:8px;padding:0 5px}.pgrid .pgempty{grid-column:1/-1;text-align:center;font-size:12px;color:var(--soft,#A58A73);padding:18px 0}.pgrid.busy{opacity:.5}.lgreen{margin-top:6px;font-size:12px;padding:4px 10px;border-radius:999px}
 .guide.warn{border-color:#f0b429;background:#fffaf0}
 .gstep{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:13px;flex-wrap:wrap}
 .gstep b{width:22px;height:22px;border-radius:50%;background:var(--cc,var(--accent));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:normal;font-size:12px;flex:none}
@@ -3582,7 +3586,7 @@ function renderFloor(){
     const bar='';   // v48：別人互動一次就解救，不用進度條
     el.innerHTML=`${jobTag(p.id)}<div class="body"><img src="${dm?r.di:petBody(p)}" alt=""><div class="shadow"></div>${dm?'':wearHTML(p)}</div><span class="nm">${r.guest?'🐾 ':''}${dm?'餓魔':''}${esc(p.name)}${!dm&&popKing(p.id)?'<span class="crownk">🏅</span>':''}</span>${bar}`;if(dm)el.classList.add('demon');
     const im=el.querySelector('img');r.ar=r.ar||1;im.onload=()=>{r.ar=im.naturalHeight/im.naturalWidth;placePet(r)};im.onerror=()=>{if(!im.dataset.fb&&!r.demon){im.dataset.fb=1;im.src=defBody(p.species)}};
-    el.onclick=e=>{e.stopPropagation();if(r.hdrag||Date.now()-(r.hdragEnd||0)<600)return;if(!r.demon||isFamily(home.id))doPat(r,p);petMenu(r,p)};r.el=el;hDragBind(r);f.appendChild(el);   // v1.83：點毛孩就直接摸摸，連點一直摸
+    el.onclick=e=>{e.stopPropagation();if(r.hdrag||Date.now()-(r.hdragEnd||0)<600)return;if(!r.demon||isFamily(home.id))doPat(r,p);petMenu(r,p)};r.el=el;r._pk2=null;r._pu=null;hDragBind(r);f.appendChild(el);   // v1.83：點毛孩就直接摸摸，連點一直摸
     const sp=tentSpot(p,i),tw=230*petScale(sp.y),te=document.createElement('div');te.className='tent';
     te.innerHTML=`<img src="assets/bed_${(Math.floor(hash01((p.houseId||'')+'bed')*6)+i)%6+1}.webp" alt="" onerror="this.src='assets/tent.webp'"><span class="zz">${[0,1,2].map(()=>`<i>Z</i>`).join('')}</span><span class="flag"><img src="${petHead(p)}" alt=""></span><span class="nm" id="tl_${r.id}"></span>`;
     Object.assign(te.style,hp(sp.x-tw/2,sp.y-tw*0.98),{width:(tw/RW*100)+'%',zIndex:Math.round(sp.y)});
@@ -3620,17 +3624,27 @@ let HK=0,HKt=0;function homeK(){const n=performance.now();if(n-HKt>1000||!HK){HK
 function placePet(r){
   if(!r.el)return;const p=pet(r.id);if(!p)return;
   if(r.sleep===undefined||Math.random()<0.01){const s=sleepState(p);const was=r.sleep;r.sleep=s;
-    if(was&&!s){r.x=r.tent.x+40;r.y=r.tent.y+20;startAnim(r,'pop');r.state='idle';r.until=performance.now()+1200}}
+    if(was&&!s){r.x=r.tent.x+40;r.y=r.tent.y+20;startAnim(r,'pop');r.pz={k:'stretch',u:performance.now()+2600};r.state='idle';r.until=performance.now()+1200}}
   const asleep=!!r.sleep;if(r.el._as!==asleep||(r.tentEl&&r.tentEl._as!==asleep)){r.el._as=asleep;if(r.tentEl)r.tentEl._as=asleep;r.el.style.display=asleep?'none':'';if(r.tentEl)r.tentEl.style.display=asleep?'':'none'}
+  const pc=r.demon?null:poseOf(p);
+  if(r.tentEl){const te=r.tentEl,on=!!pc;if(te._hp!==on||te._pu!==pc){te._hp=on;te._pu=pc;te.classList.toggle('hp',on);let si=te.querySelector('img.tsp');if(on&&!si){si=document.createElement('img');si.className='tsp';si.alt='';te.appendChild(si)}if(on){si.src=pc.u.sleep;si.style.width=(215/230*Math.sqrt(1.1/Math.min(1.8,Math.max(.6,pc.ar.stand)))*pc.w.sleep*100).toFixed(1)+'%'}}}
   if(asleep){const lb=$('#tl_'+r.id),tx=`${p.name}・${r.sleep.label} ${r.sleep.icon}`;if(lb&&lb.textContent!==tx)lb.textContent=tx;const ts=(r.hs||1)<0.995?`scale(${r.hs})`:'';if(r.tentEl&&r.tentEl._ts!==ts){r.tentEl._ts=ts;r.tentEl.style.transform=ts}return}
   if(r.demon){const want=r.state==='walk'?r.dw:r.di,im=r.el.querySelector('.body img');if(im&&r.dsrc!==want){r.dsrc=want;im.src=want}}
-  const hs=r.keepS!=null?r.keepS:(r.hs||1),s=petScale(r.y)*hs,w=215*s*Math.sqrt(1.1/Math.min(1.8,Math.max(.6,r.ar||1.1)));   // v2.58：照面積算，瘦高、寬扁的照片看起來一樣大
-  {const L=((r.x-w/2)/RW*100).toFixed(2)+'%',T=((r.y-w*(r.ar||1))/RH*100).toFixed(2)+'%',W=(w/RW*100).toFixed(2)+'%',Z=''+Math.round(r.y),key=L+T+W+Z;if(r.el._pk!==key){r.el._pk=key;Object.assign(r.el.style,{left:L,top:T,width:W,zIndex:Z})}}   // v3.94：值沒變就不寫，手機才不會每一格都重畫
+  const bd0=r._bd&&r._bd.isConnected?r._bd:(r._bd=r.el.querySelector('.body'));let pk=null;
+  if(pc){pk=hPoseKey(r,performance.now());if(r._pk2!==pk||r._pu!==pc){r._pk2=pk;r._pu=pc;if(bd0)poseSkin(bd0,pc,pk,bd0.querySelector(':scope>img'))}}else if(r._pu){r._pu=null;r._pk2=null;const im=bd0&&bd0.querySelector(':scope>img'),we=bd0&&bd0.querySelector(':scope>.wear');if(im)im.src=petBody(p);if(we)we.style.cssText=''}
+  const ar0=pc?pc.ar.stand:(r.ar||1.1),arK=pc?pc.ar[pk]:(r.ar||1),hs=r.keepS!=null?r.keepS:(r.hs||1),s=petScale(r.y)*hs,w=215*s*Math.sqrt(1.1/Math.min(1.8,Math.max(.6,ar0)))*(pc?pc.w[pk]||1:1);   // v2.58：照面積算，瘦高、寬扁的照片看起來一樣大
+  {const L=((r.x-w/2)/RW*100).toFixed(2)+'%',T=((r.y-w*arK)/RH*100).toFixed(2)+'%',W=(w/RW*100).toFixed(2)+'%',Z=''+Math.round(r.y),key=L+T+W+Z;if(r.el._pk!==key){r.el._pk=key;Object.assign(r.el.style,{left:L,top:T,width:W,zIndex:Z})}}   // v3.94：值沒變就不寫，手機才不會每一格都重畫
   let dy=r.state==='walk'?-Math.abs(Math.sin(r.hop))*(r.fast?20:14)*s:0,dx=0,sq=r.state==='happy'?1+Math.sin(r.hop*2)*0.06:1,sx=1,rot=r.fast?r.facing*8:0;
   let ctr=0;if(r.anim){const A=ACTS[r.anim.type],t=(performance.now()-r.anim.t0)/A.dur;if(t>=1)r.anim=null;else{const o=A.f(t);dy+=(o.dy||0)*s;dx+=(o.dx||0)*s;rot+=(o.rot||0)*r.facing;if(o.sq)sq=o.sq;if(o.sx)sx=o.sx;if(o.c)ctr=1}}
+  if(pc){rot=0;sq=1;sx=1;ctr=0;if(r.state==='walk')dy*=.35}
   const k=homeK(),bd=r._bd&&r._bd.isConnected?r._bd:(r._bd=r.el.querySelector('.body')),to=ctr?'50% 50%':'',tf=`translate(${(dx*k).toFixed(1)}px,${(dy*k).toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scaleX(${(r.facing*sq*sx).toFixed(3)}) scaleY(${(2-sq).toFixed(3)})`;
   if(bd._to!==to){bd._to=to;bd.style.transformOrigin=to}if(bd._tf!==tf){bd._tf=tf;bd.style.transform=tf}
 }
+// v7.73：一般的家活潑版用哪一張動作
+const HPOSE={flip:'jump',jump:'jump',pop:'jump',dodge:'jump',chase:'play',roll:'play',wiggle:'play',stretch:'stretch',droop:'lie',stomp:'stand'};
+function hPoseKey(r,now){if(r.state!==r._ps){r._ps=r.state;r.i0=now;r.rk=null}if(r.hdrag)return 'jump';const z=r.pz;if(z&&z.u>now)return z.k;
+  if(r.anim&&HPOSE[r.anim.type])return HPOSE[r.anim.type];if(r.state==='walk')return Math.floor(now/(r.fast?130:220))%2?'walk':'stand';if(r.ask)return 'sit';
+  if(r.state==='idle'&&now-r.i0>2200)return r.rk||(r.rk=Math.random()<.5?'sit':'lie');return 'stand'}
 function tick(now){
   const dt=Math.min(0.05,(now-last)/1000);last=now;
   home.pets.forEach(r=>{if(!r.el)return;const p=pet(r.id);if(!p)return;
@@ -3696,7 +3710,7 @@ function hIdle(r,p,now){if(placing||r.demon||r.guest&&!DB.me)return false;const 
     if(isHungry(p)&&!r.guest&&Math.random()<.7){startAnim(r,'droop');hfz(r,'sigh');petSay(r,null,hpick(['肚子餓了…','好想吃飯…','咕嚕咕嚕…']));r.until=now+2200;return true}
     if(Math.random()<.4){const m=hpick([['love','🎵','啦啦啦～'],['smug','✨','今天也很可愛'],['tease',null,'嘿嘿～'],['shy',null,'…有人在看我嗎？'],['love','💗','好幸福～']]);startAnim(r,'jump');hfz(r,m[0]);if(m[1])fx(m[1],r.x+30,hTop(r));petSay(r,null,m[2]);r.until=now+2200;return true}}
   return false}
-function hPatted(r,p){const n=Date.now();r.pc=n-(r.pt||0)<1200?(r.pc||0)+1:1;r.pt=n;if(r.pc===4)hfz(r,'love');
+function hPatted(r,p){const n=Date.now();r.pz={k:'pet',u:performance.now()+1800};r.pc=n-(r.pt||0)<1200?(r.pc||0)+1:1;r.pt=n;if(r.pc===4)hfz(r,'love');
   if(r.ask&&n-r.ask<9000){r.ask=0;if(typeof plAdd==='function')plAdd(p,2);hfz(r,'love');setTimeout(()=>fx('💞',r.x+30,hTop(r)),300);setTimeout(()=>petSay(r,null,'最喜歡你了！'),200)}}
 // 點玩具：最近、有空的毛孩跑過來玩（+1 感情）
 function hToyCall(t){if(!home||placing)return null;const n=Date.now(),L=home.pets.filter(r=>r.el&&!r.sleep&&!r.bathing&&!r.hdrag&&r.state!=='bath'&&n-(r.toyT||0)>15000).sort((a,b)=>Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(b.x-t.x,b.y-t.y));const r=L[0];if(!r)return null;
@@ -3869,6 +3883,123 @@ async function makeBody(file){
   let url=o.toDataURL('image/webp',0.85);if(!url.startsWith('data:image/webp'))url=o.toDataURL('image/png');
   return {url,mode};
 }
+// ================= v7.73：活潑版毛孩（九宮格動作圖） =================
+// 玩家上傳九宮格（透明或綠底）→ 手機上切成 9 個動作，排成一張圖上傳。pet.pose＝{u:圖,r:[[x,y,寬,高]×9],a:[站姿頭的中心 %],h:[[頭中心 x%,y%,大小]|0 ×9],s:站姿圖,b:一般版全身圖備份,on:1 活潑版／0 一般版}
+const POSES=['stand','walk','sit','lie','sleep','pet','stretch','play','jump'],POSE_NM=['站著','走路','坐著','趴下','睡覺','被摸好舒服','伸懶腰','翹屁屁想玩','開心跳起來'];
+const POSEC={};
+function poseOf(q){const o=q&&q.pose;if(!o||!+o.on||!o.u||!o.r||o.r.length!==9)return null;let c=POSEC[o.u];if(!c){c=POSEC[o.u]={st:0,n:0};poseLoad(o,c)}else if(c.st===3&&Date.now()>c.rt&&c.n<3){c.st=0;poseLoad(o,c)}return c.st===2?c:null}
+function poseLoad(o,c){c.st=1;c.n++;const i=new Image();if(/^https?:/.test(o.u)&&!o.u.startsWith(location.origin))i.crossOrigin='anonymous';
+  i.onload=()=>{try{c.u={};c.w={};c.ar={};c.hd={};c.r=o.r;c.a=o.a||[50,30];const rs=o.r[0];
+    POSES.forEach((k,j)=>{const r=o.r[j],cv=document.createElement('canvas');cv.width=r[2];cv.height=r[3];cv.getContext('2d').drawImage(i,r[0],r[1],r[2],r[3],0,0,r[2],r[3]);c.u[k]=cv.toDataURL('image/webp',.9);c.w[k]=r[2]/rs[2];c.ar[k]=r[3]/r[2];c.hd[k]=(o.h||[])[j]||0});
+    POSES.forEach(k=>{const im=new Image();im.src=c.u[k]});c.st=2}catch(e){c.st=3;c.rt=Date.now()+30000}};
+  i.onerror=()=>{c.st=3;c.rt=Date.now()+30000};i.src=o.u}
+// 配件跟著頭走：把「站姿大小的配件層」移到這個動作頭的位置；回傳 null＝這個動作不戴（睡覺、伸懶腰、對不準的）
+function poseWear(c,k){if(k==='stand')return '';const h=c.hd[k];if(!h)return null;const i=POSES.indexOf(k),rs=c.r[0],rk=c.r[i],Lw=100*rs[2]/rk[2],Lh=100*rs[3]/rk[3],hx=c.a[0],hy=c.a[1];
+  return `left:${(h[0]-hx/100*Lw).toFixed(2)}%;top:${(h[1]-hy/100*Lh).toFixed(2)}%;right:auto;bottom:auto;width:${Lw.toFixed(2)}%;height:${Lh.toFixed(2)}%;transform-origin:${hx}% ${hy}%;transform:scale(${h[2]})`}
+function poseSkin(box,c,k,img,wear){if(img&&img.getAttribute('src')!==c.u[k])img.src=c.u[k];const w=wear||box.querySelector(':scope>.wear');if(w){const s=poseWear(c,k);if(s===null)w.style.display='none';else{w.style.cssText=s}}}
+// ---------- 切九宮格 ----------
+async function makePose(file){
+  const img=await fileToImg(file),S=Math.min(1,1300/Math.max(img.width,img.height)),W=Math.round(img.width*S),H=Math.round(img.height*S);
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(img,0,0,W,H);const d=x.getImageData(0,0,W,H),a=d.data,N=W*H;
+  let tr=0,gr=0;for(const [cx,cy] of [[2,2],[W-3,2],[2,H-3],[W-3,H-3],[W>>1,2],[2,H>>1]]){const i=(cy*W+cx)*4;if(a[i+3]<30)tr++;else if(a[i+1]>150&&a[i+1]-Math.max(a[i],a[i+2])>70)gr++}
+  let mode='alpha';if(tr<3){if(gr>=3){mode='green';for(let i=0;i<a.length;i+=4){const r=a[i],g=a[i+1],b=a[i+2],m=Math.max(r,b),k=(g-m)/255;let al=1-(k-0.12)/0.2;al=Math.max(0,Math.min(1,al));a[i+3]=Math.round(a[i+3]*al);if(g>m)a[i+1]=Math.min(g,m+6)}}else throw new Error('背景要是透明或綠色的，這張好像有底色')}
+  // 去掉雜點：先縮再放（開運算），再找一塊一塊的
+  let m=new Uint8Array(N);for(let i=0;i<N;i++)m[i]=a[i*4+3]>160?1:0;
+  const morph=(src,r,er)=>{const t=new Uint8Array(N),o=new Uint8Array(N);for(let y=0;y<H;y++){const row=y*W;
+      for(let xx=0;xx<W;xx++){let v=er?1:0;for(let k=-r;k<=r;k++){const q=xx+k;const s=q<0||q>=W?0:src[row+q];if(er?!s:s){v=er?0:1;break}}t[row+xx]=v}}
+    for(let xx=0;xx<W;xx++)for(let y=0;y<H;y++){let v=er?1:0;for(let k=-r;k<=r;k++){const q=y+k;const s=q<0||q>=H?0:t[q*W+xx];if(er?!s:s){v=er?0:1;break}}o[y*W+xx]=v}return o};
+  m=morph(morph(m,2,1),2,0);
+  const lab=new Int32Array(N),C=[],st=new Int32Array(N);let n=0;
+  for(let i=0;i<N;i++){if(!m[i]||lab[i])continue;n++;let sp=0,ar=0,x0=W,y0=H,x1=0,y1=0,sx=0,sy=0;st[sp++]=i;lab[i]=n;
+    while(sp){const j=st[--sp],jx=j%W,jy=(j/W)|0;ar++;sx+=jx;sy+=jy;if(jx<x0)x0=jx;if(jx>x1)x1=jx;if(jy<y0)y0=jy;if(jy>y1)y1=jy;
+      if(jx>0&&m[j-1]&&!lab[j-1]){lab[j-1]=n;st[sp++]=j-1}if(jx<W-1&&m[j+1]&&!lab[j+1]){lab[j+1]=n;st[sp++]=j+1}if(jy>0&&m[j-W]&&!lab[j-W]){lab[j-W]=n;st[sp++]=j-W}if(jy<H-1&&m[j+W]&&!lab[j+W]){lab[j+W]=n;st[sp++]=j+W}}
+    C.push({id:n,ar,x0,y0,x1,y1,cx:sx/ar,cy:sy/ar})}
+  const big=C.filter(o=>o.ar>N*.002).sort((p,q)=>q.ar-p.ar);if(big.length<9)throw new Error(`只找到 ${big.length} 隻，要 9 隻分開的動作`);
+  const ref=big[8].ar,bodies=big.filter(o=>o.ar>=ref*.3);if(bodies.length!==9)throw new Error(`找到 ${bodies.length} 隻，要剛好 9 隻（彼此不能黏在一起）`);
+  bodies.sort((p,q)=>p.cy-q.cy);const B=[];for(let r=0;r<3;r++)B.push(...bodies.slice(r*3,r*3+3).sort((p,q)=>p.cx-q.cx));
+  const own=new Int32Array(n+1);B.forEach((o,j)=>{own[o.id]=j+1;o.g=[o]});
+  C.filter(o=>!own[o.id]&&o.ar>N*.00015).forEach(o=>{let best=-1,bd=1e9;B.forEach((b,j)=>{const mx=(b.x1-b.x0)*.12,my=(b.y1-b.y0)*.12;if(o.cx<b.x0-mx||o.cx>b.x1+mx||o.cy<b.y0-my||o.cy>b.y1+my)return;const dd=Math.hypot(o.cx-b.cx,o.cy-b.cy);if(dd<bd){bd=dd;best=j}});if(best>=0){own[o.id]=best+1;B[best].g.push(o)}});
+  // 每一隻：照自己的那幾塊（補洞、外擴 2px）保留原本的透明度
+  const P=B.map((b,j)=>{const x0=Math.max(0,Math.min(...b.g.map(o=>o.x0))-4),y0=Math.max(0,Math.min(...b.g.map(o=>o.y0))-4),x1=Math.min(W-1,Math.max(...b.g.map(o=>o.x1))+4),y1=Math.min(H-1,Math.max(...b.g.map(o=>o.y1))+4),w=x1-x0+1,h=y1-y0+1;
+    const k=new Uint8Array(w*h);for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){const l=lab[(y0+y)*W+x0+xx];if(l&&own[l]===j+1)k[y*w+xx]=1}
+    const out=new Uint8Array(w*h),q=new Int32Array(w*h);let sp=0;const push=i=>{if(!k[i]&&!out[i]){out[i]=1;q[sp++]=i}};
+    for(let xx=0;xx<w;xx++){push(xx);push((h-1)*w+xx)}for(let y=0;y<h;y++){push(y*w);push(y*w+w-1)}
+    while(sp){const i=q[--sp],ix=i%w;if(ix>0)push(i-1);if(ix<w-1)push(i+1);if(i>=w)push(i-w);if(i<w*(h-1))push(i+w)}
+    const keep=new Uint8Array(w*h);for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){let v=0;for(let dy=-2;dy<=2&&!v;dy++)for(let dx=-2;dx<=2;dx++){const yy=y+dy,x2=xx+dx;if(yy>=0&&yy<h&&x2>=0&&x2<w&&!out[yy*w+x2]){v=1;break}}keep[y*w+xx]=v}
+    const cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d'),id=cx.createImageData(w,h);
+    let ax0=w,ay0=h,ax1=0,ay1=0;for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){const i=y*w+xx,s=((y0+y)*W+x0+xx)*4;if(!keep[i]||a[s+3]<8)continue;id.data.set([a[s],a[s+1],a[s+2],a[s+3]],i*4);if(xx<ax0)ax0=xx;if(xx>ax1)ax1=xx;if(y<ay0)ay0=y;if(y>ay1)ay1=y}
+    cx.putImageData(id,0,0);const t=document.createElement('canvas');t.width=ax1-ax0+1;t.height=ay1-ay0+1;t.getContext('2d').drawImage(cv,ax0,ay0,t.width,t.height,0,0,t.width,t.height);return t});
+  // 同一個比例縮小（站著那張最高 360）、一排一排拼成一張
+  const sc=Math.min(1,360/Math.max(...P.map(t=>t.height)),420/Math.max(...P.map(t=>t.width))),Z=P.map(t=>[Math.max(1,Math.round(t.width*sc)),Math.max(1,Math.round(t.height*sc))]);
+  const rows=[0,1,2].map(r=>({w:Z.slice(r*3,r*3+3).reduce((s,z)=>s+z[0]+4,0),h:Math.max(...Z.slice(r*3,r*3+3).map(z=>z[1]))})),AW=Math.max(...rows.map(r=>r.w)),AH=rows.reduce((s,r)=>s+r.h+4,0);
+  const at=document.createElement('canvas');at.width=AW;at.height=AH;const ax=at.getContext('2d');ax.imageSmoothingQuality='high';const R=[];let yy=0;
+  for(let r=0;r<3;r++){let xx=0;for(let j=r*3;j<r*3+3;j++){ax.drawImage(P[j],xx,yy,Z[j][0],Z[j][1]);R.push([xx,yy,Z[j][0],Z[j][1]]);xx+=Z[j][0]+4}yy+=rows[r].h+4}
+  let u=at.toDataURL('image/webp',.88);if(!u.startsWith('data:image/webp'))u=at.toDataURL('image/png');
+  const bw=Math.min(420,P[0].width),bc=document.createElement('canvas');bc.width=bw;bc.height=Math.round(P[0].height*bw/P[0].width);bc.getContext('2d').drawImage(P[0],0,0,bc.width,bc.height);let body=bc.toDataURL('image/webp',.85);if(!body.startsWith('data:image/webp'))body=bc.toDataURL('image/png');
+  const hd=poseHeads(P);
+  return {u,r:R,a:hd.a,h:hd.h,body,mode,prev:P.map(t=>t)}}
+// 找頭：站著那張上面那一塊最大的（頭＋耳朵），到其他動作裡比對位置和大小（縮小比對比較快）
+function poseHeads(P,thr){thr=thr||.24;const f=.22,G=t=>{const w=Math.max(4,Math.round(t.width*f)),h=Math.max(4,Math.round(t.height*f)),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(t,0,0,w,h);return {w,h,d:x.getImageData(0,0,w,h).data}};
+  const S=P[0],sw=S.width,sh=S.height,sd=S.getContext('2d').getImageData(0,0,sw,sh).data,hw=Math.round(sw*.38),hh=Math.round(sh*.42),col=new Float64Array(sw);
+  for(let x=0;x<sw;x++){let v=0;for(let y=0;y<hh;y++)v+=sd[(y*sw+x)*4+3];col[x]=v}let hx0=0,bv=-1,run=0;for(let x=0;x<sw;x++){run+=col[x];if(x>=hw)run-=col[x-hw];if(x>=hw-1&&run>=bv*.999){bv=run;hx0=x-hw+1}}
+  const hy0=0,T=document.createElement('canvas');T.width=hw;T.height=hh;T.getContext('2d').drawImage(S,hx0,hy0,hw,hh,0,0,hw,hh);
+  const a=[+((hx0+hw/2)/sw*100).toFixed(1),+((hy0+hh/2)/sh*100).toFixed(1)];
+  const cost=(Pd,Td,ox,oy)=>{let e=0,wt=0;for(let y=0;y<Td.h;y++)for(let x=0;x<Td.w;x++){const ti=(y*Td.w+x)*4,ta=Td.d[ti+3]/255;if(ta<.3)continue;const px=ox+x,py=oy+y;wt+=ta;if(px<0||py<0||px>=Pd.w||py>=Pd.h){e+=ta;continue}const pi=(py*Pd.w+px)*4,pa=Pd.d[pi+3]/255;
+      e+=ta*((1-pa)+pa*(Math.abs(Td.d[ti]-Pd.d[pi])+Math.abs(Td.d[ti+1]-Pd.d[pi+1])+Math.abs(Td.d[ti+2]-Pd.d[pi+2]))/765)}return wt?e/wt:1};
+  const h=P.map((t,j)=>{if(j===0)return [a[0],a[1],1];if(j===4||j===6)return 0;const Pd=G(t);let bst={e:9};
+    for(let s=.8;s<=1.25;s+=.05){const tw=Math.max(3,Math.round(hw*s)),th=Math.max(3,Math.round(hh*s)),c=document.createElement('canvas');c.width=tw;c.height=th;c.getContext('2d').drawImage(T,0,0,tw,th);const Td=G(c);
+      for(let oy=-Math.round(Td.h*.3);oy<=Math.min(Pd.h-Td.h*.7,Pd.h*.56-Td.h/2);oy++)for(let ox=-Math.round(Td.w*.3);ox<=Pd.w-Td.w*.7;ox++){const e=cost(Pd,Td,ox,oy);if(e<bst.e)bst={e,ox,oy,s,tw:Td.w,th:Td.h}}}
+    const top=(D,w,h,x0,x1)=>{for(let y=0;y<h;y++)for(let x=Math.max(0,x0);x<Math.min(w,x1);x++)if(D[(y*w+x)*4+3]>128)return y;return 0},Sd=G(S),ds=Math.round(Sd.h*a[1]/100)-top(Sd.d,Sd.w,Sd.h,Math.round(Sd.w*hx0/sw),Math.round(Sd.w*(hx0+hw)/sw)),yt=top(Pd.d,Pd.w,Pd.h,bst.ox,bst.ox+bst.tw),cy=Math.max(bst.oy+bst.th/2-bst.th*.25,Math.min(bst.oy+bst.th/2,yt+ds*bst.s));if(yt+ds*bst.s<bst.oy+bst.th*.2)return 0;
+    const r=[+((bst.ox+bst.tw/2)/Pd.w*100).toFixed(1),+(cy/Pd.h*100).toFixed(1),+Math.max(.92,Math.min(1.08,bst.s)).toFixed(2)];return bst.e>thr?0:r});
+  return {a,h}}
+// ---------- 畫圖指令（照動物換說法） ----------
+function poseKind(sp,br){br=br||'';if(/企鵝/.test(br))return 'pg';if(/猴|猩/.test(br))return 'mk';if(sp==='狗'||sp==='貓'||sp==='兔')return 'cd';if(sp==='倉鼠')return 'hm';if(sp==='鳥')return 'bd';
+  if(/鼠|刺蝟|蜜袋|龍貓|花枝|黃金|天竺/.test(br))return 'hm';if(/鳥|鸚鵡|雞|鴨|鵝|文鳥/.test(br))return 'bd';if(/貓|狗|犬|兔|狐|貂|浣熊/.test(br))return 'cd';return 'gn'}
+const POSE_TXT={
+  cd:['站著：四隻腳站地上，身體側面朝右，頭轉過來看鏡頭（3/4 側面），嘴巴閉著','走路：跟 1 一樣的角度，正在往右走一步：一隻前腳抬起往前、對角的後腳往後','坐著：屁股坐地、前腳併攏直直撐著，抬頭看鏡頭，尾巴繞在腳邊','趴下：肚子貼地趴著，前腳往前伸，頭抬起來、眼睛張開，很放鬆','睡覺：身體捲成一圈側躺，眼睛閉上，表情安穩，尾巴圍著身體','被摸好舒服：趴著，眼睛瞇成彎彎的線（咪咪眼），臉微微往上抬，嘴角上揚，一臉陶醉（只有毛孩，不要出現人、手或任何其他東西，舒服的感覺只用表情表現）','伸懶腰：前腳往前伸直、胸口壓低、屁股抬高，眼睛閉著、嘴巴張開打哈欠','翹屁屁想玩：前半身趴低、屁股翹高、尾巴翹起，眼睛睜大很興奮，像準備撲過去玩','開心跳起來：四隻腳離地往上蹦，眼睛亮亮、嘴巴張開笑'],
+  hm:['站著：四隻腳站地上，身體側面朝右，頭轉過來看鏡頭（3/4 側面）','走路：跟 1 一樣的角度，小碎步往右走，一隻前腳抬起','坐著：後腳站起來坐著，兩隻前爪縮在胸前，看鏡頭','趴下：肚子貼地攤平趴著，頭抬起來、眼睛張開','睡覺：縮成一團小圓球，眼睛閉上，表情安穩','被摸好舒服：趴著，眼睛瞇成彎彎的線（咪咪眼），嘴角上揚，一臉陶醉（只有毛孩，不要出現人、手或任何其他東西）','伸懶腰：前腳往前伸直、身體拉長，眼睛閉著、嘴巴張開打哈欠','翹屁屁想玩：前半身趴低、屁股翹高，眼睛睜大很興奮','開心跳起來：原地往上蹦，四隻腳離地，眼睛亮亮'],
+  bd:['站著：兩隻腳站在地上，身體側面朝右，頭轉過來看鏡頭（3/4 側面）','走路：跟 1 一樣的角度，一隻腳抬起，往右跳著走','坐著：蹲低、羽毛蓬起來，縮成圓圓一團，眼睛張開','趴下：肚子貼地趴著，羽毛蓬鬆，很放鬆','睡覺：頭埋進翅膀裡，眼睛閉上，縮成一團','被摸好舒服：眼睛瞇成彎彎的線（咪咪眼），羽毛蓬鬆，一臉陶醉（只有牠，不要出現人、手或任何其他東西）','伸懶腰：張開一邊翅膀往旁邊伸展，眼睛閉著','想玩：壓低身體、尾羽翹起，眼睛睜大很興奮','開心跳起來：拍著翅膀往上跳，腳離地，很開心'],
+  pg:['站著：挺直站好，身體側面朝右，頭轉過來看鏡頭（3/4 側面）','走路：跟 1 一樣的角度，搖搖擺擺往右走，翅膀微微張開','坐著：肚子貼地蹲坐，看鏡頭','趴下：肚子貼地整隻趴著，很放鬆','睡覺：站著縮起脖子、眼睛閉上睡覺','被摸好舒服：眼睛瞇成彎彎的線（咪咪眼），翅膀放鬆垂下，一臉陶醉（只有牠，不要出現人、手或任何其他東西）','伸懶腰：兩邊翅膀往後伸直，眼睛閉著、嘴巴張開打哈欠','想玩：身體往前傾、拍拍翅膀，很興奮','開心跳起來：拍著翅膀往上跳，腳離地'],
+  mk:['站著：四肢站在地上，身體側面朝右，頭轉過來看鏡頭（3/4 側面）','走路：跟 1 一樣的角度，四肢往右走一步','坐著：坐在地上、雙手抱著膝蓋，看鏡頭','趴下：趴在地上、下巴靠在手上，眼睛張開','睡覺：抱著尾巴縮成一團，眼睛閉上','被摸好舒服：眼睛瞇成彎彎的線（咪咪眼），嘴角上揚，一臉陶醉（只有牠，不要出現人、手或任何其他東西）','伸懶腰：雙手舉高伸懶腰，眼睛閉著、嘴巴張開打哈欠','想玩：蹲低、雙手拍地，很興奮','開心跳起來：雙手舉高往上跳，腳離地'],
+  gn:['站著：用牠平常站著的樣子，身體側面朝右，頭轉過來看鏡頭（3/4 側面）','走路：跟 1 一樣的角度，正在往右走','坐著：用這種動物自然的坐姿或休息姿勢，看鏡頭','趴下：肚子貼地趴著，眼睛張開，很放鬆','睡覺：用這種動物自然的睡姿，眼睛閉上','被摸好舒服：眼睛瞇成彎彎的線（咪咪眼），一臉陶醉（只有牠，不要出現人、手或任何其他東西）','伸懶腰：用這種動物自然的方式伸懶腰、打哈欠','想玩：壓低身體、很興奮，像準備撲過去玩','開心跳起來：往上跳，腳離地，很開心']};
+const PROMPT_POSE=(p,green)=>{const T=POSE_TXT[poseKind(p.species,p.breed)],L=i=>`${i+1}. ${T[i]}`;
+  return `請參考我附的毛孩照片，把牠做成「羊毛氈手作公仔」風格的 3D 角色：看起來像真的用羊毛一針一針戳出來的，全身毛茸茸、看得到細細的羊毛纖維，柔軟蓬鬆、像黏土一樣圓潤的手作質感，顏色溫暖柔和。
+一定要保留牠本來的毛色、花紋和斑紋位置、眼睛顏色和特徵（例如白色胸毛、白襪子、耳朵形狀、尾巴長短、毛的長短）。
+如果我另外附了一張已經畫好的牠，請完全照那張的長相畫：臉、花紋、尾巴的長度和形狀都要一模一樣。
+
+【比例】
+- 像小時候的牠：頭稍微大一點、腳短短的，但身體還是真實動物的比例，不要變成頭超大的卡通 Q 版
+- 圓圓亮亮的大眼睛，有自然的反光
+
+【畫同一隻毛孩的 9 個動作，排成 3×3 九宮格】
+九格裡必須是同一隻：一樣的大小、毛色、花紋、光線和角度，只有動作和表情不同。身體都朝向畫面右邊。
+九格的尾巴長短、形狀都要一樣，照照片。
+除了睡覺和伸懶腰，其他動作的頭跟第 1 格一樣大、一樣角度。
+第一排
+${L(0)}
+${L(1)}
+${L(2)}
+第二排
+${L(3)}
+${L(4)}
+${L(5)}
+第三排
+${L(6)}
+${L(7)}
+${L(8)}
+
+【背景（很重要）】
+${green?`- 背景必須是純綠色 #00FF00，整片均勻，不要漸層
+- 牠身上不要有綠色`:`- 輸出 PNG，背景完全透明（真正的透明背景）
+- 不要黑底、不要白底、不要畫灰白棋盤格、不要任何顏色的底`}
+- 整張圖只有毛孩，不要出現人、手、玩具或任何其他東西
+- 九格之間不要畫線、框或格子，只是九隻分開擺，彼此留大片空白、不能碰到
+- 不要地板、不要陰影
+
+【規格】
+- 正方形 1:1
+- 每一隻在自己那一格置中，全身入鏡，耳朵、腳、尾巴都不能被切到
+- 不要變成真實照片，也不要扁平插畫；不要任何文字`};
 function petForm(hid,pid){
   if(!isFamily(hid))return toast('只有家人可以新增或編輯毛孩');
   const p=pid?{...pet(pid)}:{species:'狗',sex:'',card:CARD_COLORS[0][1],head:'',body:''};const isNew=!pid;
@@ -3890,7 +4021,9 @@ function petForm(hid,pid){
       <div class="photo"><div class="pv round" id="hpv"><img src="${petHead(p)}" alt=""></div>
       <div class="info">一般照片就可以，會自動裁成正方形。沒放的話用預設圖<div class="btns"><label>選照片<input type="file" accept="image/*" id="hin" hidden></label>${p.head?'<button id="hdel">移除</button>':''}</div></div></div></div>
     <div class="field"><div class="flabel">在家裡走動的 Q 版全身圖（選填）</div>
-      <div class="guide" id="bguide">
+      <div class="pmode" id="pmode"><button type="button" data-m="one"><b>一般版</b><small>一張圖</small></button><button type="button" data-m="live"><b>活潑版</b><small>會走路、趴下、睡覺</small></button></div>
+      <div class="pmexp" id="pmexp"></div>
+      <div id="pm_one">      <div class="guide" id="bguide">
         <div class="gstep"><b>1</b><span>複製畫圖指令</span><button type="button" id="pcopy">📋 複製</button></div>
         <div class="gstep"><b>2</b><span>貼給 AI，再附上毛孩照片</span><a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a><a href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a></div>
         <div class="gstep"><b>3</b><span>上傳 AI 畫好的綠底圖</span><label>⬆️ 上傳<input type="file" accept="image/*" id="bin" hidden></label></div>
@@ -3899,10 +4032,36 @@ function petForm(hid,pid){
       <div class="photo" style="margin-top:8px"><div class="pv check" id="bpv"><img src="${petBody(p)}" alt=""></div>
       <div class="info" id="binfo">${p.body?'已上傳全身圖':'還沒上傳，會先用預設圖'}<div class="btns">${p.body?'<button id="bdel">移除</button>':''}</div></div></div>
       <div class="hint">想直接用自己喜歡的圖也可以，綠底或透明背景效果最好</div></div>
+      <div id="pm_live">
+      <div class="guide" id="lguide">
+        <div class="gstep"><b>1</b><span>複製九宮格指令</span><button type="button" id="lcopy">📋 複製</button></div>
+        <div class="gstep"><b>2</b><span>貼給 ChatGPT，附上毛孩照片（有畫好的全身圖也一起附上，會更像）</span><a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a></div>
+        <div class="gstep"><b>3</b><span>上傳 AI 畫好的九宮格</span><label>⬆️ 上傳<input type="file" accept="image/*" id="lin" hidden></label></div>
+        <details><summary>看指令內容</summary><div class="prompt" id="ltxt"></div><button type="button" class="lgreen" id="lgreen"></button></details>
+      </div>
+      <div class="pgrid" id="lpv"></div>
+      <div class="hint" id="linfo"></div></div></div>
     <div class="err" id="perr"></div>
     ${isNew?'':'<button class="btn-d" id="pdel" style="margin-bottom:6px">刪除這隻毛孩的所有資料</button>'}
     <div class="row2 sticky"><button data-close>取消</button><button class="primary" id="psave">${isNew?'加入這個家':'儲存'}</button></div>`,false,p.card);
-  const upd=()=>{$('#ptxt').textContent=PROMPT_BODY({species:choiceVal('psp'),breed:$('#pb').value.trim()})};upd();$('#pb').oninput=upd;
+  let pm=p.pose&&+p.pose.on?'live':'one',lg=0,pv=null;const sdU=()=>p._sd||(p.pose&&p.pose.s)||'';
+  const upd=()=>{const q={species:choiceVal('psp'),breed:$('#pb').value.trim()};$('#ptxt').textContent=PROMPT_BODY(q);$('#ltxt').textContent=PROMPT_POSE(q,lg);$('#lgreen').textContent=lg?'改回透明背景版指令':'做不出透明背景？改用綠底版指令'};upd();$('#pb').oninput=upd;
+  $('#lgreen').onclick=()=>{lg=lg?0:1;upd();toast(lg?'已換成綠底版指令':'已換成透明背景版指令')};
+  const lDraw=()=>{const g=$('#lpv'),o=p.pose;if(!o||!o.u||!o.r){g.innerHTML='<div class="pgempty">還沒上傳九宮格</div>';$('#linfo').textContent='要用 ChatGPT 才做得出真的透明背景；做不出來就改用綠底版指令';return}
+    if(pv){g.innerHTML=pv.map((u,i)=>`<span><img src="${u}" alt=""><em>${POSE_NM[i]}</em></span>`).join('')}else{const AW=Math.max(...o.r.map(r=>r[0]+r[2])),AH=Math.max(...o.r.map(r=>r[1]+r[3]));g.innerHTML=o.r.map((r,i)=>{const k=Math.min(64/r[2],56/r[3]);return `<span><i style="width:${(r[2]*k).toFixed(1)}px;height:${(r[3]*k).toFixed(1)}px;background:url('${o.u}') ${(-r[0]*k).toFixed(1)}px ${(-r[1]*k).toFixed(1)}px/${(AW*k).toFixed(1)}px ${(AH*k).toFixed(1)}px no-repeat"></i><em>${POSE_NM[i]}</em></span>`}).join('')}
+    $('#linfo').textContent='✅ 九個動作都切好了'+((o.h||[]).filter(Boolean).length<7&&p.wear&&Object.keys(p.wear).length?'（有幾個動作對不到頭的位置，那幾個動作會先不戴配件）':'')};
+  const pmSet=m=>{if(m==='live'&&p.pose){p.pose.on=1;const sd=sdU();if(sd&&p.body!==sd){p.pose.b=p.body||'';p.body=sd}}
+    if(m==='one'&&p.pose&&+p.pose.on){p.pose.on=0;if(p.body===sdU())p.body=p.pose.b||''}
+    pm=m;$('#pmode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('#pm_one').hidden=m!=='one';$('#pm_live').hidden=m!=='live';
+    $('#pmexp').innerHTML=m==='one'?'<b>一般版</b>：一張站著的圖。走路一跳一跳、被摸彈一下、開心彈跳、睡覺躲進小床蓋被被':'<b>活潑版</b>：九個動作。走路一步一步走、休息會坐下或趴著、被摸瞇成咪咪眼、開心和跳上家具會跳起來、想玩翹屁屁、睡覺捲成一團（不蓋被子）、睡醒伸懶腰';
+    $('#bpv').innerHTML=`<img src="${petBody(Object.assign({},p,{species:choiceVal('psp')||p.species}))}" alt="">`;{const t=$('#binfo').firstChild;if(t&&t.nodeType===3)t.textContent=p.body?'已上傳全身圖':'還沒上傳，會先用預設圖'}lDraw()};
+  pmSet(pm);$('#pmode').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.m!==pm)pmSet(b.dataset.m)};
+  $('#lcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#ltxt').textContent);toast('九宮格指令已複製 📋')}catch(e){const r=document.createRange();r.selectNodeContents($('#ltxt'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('已幫你選取，長按複製')}};
+  $('#lin').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#linfo').textContent='切圖中…（大約 5 秒）';$('#lpv').classList.add('busy');
+    try{await new Promise(r=>setTimeout(r,60));const r=await makePose(f),old=p.pose&&+p.pose.on?p.pose.b:p.body;p.pose={u:r.u,r:r.r,a:r.a,h:r.h,on:1,b:old&&old!==sdU()?old:(p.pose&&p.pose.b)||''};p._sd=r.body;p.body=r.body;
+      pv=r.prev.map(t=>{const k=Math.min(1,120/Math.max(t.width,t.height)),c=document.createElement('canvas');c.width=Math.round(t.width*k);c.height=Math.round(t.height*k);c.getContext('2d').drawImage(t,0,0,c.width,c.height);return c.toDataURL()});
+      $('#lpv').classList.remove('busy');lDraw();$('#bpv').innerHTML=`<img src="${p.body}" alt="">`;if(!isNew)setTimeout(()=>$('#psave')&&$('#psave').click(),400)}
+    catch(err){$('#lpv').classList.remove('busy');$('#linfo').textContent='⚠️ '+(err&&err.message||'這張圖讀不了，換一張試試');console.warn(err)}e.target.value=''};
   bindChoice('psp',v=>{upd();if(!p.head)$('#hpv').innerHTML=`<img src="${defHead(v)}" alt="">`;if(!p.body)$('#bpv').innerHTML=`<img src="${defBody(v)}" alt="">`});bindChoice('psx');bindChoice('pfx');bindChoice('ptr');
   $('#pcc').onclick=e=>{const b=e.target.closest('button');if(!b)return;p.card=b.dataset.c;$('#sheet').style.setProperty('--cc',ccShow(p.card));$('#pcc').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
   $('#hin').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{p.head=await makeHead(f);$('#hpv').innerHTML=`<img src="${p.head}" alt="">`;if(!isNew)setTimeout(()=>$('#psave')&&$('#psave').click(),250)}catch(err){toast('這張照片讀不了，換一張試試')}};
@@ -3920,9 +4079,12 @@ function petForm(hid,pid){
     try{
       const data={name,species:choiceVal('psp')||'其他',breed:$('#pb').value.trim(),sex:(choiceVal('psx')||'').slice(0,1),birthday:$('#pd').value,color:$('#pc').value.trim(),
         fixed:choiceVal('pfx'),trait:choiceVal('ptr'),about:$('#pa').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,3).join('\n'),chip:$('#pchip').value.trim(),allergy:$('#pal').value.trim(),card:p.card,head:p.head||'',body:p.body||''};
+      if(pm==='live'&&!(p.pose&&p.pose.u)){$('#perr').textContent='活潑版要先上傳九宮格圖（或改選一般版）';btn.disabled=false;btn.textContent=isNew?'加入這個家':'儲存';return}
+      const pz=p.pose&&p.pose.u?{u:p.pose.u,r:p.pose.r,a:p.pose.a,h:p.pose.h,s:p.pose.s||'',b:p.pose.b||'',on:pm==='live'?1:0}:null;
       // 大頭照和全身圖同時上傳；存好後直接用回傳的資料更新畫面，同步放到背景（比較快）
       const up=ONLINE?['head','body'].filter(k=>data[k].startsWith('data:')):[];if(up.length)btn.textContent='上傳照片中…';
       await Promise.all(up.map(async k=>{data[k]=(await call('upload',Object.assign(cred(),{dataUrl:data[k]}))).url}));
+      if(pz){const pu=ONLINE?['u','b'].filter(k=>String(pz[k]).startsWith('data:')):[];if(pu.length)btn.textContent='上傳動作圖中…';await Promise.all(pu.map(async k=>{pz[k]=(await call('upload',Object.assign(cred(),{dataUrl:pz[k]}))).url}));if(pz.on)pz.s=data.body;data.pose=JSON.stringify(pz)}
       if(!isNew)data.id=pid;
       const sv=await call('savePet',Object.assign(cred(),{pet:data}));
       if(ONLINE&&sv&&sv.id){const i=DB.pets.findIndex(x=>x.id===sv.id);if(i>=0)DB.pets[i]=Object.assign({},DB.pets[i],sv);else DB.pets.push(sv);setTimeout(()=>sync(true).catch(()=>{}),1500)}
@@ -10032,7 +10194,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v7.72';
+const APP_VER='v7.73';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -10053,7 +10215,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
     if($('#centerv')){if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900){const b=$('#cback');if(b)b.click()}return}
     if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900&&home&&!SHOPED&&$('#home')&&!$('#home').classList.contains('edit')){const b=$('#back');if(b)b.click()}},{passive:true,capture:true})})();
 </script>
-<script src="mansion.js?v=772">
+<script src="mansion.js?v=773">
 </script>
 </body>
 </html>
