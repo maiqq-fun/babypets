@@ -3911,8 +3911,10 @@ function poseOf(q){const o=q&&q.pose;if(!o||!+o.on||!o.u||!o.r||(o.r.length!==9&
 function poseLoad(o,c){c.st=1;c.n++;const i=new Image();if(/^https?:/.test(o.u)&&!o.u.startsWith(location.origin))i.crossOrigin='anonymous';
   i.onload=()=>{try{c.u={};c.w={};c.ar={};c.hd={};c.r=o.r;c.x=o.r.length>=12?1:0;c.a=o.a||[50,30];const rs=o.r[0],CVS=[];
     const HM=(o.h||[]).slice();POSES.forEach((k,j)=>{const r=o.r[j];if(!r)return;const cv=document.createElement('canvas');CVS.push(cv);cv.width=r[2];cv.height=r[3];const cx=cv.getContext('2d');cx.drawImage(i,r[0],r[1],r[2],r[3],0,0,r[2],r[3]);if(j===1&&poseMir(CVS[0],cv)){const t=document.createElement('canvas');t.width=r[2];t.height=r[3];t.getContext('2d').drawImage(cv,0,0);cx.clearRect(0,0,r[2],r[3]);cx.save();cx.translate(r[2],0);cx.scale(-1,1);cx.drawImage(t,0,0);cx.restore();if(HM[1])HM[1]=[+(100-HM[1][0]).toFixed(1),HM[1][1],HM[1][2]];c.mir=1}c.u[k]=cv.toDataURL('image/webp',.9);c.w[k]=r[2]/rs[2];c.ar[k]=r[3]/r[2];c.hd[k]=HM[j]||0});
-    POSES.forEach(k=>{if(!c.u[k])return;const im=new Image();im.src=c.u[k]});c.rot={};c.st=2;setTimeout(()=>{try{const HH=HM.slice(),R=poseRot(CVS,c.a,HH);POSES.forEach((k,j)=>{c.rot[k]=R[j]||0;if(!c.hd[k]&&HH[j])c.hd[k]=HH[j]});c.rv=(c.rv||0)+1}catch(e){}try{const S=poseHeads([CVS[0],CVS[4]],9,1).h[1];c.sh=S?S[0]:66}catch(e){c.sh=66}},300)}catch(e){c.st=3;c.rt=Date.now()+30000}};
+    POSES.forEach(k=>{if(!c.u[k])return;const im=new Image();im.src=c.u[k]});c.rot={};c.st=2;setTimeout(()=>{try{const HH=HM.slice(),R=poseRot(CVS,c.a,HH);POSES.forEach((k,j)=>{c.rot[k]=R[j]||0;if(!c.hd[k]&&HH[j])c.hd[k]=HH[j]});c.rv=(c.rv||0)+1}catch(e){}try{const S=poseHeads([CVS[0],CVS[4]],9,1).h[1];c.sh=S?S[0]:66;const T=poseTopX(CVS[4]);if(T>60&&c.sh<40)c.sh=70;else if(T<40&&c.sh>60)c.sh=30}catch(e){c.sh=66}},300)}catch(e){c.st=3;c.rt=Date.now()+30000}};
   i.onerror=()=>{c.st=3;c.rt=Date.now()+30000};i.src=o.u}
+// v7.96：睡覺那張外形最上面那一段（通常是耳朵）在左還右（%）；找頭比錯邊時（艾里全身同色，頭比到左邊身體）用這個修正，被子才不會蓋到臉
+function poseTopX(cv){const w=cv.width,h=cv.height,d=cv.getContext('2d').getImageData(0,0,w,h).data;let y0=-1;for(let y=0;y<h&&y0<0;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>128){y0=y;break}if(y0<0)return 50;let s=0,n=0;const y1=Math.min(h,y0+Math.max(2,Math.round(h*.08)));for(let y=y0;y<y1;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>128){s+=x;n++}return n?s/n/w*100:50}
 // 走路圖跟站姿方向相反（AI 畫反了）＝輪流換時像在原地翻面：縮成 24×24 剪影比對，鏡射後比較像站姿就翻過來
 function poseMir(A,B){const S=24,g=t=>{const c=document.createElement('canvas');c.width=S;c.height=S;c.getContext('2d').drawImage(t,0,0,S,S);const d=c.getContext('2d').getImageData(0,0,S,S).data,o=new Float32Array(S*S);for(let q=0;q<S*S;q++)o[q]=d[q*4+3]/255*(.5+(d[q*4]+d[q*4+1]+d[q*4+2])/1530);return o};const a=g(A),b=g(B);let e0=0,e1=0;for(let y=0;y<S;y++)for(let x=0;x<S;x++){const v=a[y*S+x];e0+=Math.abs(v-b[y*S+x]);e1+=Math.abs(v-b[y*S+S-1-x])}return e1<e0*.85}
 // 配件跟著頭走：把「站姿大小的配件層」移到這個動作頭的位置；回傳 null＝這個動作不戴（睡覺、伸懶腰、對不準的）
@@ -10307,7 +10309,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v7.95';
+const APP_VER='v7.96';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
