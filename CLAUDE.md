@@ -35,6 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- v7.88：①聖誕樹放大看（xtView）樹頂／公仔不再被切（島主講很多次）：`xtFit` 等圖載完量所有 .xtd 的範圍（含超出樹圖的），整個縮小塞進框、上下補 padding、左右置中。②點樹＝放大看（圖1），家人點盆栽（樹圖下 24%、中間一半，`xtPot`）才開大聖誕樹選單；豪宅 tapItem 多傳 ev。③人&毛孩感情升級音效換島主的檔 assets/sfx_plup.mp3（-16 LUFS，SVOL plup .75，plUp 用）。測試 scratchpad xtv.js。
 - v7.87：活潑版走路不再「原地翻面」（島主：說的旋轉是像芭蕾一樣一直鏡射）：AI 九宮格常把走路畫成跟站姿反方向，stand／walk 輪流就像翻面。poseLoad 用 `poseMir`（24×24 剪影比對，鏡射後差 15% 以上才翻）把走路圖翻成跟站姿同方向，c.mir＝1，頭位置 x 跟著鏡射。v7.86 加的偶爾左右晃拿掉（誤會）；腳一直輪流照舊。測試 scratchpad mir.js（atlas2＝故意把走路翻反）。
 - v7.86：活潑版走路腳一直動（島主：之前說不要轉來轉去是指整隻旋轉，不是腳）：走路一律 walk／stand 兩張輪流（豪宅 poseKey、一般家 hPoseKey）；整隻左右晃改成偶爾（20% 的趟，豪宅 p.wa 加 .wr 用 mhhop 有轉角度，一般家 r.wa 時 rot＝sin(hop)×2.5°）。
 - v7.85：洗澡不再播 sweep 刷刷聲（島主：洗澡也有貓抓板聲音，不要）：index bathGo 乾洗、bathIn，mansion 乾洗與進浴缸都拿掉；農場澆水施肥照舊。
