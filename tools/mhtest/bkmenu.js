@@ -1,0 +1,32 @@
+// v7.99 測試：睡覺選單「調整被子」＋第一次蓋被子提示。用法 node tools/mhtest/bkmenu.js <截圖資料夾>
+// 沒有真的九宮格，用 assets/posex/ali.webp 的 3 個動作湊 12 格（翻肚那張當睡覺）
+const H=require('./h.js'),OUT=process.argv[2]||'/tmp';let bad=0;const ok=(n,c,x)=>{if(!c)bad++;console.log(c?'OK  ':'BAD ',n,x===undefined?'':JSON.stringify(x))};
+(async()=>{const S0=[40,40,300,305],B=[368,130,365,205],G=[765,20,290,325];
+const pose=u=>({u,r:[S0,S0,G,B,B,G,S0,S0,S0,S0,B,G],a:[72,28],h:Array(12).fill(0),s:'',b:'keepme',on:1});
+let fail=0;const {B:BK,br,pg}=await H({dpr:2,pre(S){S.houses.h1.mi0.push({i:'bed',k:'bd_01',x:600,y:1050});S.pets.pet1.pose=pose('assets/posex/ali.webp');
+  S.pets.pet3=Object.assign({},S.pets.pet1,{id:'pet3',name:'一般版',pose:Object.assign(pose('assets/posex/ali.webp'),{on:0})});S.pets.pet2.pose=pose('assets/posex/ali.webp?2');
+  S.houses.h1.guests=[{petId:'pet2',until:Date.now()+36e5,at:Date.now()}]}});
+const api=BK.__api;BK.__api=b=>{if(fail&&/"savePet"/.test(b))return {ok:false,error:'測試失敗'};return api(b)};
+await pg.evaluate(()=>{window.sleepState=()=>({icon:'😴',label:'午覺',until:Date.now()+36e5})});
+await H.ready(pg);await pg.evaluate(()=>{window.sleepState=()=>({icon:'😴',label:'午覺',until:Date.now()+36e5})});await pg.waitForTimeout(6000);
+const clear=()=>pg.evaluate(()=>{try{closeModal()}catch(e){}});await clear();
+console.log('毛孩',await pg.evaluate(()=>[...document.querySelectorAll('#mhv .mpet')].map(e=>[e.querySelector('.nm')?e.querySelector('.nm').textContent:'',e.className])));
+const tap=async nm=>{await clear();return pg.evaluate(nm=>{const e=[...document.querySelectorAll('#mhv .mpet')].find(e=>e.textContent.includes(nm));if(!e)return 'none';e.click();const s=document.querySelector('#sheet');return {stuck:!!document.getElementById('stuck'),adj:!!document.getElementById('sbkadj'),txt:[...s.querySelectorAll('.big3 button')].map(b=>b.innerText.replace(/\n/g,'|'))}},nm)};
+const toastTxt=()=>pg.evaluate(()=>{const t=document.getElementById('toast');return t.classList.contains('show')?t.textContent:''});
+const quilt=nm=>pg.evaluate(nm=>{const e=[...document.querySelectorAll('#mhv .mpet')].find(e=>e.textContent.includes(nm)),b=e.querySelector('img.bk');return {on:b.classList.contains('hb'),l:b.style.left,b:b.style.bottom,w:b.style.width,h:b.style.height,s:b.style.scale}},nm);
+let r=await tap('一般版');ok('一般版沒有調整被子',r.stuck&&!r.adj,r);await pg.click('#stuck');await pg.waitForTimeout(2600);ok('一般版蓋被子不提示',!/調整被子/.test(await toastTxt()));
+r=await tap('旺旺');ok('別人家的活潑版沒有調整被子',r.stuck&&!r.adj,r);
+r=await tap('咪咪');ok('自己家活潑版有調整被子',r.stuck&&r.adj,r);await pg.waitForTimeout(400);await pg.screenshot({path:OUT+'/1menu.png'});
+await pg.click('#stuck');await pg.waitForTimeout(2600);ok('第一次蓋被子有提示',/調整被子/.test(await toastTxt()),await toastTxt());await pg.screenshot({path:OUT+'/2tip.png'});const q0=await quilt('咪咪');ok('被子有蓋上',q0.on,q0);
+await pg.waitForTimeout(3000);ok('提示停 5 秒左右',/調整被子/.test(await toastTxt()));await pg.waitForTimeout(3500);ok('提示會消失',!(await toastTxt()));
+await tap('咪咪');await pg.click('#stuck');await pg.waitForTimeout(2700);ok('第二次不再提示',!/調整被子/.test(await toastTxt()));ok('記在小島帳號裡',BK.STORE.players.p1.game.bkt===1,BK.STORE.players.p1.game.bkt);
+await tap('咪咪');await pg.click('#sbkadj');await pg.waitForSelector('.bkov');await pg.waitForTimeout(400);await pg.screenshot({path:OUT+'/3edit.png'});
+const bx=await pg.locator('.bkb').boundingBox();await pg.mouse.move(bx.x+bx.width/2,bx.y+bx.height/2);await pg.mouse.down();await pg.mouse.move(bx.x+bx.width/2+30,bx.y+bx.height/2+10,{steps:4});await pg.mouse.up();
+await pg.evaluate(()=>{const r=document.querySelector('.bkrot input');r.value=-12;r.oninput()});await pg.screenshot({path:OUT+'/3b.png'});
+await pg.click('.bkr [data-a=ok]');await pg.waitForTimeout(1200);const q1=await quilt('咪咪'),sv=BK.STORE.pets.pet1.pose;ok('存到小島',Array.isArray(sv.bk)&&sv.bk[0]>0,sv.bk);ok('角度有存',sv.bk[5]===-12,sv.bk);ok('其他動作資料沒掉',sv.r.length===12&&sv.b==='keepme'&&sv.on===1);ok('豪宅裡照新位置蓋',q1.on&&parseFloat(q1.l)===sv.bk[0],q1);
+await pg.waitForTimeout(300);await pg.screenshot({path:OUT+'/4after.png'});
+await pg.evaluate(()=>sync(true));await pg.waitForTimeout(800);ok('同步後位置還在',(await quilt('咪咪')).l===q1.l);
+await tap('咪咪');await pg.click('#sbkadj');await pg.waitForSelector('.bkov');await pg.click('.bkr [data-a=f]');await pg.click('.bkr [data-a=c]');ok('取消不改',JSON.stringify(BK.STORE.pets.pet1.pose.bk)===JSON.stringify(sv.bk));
+fail=1;await tap('咪咪');await pg.click('#sbkadj');await pg.waitForSelector('.bkov');await pg.click('.bkr [data-a=f]');await pg.click('.bkr [data-a=ok]');await pg.waitForTimeout(1500);ok('存失敗會說、退回原本',/沒存成功/.test(await toastTxt())&&!(await quilt('咪咪')).s,await toastTxt());fail=0;
+await tap('咪咪');await pg.click('#sbkadj');await pg.waitForSelector('.bkov');await pg.click('.bkr [data-a=r]');await pg.waitForTimeout(1200);ok('恢復自動',!BK.STORE.pets.pet1.pose.bk&&(await quilt('咪咪')).l===q0.l);
+console.log(bad?bad+' 項沒過':'全部通過');await br.close()})().catch(e=>{console.error(e);process.exit(1)});
