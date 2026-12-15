@@ -3415,9 +3415,9 @@ function poopCheck(){if(!DB.me||!DB.me.houseId)return;const h=house(DB.me.houseI
   if(!nw.length||atHome(h.id)||DPQ.some(q=>q.poop))return;DPQ.push({poop:1,hid:h.id,img:'assets/poop.webp',t:`家裡有 ${L.length} 坨便便`,sub:'快回家清一清，不然會臭臭的'});dirtPop()}
 // v8.00：島主的 5 隻毛孩的 3 個新姿勢（站著舒服臉、翻肚肚、洗臉理毛）直接放在遊戲裡，畫的時候接在原本 9 格後面，不用上傳、不用存檔（v7.98／v7.99 存檔那套一直沒成功）。
 // 認法：胖奇看名字；其他 4 隻要住在「有艾里也有布里」的那個家（布丁、香香別人家也可能取）。之後自己上傳 12 格的就照自己的。圖和位置由 tools/posex/cut.py 產生
-const POSEX={'艾里':['ali',[[0,27,358,360],[366,135,459,252],[833,0,350,387]]],'布里':['buri',[[0,70,416,360],[424,174,479,256],[911,0,359,430]]],'胖奇':['pk',[[0,17,345,360],[353,129,380,248],[741,0,281,377]]],'布丁':['pd',[[0,0,309,360],[317,116,382,244],[707,0,283,360]]],'香香':['xx',[[0,1,332,360],[340,100,396,261],[744,0,303,361]]]};
+const POSEX={'艾里':['ali',[[0,27,358,360],[366,135,459,252],[833,0,350,387]]],'布里':['buri',[[0,70,416,360],[424,174,479,256],[911,0,359,430]]],'胖奇':['pk',[[0,17,345,360],[353,129,377,248],[738,0,280,377]]],'布丁':['pd',[[0,0,310,360],[318,116,380,244],[706,0,284,360]]],'香香':['xx',[[0,1,332,360],[340,100,409,261],[757,0,302,361]]]};
 function posexOf(q){const o=q&&q.pose,nm=String(q&&q.name||'');if(!o||!o.r||o.r.length!==9)return null;const n=Object.keys(POSEX).find(k=>nm.includes(k));if(!n)return null;
-  if(n!=='胖奇'){const has=w=>DB.pets.some(x=>x.houseId===q.houseId&&String(x.name||'').includes(w));if(!has('艾里')||!has('布里'))return null}return {k:POSEX[n][0],r:POSEX[n][1],u:'assets/posex/'+POSEX[n][0]+'.webp?v=3'}}
+  if(n!=='胖奇'){const has=w=>DB.pets.some(x=>x.houseId===q.houseId&&String(x.name||'').includes(w));if(!has('艾里')||!has('布里'))return null}return {k:POSEX[n][0],r:POSEX[n][1],u:'assets/posex/'+POSEX[n][0]+'.webp?v=4'}}
 setInterval(()=>{if(!document.hidden){dirtCheck();poopCheck()}},20000);setTimeout(()=>{dirtCheck();poopCheck()},6000);
 const isNight=()=>{const m=twMin(Date.now());return m>=23*60||m<6*60};
 const guestHere=(pid,now)=>DB.houses.some(h=>(h.guests||[]).some(g=>g.petId===pid&&+g.until>(now||Date.now())))||(DB.me&&DB.game&&DB.game.nps?npcGuests().some(g=>g.petId===pid&&+g.until>(now||Date.now())):false)||!!jobNow(pid,now);
@@ -10350,7 +10350,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v8.00';
+const APP_VER='v8.01';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷

@@ -1,5 +1,5 @@
 # 島主 5 隻的 3 個新姿勢（站著舒服臉、翻肚肚、洗臉理毛）→ assets/posex/<代號>.webp，印出每格位置貼進 index.html 的 POSEX
-# 艾里、布里用島主 12/16 重給的原圖；胖奇、布丁、香香用 12/15 那批（重排，讀現在的 assets/posex）
+# 全部用島主 12/16 重給的原圖（three.webp 一排一隻：胖奇、布丁、香香）；三格的大小比例照現在的 assets/posex
 from PIL import Image
 import numpy as np, json, os
 from scipy import ndimage as nd
@@ -12,9 +12,11 @@ def parts(im):
         ys,xs=np.where(b[:,:,3]>8);r.append((xs.min(),Image.fromarray(b).crop((xs.min(),ys.min(),xs.max()+1,ys.max()+1))))
     return [p for _,p in sorted(r,key=lambda t:t[0])]
 out={}
-for k,f,g in [('ali','ali_1',0),('buri','buri_1',1),('pk',0,0),('pd',0,0),('xx',0,0)]:
+for k,f,g in [('ali','ali_1',0),('buri','buri_1',1),('pk','three',0),('pd','three',1),('xx','three',2)]:
     old=parts(Image.open(A+k+'.webp'));P=old
-    if f:
+    if f=='three':
+        s=Image.open(D+'/three.webp');h=s.height/3;P=parts(s.crop((0,[0,417,820][g],s.width,[417,820,s.height][g])))
+    elif f:
         two=parts(Image.open(f'{D}/{f}.webp'));P=[two[0],two[1],parts(Image.open(D+'/groom.webp'))[g]]
     assert len(P)==3 and len(old)==3,(k,len(P),len(old))
     H=old[0].height;S=360/H;Z=[p.resize((max(1,round(p.width*o.height*S/p.height)),round(o.height*S)),Image.LANCZOS) for p,o in zip(P,old)]
