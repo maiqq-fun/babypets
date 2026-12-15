@@ -35,6 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- v7.86：活潑版走路腳一直動（島主：之前說不要轉來轉去是指整隻旋轉，不是腳）：走路一律 walk／stand 兩張輪流（豪宅 poseKey、一般家 hPoseKey）；整隻左右晃改成偶爾（20% 的趟，豪宅 p.wa 加 .wr 用 mhhop 有轉角度，一般家 r.wa 時 rot＝sin(hop)×2.5°）。
 - v7.85：洗澡不再播 sweep 刷刷聲（島主：洗澡也有貓抓板聲音，不要）：index bathGo 乾洗、bathIn，mansion 乾洗與進浴缸都拿掉；農場澆水施肥照舊。
 - v7.84：活潑版服裝（島主：抓起來帽子領帶跑掉）：拖曳中改用 stand 圖（豪宅 poseKey、一般家 hPoseKey），衣服跟島主設定的位置一模一樣；poseSkin 給 .wear 加 data-k，脖子類（領帶、領結等 .a-neck）只在 stand／walk 顯示，其他動作收起（坐下、跳躍會跑到嘴巴上）。帽子照舊跟頭走，睡覺／伸懶腰仍隱藏。測試 scratchpad wear9.js。
 - v7.83：摸毛孩時停下來（島主：摸的時候一直走）：豪宅 petTap 先清掉 path／then／after，st 改 'do'（rk 'stand' 站著）、停 4 秒（在家具上、跳躍中、洗澡中不動）；一般家 doPat 清掉 goal（去洗澡的不清），happy 1.6→3.5 秒。測試 scratchpad pat.js。
