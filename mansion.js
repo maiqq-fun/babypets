@@ -497,7 +497,7 @@ function payAsk(then){const L=tried(),g=DB.game,G={};L.forEach(t=>{const r=G[t.k
   $m('#mhPB').onclick=function(){if(this.disabled)return;this.disabled=true;const L2=tried(),n2=L2.reduce((s,t)=>s+t.np,0);if((g.coins||0)<n2)return toast('金幣不夠');g.coins-=n2;save();sfx&&sfx('coin');typeof updTix==='function'&&updTix();
     L2.forEach(t=>{if(isStair(t.k)){(M.own.st=M.own.st||[]).includes(t.k)||M.own.st.push(t.k)}else if(t.pk)bagAddM(t.pk,1);delete t.pk;delete t.np;drawItem(t)});M.np=0;uReset();closeModal();pay();saveSoon(100);toast(`買好了！花了 🪙${n2}`);if(then)then()}}
 // ---------- 擺設：拖、疊 ----------
-function itemDown(e,t){if(!M.edit||!famM()){tapItem(t);return}
+function itemDown(e,t){if(!M.edit||!famM()){tapItem(t,e);return}
   if(flatOf(t.k)){const o=nearItem(t,e.clientX,e.clientY);if(o)return itemDown(e,o);if(M.sel!==t){e.preventDefault();e.stopPropagation();select(t);toast('選到地毯了；要移動地毯就再按住拖');return}}
   const u0=usnap();e.preventDefault();e.stopPropagation();select(t);const F=M.F[t.fl],sx=e.clientX,sy=e.clientY,ox=t.x,oy=t.y,mt=mountOf(t.k),wasOn=t.o;let raf=0,lx=sx,ly=sy,moved=false;
   const apply=()=>{raf=0;const dx=(lx-sx)/M.scale,dy=(ly-sy)/M.scale;if(!moved&&Math.hypot(dx,dy)<4)return;if(!moved){moved=true;t.o=null;t.tr=null}
@@ -533,10 +533,10 @@ function removeItem(s){if(s.np){unTry(s);toast('拿掉了');select(null);deco(s.
   if(!s.np&&isNeon(s.k)){const g=DB.game;g.neons=(g.neons||[]).concat({t:s.nt||'',c:s.nc||'pink'});if(typeof save==='function')save();toast('霓虹燈收起來了（在「加東西」→ 背包裡）');select(null);deco(s.fl);saveSoon();return}
   if(!s.np){bagAddM(s.k,1);if(s.cf)s.cf.filter(Boolean).forEach(x=>bagAddM(x,1));toast('收回背包了')}else toast('拿掉了');select(null);deco(s.fl);pay();saveSoon()}
 // ---------- 點東西（不是擺設模式） ----------
-function tapItem(t){if(M.edit)return;const fam=isFamily(M.hid);
+function tapItem(t,ev){if(M.edit)return;const fam=isFamily(M.hid);
   if(isBowl(t.k)){if(!needMe())return;const m=[];if(isFood(t.k)&&!t.fd){t.fd=1;m.push('倒好飼料')}if(isWat(t.k)&&!t.wt){t.wt=1;m.push('加好水')}drawItem(t);const pl=window.toyPlay&&toyPlay(t.el,t.k,1/M.scale);toast(m.length?m.join('、')+'了':pl?(isFood(t.k)?'喀啦喀啦～飼料滿滿的':'嘩啦～水滿滿的'):'碗還是滿的');if(m.length){sfx&&sfx('tap');if(fam)saveSoon();else earn&&earn('feed')}return}
   if(isCam(t.k))return toast('寵物監視器錄影中，小偷來了會當場被抓');
-  if(t.ld)return go(0);if(isStair(t.k))return go(1);if(isXt(t.k))return xtMenu2();
+  if(t.ld)return go(0);if(isStair(t.k))return go(1);if(isXt(t.k)){const h=houseRaw(M.hid);if(isFamily(M.hid)&&xtPot(t.el&&(t.el.querySelector('img')||t.el),ev))return xtMenu2();if(h&&h.xt)return xtView(h);return}
   if(isCab(t.k))return cabView(t);
   if(/^nb_/.test(t.k))return noteBook();
   if((isPh(t.k)||isWfr(t.k))&&t.ph)return phView(t);
