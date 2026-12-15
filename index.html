@@ -3647,7 +3647,7 @@ function placePet(r){
   {const L=((r.x-w/2)/RW*100).toFixed(2)+'%',T=((r.y-w*arK)/RH*100).toFixed(2)+'%',W=(w/RW*100).toFixed(2)+'%',Z=''+Math.round(r.y),key=L+T+W+Z;if(r.el._pk!==key){r.el._pk=key;Object.assign(r.el.style,{left:L,top:T,width:W,zIndex:Z})}}   // v3.94：值沒變就不寫，手機才不會每一格都重畫
   let dy=r.state==='walk'?-Math.abs(Math.sin(r.hop))*(r.fast?20:14)*s:0,dx=0,sq=r.state==='happy'?1+Math.sin(r.hop*2)*0.06:1,sx=1,rot=r.fast?r.facing*8:0;
   let ctr=0;if(r.anim){const A=ACTS[r.anim.type],t=(performance.now()-r.anim.t0)/A.dur;if(t>=1)r.anim=null;else{const o=A.f(t);dy+=(o.dy||0)*s;dx+=(o.dx||0)*s;rot+=(o.rot||0)*r.facing;if(o.sq)sq=o.sq;if(o.sx)sx=o.sx;if(o.c)ctr=1}}
-  if(pc){rot=r.state==='walk'&&r.wa?Math.sin(r.hop)*2.5:0;sq=1;sx=1;ctr=0;if(r.state==='walk')dy*=.35}
+  if(pc){rot=0;sq=1;sx=1;ctr=0;if(r.state==='walk')dy*=.35}
   const k=homeK(),bd=r._bd&&r._bd.isConnected?r._bd:(r._bd=r.el.querySelector('.body')),to=ctr?'50% 50%':'',tf=`translate(${(dx*k).toFixed(1)}px,${(dy*k).toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scaleX(${(r.facing*sq*sx).toFixed(3)}) scaleY(${(2-sq).toFixed(3)})`;
   if(bd._to!==to){bd._to=to;bd.style.transformOrigin=to}if(bd._tf!==tf){bd._tf=tf;bd.style.transform=tf}
 }
@@ -3909,9 +3909,11 @@ const POSEC={};
 function poseOf(q){const o=q&&q.pose;if(!o||!+o.on||!o.u||!o.r||o.r.length!==9)return null;let c=POSEC[o.u];if(!c){c=POSEC[o.u]={st:0,n:0};poseLoad(o,c)}else if(c.st===3&&Date.now()>c.rt&&c.n<3){c.st=0;poseLoad(o,c)}return c.st===2?c:null}
 function poseLoad(o,c){c.st=1;c.n++;const i=new Image();if(/^https?:/.test(o.u)&&!o.u.startsWith(location.origin))i.crossOrigin='anonymous';
   i.onload=()=>{try{c.u={};c.w={};c.ar={};c.hd={};c.r=o.r;c.a=o.a||[50,30];const rs=o.r[0],CVS=[];
-    POSES.forEach((k,j)=>{const r=o.r[j],cv=document.createElement('canvas');CVS.push(cv);cv.width=r[2];cv.height=r[3];cv.getContext('2d').drawImage(i,r[0],r[1],r[2],r[3],0,0,r[2],r[3]);c.u[k]=cv.toDataURL('image/webp',.9);c.w[k]=r[2]/rs[2];c.ar[k]=r[3]/r[2];c.hd[k]=(o.h||[])[j]||0});
-    POSES.forEach(k=>{const im=new Image();im.src=c.u[k]});c.rot={};c.st=2;setTimeout(()=>{try{const HH=(o.h||[]).slice(),R=poseRot(CVS,c.a,HH);POSES.forEach((k,j)=>{c.rot[k]=R[j]||0;if(!c.hd[k]&&HH[j])c.hd[k]=HH[j]});c.rv=(c.rv||0)+1}catch(e){}},300)}catch(e){c.st=3;c.rt=Date.now()+30000}};
+    const HM=(o.h||[]).slice();POSES.forEach((k,j)=>{const r=o.r[j],cv=document.createElement('canvas');CVS.push(cv);cv.width=r[2];cv.height=r[3];const cx=cv.getContext('2d');cx.drawImage(i,r[0],r[1],r[2],r[3],0,0,r[2],r[3]);if(j===1&&poseMir(CVS[0],cv)){const t=document.createElement('canvas');t.width=r[2];t.height=r[3];t.getContext('2d').drawImage(cv,0,0);cx.clearRect(0,0,r[2],r[3]);cx.save();cx.translate(r[2],0);cx.scale(-1,1);cx.drawImage(t,0,0);cx.restore();if(HM[1])HM[1]=[+(100-HM[1][0]).toFixed(1),HM[1][1],HM[1][2]];c.mir=1}c.u[k]=cv.toDataURL('image/webp',.9);c.w[k]=r[2]/rs[2];c.ar[k]=r[3]/r[2];c.hd[k]=HM[j]||0});
+    POSES.forEach(k=>{const im=new Image();im.src=c.u[k]});c.rot={};c.st=2;setTimeout(()=>{try{const HH=HM.slice(),R=poseRot(CVS,c.a,HH);POSES.forEach((k,j)=>{c.rot[k]=R[j]||0;if(!c.hd[k]&&HH[j])c.hd[k]=HH[j]});c.rv=(c.rv||0)+1}catch(e){}},300)}catch(e){c.st=3;c.rt=Date.now()+30000}};
   i.onerror=()=>{c.st=3;c.rt=Date.now()+30000};i.src=o.u}
+// 走路圖跟站姿方向相反（AI 畫反了）＝輪流換時像在原地翻面：縮成 24×24 剪影比對，鏡射後比較像站姿就翻過來
+function poseMir(A,B){const S=24,g=t=>{const c=document.createElement('canvas');c.width=S;c.height=S;c.getContext('2d').drawImage(t,0,0,S,S);const d=c.getContext('2d').getImageData(0,0,S,S).data,o=new Float32Array(S*S);for(let q=0;q<S*S;q++)o[q]=d[q*4+3]/255*(.5+(d[q*4]+d[q*4+1]+d[q*4+2])/1530);return o};const a=g(A),b=g(B);let e0=0,e1=0;for(let y=0;y<S;y++)for(let x=0;x<S;x++){const v=a[y*S+x];e0+=Math.abs(v-b[y*S+x]);e1+=Math.abs(v-b[y*S+S-1-x])}return e1<e0*.85}
 // 配件跟著頭走：把「站姿大小的配件層」移到這個動作頭的位置；回傳 null＝這個動作不戴（睡覺、伸懶腰、對不準的）
 function poseWear(c,k){if(k==='stand')return '';const h=c.hd[k];if(!h)return null;const i=POSES.indexOf(k),rs=c.r[0],rk=c.r[i],Lw=100*rs[2]/rk[2],Lh=100*rs[3]/rk[3],hx=c.a[0],hy=c.a[1];
   return `left:${(h[0]-hx/100*Lw).toFixed(2)}%;top:${(h[1]-hy/100*Lh).toFixed(2)}%;right:auto;bottom:auto;width:${Lw.toFixed(2)}%;height:${Lh.toFixed(2)}%;transform-origin:${hx}% ${hy}%;transform:rotate(${(c.rot&&c.rot[k])||0}deg) scale(${h[2]})`}
@@ -10236,7 +10238,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v7.86';
+const APP_VER='v7.87';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -10258,7 +10260,7 @@ sx=t.clientX;sy=t.clientY;st=Date.now();on=true},{passive:true,capture:true});
     if($('#centerv')){if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900){const b=$('#cback');if(b)b.click()}return}
     if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900&&home&&!SHOPED&&$('#home')&&!$('#home').classList.contains('edit')){const b=$('#back');if(b)b.click()}},{passive:true,capture:true})})();
 </script>
-<script src="mansion.js?v=786">
+<script src="mansion.js?v=787">
 </script>
 </body>
 </html>

@@ -35,6 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- v7.87：活潑版走路不再「原地翻面」（島主：說的旋轉是像芭蕾一樣一直鏡射）：AI 九宮格常把走路畫成跟站姿反方向，stand／walk 輪流就像翻面。poseLoad 用 `poseMir`（24×24 剪影比對，鏡射後差 15% 以上才翻）把走路圖翻成跟站姿同方向，c.mir＝1，頭位置 x 跟著鏡射。v7.86 加的偶爾左右晃拿掉（誤會）；腳一直輪流照舊。測試 scratchpad mir.js（atlas2＝故意把走路翻反）。
 - v7.86：活潑版走路腳一直動（島主：之前說不要轉來轉去是指整隻旋轉，不是腳）：走路一律 walk／stand 兩張輪流（豪宅 poseKey、一般家 hPoseKey）；整隻左右晃改成偶爾（20% 的趟，豪宅 p.wa 加 .wr 用 mhhop 有轉角度，一般家 r.wa 時 rot＝sin(hop)×2.5°）。
 - v7.85：洗澡不再播 sweep 刷刷聲（島主：洗澡也有貓抓板聲音，不要）：index bathGo 乾洗、bathIn，mansion 乾洗與進浴缸都拿掉；農場澆水施肥照舊。
 - v7.84：活潑版服裝（島主：抓起來帽子領帶跑掉）：拖曳中改用 stand 圖（豪宅 poseKey、一般家 hPoseKey），衣服跟島主設定的位置一模一樣；poseSkin 給 .wear 加 data-k，脖子類（領帶、領結等 .a-neck）只在 stand／walk 顯示，其他動作收起（坐下、跳躍會跑到嘴巴上）。帽子照舊跟頭走，睡覺／伸懶腰仍隱藏。測試 scratchpad wear9.js。
