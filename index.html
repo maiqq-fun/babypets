@@ -3754,7 +3754,7 @@ function bar(v,c){return `<span class="sbar"><i style="width:${v}%;background:${
 const PATT={};
 function doPat(r,p){if(!needMe()||r.sleep)return;
   if(p.trait==='高冷'&&Math.random()<0.3){startAnim(r,'dodge');toast(`${p.name} 閃開了（高冷）`);return}
-  r.state='happy';r.until=performance.now()+1600;startAnim(r,'jump');fx('💕',r.x,r.y-180*petScale(r.y));sfx('pat');hPatted(r,p);sfxPet(p);if(jobNow(p.id))petSay(r,null,jobSay(p));else if(Math.random()<0.5)petSay(r,'pat');if(p.trait==='黏人')setTimeout(()=>fx('💖',r.x+30,r.y-200*petScale(r.y)),300);
+  if(r.goal!=='bath'&&!r.bathing){r.goal=null;r.gfn=null;r.tgt=null}r.state='happy';r.until=performance.now()+3500;startAnim(r,'jump');fx('💕',r.x,r.y-180*petScale(r.y));sfx('pat');hPatted(r,p);sfxPet(p);if(jobNow(p.id))petSay(r,null,jobSay(p));else if(Math.random()<0.5)petSay(r,'pat');if(p.trait==='黏人')setTimeout(()=>fx('💖',r.x+30,r.y-200*petScale(r.y)),300);
   const now=Date.now(),t=PATT[p.id]||(PATT[p.id]={s:0,m:0});earn('pat');demonHelp('pat');
   if(now-t.m>4000){t.m=now;toast(`${p.name} 被摸得好開心`)}
   if(now-t.s>30000){t.s=now;p.pats=(Array.isArray(p.pats)?p.pats:[]).filter(x=>now-x<3*HOUR).concat(now).slice(-6);plAdd(p,1);call('pat',{playerId:DB.me.id,petId:p.id},true).catch(()=>{})}}
@@ -10235,7 +10235,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v7.82';
+const APP_VER='v7.83';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -10257,7 +10257,7 @@ sx=t.clientX;sy=t.clientY;st=Date.now();on=true},{passive:true,capture:true});
     if($('#centerv')){if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900){const b=$('#cback');if(b)b.click()}return}
     if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900&&home&&!SHOPED&&$('#home')&&!$('#home').classList.contains('edit')){const b=$('#back');if(b)b.click()}},{passive:true,capture:true})})();
 </script>
-<script src="mansion.js?v=781">
+<script src="mansion.js?v=783">
 </script>
 </body>
 </html>
