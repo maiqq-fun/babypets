@@ -35,6 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- v7.84：活潑版服裝（島主：抓起來帽子領帶跑掉）：拖曳中改用 stand 圖（豪宅 poseKey、一般家 hPoseKey），衣服跟島主設定的位置一模一樣；poseSkin 給 .wear 加 data-k，脖子類（領帶、領結等 .a-neck）只在 stand／walk 顯示，其他動作收起（坐下、跳躍會跑到嘴巴上）。帽子照舊跟頭走，睡覺／伸懶腰仍隱藏。測試 scratchpad wear9.js。
 - v7.83：摸毛孩時停下來（島主：摸的時候一直走）：豪宅 petTap 先清掉 path／then／after，st 改 'do'（rk 'stand' 站著）、停 4 秒（在家具上、跳躍中、洗澡中不動）；一般家 doPat 清掉 goal（去洗澡的不清），happy 1.6→3.5 秒。測試 scratchpad pat.js。
 - v7.82：島主說 v7.79／v7.80 的呼嚕聲像放屁聲 → 改回原本那段（第 6 秒起 2.6 秒，不切低音、不加 gate），只把音量降到 −23 LUFS（原本 −16）、SVOL purr .5。
 - v7.81：點貓抓板＝叫最近的貓咪來抓：豪宅 tapItem 遇到 isScr 直接 toyCall → toyCall 開頭找同層最近、沒睡覺／沒洗澡／沒在家具上的貓（正在吃喝的 'do' 也會被叫走）→ `scrGo(p,t)`（從 scrThink 拆出來）；一般家 hToyCall 遇到 isScrK → `hScr(r,p,now,t)`（第 4 個參數＝指定板子，不看冷卻和機率）。其他玩具照舊：點了最近有空的毛孩跑來玩。

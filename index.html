@@ -728,6 +728,7 @@ html,body,button,.island,.imap,.logo{touch-action:manipulation}
 /* v1.43 衣櫃・排行榜・上線 */
 .pet .body{position:relative}
 .wear{position:absolute;inset:0;pointer-events:none}
+.wear[data-k]:not([data-k=stand]):not([data-k=walk]) .a-neck{display:none}
 .wear .acc{position:absolute;transform:translate(-50%,-50%);height:auto;max-width:none;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(80,50,20,.25))}
 .clprev{display:flex;justify-content:center;background:radial-gradient(circle at 50% 60%,#fff7e6,#f3e2c8);border-radius:18px;padding:14px 0 10px;margin-bottom:10px}
 .clbody{position:relative;width:46%;max-width:190px;touch-action:none}
@@ -3652,7 +3653,7 @@ function placePet(r){
 }
 // v7.73：一般的家活潑版用哪一張動作
 const HPOSE={flip:'jump',jump:'jump',pop:'jump',dodge:'jump',chase:'play',roll:'play',wiggle:'play',stretch:'stretch',droop:'lie',stomp:'stand'};
-function hPoseKey(r,now){if(r.state!==r._ps){r._ps=r.state;r.i0=now;r.rk=null;r.wa=Math.random()<.2}if(r.hdrag)return 'jump';const z=r.pz;if(z&&z.u>now)return z.k;
+function hPoseKey(r,now){if(r.state!==r._ps){r._ps=r.state;r.i0=now;r.rk=null;r.wa=Math.random()<.2}if(r.hdrag)return 'stand';const z=r.pz;if(z&&z.u>now)return z.k;
   if(r.anim&&HPOSE[r.anim.type])return HPOSE[r.anim.type];if(r.state==='walk')return r.wa&&Math.floor(now/(r.fast?130:220))%2?'stand':'walk';if(r.ask)return 'sit';
   if(r.state==='idle'&&now-r.i0>2200)return r.rk||(r.rk=Math.random()<.5?'sit':'lie');return 'stand'}
 function tick(now){
@@ -3914,7 +3915,7 @@ function poseLoad(o,c){c.st=1;c.n++;const i=new Image();if(/^https?:/.test(o.u)&
 // 配件跟著頭走：把「站姿大小的配件層」移到這個動作頭的位置；回傳 null＝這個動作不戴（睡覺、伸懶腰、對不準的）
 function poseWear(c,k){if(k==='stand')return '';const h=c.hd[k];if(!h)return null;const i=POSES.indexOf(k),rs=c.r[0],rk=c.r[i],Lw=100*rs[2]/rk[2],Lh=100*rs[3]/rk[3],hx=c.a[0],hy=c.a[1];
   return `left:${(h[0]-hx/100*Lw).toFixed(2)}%;top:${(h[1]-hy/100*Lh).toFixed(2)}%;right:auto;bottom:auto;width:${Lw.toFixed(2)}%;height:${Lh.toFixed(2)}%;transform-origin:${hx}% ${hy}%;transform:rotate(${(c.rot&&c.rot[k])||0}deg) scale(${h[2]})`}
-function poseSkin(box,c,k,img,wear){if(img&&img.getAttribute('src')!==c.u[k])img.src=c.u[k];const w=wear||box.querySelector(':scope>.wear');if(w){const s=poseWear(c,k);if(s===null)w.style.display='none';else{w.style.cssText=s}}}
+function poseSkin(box,c,k,img,wear){if(img&&img.getAttribute('src')!==c.u[k])img.src=c.u[k];const w=wear||box.querySelector(':scope>.wear');if(w){const s=poseWear(c,k);if(s===null)w.style.display='none';else{w.style.cssText=s}w.dataset.k=k}}
 // ---------- 切九宮格 ----------
 async function makePose(file){
   const img=await fileToImg(file),S=Math.min(1,1300/Math.max(img.width,img.height)),W=Math.round(img.width*S),H=Math.round(img.height*S);
@@ -10235,7 +10236,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v7.83';
+const APP_VER='v7.84';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -10257,7 +10258,7 @@ sx=t.clientX;sy=t.clientY;st=Date.now();on=true},{passive:true,capture:true});
     if($('#centerv')){if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900){const b=$('#cback');if(b)b.click()}return}
     if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900&&home&&!SHOPED&&$('#home')&&!$('#home').classList.contains('edit')){const b=$('#back');if(b)b.click()}},{passive:true,capture:true})})();
 </script>
-<script src="mansion.js?v=783">
+<script src="mansion.js?v=784">
 </script>
 </body>
 </html>
