@@ -936,7 +936,7 @@ function petTap(p){const q=pet(p.id),r=rec(p);if(!q)return;if(p.sleep&&r&&typeof
 const poseOk=q=>typeof poseOf==='function'&&!!poseOf(q);
 function setPose(p,k,s,d){const n=performance.now()/1000;p.pz={k,a:n+(d||0),u:n+(d||0)+s}}
 function poseKey(p){const n=performance.now()/1000,o=p.pz;if(p.st!=='do')p.rk=null;
-  if(p.drag)return 'jump';if(p.sleep&&(p.slpTry||(p.slp&&p.slp.pc)))return 'sleep';if(o&&o.a<=n&&o.u>n)return o.k;if(p.jp)return 'jump';
+  if(p.drag)return 'stand';if(p.sleep&&(p.slpTry||(p.slp&&p.slp.pc)))return 'sleep';if(o&&o.a<=n&&o.u>n)return o.k;if(p.jp)return 'jump';
   if(p.st==='walk'){if(!p._wk){p._wk=1;p.wa=Math.random()<.2}return p.wa&&Math.floor(n*(p.spd>1?7:4.5))%2?'stand':'walk'}p._wk=0;
   if(p.st==='do'&&(p.perch||p.wait>3))return p.rk||(p.rk=Math.random()<.5?'sit':'lie');
   if(p.st==='idle'&&p.wait>2.2)return p.rk2||(p.rk2=Math.random()<.4?'sit':'stand');p.rk2=null;return 'stand'}
