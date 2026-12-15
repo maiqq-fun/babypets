@@ -237,7 +237,7 @@ b.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff
 .guide.warn{border-color:#f0b429;background:#fffaf0}
 .gstep{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:13px;flex-wrap:wrap}
 .gstep b{width:22px;height:22px;border-radius:50%;background:var(--cc,var(--accent));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:normal;font-size:12px;flex:none}
-.gstep span{flex:1;min-width:120px}
+.gstep>span{flex:1;min-width:120px}.gstep button{white-space:nowrap}
 .gstep button,.gstep a,.gstep label{border:2px solid var(--line);background:#fffaf2;border-radius:10px;padding:4px 10px;font-size:13px;color:var(--ink);text-decoration:none;cursor:pointer}
 .visits div{overflow:hidden;text-overflow:ellipsis}
 
@@ -4025,7 +4025,7 @@ function petForm(hid,pid){
       <div class="pmexp" id="pmexp"></div>
       <div id="pm_one">      <div class="guide" id="bguide">
         <div class="gstep"><b>1</b><span>複製畫圖指令</span><button type="button" id="pcopy">📋 複製</button></div>
-        <div class="gstep"><b>2</b><span>貼給 AI，再附上毛孩照片</span><a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a><a href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a></div>
+        <div class="gstep"><b>2</b><span>貼給 AI，附上照片</span><a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a><a href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a></div>
         <div class="gstep"><b>3</b><span>上傳 AI 畫好的綠底圖</span><label>⬆️ 上傳<input type="file" accept="image/*" id="bin" hidden></label></div>
         <details><summary>看指令內容</summary><div class="prompt" id="ptxt"></div></details>
       </div>
@@ -4035,7 +4035,7 @@ function petForm(hid,pid){
       <div id="pm_live">
       <div class="guide" id="lguide">
         <div class="gstep"><b>1</b><span>複製九宮格指令</span><button type="button" id="lcopy">📋 複製</button></div>
-        <div class="gstep"><b>2</b><span>貼給 ChatGPT，附上毛孩照片（有畫好的全身圖也一起附上，會更像）</span><a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a></div>
+        <div class="gstep"><b>2</b><span>貼給 ChatGPT，附上照片（有全身圖也附上，會更像）</span><a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a></div>
         <div class="gstep"><b>3</b><span>上傳 AI 畫好的九宮格</span><label>⬆️ 上傳<input type="file" accept="image/*" id="lin" hidden></label></div>
         <details><summary>看指令內容</summary><div class="prompt" id="ltxt"></div><button type="button" class="lgreen" id="lgreen"></button></details>
       </div>
@@ -10194,7 +10194,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v7.73';
+const APP_VER='v7.74';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
