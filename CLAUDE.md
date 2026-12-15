@@ -35,6 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- v7.72：一般的家也有毛孩互動＋表情（index.html「v7.72」段）：hSocial（取代部分 play：打招呼／追逐／一起玩玩具／鬧脾氣）、hIdle（討摸 r.ask、小心情、餓了嘆氣）、hPatted（討摸時摸 +2 感情）、hToyCall（點玩具）、hWelcome（好朋友來遛遛迎接）、hDragBind（長按拖到地板別處）、hfz 小臉貼紙；移動用 hGo（goal 'fn'＋r.gfn）；好朋友共用豪宅的 MH.pfAdd／pfN；fx 加 FXEMO（💦💞💢❗❓💗 用 assets/mh/emo_*）；ACTS 加 droop（難過）。
 - v7.71：一般的家左上 .leftcol（家人條＋毛孩頭像）一樣整塊擋點擊 → pointer-events:none，只有按鈕和家人條可以按。
 - v7.70：豪宅左邊 .lcol（家人條＋毛孩頭像）整塊擋住點擊（寬度跟家人條一樣）→ .lcol／.heads／.av 設 pointer-events:none，只有按鈕可以按（農田左上菜圃點不到）。
 - v7.69：毛孩更像活的：fz(p,nm) 頭旁邊跳小臉貼紙（emo_*_s 有符號版；沒符號版給介面用）。吐舌＝追逐被追的、搶玩具；緊張＝遇到陌生毛孩、被抓起來；得意＝貓跳台最高處、追到；嘆氣＝碗空、跑累、討摸沒人理、肚子餓。moodTick（think 裡，每 40～90 秒）：餓了嘆氣說餓，平常偶爾哼歌／得意／鬼臉／害羞。好朋友頁中間：好朋友＝愛心眼、快變好朋友＝緊張偷看。
