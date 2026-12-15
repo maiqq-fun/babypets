@@ -35,6 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- v7.98：島主的 5 隻補動作（島主：圖是一張多隻，不能自己上傳，要我直接加）：assets/posex/ali 艾里／buri 布里／pk 胖奇／pd 布丁／xx 香香（3 格，scratchpad xtra/mk.py 切）。`poseXFix()`（開遊戲 9 秒、之後每分鐘）：有 mhd_admin（島主）、是家人、名字對得上、pose 還是 9 格 → poseAdd＋upload＋savePet（只送 id、name、pose），做完 toast。做過＝12 格就不會再做。
 - v7.97：①島主自己調被子：編輯毛孩活潑版「自己調整睡覺蓋被子的位置」#lbk → `bkEdit(pose,done)`（睡覺那張＋blkh_01，拖被子移動、拖右上圓點改寬高、翻面、恢復自動），存 pose.bk＝[左,下,寬,高,翻面]（%），poseOf 每次把 o.bk 放到 c.bk，豪宅 poseApply 有 c.bk 就照它。自動的側睡被子改寬＝頭x−6（58～80%）、高 92%。②摸摸 9 格的也改（島主：艾里一摸還是馬上坐下）：站著的 78% 站著跳（stand）、22% 坐下舒服臉（pet）；躺著的隨機繼續躺／站起來／翹屁屁（豪宅 patHop、一般家 hPatted；12 格的照 v7.95）。
 - v7.96：艾里蓋被子蓋到臉（島主截圖）：艾里全身同色，poseHeads 把睡覺那張的頭比到左邊身體（c.sh 26）→ 被子翻面蓋右邊。新 `poseTopX(睡覺圖)`＝外形最上面 8% 那段的平均 x（通常是耳朵）；>60 但找頭說 <40 → c.sh＝70，<40 但找頭 >60 → 30。測試 scratchpad alibed.js（t_ali.png＝艾里九宮格）。
 - v7.95：活潑版 12 個動作（島主：可以的話直接做）。POSES 加 happy 站著舒服臉／belly 翻肚肚／groom 洗臉理毛（POSE_FB 沒有時換成 pet／lie／sit），poseOf 收 9 或 12 格、c.x＝有 12 格；makePose(file,n3) 收 9／12 隻（4 排）或 3 隻（補動作）；新 `poseAdd(o,file)` 把 3 個新動作接在原本動作圖最下面一排（大小照站著舒服臉對齊站姿高度，已補過換掉第四排）；poseHeads 第 4 參數排除的格（預設 4,6,10）。指令 PROMPT_POSE 改 12 格 3:4，新 PROMPT_ADD（附九宮格補 3 個，橫式 3:2）；petForm 活潑版有動作圖時多「補 3 個新動作」#lxs（#lxcopy／#lxin）。動作（只有 12 格的才有新反應）：豪宅 liveAct（think 裡；一進家第一次 80%）：12% 發呆、8% 原地跳說話、11% 坐、14% 躺地上放空（有 12 格 40% 翻肚肚）、8% 洗臉（.b.grm 點頭）、7% 翹屁屁再衝；9 格的也有這些（沒有翻肚洗臉）。摸摸 patHop：12 格站著 78% 站著舒服臉、22% 坐下舒服臉（pet），躺著的 35% 繼續躺著彈跳、20% 站起來、25% 舒服臉、20% 翹屁屁，連摸第 6 下 35% 翻肚肚；9 格照舊 pet。一般家 hPoseKey 休息多翻肚、洗臉、舒服臉，hPatted 同豪宅。島主 5 隻的補動作圖（艾里、布里、胖奇、兩隻貴賓）在 scratchpad xtra/，島主自己上傳。
