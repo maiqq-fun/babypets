@@ -35,6 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- v7.75：通知點了回家：#dirtpop（毛孩髒了）可以點 → `goHomeNow(hid)`（關彈窗、關農田／民宿／玩個毛等畫面、舞池 danceClose，再 openHome）；新 `poopCheck()`（跟 dirtCheck 每 20 秒一起跑）：自己家有新的便便（localStorage `mhd_poopseen` 記看過的 id）而且人不在家（`atHome`）＝跳「家裡有 N 坨便便」。在家時不跳、不顯示「點我回家」；玩遊戲中（.arcov／.tmov／舞池）先不跳，等出來再跳。測試 scratchpad np.js。
 - v7.74：編輯毛孩畫圖步驟「複製」按鈕被拉長、字換行：`.gstep span{min-width:120px}` 也套到按鈕裡的圖示 span → 改 `.gstep>span`。
 - ✅ v7.73（12/15 上線 PR #558，後端 v130 島主已部署）：🐾 活潑版毛孩。編輯毛孩全身圖分「一般版／活潑版」（petForm 的 #pmode）：活潑版複製九宮格指令 `PROMPT_POSE(p,綠底)`（照動物換說法 `poseKind`／`POSE_TXT`：貓狗兔、倉鼠老鼠、鳥、企鵝、猴子、通用），上傳九宮格 → 手機上切 `makePose`（透明或綠底；去雜點、找 9 隻、排成一張圖）＋找頭 `poseHeads`（站姿上面一塊當樣板，到其他動作比對；對不準＝0＝那個動作不戴配件；睡覺、伸懶腰一律不戴）。存 pet.pose＝{u 動作圖,r 九格位置,a 站姿頭,h 各動作頭[x%,y%,大小],s 站姿圖,b 一般版全身圖備份,on}，活潑版時 body＝站姿圖（換裝照站姿調），切回一般版換回 b。畫面：`poseOf(q)`（載入切成 9 張）、`poseSkin`／`poseWear`（換圖＋配件層移到頭的位置）。豪宅 mansion.js `poseKey`／`poseApply`（走路兩張輪流、休息坐或趴、被摸咪咪眼、睡覺捲起來不蓋被子、睡醒伸懶腰、追逐前翹屁屁、開心／跳上家具／被拖跳起來）；一般的家 `hPoseKey`（ACTS 對應 HPOSE、睡覺時小床藏起來換捲起來那張 .tent.hp img.tsp）。一般版完全照舊。測試圖 tmp 用島主的布里九宮格。
 - v7.72：一般的家也有毛孩互動＋表情（index.html「v7.72」段）：hSocial（取代部分 play：打招呼／追逐／一起玩玩具／鬧脾氣）、hIdle（討摸 r.ask、小心情、餓了嘆氣）、hPatted（討摸時摸 +2 感情）、hToyCall（點玩具）、hWelcome（好朋友來遛遛迎接）、hDragBind（長按拖到地板別處）、hfz 小臉貼紙；移動用 hGo（goal 'fn'＋r.gfn）；好朋友共用豪宅的 MH.pfAdd／pfN；fx 加 FXEMO（💦💞💢❗❓💗 用 assets/mh/emo_*）；ACTS 加 droop（難過）。
