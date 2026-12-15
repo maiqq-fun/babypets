@@ -176,7 +176,7 @@ function css(){if($m('#mhcss'))return;const s=document.createElement('style');s.
 #mhv .lcol .av{display:flex;gap:6px}#mhv .lcol .av button{width:40px;height:40px;border-radius:50%;border:2px solid #b98d62;background:rgba(255,250,238,.95);padding:0}
 #mhv .it .cabv{position:relative;width:100%}#mhv .it .cabv .cabimg{width:100%;display:block}
 #mhv .mpet{position:absolute;transform:translate(-50%,-100%);cursor:pointer;will-change:transform}#mhv .mpet .b{transform-origin:50% 100%}#mhv .mpet.walk .b{animation:mhhop .36s ease-in-out infinite alternate}
-#mhv .mpet .b.pat{animation:mhpat .42s cubic-bezier(.3,.7,.4,1)}.mpet .b.scr{animation:mscr .16s ease-in-out infinite alternate}@keyframes mscr{from{rotate:-2.5deg}to{rotate:2.5deg}}#mhv .mpet .b.pat2{animation:mhpat2 .6s cubic-bezier(.3,.7,.4,1)}
+#mhv .mpet .b.pat{animation:mhpat .42s cubic-bezier(.3,.7,.4,1)}.mpet .b.scr{animation:mscr .16s ease-in-out infinite alternate}#mhv .mpet .b.grm{animation:mgrm .8s ease-in-out infinite}@keyframes mgrm{0%,100%{rotate:0deg;scale:1 1}50%{rotate:2deg;scale:1 .97}}@keyframes mscr{from{rotate:-2.5deg}to{rotate:2.5deg}}#mhv .mpet .b.pat2{animation:mhpat2 .6s cubic-bezier(.3,.7,.4,1)}
 @keyframes mhpat{0%{translate:0 0;scale:1 1}15%{translate:0 0;scale:1.08 .9}50%{translate:0 -22%;scale:.96 1.06}85%{translate:0 0;scale:1.06 .94}100%{translate:0 0;scale:1 1}}
 @keyframes mhpat2{0%{translate:0 0;scale:1 1;rotate:0deg}12%{translate:0 0;scale:1.1 .88}50%{translate:0 -40%;scale:.95 1.08;rotate:-8deg}80%{translate:0 0;scale:1.08 .92;rotate:0deg}100%{translate:0 0;scale:1 1}}@keyframes mhhop{to{transform:translateY(-6%) rotate(2deg)}}
 #mhv .mpet .b>img{width:100%;display:block}#mhv .mpet.flip .b{transform:scaleX(-1)}#mhv .mpet .nm{position:absolute;left:50%;top:100%;transform:translateX(-50%);font-size:calc(11px / var(--k,.5));background:rgba(255,250,238,.88);border-radius:999px;padding:0 9px;white-space:nowrap}
@@ -947,7 +947,10 @@ function poseApply(p,q){const c=typeof poseOf==='function'?poseOf(q):null,b=p.el
   return c.w[k]||1}
 // v7.92：活潑版睡覺時玩家按「輕輕蓋被子」（p.cov）才蓋：維持睡覺那張，被子蓋身體、頭露出來（c.sh＝睡姿頭的位置）
 // v7.62：被摸會跳一下；連續摸（1.2 秒內第 4 下起）跳比較高
-function patHop(p){const b=p.el&&p.el.querySelector('.b');if(!b)return;setPose(p,'pet',1.8);const n=Date.now();p.pc=(n-(p.pt||0)<1200?(p.pc||0)+1:1);p.pt=n;const k=p.pc>=4?'pat2':'pat';b.classList.remove('pat','pat2');void b.offsetWidth;b.classList.add(k);clearTimeout(p.ph);p.ph=setTimeout(()=>b.classList.remove(k),650);if(p.pc>=4&&p.pc%2===0)fx(p.fl,'💕',p.x+30,p.y-150);if(p.pc===4)fz(p,'love')}
+// v7.95：有 12 格的毛孩被摸：站著的多半「站著舒服臉」、偶爾坐下舒服臉（pet）；躺著的隨機：繼續躺著彈一下、站起來、站著舒服臉、翹屁屁；連摸到第 6 下有時翻肚肚。只有 9 格的照舊（pet）
+function patHop(p){const b=p.el&&p.el.querySelector('.b');if(!b)return;const n=Date.now(),q=pet(p.id),c=q&&typeof poseOf==='function'?poseOf(q):null;p.pc=(n-(p.pt||0)<1200?(p.pc||0)+1:1);p.pt=n;
+  if(c&&c.x){if(p.pc===1){const ly=p.pk==='lie'||p.pk==='belly',r=Math.random();p.bf=0;p.tk=ly?(r<.35?p.pk:r<.55?'stand':r<.8?'happy':'play'):(r<.78?'happy':'pet');if(p.tk==='play')say(p,'來玩！',1.2);if(p.tk!=='groom')b.classList.remove('grm')}
+    if(p.pc>=6&&!p.bf&&p.tk!=='play'){p.bf=1;if(Math.random()<.35)p.tk='belly'}const L=p.tk==='lie'||p.tk==='belly';p.rk=L?p.tk:'stand';if(!L&&p.st==='do')p.wait=Math.min(p.wait,4);setPose(p,p.tk,L?4.5:1.8)}else setPose(p,'pet',1.8);const k=p.pc>=4?'pat2':'pat';b.classList.remove('pat','pat2');void b.offsetWidth;b.classList.add(k);clearTimeout(p.ph);p.ph=setTimeout(()=>b.classList.remove(k),650);if(p.pc>=4&&p.pc%2===0)fx(p.fl,'💕',p.x+30,p.y-150);if(p.pc===4)fz(p,'love')}
 // v7.67：毛孩互動＋表情。毛孩只有一張圖，用身體動作表達心情：開心（彈跳）、生氣（鼓起來抖）、難過（垂下來）、嚇一跳（跳起來），再加飄出來的符號和對話泡泡
 const fx2=(fi,ch,x,y)=>fx(fi,ch,x,y),pick=a=>a[Math.floor(Math.random()*a.length)];
 // v7.69：頭旁邊跳出小臉貼紙（有符號的 _s 版）：love 愛心眼／cry 哭哭／angry 生氣／tease 吐舌／shy 緊張／smug 得意／sigh 嘆氣
@@ -1083,6 +1086,7 @@ function think(p){const F=M.F[p.fl];p.spd=0;if(sleepThink(p,F))return;moodTick(p
     if(trees.length&&Math.random()<.5){const t=trees[Math.floor(Math.random()*trees.length)],R=treeOf(t.k),w=itemW(t),h=hOf(t),P=([xf,yf])=>({x:t.x+(xf-.5)*w*(t.fp?-1:1),y:t.y-h*yf}),gy=Math.min(Y1,t.y+18),p0=P(R[0]);
       const hop=(i,y0)=>{const pt=P(R[i]);jump(p,pt.x,pt.y,.45,()=>{p.st='do';p.perch={y:pt.y,t,x:pt.x};if(i<R.length-1){p.wait=.6+Math.random()*.6;p.after=()=>hop(i+1,pt.y)}else{p.wait=5+Math.random()*7;say(p,['我是最高的！','喵～這裡看得好遠','爬上來了！','嘿咻！'][Math.floor(Math.random()*4)],2.6);fz(p,'smug');p.after=()=>{p.perch=null;p.tree=null;jump(p,t.x+(Math.random()<.5?-1:1)*(w*.55),gy,.6,null,pt.y)}}},y0)};
       p.tree=t;setTimeout(()=>{if(p.tree===t&&!p.perch)p.tree=null},20000);return goTo(p,p0.x+(p.x<t.x?-30:30),gy,()=>hop(0))}}
+  if(liveAct(p,F))return;
   // 跳上沙發、床、桌子、櫃子、牆上的層板（活潑一點）
   const spot=t=>{if(PERCH[t.k])return t.y-hOf(t)*PERCH[t.k];if(isWsh(t.k))return shelfTop(t)+4;if(SURF[t.k]!=null&&SURF[t.k]<=.6)return topOf(t)+Math.min(14,hOf(t)*.05);return null};
   const qq=pet(p.id),hi=qq&&/^(貓|cat|鳥|bird)$/.test(qq.species);   // v5.15：貓跳台、牆上層板只有貓（鳥會飛也可以）上得去，狗兔倉鼠只跳沙發床這些矮的
@@ -1090,6 +1094,16 @@ function think(p){const F=M.F[p.fl];p.spd=0;if(sleepThink(p,F))return;moodTick(p
   if(per.length&&Math.random()<.45){const t=per[Math.floor(Math.random()*per.length)],w=isWsh(t.k)?szOf(t.k)*(t.s||1):itemW(t),dx=(Math.random()-.5)*w*(PERCH[t.k]?.4:.5),fx=t.x+dx,fy=isWsh(t.k)||mountOf(t.k)?Y0+25:Math.min(Y1,t.y+18);
     return goTo(p,fx,fy,()=>{const py=spot(t);if(py==null)return;jump(p,fx,py,.55,()=>{p.st='do';p.perch={y:py,t,x:fx};p.wait=4+Math.random()*6;say(p,['好軟～','Zzz','這裡看得好遠','嘿咻！','我是最高的'][Math.floor(Math.random()*5)],2.6);p.after=()=>{const ex=fx+(Math.random()<.5?-1:1)*40;p.perch=null;jump(p,ex,fy,.5,null,py)}})})}
   let x=0;for(let k=0;k<8;k++){const fiX=W(F);x=60+Math.random()*(fiX-120);if(okX(F,x))break}goTo(p,x,Y0+Math.random()*(Y1-Y0),null)}
+// v7.95：活潑版平常的小動作（島主：不要固定 SOP，打開遊戲看到不一樣的牠們）：原地發呆、原地跳＋說話、坐下休息、躺在地上放空（有 12 格的：有時翻肚肚）、洗臉（點頭）、翹屁屁再衝出去；一進家第一次想事情 75% 直接挑一個
+const LIVE_SAY=['今天好開心！','嘿！','有人要陪我玩嗎？','肚子有點餓…','嗯～','你在看我嗎？','好無聊喔','耶！','發呆中…','今天天氣真好'];
+function liveAct(p,F){const q=pet(p.id),c=q&&typeof poseOf==='function'?poseOf(q):null;if(!c)return false;const x=c.x,f0=!p.lv0;p.lv0=1;let r=Math.random();if(f0)r=Math.random()*.75;else if(r>=.6)return false;const rs=(k,w)=>{p.st='do';p.rk=k;p.wait=w;setPose(p,k,w)};
+  if(r<.12){p.st='do';p.rk='stand';p.wait=2.5+Math.random()*3;if(Math.random()<.3)say(p,'發呆中…',1.8);return true}
+  if(r<.2){p.st='do';p.rk='stand';p.wait=1.8;jump(p,p.x,p.y,.45,()=>{p.st='do';p.wait=1.2});say(p,LIVE_SAY[Math.floor(Math.random()*LIVE_SAY.length)],2.2);return true}
+  if(r<.31){rs('sit',5+Math.random()*6);if(Math.random()<.3)say(p,'嗯～',1.8);return true}
+  if(r<.45){const k=x&&Math.random()<.4?'belly':'lie';rs(k,7+Math.random()*8);if(Math.random()<.35)say(p,k==='belly'?'肚肚曬太陽～':'好舒服～',2);return true}
+  if(r<.53&&x){const w=3+Math.random()*2.5,b=p.el&&p.el.querySelector('.b');rs('groom',w);if(b){b.classList.add('grm');clearTimeout(p.gt);p.gt=setTimeout(()=>b.classList.remove('grm'),w*1000)}if(Math.random()<.4)say(p,'舔舔～',1.6);return true}
+  if(r<.6){p.st='do';p.wait=1.4;setPose(p,'play',1.4);say(p,'來玩！',1.2);p.after=()=>{let xx=p.x;for(let k=0;k<8;k++){xx=60+Math.random()*(W(F)-120);if(okX(F,xx))break}p.spd=1.85;goTo(p,xx,Y0+Math.random()*(Y1-Y0),()=>{p.spd=0})};return true}
+  return false}
 // ---------- 🧪 試住居民（v4.56 原型：島主在管理頁打開才出現）：走路、坐沙發椅子、睡床（只露頭，蓋床自己的被子）、吃東西、摸毛孩、點她有表情 ----------
 let NPC_A='assets/npc/cafe_',NPC_N='咖啡店小栗',NPC_Q='.webp?v=467',NPC_SAY=[['f_happy','今天的拿鐵拉花超成功！'],['f_happy','哇，你家好漂亮！'],['f_happy','毛孩好可愛喔～'],['f_happy','這張沙發好好坐！'],['f_happy','今天天氣真好～']];   // 平常只用開心的臉；哭、生氣、擔心、困擾留給之後的任務（NPC_EMO）
 const npcOn=()=>!!(M&&M.npcR);   // v6.35：NPC 豪宅的屋主在家裡走動   // v4.97：試住居民（小栗）拿掉了（島主：新居民已上線，不用再試住）；程式先留著
