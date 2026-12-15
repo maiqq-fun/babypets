@@ -1527,6 +1527,8 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
 #dirtpop{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:10px;background:#fffaf0;border:3px solid #e8b97a;border-radius:20px;padding:8px 14px 8px 8px;box-shadow:0 6px 18px rgba(80,50,20,.3);width:min(330px,88vw);animation:dpin .35s ease-out}
 #dirtpop img{width:72px;height:auto;flex:none}
 #dirtpop b{display:block;color:#6b3f1d;font-size:16px}#dirtpop small{color:#9a7350;font-size:12px}
+#dirtpop .dpgo{display:block;font-style:normal;color:#c27a3a;font-size:12px;font-weight:700;margin-top:2px}
+#dirtpop{cursor:pointer}
 #dirtpop.out{animation:dpout .3s ease-in forwards}
 @keyframes dpin{from{transform:translate(-50%,-30px);opacity:0}}
 @keyframes dpout{to{transform:translate(-50%,-30px);opacity:0}}
@@ -3389,9 +3391,17 @@ function bathIn(r){const p=pet(r.id),t=r.bt,te=document.querySelector(`#floor .t
 let DPQ=[],DPON=0;
 function dirtCheck(){if(!DB.me||!DB.me.houseId||!DB.pets)return;let A={};try{A=JSON.parse(localStorage.getItem('mhd_dirt')||'{}')}catch(e){}let ch=0;
   DB.pets.filter(p=>p.houseId===DB.me.houseId).forEach(p=>{const d=dirtOf(p);if(d&&A[p.id]!==d.k){A[p.id]=d.k;ch=1;DPQ.push({p,d})}});if(ch)try{localStorage.setItem('mhd_dirt',JSON.stringify(A))}catch(e){}dirtPop()}
-function dirtPop(){if(DPON||!DPQ.length)return;const {p,d}=DPQ.shift();DPON=1;const el=document.createElement('div');el.id='dirtpop';el.className='noic';el.innerHTML=`<img src="${BA}ev_${d.K.ev}.webp" alt=""><div><b>${esc(p.name)} ${d.txt}</b><small>身上臭臭的，快帶去浴缸洗香香</small></div>`;
-  const off=()=>{if(!el.isConnected)return;el.classList.add('out');setTimeout(()=>{el.remove();DPON=0;dirtPop()},300)};el.onclick=off;document.body.appendChild(el);sfx('tap');setTimeout(off,5500)}
-setInterval(()=>{if(!document.hidden)dirtCheck()},20000);setTimeout(dirtCheck,6000);
+function atHome(hid){return !!(home&&home.id===hid&&!$('#home').classList.contains('hidden')&&!document.querySelector('.centerv.scene'))}
+function goHomeNow(hid){closeModal();document.querySelectorAll('.centerv.scene').forEach(x=>x.remove());ALTV=null;if(typeof xtTipOff==='function')xtTipOff();if($('#dancev'))danceClose();if(!house(hid))return;if(atHome(hid))return;openHome(hid)}
+function dirtPop(){if(DPON||!DPQ.length||$('#dancev')||document.querySelector('.arcov,.tmov'))return;const q=DPQ.shift(),hid=q.hid||(q.p&&q.p.houseId);if(q.poop&&atHome(hid))return dirtPop();DPON=1;const el=document.createElement('div');el.id='dirtpop';el.className='noic';
+  const img=q.img||`${BA}ev_${q.d.K.ev}.webp`,t=q.t||`${esc(q.p.name)} ${q.d.txt}`,sub=q.sub||'身上臭臭的，快帶去浴缸洗香香';
+  el.innerHTML=`<img src="${img}" alt=""><div><b>${t}</b><small>${sub}</small>${hid&&!atHome(hid)?'<i class="dpgo">點我回家 ›</i>':''}</div>`;
+  const off=()=>{if(!el.isConnected)return;el.classList.add('out');setTimeout(()=>{el.remove();DPON=0;dirtPop()},300)};
+  el.onclick=()=>{off();if(hid&&!atHome(hid))goHomeNow(hid)};document.body.appendChild(el);sfx('tap');setTimeout(off,hid&&!atHome(hid)?8000:5500)}
+function poopCheck(){if(!DB.me||!DB.me.houseId)return;const h=house(DB.me.houseId);if(!h)return;const L=(h.poops||[]).map(x=>String(x.id));let A=null;try{A=JSON.parse(localStorage.getItem('mhd_poopseen')||'null')}catch(e){}
+  const seen=new Set(A||[]),nw=L.filter(id=>!seen.has(id));try{localStorage.setItem('mhd_poopseen',JSON.stringify(L))}catch(e){}
+  if(!nw.length||atHome(h.id)||DPQ.some(q=>q.poop))return;DPQ.push({poop:1,hid:h.id,img:'assets/poop.webp',t:`家裡有 ${L.length} 坨便便`,sub:'快回家清一清，不然會臭臭的'});dirtPop()}
+setInterval(()=>{if(!document.hidden){dirtCheck();poopCheck()}},20000);setTimeout(()=>{dirtCheck();poopCheck()},6000);
 const isNight=()=>{const m=twMin(Date.now());return m>=23*60||m<6*60};
 const guestHere=(pid,now)=>DB.houses.some(h=>(h.guests||[]).some(g=>g.petId===pid&&+g.until>(now||Date.now())))||(DB.me&&DB.game&&DB.game.nps?npcGuests().some(g=>g.petId===pid&&+g.until>(now||Date.now())):false)||!!jobNow(pid,now);
 function canEat(p){return fullness(p)>=80?'full':''}
@@ -10194,7 +10204,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v7.74';
+const APP_VER='v7.75';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
