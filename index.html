@@ -277,7 +277,7 @@ b.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff
 .petheads{position:absolute;left:12px;top:142px;z-index:2900;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.petheads.fold>:not(.phtog){display:none}
 .leftcol{position:absolute;left:12px;top:12px;z-index:2900;display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:62%;pointer-events:none}.leftcol>*{pointer-events:auto}
 .leftcol .visits>div{height:1.5em;line-height:1.5em;white-space:nowrap}.leftcol .visits img{height:1.2em!important;width:auto!important;max-height:1.2em;vertical-align:-.25em!important}
-.leftcol .visits{position:relative!important}.leftcol .petheads{position:static!important}.leftcol .visits,.leftcol .petheads{top:auto!important;left:auto!important;max-width:100%}
+.leftcol,.petheads{pointer-events:none}.leftcol .visits,.leftcol button,.petheads button{pointer-events:auto}.leftcol .visits{position:relative!important}.leftcol .petheads{position:static!important}.leftcol .visits,.leftcol .petheads{top:auto!important;left:auto!important;max-width:100%}
 .phtog{border:0;border-radius:12px;padding:3px 10px;background:rgba(255,250,238,.92);box-shadow:0 1px 0 rgba(0,0,0,.1);display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--ink)}.phtog img{width:16px;height:16px;transform:rotate(180deg);transition:transform .2s}.petheads.fold .phtog img{transform:none}
 .ph1{position:relative;width:38px;height:38px;border-radius:50%;padding:0;border:2.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.25);background:#fff1dc;overflow:visible}
 .ph1 img{width:100%;height:100%;object-fit:cover;border-radius:50%}
@@ -9980,7 +9980,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v7.70';
+const APP_VER='v7.71';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
