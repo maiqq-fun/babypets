@@ -3647,14 +3647,14 @@ function placePet(r){
   {const L=((r.x-w/2)/RW*100).toFixed(2)+'%',T=((r.y-w*arK)/RH*100).toFixed(2)+'%',W=(w/RW*100).toFixed(2)+'%',Z=''+Math.round(r.y),key=L+T+W+Z;if(r.el._pk!==key){r.el._pk=key;Object.assign(r.el.style,{left:L,top:T,width:W,zIndex:Z})}}   // v3.94：值沒變就不寫，手機才不會每一格都重畫
   let dy=r.state==='walk'?-Math.abs(Math.sin(r.hop))*(r.fast?20:14)*s:0,dx=0,sq=r.state==='happy'?1+Math.sin(r.hop*2)*0.06:1,sx=1,rot=r.fast?r.facing*8:0;
   let ctr=0;if(r.anim){const A=ACTS[r.anim.type],t=(performance.now()-r.anim.t0)/A.dur;if(t>=1)r.anim=null;else{const o=A.f(t);dy+=(o.dy||0)*s;dx+=(o.dx||0)*s;rot+=(o.rot||0)*r.facing;if(o.sq)sq=o.sq;if(o.sx)sx=o.sx;if(o.c)ctr=1}}
-  if(pc){rot=0;sq=1;sx=1;ctr=0;if(r.state==='walk')dy*=.35}
+  if(pc){rot=r.state==='walk'&&r.wa?Math.sin(r.hop)*2.5:0;sq=1;sx=1;ctr=0;if(r.state==='walk')dy*=.35}
   const k=homeK(),bd=r._bd&&r._bd.isConnected?r._bd:(r._bd=r.el.querySelector('.body')),to=ctr?'50% 50%':'',tf=`translate(${(dx*k).toFixed(1)}px,${(dy*k).toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scaleX(${(r.facing*sq*sx).toFixed(3)}) scaleY(${(2-sq).toFixed(3)})`;
   if(bd._to!==to){bd._to=to;bd.style.transformOrigin=to}if(bd._tf!==tf){bd._tf=tf;bd.style.transform=tf}
 }
 // v7.73：一般的家活潑版用哪一張動作
 const HPOSE={flip:'jump',jump:'jump',pop:'jump',dodge:'jump',chase:'play',roll:'play',wiggle:'play',stretch:'stretch',droop:'lie',stomp:'stand'};
 function hPoseKey(r,now){if(r.state!==r._ps){r._ps=r.state;r.i0=now;r.rk=null;r.wa=Math.random()<.2}if(r.hdrag)return 'stand';const z=r.pz;if(z&&z.u>now)return z.k;
-  if(r.anim&&HPOSE[r.anim.type])return HPOSE[r.anim.type];if(r.state==='walk')return r.wa&&Math.floor(now/(r.fast?130:220))%2?'stand':'walk';if(r.ask)return 'sit';
+  if(r.anim&&HPOSE[r.anim.type])return HPOSE[r.anim.type];if(r.state==='walk')return Math.floor(now/(r.fast?130:220))%2?'stand':'walk';if(r.ask)return 'sit';
   if(r.state==='idle'&&now-r.i0>2200)return r.rk||(r.rk=Math.random()<.5?'sit':'lie');return 'stand'}
 function tick(now){
   const dt=Math.min(0.05,(now-last)/1000);last=now;
@@ -10236,7 +10236,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v7.85';
+const APP_VER='v7.86';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -10258,7 +10258,7 @@ sx=t.clientX;sy=t.clientY;st=Date.now();on=true},{passive:true,capture:true});
     if($('#centerv')){if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900){const b=$('#cback');if(b)b.click()}return}
     if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900&&home&&!SHOPED&&$('#home')&&!$('#home').classList.contains('edit')){const b=$('#back');if(b)b.click()}},{passive:true,capture:true})})();
 </script>
-<script src="mansion.js?v=785">
+<script src="mansion.js?v=786">
 </script>
 </body>
 </html>
