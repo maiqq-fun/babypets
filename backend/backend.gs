@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v129
+ * 毛很多 babypets 後端・整理版 v130
+ * v130：🐾 活潑版毛孩：savePet 多存 pose（九宮格動作圖：{u 圖,r 九格位置,a/h 頭的位置,s 站姿圖,b 一般版圖,on 1 活潑版／0 一般版}）。含 v129。
  * v129：💞 毛孩好朋友存到後端，大家看到一樣：毛孩多 pf（{對方毛孩id: 次數}）、pfT（最後一起玩的時間）、pfD（今天加了幾次）。新動作 petPlay {list:[[a,b,n],…]}（豪宅裡一起玩，前端整批送）；遛遛 walkPet 時跟那家每隻毛孩各 +2。每一對每天最多 +PF_DAY_（5）。含 v127（還沒部署 v127 的直接部署 v129 就好）。
  * v127：💕 getState 的 players 多帶 pl（每個人跟每隻毛孩的感情點數，只帶 >0 的），小島「感情總表」用。
  * v126：🔀 島主合併商品：新動作 adminMergeItems {from,to}：from 從此刪掉、只留 to；meta 'imerge'（{from: to}），getState 帶 imerge；所有家裡擺的（一般／民宿／豪宅）、玩家背包都換成 to（不退錢）。前端也會自己換背包、下架 from。
@@ -1125,8 +1126,8 @@ const ACTIONS = {
   savePet(req) {
     const h = mustFam_(req), p = req.pet || {};
     if (!String(p.name || '').trim()) throw new Error('請填毛孩的名字');
-    const keep = ['name','species','breed','sex','birthday','color','fixed','trait','about','chip','allergy','card','head','body','trackers','photos'];
-    const lim = { head: 300, body: 300, trackers: 6000, photos: 2000, about: 90 };
+    const keep = ['name','species','breed','sex','birthday','color','fixed','trait','about','chip','allergy','card','head','body','trackers','photos','pose'];
+    const lim = { head: 300, body: 300, trackers: 6000, photos: 2000, about: 90, pose: 3000 };
     let pet;
     if (p.id) {
       pet = get_('pets', p.id);
@@ -1140,7 +1141,7 @@ const ACTIONS = {
     keep.forEach(k => {
       if (p[k] === undefined) return;
       const v = String(p[k]).slice(0, lim[k] || 40);
-      if (k === 'trackers' || k === 'photos') { try { pet[k] = JSON.parse(v); } catch (e) {} } else pet[k] = v;
+      if (k === 'trackers' || k === 'photos' || k === 'pose') { try { pet[k] = JSON.parse(v); } catch (e) {} } else pet[k] = v;
     });
     put_('pets', pet);
     return pet;
