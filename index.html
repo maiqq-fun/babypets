@@ -3384,9 +3384,9 @@ function dryWash(p,go){const g=DB.game,n=bag()[DRY_ID]||0,pr=ITEMS[DRY_ID].price
   $('#dwm').onclick=()=>{q=Math.max(1,q-1);draw()};$('#dwp').onclick=()=>{q=Math.min(20,q+1);draw()};draw();
   $('#dwbuy').onclick=()=>{const t=q*pr;if((g.coins||0)<t)return toast('金幣不夠喔');g.coins-=t;sfx('coin');bagAdd(DRY_ID,q);typeof updHud==='function'&&updHud();typeof updTix==='function'&&updTix();toast(`買了 ${q} 罐乾洗噴霧`);use()}}
 // 一般家：走到浴缸 → 躲進泡泡 → 香香出來
-function bathGo(r,p){if(!needMe()||r.bathing)return;const h=house(home.id),T=(h.toys||[]).filter(t=>isTub(t.item));if(!T.length)return dryWash(p,()=>{sfx('sweep');bathCall(p,1);fx('✨',r.x,r.y-170*petScale(r.y));petSay(r,null,'香香的～');startAnim(r,'pop');petLook(r)});
+function bathGo(r,p){if(!needMe()||r.bathing)return;const h=house(home.id),T=(h.toys||[]).filter(t=>isTub(t.item));if(!T.length)return dryWash(p,()=>{bathCall(p,1);fx('✨',r.x,r.y-170*petScale(r.y));petSay(r,null,'香香的～');startAnim(r,'pop');petLook(r)});
   const t=T.sort((a,b)=>Math.hypot(a.x-r.x,a.y-r.y)-Math.hypot(b.x-r.x,b.y-r.y))[0];r.bathing=1;r.anim=null;r.goal='bath';r.bt=t;r.tx=t.x;r.ty=Math.min(FLOOR.y1,t.y+6);r.fast=true;r.legs=1;r.state='walk';petSay(r,null,'要洗澡了嗎…')}
-function bathIn(r){const p=pet(r.id),t=r.bt,te=document.querySelector(`#floor .toy[data-tid="${t.id}"]`);r.state='bath';r.el.style.visibility='hidden';bathFoam(te,1);sfx('sweep');bathCall(p);
+function bathIn(r){const p=pet(r.id),t=r.bt,te=document.querySelector(`#floor .toy[data-tid="${t.id}"]`);r.state='bath';r.el.style.visibility='hidden';bathFoam(te,1);bathCall(p);
   setTimeout(()=>{bathFoam(te,0);if(!r.el)return;r.el.style.visibility='';r.bathing=0;r.state='idle';r.until=performance.now()+1500;r.y=Math.min(FLOOR.y1,t.y+30);startAnim(r,'pop');fx('✨',r.x,r.y-170*petScale(r.y));petSay(r,null,'香香的～');petLook(r)},3800)}
 // 自己家的毛孩弄髒了：上面跳一張小卡（每次只跳一次）
 let DPQ=[],DPON=0;
@@ -10236,7 +10236,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v7.84';
+const APP_VER='v7.85';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -10258,7 +10258,7 @@ sx=t.clientX;sy=t.clientY;st=Date.now();on=true},{passive:true,capture:true});
     if($('#centerv')){if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900){const b=$('#cback');if(b)b.click()}return}
     if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900&&home&&!SHOPED&&$('#home')&&!$('#home').classList.contains('edit')){const b=$('#back');if(b)b.click()}},{passive:true,capture:true})})();
 </script>
-<script src="mansion.js?v=784">
+<script src="mansion.js?v=785">
 </script>
 </body>
 </html>

@@ -1016,8 +1016,8 @@ const SX=(st,w,f)=>st.fp?st.x+w*(.5-f):st.x-w/2+w*f;   // 樓梯翻面時，毛�
 function jump(p,x,y,d,then,y0){const ys=y0!=null?y0:p.y;p.jp={x0:p.x,y0:ys,x1:x,y1:y,t:0,d,h:40+Math.abs(ys-y)*.35,then,z:p.perch?zOf(p.perch.t)+1:null};if(Math.abs(x-p.x)>1)p.dir=x>p.x?1:-1}
 // 🛁 洗澡：找同一層（沒有就另一層）的浴缸，走過去躲進泡泡，幾秒後香香出來
 function bathGo2(p,q){if(typeof needMe==='function'&&!needMe())return;if(p.bathing)return;let t=null,fi=p.fl;for(const f of M.F.map((_,i)=>i).sort((a,b)=>Math.abs(a-p.fl)-Math.abs(b-p.fl))){const F=M.F[f];if(!F)continue;t=F.it.filter(t=>!t.o&&!t.np&&isTub(t.k)&&okX(F,t.x)).sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0];if(t){fi=f;break}}
-  if(!t)return dryWash(q,()=>{try{sfx('sweep')}catch(e){}bathCall(q,1);say(p,'香香的～',2);fx(p.fl,'✨',p.x,p.y-120);petLook2(p)});p.bathing=1;p.perch=null;p.jp=null;p.after=null;p.tree=null;if(fi!==p.fl)moveFloor(p,fi,t.x+(Math.random()<.5?-1:1)*160,Math.min(Y1,t.y+20));say(p,'要洗澡了嗎…',1.6);
-  goTo(p,t.x,Math.min(Y1,t.y+8),()=>{p.el.style.visibility='hidden';bathFoam(t.el,1);try{sfx('sweep')}catch(e){}bathCall(q);p.st='do';p.wait=3.8;p.after=()=>{bathFoam(t.el,0);p.el.style.visibility='';p.bathing=0;p.y=Math.min(Y1,t.y+30);say(p,'香香的～',2);fx(p.fl,'✨',p.x,p.y-120);petLook2(p)}})}
+  if(!t)return dryWash(q,()=>{bathCall(q,1);say(p,'香香的～',2);fx(p.fl,'✨',p.x,p.y-120);petLook2(p)});p.bathing=1;p.perch=null;p.jp=null;p.after=null;p.tree=null;if(fi!==p.fl)moveFloor(p,fi,t.x+(Math.random()<.5?-1:1)*160,Math.min(Y1,t.y+20));say(p,'要洗澡了嗎…',1.6);
+  goTo(p,t.x,Math.min(Y1,t.y+8),()=>{p.el.style.visibility='hidden';bathFoam(t.el,1);bathCall(q);p.st='do';p.wait=3.8;p.after=()=>{bathFoam(t.el,0);p.el.style.visibility='';p.bathing=0;p.y=Math.min(Y1,t.y+30);say(p,'香香的～',2);fx(p.fl,'✨',p.x,p.y-120);petLook2(p)}})}
 function goTo(p,x,y,then){p.path=[...via(p,x,y),{x,y}];p.then=then;p.st='walk'}
 function moveFloor(p,fi,x,y){p.fl=fi;p.x=x;p.y=y;M.F[fi].div.appendChild(p.el)}
 const stairOf=(fi=0)=>{const F=M&&M.F[fi];return F?F.it.find(t=>isStair(t.k)&&!t.ld&&!t.o):null};
