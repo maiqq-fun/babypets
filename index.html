@@ -3910,7 +3910,7 @@ function poseOf(q){const o=q&&q.pose;if(!o||!+o.on||!o.u||!o.r||o.r.length!==9)r
 function poseLoad(o,c){c.st=1;c.n++;const i=new Image();if(/^https?:/.test(o.u)&&!o.u.startsWith(location.origin))i.crossOrigin='anonymous';
   i.onload=()=>{try{c.u={};c.w={};c.ar={};c.hd={};c.r=o.r;c.a=o.a||[50,30];const rs=o.r[0],CVS=[];
     const HM=(o.h||[]).slice();POSES.forEach((k,j)=>{const r=o.r[j],cv=document.createElement('canvas');CVS.push(cv);cv.width=r[2];cv.height=r[3];const cx=cv.getContext('2d');cx.drawImage(i,r[0],r[1],r[2],r[3],0,0,r[2],r[3]);if(j===1&&poseMir(CVS[0],cv)){const t=document.createElement('canvas');t.width=r[2];t.height=r[3];t.getContext('2d').drawImage(cv,0,0);cx.clearRect(0,0,r[2],r[3]);cx.save();cx.translate(r[2],0);cx.scale(-1,1);cx.drawImage(t,0,0);cx.restore();if(HM[1])HM[1]=[+(100-HM[1][0]).toFixed(1),HM[1][1],HM[1][2]];c.mir=1}c.u[k]=cv.toDataURL('image/webp',.9);c.w[k]=r[2]/rs[2];c.ar[k]=r[3]/r[2];c.hd[k]=HM[j]||0});
-    POSES.forEach(k=>{const im=new Image();im.src=c.u[k]});c.rot={};c.st=2;setTimeout(()=>{try{const HH=HM.slice(),R=poseRot(CVS,c.a,HH);POSES.forEach((k,j)=>{c.rot[k]=R[j]||0;if(!c.hd[k]&&HH[j])c.hd[k]=HH[j]});c.rv=(c.rv||0)+1}catch(e){}},300)}catch(e){c.st=3;c.rt=Date.now()+30000}};
+    POSES.forEach(k=>{const im=new Image();im.src=c.u[k]});c.rot={};c.st=2;setTimeout(()=>{try{const HH=HM.slice(),R=poseRot(CVS,c.a,HH);POSES.forEach((k,j)=>{c.rot[k]=R[j]||0;if(!c.hd[k]&&HH[j])c.hd[k]=HH[j]});c.rv=(c.rv||0)+1}catch(e){}try{const S=poseHeads([CVS[0],CVS[4]],9,1).h[1];c.sh=S?S[0]:66}catch(e){c.sh=66}},300)}catch(e){c.st=3;c.rt=Date.now()+30000}};
   i.onerror=()=>{c.st=3;c.rt=Date.now()+30000};i.src=o.u}
 // 走路圖跟站姿方向相反（AI 畫反了）＝輪流換時像在原地翻面：縮成 24×24 剪影比對，鏡射後比較像站姿就翻過來
 function poseMir(A,B){const S=24,g=t=>{const c=document.createElement('canvas');c.width=S;c.height=S;c.getContext('2d').drawImage(t,0,0,S,S);const d=c.getContext('2d').getImageData(0,0,S,S).data,o=new Float32Array(S*S);for(let q=0;q<S*S;q++)o[q]=d[q*4+3]/255*(.5+(d[q*4]+d[q*4+1]+d[q*4+2])/1530);return o};const a=g(A),b=g(B);let e0=0,e1=0;for(let y=0;y<S;y++)for(let x=0;x<S;x++){const v=a[y*S+x];e0+=Math.abs(v-b[y*S+x]);e1+=Math.abs(v-b[y*S+S-1-x])}return e1<e0*.85}
@@ -3973,17 +3973,17 @@ function poseRot(P,a,H){const f=.22,G=t=>{const w=Math.max(4,Math.round(t.width*
       const ox0=Math.round(cx-Td.w/2),oyA=Math.round(cy-Td.h/2-Td.h*.3),oyB=Math.round(cy-Td.h/2+3);for(let oy=oyA;oy<=oyB;oy++)for(let ox=ox0-4;ox<=ox0+4;ox++){const e=cost(Pd,Td,ox,oy);if(e<be)be=e}
       if(!g)b0=be;if(be<bb.e)bb={e:be,g}}
     return b0-bb.e>.012?bb.g:0})}
-function poseHeads(P,thr){thr=thr||.24;const f=.22,G=t=>{const w=Math.max(4,Math.round(t.width*f)),h=Math.max(4,Math.round(t.height*f)),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(t,0,0,w,h);return {w,h,d:x.getImageData(0,0,w,h).data}};
+function poseHeads(P,thr,all){thr=thr||.24;const f=.22,G=t=>{const w=Math.max(4,Math.round(t.width*f)),h=Math.max(4,Math.round(t.height*f)),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(t,0,0,w,h);return {w,h,d:x.getImageData(0,0,w,h).data}};
   const S=P[0],sw=S.width,sh=S.height,sd=S.getContext('2d').getImageData(0,0,sw,sh).data,hw=Math.round(sw*.38),hh=Math.round(sh*.42),col=new Float64Array(sw);
   for(let x=0;x<sw;x++){let v=0;for(let y=0;y<hh;y++)v+=sd[(y*sw+x)*4+3];col[x]=v}let hx0=0,bv=-1,run=0;for(let x=0;x<sw;x++){run+=col[x];if(x>=hw)run-=col[x-hw];if(x>=hw-1&&run>=bv*.999){bv=run;hx0=x-hw+1}}
   const hy0=0,T=document.createElement('canvas');T.width=hw;T.height=hh;T.getContext('2d').drawImage(S,hx0,hy0,hw,hh,0,0,hw,hh);
   const a=[+((hx0+hw/2)/sw*100).toFixed(1),+((hy0+hh/2)/sh*100).toFixed(1)];
   const cost=(Pd,Td,ox,oy)=>{let e=0,wt=0;for(let y=0;y<Td.h;y++)for(let x=0;x<Td.w;x++){const ti=(y*Td.w+x)*4,ta=Td.d[ti+3]/255;if(ta<.3)continue;const px=ox+x,py=oy+y;wt+=ta;if(px<0||py<0||px>=Pd.w||py>=Pd.h){e+=ta;continue}const pi=(py*Pd.w+px)*4,pa=Pd.d[pi+3]/255;
       e+=ta*((1-pa)+pa*(Math.abs(Td.d[ti]-Pd.d[pi])+Math.abs(Td.d[ti+1]-Pd.d[pi+1])+Math.abs(Td.d[ti+2]-Pd.d[pi+2]))/765)}return wt?e/wt:1};
-  const h=P.map((t,j)=>{if(j===0)return [a[0],a[1],1];if(j===4||j===6)return 0;const Pd=G(t);let bst={e:9};
+  const h=P.map((t,j)=>{if(j===0)return [a[0],a[1],1];if(!all&&(j===4||j===6))return 0;const Pd=G(t);let bst={e:9};
     for(let s=.8;s<=1.25;s+=.05){const tw=Math.max(3,Math.round(hw*s)),th=Math.max(3,Math.round(hh*s)),c=document.createElement('canvas');c.width=tw;c.height=th;c.getContext('2d').drawImage(T,0,0,tw,th);const Td=G(c);
       for(let oy=-Math.round(Td.h*.3);oy<=Math.min(Pd.h-Td.h*.7,Pd.h*.56-Td.h/2);oy++)for(let ox=-Math.round(Td.w*.3);ox<=Pd.w-Td.w*.7;ox++){const e=cost(Pd,Td,ox,oy);if(e<bst.e)bst={e,ox,oy,s,tw:Td.w,th:Td.h}}}
-    const top=(D,w,h,x0,x1)=>{for(let y=0;y<h;y++)for(let x=Math.max(0,x0);x<Math.min(w,x1);x++)if(D[(y*w+x)*4+3]>128)return y;return 0},Sd=G(S),ds=Math.round(Sd.h*a[1]/100)-top(Sd.d,Sd.w,Sd.h,Math.round(Sd.w*hx0/sw),Math.round(Sd.w*(hx0+hw)/sw)),yt=top(Pd.d,Pd.w,Pd.h,bst.ox,bst.ox+bst.tw),cy=Math.max(bst.oy+bst.th/2-bst.th*.25,Math.min(bst.oy+bst.th/2,yt+ds*bst.s));if(yt+ds*bst.s<bst.oy+bst.th*.2)return 0;
+    const top=(D,w,h,x0,x1)=>{for(let y=0;y<h;y++)for(let x=Math.max(0,x0);x<Math.min(w,x1);x++)if(D[(y*w+x)*4+3]>128)return y;return 0},Sd=G(S),ds=Math.round(Sd.h*a[1]/100)-top(Sd.d,Sd.w,Sd.h,Math.round(Sd.w*hx0/sw),Math.round(Sd.w*(hx0+hw)/sw)),yt=top(Pd.d,Pd.w,Pd.h,bst.ox,bst.ox+bst.tw),cy=Math.max(bst.oy+bst.th/2-bst.th*.25,Math.min(bst.oy+bst.th/2,yt+ds*bst.s));if(!all&&yt+ds*bst.s<bst.oy+bst.th*.2)return 0;
     const r=[+((bst.ox+bst.tw/2)/Pd.w*100).toFixed(1),+(cy/Pd.h*100).toFixed(1),+Math.max(.92,Math.min(1.08,bst.s)).toFixed(2)];return bst.e>thr?0:r});
   return {a,h}}
 // ---------- 畫圖指令（照動物換說法） ----------
@@ -10249,7 +10249,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v7.91';
+const APP_VER='v7.92';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -10271,7 +10271,7 @@ sx=t.clientX;sy=t.clientY;st=Date.now();on=true},{passive:true,capture:true});
     if($('#centerv')){if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900){const b=$('#cback');if(b)b.click()}return}
     if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900&&home&&!SHOPED&&$('#home')&&!$('#home').classList.contains('edit')){const b=$('#back');if(b)b.click()}},{passive:true,capture:true})})();
 </script>
-<script src="mansion.js?v=791">
+<script src="mansion.js?v=792">
 </script>
 </body>
 </html>
