@@ -35,6 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- v7.68（要後端 v129）：💞 毛孩好朋友改記在毛孩身上 pet.pf／pfT／pfD（全島一樣），前端 pfAdd 先改本機、4 秒整批送 petPlay；遛遛 walkPet 後端 +2；每對每天最多 5、滿 10 是好朋友。感情總表（小島 ❤️）第二頁「💞 毛孩好朋友」pfBoard；主人上線 pfAsk（一天一次）：「我想去找 XX 玩！」→ 帶牠去遛遛；好朋友來豪宅會跑去迎接。表情貼紙 assets/mh/emo_*.webp（tools/emo/cut.py 從 sheet.png 切），fx 的符號、Zz、emo 小臉都用貼紙。
 - v7.67：豪宅毛孩互動：social(p,F)（think 裡）打招呼／追逐（p.spd 加速、💦）／一起玩玩具／鬧脾氣（💢 跑走）；好朋友 DB.game.pf['idA|idB'] 滿 PF_OK=10 次，身分證顯示「💞 好朋友」；兩隻一起睡（duoOk：床、寬≥170 的沙發，一左一右 slp.s，各蓋自己的被子）；點玩具 toyCall 叫最近的毛孩來玩（+1 感情）；長按 0.45 秒拖毛孩（dragBind／dragEnd，放到床沙發貓跳台桌上或地上）；偶爾來討摸 p.ask（摸了 +2 感情）；表情動作 emo(p,'joy|mad|sad|wow')；睡覺 Zz 移到被子上方。
 - v7.66：①豪宅往右拖回小島時，後面鋪小島圖（mansion.js `swBg`，#swbg z 3999，assets/isle3/base_<天色>），原本露出底下舊家像卡住。②一般家右滑回小島：從毛孩、玩具上開始滑也算（原本排除 .pet .toy .it 等，家裡東西多幾乎滑不回去）；擺放中／擺設模式不觸發。③豪宅聖誕樹拍照背景改用豪宅那層的牆地板（`MH.xtBg()`＝{url:F.bgUrl,fx 樹的位置}，xtPhoto 的 o.bg 照樹的位置裁一段）。
 - v7.65：①豪宅毛孩睡覺：`isBedK` 多收名字有「床」的（一般商店、套組的床；排除 床頭／床邊／櫃／吊床／燈結尾），原本只有 bd_ 和 bf／bp_03、04。沙發椅子（isSeatK）、睡窩、貓跳台的洞照舊。②豪宅左右滑回小島：只剩「一樓最左邊往右滑」，別人家最右邊往左滑不再回小島（島主）。
