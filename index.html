@@ -3728,7 +3728,7 @@ function hIdle(r,p,now){if(placing||r.demon||r.guest&&!DB.me)return false;const 
     if(isHungry(p)&&!r.guest&&Math.random()<.7){startAnim(r,'droop');hfz(r,'sigh');petSay(r,null,hpick(['肚子餓了…','好想吃飯…','咕嚕咕嚕…']));r.until=now+2200;return true}
     if(Math.random()<.4){const m=hpick([['love','🎵','啦啦啦～'],['smug','✨','今天也很可愛'],['tease',null,'嘿嘿～'],['shy',null,'…有人在看我嗎？'],['love','💗','好幸福～']]);startAnim(r,'jump');hfz(r,m[0]);if(m[1])fx(m[1],r.x+30,hTop(r));petSay(r,null,m[2]);r.until=now+2200;return true}}
   return false}
-function hPatted(r,p){const n=Date.now();r.pz={k:'pet',u:performance.now()+1800};r.pc=n-(r.pt||0)<1200?(r.pc||0)+1:1;r.pt=n;if(r.pc===4)hfz(r,'love');
+function hPatted(r,p){const n=Date.now();r.pc=n-(r.pt||0)<1200?(r.pc||0)+1:1;r.pt=n;if(r.pc===1)r.cf=0;if(r.pc>=6&&!r.cf){r.cf=1;r.pz={k:'pet',u:performance.now()+3500}}else if(r.pc===1&&Math.random()<.12)r.pz={k:'pet',u:performance.now()+2400};if(r.pc===4)hfz(r,'love');
   if(r.ask&&n-r.ask<9000){r.ask=0;if(typeof plAdd==='function')plAdd(p,2);hfz(r,'love');setTimeout(()=>fx('💞',r.x+30,hTop(r)),300);setTimeout(()=>petSay(r,null,'最喜歡你了！'),200)}}
 // 點玩具：最近、有空的毛孩跑過來玩（+1 感情）
 function hToyCall(t){if(!home||placing)return null;if(isScrK(t.item)){const n0=Date.now(),c=home.pets.filter(r=>r.el&&!r.sleep&&!r.bathing&&!r.hdrag&&r.state!=='bath'&&/^(貓|cat)$/.test((pet(r.id)||{}).species)).sort((a,b)=>Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(b.x-t.x,b.y-t.y))[0];if(c){c.ask=0;c.toyT=n0;fx('❗',c.x,hTop(c));petSay(c,null,'貓抓板！');hScr(c,pet(c.id),performance.now(),t);return c}}   // v7.81：點貓抓板＝叫最近的貓咪來抓
@@ -10249,7 +10249,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v7.92';
+const APP_VER='v7.93';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -10271,7 +10271,7 @@ sx=t.clientX;sy=t.clientY;st=Date.now();on=true},{passive:true,capture:true});
     if($('#centerv')){if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900){const b=$('#cback');if(b)b.click()}return}
     if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900&&home&&!SHOPED&&$('#home')&&!$('#home').classList.contains('edit')){const b=$('#back');if(b)b.click()}},{passive:true,capture:true})})();
 </script>
-<script src="mansion.js?v=792">
+<script src="mansion.js?v=793">
 </script>
 </body>
 </html>
