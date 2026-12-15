@@ -1,0 +1,14 @@
+// v8.03 測試：有洞的睡窩／貓跳台，被子有沒有剛好在洞裡。用法 node tools/mhtest/cave.js <截圖資料夾> [款式,款式]
+// 每款每個洞拍一張：左邊那座＝一般版毛孩（咪咪）、右邊＝活潑版（旺旺）。沒給款式＝全部有洞的
+const H=require('./h.js'),fs=require('fs'),path=require('path'),OUT=process.argv[2]||'/tmp';
+(async()=>{const S0=[40,40,300,305],B=[368,130,365,205],G=[765,20,290,325];
+const {br,pg,ctx}=await H({dpr:2,pre(S){S.houses.h1.mi0=[{i:'ca',k:'z4_21',x:200,y:900},{i:'cb',k:'z4_21',x:520,y:900}];S.houses.h1.mh.r[0][0].wl=1;['pet1','pet2'].forEach(i=>{S.pets[i].species='貓';S.pets[i].houseId='h1'});S.pets.pet2.pose={u:'assets/posex/ali.webp',r:[S0,S0,G,B,B,G,S0,S0,S0,S0,B,G],a:[72,28],h:Array(12).fill(0),s:'',b:'k',on:1}}});
+const js=fs.readFileSync(path.join(__dirname,'../../mansion.js'),'utf8').replace('window.MH={','window.MH={_t:{M:()=>M,TCAVE,CAVE,caveOn,caveOff,hOf,itemW,drawItem,posItem},');
+await ctx.route(/mansion\.js/,r=>r.fulfill({status:200,contentType:'application/javascript',body:js}));
+await pg.reload();await pg.waitForTimeout(1500);await pg.evaluate(()=>{window.sleepState=()=>({icon:'😴',label:'午覺',until:Date.now()+36e5})});await H.ready(pg);await pg.evaluate(()=>{window.sleepState=()=>({icon:'😴',label:'午覺',until:Date.now()+36e5});document.querySelectorAll('#mhv .lcol,#mhv .rcol,#mhPad,#mhv .gift,#mhv .mguest,#mhv .it:not(:has(img[src*=_]))').forEach(e=>e.style.display='none');const z=document.createElement('style');z.textContent='#modal,.modal,#mask,#dirtpop{display:none!important}';document.head.appendChild(z)});
+await pg.waitForTimeout(1500);console.log(await pg.evaluate(()=>MH._t.M().pets.map(p=>[p.id,!!p.sleep,p.el.className,p.slp&&p.slp.t.i])));
+const all=await pg.evaluate(()=>{const o=[];const T=MH._t;for(const k in T.TCAVE)T.TCAVE[k].forEach((h,i)=>o.push([k,i,h]));for(const k in T.CAVE)o.push([k,0,T.CAVE[k]]);return o});
+for(const [k,i,h] of all){if(process.argv[3]&&!process.argv[3].split(',').includes(k))continue;
+ const put=()=>pg.evaluate(([k,h])=>{try{closeModal()}catch(e){}const T=MH._t,M=T.M(),its=M.F[0].it.filter(t=>/^c[ab]$/.test(t.i));its.forEach(t=>{t.k=k;T.drawItem(t);T.posItem(t)});M.pets.forEach((p,n)=>{const t=its[n];T.caveOff(p);const y=t.y-T.hOf(t)*h[1],x=t.x+(h[0]-.5)*T.itemW(t);p.fl=0;M.F[0].div.appendChild(p.el);p.x=x;p.y=918;p.path=[];p.jp=null;p.st='do';p.wait=99;p.slp={t,s:0,pc:{y,t,x}};p.perch=p.slp.pc;p.sleep=p.sleep||1;p.el.classList.remove('bd');p.el.classList.add('zz','bk');T.caveOn(p,t,h)});const r=its.map(t=>t.el.getBoundingClientRect());return {x:r[0].x-10,y:Math.min(r[0].y,r[1].y)-10,width:r[1].right-r[0].x+20,height:r[0].height+20}},[k,h]);await put();await pg.waitForTimeout(350);const b=await put();
+ await pg.waitForTimeout(700);b.x=Math.max(0,b.x);b.width=Math.min(b.width,390-b.x);await pg.screenshot({path:`${OUT}/${k}_${i}.png`,clip:b}).catch(e=>console.log(k,e.message))}
+await br.close()})().catch(e=>{console.error(e);process.exit(1)});
