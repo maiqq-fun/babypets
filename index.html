@@ -3716,8 +3716,8 @@ function hSocial(r,p,now){if(placing||r.demon||Math.random()<.3)return false;con
   hMeet(r,o,3000,()=>{startAnim(r,'stomp');fx('💢',r.x+30,hTop(r));hfz(r,'angry');petSay(r,null,hpick(['哼！','不要碰我！','走開啦']));startAnim(o,'dodge');fx('💦',o.x+30,hTop(o));setTimeout(()=>{if(!home)return;startAnim(r,'droop');const [tx,ty]=hFarPt(o);o.soc=Date.now()+8000;hGo(o,tx,ty,true,()=>{startAnim(o,'droop');hfz(o,'cry');petSay(o,null,'嗚…')})},900)});return true}
 // v7.77：貓咪去抓貓抓板（走到板子上，伸懶腰姿勢抓抓再趴一下）
 const isScrK=k=>/^scr_|^scratch$|^c_post$/.test(k)||/貓抓/.test((ITEMS[k]||{}).name||'');
-function hScr(r,p,now){if(placing||r.demon||r.guest||!/^(貓|cat)$/.test(p.species))return false;const n=Date.now();if(n-(r.scrT||0)<40000||Math.random()>.45)return false;
-  const T=((house(home.id)||{}).toys||[]).filter(t=>isScrK(t.item));if(!T.length)return false;const t=hpick(T);r.scrT=n;r.soc=n+14000;
+function hScr(r,p,now,tt){if(placing||r.demon||!/^(貓|cat)$/.test(p.species)||!tt&&r.guest)return false;const n=Date.now();if(!tt&&(n-(r.scrT||0)<40000||Math.random()>.45))return false;
+  const T=((house(home.id)||{}).toys||[]).filter(t=>isScrK(t.item));if(!T.length&&!tt)return false;const t=tt||hpick(T);r.scrT=n;r.soc=n+14000;
   hGo(r,t.x,t.y+6,false,nw=>{r.facing=Math.random()<.5?1:-1;r.pz={k:'stretch',u:performance.now()+2400};startAnim(r,'wiggle');r.until=performance.now()+5200;fx('✨',r.x,hTop(r));petSay(r,null,hpick(['抓抓抓～','好舒服的貓抓板','嘿咻嘿咻','磨爪子囉']));try{if(SVOL.scratch)sfx('scratch')}catch(e){}
     setTimeout(()=>{if(r.pz&&r.pz.k==='stretch')r.pz={k:'lie',u:performance.now()+2600}},2400)});return true}
 // 平常的小心情、偶爾來討摸
@@ -3730,7 +3730,8 @@ function hIdle(r,p,now){if(placing||r.demon||r.guest&&!DB.me)return false;const 
 function hPatted(r,p){const n=Date.now();r.pz={k:'pet',u:performance.now()+1800};r.pc=n-(r.pt||0)<1200?(r.pc||0)+1:1;r.pt=n;if(r.pc===4)hfz(r,'love');
   if(r.ask&&n-r.ask<9000){r.ask=0;if(typeof plAdd==='function')plAdd(p,2);hfz(r,'love');setTimeout(()=>fx('💞',r.x+30,hTop(r)),300);setTimeout(()=>petSay(r,null,'最喜歡你了！'),200)}}
 // 點玩具：最近、有空的毛孩跑過來玩（+1 感情）
-function hToyCall(t){if(!home||placing)return null;const n=Date.now(),L=home.pets.filter(r=>r.el&&!r.sleep&&!r.bathing&&!r.hdrag&&r.state!=='bath'&&n-(r.toyT||0)>15000).sort((a,b)=>Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(b.x-t.x,b.y-t.y));const r=L[0];if(!r)return null;
+function hToyCall(t){if(!home||placing)return null;if(isScrK(t.item)){const n0=Date.now(),c=home.pets.filter(r=>r.el&&!r.sleep&&!r.bathing&&!r.hdrag&&r.state!=='bath'&&/^(貓|cat)$/.test((pet(r.id)||{}).species)).sort((a,b)=>Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(b.x-t.x,b.y-t.y))[0];if(c){c.ask=0;c.toyT=n0;fx('❗',c.x,hTop(c));petSay(c,null,'貓抓板！');hScr(c,pet(c.id),performance.now(),t);return c}}   // v7.81：點貓抓板＝叫最近的貓咪來抓
+  const n=Date.now(),L=home.pets.filter(r=>r.el&&!r.sleep&&!r.bathing&&!r.hdrag&&r.state!=='bath'&&n-(r.toyT||0)>15000).sort((a,b)=>Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(b.x-t.x,b.y-t.y));const r=L[0];if(!r)return null;
   r.toyT=n;r.ask=0;r.soc=n+12000;fx('❗',r.x,hTop(r));petSay(r,null,'玩具！');const side=r.x<t.x?-1:1;
   hGo(r,t.x+side*60,t.y,true,()=>{r.facing=-side;startAnim(r,Math.random()<.5?'roll':'wiggle');fx((ITEMS[t.item]||{}).emo||'🎵',t.x,t.y-60);if(!r.demon)hfz(r,'love');petSay(r,null,hpick(['好好玩！','再一次！','抓到了～']));const p=pet(r.id);if(p&&!r.demon&&typeof plAdd==='function')plAdd(p,1)});return r}
 // 好朋友來遛遛：家裡的好朋友跑過去迎接
@@ -10234,7 +10235,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v7.80';
+const APP_VER='v7.81';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -10256,7 +10257,7 @@ sx=t.clientX;sy=t.clientY;st=Date.now();on=true},{passive:true,capture:true});
     if($('#centerv')){if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900){const b=$('#cback');if(b)b.click()}return}
     if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900&&home&&!SHOPED&&$('#home')&&!$('#home').classList.contains('edit')){const b=$('#back');if(b)b.click()}},{passive:true,capture:true})})();
 </script>
-<script src="mansion.js?v=780">
+<script src="mansion.js?v=781">
 </script>
 </body>
 </html>
