@@ -35,6 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- v7.82：島主說 v7.79／v7.80 的呼嚕聲像放屁聲 → 改回原本那段（第 6 秒起 2.6 秒，不切低音、不加 gate），只把音量降到 −23 LUFS（原本 −16）、SVOL purr .5。
 - v7.81：點貓抓板＝叫最近的貓咪來抓：豪宅 tapItem 遇到 isScr 直接 toyCall → toyCall 開頭找同層最近、沒睡覺／沒洗澡／沒在家具上的貓（正在吃喝的 'do' 也會被叫走）→ `scrGo(p,t)`（從 scrThink 拆出來）；一般家 hToyCall 遇到 isScrK → `hScr(r,p,now,t)`（第 4 個參數＝指定板子，不看冷卻和機率）。其他玩具照舊：點了最近有空的毛孩跑來玩。
 - v7.80：①右滑回小島只認從最下面選單那塊開始（`#homewrap .actions.hbar` 上緣以下，豪宅和一般家都是，index.html v6.72 那段 touchstart）；豪宅 #mhview 自己的右滑（v6.70 跟著拖）用 if(0) 關掉。有彈窗、擺設、豪宅裝潢面板時不算。測試 scratchpad sw.js（CDP 觸控）。②呼嚕聲島主說還是太大聲、有回音環繞感 → 剪短 1.8 秒（比 2.7 秒節流短＝不會疊在一起）、加 gate 切掉殘響尾巴、5kHz 以上也切、−24 LUFS，SVOL purr .35。
 - v7.79：島主說呼嚕聲低音太重、有壓迫感 → sfx_purr 重做：切掉 220Hz 以下低音、1.8kHz 稍微提高、音量 −21 LUFS（比 pat 小約 6dB），SVOL purr .7→.5。
