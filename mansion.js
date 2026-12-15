@@ -1148,7 +1148,8 @@ function bindUI(){
 // v6.45：一樓最左邊（自己家、別人家都算）、別人家房間滑到最右邊，左滑都回小島（原 v6.43）：（手指往左）＝回小島（每次只認一次快速的橫向滑動，上下滑不算）
 // v7.66：往右拖回小島時，豪宅後面露出小島（原本露出底下的舊家，看起來像卡住）
 function swBg(on){let d=document.getElementById('swbg');if(!on){if(d)d.remove();return}if(d)return;d=document.createElement('div');d.id='swbg';const pr=typeof period==='function'?period():'day';d.style.cssText=`position:fixed;inset:0;z-index:3999;background:#2b1d14 url(assets/isle3/base_${pr}.webp) center bottom/cover no-repeat;pointer-events:none`;document.body.appendChild(d)}
-{let SW=null;const v0=$m('#mhview');
+// v7.80：島主：在遊戲畫面裡滑不回小島，只有最下面選單那塊右滑才回（改在 index.html 的右滑回小島一起處理）
+if(0){let SW=null;const v0=$m('#mhview');
 v0.addEventListener('touchstart',e=>{const t=e.touches[0];SW={x:t.clientX,y:t.clientY,t:Date.now()}},{passive:true});
 v0.addEventListener('touchmove',e=>{if(!SW||!M||M.edit||M.drag)return;const t=e.touches[0],dx=t.clientX-SW.x,dy=t.clientY-SW.y;const mv=$m('#mhv');if(!mv||v0.scrollLeft>4||M.cur!==0||dx<=0||Math.abs(dy)>60)return;mv.style.transition='none';mv.style.transform='translateX('+Math.min(dx,innerWidth)+'px)';swBg(1)},{passive:true});
 // v6.70：跟 iPhone 返回一樣，手指往右拖畫面跟著滑；放開超過一半或滑夠快就回小島，不然彈回來

@@ -35,6 +35,7 @@
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
 ## 目前狀態（2026-11）
+- v7.80：①右滑回小島只認從最下面選單那塊開始（`#homewrap .actions.hbar` 上緣以下，豪宅和一般家都是，index.html v6.72 那段 touchstart）；豪宅 #mhview 自己的右滑（v6.70 跟著拖）用 if(0) 關掉。有彈窗、擺設、豪宅裝潢面板時不算。測試 scratchpad sw.js（CDP 觸控）。②呼嚕聲島主說還是太大聲、有回音環繞感 → 剪短 1.8 秒（比 2.7 秒節流短＝不會疊在一起）、加 gate 切掉殘響尾巴、5kHz 以上也切、−24 LUFS，SVOL purr .35。
 - v7.79：島主說呼嚕聲低音太重、有壓迫感 → sfx_purr 重做：切掉 220Hz 以下低音、1.8kHz 稍微提高、音量 −21 LUFS（比 pat 小約 6dB），SVOL purr .7→.5。
 - v7.77：①活潑版九宮格指令只給綠底版（lg=1、切換鈕藏起來；其他動物照 poseKind／POSE_TXT 本來就有：倉鼠鼠類、鳥、企鵝、猴子、通用）。②感情總表分頁改「人&毛孩」「毛孩&毛孩」。③🐾 貓抓板 20 款 scr_01～20（原圖 tools/scratch/sheet.png，背景不是綠幕：用 rembg birefnet-general 去背＋填洞，scratchpad scr_cut2.py；mansion.js MH_GEN 寵物用品 🪙200（v7.78 島主從 120 改）、上架日 20261215）。貓咪抓抓：豪宅 `scrThink`／`scrDo`（think 裡，40 秒冷卻、50%：走過去跳上板子 perch（名字有「柱」的站旁邊），stretch 姿勢＋.b.scr 左右晃＋抓板音效，再趴一下跳下來）；一般家 `hScr`（45%）；`isScr`／`isScrK` 也收舊的 scratch、c_post、名字有「貓抓」的。④音效：sfx_purr（島主給的呼嚕聲剪 2.8 秒）＝`sfxPet` 摸貓咪（自己摸 doPat、島民摸 gPetStart／gPetH）2.7 秒內不重複；sfx_scratch（島主給的抓板聲 2.7 秒）。
 - v7.76：①感情總表分頁 💕／💞 換成圖示 icon_heart／icon_paws（.pltab .pti）。②活潑版走路：大多走路圖，20% 的趟才兩張輪流（豪宅 p.wa、一般家 r.wa），豪宅走路彈跳拿掉旋轉（mhhop3）。③帽子跟著頭轉：poseLoad 載完跑 `poseRot`（站姿頭當樣板，到各動作試 −40～40 度找最像的角度存 c.rot；沒找到頭的動作（睡覺、被摸、伸懶腰以外）再整張找一次），poseWear 加 rotate。④居民摸毛孩：豪宅 `gPetTry／gPetStart／gPetEnd`（guestTick 停下 50% 試，同空間 800 內醒著的毛孩，居民 40 秒、毛孩 45 秒冷卻；rNN_pet2 左右摸、毛孩 pose pet＋愛心）；一般家 `gPetH`（guestWander，30%，.walker.gpet 動畫）。mansion.js?v=776。
