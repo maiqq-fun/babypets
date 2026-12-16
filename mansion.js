@@ -1012,7 +1012,7 @@ function dragBind(p){let T=null,S=null;const el=p.el,can=()=>M&&!M.edit&&!p.slee
     document.addEventListener('touchmove',e=>{const t=e.touches[0];if(t)mv(t.clientX,t.clientY,e)},{passive:false});document.addEventListener('touchend',end);document.addEventListener('touchcancel',end);
     document.addEventListener('mousemove',e=>mv(e.clientX,e.clientY,e));document.addEventListener('mouseup',end)}}
 function dragGo(p,cx,cy){if(!M||M.drag)return;document.querySelectorAll('.mpmenu').forEach(m=>m.remove());M.drag=p;p.drag=1;p.path=[];p.then=null;p.after=null;p.jp=null;p.perch=null;p.tree=null;p.spd=0;p.ask=0;p.st='do';p.wait=999;p.soc=0;
-  p.el.classList.add('drag');emo(p,'wow');fz(p,'shy');say(p,pick(['哇～','要去哪裡？','飛起來了！']),1.4);try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}dragMove(cx,cy)}
+  p.scr=null;{const sb=p.el.querySelector('.b');if(sb)sb.classList.remove('scr')}p.el.classList.add('drag');emo(p,'wow');fz(p,'shy');say(p,pick(['哇～','要去哪裡？','飛起來了！']),1.4);try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}dragMove(cx,cy)}
 function dragMove(cx,cy){const p=M.drag,F=M.F[p.fl],L=loc(cx,cy),ph=p.el.offsetHeight||90;p.x=Math.max(40,Math.min(W(F)-40,L.x));p.dragY=Math.max(ph+10,Math.min(H-10,L.y+ph*.45))}
 function dropSpot(p,t,by){if(t.o||t.np||!okX(M.F[p.fl],t.x))return null;const w=itemW(t),h=hOf(t),R=treeOf(t.k);
   if(R){let best=null;R.forEach(([xf,yf])=>{const y=t.y-h*yf,x=t.x+(xf-.5)*w*(t.fp?-1:1);if(!best||Math.abs(y-by)<Math.abs(best.y-by))best={x,y}});return best&&Math.abs(best.y-by)<h*.35?{...best,tree:1}:null}
@@ -1069,7 +1069,7 @@ function toFl(p,fi){return fi>p.fl?goUp(p):fi<p.fl?goDown(p):false}
 const bedT=t=>isPbed(t.k)||isBedK(t.k)||isSeatK(t.k);
 // v7.77：貓咪抓貓抓板：走過去跳上去（貓抓柱站旁邊），伸懶腰姿勢抓抓（.b.scr 左右晃）再趴一下
 const isScr=k=>/^scr_|^scratch$|^c_post$/.test(k)||/貓抓/.test((ITEMS[k]||{}).name||'');
-function scrDo(p,t,s){p.st='do';p.wait=s;setPose(p,'stretch',2.4);const b=p.el&&p.el.querySelector('.b');if(b){b.classList.add('scr');setTimeout(()=>b.classList.remove('scr'),2400)}
+function scrDo(p,t,s){p.st='do';p.wait=s;setPose(p,'stretch',4.4);const b=p.el&&p.el.querySelector('.b');if(b){b.classList.add('scr');setTimeout(()=>b.classList.remove('scr'),4400)}
   say(p,pick(['抓抓抓～','好舒服的貓抓板','嘿咻嘿咻','磨爪子囉']),2);fx(p.fl,'✨',p.x,p.y-110);try{if(p.fl===M.cur&&typeof SVOL!=='undefined'&&SVOL.scratch)sfx('scratch')}catch(e){}
   p.after=()=>{p.scr=null;if(p.perch){const pt=p.perch;p.perch=null;jump(p,t.x+(Math.random()<.5?-1:1)*itemW(t)*.6,FLY(t.y+10),.45,null,pt.y)}}}
 function scrThink(p,F){const q=pet(p.id),n=Date.now();if(!q||!/^(貓|cat)$/.test(q.species)||n-(p.scrT||0)<40000||Math.random()>.5)return false;
@@ -1077,8 +1077,8 @@ function scrThink(p,F){const q=pet(p.id),n=Date.now();if(!q||!/^(貓|cat)$/.test
   L.sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x));const t=Math.random()<.7?L[0]:L[Math.floor(Math.random()*L.length)];
   return scrGo(p,t)}
 function scrGo(p,t){const n=Date.now();p.scrT=n;p.scr=t;setTimeout(()=>{if(p.scr===t&&p.st!=='do')p.scr=null},25000);const post=/柱/.test((ITEMS[t.k]||{}).name||''),w=itemW(t),h=hOf(t),side=p.x<t.x?-1:1;
-  if(post){goTo(p,t.x+side*w*.6,FLY(t.y+4),()=>{p.dir=-side;scrDo(p,t,4)});return true}
-  const top={x:t.x,y:t.y-h*.42};goTo(p,t.x+side*w*.6,FLY(t.y+6),()=>{jump(p,top.x,top.y,.35,()=>{p.perch={y:top.y,t,x:top.x};scrDo(p,t,5.5)})});return true}
+  if(post){goTo(p,t.x+side*w*.6,FLY(t.y+4),()=>{p.dir=-side;scrDo(p,t,6)});return true}
+  const top={x:t.x,y:t.y-h*.42};goTo(p,t.x+side*w*.6,FLY(t.y+6),()=>{jump(p,top.x,top.y,.35,()=>{p.perch={y:top.y,t,x:top.x};scrDo(p,t,7.5)})});return true}
 function think(p){const F=M.F[p.fl];p.spd=0;if(sleepThink(p,F))return;moodTick(p);
   {const go=(n,test)=>{if(!(n>1))return false;const fi=needFl(p,test);return fi>=0&&fi!==p.fl&&toFl(p,fi)};if(go(p.thi,t=>isWat(t.k))||go(p.pot,t=>isLit(t.k))||go(p.hun,t=>isFood(t.k)))return}   // 這層沒有就去別層
   if(p.fl>0&&Math.random()<.18&&goDown(p))return;
