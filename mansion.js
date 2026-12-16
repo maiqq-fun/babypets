@@ -1481,7 +1481,18 @@ function npcHome(slot,wk){wk=wk==null?npcWk():wk;const T=NPC_TH[(wk+slot*3)%NPC_
   [[0,0],[0,1],[0,2],[1,0],[1,1]].forEach(([fi,c])=>I(fi,{k:T.pd,x:c*RW+375,y:40}));
   return {th:T.n,mh:{st:0,rev:1,r,own:{},inn:{}},mi0:mi[0],mi1:mi[1]}}
 function npcLay(){M.F.forEach((F,fi)=>{try{tidyFloor(fi)}catch(e){console.warn('npcLay',e)}})}
-window.MH={LTS,xtBg:()=>{if(!M)return null;for(const F of M.F){const t=F.it.find(q=>isXt(q.k));if(t&&F.bgUrl){const W=parseFloat(F.bg.style.width)||1;return {url:F.bgUrl,fx:t.x/W}}}return null},xmMenu:()=>{try{if(M)menu()}catch(e){}},npcEdit:()=>{if(!M||!M.npcR)return;M.npcEd=1;setEdit(true)},npcHome,npcWk,NPC_TH,SUB:MH_SUB,nbNotes,nbLay,nbBox,board:()=>{try{if(M&&M.F&&M.F[0])board()}catch(e){}},subKeys,add3,has3:h=>on(h)&&((PEND[h.id]||h).mh.r||[]).length>=3,F3C:MH_F3C,walkIn,pop:mhPop,snap,on,spName,sweepAnim,farmFx,open,close,refresh,keep,comfortN,innCount,upSheet,upMiss,downSheet,renewSheet,lookImg:mhLookImg,isLook:n=>+n>=MH_STYLE0&&+n<MH_STYLE0+MH_LOOK.length,LV:MH_LV,COST:MH_COST,get cur(){return M},price,nm,img,D,szOf,mountOf,ar};
+// v8.39：毛宅裝潢在外面也能買壁紙、護牆板、地板、天花板、樓梯（記進 mh.own，回家按「裝潢」才換得上；後端不用改）
+const SKD={w:()=>D.WALLS.filter(k=>decoPrice('w',k)),wb:()=>D.WALLS.map(k=>k+'b').filter(k=>!WBREP[k]&&decoPrice('wb',k)),f:()=>D.FLOORS.filter(k=>decoPrice('f',k)),c:()=>CEIL.filter(k=>decoPrice('c',k)),st:()=>D.STAIRS.filter(k=>decoPrice('st',k))};
+const ownSrc=hid=>{if(M&&M.hid===hid)return M.own||{};const h=houseRaw(hid),s=PEND[hid]||h;return (s&&s.mh&&s.mh.own)||{}};
+const ownHas=(o,kd,k)=>(o[kd]||[]).includes(k)||(kd==='wb'&&[...(o.wb||[]),...(o.w||[]).map(x=>x+'b')].some(x=>wbR(x)===wbR(k)));
+const sThumb=(kd,k)=>kd==='st'?`background:#f6ecdf url(${img(k)}) center/contain no-repeat`:thumb(kd,k);
+async function styleBuy(hid,kd,k){const g=DB.game,p=decoPrice(kd,k),h=houseRaw(hid);if(!on(h)||!isFamily(hid)){toast('升級成豪宅才能買');return 0}
+  if(ownHas(ownSrc(hid),kd,k)){toast('你家已經有這款了');return 0}if((g.coins||0)<p){toast(`金幣不夠，要 🪙${p}`);return 0}g.coins-=p;save();
+  if(M&&M.hid===hid){(M.own[kd]=M.own[kd]||[]).push(k);saveSoon(100);return 1}
+  const src=PEND[hid]||h,mh=JSON.parse(JSON.stringify(src.mh));mh.own=mh.own||{};(mh.own[kd]=mh.own[kd]||[]).push(k);
+  try{const r=await call('mhSave',Object.assign(cred(),{houseId:hid,rev:mh.rev,mh,mi0:src.mi0||[],mi1:src.mi1||[],mi2:src.mi2||[]}));mh.rev=r.rev;delete PEND[hid];h.mh=mh;return 1}
+  catch(e){g.coins+=p;save();toast('沒買成：'+e.message);return 0}}
+window.MH={LTS,styleList:kd=>(SKD[kd]||(()=>[]))(),styleThumb:sThumb,stylePrice:decoPrice,styleOwned:(hid,kd,k)=>ownHas(ownSrc(hid),kd,k),styleBuy,xtBg:()=>{if(!M)return null;for(const F of M.F){const t=F.it.find(q=>isXt(q.k));if(t&&F.bgUrl){const W=parseFloat(F.bg.style.width)||1;return {url:F.bgUrl,fx:t.x/W}}}return null},xmMenu:()=>{try{if(M)menu()}catch(e){}},npcEdit:()=>{if(!M||!M.npcR)return;M.npcEd=1;setEdit(true)},npcHome,npcWk,NPC_TH,SUB:MH_SUB,nbNotes,nbLay,nbBox,board:()=>{try{if(M&&M.F&&M.F[0])board()}catch(e){}},subKeys,add3,has3:h=>on(h)&&((PEND[h.id]||h).mh.r||[]).length>=3,F3C:MH_F3C,walkIn,pop:mhPop,snap,on,spName,sweepAnim,farmFx,open,close,refresh,keep,comfortN,innCount,upSheet,upMiss,downSheet,renewSheet,lookImg:mhLookImg,isLook:n=>+n>=MH_STYLE0&&+n<MH_STYLE0+MH_LOOK.length,LV:MH_LV,COST:MH_COST,get cur(){return M},price,nm,img,D,szOf,mountOf,ar};
 if(typeof DB!=='undefined'){ucBuild(DB.catDefs);applyCats(DB.cats||{})}
 Object.assign(window.MH,{pfAdd,pfN,PF_OK});   // v7.72：一般的家也用同一套好朋友
 })();

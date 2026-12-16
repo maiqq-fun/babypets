@@ -2161,6 +2161,7 @@ body:has(#admv.on) .modal{z-index:100000}body:has(#admv.on) .cfm{z-index:100001}
 #sheet .shtop{position:sticky;top:-20px;z-index:6;background:var(--sheetbg,var(--c-bg));margin:0 -18px;padding:6px 18px 4px}#sheet .shtop .tcats{margin-bottom:0}
 .pkl .pkveg{position:absolute}.pkcart{position:absolute;transform:translate(-50%,-100%);border:0;background:none;padding:0;display:block}.pkcart>img{width:100%;display:block}.pkl .pkveg .pkvn{position:absolute;left:50%;bottom:100%;transform:translate(-50%,-2px);background:#fff8ec;border:2px solid #b98fd0;border-radius:10px;padding:0 7px;font-size:12px;line-height:18px;color:#6b4a35;white-space:nowrap;pointer-events:none}
 .pkvm{position:absolute;z-index:9000;transform:translate(-50%,calc(-100% - 26px));display:flex;gap:6px;animation:pop .18s ease-out}.pkvm button{display:flex;align-items:center;gap:4px;border:0;border-radius:14px;padding:6px 10px;font-size:13px;font-weight:700;color:#6b4a35;background:#fff8ec;box-shadow:0 3px 0 #e0c9a8,0 4px 10px rgba(0,0,0,.15);white-space:nowrap}.pkvm button img{width:20px;height:20px;object-fit:contain}
+#sheet .mdsub{flex-wrap:wrap;justify-content:center}#sheet .mdsub button{flex:0 0 auto;min-width:0;width:auto;padding-left:13px;padding-right:13px;white-space:nowrap}#sheet .mdlead{font-size:12.5px;line-height:1.6;word-break:keep-all}#sheet .mdsty .mdth{width:100%;height:86px;border-radius:12px;margin-bottom:6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
 </style>
 </head>
 <body>
@@ -8526,8 +8527,8 @@ const shHid=()=>(SHV&&$('#shv'))?SHV.hid:((myHouse()||{}).id);
 // v3.13：民宿背景＝內建的 F2SHOP＋島主上傳的「民宿裝潢」（rooms 類別 F2，新的排前面）
 const f2All=()=>(DB.rooms||[]).filter(r=>r.r==='F2'&&!r.off).slice().reverse().map(r=>({id:r.id,n:r.name,p:+r.p||0,img:r.img})).concat(F2SHOP.map(r=>Object.assign({},r,{img:`assets/room_${r.id}.webp?v=2`}))),f2List=()=>f2All().filter(r=>!bgOff(r.id));
 function decoShop(tab){if(!needMe())return;const h=myHouse();if(!h)return toast('要有家才能買裝潢');tab=tab||'scene';const g=DB.game;
-  if(isMH(h))return mhDeco(tab);   // v8.33：豪宅的家＝門、窗戶直接買；展示櫃、層板、相框都搬去毛毛商店「生活百貨」
-  const tabs=`<div class="dctab">${[['scene','場景'],['f2','民宿'],['room','展示間']].map(([k,n])=>`<button data-dt="${k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</div>`;
+  if(isMH(h)||tab==='mh')return mhDeco(tab);   // v8.33：豪宅的家＝門、窗戶直接買；展示櫃、層板、相框都搬去毛毛商店「生活百貨」
+  const tabs=`<div class="dctab">${[['scene','場景'],['f2','民宿'],['room','展示間'],['mh','豪宅裝潢']].map(([k,n])=>`<button data-dt="${k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</div>`;
   if(tab==='scene')return sceneShop(tabs);
   if(tab!=='f2'){if(!hasShow(h))return openModal(`<h3>🛋️ 毛宅裝潢</h3>${tabs}<div class="locked">你家還沒有展示間<br>到毛宅裝潢「申請擴建」蓋一間吧</div><div class="row2"><button data-close>關閉</button></div>`),decoTabs();return tab==='wall'?wallShop(''):tab==='cab'?showCabShop(null,''):showRoomShop(tabs)}
   const own=owned(h.id);
@@ -8548,12 +8549,24 @@ function decoTabs(){$('#sheet').querySelectorAll('[data-dt]').forEach(b=>b.oncli
 const DCF={};const dcFold=(k,t,html)=>`<details class="dcfold" data-f="${k}"${DCF[k]?' open':''}><summary>${t}</summary>${html}</details>`;
 // v8.33：豪宅的家在「訂購裝潢」：門、窗戶買了放背包；牆壁地板天花板樓梯回豪宅換（看得到搭起來的樣子）
 let MDT='door';
-function mhDeco(tab){if(tab==='door'||tab==='win')MDT=tab;const g=DB.game,L=uKeys('s',MDT);
-  openModal(`<h3>訂購裝潢</h3><div class="dctab">${[['door','門'],['win','窗戶']].map(([k,n])=>`<button data-dt="${k}" class="${MDT===k?'on':''}">${n}</button>`).join('')}</div><p class="lead" style="font-size:12px">你有 🪙${g.coins||0}・買了放進背包，到豪宅擺出來</p>
-    <div class="shopgrid" id="mdg">${L.map(k=>shopCard(k,ITEMS[k],g.coins||0)).join('')}</div>
-    <div class="row2"><button data-close>關閉</button><button class="primary" id="mdgo">回豪宅換牆壁、地板、樓梯</button></div>`);decoTabs();
-  $('#mdg').onclick=e=>{const b=e.target.closest('[data-buy]');if(b&&!b.disabled&&uBuy(b.dataset.buy)){const st=$('#sheet').scrollTop;mhDeco(MDT);$('#sheet').scrollTop=st}};
-  $('#mdgo').onclick=()=>{closeModal();openHome(myHouse().id)}}
+// v8.39：訂購裝潢多 壁紙、護牆板、地板、天花板、樓梯（在外面買、回家才換得上；MH.styleBuy 記進 mh.own）；一般家多「豪宅裝潢」分頁，看得到但上鎖（跟毛毛商店一樣）
+const MDT_L=[['door','門'],['win','窗戶'],['w','壁紙'],['wb','護牆板'],['f','地板'],['c','天花板'],['st','樓梯']];
+function mdStyleCard(k,mh,hid,coins){const p=MH.stylePrice(MDT,k),own=mh&&MH.styleOwned(hid,MDT,k),lk=!mh;
+  return `<div class="si${lk?' lkd':''}"><div class="mdth" style="${MH.styleThumb(MDT,k)}"></div>${lk?'<div class="sf"><i class="lkt">豪宅限定</i></div>':''}<button data-sb="${k}" class="${lk?'lk':''}" ${!own&&(lk||coins>=p)?'':'disabled'}>${own?'已經有了':(lk?'<img class="lki" src="assets/icon_lock.webp?v=622" alt="">':'🪙 ')+p}</button></div>`}
+function mhDeco(tab){if(MDT_L.some(x=>x[0]===tab))MDT=tab;const g=DB.game,h=myHouse(),mh=isMH(h),sty=!/^(door|win)$/.test(MDT),c=g.coins||0;
+  const top=mh?'':`<div class="dctab">${[['scene','場景'],['f2','民宿'],['room','展示間'],['mh','豪宅裝潢']].map(([k,n])=>`<button data-dt="${k}" class="${k==='mh'?'on':''}">${n}</button>`).join('')}</div>`;
+  const sub=`<div class="dctab mdsub">${MDT_L.map(([k,n])=>`<button data-md="${k}" class="${MDT===k?'on':''}">${n}</button>`).join('')}</div>`;
+  const lead=!mh?'豪宅限定，升級成豪宅才能買':sty?'買了回家按「裝潢」就換得上<br>也可以先回家試用，滿意再買':'買了放進背包，回家擺出來';
+  openModal(`<h3>${mh?'訂購裝潢':'🛋️ 毛宅裝潢'}</h3>${top}${sub}<p class="lead mdlead">你有 🪙${c}<br>${lead}</p>
+    <div class="shopgrid${sty?' mdsty':''}" id="mdg">${sty?MH.styleList(MDT).map(k=>mdStyleCard(k,mh,h.id,c)).join(''):uKeys('s',MDT).map(k=>shopCard(k,ITEMS[k],c)).join('')}</div>
+    <div class="row2"><button data-close>關閉</button>${mh?'<button class="primary" id="mdgo">回家試用、換裝潢</button>':''}</div>`);decoTabs();
+  const re=()=>{const st=$('#sheet').scrollTop;mhDeco(MDT);$('#sheet').scrollTop=st};
+  $('#sheet').querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{mhDeco(b.dataset.md);$('#sheet').scrollTop=0});
+  $('#mdg').onclick=async e=>{const b=e.target.closest('[data-buy],[data-sb]');if(!b||b.disabled)return;
+    if(b.dataset.buy){if(uBuy(b.dataset.buy))re();return}
+    if(!mh)return toast('這是豪宅限定，升級成豪宅才能用（毛宅裝潢「申請擴建」）');b.disabled=true;
+    if(await MH.styleBuy(h.id,MDT,b.dataset.sb)){sfx('coin');updHud&&updHud();toast('買好了，回家按「裝潢」就能換上');if($('#mdg'))re()}else if(b.isConnected)b.disabled=false};
+  const go=$('#mdgo');if(go)go.onclick=()=>{closeModal();openHome(h.id)}}
 // 🖼️ v6.00 毛宅裝潢「場景」：舊的房間背景直接買（取代一番賞）。普通 🪙800／稀有 1500／超稀有 3000／限定款 3000
 const SCENE_P={N:800,R:1500,SSR:3000,H:3000},SCENE_ORD={H:0,SSR:1,R:2,N:3};
 const sceneList=()=>CARDS.filter(c=>!c.off&&!bgOff(c.id)&&c.id!=='starhouse'&&SCENE_P[c.r]).sort((a,b)=>SCENE_ORD[a.r]-SCENE_ORD[b.r]);
@@ -10936,7 +10949,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v8.38';
+const APP_VER='v8.39';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
