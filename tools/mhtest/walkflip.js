@@ -1,0 +1,4 @@
+// v8.06 測試：毛孩往左走（.flip）時，走路彈跳動畫不能蓋掉左右翻面（之前 transform 動畫會在 scaleX(-1) 和 translateY 之間插值＝一直翻轉）。node tools/mhtest/walkflip.js
+const H=require('./h.js');(async()=>{const {br,pg}=await H();await H.ready(pg);
+const r=await pg.evaluate(async()=>{const o=document.querySelector('#mhv .mpet');if(!o)return 'no pet';const e=o.cloneNode(true);e.style.cssText='position:absolute;left:300px;top:300px;width:120px';o.parentNode.appendChild(e);const out=[];for(const hp of [0,1]){e.className='mpet walk flip'+(hp?' hp':'');const b=e.querySelector('.b');const xs=[];for(let i=0;i<12;i++){await new Promise(r=>setTimeout(r,27));const m=new DOMMatrix(getComputedStyle(b).transform);xs.push(+(m.a).toFixed(2))}out.push(xs)}return out});
+console.log(JSON.stringify(r));const bad=Array.isArray(r)&&r.some(xs=>xs.some(a=>a>-0.99));console.log(bad?'BAD 往左走時有翻轉':'OK 往左走一直保持翻面');await br.close()})();
