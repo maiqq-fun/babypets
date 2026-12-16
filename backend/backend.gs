@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v132
+ * 毛很多 babypets 後端・整理版 v133
+ * v133：🐾 店面（毛二街、島民中心、毛毛商店、毛宅裝潢）也可以養 NPC 毛孩：adminNpc 的 slot 可以給 shop／center／pshop／deco（存 meta 'npc' 的 f_<代號>.p，最多 3 隻），getState 的 npc 一起帶。「推幣機」改名「推金幣」。含 v132（還沒部署 v132 的直接部署 v133 就好）。
  * v132：👔 員工都是 NPC：島民當毛二街店長、店長佈置／管店員整個取消（adminShopMgr、shopStaff、shopUpdate、adminCenter 刪掉，店裡存的店長、店員資料清掉一次）；新動作 facStaff（島主改毛二街、島民中心、毛毛商店、毛宅裝潢員工的名字、角色圖、台詞，存 meta 'facstaff'，getState 帶 facStaff；島民中心沒設定過就沿用原本的工讀生）。shopLay 多存 f（翻面）、放大上限 4。毛二街遛遛上限跟公園一樣 8 隻。玩個毛打工文字改「顧遊戲機台」（沒有娃娃機了）。
  * v131：🏢 公共空間（玩個毛、島民中心、毛毛商店、毛宅裝潢）可以遛遛：客人存 meta 'facg'（getState 帶 facg）；島主佈置公共空間 facLay（meta 'faclay'，getState 帶 facLay）；打工多「毛毛商店 理貨」「毛宅裝潢 試躺樣品沙發」。
  * v130：🐾 活潑版毛孩：savePet 多存 pose（九宮格動作圖：{u 圖,r 九格位置,a/h 頭的位置,s 站姿圖,b 一般版圖,on 1 活潑版／0 一般版}）。含 v129。
@@ -422,7 +423,7 @@ function facOut_(m, petId, now, skip) { let ch = false; Object.keys(m.g).forEach
 function facLayView_() { const m = get_('meta', 'faclay'); return m && m.p && typeof m.p === 'object' ? m.p : null; }
 function facStaffView_() { const m = get_('meta', 'facstaff'), o = m && m.p && typeof m.p === 'object' ? Object.assign({}, m.p) : {}; if (!o.center) { const c = get_('meta', 'center'); if (c && Array.isArray(c.staff) && c.staff.length) o.center = c.staff; } return o; }   // v132
 function shopLayView_() { const m = get_('meta', 'shoplay'); return m && Array.isArray(m.v) ? m.v : null; }
-function npcView_() { const m = get_('meta', 'npc') || {}, o = {}; Object.keys(m).forEach(k => { if (/^s\d+$/.test(k) && m[k] && typeof m[k] === 'object') o[k] = m[k]; }); return o; }   // v115
+function npcView_() { const m = get_('meta', 'npc') || {}, o = {}; Object.keys(m).forEach(k => { if (/^(s\d+|f_[a-z]+)$/.test(k) && m[k] && typeof m[k] === 'object') o[k] = m[k]; }); return o; }   // v115
 // ⭐ 星寶活動：島主按開始後兩週（星寶出現的時間、躲在哪家，前端照同一套公式各自算）
 // 公告：過期就不回傳
 function noticeView_(isl) { const n = isl && isl.notice; if (!n || !n.t) return null; if (Number(n.until) && Date.now() > Number(n.until)) return null; return n; }
@@ -1977,9 +1978,9 @@ const ACTIONS = {
   },
   adminNpc(req) {   // v115：島主改 NPC 家（d＝佈置 {mh,mi0,mi1}、d:null＝恢復每週自動換；p＝毛孩 [[代號,名字]]、p:null＝恢復隨機）
     isAdmin_(req);
-    const slot = Number(req.slot); if (!is3_(slot)) throw new Error('位置不對');
-    const m = meta_('npc'), k = 's' + slot, o = m[k] && typeof m[k] === 'object' ? m[k] : {};
-    if (req.d !== undefined) {
+    const fac = ['shop', 'center', 'pshop', 'deco'].indexOf(String(req.slot)) >= 0 ? String(req.slot) : '', slot = Number(req.slot); if (!fac && !is3_(slot)) throw new Error('位置不對');
+    const m = meta_('npc'), k = fac ? 'f_' + fac : 's' + slot, o = m[k] && typeof m[k] === 'object' ? m[k] : {};
+    if (req.d !== undefined && !fac) {
       if (req.d === null) delete o.d;
       else { const d = req.d && typeof req.d === 'object' ? { mh: req.d.mh, mi0: req.d.mi0, mi1: req.d.mi1 } : null; if (!d || !d.mh || !Array.isArray(d.mh.r) || !Array.isArray(d.mi0) || !Array.isArray(d.mi1)) throw new Error('佈置資料不對'); if (JSON.stringify(d).length > 45000) throw new Error('東西太多了，收一些再存'); o.d = d; }
     }
@@ -3349,7 +3350,7 @@ Object.assign(ACTIONS, {
 
 // ================= 🪩 練舞室：跳舞救援隊／舞池尋寶王 每週排行（v86） =================
 // 門票 🪙199 在 App 裡扣；這裡只記每個人這週兩個遊戲各自的最高分，每週一結算前三名 🪙1000／750／500
-const DANCE_MODES_ = { rescue: { n: '跳舞救援隊', max: 6000, u: '分' }, king: { n: '舞池尋寶', max: 300, u: '個', p: '玩個毛' }, tidy: { n: '整貨王', max: 200000, u: '分', p: '玩個毛' }, push: { n: '推幣機', max: 100000, u: '金幣', p: '玩個毛', sum: 1, v: '賺了' }, pin: { n: '彈珠台', max: 1000000, u: '分', p: '玩個毛' }, catch: { n: '毛起來吃', max: 10000000, u: '分', p: '玩個毛' } }, DANCE_GAP_ = 25000, DANCE_WIN_ = [1000, 750, 500];
+const DANCE_MODES_ = { rescue: { n: '跳舞救援隊', max: 6000, u: '分' }, king: { n: '舞池尋寶', max: 300, u: '個', p: '玩個毛' }, tidy: { n: '整貨王', max: 200000, u: '分', p: '玩個毛' }, push: { n: '推金幣', max: 100000, u: '金幣', p: '玩個毛', sum: 1, v: '賺了' }, pin: { n: '彈珠台', max: 1000000, u: '分', p: '玩個毛' }, catch: { n: '毛起來吃', max: 10000000, u: '分', p: '玩個毛' } }, DANCE_GAP_ = 25000, DANCE_WIN_ = [1000, 750, 500];
 function dance_() {
   const m = meta_('dance'), wk = weekKey_();
   m.s = m.s && typeof m.s === 'object' ? m.s : {}; m.last = m.last && typeof m.last === 'object' ? m.last : {};
@@ -3418,7 +3419,7 @@ function danceAll_(m, mode, id, sc, sum) {
   return false;
 }
 // v122：玩個毛排行榜總覽（本週／全部、每個遊戲前 10 名＋總排行）
-const ARC_GAMES_ = [['mole', '打地鼠', '分'], ['catch', '毛起來吃', '分'], ['tidy', '整貨王', '分'], ['king', '舞池尋寶', '個'], ['pin', '彈珠台', '分'], ['push', '推幣機', '金幣']];
+const ARC_GAMES_ = [['mole', '打地鼠', '分'], ['catch', '毛起來吃', '分'], ['tidy', '整貨王', '分'], ['king', '舞池尋寶', '個'], ['pin', '彈珠台', '分'], ['push', '推金幣', '金幣']];
 function arcPts_(i) { return i === 0 ? 10 : i === 1 ? 8 : i === 2 ? 6 : Math.max(1, 8 - i); }
 Object.assign(ACTIONS, {
   arcRanks(req) {
