@@ -2077,7 +2077,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .centerv.fac.wide .cwrap{overflow-x:auto;overflow-y:hidden;justify-content:flex-start;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:none}.centerv.fac.wide .cwrap::-webkit-scrollbar{display:none}
 .centerv.fac.wide .cstage{width:calc(var(--fw) * 1.5 * 1500 / 1024)!important}
 .fbot{flex:none;width:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;position:relative;z-index:30}
-.fbot .ffoot{padding:8px 16px 0;font-size:12px;line-height:1.5;text-align:center;color:#e9ddd0}
 .fbot .ffeed{--t:#e1ecfb;--m:#c0d6f5;--e:#8aa9da}.fbot .fwalk{--t:#e1f3ef;--m:#bfe5dc;--e:#86c7b7}.fbot .fsweep{--t:#efe5fa;--m:#dbc9f3;--e:#ac93d7}.fbot .fdec{--t:#fff3cc;--m:#ffe393;--e:#e8bf4f}
 .fbot .hud{position:relative!important;right:auto!important;top:auto!important}
 .fbot .fedb{display:grid!important;grid-template-columns:repeat(6,auto);gap:8px 5px!important;justify-content:center}.fbot .fedb .act{min-width:48px}.fbot .fedb .act .mic{width:1.45em;height:1.45em;display:block;object-fit:contain;margin:0}.fbot .fedb #fe_ok{--t:#fff0c4;--m:#ffd873;--e:#dfa93a}
@@ -3472,15 +3471,6 @@ const DEMON_IMG=['assets/demon1.webp','assets/demon2.webp'],DEMON_WALK=['assets/
 const CLAIMED=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('mhd_claimed')||'{}')}catch(e){}return o})();
 function markClaimed(k){CLAIMED[k]=Date.now();try{const ks=Object.keys(CLAIMED);if(ks.length>300)ks.sort((a,b)=>CLAIMED[a]-CLAIMED[b]).slice(0,ks.length-300).forEach(x=>delete CLAIMED[x]);localStorage.setItem('mhd_claimed',JSON.stringify(CLAIMED))}catch(e){}}
 function giftVisible(g,h){if(g.admin&&CLAIMED['g:'+g.id+':'+(DB.me&&DB.me.id)])return false;if(!g.admin)return true;const op=Array.isArray(g.opened)?g.opened:[];if(op.length)return false;return true}
-// v8.17：遊戲下方那一行說明，全部集中在這裡改（空的＝不顯示）
-const FOOT={
-  friend:'朋友家：清地上的便便、餵飯、點毛孩摸頭、在軟木板貼便利貼。睡覺中的毛孩不能打擾喔。',
-  mine:'',
-  npc1:'這是島主排的佈置。',npc2:'每週一會換新佈置。',   // 前面會自動加「這是島民○○的家，」「這週是「○○」風格，」
-  park:'毛毛公園：可以上下左右滑、兩指放大。逛逛看有沒有掉在地上的東西（右下角有小清單），點旅客可以聊天；可以帶毛孩來遛遛。',
-  shop:'毛二街：點櫃檯或店員可以買二手、賣東西。收購和賣出都是原價的一半。',
-  center:'',pshop:'',deco:'',arcade:'',
-  isle:'毛很多・資料存在雲端，朋友之間會互相看到。畫面不是即時的，回到小島或過一分鐘會自動更新。'};
 // ---------- 開門 ----------
 function openHome(hid,keep){
   if(hid===SHOP_ID||FACH[hid])return home&&home.id===hid?facSync():hid===SHOP_ID?openShop2():undefined;   // v8.17：毛二街是公共區域，不是「家」的畫面
@@ -3502,7 +3492,7 @@ function openHome(hid,keep){
     call('visit',{playerId:DB.me.id,houseId:hid},true).catch(()=>{});visitReward(hid);renderFoot2()}
   if(ONLINE&&!keep){sync(true);pingWhere()}
   if(!keep&&isFamily(hid)&&demonOf(h))setTimeout(()=>{if(home&&home.id===hid&&demonOf(house(hid)))demonWelcome(house(hid))},1400);
-  $('#foot').innerHTML=h.npc?`這是島民${esc(h.npc.n)}的家，${h.npc.cus?FOOT.npc1:`這週是「${esc(h.npc.th)}」風格，${FOOT.npc2}`}`:isParkH(h)?FOOT.park:isFamily(hid)?FOOT.mine:FOOT.friend;
+  $('#foot').innerHTML='';   // v8.17：下面的說明文字全部拿掉（島主 12/16）
   window.scrollTo(0,0);
 }
 // v1.91：毛孩頭像列排在右上按鈕（毛孩、家、民宿、農田、徵才…）下面，不會被擋住
@@ -6205,8 +6195,7 @@ function facUI(v,pl,btns){v.classList.add('fac');v.dataset.fac=pl;document.query
 function facBot(v,pl){const fb=v.querySelector('.fbot');if(!fb)return;const ad=!!adminPw(),c=FACS[pl];fb.classList.toggle('ed',!!(FDE&&FDE.pl===pl));
   if(FDE&&FDE.pl===pl){fb.innerHTML='<div class="actions hbar fedb"></div>';facEdBar(fb.firstChild);return}
   fb.innerHTML=`<div class="actions hbar">${c.care?'<button class="act ffeed">🍖 餵飯</button>':''}<button class="act fwalk">🦮 遛遛</button>${c.care?'<button class="act fsweep">🧹 打掃</button>':''}${ad?'<button class="act fdec">🧸 佈置</button>':''}</div>
-    <div class="hrow hbar"><button class="circle sndb noic" aria-label="音效開關"></button><button class="circle musb noic" aria-label="音樂開關"></button><button class="hud hudH hudF noic" aria-label="等級與金幣"></button><button class="circle qquick noic fqb" aria-label="委託板"><img src="assets/icon_tasks.webp?v=622" alt=""><span class="badge"></span></button><button class="circle gohome noic fgo" aria-label="回我家"><img src="assets/icon_home.webp?v=622" alt=""></button></div>
-    <div class="ffoot">${FOOT[pl]||''}</div>`;
+    <div class="hrow hbar"><button class="circle sndb noic" aria-label="音效開關"></button><button class="circle musb noic" aria-label="音樂開關"></button><button class="hud hudH hudF noic" aria-label="等級與金幣"></button><button class="circle qquick noic fqb" aria-label="委託板"><img src="assets/icon_tasks.webp?v=622" alt=""><span class="badge"></span></button><button class="circle gohome noic fgo" aria-label="回我家"><img src="assets/icon_home.webp?v=622" alt=""></button></div>`;
   const q=s=>fb.querySelector(s);
   q('.fwalk').onclick=()=>walkForm(facHid(pl));if(q('.ffeed'))q('.ffeed').onclick=facFeed;if(q('.fsweep'))q('.fsweep').onclick=facSweep;if(q('.fdec'))q('.fdec').onclick=()=>pl==='arcade'?arcEdOn():facEdOn(pl);
   q('.sndb').onclick=e=>{e.stopPropagation();sndOn=!sndOn;avSave('snd',sndOn);updSndBtns();toast(sndOn?'音效打開了 🔊':'音效關掉了 🔇');if(sndOn)sfx('tap')};
@@ -9695,7 +9684,7 @@ function renderJobSubs(f,h){const pl=jobPlaceOf(h.id),now=Date.now(),d=todayTW()
 // ================= 頁尾與啟動 =================
 function renderFoot(){
   $('#inote').textContent=ONLINE?'':'試做版：資料只存在這支手機的瀏覽器裡，別人看不到。';
-  if(ONLINE){$('#foot').innerHTML=FOOT.isle;return}
+  if(ONLINE){$('#foot').innerHTML='';return}
   $('#foot').innerHTML=`試做版：資料只存在這支手機的瀏覽器裡，別人看不到，之後接上 Google 試算表才會共用。示範家庭的家人密碼都是 1234。<br><button id="reset">清除試做資料、從頭開始</button>`;
   $('#reset').onclick=e=>{if(!armBtn(e.target,'所有試做資料都會清掉，再按一次'))return;try{localStorage.removeItem(KEY)}catch(err){}DB=seed();save();picking=false;renderIsland();renderFoot();onboarding()};
 }
