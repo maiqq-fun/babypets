@@ -53,7 +53,7 @@
   - [x]（v8.33）掛牆的分三類：掛牆家具、掛畫海報、相框；杯子放一起（照片的標豪宅）；收納櫃併進櫃子；廚房工作台、衛浴設備保留（島主自己開的分類）
   - [x]（v8.33）島主後台可以上鎖／解鎖豪宅限定（單個、批次、「掛牆沒鎖」檢查）
   - [x]（v8.33）毛宅裝潢「豪宅專區」拿掉；豪宅的「訂購裝潢」＝門、窗戶直接買；展示櫃、層板、相框到生活百貨買（有展示間的一般家直接送進展示間）
-  - [ ] 分類圖示：不要用現有玩具，缺的島主補（12/17 已給清單和指令：零食、便盆、貓跳台、貓抓板、桌椅、櫃子、地毯、其他家具、掛畫海報、杯子、廚房工作台、廚房家電、3C、生活家電、溫泉、健身房、聖誕節、商品分類 🗂、調整位置 📐、解鎖）；缺的先只有字
+  - [x]（v8.34）分類圖示：島主補的 20 個放上（不用現有玩具當圖示），含商品分類資料夾、調整位置三角尺、解鎖
   - [ ] 下一階段：商店逛的版面跟在家佈置不一樣、選單大一點；要能看鋪開和搭配的樣子，避免有故障沒發現（樣品屋取消，島主覺得太麻煩）
   - [ ] 掛牆相框 pf_ 15 款讓一般家展示間也能用（島主提過，要改後端）
   - [ ] 聖誕節過完（島主還沒想好）：格紋寵物窩、沙發移到別的分類，其他聖誕裝飾、迷你聖誕樹全部下架
@@ -152,6 +152,7 @@
 - [x] v7.98 島主 5 隻自動補動作
 
 ## 目前狀態（2026-11）
+- ✅ v8.34（12/17，不用改後端）：分類圖示 20 個（tools/caticon/cut.py → assets/icon_<snack litter cattree scratch table drawer rug mirror art mug sink fridge tv fan spa gym xmas folder ruler unlock>.webp）；`U_IC` 照 key、`U_ICN` 照名字配給島主自己開的分類，島主在後台選過的優先。
 - ✅ v8.33（12/17，不用改後端）：商店分類合併。index.html「v8.33：🧺」一段：`UC`＝[{k,n,s 大分類 p|h|s,ic 圖示檔名}]（`ucBuild(catDefs)`：島主存的舊清單＋`UX` 補的分類，同名就併過去＝`UALS`），`uMap`／`uDef` 把舊豪宅子分類（MH_SUB）換成新分類；`applyCats` 每次全部重算：it.cat＝分類、it.mho＝鎖（預設＝原本豪宅限定或掛牆／天花板 `uLock0`；展示櫃類和樓梯 `LKFIX` 永遠鎖）。存法：cats.m[id]＝'分類'（沒鎖）｜'m:分類'（鎖）｜off｜hid；cats.g＝[[key,名字]]；cats.h＝[[key,'大分類|圖示']]。新分類／新圖示：加 `UX`、`U_IC`（圖示放 assets/icon_<名>.webp），後台挑圖示清單 `CE_IC`。共用：`uKeys(大分類,分類)`、`uChips`、`toyCatBar`、`uPrice`、`uInfo`（能不能買）、`uBuy`（展示櫃類在一般家走 showDo 送進展示間）。豪宅加東西 PT＝bag|p|h|s。線上資料（島主自己開的分類）從這裡連不到，測試是用假的分類清單。
 - ✅ v8.32（12/16）：公園兩塊糊掉的樹換成島主 GPT 重畫的（tools/parkfix/paste.py：對齊、LAB 調色、邊緣 60px 羽化；雪景版用整張「一般→雪景」顏色對照表算），park_map／park_map_snow ?v=2。
 - ✅ v8.31（12/16，不用改後端）：①`.centerv.fac .cstage{isolation:isolate}` 店裡東西不蓋右側按鈕。②右側按鈕 CSS（`:is(.famtools,#mhv .rmenu)` 圖示 24px）＋iconizeNode 在 .famtools/.rmenu 裡去掉圖示後的空白。③商店 `.shtop` sticky（分頁＋分類列），`SHCB`；`CAT_IC` 分類換圖示。④衣櫃：`morphKids`（CLMORPH，again() 時只換有變的節點）、姿勢圖 `d2bU` 改 blob 網址；`NW_OFF`／pose.nw（petForm P0U）。⑤公園 `PK_VEG`、`pkVeg`、`pkVegWalk`（pkWander 裡）、`pkVegMenu`（#pkvm）；車子 class 不能用 pkit（pkItems 會刪掉）。
