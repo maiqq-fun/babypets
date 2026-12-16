@@ -2,13 +2,14 @@
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>毛很多・練舞室</title>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 熱鬧、手忙腳亂又好笑，像在度假島上找人
    IDEA: 旅客在島上走來走去，限時內找越多越好，找到就加秒數；永遠有 5 個目標
    LAYOUT: 全螢幕地圖；上方一條木牌（5 個目標＋時間＋分數），左下兩顆小縮放鈕，其他都不擋畫面 */
 :root{--wood:#8a5a34;--wood2:#6e4426;--sand:#fff4dc;--ink:#4a2f1a;--ok:#3fb56a;--bad:#e0453a}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#38c5d6;font:16px/1.4 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink);overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#38c5d6;font:16px/1.4 "Huninn","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink);overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
 #vp{position:fixed;inset:0;overflow:hidden;touch-action:none}
 #map{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 #map>img.bg{display:block;width:1536px;height:2712px;pointer-events:none}
@@ -106,6 +107,7 @@ button{font:inherit;cursor:pointer}
 @keyframes rvl{to{transform:translate(-50%,-50%) scale(1.12);border-color:#fff7c2}}
 .sp.glow img{filter:drop-shadow(0 0 14px #ffe066) brightness(1.15)}
 #lobby{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:18px;background:radial-gradient(ellipse at 50% 18%,rgba(70,20,110,.5),rgba(12,6,30,.86) 70%);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+body.inlobby #hud,body.inlobby .side,body.inlobby #toast{visibility:hidden}
 #lobby.on{display:flex}
 .lbx{width:min(100%,400px);display:flex;flex-direction:column;gap:12px}
 .lbt{text-align:center;color:#fff;text-shadow:0 0 12px rgba(255,120,220,.8)}.lbt small{font-size:13px;letter-spacing:.2em;color:#ffc6ee}.lbt h1{margin:2px 0 4px;font-size:28px}
@@ -334,7 +336,7 @@ function intro(){const k=isK(),R=(c,i,t)=>`<div class="rule"><i class="${c}">${i
 const PAY=new Audio(AS+'sfx_coin.mp3');PAY.preload='auto';
 function snd(n){try{if(GAME&&GAME.sfx)GAME.sfx(n)}catch(e){}}
 function paySnd(){try{if(GAME&&GAME.sfx){GAME.sfx('coin');return}}catch(e){}try{PAY.currentTime=0;PAY.play().catch(()=>{})}catch(e){}}
-function startGame(){if(GAME){const t=GAME.ticket();if(t!==true){toast(t);lobby();return}}paySnd();closeM();document.getElementById('lobby').classList.remove('on');document.body.classList.remove('inlobby');newGame();playGrp(MODE);const cd=document.getElementById('cd');cd.classList.add('on');let n=3;let gd=null;try{gd=GAME&&GAME.goAt?GAME.goAt():null}catch(e){}if(gd==null)snd('go');
+function startGame(){if(GAME){const t=GAME.ticket();if(t!==true){toast(t);lobby();return}if(GAME.playing)GAME.playing()}paySnd();closeM();document.getElementById('lobby').classList.remove('on');document.body.classList.remove('inlobby');newGame();playGrp(MODE);const cd=document.getElementById('cd');cd.classList.add('on');let n=3;let gd=null;try{gd=GAME&&GAME.goAt?GAME.goAt():null}catch(e){}if(gd==null)snd('go');
   const step=()=>{if(n<0){cd.classList.remove('on');S.started=true;S.t0=performance.now();S.end=START;toast('找上面那 5 個！');return}cd.innerHTML=`<b>${n||'開始！'}</b>`;n--;setTimeout(step,n<0?600:1000)};cd.innerHTML='<b>3</b>';setTimeout(step,gd||0)}
 function kingEnd(){S.over=true;snd('over');const left=S.goals.filter(Boolean).map(g=>g.o).filter(o=>!o.gone);
   left.forEach(o=>{const h=document.createElement('div');h.className='reveal';const r=Math.max(o.w,o.h)*1.25;Object.assign(h.style,{left:o.x+'px',top:(o.y-o.h/2)+'px',width:r+'px',height:r+'px'});map.appendChild(h);o.el.classList.remove('walk');o.el.classList.add('glow')});
@@ -355,12 +357,13 @@ function nextTrack(){const L=TR[grp]||[];if(!L.length)return;const c=L.length>1?
 au.addEventListener('ended',nextTrack);
 addEventListener('pointerdown',()=>{if(musOn&&au.paused&&au.src)au.play().catch(()=>{})},true);
 function musBtn(){document.querySelectorAll('.musb').forEach(b=>b.textContent=musOn?'音樂：開':'音樂：關')}
-function musTog(){musOn=!musOn;try{localStorage.setItem('mh_dance_mus',musOn?'1':'0')}catch(e){}if(musOn)au.play().catch(()=>{});else au.pause();musBtn()}
+function musTog(){musOn=!musOn;try{localStorage.setItem('mh_dance_mus',musOn?'1':'0')}catch(e){}if(musOn)au.play().catch(()=>{});else au.pause();musBtn();if(GAME&&GAME.setMus)GAME.setMus(musOn)}
+window.__L={start:()=>startGame(),mus:v=>{if(!!v!==musOn)musTog()}};
 let lightOn=!matchMedia('(prefers-reduced-motion: reduce)').matches;try{const v=localStorage.getItem('mh_dance_lt');if(v)lightOn=v==='1'}catch(e){}
 function ltBtn(){LT.classList.toggle('off',!lightOn);document.body.classList.toggle('nolt',!lightOn);document.querySelectorAll('.ltb').forEach(b=>b.textContent=lightOn?'燈光：開':'燈光：關')}
 function ltTog(){lightOn=!lightOn;try{localStorage.setItem('mh_dance_lt',lightOn?'1':'0')}catch(e){}ltBtn()}
 function lightHit(){LT.classList.remove('hit');void LT.offsetWidth;LT.classList.add('hit')}
-function lobby(){if(S){S.over=true;cancelAnimationFrame(raf)}document.body.classList.add('inlobby');document.getElementById('lobby').classList.add('on');playGrp('lobby')}
+function lobby(){if(S){S.over=true;cancelAnimationFrame(raf)}document.body.classList.add('inlobby');if(GAME&&GAME.lobby){playGrp('lobby');GAME.lobby();return}document.getElementById('lobby').classList.add('on');playGrp('lobby')}
 document.getElementById('lbgo').onclick=startGame;
 document.querySelectorAll('.musb').forEach(b=>b.onclick=musTog);document.querySelectorAll('.ltb').forEach(b=>b.onclick=ltTog);
 document.getElementById('quit').onclick=()=>{if(!S||S.over)return lobby();modal(`<h2>離開這一局？</h2><p>這局不會算分</p><div class="row"><button class="btn g" id="qn">繼續玩</button><button class="btn" id="qy">回大廳</button></div>`);document.getElementById('qn').onclick=closeM;document.getElementById('qy').onclick=()=>{closeM();lobby()}};
