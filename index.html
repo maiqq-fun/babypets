@@ -2407,7 +2407,7 @@ async function sync(quiet){
   try{const t0=Date.now(),d=await api('getState',Object.assign(cred(),{where:curWhere()}));if(+d.now){const o=+d.now-(t0+Date.now())/2;T_OFF=Math.abs(o)<5000?0:o}
     Object.assign(DB,{houses:d.houses,pets:d.pets,weights:d.weights,medical:d.medical,expenses:d.expenses,notes:d.notes,feed:d.feed,famOk:d.famOk,players:d.players||[],tlogs:d.tlogs||[]});
     DB.houses.forEach(h=>{if(!Array.isArray(h.poops))h.poops=[]});
-    facSet(d.facg);keepPending();xtMemoDefs();if(!SHOPLAY_AT||SHOPLAY_AT<t0)DB.shopLay=d.shopLay||null;if(!FACLAY_AT||FACLAY_AT<t0)DB.facLay=d.facLay||DB.facLay||null;DB.facStaff=d.facStaff;setTimeout(()=>{xtSync();xtRemind();pet2Fix()},600);DB.letters=(d.letters||[]).filter(l=>!LGONE[l.id]).map(l=>Object.assign(l,LSTATE[l.id]||{},CLAIMED['l:'+l.id]?{claimed:true}:{}));DB.drops=(d.drops||[]).filter(x=>!PICKED.has(x.id));DB.notice=d.notice&&d.notice.t&&!(+d.notice.until&&Date.now()>+d.notice.until)?d.notice:null;DB.center=d.center||DB.center||null;DB.applies=d.applies||[];DB.rooms=d.rooms||DB.rooms||[];if(d.roompos)applyRoomPos(d.roompos);if(d.npc&&typeof d.npc==='object')DB.npc=d.npc;if(d.catDefs)applyCatDefs(d.catDefs);if(d.cats)applyCats(d.cats);applyMerge(d.imerge);if(Array.isArray(d.bbx)){DB.bbx=d.bbx;bbRegister()}applyRooms();DB.amail=+d.amail||0;setTimeout(updAdminBadge,0);DB.kuji=d.kuji||DB.kuji||null;DB.online=d.online||[];setTimeout(checkAdminGifts,600);DB.rank=d.rank||DB.rank||null;osLogin();pushCheckLater();setTimeout(noticePop,1200);DB.dbl=d.dbl||'';DB.adminId=d.adminId||'';DB.star=d.star||null;DB.xmas=d.xmas||null;DB.trades=Array.isArray(d.trades)?d.trades:(DB.trades||[]);if(typeof xcSync==='function')setTimeout(xcSync,0);if(typeof bgmSync==='function')setTimeout(bgmSync,0);DB.jobs=d.jobs||null;DB.thief=d.thief||null;setTimeout(jobPayCheck,1500);if(d.player){DB.starDone=+d.player.starDone||0;DB.xmasDone=+d.player.xmasDone||0}   // v2.29：後端找不到玩家（無痕、資料被換掉）時不要整個卡住
+    facSet(d.facg);keepPending();xtMemoDefs();if(!SHOPLAY_AT||SHOPLAY_AT<t0)DB.shopLay=d.shopLay||null;if(!FACLAY_AT||FACLAY_AT<t0)DB.facLay=d.facLay||DB.facLay||null;DB.facStaff=d.facStaff;setTimeout(()=>{xtSync();xtRemind();pet2Fix().then(cat837Fix)},600);DB.letters=(d.letters||[]).filter(l=>!LGONE[l.id]).map(l=>Object.assign(l,LSTATE[l.id]||{},CLAIMED['l:'+l.id]?{claimed:true}:{}));DB.drops=(d.drops||[]).filter(x=>!PICKED.has(x.id));DB.notice=d.notice&&d.notice.t&&!(+d.notice.until&&Date.now()>+d.notice.until)?d.notice:null;DB.center=d.center||DB.center||null;DB.applies=d.applies||[];DB.rooms=d.rooms||DB.rooms||[];if(d.roompos)applyRoomPos(d.roompos);if(d.npc&&typeof d.npc==='object')DB.npc=d.npc;if(d.catDefs)applyCatDefs(d.catDefs);if(d.cats)applyCats(d.cats);applyMerge(d.imerge);if(Array.isArray(d.bbx)){DB.bbx=d.bbx;bbRegister()}applyRooms();DB.amail=+d.amail||0;setTimeout(updAdminBadge,0);DB.kuji=d.kuji||DB.kuji||null;DB.online=d.online||[];setTimeout(checkAdminGifts,600);DB.rank=d.rank||DB.rank||null;osLogin();pushCheckLater();setTimeout(noticePop,1200);DB.dbl=d.dbl||'';DB.adminId=d.adminId||'';DB.star=d.star||null;DB.xmas=d.xmas||null;DB.trades=Array.isArray(d.trades)?d.trades:(DB.trades||[]);if(typeof xcSync==='function')setTimeout(xcSync,0);if(typeof bgmSync==='function')setTimeout(bgmSync,0);DB.jobs=d.jobs||null;DB.thief=d.thief||null;setTimeout(jobPayCheck,1500);if(d.player){DB.starDone=+d.player.starDone||0;DB.xmasDone=+d.player.xmasDone||0}   // v2.29：後端找不到玩家（無痕、資料被換掉）時不要整個卡住
     if(!d.player&&DB.me&&DB.me.houseId&&!d.houses.some(h=>h.id===DB.me.houseId))DB.me.houseId=null;   // 家不在島上了 → 可以重新蓋／加入
     setTimeout(announceLetters,0);setTimeout(updGuestBar,0);setTimeout(notePop,500);setTimeout(()=>{try{pfAsk()}catch(e){}},2500);
     if(d.player&&DB.me){DB.me.code=d.player.code||DB.me.code;if(d.player.pin)DB.me.pin=d.player.pin;const ml=Array.isArray(d.player.mail)?d.player.mail:[];if(ml.length)claimMail(ml)}
@@ -5331,17 +5331,19 @@ async function coMerge(keep,drop){const a=ITEMS[keep],d=ITEMS[drop];if(!a||!d)re
 // v8.33：🧺 一般商店和豪宅限定合併成同一套分類。分類清單 UC＝[{k,n 名字,s 大分類 p毛孩專區|h生活百貨|s門窗樓梯,ic 圖示}]；it.cat＝分類、it.mho＝鎖著（豪宅限定）
 // 存法（後端不用改）：cats.m[id]＝'分類'（沒鎖）｜'m:分類'（🔒豪宅限定）｜'off'｜'hid'；cats.g＝[[key,名字]]；cats.h＝[[key,'大分類|圖示']]，['舊key','=新key']＝併到別的分類
 const U_SEC=[['p','毛孩專區','dog'],['h','生活百貨','shop'],['s','門窗樓梯','door']];
-const UX=[['bowl','寵物碗','p','pbed'],['cab','展示櫃','h','store'],['wfurn','掛牆家具','h','cab'],['wa','掛畫海報','h','wfurn'],['frame','相框','h','wa'],['nb','佈告欄','h','frame'],['clk','時鐘','h','nb'],['cup','杯子','h','daily'],['onsen','溫泉','h',''],['gym','健身房','h',''],['door','門','s',''],['win','窗戶','s',''],['st','樓梯','s','']];
+const UX37=[['groom','美容保養','p','pet'],['storage','收納','h','store'],['clean','打掃洗衣','h','storage'],['aroma','香氛','h','deco'],['sweets','甜點水果','h','aroma'],['books','書本','h','sweets'],['sport','運動','h','books'],['instr','樂器','h','sport'],['paint','畫畫手作','h','instr'],['tub','衛浴設備','h','appl'],['towel','浴室小物','h','tub']],CAT_GONE=/^(daily|hobby|bath|food)$/;
+const UX=[...UX37,['bowl','寵物碗','p','pbed'],['cab','展示櫃','h','store'],['wfurn','掛牆家具','h','cab'],['wa','掛畫海報','h','wfurn'],['frame','相框','h','wa'],['nb','佈告欄','h','frame'],['clk','時鐘','h','nb'],['cup','杯子','h','daily'],['onsen','溫泉','h',''],['gym','健身房','h',''],['door','門','s',''],['win','窗戶','s',''],['st','樓梯','s','']];
 const U_MS={sc:'lamp',pend:'lamp',ac:'appl',wd:'wfurn',wsh:'wfurn',wcb:'wfurn',sh:'store',wfr:'frame',ph:'frame',wdeco:'wa'};
-const U_IC={toy:'toy',pet:'leash',pbed:'bed',bowl:'bowl',sofa:'comfort',bed:'inn',cab:'showcase',lamp:'idea',clk:'alarm',deco:'sparkle',wfurn:'plank',frame:'box',nb:'pin',plant:'bush',hobby:'palette',daily:'broom',bath:'toothbrush',door:'door',win:'window',st:'up',xmas:'xmas',table:'table',store:'drawer',rug:'rug',furn:'mirror',wa:'art',cup:'mug',kitch:'fridge',tech:'tv',appl:'fan',onsen:'spa',gym:'gym'},U_ICN=[[/便盆|貓砂|尿布/,'litter'],[/跳台/,'cattree'],[/抓板|抓柱/,'scratch'],[/工作台|流理台/,'sink'],[/衛浴|浴室/,'bath']];
+const U_IC={groom:'comb',storage:'box',clean:'broom',aroma:'fire',sweets:'cake',books:'book',sport:'medal',instr:'music',paint:'palette',tub:'bath',towel:'toothbrush',toy:'toy',pet:'leash',pbed:'bed',bowl:'bowl',sofa:'comfort',bed:'inn',cab:'showcase',lamp:'idea',clk:'alarm',deco:'sparkle',wfurn:'plank',frame:'box',nb:'pin',plant:'bush',hobby:'palette',daily:'broom',bath:'toothbrush',door:'door',win:'window',st:'up',xmas:'xmas',table:'table',store:'drawer',rug:'rug',furn:'mirror',wa:'art',cup:'mug',kitch:'fridge',tech:'tv',appl:'fan',onsen:'spa',gym:'gym'},U_ICN=[[/便盆|貓砂|尿布/,'litter'],[/跳台/,'cattree'],[/抓板|抓柱/,'scratch'],[/工作台|流理台/,'sink'],[/衛浴|浴室/,'bath']];
 let UC=[],UALS={};
-const SHOWF=/^(cab|wsh|wfr|wcb)_/,LKFIX=id=>SHOWF.test(id)||/^st_/.test(id);
+const SHOWF=/^(cab|wsh|wfr|wcb)_/,LKFIX=id=>SHOWF.test(id)||/^(st|pf)_/.test(id);   // v8.37：可以放照片的（pf_ 馬克杯、相框）一律豪宅限定
 const ucGet=k=>UC.find(x=>x.k===k),ucName=k=>(ucGet(k)||{n:k}).n,ucImg=ic=>/^[a-z0-9_]+$/.test(ic||'')?`<img class="mic" src="assets/icon_${ic}.webp?v=622" alt="">`:'';
 const ucSec=(k,n)=>/^(toy|pet|pbed|bowl)$/.test(k)||/寵物|毛孩|貓|狗|便盆|尿布|睡窩|玩具/.test(n||'')?'p':/^(door|win|st)$/.test(k)?'s':'h';
 const ucIc=(k,n)=>U_IC[k]||(U_ICN.find(x=>x[0].test(n||''))||[,''])[1];   // 沒設定過圖示就照 key 或名字配；'-'＝島主選「無」
+function ucAdd(N,L){L.forEach(([k,n,sc,af])=>{if(N.some(x=>x.k===k)||UALS[k])return;const same=N.find(x=>x.n===n);if(same){UALS[k]=same.k;return}const o={k,n,s:sc,ic:ucIc(k,n)},i=N.findIndex(x=>x.k===af);if(i>=0)N.splice(i+1,0,o);else N.push(o)})}
 function ucBuild(D){const G=D&&Array.isArray(D.g)&&D.g.length?D.g:TOY0.filter(x=>!/^(all|new)$/.test(x[0])),H=D&&Array.isArray(D.h)?D.h:[],N=[];UALS={};
-  if(H.some(x=>/^[phs]\|/.test(String(x[1])))){const m={};H.forEach(([k,v])=>{v=String(v);if(v[0]==='=')UALS[k]=v.slice(1);else m[k]=v.split('|')});G.forEach(([k,l])=>{const a=m[k]||[];N.push({k,n:ceSplit(l)[1],s:/^[phs]$/.test(a[0])?a[0]:ucSec(k,l),ic:a[1]||ucIc(k,l)})})}
-  else{G.forEach(([k,l])=>{if(/^(food|all|new)$/.test(k))return;let n=ceSplit(l)[1];if(k==='hobby'&&/興趣/.test(n))n='嗜好';if(k==='daily'&&/生活雜貨/.test(n))n='日用品';if(k==='furn'&&n==='其他家具')n='其他家具';N.push({k,n,s:ucSec(k,n),ic:ucIc(k,n)})});
+  if(H.some(x=>/^[phs]\|/.test(String(x[1])))){const m={};H.forEach(([k,v])=>{v=String(v);if(v[0]==='=')UALS[k]=v.slice(1);else m[k]=v.split('|')});G.forEach(([k,l])=>{const a=m[k]||[];N.push({k,n:ceSplit(l)[1],s:/^[phs]$/.test(a[0])?a[0]:ucSec(k,l),ic:a[1]||ucIc(k,l)})});ucAdd(N,UX37)}
+  else{G.forEach(([k,l])=>{if(/^(all|new)$/.test(k)||CAT_GONE.test(k))return;let n=ceSplit(l)[1];if(k==='hobby'&&/興趣/.test(n))n='嗜好';if(k==='daily'&&/生活雜貨/.test(n))n='日用品';if(k==='furn'&&n==='其他家具')n='其他家具';N.push({k,n,s:ucSec(k,n),ic:ucIc(k,n)})});
     UX.forEach(([k,n,sc,af])=>{if(N.some(x=>x.k===k))return;const same=N.find(x=>x.n===n);if(same){UALS[k]=same.k;return}const o={k,n,s:sc,ic:ucIc(k,n)},i=N.findIndex(x=>x.k===af);if(i>=0)N.splice(i+1,0,o);else N.push(o)});
     H.forEach(([k,l])=>{if(U_MS[k]||UX.some(x=>x[0]===k)||N.some(x=>x.k===k))return;const n=ceSplit(l)[1],same=N.find(x=>x.n===n);if(same)UALS[k]=same.k;else N.push({k,n,s:ucSec(k,n),ic:ucIc(k,n)})})}
   UC=N;TOY_CATS.length=0;TOY_CATS.push(['all','全部'],['new','新品']);N.forEach(x=>TOY_CATS.push([x.k,x.n]));if(typeof QCAT!=='undefined')QCAT=null}
@@ -5425,7 +5427,7 @@ function catOrg(){let el=$('#catorg');if(!el){el=document.createElement('div');e
     const mg=e.target.closest('[data-cmk]');if(mg)return coMerge(mg.dataset.cmk,mg.dataset.cmd);const b=e.target.closest('[data-cto]');if(b)coMove(b.dataset.cto)};
   coList(true)}
 const coPut=(id,v)=>{if(v===coCur(id))delete CO.P[id];else CO.P[id]=v};
-function coSetLk(ids,on){let n=0,fx=0;ids.forEach(id=>{const c=coCat(id);if(c==='off'||c==='hid')return;if(!on&&LKFIX(id)){fx++;return}coPut(id,(on?'m:':'')+c);n++});if(fx)setTimeout(()=>toast('展示櫃、層板、相框這些要有展示間或豪宅才能用，不能解鎖'),n?1800:0);return n}
+function coSetLk(ids,on){let n=0,fx=0;ids.forEach(id=>{const c=coCat(id);if(c==='off'||c==='hid')return;if(!on&&LKFIX(id)){fx++;return}coPut(id,(on?'m:':'')+c);n++});if(fx)setTimeout(()=>toast('展示櫃、層板、展示間相框要有展示間或豪宅才能用；可以放照片的一律豪宅限定，不能解鎖'),n?1800:0);return n}
 function coShown(){const q=CO.q,f=CO.f;return coIds().filter(id=>f==='x'?coMiss(id):(q?((ITEMS[id].name||'').includes(q)||id.includes(q)):coCat(id)===CO.t)&&(!f||coLk(id)===(f==='1')))}
 function coList(top){const ids=coIds(),cnt={};let miss=0;ids.forEach(id=>{const c=coCat(id);cnt[c]=(cnt[c]||0)+1;if(coMiss(id))miss++});const q=CO.q,L=coShown(),ts=$('#cotabs').scrollLeft;
   $('#cotabs').innerHTML=U_SEC.map(([s,n])=>`<em>${n}</em>`+UC.filter(x=>x.s===s&&x.k!=='st').map(x=>`<button data-cot="${x.k}" class="${!q&&CO.f!=='x'&&x.k===CO.t?'on':''}">${esc(x.n)} <i>${cnt[x.k]||0}</i></button>`).join('')).join('')+'<em>不賣</em>'+[['hid','隱藏限定'],['off','下架']].map(([k,n])=>`<button data-cot="${k}" class="${!q&&k===CO.t?'on':''}">${n} <i>${cnt[k]||0}</i></button>`).join('');$('#cotabs').scrollLeft=ts;{const o=$('#cotabs .on');if(top&&o){const r=o.getBoundingClientRect();if(r.left<0||r.right>innerWidth)$('#cotabs').scrollLeft+=r.left-innerWidth/2+r.width/2}}
@@ -9996,9 +9998,37 @@ const BED6I=['m_bed'];BED6I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/i
 const KET2I=['r_kettle'];KET2I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=16'});   // v7.51：茶壺新圖（煙拿掉）
 const APL2I=['t_fan','robot','bubble','purifier','dehumid','n_humid','heater','fan','e_washer','e_hairdry','m_dryer','m_iron','m_curl','m_steamer','m_washer','m_vacuum','m_purif','m_humid','m_fan','m_heater','v_fan','r_dryer','r_iron','r_pawheat','r_fan','z1_02','z1_31','z5_46','z5_51','z5_52','z5_64','z7_16'];APL2I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=17'});   // v7.58：生活家電換新圖
 // 島主登入過後台的手機：這批原本在「下架」→ 一次放回原本分類（草地尿布盤放寵物用品）；做過記 localStorage，之後島主再下架不會被改回來
+// v8.37：島主手機開遊戲時跑一次：島主以前手動放進日用品／擺飾／嗜好／盥洗保養的東西照新規則搬；照片款沒鎖的鎖起來；空掉的舊分類從清單拿掉
+async function cat837Fix(){const M=DB.cats;try{if(!adminPw()||localStorage.getItem('mhd_cat837')||!M||!UC.length)return;const set={};
+  for(const id in M){const it=ITEMS[id];let v=String(M[id]||'');if(!it||!v||v==='off'||v==='hid')continue;const lk=v.startsWith('m:')||LKFIX(id);let c=v.replace(/^m:/,'');
+    const n=uMap(re837(id,String(it.name||''),c),id);if(n!==c||lk!==v.startsWith('m:'))set[id]=(lk?'m:':'')+n}
+  applyCats(Object.assign({},M,set));const has=new Set(Object.values(ITEMS).map(it=>it.cat));
+  const L=UC.filter(x=>!(CAT_GONE.test(x.k)&&!has.has(x.k))),g=L.map(x=>[x.k,x.n]),h=L.map(x=>[x.k,x.s+'|'+(x.ic||'')]).concat(Object.keys(UALS).map(k=>[k,'='+UALS[k]]));
+  const r=await adminCall('adminCats',{set,g,h});if(r.defs)applyCatDefs(r.defs);applyCats(r.cats||DB.cats);localStorage.setItem('mhd_cat837','1');
+  if(Object.keys(set).length)toast(`商品分類整理好了（搬了 ${Object.keys(set).length} 件）`)}catch(e){console.warn('cat837Fix',e);if(M)applyCats(M)}}
 async function pet2Fix(){try{if(!adminPw()||localStorage.getItem('mhd_pet2fix')||!DB.cats)return;const set={};PET2.forEach(k=>{if(DB.cats[k]==='off')set[k]=''});
   (CAT.items||[]).forEach(x=>{if(CUST_IMG[x.name]&&(DB.cats[x.id]==='off'||x.off||!DB.cats[x.id]))set[x.id]='pet'});
   if(Object.keys(set).length){const r=await adminCall('adminCats',{set});applyCats(r.cats)}localStorage.setItem('mhd_pet2fix','1')}catch(e){console.warn('pet2Fix',e)}}
+// v8.37：日用品／擺飾／嗜好／盥洗保養拆乾淨（島主 12/17：瓶瓶罐罐、梳子跟寵物噴霧放一起，改名字）。照「它是什麼」分
+const RN837=(()=>{const o={},S={m:'奶茶',k:'黑森林',v:'薰衣草',r:'繽紛'},N={brush:'寵物梳',comb:'寵物排梳',cream:'肉球乳霜',lotion:'護毛乳液',serum:'護毛精華',spray:'香香噴霧',tube:'肉球修護膏',shampoo:'寵物沐浴乳組',perfume:'寵物香水',pump:'寵物洗毛精'};for(const s in S)for(const n in N)o[s+'_'+n]=S[s]+N[n];o.g_spray='寵物除臭噴霧';return o})();
+function re837(id,n,c){if(/^[mkvr]_(brush|comb|cream|lotion|serum|spray|tube|shampoo|perfume|pump)$/.test(id)||/^(g_brush|g_spray|drysp|r_bathset)$/.test(id))return 'groom';
+  if(c==='pet'&&/洗毛精|清耳液|美容|黏毛|梳毛|噴霧|沐浴/.test(n))return 'groom';
+  if(id==='z6_46')return 'cup';if(id==='z5_66')return 'plant';if(id==='ba_23')return 'sofa';
+  if(!/^(deco|daily|hobby|bath|food)$/.test(c))return c;
+  if(/馬克杯|隨行杯|吸管杯/.test(n))return 'cup';if(/鐘$/.test(n))return 'clk';
+  if(/浴缸|馬桶|洗手台|淋浴|泡澡桶|泡湯桶/.test(n))return 'tub';
+  if(/掃把|畚箕|拖把|水桶|清潔|工具箱|洗衣籃|衣物籃|曬衣架|滅火器|急救箱/.test(n))return 'clean';
+  if(c==='bath')return 'towel';
+  if(c==='daily')return 'storage';
+  if(/蠟燭|擴香|香氛/.test(n))return 'aroma';
+  if(/睡貓|打盹/.test(n))return 'deco';
+  if(/書本|書堆|地球儀|星球儀|望遠鏡/.test(n))return 'books';
+  if(/球拍|羽毛球|滾筒|瑜珈/.test(n))return 'sport';
+  if(/鋼琴|吉他|鼓$|麥克風/.test(n))return 'instr';
+  if(/畫架|調色盤|畫筆|顏料|水彩|蠟筆|素描|毛線/.test(n))return 'paint';
+  if(/蛋糕|布丁|馬卡龍|甜筒|糖果|糖罐|果凍|爆米花|起司|草莓|櫻桃|水蜜桃|香蕉|葡萄|西瓜|鳳梨/.test(n))return 'sweets';
+  return 'deco'}
+function catFix3(id){const it=ITEMS[id];if(!it||(it.kind!=='toy'&&it.kind!=='care')||it.cat==='xmas')return;const c=re837(id,String(it.name||''),it.cat||'toy');if(c)it.cat=c}
 function catFix2(id){const it=ITEMS[id];if(!it||it.kind!=='toy'||it.cat==='xmas')return;const n=String(it.name||'');let c=it.cat||'toy';
   if(/^(bwf_|bww_|bwd_)/.test(id)||(/碗|飲水機|餵食器|食盆|水盆/.test(n)&&!/洗碗/.test(n)&&(c==='pet'||/貓|狗|寵物|毛孩/.test(n)))){it.cat='bowl';return}
   if(id==='cushion'){it.cat='pbed';return}
@@ -10008,7 +10038,8 @@ function catFix2(id){const it=ITEMS[id];if(!it||it.kind!=='toy'||it.cat==='xmas'
   if((it.flat||/地毯|地墊|踏墊/.test(n))&&!/毛毯/.test(n)){it.cat='rug';return}
   if(c==='food'){it.cat='deco';it.fd0=1;c='deco'}if(['deco','daily','hobby'].includes(c)){if(/鬧鐘/.test(n)){it.cat='daily';return}if(c==='deco'&&/抱枕/.test(n)){it.cat='daily';return}if(/望遠鏡|地球儀|星球儀|毛線籃/.test(n)){it.cat='hobby';return}if(/唱盤|唱片/.test(n)){it.cat='tech';return}if(/香水/.test(n)){it.cat='bath';return}return}
   if(c!=='furn')return;if(/床頭櫃/.test(n))it.cat='store';else if(/床/.test(n))it.cat='bed';else if(/沙發|懶骨頭|躺椅|貴妃椅/.test(n))it.cat='sofa';else if(/櫃|架|衣櫥|抽屜|收納|書牆/.test(n))it.cat='store';else if(/桌|椅|凳|吧台|中島|化妝台|茶几/.test(n))it.cat='table'}
-for(const id in ITEMS)catFix2(id);
+for(const k in RN837)if(ITEMS[k])ITEMS[k].name=RN837[k];
+for(const id in ITEMS){catFix2(id);catFix3(id)}
 const TOY_CATS=[['all','全部'],['new','🆕 新品'],['xmas','🎄 聖誕節'],['toy','🧸 玩具'],['pet','🐾 寵物用品'],['sofa','🛋️ 沙發'],['table','🪑 桌椅'],['bed','🛏️ 床'],['pbed','🧺 睡窩'],['bowl','🍚 寵物碗'],['store','🗄️ 櫃子'],['rug','🧶 地毯'],['furn','🪵 其他家具'],['lamp','💡 燈具'],['deco','🌸 擺飾'],['kitch','☕ 廚房家電'],['tech','📺 3C 影音'],['appl','🏠 生活家電'],['plant','🪴 植物'],['hobby','🎨 嗜好'],['daily','🧹 日用品'],['bath','🧴 盥洗保養']];let toyCat='all';
 const TOY0=TOY_CATS.slice(),BOWL7=['fountain','z6_54','n_bowl','g_slowbowl','g_autofeed','z6_53','dinerbowl'];
 BOWL7.forEach(k=>{const it=ITEMS[k];if(it){it.mho=1;it.msub='bowl';it.off=1}});   // 島主：舊碗全部下架，等新的一批   // v4.49：寵物碗改成豪宅限定（一般家按餵飯會自己出現碗）；貓掌飲水機 ka_10 在 mansion.js 改放廚房家電
@@ -10903,7 +10934,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v8.36';
+const APP_VER='v8.37';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
