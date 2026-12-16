@@ -106,7 +106,7 @@ let IID=Date.now()%1e6;const nid=()=>'m'+(IID++).toString(36)+Math.floor(Math.ra
 const on=h=>!!(h&&h.mh&&typeof h.mh==='object'&&Array.isArray(h.mh.r));
 const W=F=>F.r.length*RW,roomAt=(F,x)=>Math.max(0,Math.min(F.r.length-1,Math.floor(x/RW)));
 function spaces(F){const S=[];let cur=null;F.r.forEach((r,i)=>{if(!cur){cur={a:i,b:i,u:isBalC(r)?'bal':r.u};S.push(cur)}else cur.b=i;if(r.wl||i===F.r.length-1||F.r[i+1].u==='farm'||r.u==='farm')cur=null});
-  const cnt={};S.forEach(sp=>{cnt[sp.u]=(cnt[sp.u]||0)+1;sp.k=cnt[sp.u]});S.forEach(sp=>{const c=F.r[sp.a];sp.n=c.n||(sp.u==='inn'?'民宿'+sp.k:['show','farm','live'].includes(sp.u)?TN[sp.u]:TN[sp.u]+(cnt[sp.u]>1&&sp.k>1?sp.k:''));sp.units=sp.b-sp.a+1});return S}
+  const cnt={};S.forEach(sp=>{cnt[sp.u]=(cnt[sp.u]||0)+1;sp.k=cnt[sp.u]});S.forEach(sp=>{const c=F.r[sp.a];sp.n=c.n||(sp.u==='inn'?'民宿'+sp.k:sp.u==='show'&&cnt.show>1?'展示間'+sp.k:['show','farm','live'].includes(sp.u)?TN[sp.u]:TN[sp.u]+(cnt[sp.u]>1&&sp.k>1?sp.k:''));sp.units=sp.b-sp.a+1});return S}
 const spaceOf=(F,i)=>spaces(F).find(sp=>i>=sp.a&&i<=sp.b);
 const inSp=(F,t,sp)=>{const i=roomAt(F,t.x);return i>=sp.a&&i<=sp.b};
 const wallish=k=>!!mountOf(k)||isStair(k);
@@ -1345,9 +1345,9 @@ async function recoverAsk(hid){const h=houseRaw(hid);if(!h||!h.mhNeed||!isFamily
   const L=out.filter(o=>!o.o).map(o=>nm(o.k)).concat(bag.map(([k,n])=>nm(k)+(n>1?'×'+n:'')));if(!L.length)return;
   openModal(`<h3>找回舊展示間的東西了</h3><p class="lead" style="font-size:13px">升級豪宅那時候，舊展示間牆上的東西沒有一起搬過來，現在幫你補回來了：<br>${L.slice(0,20).map(esc).join('、')}${L.length>20?` 等 ${L.length} 樣`:''}</p><p class="lead" style="font-size:12px">牆上的放在二樓（展示間那幾格的牆上），倉庫裡的放回背包；可以按「佈置」移到喜歡的地方</p><div class="row2"><button data-close class="primary">好</button></div>`);go(1,2)}
 function migrate(h,st){const C=(u,w,f,c,wl)=>({u,w,f,c,wl:wl?1:0});
-  const nS=Math.max(1,showN(h));   // v6.35：照原本的家蓋：一樓客廳＋農田、二樓民宿 2 間＋展示間（原本幾間就幾格）
+  const nS=Math.max(1,showN(h));   // v6.35：照原本的家蓋：一樓客廳＋農田、二樓民宿 2 間＋展示間；v8.19：原本幾間展示間就是幾間，各自有牆（島主 12/16）
   const r=[[C('live','w3_05','f2_01','c_beam',1),Object.assign(C('farm','','f2_01',''),{bg:'fbg_green',pl:'pl_white'})],
-    [C('inn','w3_08','f2_03','c_beam_d',1),C('inn','w3_12','f2_10','c_beam',1)].concat(Array.from({length:nS},(_,i)=>C('show','w3_17','f2_09','c_beam_w',i===nS-1)))];
+    [C('inn','w3_08','f2_03','c_beam_d',1),C('inn','w3_12','f2_10','c_beam',1)].concat(Array.from({length:nS},(_,i)=>C('show','w3_17','f2_09','c_beam_w',1)))];
   const mi=[[],[]],bagL=[],I=(fi,o)=>{const t=Object.assign({i:nid()},o);mi[fi].push(t);return t};
   const px=(a,x)=>a*RW+40+Math.max(0,Math.min(1,(x-110)/640))*(RW-80),py=y=>Y0+Math.max(0,Math.min(1,(y-840)/330))*(Y1-Y0);
   I(0,{k:'st_cream1',x:600,y:602});I(1,{k:'st_cream2',x:230,y:FY+70,ld:1});I(0,{k:'nb_10',x:310,y:340,s:1.25});I(0,{k:'door_cream',x:85,y:FY+2});I(0,{k:'pend_ball',x:330,y:40});
