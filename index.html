@@ -8278,7 +8278,7 @@ function centerExpand(){const h=myHouse();if(!h)return toast('要有家才能擴
     if($('#mhF3c'))$('#mhF3c').onclick=async e=>{const b=e.currentTarget;if(!armBtn(b,'確定加蓋？'))return;b.disabled=true;const ok=await MH.add3(h.id);if(ok){closeModal();toast('三樓蓋好了！回家按上下鍵的「上」就看得到');try{if(window.MH&&MH.cur&&MH.cur.hid===h.id)MH.refresh()}catch(x){}}else b.disabled=false};return}
   const card=(k,ic,desc)=>{const s=expStatus(h,k);return `<div class="expc"><img src="assets/icon_${ic}.webp?v=622" alt=""><div><b>${EXPN[k]}</b><small>${desc}・🪙${expCostOf(k,h)}</small></div>${s==='done'?'<span class="ok">已擴建</span>':s==='wait'?'<span>審核中</span>':`<button data-ap="${k}" ${wait?'disabled':''}>擴建</button>`}</div>`};
   openModal(`<h3 class="mh3"><img class="mic" src="assets/icon_expand.webp?v=622" alt="" style="width:34px;height:34px">申請擴建</h3>
-    <div class="cute kp"><div class="cubub"><img src="assets/shop2/npc_dclerk_sitc.webp" alt=""><p>Lv.${EXP_LV} 以上，付錢馬上蓋好！<br>你現在 Lv.${lv}・🪙${g.coins||0}</p></div></div>
+    <div class="cute kp"><div class="cubub"><img src="assets/shop2/npc_dclerk_sitc.webp" alt=""><p>Lv.${EXP_LV} 以上，付錢馬上蓋好！<br>你現在 Lv.${lv}・金幣 ${g.coins||0}</p></div></div>
     ${card('floor2','inn','加蓋民宿：另外佈置一間房，毛孩會上去玩，旅客來住會付租金')}
     ${card('farm','farm','門口開一塊田：種番茄、南瓜、金蘋果，收成拿去賣')}
     ${hasF2(h)?card('inn2','inn','再蓋一間民宿：可以取名（客房、書房…），房租是第一間的一半'):''}
@@ -8308,7 +8308,7 @@ function centerRenew(){const h=myHouse();if(!h)return toast('要有家才能申�
   if(mine)return openModal(`${head}<div class="locked">${mine.kind==='renew'?`你家的都更申請在等島主看<br><img src="${hsrc(+mine.style,'day')}" alt="" style="width:90px;margin-top:6px"><br>${esc(STYLE_NAMES[mine.style]||'')}`:`你家已經有一張「${EXPN[mine.kind]||mine.kind}」申請在等島主看<br>處理完才能再申請`}</div><div class="row2"><button id="rnmy">📋 我的申請</button><button data-close>好</button></div>`),$('#rnmy').onclick=myApplies;
   if(lock)return openModal(`${head}<div class="locked">你家這個月已經都更過了<br>${Math.ceil((last+RENEW_DAYS*864e5-Date.now())/864e5)} 天後可以再申請</div><div class="row2"><button data-close>好</button></div>`);
   const taken=new Set(DB.houses.filter(x=>x.id!==h.id).map(x=>+x.style).concat(A.filter(x=>x.kind==='renew'&&x.st==='wait').map(x=>+x.style)));let pick=0;
-  openModal(`${head}<p class="lead">Lv.${RENEW_LV} 以上・🪙${RENEW_COST}・一個月一次・島主審核（沒通過會全額退錢）<br>你現在 Lv.${lv}・🪙${g.coins||0}</p>
+  openModal(`${head}<p class="lead">Lv.${RENEW_LV} 以上・🪙${RENEW_COST}・一個月一次・島主審核（沒通過會全額退錢）<br>你現在 Lv.${lv}・金幣 ${g.coins||0}</p>
     <div class="rnprev"><img src="${hsrc(+h.style,'day')}" alt=""><span>➜</span><img id="rnto" src="${hsrc(+h.style,'day')}" alt="" style="opacity:.25"><small id="rnn">點一款新外觀</small></div>
     <div class="styles" id="rnsty">${Object.keys(STYLE_NAMES).filter(n=>+n!==+h.style&&!STYLE_OFF.has(+n)).map(n=>`<button data-s="${n}" ${taken.has(+n)?'disabled':''} aria-label="${STYLE_NAMES[n]}${taken.has(+n)?'（已有人住）':''}"><img src="${hsrc(n,'day')}" alt="" loading="lazy"></button>`).join('')}</div>
     ${fld('rnnote','想跟島主說的話（選填）','<input id="rnnote" maxlength="60" placeholder="例如：想住進櫻花屋！">')}<div class="err" id="rnerr"></div>
