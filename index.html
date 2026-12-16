@@ -6196,7 +6196,7 @@ function facPoops(){const pl=home.fac;if(!FACS[pl].care||!DB.me)return [];const 
 function facDrops(){const pl=home.fac;if(!FACS[pl].care||!DB.me)return [];const s=NPS(),P=Math.floor(Date.now()/FDROP),L=[];for(let q=P-1;q<=P;q++){const id='fd'+pl+'_'+q;if(hash01(id)>=.4||s.d.includes(id)||PICKED.has(id))continue;L.push({id,houseId:home.id,fl:1,x:facRx(id),y:facRy(id),amt:facAmt(id),gold:false,_st:home.fl})}return L}
 function facPooped(ids){const s=NPS();s.c=s.c.concat(ids).slice(-160);save()}
 function facMess(){const f=home.fl;f.querySelectorAll(':scope>.poop,:scope>.gift').forEach(x=>x.remove());
-  facPoops().forEach(p=>{const el=document.createElement('button');el.className='poop';el.dataset.id=p.id;el.innerHTML='<img src="assets/poop.webp" alt="">';el.setAttribute('aria-label','清便便');Object.assign(el.style,hp(p.x,p.y),{zIndex:Math.round(p.y)});
+  facPoops().forEach((p,i)=>{const lp=facLitPos(i);if(lp)Object.assign(p,lp);const el=document.createElement('button');el.className='poop';el.dataset.id=p.id;el.innerHTML='<img src="assets/poop.webp" alt="">';el.setAttribute('aria-label','清便便');Object.assign(el.style,hp(p.x,p.y),{zIndex:p.z||Math.round(p.y)},lp?{width:`calc(${(p.w/HPW*100).toFixed(2)}% + 20px)`,marginTop:'10px'}:{});
     el.onclick=e=>{e.stopPropagation();if(FDE||!needMe())return;sfx('sweep');fx('✨',p.x,p.y-40);el.remove();facPooped([p.id]);toast('你清了便便，這裡變乾淨了');earn('poop')};f.appendChild(el)});
   facDrops().forEach(d=>{const el=document.createElement('button');el.className='gift coin';el.innerHTML='<span class="ii toyi"><img src="assets/money_bag.webp" alt=""></span>';el.setAttribute('aria-label','錢袋');Object.assign(el.style,hp(d.x,d.y),{zIndex:Math.round(d.y)+1});el.onclick=e=>{e.stopPropagation();if(!FDE)pickCoin(d,el)};f.appendChild(el)})}
 function facSweep(){if(!needMe()||!home||!home.fac)return;const L=[...home.fl.querySelectorAll(':scope>.poop')];if(!L.length)return toast('地上很乾淨，沒有便便');
@@ -6236,7 +6236,14 @@ function facBot(v,pl){const fb=v.querySelector('.fbot');if(!fb)return;const ad=!
   q('.fgo').style.visibility=DB.me&&myHouse()?'':'hidden';
   updSndBtns();updMusBtns();updHud();qQuick()}
 // ---- 🧸 島主佈置 ----
-const facLayList=pl=>pl==='shop'?shopLayList():((DB.facLay||{})[pl]||[]).map(o=>Object.assign({},o));
+// v8.22：店家一定有貓砂盆（便便大在裡面）。島主佈置裡沒有的話自動放一個，佈置時可以移動、換大小；放了別款，這個就不出現
+const FLIT={center:['lt_12',150,1240,1.6],shop:['lt_14',985,1000,1.4],pshop:['lt_10',150,1240,1.6],deco:['lt_15',150,1240,1.6]},isLitF=k=>/^(lt_\d+|n_litter|z3_50|z6_55|z6_56)$/.test(k);
+const facLayList=pl=>{const L=pl==='shop'?shopLayList():((DB.facLay||{})[pl]||[]).map(o=>Object.assign({},o)),d=FLIT[pl];if(d&&ITEMS[d[0]]&&!L.some(o=>isLitF(o.k))){const w=120*d[3],H=FACS[pl].w,B=L.filter(o=>!facMt(o)&&!facFlat(o.k)&&o.y>d[2]-170);let x=d[1],b=-1e9;
+  for(let k=0;k<H;k+=20)for(const q of k?[d[1]+k,d[1]-k]:[d[1]]){if(q<w/2+25||q>H-w/2-25)continue;const g=Math.min(20,...B.map(o=>Math.abs(o.x-q)-(w+facBase(pl,o.k)*o.s)/2));if(g>b){b=g;x=q}}
+  L.push({id:'litbox',k:d[0],x,y:d[2],s:d[3],m:0,z:0,f:0})}return L};
+// 便便放進貓砂盆：好幾個盆子就輪流放；位置照每款砂子的地方（mansion.js LTS）
+function facLitPos(i){const pl=home.fac,u=facU(pl),LT=facLayList(pl).filter(o=>isLitF(o.k)&&!o.m);if(!LT.length)return null;const o=LT[i%LT.length],j=Math.floor(i/LT.length),q=(window.MH&&MH.LTS&&MH.LTS[o.k])||[.5,.62,.2],w=facBase(pl,o.k)*o.s*u,h=w/((window.MH&&MH.D.AR[o.k])||1.1),cx=o.f?1-q[0]:q[0];
+  return {x:o.x*u+(cx-.5+[0,-1,1,0][j%4]*q[2])*w,y:o.y*u-h*(1-q[1])-(j%4===3?h*.14:j?h*.03:0),z:facZ(pl,o)+1+(j%4===3?0:1),w:w*.27}}
 const facMt=o=>o.m?'w':window.MH&&MH.mountOf&&ITEMS[o.k]?MH.mountOf(o.k)||'':'';   // w＝掛牆、c＝天花板
 const facFlat=k=>!!((ITEMS[k]||{}).flat||(window.MH&&MH.D.FLAT[k]));
 const facSrc=o=>SHOP_IMGS[o.k]||(window.MH&&MH.D.AR[o.k]?MH.img(o.k):/^cab_/.test(o.k)&&window.MH?MH.img(o.k):itemSrc(o.k));
@@ -10514,7 +10521,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v8.21';
+const APP_VER='v8.22';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -10536,7 +10543,7 @@ sx=t.clientX;sy=t.clientY;st=Date.now();on=true},{passive:true,capture:true});
     if($('#centerv')){if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900){const b=$('#cback');if(b)b.click()}return}
     if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900&&home&&$('#home')&&!$('#home').classList.contains('edit')){const b=$('#back');if(b)b.click()}},{passive:true,capture:true})})();
 </script>
-<script src="mansion.js?v=819">
+<script src="mansion.js?v=822">
 </script>
 </body>
 </html>
