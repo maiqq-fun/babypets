@@ -14,6 +14,7 @@
 <meta property="og:image" content="https://maiqq-fun.github.io/babypets/assets/share_preview.jpg">
 <link rel="icon" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/fonts/mhpop.css?v=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
 <style>
@@ -1948,6 +1949,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 /* 說明文字換行時兩行差不多長，不要最後只剩一兩個字 */
 #sheet p,.sheet .lead,.muted,.locked,#toast{text-wrap:balance}
 #dancev.arcov{background:#140a24}#dancev .ah{position:relative;z-index:31;max-width:none;background:linear-gradient(#4a2f68,#3a2454)}#dancev .aint{top:calc(max(12px,env(safe-area-inset-top)) + 46px)}#dancev.play .ah{display:none}
+/* v8.20 毛起來吃的字：胖圓字。i.pop＝白字自己再長胖一圈，::before 在後面畫圓圓的彩色外框 */
+.ctov .ctst,.ctov .ctst button,.ctov .ctcb,.ctov .arccd b{font-family:"MH Pop","Huninn","Arial Rounded MT Bold",sans-serif;font-weight:700}
+.ctst i.pop{--f:.06em;--o:.3em;font-style:normal;position:relative;display:inline-block;isolation:isolate;color:#fff;-webkit-text-stroke:var(--f) #fff;stroke-linejoin:round;paint-order:stroke fill;white-space:nowrap;letter-spacing:.05em}
+.ctst i.pop::before{content:attr(data-t);position:absolute;left:0;top:0;z-index:-1;color:var(--cs);-webkit-text-stroke:var(--o) var(--cs);stroke-linejoin:round;stroke-linecap:round;paint-order:stroke fill}
+.ctov .cthud .ctsc{-webkit-text-stroke:0;--cs:#e0709c;font-size:32px;line-height:1.1}.ctov .ctcb{-webkit-text-stroke:0;letter-spacing:0;line-height:1.08}.ctov .ctcb small{-webkit-text-stroke:0;font-size:.4em;margin-bottom:.12em;letter-spacing:0}.ctov .ctcb small i.pop{letter-spacing:.1em;--o:.36em}
+.ctov .ctnt{-webkit-text-stroke:0;--cs:#b9669a;left:0;right:0;font-size:clamp(17px,5.1vw,21px)}.ctov .cttt{-webkit-text-stroke:0;--cs:#e9739f;font-size:24px}.ctov .cttt.big{--cs:#eda52c;font-size:32px}
+.ctov .cthud .cttm{font-size:15px;padding:4px 12px;letter-spacing:.04em}.ctov .ctpa{font-size:15px;padding:7px 17px;letter-spacing:.06em}
+.ctov .arccd b{color:#fff;-webkit-text-stroke:.05em #fff;paint-order:stroke fill;stroke-linejoin:round;text-shadow:none;filter:drop-shadow(0 0 0 #f0689a) drop-shadow(0 6px 0 #f0689a)}
 /* v6.92 整理毛毛櫃（v6.94 改名整貨王） */
 .tmov{background:radial-gradient(circle at 50% 18%,#f3b6f2,#c27ad8 55%,#9a52c2)!important;color:#6b4a35}
 .tmov .ah{color:#6b4a35}
@@ -7949,10 +7958,11 @@ function catchHelp(){const c=k=>'assets/catch/'+k+'.webp',N={bone:'骨頭',fish:
   ghOpen('毛起來吃・遊戲說明','<div class="ght">零食</div>'+ghG(CT.S.map(([k,v])=>[c(k),N[k],`+${v} 分`]))+'<div class="ght">寶物</div>'+ghR([[c('coins'),'錢袋','<b>+500 分</b>'],[c('chest'),'寶箱','<b>+1000 分</b>'],[c('star'),'彩虹星星','<b>5 秒</b>內分數變 <b>10 倍</b>'],[c('rain'),'零食雨','<b>5 秒</b>內只掉零食'],[c('magnet'),'磁鐵','<b>5 秒</b>內零食自己飛來'],[c('gheart'),'金色愛心','<b>5 秒</b>內不怕便便'],[c('heart'),'紅色愛心','擋一次便便，最多 3 個']])
     +'<div class="ght">小心</div>'+ghR([[c('poo1'),'便便','<b class="r">碰到就結束</b>'],[c('poorain'),'便便雨','<b class="r">5 秒內全是便便</b>']])+'<p class="lead" style="font-size:12px;margin-top:12px">掉下來特別大顆的，時間加倍變 10 秒</p>')}
 function catchGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/arcic_catch.webp" alt="">毛起來吃');ov.classList.add('ctov');
+  try{document.fonts.load('700 30px "MH Pop"','0123456789,+COMBO分秒倍暫停開始彩虹星零食雨磁鐵金紅色愛心不怕便擋一次喘口氣加速囉錢袋寶箱').catch(()=>{})}catch(e){}
   const ci=k=>'assets/catch/'+k+'.webp',pick=L=>L[Math.floor(Math.random()*L.length)];
   CT.S.map(x=>x[0]).concat(CT.SP,CT.P.map(x=>x[0]),['heart','shield']).forEach(k=>{const i=new Image();i.src=ci(k)});
   ov.insertAdjacentHTML('beforeend',`<div class="ctst"><div class="ctit"></div><div class="ctpl"><img class="ctpb" alt=""><img class="ctsh" src="${ci('shield')}" alt="" hidden></div>
-    <div class="cthud"><span class="cttm">0:00</span><b class="ctsc">0</b><span class="ctlv"></span></div><div class="ctcb" hidden></div><div class="ctnt"></div><div class="cttt"></div>
+    <div class="cthud"><span class="cttm">0:00</span><b class="ctsc"><i class="pop" data-t="0">0</i></b><span class="ctlv"></span></div><div class="ctcb" hidden></div><div class="ctnt"></div><div class="cttt"></div>
     <button class="ctpa" hidden>暫停</button><div class="ctpz" hidden><div class="ctpzc"><b>暫停中</b><button class="arcbig ctgo">繼續</button></div></div></div>`);
   const q=s=>ov.querySelector(s),st=q('.ctst'),itL=q('.ctit'),pl=q('.ctpl'),pb=q('.ctpb'),sh=q('.ctsh'),scE=q('.ctsc'),tmE=q('.cttm'),lvE=q('.ctlv'),cbE=q('.ctcb'),ntE=q('.ctnt'),ttE=q('.cttt'),paB=q('.ctpa'),pzE=q('.ctpz');
   // 接零食的毛孩：自己家的毛孩選一隻（DB.game.ccp 記住），沒有毛孩就用小貓
@@ -7980,20 +7990,20 @@ function catchGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/arcic_ca
   const drop=e=>{if(!e)return;e.style.visibility='hidden';e.style.transform='translate3d(0,-9999px,0)';e.classList.remove('gi');(pool[e._k]||(pool[e._k]=[])).push(e)};
   const clean=()=>{objs.forEach(o=>drop(o.e));objs=[]};
   const lvs=()=>{lvE.innerHTML=Array.from({length:lives},()=>`<img src="${ci('heart')}" alt="">`).join('')};
-  const cmb=()=>{if(combo<2){cbE.hidden=true;return}cbE.innerHTML=`<small>COMBO</small>${combo}`;cbE.classList.remove('c1','c2','c3');if(combo>=10)cbE.classList.add(combo>=50?'c3':combo>=25?'c2':'c1');cbE.hidden=false;cbE.classList.remove('pp');void cbE.offsetWidth;cbE.classList.add('pp')};
+  const cmb=()=>{if(combo<2){cbE.hidden=true;return}cbE.innerHTML=`<small>${popT('COMBO')}</small>${popT(combo)}`;cbE.classList.remove('c1','c2','c3');if(combo>=10)cbE.classList.add(combo>=50?'c3':combo>=25?'c2':'c1');cbE.hidden=false;cbE.classList.remove('pp');void cbE.offsetWidth;cbE.classList.add('pp')};
   let nQ=[],nOn=0;const note=t=>{nQ.push(t);if(nQ.length>3)nQ.shift();if(!nOn)nNext()};
-  function nNext(){if(!nQ.length){nOn=0;ntE.classList.remove('on');return}nOn=1;ntE.textContent=nQ.shift();ntE.classList.remove('on');void ntE.offsetWidth;ntE.classList.add('on');setTimeout(nNext,nQ.length?1300:2200)}
-  const tip=(t,big)=>{ttE.textContent=t;ttE.className='cttt on'+(big?' big':'');clearTimeout(ttT);ttT=setTimeout(()=>{ttE.className='cttt'},900)};
-  const add=n=>{score+=n;scE.textContent=score.toLocaleString()};
+  function nNext(){if(!nQ.length){nOn=0;ntE.classList.remove('on');return}nOn=1;ntE.innerHTML=popT(nQ.shift());ntE.classList.remove('on');void ntE.offsetWidth;ntE.classList.add('on');setTimeout(nNext,nQ.length?1300:2200)}
+  const tip=(t,big)=>{ttE.innerHTML=popT(t);ttE.className='cttt on'+(big?' big':'');clearTimeout(ttT);ttT=setTimeout(()=>{ttE.className='cttt'},900)};
+  const popT=t=>`<i class="pop" data-t="${t}">${t}</i>`,add=n=>{score+=n;scE.innerHTML=popT(score.toLocaleString())};
   const guard=on=>{sh.hidden=!on;sh.classList.remove('warn')};
   function act(k,big){const d=big?10:5;
     if(k==='coins'){add(500);note('錢袋 +500');sfx('bonus')}
     else if(k==='chest'){add(1000);note('寶箱 +1000');sfx('bonus')}
     else if(k==='star'){X10=d;note(`彩虹星星：10 倍得分 ${d} 秒`);sfx('power')}
     else if(k==='rain'){RAIN=d;note(big?'超級零食雨！':'零食雨！');sfx('power')}
-    else if(k==='magnet'){MAG=d;pl.classList.add('mag');note(`磁鐵：零食自己飛過來 ${d} 秒`);sfx('power')}
+    else if(k==='magnet'){MAG=d;pl.classList.add('mag');note(`磁鐵：零食飛過來 ${d} 秒`);sfx('power')}
     else if(k==='gheart'){GRD=d;guard(1);note(`金色愛心：不怕便便 ${d} 秒`);sfx('power')}
-    else if(k==='heart'){lives=Math.min(3,lives+1);lvs();note('愛心 +1：可以擋一次便便');sfx('power')}
+    else if(k==='heart'){lives=Math.min(3,lives+1);lvs();note('紅色愛心 +1：擋一次便便');sfx('power')}
     else if(k==='poorain'){PR=d;objs.forEach(o=>{const h=pick(CT.P);drop(o.e);Object.assign(o,{bad:1,kind:'bad',pts:0,giant:0,k:h[0],size:N*h[1],e:take(h[0])});o.e.style.width=o.size+'px'});note(big?'危險！超級便便雨':'糟糕！便便雨');sfx('poo')}}
   function item(){if(PR>0)return {k:pick(CT.P),kind:'bad',big:Math.random()<CT.BIGPC};
     if(RAIN>0||MAG>0){const s=pick(CT.S);return {k:s[0],pts:s[1],kind:'n'}}
@@ -8037,7 +8047,7 @@ function catchGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/arcic_ca
     const ex=`這局 <b>${sc.toLocaleString()}</b> 分・撐了 ${fmt(el)}`;inShow(ex);
     try{const r=await call('danceScore',Object.assign(cred(),{mode:CT.mode,score:sc}),true);if(r&&r.best!=null&&document.body.contains(ov)){if(r.newBest)sfx('fanfare');inShow(ex+`<br>${r.newBest?'本週新紀錄！':'本週最高'} <b>${(+r.best).toLocaleString()}</b> 分・第 <b>${r.rank}</b> 名`)}}catch(e){}}
   function start(){clean();pl.classList.remove('hit','hurt','mag');guard(0);score=0;el=0;combo=0;lives=0;inv=0;X10=RAIN=PR=MAG=GRD=0;spT=0;spS=8+Math.random()*5;gT=15+Math.random()*10;hT=18+Math.random()*10;lastSp='';calm=false;cm=1;
-    nQ=[];ntE.classList.remove('on');scE.textContent='0';lvs();cmb();metrics();setP(.5);paused=false;pzE.hidden=true;paB.hidden=false;run=true;over=false;last=performance.now();raf=requestAnimationFrame(loop)}
+    nQ=[];ntE.classList.remove('on');scE.innerHTML=popT('0');lvs();cmb();metrics();setP(.5);paused=false;pzE.hidden=true;paB.hidden=false;run=true;over=false;last=performance.now();raf=requestAnimationFrame(loop)}
   const go=()=>{if(run)return;if(!arcCoin(CT.cost))return;IN.hide();upd();clean();metrics();setP(.5);arcCount(ov,start,CT.cost)};
   const pause=on=>{if(!run)return;paused=on;pzE.hidden=!on;if(!on)last=performance.now()};
   paB.onclick=()=>pause(true);q('.ctgo').onclick=()=>pause(false);
