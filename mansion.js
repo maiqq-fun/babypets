@@ -542,7 +542,7 @@ function tapItem(t,ev){if(M.edit)return;const fam=isFamily(M.hid);
   if((isPh(t.k)||isWfr(t.k))&&t.ph)return phView(t);
   if(isPh(t.k)&&fam)return toast('擺設模式可以換照片');
   if(isScr(t.k)){toyCall(t);const f0=t.el.firstElementChild;if(f0&&f0.animate)f0.animate([{scale:'1'},{scale:'1.06'},{scale:'1'}],{duration:260});return}
-  {const kk=tpKindT(t);if(kk==='carry'||kk==='poke'){tpHop(t.el.firstElementChild,kk==='poke');tpCall(t);return}}   // v8.09：點小玩具會跳一下，叫貓狗來叼
+  {const kk=tpKindT(t);if(kk==='carry'||kk==='poke'){tpHop(t.el.firstElementChild,kk==='poke');{const sn=toySnd(t.k);if(sn)sfx(sn)}tpCall(t);return}}   // v8.09：點小玩具會跳一下，叫貓狗來叼
   if(tpKind(t)){if(!tpCall(t)&&window.toyPlay&&!toyPlay(t.el,t.k,1/M.scale)){const f0=t.el.firstElementChild;if(f0&&f0.animate)f0.animate([{scale:'1'},{scale:'1.06'},{scale:'1'}],{duration:260})}return}   // v8.08：會玩的玩具＝叫毛孩來玩
   if(window.toyPlay&&toyPlay(t.el,t.k,1/M.scale)){toyCall(t);return}
   const fc=t.el.firstElementChild;if(fc&&fc.animate)fc.animate([{scale:'1'},{scale:'1.06'},{scale:'1'}],{duration:260})}
