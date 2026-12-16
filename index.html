@@ -3645,6 +3645,11 @@ const POSEX={'艾里':['ali',[[0,27,358,360],[366,135,459,252],[833,0,350,387]]]
 function posexOf(q){const o=q&&q.pose,nm=String(q&&q.name||'');if(!o||!o.r||o.r.length!==9)return null;const n=Object.keys(POSEX).find(k=>nm.includes(k));if(!n)return null;
   if(n!=='胖奇'){const has=w=>DB.pets.some(x=>x.houseId===q.houseId&&String(x.name||'').includes(w));if(!has('艾里')||!has('布里'))return null}return {k:POSEX[n][0],r:POSEX[n][1],u:'assets/posex/'+POSEX[n][0]+'.webp?v=4'}}
 setInterval(()=>{if(!document.hidden){dirtCheck();poopCheck()}},20000);setTimeout(()=>{dirtCheck();poopCheck()},6000);
+let ALIN=0;async function aliFix(){if(ALIN>2||!ONLINE||!DB.me||Date.now()>Date.UTC(2026,11,19,16))return;const q=DB.pets.find(x=>String(x.name||'').includes('艾里')&&isFamily(x.houseId)&&DB.pets.some(y=>y.houseId===x.houseId&&String(y.name||'').includes('布里')));const o=q&&q.pose||{};if(!q||o.ax)return;ALIN++;
+  try{const bl=await (await fetch('assets/posex/ali12.webp?v=830')).blob(),r=await makePose(bl),up=async u=>String(u).startsWith('data:')?(await call('upload',Object.assign(cred(),{dataUrl:u}),true)).url:u,u=await up(r.u),s=await up(r.body),old=+o.on?o.b:q.body;
+    const pz={u,r:r.r,a:r.a,h:r.h,bk:o.bk||'',wa:'',s,b:old&&old!==o.s?old:(o.b||''),on:1,ax:'ali'};await call('savePet',Object.assign(cred(),{pet:{id:q.id,name:q.name,body:s,pose:JSON.stringify(pz)}}),true);
+    q.pose=pz;q.body=s;if(home&&home.id===q.houseId)openHome(q.houseId,true);toast('艾里的動作圖換回舊版了');setTimeout(()=>sync(true).catch(()=>{}),1500)}catch(e){console.warn(e);if(ALIN>2)toast('艾里的動作圖沒換成功：'+(e&&e.message||''))}}
+setTimeout(aliFix,9000);setInterval(()=>{if(!document.hidden)aliFix()},60000);
 const isNight=()=>{const m=twMin(Date.now());return m>=23*60||m<6*60};
 const guestHere=(pid,now)=>DB.houses.some(h=>(h.guests||[]).some(g=>g.petId===pid&&+g.until>(now||Date.now())))||(DB.me&&DB.game&&DB.game.nps?npcGuests().some(g=>g.petId===pid&&+g.until>(now||Date.now())):false)||!!jobNow(pid,now);
 function canEat(p){return fullness(p)>=80?'full':''}
@@ -4653,7 +4658,7 @@ function petForm(hid,pid){
   $('#lcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#ltxt').textContent);toast('動作圖指令已複製 📋')}catch(e){const r=document.createRange();r.selectNodeContents($('#ltxt'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('已幫你選取，長按複製')}};
   $('#lbk').onclick=()=>{if(p.pose)bkEdit(p.pose,v=>{p.pose=Object.assign({},p.pose);if(v)p.pose.bk=v;else delete p.pose.bk;toast(v?'被子位置調好了':'改回自動蓋被子');if(!isNew)setTimeout(()=>$('#psave')&&$('#psave').click(),300)})};
   $('#lin').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#linfo').textContent='切圖中…（大約 5 秒）';$('#lpv').classList.add('busy');
-    try{await new Promise(r=>setTimeout(r,60));const r=await makePose(f),old=p.pose&&+p.pose.on?p.pose.b:p.body;p.pose={u:r.u,r:r.r,a:r.a,h:r.h,on:1,b:old&&old!==sdU()?old:(p.pose&&p.pose.b)||''};p._sd=r.body;p.body=r.body;
+    try{await new Promise(r=>setTimeout(r,60));const r=await makePose(f),old=p.pose&&+p.pose.on?p.pose.b:p.body;p.pose={u:r.u,r:r.r,a:r.a,h:r.h,on:1,ax:'u',b:old&&old!==sdU()?old:(p.pose&&p.pose.b)||''};p._sd=r.body;p.body=r.body;
       pv=r.prev.map(t=>{const k=Math.min(1,120/Math.max(t.width,t.height)),c=document.createElement('canvas');c.width=Math.round(t.width*k);c.height=Math.round(t.height*k);c.getContext('2d').drawImage(t,0,0,c.width,c.height);return c.toDataURL()});
       $('#lpv').classList.remove('busy');lDraw();$('#bpv').innerHTML=`<img src="${p.body}" alt="">`;if(!isNew)setTimeout(()=>$('#psave')&&$('#psave').click(),400)}
     catch(err){$('#lpv').classList.remove('busy');$('#linfo').textContent='⚠️ '+(err&&err.message||'這張圖讀不了，換一張試試');console.warn(err)}e.target.value=''};
@@ -4675,7 +4680,7 @@ function petForm(hid,pid){
       const data={name,species:choiceVal('psp')||'其他',breed:$('#pb').value.trim(),sex:(choiceVal('psx')||'').slice(0,1),birthday:$('#pd').value,color:$('#pc').value.trim(),
         fixed:choiceVal('pfx'),trait:choiceVal('ptr'),about:$('#pa').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,3).join('\n'),chip:$('#pchip').value.trim(),allergy:$('#pal').value.trim(),card:p.card,head:p.head||'',body:p.body||''};
       if(pm==='live'&&!(p.pose&&p.pose.u)){$('#perr').textContent='活潑版要先上傳動作圖（或改選一般版）';btn.disabled=false;btn.textContent=isNew?'加入這個家':'儲存';return}
-      const pz=p.pose&&p.pose.u?{u:p.pose.u,r:p.pose.r,a:p.pose.a,h:p.pose.h,bk:p.pose.bk||'',wa:p.pose.wa||'',s:p.pose.s||'',b:p.pose.b||'',on:pm==='live'?1:0}:null;
+      const pz=p.pose&&p.pose.u?{u:p.pose.u,r:p.pose.r,a:p.pose.a,h:p.pose.h,bk:p.pose.bk||'',wa:p.pose.wa||'',s:p.pose.s||'',b:p.pose.b||'',ax:p.pose.ax||'',on:pm==='live'?1:0}:null;
       // 大頭照和全身圖同時上傳；存好後直接用回傳的資料更新畫面，同步放到背景（比較快）
       const up=ONLINE?['head','body'].filter(k=>data[k].startsWith('data:')):[];if(up.length)btn.textContent='上傳照片中…';
       await Promise.all(up.map(async k=>{data[k]=(await call('upload',Object.assign(cred(),{dataUrl:data[k]}))).url}));
@@ -10841,7 +10846,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v8.29';
+const APP_VER='v8.30';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
