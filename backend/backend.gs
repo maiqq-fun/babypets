@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v131
+ * 毛很多 babypets 後端・整理版 v132
+ * v132：👔 員工都是 NPC：島民當毛二街店長、店長佈置／管店員整個取消（adminShopMgr、shopStaff、shopUpdate、adminCenter 刪掉，店裡存的店長、店員資料清掉一次）；新動作 facStaff（島主改毛二街、島民中心、毛毛商店、毛宅裝潢員工的名字、角色圖、台詞，存 meta 'facstaff'，getState 帶 facStaff；島民中心沒設定過就沿用原本的工讀生）。shopLay 多存 f（翻面）、放大上限 4。毛二街遛遛上限跟公園一樣 8 隻。玩個毛打工文字改「顧遊戲機台」（沒有娃娃機了）。
  * v131：🏢 公共空間（玩個毛、島民中心、毛毛商店、毛宅裝潢）可以遛遛：客人存 meta 'facg'（getState 帶 facg）；島主佈置公共空間 facLay（meta 'faclay'，getState 帶 facLay）；打工多「毛毛商店 理貨」「毛宅裝潢 試躺樣品沙發」。
  * v130：🐾 活潑版毛孩：savePet 多存 pose（九宮格動作圖：{u 圖,r 九格位置,a/h 頭的位置,s 站姿圖,b 一般版圖,on 1 活潑版／0 一般版}）。含 v129。
  * v129：💞 毛孩好朋友存到後端，大家看到一樣：毛孩多 pf（{對方毛孩id: 次數}）、pfT（最後一起玩的時間）、pfD（今天加了幾次）。新動作 petPlay {list:[[a,b,n],…]}（豪宅裡一起玩，前端整批送）；遛遛 walkPet 時跟那家每隻毛孩各 +2。每一對每天最多 +PF_DAY_（5）。含 v127（還沒部署 v127 的直接部署 v129 就好）。
@@ -185,8 +186,7 @@ const MISS_GAP_ = 5 * HOUR_, MISS_LONG_ = 2 * DAY_;
 const MAIL_TYPES_ = { bug: '🐞 回報問題', idea: '💡 建議', wish: '🌠 許願', talk: '💬 想說的話' }, MAIL_DAY_MAX_ = 3;
 const WEAR_SLOTS_ = ['head','face','neck'];
 const CENTER_SLOT_ = 15;                                  // 第 16 塊地是島民中心
-const SHOP_ID_ = 'shop2', SHOP_SLOT_ = 6, SHOP_STOCK_MAX_ = 40, SHOP_MGR_MAX_ = 2, SHOP_STAFF_MAX_ = 3;
-const SHOP_STAFF0_ = [{ id: 's1', name: '阿二', img: 'assets/shop2_npc_idle.webp', img2: 'assets/shop2_npc_wave.webp', about: '' }];
+const SHOP_ID_ = 'shop2', SHOP_SLOT_ = 6, SHOP_STOCK_MAX_ = 40;
 
 // ================= 入口 =================
 function setup() { SHEET_NAMES.forEach(sh_); uploadsFolder_(); Logger.log('設定完成！資料試算表：' + ss_().getUrl()); }
@@ -232,7 +232,7 @@ function doPost(e) {
 // ================= 讀小島（v40 拆成兩段） =================
 // 第一段：要寫進試算表的小事（要排隊，最多等 3 秒，排不到就跳過）
 function stateTick_(req, now) {
-  { const sh = shop_(); if (clrRoll_(sh)) put_('houses', sh); } park_(); kujiSync_(null); kuji_(); rank_(); fixRankDup_();
+  { const sh = shop_(); if (clrRoll_(sh)) put_('houses', sh); } try { shopMgrOff_(); } catch (e) {} park_(); kujiSync_(null); kuji_(); rank_(); fixRankDup_();
   const me = req.playerId ? get_('players', req.playerId) : null;
   if (me) {
     let ch = false;
@@ -303,6 +303,7 @@ function stateView_(req, now) {
     shopLay: shopLayView_(),
     facg: facView_(),
     facLay: facLayView_(),
+    facStaff: facStaffView_(),
     cats: (get_('meta', 'cats') || {}).m || {},
     imerge: (get_('meta', 'imerge') || {}).m || {},
     catDefs: catDefs_(),
@@ -419,6 +420,7 @@ function facG_() { const m = meta_('facg'); if (!m.g || typeof m.g !== 'object')
 function facView_() { const m = get_('meta', 'facg'), now = Date.now(), o = {}; if (m && m.g) Object.keys(m.g).forEach(k => { o[k] = (Array.isArray(m.g[k]) ? m.g[k] : []).filter(g => Number(g.until) > now); }); return o; }
 function facOut_(m, petId, now, skip) { let ch = false; Object.keys(m.g).forEach(k => { if (k === skip) return; const gs = Array.isArray(m.g[k]) ? m.g[k] : [], keep = gs.filter(g => g.petId !== petId && (now == null || Number(g.until) > now)); if (keep.length !== gs.length) { m.g[k] = keep; ch = true; } }); return ch; }
 function facLayView_() { const m = get_('meta', 'faclay'); return m && m.p && typeof m.p === 'object' ? m.p : null; }
+function facStaffView_() { const m = get_('meta', 'facstaff'), o = m && m.p && typeof m.p === 'object' ? Object.assign({}, m.p) : {}; if (!o.center) { const c = get_('meta', 'center'); if (c && Array.isArray(c.staff) && c.staff.length) o.center = c.staff; } return o; }   // v132
 function shopLayView_() { const m = get_('meta', 'shoplay'); return m && Array.isArray(m.v) ? m.v : null; }
 function npcView_() { const m = get_('meta', 'npc') || {}, o = {}; Object.keys(m).forEach(k => { if (/^s\d+$/.test(k) && m[k] && typeof m[k] === 'object') o[k] = m[k]; }); return o; }   // v115
 // ⭐ 星寶活動：島主按開始後兩週（星寶出現的時間、躲在哪家，前端照同一套公式各自算）
@@ -483,7 +485,7 @@ function park_() {
 }
 // 家人：家的 ID＋家人密碼對得上。allowShop：毛二街的店長也算（只有擺玩具用）
 function famHouse_(req, allowShop) {
-  if (isShopId_(req.houseId)) return allowShop && isMgr_(req.playerId) ? get_('houses', SHOP_ID_) : null;
+  if (isShopId_(req.houseId)) return null;   // v132：沒有店長了，毛二街只有島主用 shopLay 佈置
   if (isParkId_(req.houseId)) return allowShop && adminOk_(req) ? park_() : null;
   if (!req.houseId || !req.pw) return null;
   const h = get_('houses', req.houseId);
@@ -893,12 +895,12 @@ function shop_() {
   if (s) return s;
   const taken = all_('houses').some(h => Number(h.slot) === SHOP_SLOT_);
   s = { id: SHOP_ID_, kind: 'shop', slot: taken ? -1 : SHOP_SLOT_, style: 0, name: '毛二街', motto: '二手好物・撿便宜', room: 'shop2',
-    owned: [], poops: [], poopAt: Date.now(), toys: [], gifts: [], mgr: [], staff: SHOP_STAFF0_, stock: [], rday: '', createdAt: Date.now() };
+    owned: [], poops: [], poopAt: Date.now(), toys: [], gifts: [], stock: [], rday: '', createdAt: Date.now() };
   put_('houses', s);
   return s;
 }
-function isMgr_(pid) { const s = get_('houses', SHOP_ID_); return !!(s && pid && Array.isArray(s.mgr) && s.mgr.indexOf(String(pid)) >= 0); }
-function mustMgr_(req) { if (!isMgr_(req.playerId)) throw new Error('只有毛二街店長可以這樣做'); return shop_(); }
+// v132：舊的店長、店員資料清掉一次
+function shopMgrOff_() { const s = get_('houses', SHOP_ID_); if (!s || (!s.mgr && !s.staff)) return; s.mgr = ''; s.staff = ''; s.room = 'shop2'; put_('houses', s); }
 const CONS_MIN_ = 200, CONS_MAX_ = 3000, CONS_STEP_ = 1, CONS_PER_ = 1e9, CONS_OLD_ = 21 * 86400000, CONS_SHOP_P_ = 100;
 function consL_(s) { return Array.isArray(s.cons) ? s.cons.filter(x => x && x.id) : []; }
 function consPriceOk_(p) { if (!(p >= CONS_MIN_ && p <= CONS_MAX_ && p % CONS_STEP_ === 0)) throw new Error('價錢要在 🪙200～3000 之間'); }
@@ -1229,7 +1231,7 @@ const ACTIONS = {
     const n = get_('notes', req.id);
     if (!n) return true;
     const h = get_('houses', n.houseId);
-    const ok = (h && req.pw && h.pw === req.pw) || n.byId === req.playerId || (isShopId_(n.houseId) && isMgr_(req.playerId));
+    const ok = (h && req.pw && h.pw === req.pw) || n.byId === req.playerId;
     if (!ok) throw new Error('只有家人或貼的人可以撕');
     del_('notes', n.id);
     return true;
@@ -1317,7 +1319,7 @@ const ACTIONS = {
     });
     { const fm = fac || get_('meta', 'facg'); if (fm && fm.g && facOut_(fm, p.id, now, fac ? h.id : null) && !fac) put_('meta', fm); }
     const cur = (Array.isArray(h.guests) ? h.guests : []).filter(g => g.petId !== p.id && Number(g.until) > now);
-    const gmax = fac || isParkId_(h.id) ? PARK_GUESTS_ : GUEST_MAX_;
+    const gmax = fac || isParkId_(h.id) || isShopId_(h.id) ? PARK_GUESTS_ : GUEST_MAX_;
     if (cur.length >= gmax) throw new Error(`這裡已經有 ${gmax} 位毛孩客人了`);
     const g = { petId: p.id, ownerId: me.id, ownerNick: me.nick, until: now + WALK_MS_ };
     cur.push(g);
@@ -1732,24 +1734,6 @@ const ACTIONS = {
     s.stock = shopTrim_(stock, s); s.rday = day; put_('houses', s);
     return { stock: s.stock };
   },
-  shopUpdate(req) {
-    const s = mustMgr_(req), p = req.patch || {};
-    if (p.room) { const r = accId_(p.room); if (r) s.room = r; }
-    if (p.motto !== undefined) s.motto = String(p.motto).slice(0, 20);
-    put_('houses', s);
-    return true;
-  },
-  shopStaff(req) {
-    const s = adminOk_(req) ? shop_() : mustMgr_(req);
-    const L = (Array.isArray(req.staff) ? req.staff : []).slice(0, SHOP_STAFF_MAX_).map(x => ({
-      id: String(x.id || uid_()).slice(0, 12), name: String(x.name || '').trim().slice(0, 8) || '店員',
-      img: String(x.img || '').slice(0, 300), img2: String(x.img2 || '').slice(0, 300), about: String(x.about || '').slice(0, 90) }));
-    if (!L.length) throw new Error('店裡至少要有 1 位店員');
-    if (L.some(x => /^data:/.test(x.img) || /^data:/.test(x.img2))) throw new Error('圖片要先上傳');
-    s.staff = L; put_('houses', s);
-    return { staff: L };
-  },
-
   // ================= 👑 島主後台 =================
   adminLogin(req) {
     isAdmin_(req);
@@ -1772,7 +1756,6 @@ const ACTIONS = {
       decoCode: String(meta_('deco').code || '我毛很多'),
       drops: drops_().length,
       notice: isl.notice || null, dbl: isl.dbl || '',
-      shopMgr: s && Array.isArray(s.mgr) ? s.mgr : [],
       star: starView_(),
       applies: all_('apply').sort((a, b) => b.at - a.at).slice(0, 40)
     };
@@ -1972,7 +1955,7 @@ const ACTIONS = {
     const v = L.map(o => {
       if (!o || !/^[a-z0-9_]{1,40}$/i.test(String(o.id || '')) || !/^[a-z0-9_]{1,40}$/i.test(String(o.k || ''))) throw new Error('擺設資料不對');
       const c = (n, a, b) => Math.max(a, Math.min(b, Number(n) || 0));
-      return { id: String(o.id), k: String(o.k), x: Math.round(c(o.x, 0, 1500)), y: Math.round(c(o.y, 0, 1024)), s: Math.round(c(o.s, 0.2, 3) * 100) / 100, m: o.m ? 1 : 0, z: Math.round(c(o.z, -50, 50)) };
+      return { id: String(o.id), k: String(o.k), x: Math.round(c(o.x, 0, 1500)), y: Math.round(c(o.y, 0, 1024)), s: Math.round(c(o.s, 0.2, 4) * 100) / 100, m: o.m ? 1 : 0, z: Math.round(c(o.z, -50, 50)), f: o.f ? 1 : 0 };
     });
     put_('meta', { id: 'shoplay', v: v, at: Date.now() });
     return { ok: 1, n: v.length };
@@ -2184,17 +2167,19 @@ const ACTIONS = {
     } else { m.end = t; put_('meta', m); }
     return starView_();
   },
-  // 🏛️ 島民中心工讀生（最多 3 位）
-  adminCenter(req) {
+  // 👔 v132：公共區域的員工（NPC）：place＝shop／center／pshop／deco；staff＝[{id,name,img,img2,about}] 最多 3 位
+  facStaff(req) {
     isAdmin_(req);
+    const pl = String(req.place || '');
+    if (['shop', 'center', 'pshop', 'deco'].indexOf(pl) < 0) throw new Error('沒有這個地方');
     const okImg = u => { u = String(u || ''); return /^(https:\/\/|assets\/)/.test(u) ? u.slice(0, 400) : ''; };
     const staff = (Array.isArray(req.staff) ? req.staff : []).slice(0, 3).map((x, i) => ({
       id: accId_(x.id) || ('c' + (i + 1)), name: String(x.name || '').trim().slice(0, 8), img: okImg(x.img), img2: okImg(x.img2),
       about: String(x.about || '').split('\n').map(t => t.trim()).filter(Boolean).slice(0, 3).join('\n').slice(0, 120)
     })).filter(x => x.name);
-    if (!staff.length) throw new Error('至少要有 1 位工讀生');
-    const m = meta_('center'); m.staff = staff; put_('meta', m);
-    return { staff: staff };
+    if (!staff.length) throw new Error('至少要有 1 位員工');
+    const m = meta_('facstaff'); m.p = facStaffView_(); m.p[pl] = staff; put_('meta', m);
+    return { facStaff: m.p };
   },
   // ---------- 📐 擴建申請（島民中心） ----------
   applyExpand(req) {
@@ -2370,19 +2355,6 @@ const ACTIONS = {
     notify_([m.fromId], 'letter', '🎨 訂製裝潢有消息了，打開信看看');
     return true;
   },
-  adminShopMgr(req) {
-    isAdmin_(req);
-    const ids = [...new Set((Array.isArray(req.ids) ? req.ids : []).map(String).filter(Boolean))].slice(0, SHOP_MGR_MAX_);
-    const P = ids.map(id => get_('players', id));
-    if (P.some(p => !p || !p.houseId)) throw new Error('店長要是有家的島民');
-    const s = shop_(), old = Array.isArray(s.mgr) ? s.mgr : [], fresh = ids.filter(id => old.indexOf(id) < 0);
-    s.mgr = ids; put_('houses', s);
-    if (fresh.length) {
-      feed_(`👔 島主指派 ${P.filter(p => fresh.indexOf(p.id) >= 0).map(p => p.nick).join('、')} 當毛二街店長！`);
-      notify_(fresh, 'letter', '👔 島主指派你當毛二街的店長了！快去店裡看看');
-    }
-    return { mgr: ids };
-  }
 };
 
 
@@ -2472,7 +2444,7 @@ Object.assign(ACTIONS, {
 const JOB_SLOTS_ = [[8, 12], [13, 17], [18, 22]], JOB_SEATS_ = 3, JOB_PLACES_ = ['shop', 'park', 'arcade', 'center', 'pshop', 'deco'];   // v57：多了玩個毛、島民中心；v131：毛毛商店、毛宅裝潢
 const JOB_PAY_ = 180, JOB_RAISE_ = 30, JOB_LATE_ = 30, JOB_BONUS_ = 300,   // v57：薪水 60 → 180
       JOB_BAN_DAYS_ = 2, JOB_MISS_MAX_ = 3, JOB_APPS_MAX_ = 40;
-const JOB_PLACE_NAME_ = { shop: '毛二街', park: '毛毛公園', arcade: '玩個毛', center: '島民中心', pshop: '毛毛商店', deco: '毛宅裝潢' }, JOB_WORK_ = { shop: '賣萌', park: '撿垃圾', arcade: '顧娃娃機', center: '櫃台小幫手', pshop: '理貨', deco: '試躺樣品沙發' };
+const JOB_PLACE_NAME_ = { shop: '毛二街', park: '毛毛公園', arcade: '玩個毛', center: '島民中心', pshop: '毛毛商店', deco: '毛宅裝潢' }, JOB_WORK_ = { shop: '賣萌', park: '撿垃圾', arcade: '顧遊戲機台', center: '櫃台小幫手', pshop: '理貨', deco: '試躺樣品沙發' };
 const JOB_SLOT_NAME_ = ['早班', '午班', '晚班'];
 const jobDay_ = t => twDay_((t || Date.now()) - 4 * HOUR_);                       // 島上的一天從早上 4 點開始
 const dAdd_ = (ds, k) => new Date(Date.parse(ds + 'T00:00:00Z') + k * DAY_).toISOString().slice(0, 10);
