@@ -61,7 +61,7 @@
   - [x]（v8.37）日用品、擺飾、嗜好、盥洗保養拆乾淨（島主：交給我分、越乾淨越好；瓶瓶罐罐、梳子改名跟寵物噴霧放一起）
   - [x]（v8.38）新分類圖示 12 個換上
 - [x]（v8.38）玩個毛今日挑戰：上面大圖換成今天挑戰的那台機台（12/17 島主）
-  - [ ] 毛宅裝潢上架天花板、壁紙、地板、樓梯：哪裡都能買、回家才能用，提示「也可以在家裡試用再買」（12/17 島主）；一般家看得到但上鎖不能買，做法跟毛毛商店一樣（12/17 島主選 A）
+  - [x]（v8.39）毛宅裝潢上架壁紙、護牆板、地板、天花板、樓梯：哪裡都能買、回家才能用，提示可以先回家試用（12/17 島主）；一般家多「豪宅裝潢」分頁，看得到但上鎖（島主選 A）
   - [ ] 聖誕節過完（12/17 島主：先維持）：格紋寵物窩、沙發移到別的分類，其他聖誕裝飾、迷你聖誕樹全部下架
 - [x] 12/16 第五批（島主：先回答問題，答完一次做）：v8.31／v8.32 上線
   - [x] 1（v8.32）公園兩處樹糊掉：島主選 B＝我切好兩張圖（瀑布右邊藍繡球＋白樹、花車後面粉紅樹，原圖座標 [960,1240,1460,1740]、[620,1820,1180,2380]，park_map 非雪景版）＋指令給島主請 GPT 重畫，**等島主傳回來**再貼回 park_map，雪景版用顏色對照算出來
@@ -158,6 +158,7 @@
 - [x] v7.98 島主 5 隻自動補動作
 
 ## 目前狀態（2026-11）
+- ✅ v8.39（12/17，不用改後端）：毛宅裝潢「訂購裝潢」`mhDeco`：`MDT_L` 門／窗戶（照舊 uBuy 進背包）＋壁紙 w／護牆板 wb／地板 f／天花板 c／樓梯 st（`mdStyleCard`）。mansion.js `MH.styleList/styleThumb/stylePrice/styleOwned/styleBuy`：買了推進 mh.own[種類]（豪宅開著＝M.own＋saveSoon；沒開＝複製 mh 直接 mhSave，失敗退錢），回家裝潢面板就算已擁有。免費款不列。一般家 decoShop 多分頁 mh＝同一頁全部上鎖。測試 scratchpad t839.js。
 - ✅ v8.38（12/17，不用改後端）：分類圖示 12 個（tools/caticon2/cut.py，背景淡雜點 alpha≤40 當透明）→ icon_<groom storage clean aroma sweets books sport instrument paint tub towel ornament>；U_IC 換新，`IC_OLD`＝v8.37 先借的舊圖示，島主存過的清單還是舊圖示就自動換新（衛浴設備存 bath 也換 tub）。今日挑戰 acSheet 大圖 `acMach(ACH[i])`＝那天的機台。
 - ✅ v8.37（12/17，不用改後端）：①照片款 pf_ 全部永遠鎖（LKFIX 加 pf_）。②四個雜分類拆掉：`UX37` 新分類 groom 美容保養（毛孩專區）、storage 收納、clean 打掃洗衣、aroma 香氛、sweets 甜點水果、books 書本、sport 運動、instr 樂器、paint 畫畫手作、tub 衛浴設備（島主自己開的同名分類＝併過去）、towel 浴室小物；deco 擺飾留著；daily／hobby／bath 不再列（`CAT_GONE`）。規則 `re837`（照名字），`catFix3` 接在 catFix2 後面（mansion.js MH_GEN 也跑）；改名 `RN837`（m_／k_／v_／r_ 梳子→寵物梳、噴霧瓶→香香噴霧、乳液→護毛乳液…，g_spray→寵物除臭噴霧）；乾洗噴霧、梳毛刷、洗毛精、清耳液、黏毛滾輪也進美容保養。`ucAdd` 讓島主存過分類清單的也補上新分類。`cat837Fix`（島主手機開遊戲跑一次，localStorage mhd_cat837）：島主以前手動放進那四類的照新規則搬、照片款補鎖、空掉的舊分類從清單拿掉。⚠️ 後端分類代號只收 2～8 個英數字（不能底線）。圖示先借舊的（U_IC），島主新圖到了改 U_IC。測試 scratchpad t837.js（照 tools/mhtest/h.js，pre 塞 meta.cats）。
 - ✅ v8.36（12/17，不用改後端）：毛孩專區圖示 paws → dog（U_SEC、shopSheet tabs／hero、PSC.pet.btns）；icon_dog.webp 左耳原本被切掉，用右耳鏡射補回。
