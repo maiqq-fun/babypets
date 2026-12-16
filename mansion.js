@@ -542,6 +542,7 @@ function tapItem(t,ev){if(M.edit)return;const fam=isFamily(M.hid);
   if((isPh(t.k)||isWfr(t.k))&&t.ph)return phView(t);
   if(isPh(t.k)&&fam)return toast('擺設模式可以換照片');
   if(isScr(t.k)){toyCall(t);const f0=t.el.firstElementChild;if(f0&&f0.animate)f0.animate([{scale:'1'},{scale:'1.06'},{scale:'1'}],{duration:260});return}
+  if(tpKind(t)){if(!tpCall(t)&&window.toyPlay&&!toyPlay(t.el,t.k,1/M.scale)){const f0=t.el.firstElementChild;if(f0&&f0.animate)f0.animate([{scale:'1'},{scale:'1.06'},{scale:'1'}],{duration:260})}return}   // v8.08：會玩的玩具＝叫毛孩來玩
   if(window.toyPlay&&toyPlay(t.el,t.k,1/M.scale)){toyCall(t);return}
   const fc=t.el.firstElementChild;if(fc&&fc.animate)fc.animate([{scale:'1'},{scale:'1.06'},{scale:'1'}],{duration:260})}
 function photoPick(t){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=async()=>{const f=inp.files[0];if(!f)return;toast('上傳照片中…');
@@ -932,7 +933,7 @@ const bkAuto=c=>{const s=c.sh||66,ax=c.a?c.a[0]:70,F=ax>=40&&ax<=60&&s>=40&&s<=6
 function bkAdj(p){const id=p.id,q0=pet(id);if(!q0||!q0.pose)return;bkEdit(q0.pose,async v=>{const q=pet(id);if(!q||!q.pose)return;const old=q.pose,pz=Object.assign({},old);if(v)pz.bk=v;else delete pz.bk;
   const put=z=>{const i=DB.pets.findIndex(x=>x.id===id);if(i>=0)DB.pets[i]=Object.assign({},DB.pets[i],{pose:z})};put(pz);p.cov=1;p.hb=null;toast(v?'被子位置調好了':'改回自動蓋被子');
   try{await call('savePet',Object.assign(cred(),{pet:{id,name:q.name,pose:JSON.stringify(pz)}}),true);put(pz)}catch(e){put(old);p.hb=null;toast('被子位置沒存成功：'+e.message)}},bkAuto(poseOf(q0)||{ar:{}}))}
-function petTap(p){const q=pet(p.id),r=rec(p);if(!q)return;if(p.sleep&&r&&typeof sleepMenu==='function'){document.querySelectorAll('.mpmenu').forEach(m=>m.remove());sleepMenu(r,q);{const tk=document.getElementById('stuck');if(tk&&tk.onclick){const f0=tk.onclick;tk.onclick=ev=>{f0.call(tk,ev);p.cov=1;p.hb=null;if(bkCan(p,q))bkTip()};if(bkCan(p,q)){const wr=document.createElement('div');wr.className='stkw';tk.replaceWith(wr);wr.appendChild(tk);wr.insertAdjacentHTML('beforeend','<button id="sbkadj" type="button">調整被子角度</button>');const ab=document.getElementById('sbkadj');ab.onclick=()=>{closeModal();bkAdj(p)}}}}const w=document.getElementById('swake');if(w&&w.onclick){const f=w.onclick;w.onclick=async ev=>{await f.call(w,ev);if(!M)return;petLook2(p);if(!p.sleep){p.wait=0;if(p.st==='do')p.st='idle';say(p,'早安～',2)}}}if(w&&typeof dirtOf==='function'&&dirtOf(q)){w.insertAdjacentHTML('afterend','<button id="sbath"><span class="e">🛁</span><span>洗澡<small>會先叫醒牠</small></span></button>');const sb=document.getElementById('sbath');if(typeof iconize==='function')iconize(sb);sb.onclick=async()=>{await w.onclick();if(!M||p.sleep)return;p.slp=null;p.slpTry=0;p.el.classList.remove('bk','bd','tuck');caveOff(p);bathGo2(p,q)}}return}document.querySelectorAll('.mpmenu').forEach(m=>m.remove());if(!p.jp&&!p.perch&&!p.onSt&&!p.tree&&!p.drag&&!p.bathing){p.path=[];p.then=null;p.after=null;p.spd=0;if(p.st!=='do'){p.st='do';p.rk='stand'}p.wait=Math.max(p.wait||0,4)}if(r){doPat(r,q);fx(p.fl,'💗',p.x,p.y-120);say(p,'好舒服～',1.6)}patHop(p);askPat(p,q);const h=house(M.hid),f=fullness(q),md=mood(q,house(q.houseId)||h);   // v4.58：點一下就摸摸（選單照樣跳出來做別的）
+function petTap(p){const q=pet(p.id),r=rec(p);if(!q)return;if(p.tp)tpEnd(p);if(p.sleep&&r&&typeof sleepMenu==='function'){document.querySelectorAll('.mpmenu').forEach(m=>m.remove());sleepMenu(r,q);{const tk=document.getElementById('stuck');if(tk&&tk.onclick){const f0=tk.onclick;tk.onclick=ev=>{f0.call(tk,ev);p.cov=1;p.hb=null;if(bkCan(p,q))bkTip()};if(bkCan(p,q)){const wr=document.createElement('div');wr.className='stkw';tk.replaceWith(wr);wr.appendChild(tk);wr.insertAdjacentHTML('beforeend','<button id="sbkadj" type="button">調整被子角度</button>');const ab=document.getElementById('sbkadj');ab.onclick=()=>{closeModal();bkAdj(p)}}}}const w=document.getElementById('swake');if(w&&w.onclick){const f=w.onclick;w.onclick=async ev=>{await f.call(w,ev);if(!M)return;petLook2(p);if(!p.sleep){p.wait=0;if(p.st==='do')p.st='idle';say(p,'早安～',2)}}}if(w&&typeof dirtOf==='function'&&dirtOf(q)){w.insertAdjacentHTML('afterend','<button id="sbath"><span class="e">🛁</span><span>洗澡<small>會先叫醒牠</small></span></button>');const sb=document.getElementById('sbath');if(typeof iconize==='function')iconize(sb);sb.onclick=async()=>{await w.onclick();if(!M||p.sleep)return;p.slp=null;p.slpTry=0;p.el.classList.remove('bk','bd','tuck');caveOff(p);bathGo2(p,q)}}return}document.querySelectorAll('.mpmenu').forEach(m=>m.remove());if(!p.jp&&!p.perch&&!p.onSt&&!p.tree&&!p.drag&&!p.bathing){p.path=[];p.then=null;p.after=null;p.spd=0;if(p.st!=='do'){p.st='do';p.rk='stand'}p.wait=Math.max(p.wait||0,4)}if(r){doPat(r,q);fx(p.fl,'💗',p.x,p.y-120);say(p,'好舒服～',1.6)}patHop(p);askPat(p,q);const h=house(M.hid),f=fullness(q),md=mood(q,house(q.houseId)||h);   // v4.58：點一下就摸摸（選單照樣跳出來做別的）
 
   const m=document.createElement('div');m.className='petmenu mpmenu';const pr=p.el.getBoundingClientRect(),vw=innerWidth,up=pr.top>230;Object.assign(m.style,{position:'fixed',left:Math.max(100,Math.min(vw-100,pr.left+pr.width/2))+'px',top:(up?pr.top-4:pr.bottom+8)+'px',transform:up?'translate(-50%,-100%)':'translate(-50%,0)',zIndex:70});
   m.innerHTML=`<div class="pm-h"><b>${esc(q.name)}</b>${q.trait?`<span class="tr">${esc(q.trait)}</span>`:''}</div><div class="pm-s">🍖 ${bar2(f,'#ff9a6b')}</div>${typeof plLine==='function'?`<div class="pm-s">${plLine(q)}</div>`:''}${typeof dirtOf==='function'&&dirtOf(q)?'<div class="pm-s dsm">身上臭臭的，該洗澡了</div>':''}<div class="pm-b">${typeof dirtOf==='function'&&dirtOf(q)?'<button data-a="bath">🛁 洗澡</button>':''}<button data-a="treat">🍤 零食</button>${!p.guest&&isFamily(q.houseId)?'<button data-a="closet">👗</button>':''}<button data-a="id">🪪</button></div>`;
@@ -1002,6 +1003,82 @@ function toyCall(t){const fi=t.fl;if(fi==null||!M.F[fi]||!okX(M.F[fi],t.x))retur
   const n=Date.now(),p=M.pets.filter(p=>p.fl===fi&&sFree(p)&&n-(p.toyT||0)>15000).sort((a,b)=>Math.abs(a.x-t.x)-Math.abs(b.x-t.x))[0];if(!p)return;
   p.toyT=n;p.soc=n+15000;p.after=null;fx(fi,'❗',p.x,p.y-140);say(p,'玩具！',1.2);emo(p,'wow');const side=p.x<t.x?-1:1;p.spd=1.6;
   goTo(p,t.x+side*70,FLY(t.y+16),()=>{p.spd=0;p.st='do';p.wait=3;p.dir=-side;try{toyPlay(t.el,t.k,1/M.scale)}catch(e){}emo(p,'joy',0,1);fx(fi,'♪',t.x,t.y-hOf(t)-20);say(p,pick(['好好玩！','再一次！','抓到了～']),1.8);const q=pet(p.id);if(q&&typeof plAdd==='function')plAdd(q,1)})}
+// ---------- v8.08：毛孩自己玩玩具（島主 12/16）：球、逗貓棒、玩偶、尖叫雞、紙箱隧道、骨頭、掃地機器人、地毯打滾。index.html 有 playKind／carryOn／bxClip／tsfx ----------
+const tpQ=p=>pet(p.id),tpNm=k=>(ITEMS[k]||{}).name||NAME[k]||'';
+const tpKind=t=>{if(!t||t.o||t.np||!t.el||typeof playKind!=='function')return '';if(flatOf(t.k))return /毯|墊/.test(tpNm(t.k))&&!/貓砂|尿|瑜珈/.test(tpNm(t.k))?'rug':'';return playKind(t.k)};
+const tpOk=(p,k)=>typeof tpFits!=='function'||tpFits(tpQ(p),k);
+const tpS=(p,n)=>{if(M&&p.fl===M.cur&&typeof tsfx==='function')tsfx(n)};
+const tpAlive=(p,tok)=>!!M&&p.tp===tok&&!p.drag&&!p.sleep&&!p.bathing;
+const tpSrc=t=>{const i=t.el&&t.el.querySelector('img');return i?i.currentSrc||i.src:''};
+const tpWp=(p,t,f)=>itemW(t)*(f||.6)/(p.el.offsetWidth||90)*100;
+const tpLater=(p,tok,ms,f)=>setTimeout(()=>{if(tpAlive(p,tok))f();else if(p.tp===tok)tpEnd(p)},ms);
+function tpEnd(p){const e=p.tpE;p.tpE=null;p.tp=null;if(e)try{e()}catch(x){}}
+function tpBegin(p,t,max){tpEnd(p);const tok={},el=t.el,fc=el&&el.firstElementChild,b=p.el&&p.el.querySelector('.b');p.tp=tok;t._tp=tok;p.soc=Date.now()+max*1000;p.after=null;const T=setTimeout(()=>{if(p.tp===tok)tpEnd(p)},max*1000);
+  p.tpE=()=>{clearTimeout(T);if(t._tp===tok)t._tp=null;if(p.tpI){clearInterval(p.tpI);p.tpI=0}if(el){Object.assign(el.style,{visibility:'',translate:'',transition:''});el.querySelectorAll('img').forEach(i=>{i.style.animation=''})}if(fc)Object.assign(fc.style,{rotate:'',transition:''});if(b){carryOff(b);b.classList.remove('troll','tchew','tshk')}if(p.bx){p.bx=null;bxOff(p.el)}if(p.ride){p.ride=null;if(p.perch&&p.perch.t===t)p.perch=null}p.spd=0};return tok}
+const tpHold=(p,s)=>{p.st='do';p.wait=s||30};
+// 球：推一下滾出去，翹屁屁追過去，再推回原位
+function tpBall(p,t){const F=M.F[p.fl],w=itemW(t),dist=170+Math.random()*130,ok=d=>{const x=t.x+d*dist;return x>60&&x<W(F)-60&&okX(F,x)};let d=Math.random()<.5?1:-1;if(!ok(d))d=-d;if(!ok(d))return false;
+  const tok=tpBegin(p,t,26),fc=t.el.firstElementChild;let off=0;
+  const roll=(dd,cb)=>{off+=dd*dist;t.el.style.transition='translate 1.1s cubic-bezier(.2,.7,.3,1)';t.el.style.translate=off+'px 0';if(fc){fc.style.transition='rotate 1.1s cubic-bezier(.2,.7,.3,1)';fc.style.rotate=(off/(Math.PI*w)*360).toFixed(0)+'deg'}tpS(p,'roll');tpLater(p,tok,1100,cb)};
+  goTo(p,t.x-d*(w*.5+42),FLY(t.y+8),()=>{if(!tpAlive(p,tok))return;p.dir=d;tpHold(p);setPose(p,'play',.6);say(p,pick(['球球！','嘿！','推～']),1.2);
+    tpLater(p,tok,600,()=>{setPose(p,'jump',.5);roll(d,()=>{setPose(p,'play',.8);fz(p,'tease');tpLater(p,tok,800,()=>{p.spd=1.8;goTo(p,t.x+off+d*(w*.5+42),FLY(t.y+8),()=>{p.spd=0;if(!tpAlive(p,tok))return;p.dir=-d;tpHold(p);setPose(p,'play',.5);
+      tpLater(p,tok,550,()=>{setPose(p,'jump',.5);roll(-d,()=>{emo(p,'joy',0,1);say(p,pick(['好好玩！','再一次！','滾回去囉～']),1.6);tpEnd(p);tpHold(p,1.6)})})})})})})});return true}
+// 逗貓棒、羽毛：翹屁屁瞄準，撲上去 2～3 次
+function tpWand(p,t){const tok=tpBegin(p,t,22),side=p.x<t.x?-1:1,fc=t.el.firstElementChild,w=itemW(t),sx=t.x+side*(w*.5+62),gy=FLY(t.y+6);let n=2+Math.floor(Math.random()*2);
+  const wig=()=>{if(fc&&fc.animate)fc.animate([{rotate:'0deg'},{rotate:'-18deg'},{rotate:'14deg'},{rotate:'0deg'}],{duration:500})};
+  const round=()=>{setPose(p,'play',.9);if(n===3||Math.random()<.4)fx(p.fl,'❗',p.x,p.y-140);tpLater(p,tok,900,()=>{tpS(p,'pounce');jump(p,t.x+side*w*.12,p.y,.38,()=>{if(!tpAlive(p,tok))return;tpHold(p);wig();fx(p.fl,'✨',t.x,t.y-hOf(t)*.8);
+    tpLater(p,tok,450,()=>jump(p,sx,gy,.35,()=>{if(!tpAlive(p,tok))return;tpHold(p);p.dir=-side;if(--n>0)tpLater(p,tok,450,round);else{emo(p,'joy',0,1);say(p,pick(['抓到了！','喵嗚～','再來！']),1.6);tpEnd(p);tpHold(p,1.6)}}))})})};
+  goTo(p,sx,gy,()=>{if(!tpAlive(p,tok))return;p.dir=-side;tpHold(p);wig();tpLater(p,tok,300,round)});return true}
+// 玩偶：貓狗叼去床／睡窩抱著睡，或找空地抱著翻肚肚滾，再叼回原位；其他動物在旁邊躺著抱抱
+function tpDoll(p,t){const tok=tpBegin(p,t,34),F=M.F[p.fl],side=p.x<t.x?-1:1,b=p.el.querySelector('.b'),q=tpQ(p),c=poseOk(q)?poseOf(q):null,ox=t.x,oy=t.y,w=itemW(t),src=tpSrc(t);
+  goTo(p,t.x+side*(w*.5+30),FLY(t.y+6),()=>{if(!tpAlive(p,tok))return;p.dir=-side;tpHold(p);
+    if(!canCarry(q)){const s=6;setPose(p,c&&c.x?'belly':'lie',s);fz(p,'love');say(p,pick(['抱抱～','最喜歡你了','軟軟的～']),2);tpLater(p,tok,s*1000,()=>{tpEnd(p);tpHold(p,1)});return}
+    tpS(p,'pick');t.el.style.visibility='hidden';carryOn(b,src,tpWp(p,t,.62));say(p,pick(['我的！','叼走囉～','帶你去玩']),1.4);
+    const back=()=>{p.spd=0;goTo(p,ox+side*(w*.5+22),FLY(oy+6),()=>{if(!tpAlive(p,tok))return;p.dir=-side;tpS(p,'doll');tpEnd(p);tpHold(p,1.2);say(p,'放回去～',1.2)})};
+    const bed=F.it.filter(x=>!x.o&&!x.np&&okX(F,x.x)&&(isPbed(x.k)||(isBedK(x.k)&&PERCH[x.k]))&&!CAVE[x.k]&&!M.pets.some(o=>o!==p&&((o.slp&&o.slp.t===x)||(o.perch&&o.perch.t===x)))).sort((a,e)=>Math.abs(a.x-p.x)-Math.abs(e.x-p.x))[0];
+    if(bed&&Math.random()<.5){const by=isPbed(bed.k)?bedY(bed):bed.y-hOf(bed)*PERCH[bed.k],gx=bed.x+(Math.random()-.5)*itemW(bed)*.3,gy=FLY(bed.y+16);
+      goTo(p,gx,gy,()=>{if(!tpAlive(p,tok))return;jump(p,gx,by,.5,()=>{if(!tpAlive(p,tok))return;p.perch={y:by,t:bed,x:gx};const s=8+Math.random()*5;tpHold(p);setPose(p,c?'sleep':'lie',s);fx(p.fl,'💤',p.x,by-110);say(p,'抱著睡～',2);
+        tpLater(p,tok,s*1000,()=>{const py=p.perch?p.perch.y:by;p.perch=null;jump(p,gx+(Math.random()<.5?-1:1)*itemW(bed)*.55,gy,.5,()=>{if(tpAlive(p,tok))back()},py)})})});return}
+    let gx=p.x;for(let i=0;i<8;i++){const x=p.x+(Math.random()<.5?-1:1)*(120+Math.random()*180);if(x>60&&x<W(F)-60&&okX(F,x)){gx=x;break}}
+    goTo(p,gx,FLY(p.y+(Math.random()-.5)*60),()=>{if(!tpAlive(p,tok))return;const s=5+Math.random()*3;tpHold(p);setPose(p,c&&c.x?'belly':'lie',s);b.classList.add('troll');tpS(p,'rug');fz(p,'love');say(p,pick(['抱著滾滾～','翻肚肚！','好軟喔～']),2);tpLater(p,tok,s*1000,()=>{b.classList.remove('troll');back()})})});return true}
+// 尖叫雞：咬三下「啾！」，狗會叼起來甩一甩
+function tpSqk(p,t){const tok=tpBegin(p,t,20),side=p.x<t.x?-1:1,fc=t.el.firstElementChild,q=tpQ(p),b=p.el.querySelector('.b'),src=tpSrc(t);let n=3;
+  const sq=()=>{if(fc&&fc.animate)fc.animate([{scale:'1 1'},{scale:'1.15 .72'},{scale:'1 1'}],{duration:280});fx(p.fl,'啾！',t.x,t.y-hOf(t)-24);tpS(p,'squeak')};
+  const bite=()=>{if(b.animate)b.animate([{translate:'0 0'},{translate:'0 7%'},{translate:'0 0'}],{duration:280});sq();if(--n>0)tpLater(p,tok,650,bite);else tpLater(p,tok,500,fin)};
+  const fin=()=>{if(tpIsDog(q)){t.el.style.visibility='hidden';const im=carryOn(b,src,tpWp(p,t,.6));if(im)im.classList.add('shk');b.classList.add('tshk');say(p,'甩甩甩！',1.6);tpS(p,'shake');tpLater(p,tok,2200,()=>{tpEnd(p);tpHold(p,1.2);sq()})}else{emo(p,'joy');say(p,pick(['啾啾！','好好玩','再咬一下']),1.6);tpEnd(p);tpHold(p,1.4)}};
+  goTo(p,t.x+side*(itemW(t)*.5+24),FLY(t.y+6),()=>{if(!tpAlive(p,tok))return;p.dir=-side;tpHold(p);bite()});return true}
+// 紙箱、隧道：鑽進去（排在箱子後面＋剪掉超出的部分），探頭、縮回去、翹屁屁露尾巴，再跳出來
+function tpBox(p,t){const tok=tpBegin(p,t,28),fc=t.el.firstElementChild,side=p.x<t.x?-1:1,q=tpQ(p);
+  const shake=()=>{if(fc&&fc.animate)fc.animate([{rotate:'0deg'},{rotate:'-4deg'},{rotate:'4deg'},{rotate:'0deg'}],{duration:420})};
+  goTo(p,t.x+side*(itemW(t)*.35),FLY(t.y+10),()=>{if(!tpAlive(p,tok))return;tpHold(p);say(p,pick(['躲起來！','鑽進去～','嘿咻']),1.4);tpS(p,'box');p.x=t.x;p.bx={t,k:0,tk:0,tail:0};setPose(p,'sit',30);shake();
+    const S=[[1300,()=>{p.bx.tk=1;setPose(p,'stand',30);say(p,pick(['在這裡！','躲貓貓～','你看不到我']),1.6)}],[1800,()=>{p.dir=-p.dir}],[1500,()=>{p.bx.tk=0;shake()}],[1400,()=>{p.bx.tail=1;setPose(p,'play',30);say(p,pick(['屁屁露出來了','嘿嘿～']),1.5)}],[2000,()=>{p.bx.tail=0;p.bx.tk=0;setPose(p,'sit',30);shake()}],[1200,()=>{p.bx.tk=1;setPose(p,'stand',30)}],[1300,()=>{const gy=FLY(t.y+14),ex=t.x+(Math.random()<.5?-1:1)*(itemW(t)*.5+50),y0=t.y-hOf(t)*.6;p.bx=null;bxOff(p.el);p.y=gy;tpS(p,'pounce');jump(p,ex,gy,.45,()=>{if(!tpAlive(p,tok))return;emo(p,'joy');tpEnd(p);tpHold(p,1.2)},y0)}]];
+    let i=0;const nx=()=>{if(i>=S.length)return;const s=S[i++];tpLater(p,tok,s[0],()=>{s[1]();nx()})};nx()});return true}
+function bxY(p,W2){const B=p.bx,t=B.t,b=p.el.querySelector('.b'),ar=b&&b.offsetWidth?b.offsetHeight/b.offsetWidth:1,H2=W2*ar;B.k+=((B.tail?1:B.tk)-B.k)*.22;const top=t.y-hOf(t)*.88,vis=H2*(B.tail?.4:.05+.42*B.k);return Math.min(t.y+H2*.5,top+H2-vis)}
+// 骨頭：狗叼起來趴著啃
+function tpBone(p,t){const tok=tpBegin(p,t,22),side=p.x<t.x?-1:1,b=p.el.querySelector('.b'),src=tpSrc(t);
+  goTo(p,t.x+side*(itemW(t)*.3+36),FLY(t.y+6),()=>{if(!tpAlive(p,tok))return;p.dir=-side;tpS(p,'pick');t.el.style.visibility='hidden';carryOn(b,src,tpWp(p,t,.55));const s=6+Math.random()*3;tpHold(p);setPose(p,'lie',s);b.classList.add('tchew');say(p,pick(['喀喀喀～','好香的骨頭','咬咬咬']),2);
+    p.tpI=setInterval(()=>{if(!tpAlive(p,tok))return;fx(p.fl,'喀',p.x+p.dir*30,p.y-90);tpS(p,'chew')},1800);tpLater(p,tok,s*1000,()=>{tpEnd(p);tpHold(p,1.2);say(p,'咬好了～',1.2)})});return true}
+// 掃地機器人：機器人自己繞幾個點再回家，毛孩追著跑；35% 跳上去坐著被載
+function tpRobot(p,t){const F=M.F[p.fl],P=[];for(let i=0;i<14&&P.length<3;i++){const x=(Math.random()-.5)*520,y=(Math.random()-.5)*120,X=t.x+x;if(X>80&&X<W(F)-80&&okX(F,X)&&t.y+y>Y0+20&&t.y+y<Y1)P.push([x,y])}if(!P.length)return false;P.push([0,0]);
+  const tok=tpBegin(p,t,30),ride=Math.random()<.35,w=itemW(t),h=hOf(t);t.el.querySelectorAll('img').forEach(i=>{i.style.animation='none'});let rx=0,ry=0,i=0,last=performance.now(),go=0,nc=0;
+  const tick=now=>{if(!tpAlive(p,tok))return;const dt=Math.min(.1,(now-last)/1000);last=now;if(go){const T=P[i],dx=T[0]-rx,dy=T[1]-ry,d=Math.hypot(dx,dy),sp=80*dt;if(d<=sp){rx=T[0];ry=T[1];if(++i>=P.length)return done()}else{rx+=dx/d*sp;ry+=dy/d*sp}t.el.style.translate=rx.toFixed(1)+'px '+ry.toFixed(1)+'px';if(Math.random()<.004)tpS(p,'robot');
+      if(p.ride){p.x=t.x+rx;p.y=FLY(t.y+ry+2);p.perch.x=p.x;p.perch.y=t.y+ry-h*.55;if(Math.abs(dx)>1)p.dir=dx>0?1:-1}else if(now>nc&&p.st!=='walk'){nc=now+450;const s=dx>=0?-1:1;p.spd=1.5;goTo(p,t.x+rx+s*(w*.5+45),FLY(t.y+ry+6),()=>{if(tpAlive(p,tok)){p.spd=0;tpHold(p)}})}}requestAnimationFrame(tick)};
+  const done=()=>{p.spd=0;if(p.ride){const py=p.perch.y;p.ride=null;p.perch=null;jump(p,t.x+(Math.random()<.5?-1:1)*(w*.5+50),FLY(t.y+10),.45,()=>{if(!tpAlive(p,tok))return;emo(p,'joy');say(p,'好好玩！再坐一次！',1.8);tpEnd(p);tpHold(p,1.4)},py)}else{emo(p,'joy');fz(p,'smug');say(p,pick(['追到了！','嘿嘿～','跑好快！']),1.6);tpEnd(p);tpHold(p,1.4)}};
+  const side=p.x<t.x?-1:1;goTo(p,t.x+side*(w*.5+40),FLY(t.y+6),()=>{if(!tpAlive(p,tok))return;p.dir=-side;tpHold(p);fx(p.fl,'❗',p.x,p.y-140);
+    if(ride){say(p,'我要坐！',1.4);jump(p,t.x,t.y-h*.55,.45,()=>{if(!tpAlive(p,tok))return;p.perch={y:t.y-h*.55,t,x:t.x};p.ride=1;tpHold(p);setPose(p,'sit',40);go=1;last=performance.now();requestAnimationFrame(tick)})}
+    else{say(p,pick(['等等我！','你要去哪？','追！']),1.4);go=1;last=performance.now();requestAnimationFrame(tick)}});return true}
+// 地毯：躺在地毯上滾來滾去（有 12 格的翻肚肚和趴輪流）
+function tpRug(p,t){const tok=tpBegin(p,t,16),q=tpQ(p),b=p.el.querySelector('.b'),c=poseOk(q)?poseOf(q):null,cx=t.x+(Math.random()-.5)*itemW(t)*.3,cy=FLY(t.y-hOf(t)*.25);
+  goTo(p,cx,cy,()=>{if(!tpAlive(p,tok))return;const s=5+Math.random()*2;tpHold(p);b.classList.add('troll');tpS(p,'rug');fz(p,'love');say(p,pick(['滾來滾去～','地毯好舒服','翻過來～']),2);let i=0;
+    const fl=()=>{if(!tpAlive(p,tok)||!b.classList.contains('troll'))return;setPose(p,c&&c.x?(i++%2?'lie':'belly'):'lie',1.1);setTimeout(fl,900)};fl();tpLater(p,tok,s*1000,()=>{tpEnd(p);tpHold(p,1);emo(p,'joy')})});return true}
+const TPF={ball:tpBall,wand:tpWand,doll:tpDoll,squeak:tpSqk,box:tpBox,bone:tpBone,robot:tpRobot,rug:tpRug};
+function tpGo(p,t){const k=tpKind(t),f=TPF[k];if(!f||!tpOk(p,k)||t._tp)return false;p.path=[];p.then=null;return f(p,t)!==false}
+function toyThink(p,F){const n=Date.now();if(n<(p.tpN||0))return false;p.tpN=n+25000+Math.random()*30000;if(Math.random()>.45)return false;
+  const L=F.it.filter(t=>{const k=tpKind(t);return k&&tpOk(p,k)&&!t._tp&&okX(F,t.x)});if(!L.length)return false;const T=L.filter(t=>tpKind(t)!=='rug'),R=L.filter(t=>tpKind(t)==='rug'),pool=T.length&&(!R.length||Math.random()<.75)?T:R;
+  pool.sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x));return tpGo(p,pool[Math.floor(Math.random()*Math.min(3,pool.length))])}
+// 點玩具：同一層最近、有空、會玩這種的毛孩跑過來玩
+function tpCall(t){const fi=t.fl,k=tpKind(t);if(!k||fi==null||!M.F[fi]||!okX(M.F[fi],t.x)||t._tp)return false;const n=Date.now(),p=M.pets.filter(p=>p.fl===fi&&!p.tp&&sFree(p)&&tpOk(p,k)&&n-(p.toyT||0)>8000).sort((a,b)=>Math.abs(a.x-t.x)-Math.abs(b.x-t.x))[0];if(!p)return false;
+  p.toyT=n;fx(fi,'❗',p.x,p.y-140);say(p,'玩具！',1.2);emo(p,'wow');if(!tpGo(p,t))return false;p.spd=1.5;const q=tpQ(p);if(q&&typeof plAdd==='function')plAdd(q,1);return true}
 // 長按毛孩 0.45 秒可以抓起來，拖到床、沙發、貓跳台、桌上或地上放下
 function dragBind(p){let T=null,S=null;const el=p.el,can=()=>M&&!M.edit&&!p.sleep&&!p.bathing&&!p.onSt&&p.fl===M.cur,stop=()=>{clearTimeout(T);S=null};
   el.addEventListener('touchstart',e=>{if(!can()||e.touches.length>1)return stop();const t=e.touches[0];S={x:t.clientX,y:t.clientY};clearTimeout(T);T=setTimeout(()=>{if(S&&can())dragGo(p,S.x,S.y)},450)},{passive:true});
@@ -1011,7 +1088,7 @@ function dragBind(p){let T=null,S=null;const el=p.el,can=()=>M&&!M.edit&&!p.slee
   if(!window._mhDrag){window._mhDrag=1;const mv=(x,y,e)=>{if(!M||!M.drag)return;if(e&&e.cancelable)e.preventDefault();dragMove(x,y)},end=()=>{if(M&&M.drag)dragEnd()};
     document.addEventListener('touchmove',e=>{const t=e.touches[0];if(t)mv(t.clientX,t.clientY,e)},{passive:false});document.addEventListener('touchend',end);document.addEventListener('touchcancel',end);
     document.addEventListener('mousemove',e=>mv(e.clientX,e.clientY,e));document.addEventListener('mouseup',end)}}
-function dragGo(p,cx,cy){if(!M||M.drag)return;document.querySelectorAll('.mpmenu').forEach(m=>m.remove());M.drag=p;p.drag=1;p.path=[];p.then=null;p.after=null;p.jp=null;p.perch=null;p.tree=null;p.spd=0;p.ask=0;p.st='do';p.wait=999;p.soc=0;
+function dragGo(p,cx,cy){if(!M||M.drag)return;tpEnd(p);document.querySelectorAll('.mpmenu').forEach(m=>m.remove());M.drag=p;p.drag=1;p.path=[];p.then=null;p.after=null;p.jp=null;p.perch=null;p.tree=null;p.spd=0;p.ask=0;p.st='do';p.wait=999;p.soc=0;
   p.scr=null;{const sb=p.el.querySelector('.b');if(sb)sb.classList.remove('scr')}p.el.classList.add('drag');emo(p,'wow');fz(p,'shy');say(p,pick(['哇～','要去哪裡？','飛起來了！']),1.4);try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}dragMove(cx,cy)}
 function dragMove(cx,cy){const p=M.drag,F=M.F[p.fl],L=loc(cx,cy),ph=p.el.offsetHeight||90;p.x=Math.max(40,Math.min(W(F)-40,L.x));p.dragY=Math.max(ph+10,Math.min(H-10,L.y+ph*.45))}
 function dropSpot(p,t,by){if(t.o||t.np||!okX(M.F[p.fl],t.x))return null;const w=itemW(t),h=hOf(t),R=treeOf(t.k);
@@ -1090,6 +1167,7 @@ function think(p){const F=M.F[p.fl];p.spd=0;if(sleepThink(p,F))return;moodTick(p
   if(spinAct(p))return;   // v8.07：偶爾原地左右翻來翻去彈跳（島主：像原地旋轉很可愛，10%）
   if(social(p,F))return;
   if(scrThink(p,F))return;
+  if(toyThink(p,F))return;   // v8.08：自己玩玩具
   // 貓咪爬貓跳台：照每款的平台一層一層跳上去，在最上面待一下再跳下來
   {const q=pet(p.id),trees=q&&/^(貓|cat)$/.test(q.species)?F.it.filter(t=>!t.o&&!t.np&&okX(F,t.x)&&treeOf(t.k)&&!M.pets.some(o=>o.slp&&o.slp.t===t)&&!M.pets.some(o=>o!==p&&(o.tree===t||(o.perch&&o.perch.t===t)))):[];
     if(trees.length&&Math.random()<.5){const t=trees[Math.floor(Math.random()*trees.length)],R=treeOf(t.k),w=itemW(t),h=hOf(t),P=([xf,yf])=>({x:t.x+(xf-.5)*w*(t.fp?-1:1),y:t.y-h*yf}),gy=FLY(t.y+18),p0=P(R[0]);
@@ -1164,8 +1242,8 @@ function loop(now){LOOP=requestAnimationFrame(loop);if(!M)return;const dt=Math.m
     else if(p.jp){const J=p.jp;J.t+=Dd/J.d;if(J.t>=1){p.jp=null;p.x=J.x1;if(J.then)J.then()}}
     else{p.wait-=Dd;if(p.wait<=0){if(p.st==='do'&&p.after){const f=p.after;p.after=null;p.st='idle';f();if(p.st==='walk'||p.jp)return}p.st='idle';p.perch=null;think(p)}}
     let jy=null;if(p.jp){const J=p.jp,k=Math.min(1,J.t);p.x=J.x0+(J.x1-J.x0)*k;jy=J.y0+(J.y1-J.y0)*k-J.h*4*k*(1-k)}
-    const q=pet(p.id),sc=q&&typeof hungerScale==='function'?hungerScale(q):1,W2=94*depth(p.y)*MUL*sc*poseApply(p,q),y=p.drag?p.dragY:jy!=null?jy:p.perch?p.perch.y:p.y,zi=p.drag?9000:p.perch?zOf(p.perch.t)+1:p.jp&&p.jp.z?p.jp.z:p.onSt?Math.max(4,...M.F[p.fl].it.filter(q=>isStair(q.k)&&!q.ld).map(q=>zOf(q)+1)):Math.round(p.y)+1;
-    const k=(p.x|0)+','+(y|0)+','+(W2|0)+','+zi;if(p.el._k!==k){p.el._k=k;Object.assign(p.el.style,{left:p.x+'px',top:y+'px',width:W2+'px',zIndex:zi})}p.el.classList.toggle('walk',p.st==='walk');p.el.classList.toggle('flip',p.dir<0)})}
+    const q=pet(p.id),sc=q&&typeof hungerScale==='function'?hungerScale(q):1,W2=94*depth(p.y)*MUL*sc*poseApply(p,q),y=p.drag?p.dragY:jy!=null?jy:p.bx?bxY(p,W2):p.perch?p.perch.y:p.y,zi=p.drag?9000:p.bx?zOf(p.bx.t)-1:p.perch?zOf(p.perch.t)+1:p.jp&&p.jp.z?p.jp.z:p.onSt?Math.max(4,...M.F[p.fl].it.filter(q=>isStair(q.k)&&!q.ld).map(q=>zOf(q)+1)):Math.round(p.y)+1;
+    const k=(p.x|0)+','+(y|0)+','+(W2|0)+','+zi;if(p.el._k!==k){p.el._k=k;Object.assign(p.el.style,{left:p.x+'px',top:y+'px',width:W2+'px',zIndex:zi})}p.el.classList.toggle('walk',p.st==='walk');p.el.classList.toggle('flip',p.dir<0);{const bb=p.el._bb&&p.el._bb.isConnected?p.el._bb:(p.el._bb=p.el.querySelector('.b'));if(bb&&bb._car)carryPos(bb,q,p.pk||'stand')}if(p.bx)bxClip(p.el,p.bx.t.el,p.bx.tail,p.dir>0)})}
 // ---------- 綁按鈕 ----------
 function bindUI(){
   $m('#mhUndo').onclick=e=>{e.stopPropagation();undo()};
