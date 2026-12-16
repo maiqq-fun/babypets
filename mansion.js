@@ -74,7 +74,7 @@ function img(k){if(D.AR[k])return A+k+'.webp'+(TBL3.has(k)?'?v=13':TBL2.has(k)?'
 function ar(k){if(isCam(k))return 185/240;if(isXt(k))return 1/XT_AR;if(isNeon(k))return NEONAR;if(isWfr(k))return (WFR[k.slice(4)]||{}).a||.8;if(isWcb(k))return (WCB[k.slice(4)]||{}).a||1;if(isBowl(k)){const n=k.split('_')[1];return D.AR['bw_'+n+'e']||1}if(D.AR[k])return D.AR[k];if(isCab(k))return (SHOW_CABS[cabId(k)]||{}).a||.8;if(isWsh(k))return (WSH[wshId(k)]||{}).a||3.5;return NAT[k]||1}
 function nm(k){if(NAME[k])return NAME[k];if(isCab(k))return (SHOW_CABS[cabId(k)]||{}).n||'展示櫃';if(isWsh(k))return (WSH[wshId(k)]||{}).n||'層板';return (ITEMS[k]||{}).name||'東西'}
 function szOf(k){if(isXt(k)){const h=M&&houseRaw(M.hid);return 330*((h&&h.xt&&+h.xt.s)||1.15)}if(isNeon(k))return 260;if(isCam(k))return 120;if(isWfr(k))return 150;if(isWcb(k))return 240;if(SZ[k])return SZ[k]*(OLDT(k)?.72:1);if(isCab(k))return 175;if(isWsh(k))return 230;const it=ITEMS[k]||{};return 80*(+it.sz||1)}
-const OLDT=k=>!!(ITEMS[k]&&!MH_GEN[k]&&!ITEMS[k].mho);   // 原本家裡的玩具（比豪宅家具小一點，跟原本房間的比例差不多）
+const OLDT=k=>!!(ITEMS[k]&&!MH_GEN[k]&&!MH_ONLY[k]&&!BOWL7.includes(k)&&!/^(cab|wfr|wcb|wsh)_/.test(k));   // 原本家裡的玩具（比豪宅家具小一點，跟原本房間的比例差不多）
 const shelfY=k=>isWsh(k)?((WSH[wshId(k)]||{}).y||50)/100:null;
 let NEONAR=3;const mountOf=k=>isWsh(k)||isWfr(k)||isWcb(k)||isNeon(k)||isCam(k)?'w':MOUNT[k];
 const flatOf=k=>FLAT[k]||(ITEMS[k]||{}).flat;
@@ -570,10 +570,12 @@ function sheetOpen(hd){$m('#mhv').classList.add('sh');$m('#mhTabs').classList.re
 function sheetClose(){const v=$m('#mhv');if(!v)return;$m('#mhTabs').classList.remove('pal');$m('#mhSheet').classList.remove('pal');v.classList.remove('sh','mdeco');$m('#mhSheet').classList.remove('on');hl(-1);partHL();if(M&&M.zpal!=null){M.Z=M.zpal;M.zpal=null}fit(1);bar()}
 // 加東西：上面三大類（背包／毛毛商店／豪宅限定），下面小分類跟毛毛商店一樣；有的顯示「背包 N」，沒有的顯示價錢（先試擺、最後一起結帳）
 const MH_SUB=[['onsen','溫泉',k=>/^os_/.test(k)],['door','門',k=>/^door_/.test(k)],['win','窗戶',k=>/^wn_/.test(k)],['sc','壁燈',k=>/^(sc2_|sconce_)/.test(k)],['pend','吊燈・立燈',k=>/^(pend_|lamp_)/.test(k)],['nb','佈告欄',k=>/^nb_/.test(k)],['wa','掛畫',k=>/^wa_/.test(k)],['ac','冷氣',k=>/^ac_/.test(k)],['clk','時鐘',k=>/^clk_/.test(k)],['wdeco','掛牆擺飾',k=>WDECO.includes(k)],['wfurn','掛牆家具',k=>/^wdx_/.test(k)&&+k.slice(4)>16],['gym','健身房',k=>/^gym_/.test(k)],['wd','牆面收納',k=>/^wd_/.test(k)],['st','樓梯',null],['bowl','寵物碗',k=>/^bw[fwd]_/.test(k)],['sh','收納櫃',k=>/^sh[4-7]_/.test(k)],['ph','照片馬克杯・相框',k=>/^pf_/.test(k)],['wsh','牆面層板',k=>/^wsh_/.test(k)],['wfr','掛牆相框',k=>/^wfr_/.test(k)],['wcb','壁櫃',k=>/^wcb_/.test(k)],['cab','展示櫃',k=>/^cab_/.test(k)]];
-let PT='shop',PC='new',PS='onsen',PN=60;const PSL={},PNK={};const pKey=()=>PT+':'+(PT==='shop'?PC:PT==='mh'?PS:'');
+// v8.33：加東西跟毛毛商店同一套分類：背包｜毛孩專區 p｜生活百貨 h｜門窗樓梯 s；PC＝每一頁目前看哪一小類
+let PT='h',PN=60;const PC={p:'toy',h:'new',s:'door'};const PSL={},PNK={};const pKey=()=>PT+':'+(PC[PT]||'');
+const palSubs=t=>(t==='s'?[]:[['all','全部',''],['new','新品','new']]).concat(uChips(t).map(x=>[x.k,x.n,x.ic]));
 const WDECO=["n_memoboard", "z7_40", "z7_41", "z7_44", "z7_45", "z7_46", "z7_52", "z7_60", "z7_61", "z7_62", "z7_63", "z7_64", "z7_65", "z7_66"];WDECO.forEach(k=>{if(ITEMS[k])ITEMS[k].wdeco=1;if(typeof CAT0!=='undefined'&&CAT0[k])CAT0[k].w=1});   // v4.33：原本的擺飾裡可以掛牆的（豪宅裡掛牆，一般商店照樣賣）
-function subKeys(sub){if(sub==='st')return D.STAIRS.slice();if(sub==='wdeco')return WDECO.filter(k=>ITEMS[k]&&ITEMS[k].wdeco&&!ITEMS[k].off).concat(Object.keys(ITEMS).filter(k=>ITEMS[k].mho&&!ITEMS[k].off&&ITEMS[k].msub==='wdeco'));const f=(MH_SUB.find(x=>x[0]===sub)||[])[2];if(!f)return [];const ks=Object.keys(ITEMS).filter(k=>ITEMS[k].mho&&!ITEMS[k].off&&(ITEMS[k].msub?ITEMS[k].msub===sub:f(k)));if(sub==='wsh')ks.sort((a,b)=>((WSH[b.slice(4)]||{}).nw?1:0)-((WSH[a.slice(4)]||{}).nw?1:0));return ks}
-function shopKeys(c){const bd=DB.pets.some(p=>typeof isBirthday==='function'&&isBirthday(p.birthday)),L=Object.keys(ITEMS).filter(id=>{const it=ITEMS[id];return it.kind==='toy'&&!it.limited&&!it.off&&!it.mho&&!WDECO.includes(id)&&(!it.bday||bd)&&toyCatOk(it,c)});return typeof byNewId==='function'?byNewId(L):L}   // v4.36：掛牆擺飾只在「豪宅限定→掛牆擺飾」，不在毛毛商店重複出現
+function subKeys(sub){return sub==='st'?D.STAIRS.slice():uKeys('',sub)}
+const shopKeys=(t,c)=>uKeys(t,c).filter(id=>c==='st'||ITEMS[id].kind==='toy');
 function placed(k){let n=0;M.F.forEach(F=>F.it.forEach(t=>{if(t.k===k&&!t.np)n++;if(t.cf)t.cf.forEach(x=>{if(x===k)n++})}));return n}
 // v4.34：加東西選單。點卡片＝放一個；這次放的還在時再點一次＝收回最後放的那個；右下「＋」＝再多放一個
 let PADD={};
@@ -585,8 +587,8 @@ function palRe(){const sb=$m('#mhSB');if(!sb)return;const st=sb.scrollTop;sb._ke
 function palAdd(k){const b0=M.sel;add(k);const t=M.sel;if(t&&t!==b0&&t.k===k&&!palFix(k)){PADD[k]=palLive(k);PADD[k].push(t)}palRe()}
 function palWire(){$m('#mhSB').querySelectorAll('[data-k]').forEach(x=>x.onclick=e=>{const k=x.dataset.k;if(e.target.closest('[data-pp]'))return palAdd(k);const L=palFix(k)?[]:palLive(k);if(L.length){const t=L.pop();PADD[k]=L;uMark();removeItem(t);palRe();return}palAdd(k)})}
 // 左右滑＝換分類（背包 → 毛毛商店各分類 → 豪宅限定各分類）
-function palPages(){return [['bag','']].concat(TOY_CATS.map(([k])=>['shop',k]),MH_SUB.map(([k])=>['mh',k]))}
-function palStep(d){const L=palPages(),i=L.findIndex(([t,c])=>t===PT&&(t==='bag'||c===(t==='shop'?PC:PS))),j=Math.max(0,Math.min(L.length-1,(i<0?0:i)+d));if(j===i)return;const [t,c]=L[j];PT=t;if(t==='shop')PC=c;else if(t==='mh')PS=c;PN=PNK[pKey()]||60;palDraw()}
+function palPages(){return [['bag','']].concat(...['p','h','s'].map(t=>palSubs(t).map(x=>[t,x[0]])))}
+function palStep(d){const L=palPages(),i=L.findIndex(([t,c])=>t===PT&&(t==='bag'||c===PC[t])),j=Math.max(0,Math.min(L.length-1,(i<0?0:i)+d));if(j===i)return;const [t,c]=L[j];PT=t;if(t!=='bag')PC[t]=c;PN=PNK[pKey()]||60;palDraw()}
 function palSwipe(){const sb=$m('#mhSB');if(!sb||sb._sw)return;sb._sw=1;let x0=null,y0=0,t0=0;
   sb.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now()},{passive:true});
   sb.addEventListener('touchend',e=>{if(x0==null)return;if(!$m('#mhSheet.pal.on')){x0=null;return}const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.4||Date.now()-t0>900)return;palStep(dx<0?1:-1)},{passive:true})}
@@ -608,22 +610,22 @@ function undo(){if(!M||!M.edit)return;const cur=usnap();let s=UST.pop();while(s=
   M.np=tried().length?1:0;M.F.forEach((F,fi)=>{fixLanding(fi);F.it.forEach(drawItem);deco(fi)});board();pay();saveSoon();uBtn();if($m('#mhSheet.pal.on'))palRe();toast('回到上一步了')}
 // 點到地毯時：旁邊有別的東西就改抓那個；地毯要先選起來（再按住）才會被拖走
 function nearItem(t,cx,cy){const F=M.F[t.fl],P=24;let best=null;F.it.forEach(q=>{if(q===t||!q.el||flatOf(q.k)||q.ld)return;const r=q.el.getBoundingClientRect();if(!r.width||cx<r.left-P||cx>r.right+P||cy<r.top-P||cy>r.bottom+P)return;if(!best||zOf(q)>zOf(best))best=q});return best}
-function palOpen(sub){if(!M.edit)setEdit(true);if(!M.edit)return;if(sub){PT='mh';PS=sub}PADD={};const sp0=$m('#mhSheet.pal.on')?null:curSp();sheetOpen('<h3>加東西</h3><button class="ok" id="mhPC">收起</button>');$m('#mhPC').onclick=sheetClose;palDraw();palSwipe();if(M.zpal==null){M.zpal=M.Z;M.Z=1}shH();fit(1);if(sp0){const v=$m('#mhview');v.scrollLeft=Math.max(0,(sp0.a+sp0.b+1)/2*RW*M.scale-v.clientWidth/2)}}
-function palDraw(more){const b=bagM(),seg=[['bag','背包'],['shop','毛毛商店'],['mh','豪宅限定']];
-  const subs=PT==='shop'?TOY_CATS.map(([k,n])=>[k,n]):PT==='mh'?MH_SUB.map(([k,n])=>[k,n]):[],cur=PT==='shop'?PC:PS;
-  $m('#mhTabs').classList.add('pal');$m('#mhSheet').classList.add('pal');$m('#mhTabs').innerHTML=`<div class="mseg">${seg.map(([k,n])=>`<button data-s="${k}" class="${PT===k?'on':''}">${n}</button>`).join('')}</div>`+(subs.length?`<div class="msub">${subs.map(([k,n])=>`<button data-c="${k}" class="${cur===k?'on':''}">${n}</button>`).join('')}</div>`:'');
+function palOpen(sub){if(!M.edit)setEdit(true);if(!M.edit)return;if(sub){PT=(ucGet(sub)||{s:'s'}).s;PC[PT]=ucGet(sub)?sub:'st'}PADD={};const sp0=$m('#mhSheet.pal.on')?null:curSp();sheetOpen('<h3>加東西</h3><button class="ok" id="mhPC">收起</button>');$m('#mhPC').onclick=sheetClose;palDraw();palSwipe();if(M.zpal==null){M.zpal=M.Z;M.Z=1}shH();fit(1);if(sp0){const v=$m('#mhview');v.scrollLeft=Math.max(0,(sp0.a+sp0.b+1)/2*RW*M.scale-v.clientWidth/2)}}
+function palDraw(more){const b=bagM(),seg=[['bag','背包','bag'],['p','毛孩專區','paws'],['h','生活百貨','shop'],['s','門窗樓梯','door']];
+  const subs=PT==='bag'?[]:palSubs(PT);if(subs.length&&!subs.some(x=>x[0]===PC[PT]))PC[PT]=subs[0][0];const cur=PC[PT];
+  $m('#mhTabs').classList.add('pal');$m('#mhSheet').classList.add('pal');$m('#mhTabs').innerHTML=`<div class="mseg">${seg.map(([k,n])=>`<button data-s="${k}" class="${PT===k?'on':''}">${n}</button>`).join('')}</div>`+(subs.length?`<div class="msub">${subs.map(([k,n,ic])=>`<button data-c="${k}" class="${cur===k?'on':''}">${ucImg(ic)}${esc(n)}</button>`).join('')}</div>`:'');
   $m('#mhTabs').querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{PT=x.dataset.s;PN=PNK[pKey()]||60;palDraw()});
-  $m('#mhTabs').querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{if(PT==='shop')PC=x.dataset.c;else PS=x.dataset.c;PN=PNK[pKey()]||60;palDraw()});
+  $m('#mhTabs').querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{PC[PT]=x.dataset.c;PN=PNK[pKey()]||60;palDraw()});
   {const on=$m('#mhTabs .msub .on');if(on&&!more)on.scrollIntoView({inline:'center',block:'nearest'})}
   if(PT==='bag')return palBag(b);
-  let ks;if(PT==='bag')ks=Object.keys(b).filter(id=>(b[id]||0)>0&&ITEMS[id]&&ITEMS[id].kind==='toy');else if(PT==='shop')ks=shopKeys(PC);else ks=subKeys(PS);
+  let ks=shopKeys(PT,cur);
   const tot=ks.length;ks=ks.slice(0,PN);const st=stairOf(),nbx=boardItem();
   const tag=k=>{const n=b[k]||0;if(isStair(k)){const own=(M.own.st||[]).includes(k)||!decoPrice('st',k);return st&&st.k===k?'<i class="pr own">使用中</i>':own?'<i class="pr own">買過</i>':`<i class="pr">${CO}${decoPrice('st',k)}</i>`}
     if(n)return `<i class="pr own">背包 ${n}</i>`;return `<i class="pr">${CO}${price(k)}</i>`};
   const hm=k=>{if(isStair(k))return '';const n=placed(k);return n?`<em class="hm">家裡 ${n}</em>`:''};
   $m('#mhSB').innerHTML=tot?`<div class="hs itm">${ks.map(k=>`<button data-k="${k}" class="${(st&&st.k===k)||(nbx&&nbx.k===k)?'on':''}${palCls(k)}"><img src="${img(k)}" alt="" loading="lazy" decoding="async"><span>${esc(nm(k))}</span>${tag(k)}${hm(k)}${palX(k)}</button>`).join('')}</div>`
-    :`<div class="mnote">${PT==='bag'?'背包裡還沒有玩具、家具。可以從「毛毛商店」或「豪宅限定」挑，先試擺看看，最後一起結帳。':'這一類還沒有東西'}</div>`;
-  if(PT==='mh'&&(PS==='st'||PS==='nb'))$m('#mhSB').insertAdjacentHTML('afterbegin',`<div class="mnote" style="margin:0 0 6px">${PS==='st'?(M.cur===1&&M.F.length<3?`在二樓點一款樓梯＝加蓋三樓（🪙${MH_EXP}＋${MH_F3}＋樓梯價）`:M.cur===2?'三樓是最高的一層，樓梯要在一樓或二樓換':'這層樓梯只有一座，點了直接換款式（買過的款式換回來免費）'):'佈告欄只有一個（在一樓客廳），點了直接換款式，舊的收回背包'}</div>`);
+    :`<div class="mnote">${PT==='bag'?'背包裡還沒有玩具、家具。可以從「生活百貨」「毛孩專區」挑，先試擺看看，最後一起結帳。':'這一類還沒有東西'}</div>`;
+  if(cur==='st'||cur==='nb')$m('#mhSB').insertAdjacentHTML('afterbegin',`<div class="mnote" style="margin:0 0 6px">${cur==='st'?(M.cur===1&&M.F.length<3?`在二樓點一款樓梯＝加蓋三樓（🪙${MH_EXP}＋${MH_F3}＋樓梯價）`:M.cur===2?'三樓是最高的一層，樓梯要在一樓或二樓換':'這層樓梯只有一座，點了直接換款式（買過的款式換回來免費）'):'佈告欄只有一個（在一樓客廳），點了直接換款式，舊的收回背包'}</div>`);
   const sb=$m('#mhSB'),pk=pKey();PNK[pk]=PN;if(!more)sb.scrollTop=PSL[pk]||0;sb.onscroll=()=>{PSL[pk]=sb.scrollTop;if(PN<tot&&sb.scrollTop+sb.clientHeight>sb.scrollHeight-300){const st2=sb.scrollTop;PN+=60;palDraw(1);sb.scrollTop=st2}};if(subs.length)sb.insertAdjacentHTML('afterbegin','<div class="swh">左右滑換分類</div>')
   const NS=PT==='bag'?(DB.game.neons||[]):[];if(NS.length){const nh=NS.map((n,i)=>`<button data-nn="${i}" class="nnb"><span class="mneon" style="--c:${(typeof NEON_C!=='undefined'&&NEON_C[n.c])||'#ff5fa2'}">${esc(n.t)}</span><span>霓虹燈</span></button>`).join('');const h2=$m('#mhSB .hs');if(h2)h2.insertAdjacentHTML('afterbegin',nh);else $m('#mhSB').innerHTML=`<div class="hs itm">${nh}</div>`}
   $m('#mhSB').querySelectorAll('[data-nn]').forEach(x=>x.onclick=()=>addNeon(+x.dataset.nn));
@@ -634,7 +636,7 @@ function palBag(b){{const sb=$m('#mhSB'),pk='bag:';sb.onscroll=()=>{PSL[pk]=sb.s
   const btn=k=>{const n=placed(k);return `<button data-k="${k}" class="${palCls(k)}"><img src="${img(k)}" alt="" loading="lazy" decoding="async"><span>${esc(nm(k))}</span>${isFig(k)?figTags(k):`<i class="pr own">背包 ${b[k]}</i>${n?`<em class="hm">家裡 ${n}</em>`:''}`}${palX(k)}</button>`};
   const nh=NS.map((n,i)=>`<button data-nn="${i}" class="nnb"><span class="mneon" style="--c:${(typeof NEON_C!=='undefined'&&NEON_C[n.c])||'#ff5fa2'}">${esc(n.t)}</span><span>霓虹燈</span></button>`).join('');
   const sec=(k,t,n,inner,empty)=>`<button class="pfold${FD[k]?' off':''}" data-fold="${k}"><span>${t}（${n} 種）</span><i>${FD[k]?'展開':'收起'}</i></button><div class="pfb${FD[k]?' off':''}" data-fb="${k}">${n?`<div class="hs itm r1">${inner}</div>`:`<div class="mnote" style="margin:0 0 6px">${empty}</div>`}</div>`;
-  $m('#mhSB').innerHTML=sec('toy','玩具・家具',T.length+NS.length,nh+T.map(btn).join(''),'背包裡還沒有玩具、家具。可以從「毛毛商店」或「豪宅限定」挑，先試擺看看，最後一起結帳。')+sec('fig','公仔',Fg.length,Fg.map(btn).join(''),'背包裡沒有公仔。抽盲盒拿到的公仔可以擺在房間裡，也可以放進展示櫃。');
+  $m('#mhSB').innerHTML=sec('toy','玩具・家具',T.length+NS.length,nh+T.map(btn).join(''),'背包裡還沒有玩具、家具。可以從「生活百貨」「毛孩專區」挑，先試擺看看，最後一起結帳。')+sec('fig','公仔',Fg.length,Fg.map(btn).join(''),'背包裡沒有公仔。抽盲盒拿到的公仔可以擺在房間裡，也可以放進展示櫃。');
   $m('#mhSB').querySelectorAll('[data-fold]').forEach(x=>x.onclick=()=>{const k=x.dataset.fold;FD[k]=!FD[k];try{localStorage.setItem('mhd_shfold',JSON.stringify(FD))}catch(e){}x.classList.toggle('off',FD[k]);x.querySelector('i').textContent=FD[k]?'展開':'收起';$m(`#mhSB [data-fb="${k}"]`).classList.toggle('off',FD[k])});
   $m('#mhSB').querySelectorAll('[data-nn]').forEach(x=>x.onclick=()=>addNeon(+x.dataset.nn));
   palWire()}
@@ -1391,7 +1393,7 @@ function renewSheet(){const h=myHouse();if(!h||!on(h))return;const g=DB.game,las
   $m('#mhRY').onclick=async e=>{if((g.coins||0)<MH_RENEW)return $m('#mhRE').textContent=`金幣不夠，要 🪙${MH_RENEW}`;e.currentTarget.disabled=true;try{const r=await call('mhRenew',Object.assign(cred(),{houseId:h.id,st:pick}));g.coins-=MH_RENEW;save();sfx&&sfx('coin');Object.assign(houseRaw(h.id),{style:r.style,renewAt:r.renewAt});closeModal();renderIsland&&renderIsland();toast('豪宅換新外觀了！')}catch(x){$m('#mhRE').textContent=x.message;e.currentTarget.disabled=false}}}
 // v4.81：🏠 變回一般房子：擺在豪宅裡的家具全部收回按的人的背包（豪宅限定的在一般家不能擺，可以拿去毛二街賣）；外觀換回升級前的那一款（被別人用走了就由小島挑一款空的）
 function downSheet(){const h=myHouse();if(!h||!on(h))return;if(!isFamily(h.id))return toast('只有家人可以改');
-  openModal(`<h3>變回一般房子</h3><p class="lead">豪宅專區的傢俱將無法使用，且下次要升級成豪宅要重新付費（🪙${MH_COST}）。</p><p class="lead" style="font-size:13px">擺在豪宅裡的家具會收回你的背包（豪宅限定的可以拿去毛二街二手賣）・民宿、展示間、農田都還在，但裡面要重新擺・外觀會換回升級前的房子</p>
+  openModal(`<h3>變回一般房子</h3><p class="lead">豪宅限定的家具將無法使用，且下次要升級成豪宅要重新付費（🪙${MH_COST}）。</p><p class="lead" style="font-size:13px">擺在豪宅裡的家具會收回你的背包（豪宅限定的可以拿去毛二街二手賣）・民宿、展示間、農田都還在，但裡面要重新擺・外觀會換回升級前的房子</p>
     <div class="err" id="mhDE"></div><div class="row2"><button data-close>先不要</button><button class="danger" id="mhDY">確定變回一般房子</button></div>`);
   $m('#mhDY').onclick=async e=>{const btn=e.currentTarget;if(!armBtn(btn,'真的要變回去？'))return;btn.disabled=true;
     const raw=houseRaw(h.id),back={};const add=k=>{if(k&&ITEMS[k]&&!isStair(k))back[k]=(back[k]||0)+1};[].concat(raw.mi0||[],raw.mi1||[],raw.mi2||[]).forEach(t=>{if(!t)return;add(t.k);(Array.isArray(t.cf)?t.cf:[]).forEach(add)});   // 展示櫃裡的公仔（cf）也收回
@@ -1480,7 +1482,6 @@ function npcHome(slot,wk){wk=wk==null?npcWk():wk;const T=NPC_TH[(wk+slot*3)%NPC_
   return {th:T.n,mh:{st:0,rev:1,r,own:{},inn:{}},mi0:mi[0],mi1:mi[1]}}
 function npcLay(){M.F.forEach((F,fi)=>{try{tidyFloor(fi)}catch(e){console.warn('npcLay',e)}})}
 window.MH={LTS,xtBg:()=>{if(!M)return null;for(const F of M.F){const t=F.it.find(q=>isXt(q.k));if(t&&F.bgUrl){const W=parseFloat(F.bg.style.width)||1;return {url:F.bgUrl,fx:t.x/W}}}return null},xmMenu:()=>{try{if(M)menu()}catch(e){}},npcEdit:()=>{if(!M||!M.npcR)return;M.npcEd=1;setEdit(true)},npcHome,npcWk,NPC_TH,SUB:MH_SUB,nbNotes,nbLay,nbBox,board:()=>{try{if(M&&M.F&&M.F[0])board()}catch(e){}},subKeys,add3,has3:h=>on(h)&&((PEND[h.id]||h).mh.r||[]).length>=3,F3C:MH_F3C,walkIn,pop:mhPop,snap,on,spName,sweepAnim,farmFx,open,close,refresh,keep,comfortN,innCount,upSheet,upMiss,downSheet,renewSheet,lookImg:mhLookImg,isLook:n=>+n>=MH_STYLE0&&+n<MH_STYLE0+MH_LOOK.length,LV:MH_LV,COST:MH_COST,get cur(){return M},price,nm,img,D,szOf,mountOf,ar};
-if(typeof DB!=='undefined'&&DB.catDefs&&typeof applyCatDefs==='function')applyCatDefs(DB.catDefs);
-if(typeof DB!=='undefined'&&DB.cats&&typeof applyCats==='function')applyCats(DB.cats);
+if(typeof DB!=='undefined'){ucBuild(DB.catDefs);applyCats(DB.cats||{})}
 Object.assign(window.MH,{pfAdd,pfN,PF_OK});   // v7.72：一般的家也用同一套好朋友
 })();
