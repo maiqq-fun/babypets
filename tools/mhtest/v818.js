@@ -14,11 +14,9 @@ for(const k in G){await E(c=>{(0,eval)(c)},G[k]);await W(k==='king'?3500:900);le
  else await E(()=>{const x=document.querySelector('.arcov .x,.tmov .x');if(x)x.click()});await W(400);await cl()}
 // 今日挑戰
 await E(()=>{DB.game.ac=null;const a=acGet();a.i=1;save();acSheet()});await W(700);await shot('ac0');const f=await E(()=>DB.game.ac.f);ok('挑戰公仔先亮出來，而且是沒有的',await E(f=>!!f&&!(bag()[f]>0)&&document.querySelector('#sheet .acfig img').src.includes(itemSrc(f).split('?')[0]),f),f);
-await E(()=>{acHook('catch',99999)});ok('沒按開始挑戰不算',await E(()=>!DB.game.ac.done&&DB.game.ac.tr===0));
 await E(()=>document.querySelector('#acgo').click());await W(900);ok('開始頁寫著今日挑戰',await E(()=>!!document.querySelector('.aich')));await shot('ac1');
-await E(()=>acHook('catch',10));ok('沒達標機會就用掉',await E(()=>DB.game.ac.tr===2&&!DB.game.ac.done));await E(()=>acHook('catch',99999));ok('用掉後再高分也不算',await E(()=>!DB.game.ac.done));
-await E(()=>acSheet());await W(400);await shot('ac2');await cl();
-await E(()=>{DB.game.ac.tr=1;acHook('catch',99999)});ok('達標拿到公仔、盲盒區變彩色（擺出去也算）',await E(f=>{const b=bag()[f]>0;delete DB.game.bag[f];const m=/^bb0*(\d+)_0*(\d+)$/.exec(f);let c=false;bbAll().forEach(S=>S.f.forEach((_,i)=>{if(bbId(S.id,i)===f)c=bbMine(S.id,i)}));return b&&c&&DB.game.ac.done===1},f));await E(()=>acSheet());await W(300);await shot('ac3');await cl();
+await E(()=>acHook('catch',10));ok('沒達標可以再試',await E(()=>!DB.game.ac.done));await E(()=>acSheet());await W(400);ok('還有開始挑戰',await E(()=>!!document.querySelector('#acgo')));await shot('ac2');await cl();
+await E(()=>{acHook('catch',99999);const n=bag()[DB.game.ac.f];acHook('catch',99999);window._once=bag()[DB.game.ac.f]===n});ok('達標拿到公仔、盲盒區變彩色（擺出去也算）',await E(f=>{const b=bag()[f]>0;delete DB.game.bag[f];const m=/^bb0*(\d+)_0*(\d+)$/.exec(f);let c=false;bbAll().forEach(S=>S.f.forEach((_,i)=>{if(bbId(S.id,i)===f)c=bbMine(S.id,i)}));return b&&c&&window._once&&DB.game.ac.done===1},f));await E(()=>acSheet());await W(300);await shot('ac3');ok('拿到後今天不能再換',await E(()=>!document.querySelector('#acgo')));await cl();
 // combo
 await E(()=>{document.querySelectorAll('.arcov').forEach(x=>x.querySelector('.x').click());catchGame();document.querySelector('.aist').click()});await W(5200);await E(()=>{const c=document.querySelector('.ctcb');c.hidden=false;c.innerHTML='<small>COMBO</small>12';c.className='ctcb c1 pp'});await E(()=>document.fonts.load('700 60px "MH Round"','0123COMBO')).catch(()=>{});await W(900);console.log('字體',await E(()=>[...document.fonts].filter(f=>f.family.includes('MH Round')&&f.status==='loaded').length));await shot('combo');await E(()=>document.querySelector('.arcov .x').click());
 // 店面 NPC 毛孩
