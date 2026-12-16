@@ -2120,6 +2120,32 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .ffl .sv.staff.walking>img,.ffl .sv.staff>img{transform-origin:50% 100%}
 .fnap .body{animation:breathe 3.2s ease-in-out infinite}.fnap .zz{position:absolute;left:62%;top:0;pointer-events:none}
 .fpmh{font-size:13px;font-weight:700;color:var(--soft);margin:8px 2px 4px}
+/* v8.29 島主後台獨立一頁 */
+#admv{position:fixed;inset:0;z-index:99000;background:rgba(40,25,15,.45);display:none}#admv.on{display:block}
+#admsh{position:absolute;inset:0;margin:0 auto;max-width:560px;max-height:none;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-radius:0;box-shadow:none;padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+#catorg{z-index:99500}
+body:has(#admv.on) .modal{z-index:100000}body:has(#admv.on) .cfm{z-index:100001}
+.rmg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.rmc{background:var(--c-card,#fff);border-radius:14px;padding:6px;box-shadow:var(--sh-1);display:flex;flex-direction:column;gap:4px;min-width:0}
+.rmc>img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:10px;background:#f3eadb}
+.rmc.off>img{filter:grayscale(1);opacity:.45}
+.rmc b{font-size:12px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rmc small{font-size:10.5px;color:var(--soft,#a58a73);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rmc button{font-size:11.5px;padding:5px 2px;border-radius:9px;white-space:nowrap}
+.rmc .rmon{background:#e3f1dc;color:#4f6e3c}.rmc.off .rmon{background:#f1e1e1;color:#9a5555}
+.ibrow{display:flex;gap:6px;align-items:center;margin:6px 0;background:var(--c-card,#fff);border-radius:12px;padding:6px;box-shadow:var(--sh-1)}
+.ibrow>img{width:56px;height:56px;object-fit:contain;flex:none;background:#f6efe4;border-radius:10px}
+.ibrow .ibf{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.ibrow .ibf>div{display:flex;gap:4px}
+.ibrow input,.ibrow select{min-width:0;padding:6px;border-radius:9px;font-size:13px}
+.ibrow input[type=number]{width:70px;flex:none}
+.ibrow .ibx{flex:none;width:32px;padding:6px 0;border-radius:9px}
+.sppick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.sppick button{background:#f6efe4;border-radius:10px;padding:4px;aspect-ratio:1;border:2px solid transparent}
+.sppick button.on{border-color:var(--c-apricot,#ff9a6b);background:#fff}
+.sppick img{width:100%;height:100%;object-fit:contain}
+.s6pv{display:flex;gap:4px;margin:6px 0;overflow-x:auto}.s6pv img{height:78px;background:#f6efe4;border-radius:8px}
+.cpbox{white-space:pre-wrap;font-size:12.5px;background:#fff;border-radius:10px;padding:10px;line-height:1.5;user-select:text;-webkit-user-select:text}
 </style>
 </head>
 <body>
@@ -2168,6 +2194,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <div class="hrow hbar" id="hrow"><button class="circle sndb noic" id="sndH" aria-label="音效開關"></button><button class="circle musb noic" id="musH" aria-label="音樂開關"></button><span id="hudslot"></span><button class="circle qquick noic" id="bagH" aria-label="背包"><img src="assets/icon_bag.webp?v=622" alt="" style="width:26px;height:26px"></button><button class="circle qquick noic" id="qbH" aria-label="委託板"><img src="assets/icon_tasks.webp?v=622" alt="" style="width:26px;height:26px"><span class="badge" id="qbHn"></span></button><button class="circle gohome noic" id="gohome" aria-label="回我家"><img src="assets/icon_home.webp?v=622" alt=""></button></div>
 </div>
 <div class="foot" id="foot"></div>
+<div id="admv"><div class="sheet" id="admsh"></div></div>
 <div id="modal" class="modal hidden"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status"></div>
 <div id="busy" class="hidden" role="status"><div class="bbox">⏳<div>處理中…</div></div></div><div id="cap" class="hidden" role="status">⏳ 更新中…</div>
@@ -2812,18 +2839,14 @@ async function upImg(dataUrl){const r=await call('upload',Object.assign(cred(),{
 function adminUploadSec(d){
   const R=(DB.rooms||[]).slice().reverse(),C=CAT||{styles:[],items:[]};
   const th=(src,lab,sub,attr)=>`<button class="upit" ${attr}><img src="${src}" alt="" loading="lazy"><b>${esc(lab)}</b><small>${sub}</small></button>`;
-  return `<div class="sec adm"><h4>🖼️ 背景（房間）<span>${R.length} 張</span></h4>
-    <p class="lead">建議尺寸 848×1264（直式），會自動裁切。上傳後可以拉框設定軟木板和地板範圍</p>
-    <div class="row2"><button id="acat">🗂️ 整理商品分類</button><button id="abgo">🖼️ 背景上架／下架</button></div>
-    <div class="row2"><button id="aurm">＋ 上傳新背景</button><button id="arpos">📐 調整內建背景</button></div>
-    <div class="upgrid">${R.map(r=>th(r.img,r.name,(ROOM_TN[r.r||'CU']||'訂製款')+(r.f2?'・民宿':'')+(r.off?'・已下架':''),`data-urm="${r.id}"`)).join('')||'<p class="lead">還沒有自己上傳的背景</p>'}</div></div>
-  <div class="sec adm"><h4>🏠 房子款式<span>${(C.styles||[]).length} 款</span></h4>
-    <p class="lead">建議尺寸 512×512，綠底會自動去背；只要傳白天的，清晨、日落、夜晚會自動調色</p>
-    <div class="row2"><button id="aust">＋ 上傳新房子</button></div>
-    <div class="upgrid">${(C.styles||[]).map(x=>th((x.img||{}).day,x.name,x.off?'已下架':'上架中',`data-ust="${x.n}"`)).join('')}</div></div>
+  return `<div class="sec adm"><h4>🗂️ 商品分類</h4><p class="lead">搬分類、上架下架、改分類名字、合併重複的商品</p>
+    <div class="row2"><button id="acat" class="primary">🗂️ 整理商品分類</button></div></div>
+  <div class="sec adm"><h4>🖼️ 房間<span>${rmAll().length} 間</span></h4>
+    <p class="lead">舊的房間和你上傳的都放在一起：上架下架、調地板水平、上傳新房間</p>
+    <div class="row2"><button id="arms" class="primary">🖼️ 房間管理</button><button id="aurm">＋ 上傳新房間</button></div></div>
   <div class="sec adm"><h4>🛒 商店商品<span>${(C.items||[]).length} 個</span></h4>
-    <p class="lead">建議尺寸 256×256，綠底會自動去背；價格選價位就好，也可以自己打</p>
-    <div class="row2"><button id="auit">＋ 上傳新商品</button></div>
+    <p class="lead">綠底或洋紅底會自動去背；一張圖畫很多個的用「批量上傳」，會自動切開</p>
+    <div class="row2"><button id="auib" class="primary">＋ 批量上傳（一張很多個）</button><button id="auit">＋ 上傳一個</button></div>
     <div class="upgrid">${(C.items||[]).map(x=>th(x.img,x.name,`${x.kind==='toy'?'玩具':'零食'}・${x.limited?'限定':'🪙'+x.price}${x.off?'・已下架':''}`,`data-uit="${x.id}"`)).join('')}</div></div>
   <div class="sec adm"><h4>🎁 盲盒系列<span>${(DB.bbx||[]).length} 套自己上傳的</span></h4>
     <p class="lead">一套 4～12 隻公仔，每隻一張圖（綠底會自動去背）。稀有度只有後台看得到，玩家抽到才知道</p>
@@ -2832,12 +2855,142 @@ function adminUploadSec(d){
   <div class="sec adm"><h4>🎨 訂製款折扣碼</h4><p class="lead">島民申請訂製裝潢時打這組碼就免費，不限次數</p>
     <div class="row2"><input id="adcode" maxlength="20" value="${esc(d.decoCode||'我毛很多')}"><button id="adcodeb">儲存</button></div></div>`}
 function adminUploadBind(d){
-  $('#acat').onclick=()=>{closeModal();catOrg()};$('#abgo').onclick=()=>bgOrg('scene');$('#aurm').onclick=()=>roomEditor(null);$('#arpos').onclick=roomPosPick;$('#aust').onclick=()=>styleEditor(null);$('#auit').onclick=()=>itemEditor(null);
+  $('#acat').onclick=()=>catOrg();$('#arms').onclick=()=>roomMgr('scene');$('#aurm').onclick=()=>roomEditor(null);$('#auit').onclick=()=>itemEditor(null);$('#auib').onclick=()=>itemBatch();
   $('#aubb').onclick=()=>bbEditor(null);document.querySelectorAll('[data-ubb]').forEach(b=>b.onclick=()=>bbEditor(+b.dataset.ubb));
-  document.querySelectorAll('[data-urm]').forEach(b=>b.onclick=()=>roomEditor((DB.rooms||[]).find(r=>r.id===b.dataset.urm)));
-  document.querySelectorAll('[data-ust]').forEach(b=>b.onclick=()=>styleEditor((CAT.styles||[]).find(x=>String(x.n)===b.dataset.ust)));
   document.querySelectorAll('[data-uit]').forEach(b=>b.onclick=()=>itemEditor((CAT.items||[]).find(x=>x.id===b.dataset.uit)));
   $('#adcodeb').onclick=async()=>{try{const r=await adminCall('adminDecoCode',{code:$('#adcode').value.trim()});toast('折扣碼改成「'+r.code+'」了')}catch(e){toast(e.message)}}}
+
+// ================= v8.29 島主後台：🖼️ 房間管理（舊房間＋上傳的放一起：上架下架、地板、上傳） =================
+const RM={t:'scene',st:0,on:0};
+function rmUp(id){return (DB.rooms||[]).find(r=>r.id===id)||null}
+function rmAll(){const L=[],seen=new Set(),add=o=>{if(seen.has(o.t+o.id))return;seen.add(o.t+o.id);L.push(o)};
+  ['basic1','basic2','basic3'].forEach(id=>{const r=ROOMS.find(x=>x[0]===id);if(r)add({id,n:r[1],img:roomImg(id),t:'scene',base:1})});
+  CARDS.filter(c=>c.id!=='starhouse'&&(!c.off||c.custom)).forEach(c=>add({id:c.id,n:c.name,img:c.img||roomImg(c.id),t:'scene',tag:c.r==='H'?'限定款':ROOM_TN[c.r]||'',up:rmUp(c.id)}));
+  (DB.rooms||[]).filter(r=>r.r==='F2').slice().reverse().forEach(r=>add({id:r.id,n:r.name,img:r.img,t:'f2',f2:1,up:r}));
+  F2SHOP.forEach(r=>add({id:r.id,n:r.n,img:`assets/room_${r.id}.webp?v=2`,t:'f2',f2:1}));
+  (DB.rooms||[]).filter(r=>r.r==='SH').slice().reverse().forEach(r=>add({id:r.id,n:r.name,img:r.img,t:'show',up:r}));
+  Object.entries(SHOW_ROOMS).forEach(([id,R])=>add({id,n:R.n,img:showRoomImg(id),t:'show'}));
+  (DB.rooms||[]).filter(r=>(r.r||'CU')==='CU').slice().reverse().forEach(r=>add({id:r.id,n:r.name,img:r.img,t:'cu',up:r}));
+  return L}
+const rmOff=o=>!!(bgOff(o.id)||(o.up&&o.up.off));
+function rmBack(){if(RM.on)return roomMgr(RM.t,1);adminSheet()}
+function roomMgr(t,keep){RM.on=1;if(!keep||t!==RM.t)RM.st=0;RM.t=t;const L=rmAll(),T=L.filter(o=>o.t===t),P=DB.roompos||{};
+  const TABS=[['scene','一樓・抽卡'],['f2','民宿'],['show','展示間'],['cu','訂製款']];
+  const card=o=>{const off=rmOff(o),fl=o.up||o.t!=='show',tags=[o.base?'基本款':o.tag,o.up?'我上傳的':'',!o.up&&P[o.id]?'調過':''].filter(Boolean).join('・');
+    return `<div class="rmc${off?' off':''}"><img src="${esc(o.img)}" alt="" loading="lazy"><b>${esc(o.n||'')}</b><small>${tags||'&nbsp;'}</small>
+      ${o.base||o.t==='cu'?'':`<button class="rmon" data-rmt="${esc(o.id)}">${off?'已下架':'上架中'}</button>`}
+      ${fl?`<button data-rmf="${esc(o.id)}">${o.up?'✏️ 編輯・地板':'📐 地板'}</button>`:''}</div>`};
+  openModal(`<h3>🖼️ 房間管理</h3><div class="dctab">${TABS.map(([k,n])=>`<button data-rmtab="${k}" class="${t===k?'on':''}">${n}</button>`).join('')}</div>
+    <p class="lead" style="font-size:12px">點「上架中／已下架」馬上切換（下架＝毛宅裝潢不賣、抽卡抽不到，已經有的人照樣能用）；「地板」拉藍線調地板水平、黃框調佈告欄／層板</p>
+    <div class="row2"><button class="primary" id="rmnew">＋ 上傳新房間</button></div>
+    ${t==='scene'||t==='f2'?'<div class="row2"><button id="rmwsh">🪵 層板上的東西</button><button id="rmnb">📌 豪宅佈告欄便條</button></div>':''}
+    <div class="rmg" id="rmg">${T.map(card).join('')||'<p class="lead">這裡還沒有房間</p>'}</div>
+    <div class="row2 sticky"><button id="rmbk">← 後台</button></div>`);
+  const sh=$('#sheet');if(keep)sh.scrollTop=RM.st;sh.onscroll=()=>{if($('#rmg'))RM.st=sh.scrollTop};
+  sh.querySelectorAll('[data-rmtab]').forEach(b=>b.onclick=()=>roomMgr(b.dataset.rmtab));
+  $('#rmbk').onclick=()=>{RM.on=0;adminSheet()};$('#rmnew').onclick=()=>roomEditor(null);
+  if($('#rmwsh'))$('#rmwsh').onclick=wshPick;if($('#rmnb'))$('#rmnb').onclick=nbPick;
+  sh.querySelectorAll('[data-rmf]').forEach(b=>b.onclick=()=>{const o=T.find(x=>x.id===b.dataset.rmf);if(!o)return;if(o.up)roomEditor(o.up);else roomPosEdit({id:o.id,n:o.n,img:o.img,f2:!!o.f2})});
+  sh.querySelectorAll('[data-rmt]').forEach(b=>b.onclick=async()=>{const o=T.find(x=>x.id===b.dataset.rmt);if(!o||b.disabled)return;const want=!rmOff(o);b.disabled=true;b.textContent='存檔中…';
+    const upSave=async off=>{const res=await adminCall('adminRoomSave',{room:Object.assign({},o.up,{off})});const R=DB.rooms,i=R.findIndex(x=>x.id===res.id);if(i>=0)R[i]=res;applyRooms()},catSave=async v=>{const r=await adminCall('adminCats',{set:{['bg_'+o.id]:v}});applyCats(r.cats)};
+    try{if(want){if(o.up)await upSave(true);else await catSave('off')}else{if(o.up&&o.up.off)await upSave(false);if(bgOff(o.id))await catSave('')}
+      toast(want?`「${o.n}」下架了`:`「${o.n}」上架了`)}catch(e){toast(e.message)}roomMgr(t,1)})}
+
+// ================= v8.29 一張圖很多個 → 自動切開（綠底、洋紅底、白底都可以） =================
+async function sheetSplit(file,max){const im=await fileImg(file),sc=Math.min(1,(max||1800)/Math.max(im.width,im.height)),W=Math.round(im.width*sc),H=Math.round(im.height*sc),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(im,0,0,W,H);
+  const D=x.getImageData(0,0,W,H),a=D.data,cs=[[0,0],[W-1,0],[0,H-1],[W-1,H-1],[W>>1,0],[0,H>>1]].map(([px,py])=>{const i=(py*W+px)*4;return [a[i],a[i+1],a[i+2],a[i+3]]});
+  const bgA=cs.filter(q=>q[3]<20).length>=3,c0=[0,1,2].map(k=>cs.map(q=>q[k]).sort((p,q)=>p-q)[3]),gr=c0[1]-Math.max(c0[0],c0[2])>60,mg=Math.min(c0[0],c0[2])-c0[1]>60;
+  for(let i=0;i<a.length;i+=4){if(bgA)continue;const r=a[i],g=a[i+1],b=a[i+2];let al;
+    if(gr){const d=g-Math.max(r,b);al=1-(d-40)/70}else if(mg){const d=Math.min(r,b)-g;al=1-(d-40)/70}else{const d=Math.hypot(r-c0[0],g-c0[1],b-c0[2]);al=(d-26)/40}
+    al=Math.max(0,Math.min(1,al));a[i+3]=Math.round(a[i+3]*al);
+    if(al<1){if(gr&&g>Math.max(r,b))a[i+1]=Math.max(r,b);if(mg&&Math.min(r,b)>g){a[i]=Math.min(r,g+(r-g)*.4);a[i+2]=Math.min(b,g+(b-g)*.4)}}}
+  x.putImageData(D,0,0);
+  // 找一塊一塊（格子 4px、往外擴 3 格讓靠很近的小碎片併在一起）
+  const S=4,GW=Math.ceil(W/S),GH=Math.ceil(H/S),m=new Uint8Array(GW*GH);
+  for(let gy=0;gy<GH;gy++)for(let gx=0;gx<GW;gx++){let n=0;for(let yy=gy*S;yy<Math.min(H,gy*S+S);yy++)for(let xx=gx*S;xx<Math.min(W,gx*S+S);xx++)if(a[(yy*W+xx)*4+3]>60)n++;if(n>=3)m[gy*GW+gx]=1}
+  const R=3,dm=new Uint8Array(GW*GH);for(let gy=0;gy<GH;gy++)for(let gx=0;gx<GW;gx++){if(!m[gy*GW+gx])continue;for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){const X=gx+dx,Y=gy+dy;if(X>=0&&Y>=0&&X<GW&&Y<GH)dm[Y*GW+X]=1}}
+  const lab=new Int32Array(GW*GH).fill(-1),comps=[];
+  for(let s=0;s<GW*GH;s++){if(!dm[s]||lab[s]>=0)continue;const id=comps.length,q=[s];lab[s]=id;let x0=1e9,y0=1e9,x1=-1,y1=-1,area=0;
+    while(q.length){const p=q.pop(),px=p%GW,py=(p/GW)|0;if(m[p]){area++;if(px<x0)x0=px;if(px>x1)x1=px;if(py<y0)y0=py;if(py>y1)y1=py}
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=px+dx,Y=py+dy;if(X<0||Y<0||X>=GW||Y>=GH)continue;const k=Y*GW+X;if(dm[k]&&lab[k]<0){lab[k]=id;q.push(k)}}}
+    comps.push({id,x0,y0,x1,y1,area})}
+  let C=comps.filter(o=>o.area>0);const big=Math.max(...C.map(o=>o.area),1);C=C.filter(o=>o.area>=big*.04&&o.area>=20);
+  // 照閱讀順序排：先分排（上下有重疊算同一排），每排從左到右
+  C.sort((p,q)=>(p.y0+p.y1)-(q.y0+q.y1));const rows=[];C.forEach(o=>{const r=rows.find(R=>o.y0<=R.y1&&o.y1>=R.y0&&Math.min(o.y1,R.y1)-Math.max(o.y0,R.y0)>Math.min(o.y1-o.y0,R.y1-R.y0)*.3);if(r){r.L.push(o);r.y0=Math.min(r.y0,o.y0);r.y1=Math.max(r.y1,o.y1)}else rows.push({y0:o.y0,y1:o.y1,L:[o]})});
+  const out=[];rows.forEach(r=>r.L.sort((p,q)=>p.x0-q.x0).forEach(o=>{const X0=Math.max(0,o.x0*S-2),Y0=Math.max(0,o.y0*S-2),X1=Math.min(W,(o.x1+1)*S+2),Y1=Math.min(H,(o.y1+1)*S+2),w=X1-X0,h=Y1-Y0,k=document.createElement('canvas');k.width=w;k.height=h;const kx=k.getContext('2d');kx.drawImage(c,X0,Y0,w,h,0,0,w,h);
+    const E=kx.getImageData(0,0,w,h),e=E.data;for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const gx=Math.min(GW-1,((X0+xx)/S)|0),gy=Math.min(GH-1,((Y0+yy)/S)|0);if(lab[gy*GW+gx]!==o.id)e[(yy*w+xx)*4+3]=0}kx.putImageData(E,0,0);
+    out.push({c:trimCv(k),area:o.area})}));
+  return out}
+function trimCv(c){const x=c.getContext('2d'),D=x.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=-1,y1=-1;for(let y=0;y<c.height;y++)for(let X=0;X<c.width;X++)if(D[(y*c.width+X)*4+3]>24){if(X<x0)x0=X;if(X>x1)x1=X;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<0)return c;const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);return o}
+function cvMax(c,maxH,maxW){const s=Math.min(1,(maxH||520)/c.height,(maxW||1e9)/c.width);if(s>=1)return c;const o=document.createElement('canvas');o.width=Math.round(c.width*s);o.height=Math.round(c.height*s);const x=o.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,o.width,o.height);return o}
+async function cpTxt(t){try{await navigator.clipboard.writeText(t);toast('指令已複製 📋')}catch(e){toast('長按文字自己複製')}}
+// 一次打很多名字：一行一個，或用空白、逗號、頓號分開
+const splitNames=s=>String(s||'').split(/[\n,，、\s]+/).map(x=>x.trim()).filter(Boolean);
+
+// ================= v8.29 🛒 商店商品批量上傳 =================
+let IB=null;
+function itemBatch(keep){if(!keep)IB={L:[]};const cats=TOY_CATS.filter(([k])=>!/^(all|new)$/.test(k));
+  const row=(o,i)=>`<div class="ibrow"><img src="${o.img}" alt=""><div class="ibf"><input data-ibn="${i}" maxlength="12" value="${esc(o.name)}" placeholder="名字">
+    <div><select data-ibk="${i}"><option value="toy"${o.kind==='toy'?' selected':''}>玩具</option><option value="treat"${o.kind==='treat'?' selected':''}>零食</option></select>${o.kind==='toy'?`<select data-ibc="${i}">${cats.map(([k,n])=>`<option value="${k}"${o.cat===k?' selected':''}>${n}</option>`).join('')}</select>`:''}<input type="number" data-ibp="${i}" min="1" max="9999" value="${o.price}" aria-label="價格"></div></div><button class="ibx" data-ibx="${i}">✕</button></div>`;
+  openModal(`<h3>🛒 批量上傳商品</h3><p class="lead" style="font-size:12.5px">選一張畫了很多個商品的圖（綠底、洋紅底或白底），會自動切開、取預設名字和分類。改好名字、分類、價格再按「全部上架」</p>
+    <label class="mimg" style="display:block;text-align:center"><input type="file" accept="image/*" id="ibfile" hidden><span id="ibl">📷 ${IB.L.length?'再加一張圖':'選一張圖'}</span></label>
+    ${IB.L.length?`<div class="field"><label for="ibnames">一次打全部名字（選填）</label><textarea id="ibnames" rows="2" placeholder="一行一個，或用空白、逗號分開，照上到下順序"></textarea><div class="row2"><button id="ibnok">套用名字</button></div></div>
+      <div class="row2"><select id="iball">${cats.map(([k,n])=>`<option value="${k}"${k==='toy'?' selected':''}>${n}</option>`).join('')}</select><button id="iballb">全部改成這個分類</button></div>`:''}
+    <div id="ibl2">${IB.L.map(row).join('')}</div>
+    <div class="err" id="iberr"></div><div class="row2 sticky"><button id="ibbk">← 後台</button><button class="primary" id="ibsave" ${IB.L.length?'':'disabled'}>全部上架${IB.L.length?`（${IB.L.length} 個）`:''}</button></div>`);
+  const S=$('#sheet');$('#ibbk').onclick=()=>{if(IB.L.length&&!confirm('還沒上架的會不見，確定回後台？'))return;IB=null;adminSheet()};
+  const redo=()=>{const st=S.scrollTop;itemBatch(1);$('#sheet').scrollTop=st};
+  S.querySelectorAll('[data-ibn]').forEach(e=>e.oninput=()=>IB.L[+e.dataset.ibn].name=e.value.trim());
+  S.querySelectorAll('[data-ibp]').forEach(e=>e.oninput=()=>IB.L[+e.dataset.ibp].price=Math.max(0,Math.round(+e.value||0)));
+  S.querySelectorAll('[data-ibc]').forEach(e=>e.onchange=()=>IB.L[+e.dataset.ibc].cat=e.value);
+  S.querySelectorAll('[data-ibk]').forEach(e=>e.onchange=()=>{const o=IB.L[+e.dataset.ibk];o.kind=e.value;o.price=tierPrice(o.kind,'normal');redo()});
+  S.querySelectorAll('[data-ibx]').forEach(e=>e.onclick=()=>{IB.L.splice(+e.dataset.ibx,1);redo()});
+  if($('#ibnok'))$('#ibnok').onclick=()=>{splitNames($('#ibnames').value).forEach((n,i)=>{if(IB.L[i])IB.L[i].name=n.slice(0,12)});redo()};
+  if($('#iballb'))$('#iballb').onclick=()=>{const k=$('#iball').value;IB.L.forEach(o=>{o.kind='toy';o.cat=k});redo()};
+  $('#ibfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#ibl').textContent='切圖中…';try{const P=await sheetSplit(f);if(!P.length)throw 0;const n0=IB.L.length;
+      P.forEach((p,i)=>IB.L.push({img:canvasUrl(fitSq(p.c,256,false)),name:'新商品'+(n0+i+1),kind:'toy',cat:'toy',price:tierPrice('toy','normal')}));toast(`切出 ${P.length} 個`);redo()}catch(x){$('#ibl').textContent='這張圖切不出來，換一張試試'}};
+  $('#ibsave').onclick=async ev=>{const b=ev.currentTarget,bad=IB.L.findIndex(o=>!o.name||!(o.price>0));if(bad>=0)return $('#iberr').textContent=`第 ${bad+1} 個要有名字，價格要大於 0`;
+    b.disabled=true;const set={};let ok=0;try{for(let i=0;i<IB.L.length;i++){const o=IB.L[i];if(o.done){ok++;continue}b.textContent=`上架中… ${i+1}/${IB.L.length}`;
+        const url=o.url||(o.url=await upImg(o.img)),r=await adminCall('adminCatSave',{kind:'item',obj:{id:'',name:o.name,kind:o.kind,price:o.price,fav:'',limited:false,img:url,off:false}});o.done=1;ok++;if(o.kind==='toy'&&r&&r.id)set[r.id]=o.cat}
+      if(Object.keys(set).length){b.textContent='設定分類中…';const r=await adminCall('adminCats',{set});applyCats(r.cats)}
+      await loadCatalog();toast(`${ok} 個商品上架了 🛒`);IB=null;adminSheet()}catch(x){$('#iberr').textContent=`上架到第 ${ok+1} 個停住了：${x.message}（再按一次會從這裡接著上架）`;b.disabled=false;b.textContent='繼續上架'}}}
+
+// ================= v8.29 🎁 盲盒一次傳整張（十隻公仔＋盒子） =================
+const PROMPT_BB=`請畫一張盲盒系列素材圖：同一個系列的 10 隻公仔＋1 個盲盒外盒，全部排在同一張圖上（上面 2 排各 5 隻公仔，最下面中間放盒子），每個之間留明顯的空白、不要重疊、不要黏在一起。
+
+公仔：［系列主題，例如：海灘度假小貓］，3D 軟膠公仔質感、Q 版、頭大身體小、正面站姿、全身入鏡，10 隻造型都不一樣，大小差不多。
+
+盒子：跟公仔同一個畫風和配色；形狀［直立長方體／正方體／圓筒，選一個］；3/4 角度（看得到正面和右側面）；正面印第［1］號公仔當封面（放大站在正中間），上面寫系列名「［系列名字］」，側面印其他公仔的小剪影和問號。
+
+背景：整張純綠色 #00FF00，不要影子、不要地板、不要文字說明；公仔和盒子身上不要用綠色。`;
+async function bbSheetIn(E,file,redraw){const P=await sheetSplit(file);if(P.length<2)throw new Error('切不出來');let bi=P.reduce((m,p,i)=>p.area>P[m].area?i:m,0);
+  const pick=()=>new Promise(ok=>{openModal(`<h3>哪一個是盒子？</h3><p class="lead">切出 ${P.length} 塊，點一下盒子（已經先幫你選最大的那個）</p><div class="sppick">${P.map((p,i)=>`<button data-spi="${i}" class="${i===bi?'on':''}"><img src="${p.c.toDataURL()}" alt=""></button>`).join('')}</div>
+    <div class="row2"><button id="spno">這張圖沒有盒子</button><button class="primary" id="spok">下一步</button></div>`,true);
+    $('#sheet').querySelectorAll('[data-spi]').forEach(b=>b.onclick=()=>{bi=+b.dataset.spi;$('#sheet').querySelectorAll('[data-spi]').forEach(x=>x.classList.toggle('on',x===b))});
+    $('#spok').onclick=()=>ok(1);$('#spno').onclick=()=>ok(0)});
+  if(!await pick())return redraw();
+  const F=P.filter((p,i)=>i!==bi);if(F.length>12)toast(`公仔超過 12 隻，只放前 12 隻`);
+  E.box=canvasUrl(cvMax(P[bi].c,520),.9);const fs=F.slice(0,12);
+  while(E.f.length<fs.length)E.f.push({n:'',img:'',r:'N'});if(E.f.length>Math.max(4,fs.length))E.f.length=Math.max(4,fs.length);
+  const n=fs.length;fs.forEach((p,i)=>{E.f[i].img=canvasUrl(cvMax(p.c,520),.9);E.f[i].r=i===n-1?'H':i>=n-3?'S':i>=n-5?'R':'N'});
+  toast(`盒子和 ${fs.length} 隻公仔切好了，記得取名字、調稀有度`);redraw()}
+
+// ================= v8.29 👔 NPC 店員一張 6 格圖（走路 4、站、坐） =================
+const PROMPT_NPC6=`可愛的 3D 黏土風 Q 版店員角色素材表，［在這裡寫長相特徵、髮型、穿著，例如：綁馬尾的女生、穿薄荷綠圍裙、戴圓眼鏡］。
+同一個角色畫 6 個姿勢，排成 2 排、每排 3 個，每個之間留明顯的空白、不要重疊：
+上排：1 走路（右腳往前）、2 走路（雙腳併攏）、3 走路（左腳往前）
+下排：4 走路（雙腳併攏、手擺到另一邊）、5 正面站著、6 坐在椅子上開心揮手打招呼（不要畫椅子）
+規則：6 個都是同一個人、同樣大小比例、全身從頭到腳都入鏡；走路的 4 張都朝右邊走；頭大身體小；手上不要拿東西。
+背景：整張純綠色 #00FF00 均勻，不要地板、不要影子、不要文字；角色身上不要有綠色。`;
+async function npc6Cut(file){const P=await sheetSplit(file);if(P.length<6)throw new Error(`只切出 ${P.length} 塊，要 6 個姿勢`);const L=P.slice(0,6).map(p=>p.c),st=L[4],k=Math.min(1,360/st.height),cw=Math.ceil(Math.max(...L.map(c=>c.width))*k)+4,ch=Math.ceil(Math.max(...L.map(c=>c.height))*k)+4;
+  const cell=c=>{const o=document.createElement('canvas');o.width=cw;o.height=ch;const x=o.getContext('2d');x.imageSmoothingQuality='high';const w=c.width*k,h=c.height*k;x.drawImage(c,(cw-w)/2,ch-h-2,w,h);return o};
+  const C=L.map(cell),strip=document.createElement('canvas');strip.width=cw*6;strip.height=ch;C.forEach((c,i)=>strip.getContext('2d').drawImage(c,i*cw,0));
+  return {stand:canvasUrl(C[4],.9),strip:canvasUrl(strip,.9),pv:C.map(c=>c.toDataURL())}}
+// 自己上傳的 6 格圖：存成 img2＝長條圖網址＋'#s6'，顯示時切回 6 張
+const STRIP6={};
+function stripFr(u){const s=STRIP6[u];if(s)return s.f||null;STRIP6[u]={};const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{try{const w=i.width/6,f=[];for(let k=0;k<6;k++){const c=document.createElement('canvas');c.width=Math.round(w);c.height=i.height;c.getContext('2d').drawImage(i,k*w,0,w,i.height,0,0,c.width,c.height);f.push(c.toDataURL())}STRIP6[u].f=f}catch(e){}};i.src=u.replace(/#s6$/,'');return null}
+function npcCus(o){if(/#s6$/.test(o.img2||'')){const f=stripFr(o.img2);return {img:o.img,img2:f?f[5]:o.img,raw2:o.img2,wk:'strip:'+o.img2}}return {img:o.img,img2:o.img2||o.img,wk:''}}
 
 // ---------- 🎁 島主上傳盲盒系列 ----------
 const BBR_OPT=[['N','普通'],['R','稀有'],['S','超稀有'],['H','🌟 隱藏']];
@@ -2850,7 +3003,10 @@ async function bbEditor(sid){let E;
     ${fld('bben','英文副標（選填）','<input id="bben" maxlength="24" placeholder="BEACH CLUB">')}
     <div class="row2"><label class="chk" style="flex:1">卡片顏色 <input id="bbc" type="color" style="width:46px;height:30px;vertical-align:middle"></label><label class="chk" style="flex:1"><input type="checkbox" id="bboff"> 先不上架</label></div>
     <div class="field"><label>單盒圖（綠底自動去背）</label><div class="row2"><img id="bbboxp" src="${E.box||''}" alt="" style="height:70px;${E.box?'':'display:none'}"><input type="file" id="bbbox" accept="image/*"></div></div>
-    <div class="field"><label>公仔（${E.f.length} 隻）・可以一次選很多張，會照順序放進去</label><input type="file" id="bbmany" accept="image/*" multiple></div>
+    <div class="field"><label>📄 一次上傳整張（十隻公仔和盒子畫在同一張圖）</label><input type="file" id="bbsheet" accept="image/*"><div class="hint">會自動切開，再讓你點哪個是盒子</div>
+      <details style="margin-top:6px"><summary>看畫圖指令（盒子外型、畫風、角度、封面）</summary><div class="cpbox">${esc(PROMPT_BB)}</div><div class="row2"><button id="bbcp">📋 複製指令</button></div></details></div>
+    <div class="field"><label for="bbnames">一次打全部名字</label><textarea id="bbnames" rows="2" placeholder="一行一個，或用空白、逗號分開，照下面 1、2、3… 的順序"></textarea><div class="row2"><button id="bbnok">套用名字</button></div></div>
+    <div class="field"><label>公仔（${E.f.length} 隻）・也可以一張一張選，會照順序放進去</label><input type="file" id="bbmany" accept="image/*" multiple></div>
     <div id="bbfs">${E.f.map((f,i)=>`<div style="display:flex;align-items:center;gap:6px;margin:6px 0"><b style="width:18px;flex:none">${i+1}</b>
       <label style="width:54px;height:54px;border-radius:10px;background:#f3eadb;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none">${f.img?`<img src="${f.img}" style="max-width:100%;max-height:100%">`:'＋'}<input type="file" accept="image/*" data-fi="${i}" style="display:none"></label>
       <input data-fn="${i}" maxlength="16" placeholder="名字" value="${esc(f.n)}" style="flex:1;min-width:0;padding:8px;border-radius:10px">
@@ -2863,6 +3019,9 @@ async function bbEditor(sid){let E;
     const keep=()=>{E.n=$('#bbn').value.trim();E.en=$('#bben').value.trim();E.c=$('#bbc').value;E.off=$('#bboff').checked?1:0;
       document.querySelectorAll('[data-fn]').forEach(x=>E.f[+x.dataset.fn].n=x.value.trim());document.querySelectorAll('[data-fr]').forEach(x=>E.f[+x.dataset.fr].r=x.value)};
     $('#bbbox').onchange=async e=>{const f=e.target.files[0];if(!f)return;keep();E.box=await bbFig(f,520);draw()};
+    $('#bbcp').onclick=()=>cpTxt(PROMPT_BB);
+    $('#bbsheet').onchange=async e=>{const f=e.target.files[0];if(!f)return;keep();toast('切圖中…');try{await bbSheetIn(E,f,draw)}catch(x){toast('這張圖切不出來，換一張試試');draw()}};
+    $('#bbnok').onclick=()=>{keep();splitNames($('#bbnames').value).forEach((n,i)=>{if(E.f[i])E.f[i].n=n.slice(0,16)});draw()};
     $('#bbmany').onchange=async e=>{keep();const fs=[...e.target.files];let k=0;for(const f of fs){while(k<E.f.length&&E.f[k].img)k++;if(k>=12)break;if(k>=E.f.length)E.f.push({n:'',img:'',r:'N'});E.f[k].img=await bbFig(f,520);k++}draw()};
     document.querySelectorAll('[data-fi]').forEach(x=>x.onchange=async e=>{const f=e.target.files[0];if(!f)return;keep();E.f[+x.dataset.fi].img=await bbFig(f,520);draw()});
     document.querySelectorAll('[data-fx]').forEach(x=>x.onclick=()=>{keep();if(E.f.length<=4)return toast('一套至少 4 隻');E.f.splice(+x.dataset.fx,1);draw()});
@@ -2880,7 +3039,7 @@ async function bbEditor(sid){let E;
 function roomEditor(o){const E=o?JSON.parse(JSON.stringify(o)):{name:'',r:'N',board:[470,240,780,440],floor:{y0:760,t:[120,730]}};let img=o?o.img:'',file=null;
   E.board=Array.isArray(E.board)?E.board:[470,240,780,440];E.floor=E.floor&&E.floor.t?E.floor:{y0:760,t:[120,730]};
   const hs=(ADM_D&&ADM_D.houses||[]).map(h=>{const f=hasF2(house(h.id)||h);return `<option value="${h.id}" data-f2="${f?1:''}" ${E.houseId===h.id?'selected':''}>${esc(h.name)}${f?'':'（沒有民宿）'}</option>`}).join('');
-  openModal(`<h3>🖼️ ${o?'編輯背景':'上傳新背景'}</h3>
+  openModal(`<h3>🖼️ ${o?'編輯房間':'上傳新房間'}</h3>
     ${o?'':`<label class="mimg" style="display:block;text-align:center"><input type="file" accept="image/*" id="refile" hidden><span id="rel">📷 選一張背景圖（848×1264）</span></label>`}
     <div class="redit" id="redit"><img id="reimg" src="${img||''}" alt="" style="${img?'':'opacity:.2'}"><div class="rebd" id="rebd"><i class="rh"></i><span>軟木板</span></div><div class="refl" id="refl"><i class="fl"></i><i class="fr"></i><span>地板從這裡開始（拉線上下、拉兩端圓點左右）</span></div></div>
     <p class="lead" style="font-size:12px" id="rehint">拉黃色框對準軟木板（右下角圓點調大小）；藍線是毛孩可以走的地板最上緣</p>
@@ -2889,8 +3048,8 @@ function roomEditor(o){const E=o?JSON.parse(JSON.stringify(o)):{name:'',r:'N',bo
     <div id="resh" style="display:${E.r==='SH'||E.r==='F2'?'':'none'}">${fld('reprice','價錢（🪙）',`<input id="reprice" type="number" min="0" max="99999" value="${+E.p||1500}">`,'藍線拉到牆和地板交界的地方，展示櫃會站在這條線上')}</div>
     <div id="ref2w" style="display:${E.r==='SH'||E.r==='F2'?'none':''}"><label class="chk"><input type="checkbox" id="ref2" ${E.f2?'checked':''}> 民宿專用（只能放民宿；訂製款只能送給有民宿的家）</label></div><div id="recu" style="display:${E.r==='CU'?'':'none'}">${fld('rehouse','送給哪一家（可以之後再送）',`<select id="rehouse"><option value="">（先不送）</option>${hs}</select>`)}</div>
     ${o?`<label class="chk"><input type="checkbox" id="reoff" ${E.off?'checked':''}> 下架（抽卡、一番賞不會再出現；已經有的人保留）</label>`:''}
-    <div class="err" id="reerr"></div><div class="row2 sticky"><button id="reback">← 後台</button><button class="primary" id="resave">${o?'儲存':'上傳'}</button></div>`);
-  $('#reback').onclick=adminSheet;$('#retype').onchange=e=>{const v=e.target.value;$('#recu').style.display=v==='CU'?'':'none';$('#resh').style.display=v==='SH'||v==='F2'?'':'none';$('#ref2w').style.display=v==='SH'||v==='F2'?'none':''};
+    <div class="err" id="reerr"></div><div class="row2 sticky"><button id="reback">← 返回</button><button class="primary" id="resave">${o?'儲存':'上傳'}</button></div>`);
+  $('#reback').onclick=rmBack;$('#retype').onchange=e=>{const v=e.target.value;$('#recu').style.display=v==='CU'?'':'none';$('#resh').style.display=v==='SH'||v==='F2'?'':'none';$('#ref2w').style.display=v==='SH'||v==='F2'?'none':''};
   const f2Opts=()=>{const on=$('#ref2').checked;[...$('#rehouse').options].forEach(o=>{if(o.value)o.disabled=on&&!o.dataset.f2});if(on&&$('#rehouse').selectedOptions[0]&&$('#rehouse').selectedOptions[0].disabled)$('#rehouse').value=''};const f2Lab=()=>{const v=$('#retype').value,on=v==='F2'||(v!=='SH'&&$('#ref2').checked);$('#rebd span').textContent=on?'層板位置':'軟木板';$('#rehint').textContent=on?'民宿背景：黃色框拉到空牆上，就是放層板的地方（框高一點會排 2 排）；藍線是毛孩可以走的地板最上緣':'拉黃色框對準軟木板（右下角圓點調大小）；藍線是毛孩可以走的地板最上緣'};   // v2.96
   $('#ref2').onchange=()=>{f2Opts();f2Lab()};f2Opts();f2Lab();$('#retype').addEventListener('change',f2Lab);
   const box=$('#redit'),bd=$('#rebd'),fl=$('#refl'),W=848,H=1264;
@@ -2910,7 +3069,7 @@ function roomEditor(o){const E=o?JSON.parse(JSON.stringify(o)):{name:'',r:'N',bo
       const res=await adminCall('adminRoomSave',{room:{id:o?o.id:'',name,r,img:url,board:E.board,floor:E.floor,off:$('#reoff')?$('#reoff').checked:false,f2:r==='F2'||(r!=='SH'&&$('#ref2').checked),p:r==='SH'||r==='F2'?Math.max(0,Math.round(+$('#reprice').value||0)):'',houseId:r==='CU'?($('#rehouse').value||E.houseId||''):''}});
       const L=DB.rooms=DB.rooms||[],i=L.findIndex(x=>x.id===res.id);if(i>=0)L[i]=res;else L.push(res);applyRooms();
       const to=r==='CU'&&$('#rehouse').value;if(to&&to!==(o&&o.houseId)){b.textContent='送給那一家…';try{await adminCall('adminGiftHouse',{houseId:to,room:res.id,roomName:name})}catch(x){toast(x.message)}}
-      toast(o?'背景改好了':'新背景上架了 🖼️'+(to?'，也送給那一家了':''));adminSheet()}catch(x){$('#reerr').textContent=x.message;b.disabled=false;b.textContent=o?'儲存':'上傳'}}}
+      toast(o?'房間改好了':'新房間上架了 🖼️'+(to?'，也送給那一家了':''));rmBack()}catch(x){$('#reerr').textContent=x.message;b.disabled=false;b.textContent=o?'儲存':'上傳'}}}
 // ---------- 房子款式 ----------
 function styleEditor(o){let imgs=null;
   openModal(`<h3>🏠 ${o?'編輯房子':'上傳新房子'}</h3>
@@ -2995,7 +3154,7 @@ function adminIsleSec(d){const H=(d.houses||[]).filter(h=>!isSpecialH(h)),P=d.pl
   const ago2=t=>!t?'很久以前':(()=>{const d2=Math.floor((now-t)/86400e3);return d2<1?'今天':d2+' 天前'})();
   return `<div class="sec adm"><h4>🏝️ 島上的家<span>空房子 ${freeMain.length}・還沒自己選 ${nR3}・外島 ${H.filter(isOutH).length}</span></h4><p class="lead" style="font-size:12px">照「全家最後一次上線」排，最久沒來的在最上面。按「搬去外島」：那家搬到外島冬眠（毛孩不會餓、不長便便、小偷不去），空出來的房子會住進 NPC。他回來玩時可以自己選房子搬回小島。</p>
     <div class="islelist">${L.map(({h,s,M})=>{const nd=need3(h),oi=isOutH(h),out=!is3(h.slot);return `<div class="frow"><span><b>${esc(h.name)}</b>${oi?' <i class="islet">在外島</i>':out?' <i class="islet">沒位置</i>':nd?' <i class="islet">還沒自己選</i>':''}<small style="display:block;color:var(--soft)">${M.length} 人・最後上線：${ago2(s)}</small></span><span style="display:flex;gap:4px;flex-shrink:0">${oi?'':`<button data-iout="${h.id}">搬去外島</button>`}<button data-imain="${h.id}">${oi?'搬回小島':nd?'幫他選':'換房子'}</button></span></div>`}).join('')}</div></div>`}
-function adminIsleBind(d){const S=$('#sheet'),H=(d.houses||[]).filter(h=>!isSpecialH(h)),used=()=>new Set(H.map(h=>+h.slot));
+function adminIsleBind(d){const S=$('#admsh'),H=(d.houses||[]).filter(h=>!isSpecialH(h)),used=()=>new Set(H.map(h=>+h.slot));
   const mv=async(id,slot,btn,msg)=>{btn.disabled=true;try{await adminCall('adminMoveHouse',{houseId:id,slot});const h=H.find(x=>x.id===id);if(h)h.slot=slot;const hh=house(id);if(hh)hh.slot=slot;toast(msg);sync(true);adminSheet();return true}catch(e){btn.disabled=false;toast(e.message)}};
   S.querySelectorAll('[data-iout]').forEach(b=>b.onclick=async()=>{const h=H.find(x=>x.id===b.dataset.iout);if(!armBtn(b,'再按一次'))return;b.disabled=true;   // v6.35：搬去外島（後端 v114）
     try{const r=await adminCall('adminMoveHouse',{houseId:h.id,out:1});h.slot=r.slot;const hh=house(h.id);if(hh){hh.slot=r.slot;hh.r3=0}toast(`「${h.name}」搬到外島了`);sync(true);adminSheet()}catch(e){b.disabled=false;toast(e.message)}});
@@ -5225,7 +5384,7 @@ const RP0={};function applyRoomPos(P){if(!P||typeof P!=='object')return;wshApply
   if(o.board)BOARDS[id]=o.board;if(o.floor&&o.floor.t)RFLOOR[id]=Object.assign({},RFLOOR[id]||{},{y0:o.floor.y0,t:o.floor.t,b:(RFLOOR[id]&&RFLOOR[id].b)||[0,848]})});DB.roompos=P}
 function builtinRooms(){const S=new Set(['basic1','basic2','basic3','shop2'].concat(typeof CARDS!=='undefined'?CARDS.map(c=>c.id):[]).concat(typeof F2SHOP!=='undefined'?F2SHOP.map(x=>x.id):[]));
   return [...S].filter(id=>!(typeof customRoom==='function'&&customRoom(id))).map(id=>({id,n:(typeof F2SHOP!=='undefined'&&(F2SHOP.find(x=>x.id===id)||{}).n)||(ROOMS.find(r=>r[0]===id)||[])[1]||(id==='shop2'?'毛二街':cardById(id).name),img:roomImg(id),f2:/^f2shop_/.test(id)}))}
-function roomPosPick(){const L=builtinRooms(),P=DB.roompos||{};
+function roomPosPick(){if(RM.on!==undefined)return roomMgr(RM.t||'scene',1);const L=builtinRooms(),P=DB.roompos||{};
   openModal(`<h3>📐 調整內建背景</h3><div class="row2"><button class="primary" id="rpwsh">🪵 調整層板上的東西</button><button class="primary" id="rpnb">📌 豪宅佈告欄便條</button></div><p class="lead" style="font-size:12px">點一張背景，拉黃色框（${'佈告欄／民宿是層板'}）和藍線（地板最上緣，玩具能放的範圍）</p>
     <div class="upgrid">${L.map(r=>`<button class="upit" data-rp="${r.id}"><img src="${r.img}" alt="" loading="lazy"><b>${esc(r.n)}</b><small>${r.f2?'民宿':'一樓'}${P[r.id]?'・調過':''}</small></button>`).join('')}</div><div class="row2"><button id="rpback">← 後台</button></div>`);
   $('#rpback').onclick=adminSheet;$('#rpwsh').onclick=wshPick;$('#rpnb').onclick=nbPick;$('#sheet').querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>roomPosEdit(L.find(r=>r.id===b.dataset.rp)))}
@@ -6210,7 +6369,7 @@ function openCenter(){sfx&&sfx('tap');try{if(DB.notice&&DB.notice.at)localStorag
   try{call('ping',{playerId:DB.me&&DB.me.id,where:'center'},true).catch(()=>{})}catch(e){}}
 // v6.78：工讀生／店員走路時換成走路圖（4 張循環），站住換回站姿（島民中心、毛毛商店、毛宅裝潢共用）
 function staffFrameTick(){document.querySelectorAll('.centerv .staff[data-wk]').forEach(el=>{const im=el.querySelector(':scope>img'),sd=el.dataset.stand;if(!im||!sd||el.dataset.wave)return;
-  if(el.classList.contains('walking')){el._wf=((el._wf||0)%4)+1;const u=`${el.dataset.wk}_walk${el._wf}.webp`;if(im.getAttribute('src')!==u)im.src=u}
+  if(el.classList.contains('walking')){el._wf=((el._wf||0)%4)+1;const wk=el.dataset.wk,u=wk.startsWith('strip:')?((stripFr(wk.slice(6))||[])[el._wf-1]||sd):`${wk}_walk${el._wf}.webp`;if(im.getAttribute('src')!==u)im.src=u}
   else if(im.getAttribute('src')!==sd)im.src=sd})}
 setInterval(()=>{if(!document.hidden)staffFrameTick()},166);
 // v6.78：毛毛商店、毛宅裝潢＝跟島民中心一樣的場景：點櫃檯開商店選單，店員會走動，右滑回小島
@@ -6450,7 +6609,7 @@ function facPick(){const pl=FDE.pl,wide=!!FACS[pl].wide&&window.MH,have=new Set(
 // ---- 👔 員工＝NPC（v8.17：島民當店長、頭銜、授權佈置都取消）：島主可以改名字、角色圖、會說的話。存後端 v132 facStaff（meta facstaff）----
 const NPC0={shop:[{id:'mgr',name:'阿蚪店長',img:'assets/shop2/npc_mgr_stand.webp',img2:'assets/shop2/npc_mgr_sitc.webp',wk:'assets/shop2/npc_mgr',about:''},{id:'clerk',name:'皮炎店員',img:'assets/shop2/npc_clerk_stand.webp',img2:'assets/shop2/npc_clerk_sitc.webp',wk:'assets/shop2/npc_clerk',about:''},{id:'veg',name:'菜叔',img:'assets/shop2/npc_veg_stand.webp',img2:'assets/shop2/npc_veg_sitc.webp',wk:'assets/shop2/npc_veg',about:''}],
   center:CENTER_STAFF0,pshop:[{id:'miffy',name:'Miffy',img:'assets/shop2/npc_pclerk_stand.webp',img2:'assets/shop2/npc_pclerk_sitc.webp',wk:'assets/shop2/npc_pclerk',about:''}],deco:[{id:'jessica',name:'Jessica',img:'assets/shop2/npc_dclerk_stand.webp',img2:'assets/shop2/npc_dclerk_sitc.webp',wk:'assets/shop2/npc_dclerk',about:''}]};
-function npcList(pl){const S=(DB.facStaff||{})[pl]||(pl==='center'&&DB.center&&DB.center.staff)||[],mk=(b,o)=>o?Object.assign({},b,{id:o.id||b.id,name:o.name||b.name,about:o.about||''},o.img&&o.img!==b.img?{img:o.img,img2:o.img2||o.img,wk:''}:{}):b;
+function npcList(pl){const S=(DB.facStaff||{})[pl]||(pl==='center'&&DB.center&&DB.center.staff)||[],mk=(b,o)=>o?Object.assign({},b,{id:o.id||b.id,name:o.name||b.name,about:o.about||''},o.img&&o.img!==b.img?npcCus(o):{}):b;
   if(pl==='center')return S.length?S.slice(0,CENTER_STAFF_MAX).map(o=>mk(CENTER_STAFF0[0],o)):CENTER_STAFF0;return NPC0[pl].map(b=>mk(b,S.find(o=>o.id===b.id)))}
 const npcLines=(s,def)=>{const own=String(s.about||'').split('\n').map(x=>x.trim()).filter(Boolean),L=own.length&&Math.random()<.6?own:def;return L[Math.floor(Math.random()*L.length)]};
 function npcRedraw(pl){if(pl==='center'&&$('#centerv')&&$('#centerv').dataset.fac==='center')renderCenterStaff();else if(home&&home.fac===pl){if(pl==='shop')facLayDraw();else{const el=cEls[0],s=npcList(pl)[0];if(el){el.dataset.stand=s.img;s.wk?el.dataset.wk=s.wk:delete el.dataset.wk;el.querySelector('img').src=s.img;el.querySelector('.snm').textContent=s.name}}}}
@@ -6458,19 +6617,23 @@ function npcSheet(pl){if(!adminPw())return;const L=npcList(pl),ct=pl==='center';
   ${L.map((s,i)=>`<div class="frow"><span><img src="${esc(s.img)}" alt="" style="width:40px;height:48px;object-fit:contain;vertical-align:middle"> <b>${esc(s.name)}</b></span><span><button class="mini" data-np="${i}">編輯</button>${ct&&L.length>1?` <button class="mini" data-nx="${i}">移除</button>`:''}</span></div>`).join('')}
   <div class="row2">${ct&&L.length<CENTER_STAFF_MAX?'<button id="npadd">＋ 新增</button>':''}<button data-close class="primary">關閉</button></div>`);
   const S=$('#sheet');S.querySelectorAll('[data-np]').forEach(b=>b.onclick=()=>npcForm(pl,+b.dataset.np));S.querySelectorAll('[data-nx]').forEach(b=>b.onclick=async e=>{if(!armBtn(e.currentTarget,'確定移除？'))return;if(await npcSave(pl,L.filter((x,j)=>j!==+b.dataset.nx)))npcSheet(pl)});if($('#npadd'))$('#npadd').onclick=()=>npcForm(pl,-1)}
-async function npcSave(pl,L){if(DB.facStaff===undefined&&ONLINE){toast('要先更新後端 v132 才能改員工');return false}try{const r=await adminCall('facStaff',{place:pl,staff:L.map(s=>({id:s.id,name:s.name,img:s.img,img2:s.img2,about:s.about}))});DB.facStaff=r.facStaff;npcRedraw(pl);toast('員工存好了');return true}catch(e){toast(e.message);return false}}
+async function npcSave(pl,L){if(DB.facStaff===undefined&&ONLINE){toast('要先更新後端 v132 才能改員工');return false}try{const r=await adminCall('facStaff',{place:pl,staff:L.map(s=>({id:s.id,name:s.name,img:s.img,img2:s.raw2||s.img2,about:s.about}))});DB.facStaff=r.facStaff;npcRedraw(pl);toast('員工存好了');return true}catch(e){toast(e.message);return false}}
 const PROMPT_NPC='可愛的 3D 黏土風 Q 版店員角色，［寫你想要的樣子，例如：穿黃色背心、掛名牌的小豬］，全身從頭到腳都入鏡、正面站立、頭大身體小，直式 1:2，純綠色背景 #00FF00 整片均勻，不要地板、不要影子、不要文字，身上不要有綠色';
 function npcForm(pl,i){const L=npcList(pl).map(x=>Object.assign({},x)),isNew=i<0,D0=pl==='center'?CENTER_STAFF0[0]:NPC0[pl][i],st=isNew?{id:'c'+uid().slice(0,6),name:'',img:D0.img,img2:D0.img2,about:''}:L[i];
   const pv=(k,t)=>`<div class="photo" style="margin-top:8px"><div class="pv check" id="npp${k}"><img src="${esc(k===1?st.img:st.img2||st.img)}" alt=""></div><div class="info" id="npi${k}">${t}<div class="btns"><label>⬆️ 上傳<input type="file" accept="image/*" id="npf${k}" hidden></label></div></div></div>`;
   openModal(`<h3>${isNew?'＋ 新增員工':'✏️ 編輯 '+esc(st.name)}</h3>${fld('npn','名字',`<input id="npn" maxlength="8" value="${esc(st.name)}">`)}
     ${fld('npa','會說的話',`<textarea id="npa" rows="3" maxlength="90" placeholder="一行一句，最多 3 句">${esc(st.about||'')}</textarea>`,'沒填的話會說預設的招呼語')}
-    <div class="field"><div class="flabel">角色圖（綠底圖，會自動去背）</div><details><summary>看畫圖指令</summary><div class="prompt">${esc(PROMPT_NPC)}</div></details>${pv(1,'站著的圖')}${pv(2,'打招呼的圖（點他的時候換這張，選填）')}<div class="row2"><button id="npdef">↺ 換回原本的圖</button></div></div>
+    <div class="field"><div class="flabel">角色圖（一張畫 6 格：走路 4、站著、坐著打招呼）</div><details><summary>看畫圖指令（自己在［］裡補長相、穿著）</summary><div class="cpbox">${esc(PROMPT_NPC6)}</div><div class="row2"><button id="npcp">📋 複製指令</button></div></details>
+      <div class="s6pv" id="np6">${(st.raw2?(stripFr(st.raw2)||[st.img]):[st.img,st.img2||st.img]).map(u=>`<img src="${esc(u)}" alt="">`).join('')}</div>
+      <label class="mimg" style="display:block;text-align:center"><input type="file" accept="image/*" id="np6f" hidden><span id="np6l">⬆️ 上傳 6 格圖（綠底會自動去背、自動切開）</span></label><div class="row2"><button id="npdef">↺ 換回原本的圖</button></div></div>
     <div class="err" id="nperr"></div><div class="row2 sticky"><button id="npback">返回</button><button class="primary" id="npok">儲存</button></div>`);
   $('#npback').onclick=()=>npcSheet(pl);
   const up=k=>async e=>{const f=e.target.files[0];if(!f)return;const info=$('#npi'+k).firstChild;info.textContent='處理中…';try{const r=await makeBody(f);st[k===1?'img':'img2']=r.url;if(k===1&&st.img2===D0.img2){st.img2='';$('#npp2').innerHTML=`<img src="${r.url}" alt="">`}$('#npp'+k).innerHTML=`<img src="${r.url}" alt="">`;info.textContent=r.mode==='green'?'已去掉綠色背景':r.mode==='alpha'?'透明背景':'這好像不是綠底圖，會帶著一塊方框'}catch(x){info.textContent='這張圖讀不了，換一張試試'}};
-  $('#npf1').onchange=up(1);$('#npf2').onchange=up(2);$('#npdef').onclick=()=>{st.img=D0.img;st.img2=D0.img2;$('#npp1').innerHTML=`<img src="${st.img}" alt="">`;$('#npp2').innerHTML=`<img src="${st.img2}" alt="">`};
+  $('#npcp').onclick=()=>cpTxt(PROMPT_NPC6);
+  $('#np6f').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#np6l').textContent='切圖中…';try{const r=await npc6Cut(f);st.img=r.stand;st.img2=r.strip;st.s6=1;delete st.raw2;$('#np6').innerHTML=r.pv.map(u=>`<img src="${u}" alt="">`).join('');$('#np6l').textContent='⬆️ 換一張'}catch(x){$('#np6l').textContent=(x.message||'這張圖切不出來')+'，換一張試試'}};
+  $('#npdef').onclick=()=>{st.img=D0.img;st.img2=D0.img2;st.s6=0;delete st.raw2;$('#np6').innerHTML=[st.img,st.img2].map(u=>`<img src="${esc(u)}" alt="">`).join('')};
   $('#npok').onclick=async e=>{const name=$('#npn').value.trim();if(!name)return $('#nperr').textContent='幫他取個名字';const b=e.target;b.disabled=true;
-    try{st.name=name;st.about=$('#npa').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,3).join('\n');if(ONLINE)for(const k of ['img','img2'])if(String(st[k]||'').startsWith('data:')){b.textContent='上傳圖片…';st[k]=(await call('upload',Object.assign(cred(),{dataUrl:st[k]}))).url}
+    try{st.name=name;if(st.raw2)st.img2=st.raw2;st.about=$('#npa').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,3).join('\n');if(ONLINE)for(const k of ['img','img2'])if(String(st[k]||'').startsWith('data:')){b.textContent='上傳圖片…';st[k]=(await call('upload',Object.assign(cred(),{dataUrl:st[k]}))).url+(k==='img2'&&st.s6?'#s6':'')}
       if(await npcSave(pl,isNew?L.concat([st]):L.map((x,j)=>j===i?st:x)))return npcSheet(pl)}catch(x){$('#nperr').textContent=x.message}b.disabled=false;b.textContent='儲存'}}
 // ---- 🛍️ 毛二街（新店裝）：場景圖 1500×1024；櫃檯、攤位、三位員工都是佈置清單裡的東西（後端 shopLay）----
 const SHOP_IMGS={counter:'assets/shop2/shop_counter.webp',bb:'assets/shop2/shop_blindbox.webp',cons:'assets/shop2/shop_consign.webp',clr:'assets/shop2/shop_clearance.webp',mao2:'assets/shop2/shop_mao2.webp',veg:'assets/shop2/shop_veg.webp'};
@@ -10077,30 +10240,36 @@ function adminGiftStatus(){const L=[];DB.houses.forEach(h=>(h.gifts||[]).filter(
   L.push(`<div class="frow"><span>${esc(h.name)}<small>${esc(giftDesc(g))}${g.at?'・'+ago(+g.at):''}${wait.length?'・還沒拆：'+wait.map(esc).join('、'):''}</small></span><span><b>已拆 ${Math.min(op.length,mem.length||op.length)}/${mem.length||'?'} 人</b></span></div>`)}));
   return L.length?`<div class="sec adm"><h4>🎁 島主禮物狀態<span>有人拆過，訪客就看不到；拆過一週會自動收掉</span></h4>${L.join('')}</div>`:''}
 async function adminSheet(){
-  if(!DB.me)return toast('先取個暱稱再來');
+  if(!DB.me)return toast('先取個暱稱再來');RM.on=0;
   if(!adminPw()){openModal(`<h3>👑 島主登入</h3>${fld('apw','島主密碼','<input id="apw" type="password" autocomplete="off">')}<div class="err" id="aerr"></div><div class="row2"><button data-close>取消</button><button class="primary" id="ago">登入</button></div>`);
     $('#ago').onclick=async()=>{try{localStorage.setItem('mhd_admin',$('#apw').value)}catch(e){}try{await adminCall('adminLogin');adminSheet()}catch(e){try{localStorage.removeItem('mhd_admin')}catch(x){}$('#aerr').textContent=e.message}};return}
+  if(!$('#modal').classList.contains('hidden'))closeModal();   // v8.29：從子頁回來＝關掉子頁，後台還在原本捲到的地方
   // v1.88：有上次的資料就先秒開，再在背後更新（有變才重畫）
   if(ADM_D&&ADM_D._by===DB.me.id){adminRender(ADM_D);adminRefresh();return}
   let d;try{d=await adminCall('adminLogin')}catch(e){if(/密碼/.test(e.message)){try{localStorage.removeItem('mhd_admin')}catch(x){}}return toast(e.message)}
   d._by=DB.me.id;ADM_D=d;ADM_AT=Date.now();adminRender(d)}
 let ADM_AT=0,ADM_TOK=0;
-const adminOpen=()=>!$('#modal').classList.contains('hidden')&&/島主後台/.test(($('#sheet h3')||{}).textContent||'');
+const adminOpen=()=>$('#admv').classList.contains('on');
+// v8.29：後台改成獨立一頁（#admv），不放在一般彈窗裡：別的通知跳出來不會把後台蓋掉、點外面不會關掉；子頁（彈窗）關掉就回到後台原本捲到的位置
+let ADM_ST=0;
+function admShow(html){const v=$('#admv'),sh=$('#admsh'),st=v.classList.contains('on')?sh.scrollTop:ADM_ST;sh.innerHTML=html;v.classList.add('on');sh.scrollTop=st;ADM_ST=st}
+function admClose(){ADM_ST=0;$('#admv').classList.remove('on');$('#admsh').innerHTML=''}
+$('#admsh').addEventListener('scroll',()=>{ADM_ST=$('#admsh').scrollTop},{passive:true});
+$('#admv').addEventListener('click',e=>{if(e.target.closest('[data-close]'))admClose()});
 async function adminRefresh(){const tok=++ADM_TOK;let d;try{d=await call('adminLogin',{adminPw:adminPw(),playerId:DB.me&&DB.me.id},true)}catch(e){return}
   if(tok!==ADM_TOK)return;d._by=DB.me.id;const same=JSON.stringify(d)===JSON.stringify(ADM_D);ADM_D=d;ADM_AT=Date.now();if(same||!adminOpen())return;
-  const ae=document.activeElement;if(ae&&$('#sheet').contains(ae)&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)&&ae.value)return;   // 正在打字就不重畫
-  keepScroll(()=>adminRender(d))}
+  const ae=document.activeElement;if(ae&&$('#admsh').contains(ae)&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)&&ae.value)return;   // 正在打字就不重畫
+  adminRender(d)}
 function adminRender(d){
   DB.adminId=DB.me.id;
   const hs=d.houses.map(h=>`<option value="${h.id}">${esc(h.name)}</option>`).join(''),its=Object.entries(ITEMS).map(([id,i])=>`<option value="${id}">${i.emo} ${esc(i.name)}</option>`).join('');
-  openModal(`<h3>👑 島主後台</h3>
+  admShow(`<button class="xclose" data-close aria-label="關閉">✕</button><h3>👑 島主後台</h3>
   <div class="row2" style="margin-bottom:8px"><button class="primary mbtn" id="amail"><img class="mic" src="assets/icon_mail.webp?v=622" alt="">島民來信</button></div><div class="mlist" id="amprev"></div>
   <div class="sec adm"><h4>🔑 邀請碼<span>${(d.invites||[]).filter(x=>!x.usedBy&&!x.void).length} 組可用</span></h4><p class="lead">每組只能用一次，給要蓋房子的朋友</p>
     <div class="row2"><input id="ainn" maxlength="20" placeholder="備註（例如：給小明）"><button id="ainb">產生 1 組</button></div>
     <div class="invl">${(d.invites||[]).slice(0,30).map(x=>`<div class="frow"><span><b class="code">${esc(x.code)}</b><small>${x.usedBy?`已被 ${esc(x.usedNick||'')} 使用`:x.void?'已作廢':'未使用'}${x.note?'・'+esc(x.note):''}</small></span>${!x.usedBy&&!x.void?`<span><button class="mini" data-icp="${esc(x.code)}">複製</button> <button class="mini" data-ivd="${esc(x.code)}">作廢</button></span>`:''}</div>`).join('')||'<div class="locked">還沒有邀請碼</div>'}</div></div>
   <div class="sec adm"><h4>📣 公告<span>${d.notice&&d.notice.t?(+d.notice.until?(Date.now()<+d.notice.until?'還會貼 '+noticeLeft(d.notice):'已到期'):'一直顯示'):'沒有公告'}</span></h4><p class="lead">會貼在島民中心的公告欄、通知、跑馬燈；到期自動撤下</p><input id="an" maxlength="60" placeholder="寫公告內容" value="${esc(d.notice&&d.notice.t&&!(+d.notice.until&&Date.now()>+d.notice.until)?d.notice.t:'')}">
     <div class="row2" style="margin-top:6px"><select id="andays"><option value="1">貼 1 天</option><option value="3" selected>貼 3 天</option><option value="7">貼 7 天</option><option value="0">一直顯示</option></select></div><label class="chk"><input type="checkbox" id="anp"> 📲 同時推播給大家</label><div class="row2"><button id="anb" class="primary">貼上公告</button>${d.notice&&d.notice.t?'<button id="anx" class="danger">撤下公告</button>':''}</div></div>
-  <div class="sec adm"><h4>✨ 雙倍日</h4><p class="lead">今天${d.dbl===todayTW()?'<b>是</b>':'不是'}雙倍日（金幣、愛心值、撿到的錢都 ×2，到半夜 12 點結束）</p><div class="row2"><button id="adb">${d.dbl===todayTW()?'關掉雙倍日':'今天開雙倍日'}</button></div></div>
   <div class="sec adm"><h4>💰 撒錢</h4><p class="lead">島上現在有 ${d.drops} 個錢袋還沒被撿</p>
     <div class="row2"><select id="arh"><option value="">隨機幾家</option>${hs}</select><input id="arn" type="number" min="1" max="10" value="3" style="max-width:80px" aria-label="幾袋"></div>
     <div class="row2"><input id="ara" type="number" min="0" max="999" placeholder="每袋金額（空白＝隨機）"><button id="arb">撒下去</button></div></div>
@@ -10125,7 +10294,7 @@ function adminRender(d){
   <div class="sec adm"><h4>🙋 玩家列表<span>${d.players.length} 人・🔔 ${d.players.filter(p=>p.pushSt==='on').length} 人有開通知・全島 🪙${d.players.reduce((a,p)=>a+(+p.coins||0),0).toLocaleString()}</span></h4><p class="lead">照金幣多到少排，點 ⚙️ 可以改金幣、轉移碼<br>🔔 收得到通知・🔕 沒開・📲 還沒加主畫面・❔ 還沒更新到新版</p><div class="plist">${d.players.slice().sort((a,b)=>(+b.coins||0)-(+a.coins||0)).map(p=>`<div class="frow"><span>${pushIc(p)}${esc(p.nick)}<small>${p.house?esc(p.house):'沒有家'}・Lv.${p.lv}・🪙${p.coins}${p.createdAt?'・'+new Date(p.createdAt).toLocaleDateString('zh-TW',{month:'numeric',day:'numeric'})+' 加入':''}</small></span><span>${p.house?'':`<button class="mini danger" data-dpl="${p.id}">刪除</button> `}<button class="mini" data-code="${esc(p.code)}">${esc(p.code)||'—'}</button> <button class="mini" data-apl="${p.id}" aria-label="管理">⚙️</button></span></div>`).join('')}</div><p class="lead">點轉移碼可以複製，傳給換手機的朋友</p></div>
   ${adminGiftStatus()}
   <div class="row2"><button id="aout">登出島主</button><button data-close class="primary">關閉</button></div>`);
-  const S=$('#sheet'),ok=m=>{toast(m);sync(true)};
+  const S=$('#admsh'),ok=m=>{toast(m);sync(true)};
   adminXmasBind();adminUploadBind(d);
   $('#amail').onclick=adminMailSheet;
   call('adminMailList',{adminPw:adminPw(),playerId:DB.me&&DB.me.id},true).then(L=>{if(!Array.isArray(L)||!$('#amail'))return;const un=L.filter(m=>!m.read);if(!un.length)return;
@@ -10135,7 +10304,6 @@ function adminRender(d){
     box.querySelectorAll('[data-pmid]').forEach(b=>b.onclick=()=>adminMailOne(L.find(m=>m.id===b.dataset.pmid)))}).catch(()=>{});
   $('#anb').onclick=async()=>{const t=$('#an').value.trim();if(!t)return toast('先寫公告內容');const days=+$('#andays').value;try{await adminCall('adminNotice',{text:t,days,push:!!($('#anp')&&$('#anp').checked)});const at=Date.now();DB.notice={t,at,until:days?at+days*864e5:0};fi=0;tickerShow();ok('公告貼上了 📣');adminSheet()}catch(e){toast(e.message)}};
   if($('#anx'))$('#anx').onclick=async e=>{if(!armBtn(e.currentTarget,'確定撤下？'))return;try{await adminCall('adminNotice',{text:''});DB.notice=null;fi=0;tickerShow();ok('公告撤下了');adminSheet()}catch(x){toast(x.message)}};
-  $('#adb').onclick=async()=>{const on=d.dbl!==todayTW();try{await adminCall('adminDouble',{on});DB.dbl=on?todayTW():'';updHud();ok(on?'今天是雙倍日了 ✨':'雙倍日關掉了');adminSheet()}catch(e){toast(e.message)}};
   $('#arb').onclick=async()=>{try{await adminCall('adminRain',{houseId:$('#arh').value,n:+$('#arn').value||1,amt:+$('#ara').value||0});ok('撒好了，等大家去撿 💰');adminSheet()}catch(e){toast(e.message)}};
   const OWN=d.owned||DB.owned||{},roomOpts=()=>{const own=new Set(OWN[$('#agp').value]||[]),L=CARDS.filter(c=>!c.limitedOnly),A=L.filter(c=>!own.has(c.id));$('#agr').innerHTML=`<option value="">🏠（不送房間）</option>`+A.map(c=>`<option value="${c.id}">${esc(c.name)}${c.r==='H'?'（隱藏版）':''}</option>`).join('');$('#agrh').textContent=A.length?`這個家已經有 ${L.length-A.length} / ${L.length} 間，清單只列還沒有的`:'這個家所有房間都有了'};
   const roomOpts0=roomOpts,roomOptsX=()=>{roomOpts0();if($('#agp').value==='__all__')$('#agrh').textContent='全島模式：已經有這間房間的家會自動跳過'};roomOptsX();$('#agp').onchange=roomOptsX;
@@ -10153,7 +10321,7 @@ function adminRender(d){
   const ahk=()=>{const x=(d.houses||[]).find(y=>y.id===$('#ahh').value);$('#ahkey').textContent=x?`🔑 「${x.name}」的家庭鑰匙碼：${x.key||'（還沒產生）'}`:''};$('#ahh').addEventListener('change',ahk);ahk();
   $('#ahpb').onclick=async()=>{const v=normKey($('#ahp').value);if(!keyValid(v))return toast('要 6 個英文或數字，英文和數字都要有');try{await adminCall('adminResetPw',{houseId:$('#ahh').value,key:v});const x=(d.houses||[]).find(y=>y.id===$('#ahh').value);if(x)x.key=v;ahk();toast('鑰匙碼改好了，記得告訴他們家 🔑')}catch(e){toast(e.message)}};
   adminIsleBind(d);
-  $('#ahrb').onclick=async()=>{const h=house($('#ahh').value);if(!h||!window.confirm(`確定要把「${h.name}」收回成空地嗎？毛孩和紀錄都會刪掉，不能復原。`))return;try{await adminCall('adminRemoveHouse',{houseId:h.id});closeModal();ok('收回了')}catch(e){toast(e.message)}};
+  $('#ahrb').onclick=async()=>{const h=house($('#ahh').value);if(!h||!window.confirm(`確定要把「${h.name}」收回成空地嗎？毛孩和紀錄都會刪掉，不能復原。`))return;try{await adminCall('adminRemoveHouse',{houseId:h.id});ok('收回了');adminSheet()}catch(e){toast(e.message)}};
   $('#ainb').onclick=async()=>{try{const r=await adminCall('adminInviteNew',{n:1,note:$('#ainn').value.trim()});const c=r&&r[0];try{await navigator.clipboard.writeText(c)}catch(e){}toast(`邀請碼 ${c} 已複製 🔑`);adminSheet()}catch(e){toast(e.message)}};
   S.querySelectorAll('[data-icp]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.icp);toast('已複製 '+b.dataset.icp)}catch(e){toast(b.dataset.icp)}});
   S.querySelectorAll('[data-ivd]').forEach(b=>b.onclick=async()=>{if(!armBtn(b,'確定？'))return;try{await adminCall('adminInviteVoid',{code:b.dataset.ivd});toast('作廢了');adminSheet()}catch(e){toast(e.message)}});
@@ -10165,7 +10333,7 @@ function adminRender(d){
   letRooms();$('#alto').onchange=letRooms;
   $('#alsend').onclick=async()=>{const o={to:$('#alto').value,title:$('#alt').value.trim(),body:$('#alb').value.trim(),coins:+$('#alc').value||0,tickets:+$('#alk').value||0,item:$('#ali').value,n:+$('#aln').value||0,room:$('#alr').value};if(o.room)o.roomName=cardById(o.room).name;
     if(!o.title)return toast('信要有標題喔');try{await adminCall('adminLetter',o);toast(o.to==='*'?'信寄給全部島民了 ✉️':o.to.startsWith('h:')?'信寄給全家了 ✉️':'信寄出了 ✉️');['alt','alb','alc','alk','aln'].forEach(k=>$('#'+k).value='');$('#ali').value='';if(o.room){const hid=o.to==='*'?'':o.to.startsWith('h:')?o.to.slice(2):((d.players.find(p=>p.id===o.to)||{}).houseId||'');if(hid)OWN[hid]=(OWN[hid]||[]).concat(o.room)}letRooms();sync(true)}catch(e){toast(e.message)}};
-  $('#aout').onclick=()=>{try{localStorage.removeItem('mhd_admin')}catch(e){}closeModal();toast('已登出島主')};
+  $('#aout').onclick=()=>{try{localStorage.removeItem('mhd_admin')}catch(e){}admClose();toast('已登出島主')};
 }
 
 // ================= 🔑 轉移碼：換手機找回帳號 =================
@@ -10673,10 +10841,11 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v8.28';
+const APP_VER='v8.29';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
+  if($('#admv').classList.contains('on'))return;   // v8.29：島主後台開著不要自動更新重開（會被踢出後台）
   fetch('./index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
     const m=t.match(/const APP_VER='([^']+)'/);if(!m||m[1]===APP_VER)return;
     try{if(sessionStorage.getItem('mhd_upd')===m[1])return;sessionStorage.setItem('mhd_upd',m[1])}catch(e){}
