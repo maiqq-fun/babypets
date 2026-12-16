@@ -55,6 +55,7 @@
 - [ ] 機率（發呆、坐、躺、翻肚、洗臉、翹屁屁；摸摸反應）先維持，島主觀察中（12/16）
 - [x] v8.08 毛孩自己玩玩具（12/16 島主選 A 全做、直接上線、豪宅＋一般家）：球推了滾＋追、逗貓棒／羽毛撲跳、玩偶抱著翻肚或叼到床上抱著睡、尖叫雞／發聲玩具咬一下、紙箱／隧道鑽進去露頭尾、骨頭趴著啃、掃地機器人追＋偶爾坐上面。漏食球不做。叼＝用現在的玩具圖放在嘴邊，只有貓狗會叼。
 - [x] v8.09 點「玩具」分類的小玩具（娃娃、玩偶、繩結、飛盤…）會跳一下，附近貓狗跑來叼著跑一圈再放回原位；大的（扭蛋機、搖搖馬…）只動一下、毛孩來聞聞撲撲（12/16 島主選：放回原位、大的只動一下）
+- [x] v8.11 點會互動的玩具（球、小鴨玩偶、尖叫雞、骨頭…）玩具本身也會跳＋出聲（島主 12/16：鴨鴨點了沒反應）
 - [x] v8.10 玩具音效（島主 12/16 給 4 個：掌上遊戲機、大型機台、尖叫雞、小鴨球球玩偶）。其他（撲、叼、啃、紙箱、掃地機器人、甩、地毯）還用舊聲音，島主有再補
 - [x] v8.08 地毯上打滾（12/16 島主選，豪宅＋一般家）
 - [ ] 下一階段：天花板漸層（12/16 島主問，島主也找不到指令）：12/13 另一個對話做過 v6.89 統一光影＋v6.90 上深下淺 c_gd_*，但放在分支 claude/ceiling-shade-1797196480 **沒合併上線**（現在線上是 v6.88 c_gl_* 上淺下深）。島主那串長指令在舊對話找不到，等島主重貼再對照、搬到現在版本上線。
@@ -76,6 +77,7 @@
 - [x] v7.98 島主 5 隻自動補動作
 
 ## 目前狀態（2026-11）
+- v8.11：點會玩的玩具（playKind 那些）叫到毛孩時，玩具也 tpHop 跳一下＋toySnd 聲音（地毯不跳）；沒毛孩能來、toyPlay 又沒動畫的也跳。豪宅 tapItem、一般家 renderFloor 的 onclick。
 - v8.10：玩具音效 sfx_gameh（掌上遊戲機）、sfx_arcade（大型電玩、娃娃機）、sfx_squeak（尖叫雞）、sfx_sqz（球、小鴨、玩偶），−16 LUFS mp3。`toySnd(id)` 決定點玩具的聲音（toyPlay 原本一律 tap、點小玩具 tpHop 時）；玩的時候 tsfx：squeak 用新檔、TP_SFX roll／doll→sqz。新玩具音效：加 SVOL＋assets/sfx_<名>.mp3，玩法裡的照 TP_SFX 的名字取（pounce、pick、chew、box、robot、shake、rug）就會自動用新檔。
 - v8.09：點小玩具叫貓狗來叼：index.html `tapKind(id)`＝playKind 有的照舊，其他「玩具」分類（cat toy、不是平的、不是漏食球）大的（`TBIG` 名字規則：扭蛋機／娃娃機／搖搖馬／玩具箱／球塔／套圈圈／垃圾堆／枕／機器人／小火車）＝'poke'，其他＝'carry'；`tpHop` 玩具跳一下。豪宅 tpCarry／tpPoke（tapItem 先看 tpKindT），一般家 hTpCarry／hTpPoke（hTpKindT）。carry／poke 只有點了才會，不會自己去玩；不是貓狗的來聞聞撲撲。順便修：豪宅玩完玩具 p.soc 沒清，玩完 26 秒內點玩具叫不動（改成玩完 1.5 秒）。測試 tools/mhtest/toycarry.js。
 - v8.08：毛孩自己玩玩具＋地毯打滾（豪宅 mansion.js tp* 一段、一般家 index.html hTp* 一段，玩法一樣）。共用（index.html）：`playKind(id)`＝ball／wand／doll／squeak／box／bone／robot（TPK 名單＋名字規則，漏食球不算）、地毯＝flat 且名字有毯／墊（tpKind／hTpKind）；`tpFits`（逗貓棒只有貓、骨頭只有狗、機器人貓狗）、`canCarry`（叼只有貓狗）、`carryOn/carryPos/carryOff`（玩具圖 img.tcar 放嘴邊，跟頭走）、`bxClip`（躲紙箱用 clip-path 切掉在箱子裡的部分）、音效 `tsfx`（TP_SFX：島主的新音效檔來了就加進 SVOL＋放 assets/sfx_<roll|pounce|pick|squeak|chew|box|robot|shake|rug|doll>.mp3，沒有前先用現有的）。自己玩：think／tick 閒著時 25～55 秒冷卻、45%（地毯約 1/4）；點玩具＝叫最近有空的毛孩來玩（+1 感情）。被抓起來、摸摸會中斷。測試 tools/mhtest/toyplay.js（每種各玩一次：有開始、會結束、玩具回原位）。
