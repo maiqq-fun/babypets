@@ -55,7 +55,7 @@
   - [x]（v8.33）毛宅裝潢「豪宅專區」拿掉；豪宅的「訂購裝潢」＝門、窗戶直接買；展示櫃、層板、相框到生活百貨買（有展示間的一般家直接送進展示間）
   - [x]（v8.34）分類圖示：島主補的 20 個放上（不用現有玩具當圖示），含商品分類資料夾、調整位置三角尺、解鎖
   - [x]（v8.35）全遊戲右側按鈕圖示跟字中間不要空一個洞（12/17 島主）
-  - [ ] 毛孩專區換圖示：已給島主 A～H 現有圖示比較圖，等她選（A 貓臉 cat、B 狗 dog、C 兔 rabbit、D 倉鼠 hamster、E 牽繩 leash、F 飯碗 bowl、G 梳子 comb、H 泰迪熊 toy），選好改 U_SEC、shopSheet tabs／hero、PSC.pet.btns
+  - [x]（v8.36）毛孩專區圖示換成狗狗臉 icon_dog（12/17 島主選 B；毛孩圖鑑照舊貓掌）
   - [ ] 下一階段：商店逛的版面跟在家佈置不一樣、選單大一點；要能看鋪開和搭配的樣子，避免有故障沒發現（樣品屋取消，島主覺得太麻煩）
   - [ ] 掛牆相框 pf_ 15 款讓一般家展示間也能用（島主提過，要改後端）
   - [ ] 聖誕節過完（島主還沒想好）：格紋寵物窩、沙發移到別的分類，其他聖誕裝飾、迷你聖誕樹全部下架
@@ -154,6 +154,7 @@
 - [x] v7.98 島主 5 隻自動補動作
 
 ## 目前狀態（2026-11）
+- ✅ v8.36（12/17，不用改後端）：毛孩專區圖示 paws → dog（U_SEC、shopSheet tabs／hero、PSC.pet.btns）；icon_dog.webp 左耳原本被切掉，用右耳鏡射補回。
 - ✅ v8.35（12/17，不用改後端）：右側按鈕（.famtools／.ctools／#mhv .rmenu）圖示跟字間距 7～15px → 2px（gap 0＋margin 2px，CSS 搜「v8.35」）；iconizeNode 在按鈕、標題裡也去掉圖示後面的空白。新按鈕不要再自己加 gap。
 - ✅ v8.34（12/17，不用改後端）：分類圖示 20 個（tools/caticon/cut.py → assets/icon_<snack litter cattree scratch table drawer rug mirror art mug sink fridge tv fan spa gym xmas folder ruler unlock>.webp）；`U_IC` 照 key、`U_ICN` 照名字配給島主自己開的分類，島主在後台選過的優先。
 - ✅ v8.33（12/17，不用改後端）：商店分類合併。index.html「v8.33：🧺」一段：`UC`＝[{k,n,s 大分類 p|h|s,ic 圖示檔名}]（`ucBuild(catDefs)`：島主存的舊清單＋`UX` 補的分類，同名就併過去＝`UALS`），`uMap`／`uDef` 把舊豪宅子分類（MH_SUB）換成新分類；`applyCats` 每次全部重算：it.cat＝分類、it.mho＝鎖（預設＝原本豪宅限定或掛牆／天花板 `uLock0`；展示櫃類和樓梯 `LKFIX` 永遠鎖）。存法：cats.m[id]＝'分類'（沒鎖）｜'m:分類'（鎖）｜off｜hid；cats.g＝[[key,名字]]；cats.h＝[[key,'大分類|圖示']]。新分類／新圖示：加 `UX`、`U_IC`（圖示放 assets/icon_<名>.webp），後台挑圖示清單 `CE_IC`。共用：`uKeys(大分類,分類)`、`uChips`、`toyCatBar`、`uPrice`、`uInfo`（能不能買）、`uBuy`（展示櫃類在一般家走 showDo 送進展示間）。豪宅加東西 PT＝bag|p|h|s。線上資料（島主自己開的分類）從這裡連不到，測試是用假的分類清單。
