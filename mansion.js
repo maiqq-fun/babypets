@@ -1392,7 +1392,8 @@ function downSheet(){const h=myHouse();if(!h||!on(h))return;if(!isFamily(h.id))r
       closeModal();const hm=$m('#home');if(hm&&!hm.classList.contains('hidden')&&$m('#back'))$m('#back').click();renderIsland&&renderIsland();
       const n=Object.values(back).reduce((a,b)=>a+b,0);toast(`變回一般房子了${n?`，${n} 樣家具收進背包了`:''}`)}catch(x){$m('#mhDE').textContent=x.message;btn.disabled=false;btn.classList.remove('armed');btn.textContent='確定變回一般房子'}}}
 // ---------- 📷 拍照：把畫面上看到的豪宅（兩層樓、家具、毛孩、旅客、名牌）畫成一張照片，下面加相框 ----------
-async function snap(){const v=$m('#mhview');if(!v||!M)return null;const R=v.getBoundingClientRect(),Wc=848,K=Wc/R.width,Hc=Math.round(R.height*K),PAD=28,FOOT=120;
+async function snap(o){const v=o?o.v:$m('#mhview');if(!v||!o&&!M)return null;   // v8.17：公共區域也用這個拍（o＝{v 畫面,kids 元素,name}）
+  const R=v.getBoundingClientRect(),Wc=848,K=Wc/R.width,Hc=Math.round(R.height*K),PAD=28,FOOT=120;
   const cv=document.createElement('canvas');cv.width=Wc+PAD*2;cv.height=Hc+PAD*2+FOOT;const x=cv.getContext('2d');x.fillStyle='#fffaee';x.fillRect(0,0,cv.width,cv.height);
   const FONT='"MH Round","Huninn","PingFang TC","Noto Sans TC",sans-serif';try{await Promise.race([Promise.all([document.fonts.load('500 20px "MH Round"',(v.innerText||'')+'毛很多0123456789'),document.fonts.load('700 20px "MH Round"',(v.innerText||'')+'毛很多0123456789')]),new Promise(r=>setTimeout(r,2000))])}catch(e){}
   x.save();x.beginPath();x.roundRect?x.roundRect(PAD,PAD,Wc,Hc,24):x.rect(PAD,PAD,Wc,Hc);x.clip();x.translate(PAD,PAD);x.fillStyle='#eec49a';x.fillRect(0,0,Wc,Hc);
@@ -1405,7 +1406,7 @@ async function snap(){const v=$m('#mhview');if(!v||!M)return null;const R=v.getB
   const label=(el,b,a)=>{const cs=getComputedStyle(el),t=(el.innerText||'').trim();if(!t)return;const fz=Math.max(6,Math.min(60,parseFloat(cs.fontSize)*b.w/(el.offsetWidth||1)));x.save();x.globalAlpha=a;
     const bg=cs.backgroundColor;if(bg&&bg!=='rgba(0, 0, 0, 0)'&&bg!=='transparent'){x.fillStyle=bg;x.beginPath();x.roundRect?x.roundRect(b.x,b.y,b.w,b.h,Math.min(b.h/2,14)):x.rect(b.x,b.y,b.w,b.h);x.fill()}
     x.fillStyle=cs.color||'#5a4030';x.font=`${fz}px ${FONT}`;x.textBaseline='middle';const L=[];let cur='';for(const ch of t.replace(/\s+/g,' ')){if(x.measureText(cur+ch).width>b.w*1.02&&cur){L.push(cur);cur=ch}else cur+=ch}if(cur)L.push(cur);const lh=fz*1.25,al=cs.textAlign==='right'?'right':cs.textAlign==='left'||cs.textAlign==='start'?'left':'center',tx=al==='left'?b.x:al==='right'?b.x+b.w:b.x+b.w/2;x.textAlign=al;L.forEach((s,i)=>x.fillText(s,tx,b.y+b.h/2+(i-(L.length-1)/2)*lh));x.restore()};
-  const TXT='.nm,.plab,.mjar b,.landlb,.mpet.talk .msay,.npb';
+  const TXT=(o?'.snm,.lbl,.say,.wanttl,.wantc b,':'')+'.nm,.plab,.mjar b,.landlb,.mpet.talk .msay,.npb';
   const draw=async(top)=>{const all=[top,...top.querySelectorAll('*')];for(const el of all){if(el.closest('.mpmenu'))continue;const tag=el.tagName;
       if(tag==='IMG'){if(el.closest('.ii.ic'))continue;const b=box(el);if(!vis(b))continue;const st=sty(el,top);if(!st||st.a<.05)continue;x.globalAlpha=st.a;await pic(el.currentSrc||el.src,b,st.f);x.globalAlpha=1;continue}
       const cs=el.style;if(cs&&cs.backgroundImage&&/url\(/.test(cs.backgroundImage)&&!el.classList.contains('ic')){const b=box(el);if(!vis(b))continue;const st=sty(el,top);if(!st)continue;const src=urlOf(cs.backgroundImage),mk=urlOf(cs.maskImage||cs.webkitMaskImage);x.globalAlpha=st.a;
@@ -1413,13 +1414,13 @@ async function snap(){const v=$m('#mhview');if(!v||!M)return null;const R=v.getB
       if(el.classList.contains('wv')&&!cs.backgroundImage){const b=box(el);if(!vis(b))continue;const src=urlOf(getComputedStyle(el).backgroundImage),mk=urlOf(cs.maskImage||cs.webkitMaskImage);if(src){if(mk)await masked(src,mk,b);else await pic(src,b,1,'cover')}continue}
       if(el.classList.contains('note')&&!(el.style.backgroundImage||'').includes('url(')){const b=box(el);if(vis(b)){x.fillStyle=getComputedStyle(el).backgroundColor;x.fillRect(b.x,b.y,b.w,b.h)}}
       if(el.matches(TXT)||(el.matches('.note span,.note small,.mneon'))){const b=box(el);if(!vis(b))continue;const st=sty(el,top);if(!st)continue;label(el,b,st.a)}}};
-  for(const F of [...M.F].reverse()){const kids=[...F.div.children].map((el,i)=>({el,i,z:parseInt(getComputedStyle(el).zIndex)||0})).sort((a,b)=>a.z-b.z||a.i-b.i);
+  for(const F of o?[0]:[...M.F].reverse()){const kids=(o?o.kids:[...F.div.children]).map((el,i)=>({el,i,z:parseInt(getComputedStyle(el).zIndex)||0})).sort((a,b)=>a.z-b.z||a.i-b.i);
     for(const k of kids){const el=k.el;if(el.classList.contains('glow')||el.classList.contains('zhl')||el.classList.contains('zpart'))continue;if(el.classList.contains('nt')){if(getComputedStyle(el).display!=='none'){const b=box(F.div);x.fillStyle='rgba(18,12,52,.4)';x.fillRect(b.x,b.y,b.w,b.h)}continue}
       if(el.classList.contains('stub')||el.classList.contains('slab')){const b=box(el);x.fillStyle='#e9d6b8';x.fillRect(b.x,b.y,b.w,b.h);continue}await draw(el)}}
   {const sl=$m('#mhworld .slab');if(sl){const b=box(sl);x.fillStyle='#8a6444';x.fillRect(b.x,b.y,b.w,b.h)}}
   x.restore();
   const lg=await loadImg('assets/logo.webp');if(lg){const lw=210,lh=lw*lg.naturalHeight/lg.naturalWidth;x.drawImage(lg,PAD,Hc+PAD*2+(FOOT-lh)/2-6,lw,lh)}
-  x.fillStyle='#5a4030';x.textAlign='right';x.textBaseline='alphabetic';x.font=`34px ${FONT}`;x.fillText(house(M.hid).name,Wc+PAD,Hc+PAD*2+52);
+  x.fillStyle='#5a4030';x.textAlign='right';x.textBaseline='alphabetic';x.font=`34px ${FONT}`;x.fillText(o?o.name:house(M.hid).name,Wc+PAD,Hc+PAD*2+52);
   x.fillStyle='#a08670';x.font=`22px ${FONT}`;const d=new Date(Date.now()+8*HOUR);x.fillText(`${d.getUTCFullYear()}.${d.getUTCMonth()+1}.${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2,'0')}:${String(d.getUTCMinutes()).padStart(2,'0')}　🐾 毛很多`,Wc+PAD,Hc+PAD*2+90);
   try{return cv.toDataURL('image/jpeg',.9)}catch(e){return null}}
 const mhPop=txt=>{const v=$m('#mhv');if(!v)return;const d=document.createElement('div');d.className='mfx mpop';d.innerHTML=txt;Object.assign(d.style,{left:'50%',top:'42%',fontSize:'22px',fontWeight:'700',color:'#7a4a2a',whiteSpace:'nowrap',background:'rgba(255,250,240,.92)',borderRadius:'16px',padding:'4px 12px',display:'flex',alignItems:'center',gap:'4px'});v.appendChild(d);setTimeout(()=>d.remove(),1300)};
@@ -1469,7 +1470,7 @@ function npcHome(slot,wk){wk=wk==null?npcWk():wk;const T=NPC_TH[(wk+slot*3)%NPC_
   [[0,0],[0,1],[0,2],[1,0],[1,1]].forEach(([fi,c])=>I(fi,{k:T.pd,x:c*RW+375,y:40}));
   return {th:T.n,mh:{st:0,rev:1,r,own:{},inn:{}},mi0:mi[0],mi1:mi[1]}}
 function npcLay(){M.F.forEach((F,fi)=>{try{tidyFloor(fi)}catch(e){console.warn('npcLay',e)}})}
-window.MH={xtBg:()=>{if(!M)return null;for(const F of M.F){const t=F.it.find(q=>isXt(q.k));if(t&&F.bgUrl){const W=parseFloat(F.bg.style.width)||1;return {url:F.bgUrl,fx:t.x/W}}}return null},xmMenu:()=>{try{if(M)menu()}catch(e){}},npcEdit:()=>{if(!M||!M.npcR)return;M.npcEd=1;setEdit(true)},npcHome,npcWk,NPC_TH,SUB:MH_SUB,nbNotes,nbLay,nbBox,board:()=>{try{if(M&&M.F&&M.F[0])board()}catch(e){}},subKeys,add3,has3:h=>on(h)&&((PEND[h.id]||h).mh.r||[]).length>=3,F3C:MH_F3C,walkIn,pop:mhPop,snap,on,spName,sweepAnim,farmFx,open,close,refresh,keep,comfortN,innCount,upSheet,upMiss,downSheet,renewSheet,lookImg:mhLookImg,isLook:n=>+n>=MH_STYLE0&&+n<MH_STYLE0+MH_LOOK.length,LV:MH_LV,COST:MH_COST,get cur(){return M},price,nm,img,D};
+window.MH={xtBg:()=>{if(!M)return null;for(const F of M.F){const t=F.it.find(q=>isXt(q.k));if(t&&F.bgUrl){const W=parseFloat(F.bg.style.width)||1;return {url:F.bgUrl,fx:t.x/W}}}return null},xmMenu:()=>{try{if(M)menu()}catch(e){}},npcEdit:()=>{if(!M||!M.npcR)return;M.npcEd=1;setEdit(true)},npcHome,npcWk,NPC_TH,SUB:MH_SUB,nbNotes,nbLay,nbBox,board:()=>{try{if(M&&M.F&&M.F[0])board()}catch(e){}},subKeys,add3,has3:h=>on(h)&&((PEND[h.id]||h).mh.r||[]).length>=3,F3C:MH_F3C,walkIn,pop:mhPop,snap,on,spName,sweepAnim,farmFx,open,close,refresh,keep,comfortN,innCount,upSheet,upMiss,downSheet,renewSheet,lookImg:mhLookImg,isLook:n=>+n>=MH_STYLE0&&+n<MH_STYLE0+MH_LOOK.length,LV:MH_LV,COST:MH_COST,get cur(){return M},price,nm,img,D,szOf,mountOf,ar};
 if(typeof DB!=='undefined'&&DB.catDefs&&typeof applyCatDefs==='function')applyCatDefs(DB.catDefs);
 if(typeof DB!=='undefined'&&DB.cats&&typeof applyCats==='function')applyCats(DB.cats);
 Object.assign(window.MH,{pfAdd,pfN,PF_OK});   // v7.72：一般的家也用同一套好朋友
