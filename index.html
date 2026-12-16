@@ -3595,7 +3595,7 @@ function renderFloor(){
   if(!isShopH(h)){const wb=$('#walkbtn'),bA=$('#bagA');if(wb&&wb._o!=null){wb.innerHTML=wb._o;wb._o=null;wb.onclick=walkForm}if(bA&&bA._o!=null){bA.innerHTML=bA._o;bA._o=null;bA.onclick=()=>shopSheet()}}
   (h.toys||[]).forEach(t=>{const it=ITEMS[t.item]||{},el=document.createElement('button');el.className='toy'+(t.flip?' flip':'')+(it.an?' an-'+it.an:'')+(it.flat?' flat':'');el.innerHTML=itemIcon(t.item,'toyi');el.setAttribute('aria-label',it.name||'玩具');
     if(it.sz)el.style.setProperty('--sz',it.sz);el.dataset.tid=t.id;
-    Object.assign(el.style,hp(t.x,t.y),{zIndex:it.flat?1:Math.round(t.y)-300});el.onclick=e=>{e.stopPropagation();if(placing){if(placing.toy===t){placing=null;if($('#gcancel'))$('#gcancel').remove();renderFloor();return toast('沒有移動')}toast('這格已經有家具了，換一格放吧');return}const kk=hTpKindT(t);if(kk){const sm=kk==='carry'||kk==='poke';if(sm){tpHop(el.firstElementChild,kk==='poke');const sn=toySnd(t.item);if(sn)sfx(sn)}if(!(canEdit(home.id)&&hTpCall(t,kk))&&!sm)toyPlay(el,t.item)}else{toyPlay(el,t.item);if(canEdit(home.id))hToyCall(t)}toyMenu(t)};f.appendChild(el)});
+    Object.assign(el.style,hp(t.x,t.y),{zIndex:it.flat?1:Math.round(t.y)-300});el.onclick=e=>{e.stopPropagation();if(placing){if(placing.toy===t){placing=null;if($('#gcancel'))$('#gcancel').remove();renderFloor();return toast('沒有移動')}toast('這格已經有家具了，換一格放吧');return}const kk=hTpKindT(t);if(kk){const sm=kk==='carry'||kk==='poke',go=canEdit(home.id)&&hTpCall(t,kk);if(sm||go){if(kk!=='rug')tpHop(el.firstElementChild,kk==='poke');const sn=toySnd(t.item);if(sn)sfx(sn)}else if(!toyPlay(el,t.item)&&kk!=='rug'){tpHop(el.firstElementChild);const sn=toySnd(t.item);if(sn)sfx(sn)}}else{toyPlay(el,t.item);if(canEdit(home.id))hToyCall(t)}toyMenu(t)};f.appendChild(el)});
   xtDraw(f,houseRaw(h.id)||h,1);
   const GV=(h.gifts||[]).filter(g=>giftVisible(g,h));
   (DB.drops||[]).filter(d=>d.houseId===h.id&&!PICKED.has(d.id)&&(+d.fl||1)!==2).forEach(d=>{const el=document.createElement('button');let dx=d.x,dz=Math.round(d.y)+4;GV.forEach(g=>{if(Math.abs(g.x-dx)<80&&Math.abs(g.y-d.y)<70){dx=g.x+(d.x>=g.x?90:-90);if(dx<FLOOR.x0+30||dx>FLOOR.x1-30)dx=g.x+(d.x>=g.x?-90:90);dz=Math.max(dz,Math.round(g.y)+4)}});el.className='gift coin'+(d.gold?' gold':'');el.innerHTML=`<span class="ii toyi"><img src="assets/money_bag.webp" alt="" onerror="this.remove()"><b>💰</b></span>`;el.setAttribute('aria-label',d.gold?'金色福袋':'錢袋');
@@ -10453,7 +10453,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v8.10';
+const APP_VER='v8.11';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -10475,7 +10475,7 @@ sx=t.clientX;sy=t.clientY;st=Date.now();on=true},{passive:true,capture:true});
     if($('#centerv')){if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900){const b=$('#cback');if(b)b.click()}return}
     if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900&&home&&!SHOPED&&$('#home')&&!$('#home').classList.contains('edit')){const b=$('#back');if(b)b.click()}},{passive:true,capture:true})})();
 </script>
-<script src="mansion.js?v=810">
+<script src="mansion.js?v=811">
 </script>
 </body>
 </html>
