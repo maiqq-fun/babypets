@@ -9757,7 +9757,7 @@ const tpFits=(q,k)=>k==='wand'?tpIsCat(q):k==='bone'?tpIsDog(q):k==='robot'?canC
 const TBIG=/扭蛋機|娃娃機|搖搖馬|玩具箱|球塔|套圈圈|垃圾堆|枕|機器人|小火車/;
 function tapKind(id){const k=playKind(id);if(k)return k;const it=ITEMS[id]||{},n=it.name||'';if(it.cat!=='toy'||it.flat||!n||/漏食/.test(n)||/^(n_feeder|n_puzzleball)$/.test(id))return '';return TBIG.test(n)?'poke':'carry'}
 // v8.10：點玩具的聲音（島主 12/16 給的 4 個）：掌上遊戲機 gameh、大型機台／娃娃機 arcade、尖叫雞 squeak、小鴨／球／玩偶 sqz
-function toySnd(id){const it=ITEMS[id]||{},n=it.name||'';if(/娃娃機|大型電玩|機台|街機/.test(n))return 'arcade';if(toyKind(id)==='game'&&/遊戲機/.test(n))return 'gameh';const k=playKind(id);if(k==='squeak')return 'squeak';if(k==='ball'||k==='doll'||(it.cat==='toy'&&/鴨|玩偶|娃娃$/.test(n)))return 'sqz';return ''}
+function toySnd(id){const it=ITEMS[id]||{},n=it.name||'';if(/娃娃機|大型電玩|機台|街機/.test(n))return 'arcade';if(toyKind(id)==='game'&&/遊戲機/.test(n))return 'gameh';if(toyKind(id)==='phone')return 'phone';const k=playKind(id);if(k==='squeak')return 'squeak';if(k==='ball'||k==='doll'||(it.cat==='toy'&&/鴨|玩偶|娃娃$/.test(n)))return 'sqz';return ''}
 function tpHop(fc,big){if(fc&&fc.animate)fc.animate(big?[{rotate:'0deg'},{rotate:'-5deg'},{rotate:'4deg'},{rotate:'-2deg'},{rotate:'0deg'}]:[{translate:'0 0',rotate:'0deg'},{translate:'0 -18%',rotate:'-8deg'},{translate:'0 0',rotate:'6deg'},{translate:'0 -6%',rotate:'0deg'},{translate:'0 0',rotate:'0deg'}],{duration:big?520:600})}
 // 嘴巴在身體圖裡的位置（%）：活潑版照那個姿勢找到的頭往前下一點；一般版（一張圖、朝右）放右上
 function mouthAt(q,k){const c=typeof poseOf==='function'&&q?poseOf(q):null;if(!c)return [80,44];if(k==='sleep')return [c.sh||66,58];const h=(k&&k!=='stand'&&c.hd&&c.hd[k])||c.a||[70,30],s=h[2]||1,d=(c.a&&c.a[0]<45)?-1:1;return [h[0]+d*9*s,h[1]+15*s]}
@@ -9783,7 +9783,7 @@ function toyPlay(el,id,u){const k=toyKind(id);if(!k||!el||el._tp)return false;u=
   if(k==='ball'){fc.style.transformOrigin='50% 50%';const d=Math.random()<.5?1:-1;fc.animate([{translate:'0 0',rotate:'0deg'},{translate:`${d*45}% 0`,rotate:`${d*320}deg`,offset:.45},{translate:`${-d*8}% 0`,rotate:`${-d*30}deg`,offset:.8},{translate:'0 0',rotate:'0deg'}],{duration:1500,easing:'ease-out'});done(1550);return true}
   if(k==='spk'){fc.style.transformOrigin='50% 100%';fc.animate([{scale:'1 1'},{scale:'1.07 .93'},{scale:'.95 1.08'},{scale:'1 1'}],{duration:400,iterations:6});
     for(let i=0;i<6;i++)setTimeout(()=>{const s=S(30+Math.random()*12);part('tpnote',{left:px(W*(.2+Math.random()*.6)-s/2),top:px(-s*.4),width:px(s),height:px(s),'--dx':px((Math.random()-.5)*S(60)),'--dy':px(-S(70))},1600,'<img src="assets/fx_notes.webp" alt="">')},i*380);done(2500);return true}
-  if(k==='phone'){fc.animate([{translate:'0 0',rotate:'0deg'},{translate:'-4% 0',rotate:'-4deg'},{translate:'4% 0',rotate:'4deg'},{translate:'0 0',rotate:'0deg'}],{duration:110,iterations:12});
+  if(k==='phone'){fc.animate([{translate:'0 0',rotate:'0deg'},{translate:'-4% 0',rotate:'-4deg'},{translate:'4% 0',rotate:'4deg'},{translate:'0 0',rotate:'0deg'}],{duration:110,iterations:15});
     [0,520].forEach(t=>setTimeout(()=>{[-1,1].forEach(sd=>part('tpring',{left:px(sd<0?-S(14):W-S(4)),top:px(H*.15),width:px(S(18)),height:px(H*.5),'--sd':sd},700))},t));done(1400);return true}
   if(k==='fan'||k==='ac'){if(k==='fan'){fc.style.transformOrigin='50% 100%';fc.animate([{rotate:'0deg'},{rotate:'-3deg'},{rotate:'3deg'},{rotate:'0deg'}],{duration:900,iterations:3,easing:'ease-in-out'})}else part('tpled',{left:px(W*.82),top:px(H*.62),width:px(S(7)),height:px(S(7))},2800);
     for(let i=0;i<12;i++)setTimeout(()=>{const sd=k==='ac'?0:(i%2?1:-1),w=S(40+Math.random()*22);part('tpwind'+(k==='ac'?' dn':''),{left:px(k==='ac'?W*(.15+Math.random()*.7)-w/2:sd>0?W*.75:W*.25-w),top:px(k==='ac'?H*.85:H*(.15+Math.random()*.35)),width:px(w),height:px(S(14)),'--dx':px(k==='ac'?0:sd*S(70)),'--dy':px(k==='ac'?S(55):S(-6+Math.random()*12))},1100)},i*220);done(2900);return true}
@@ -9974,7 +9974,7 @@ let lastTouchEnd=0;document.addEventListener('touchend',e=>{const n=Date.now();i
 // v2.77：音效、音樂開關除了存在這支手機，也存進帳號（DB.game.av），換手機、重裝、清掉暫存都會記得；預設還是開
 function avPref(k){try{const v=localStorage.getItem(k==='snd'?'mhd_snd':'mhd_mus');if(v!=null)return v!=='0'}catch(e){}const a=DB&&DB.game&&DB.game.av;return !(a&&a[k]===0)}
 function avSave(k,on){try{localStorage.setItem(k==='snd'?'mhd_snd':'mhd_mus',on?'1':'0')}catch(e){}if(DB&&DB.game){DB.game.av=Object.assign({},DB.game.av,{[k]:on?1:0});save()}}
-let sndOn=avPref('snd'),actx=null;const SBUF={},SRAW={},SVOL={tap:.35,coin:.6,bag:.8,levelup:.7,eat:.6,pat:.6,gift:.6,flip:.7,ssr:.8,sweep:.7,pop:.7,poo:.75,click:.45,jump:.55,purr:.5,scratch:.65,go:.7,tick:.55,over:.7,fanfare:.75,plup:.75,power:.65,bonus:.65,ui:.5,combo1:.65,combo2:.65,gameh:.55,arcade:.55,squeak:.6,sqz:.65};   // v7.02：島主找的遊戲音效（go 倒數、tick 最後 5 秒、over 時間到、fanfare 破紀錄、power 加時間／倍率、bonus 大獎、ui 按鈕、combo1／2 連鎖）   // v7.00：pop／poo／click／jump 是 airybrie 的音效
+let sndOn=avPref('snd'),actx=null;const SBUF={},SRAW={},SVOL={tap:.35,coin:.6,bag:.8,levelup:.7,eat:.6,pat:.6,gift:.6,flip:.7,ssr:.8,sweep:.7,pop:.7,poo:.75,click:.45,jump:.55,purr:.5,scratch:.65,go:.7,tick:.55,over:.7,fanfare:.75,plup:.75,power:.65,bonus:.65,ui:.5,combo1:.65,combo2:.65,gameh:.55,arcade:.55,squeak:.6,sqz:.65,phone:.55};   // v7.02：島主找的遊戲音效（go 倒數、tick 最後 5 秒、over 時間到、fanfare 破紀錄、power 加時間／倍率、bonus 大獎、ui 按鈕、combo1／2 連鎖）   // v7.00：pop／poo／click／jump 是 airybrie 的音效
 // 一打開就先把音效檔下載好（只下載，不需要使用者點擊）
 Object.keys(SVOL).forEach(n=>fetch(`assets/sfx_${n}.mp3${n==='purr'||n==='scratch'?'?v=802':''}`).then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b){SRAW[n]=b;decodeOne(n)}}).catch(()=>{}));
 const SQ={};// 還沒準備好的音效先排隊（0.8 秒內準備好就補播）
@@ -10453,7 +10453,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v8.11';
+const APP_VER='v8.12';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
