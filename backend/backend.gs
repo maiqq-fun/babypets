@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v130
+ * 毛很多 babypets 後端・整理版 v131
+ * v131：🏢 公共空間（玩個毛、島民中心、毛毛商店、毛宅裝潢）可以遛遛：客人存 meta 'facg'（getState 帶 facg）；島主佈置公共空間 facLay（meta 'faclay'，getState 帶 facLay）；打工多「毛毛商店 理貨」「毛宅裝潢 試躺樣品沙發」。
  * v130：🐾 活潑版毛孩：savePet 多存 pose（九宮格動作圖：{u 圖,r 九格位置,a/h 頭的位置,s 站姿圖,b 一般版圖,on 1 活潑版／0 一般版}）。含 v129。
  * v129：💞 毛孩好朋友存到後端，大家看到一樣：毛孩多 pf（{對方毛孩id: 次數}）、pfT（最後一起玩的時間）、pfD（今天加了幾次）。新動作 petPlay {list:[[a,b,n],…]}（豪宅裡一起玩，前端整批送）；遛遛 walkPet 時跟那家每隻毛孩各 +2。每一對每天最多 +PF_DAY_（5）。含 v127（還沒部署 v127 的直接部署 v129 就好）。
  * v127：💕 getState 的 players 多帶 pl（每個人跟每隻毛孩的感情點數，只帶 >0 的），小島「感情總表」用。
@@ -300,6 +301,8 @@ function stateView_(req, now) {
     roompos: (get_('meta', 'roompos') || {}).pos || {},
     npc: npcView_(),
     shopLay: shopLayView_(),
+    facg: facView_(),
+    facLay: facLayView_(),
     cats: (get_('meta', 'cats') || {}).m || {},
     imerge: (get_('meta', 'imerge') || {}).m || {},
     catDefs: catDefs_(),
@@ -410,6 +413,12 @@ function delWhere_(name, test) {
 function uid_() { return Utilities.getUuid().replace(/-/g, '').slice(0, 10); }
 function meta_(id) { return get_('meta', id) || { id: id }; }
 // v117：毛二街擺設（島主擺的位置、大小、掛牆；沒有就用前端預設排法）
+// v131：公共空間（不是「家」）的遛遛客人、島主佈置
+const FAC_IDS_ = { fac_arcade: '玩個毛', fac_center: '島民中心', fac_pshop: '毛毛商店', fac_deco: '毛宅裝潢' }, FAC_LAY_ = ['arcade', 'center', 'pshop', 'deco'];
+function facG_() { const m = meta_('facg'); if (!m.g || typeof m.g !== 'object') m.g = {}; return m; }
+function facView_() { const m = get_('meta', 'facg'), now = Date.now(), o = {}; if (m && m.g) Object.keys(m.g).forEach(k => { o[k] = (Array.isArray(m.g[k]) ? m.g[k] : []).filter(g => Number(g.until) > now); }); return o; }
+function facOut_(m, petId, now, skip) { let ch = false; Object.keys(m.g).forEach(k => { if (k === skip) return; const gs = Array.isArray(m.g[k]) ? m.g[k] : [], keep = gs.filter(g => g.petId !== petId && (now == null || Number(g.until) > now)); if (keep.length !== gs.length) { m.g[k] = keep; ch = true; } }); return ch; }
+function facLayView_() { const m = get_('meta', 'faclay'); return m && m.p && typeof m.p === 'object' ? m.p : null; }
 function shopLayView_() { const m = get_('meta', 'shoplay'); return m && Array.isArray(m.v) ? m.v : null; }
 function npcView_() { const m = get_('meta', 'npc') || {}, o = {}; Object.keys(m).forEach(k => { if (/^s\d+$/.test(k) && m[k] && typeof m[k] === 'object') o[k] = m[k]; }); return o; }   // v115
 // ⭐ 星寶活動：島主按開始後兩週（星寶出現的時間、躲在哪家，前端照同一套公式各自算）
@@ -1295,7 +1304,8 @@ const ACTIONS = {
   walkPet(req) {
     const me = resident_(req), p = get_('pets', req.petId);
     if (!p || p.houseId !== me.houseId) throw new Error('只能帶自己家的毛孩出門');
-    const h = get_('houses', req.houseId);
+    const fac = FAC_IDS_[req.houseId] ? facG_() : null;
+    const h = fac ? { id: String(req.houseId), name: FAC_IDS_[req.houseId], guests: fac.g[req.houseId] || [] } : get_('houses', req.houseId);
     if (!h) throw new Error('找不到這個家');
     if (h.id === p.houseId) throw new Error('這是你自己家喔');
     const now = Date.now();
@@ -1305,11 +1315,13 @@ const ACTIONS = {
       const gs = Array.isArray(x.guests) ? x.guests : [], keep = gs.filter(g => g.petId !== p.id && Number(g.until) > now);
       if (keep.length !== gs.length) { x.guests = keep; put_('houses', x); }
     });
+    { const fm = fac || get_('meta', 'facg'); if (fm && fm.g && facOut_(fm, p.id, now, fac ? h.id : null) && !fac) put_('meta', fm); }
     const cur = (Array.isArray(h.guests) ? h.guests : []).filter(g => g.petId !== p.id && Number(g.until) > now);
-    const gmax = isParkId_(h.id) ? PARK_GUESTS_ : GUEST_MAX_;
+    const gmax = fac || isParkId_(h.id) ? PARK_GUESTS_ : GUEST_MAX_;
     if (cur.length >= gmax) throw new Error(`這裡已經有 ${gmax} 位毛孩客人了`);
     const g = { petId: p.id, ownerId: me.id, ownerNick: me.nick, until: now + WALK_MS_ };
-    cur.push(g); h.guests = cur; put_('houses', h);
+    cur.push(g);
+    if (fac) { fac.g[h.id] = cur; put_('meta', fac); } else { h.guests = cur; put_('houses', h); }
     p.wakeUntil = g.until;
     const fr = new Set(Array.isArray(p.friends) ? p.friends : []);
     all_('pets').filter(x => x.houseId === h.id).forEach(q => {
@@ -1341,6 +1353,7 @@ const ACTIONS = {
       const gs = Array.isArray(x.guests) ? x.guests : [], keep = gs.filter(g => !(g.petId === req.petId && g.ownerId === me.id));
       if (keep.length !== gs.length) { x.guests = keep; put_('houses', x); }
     });
+    { const fm = get_('meta', 'facg'); if (fm && fm.g) { let ch = false; Object.keys(fm.g).forEach(k => { const gs = Array.isArray(fm.g[k]) ? fm.g[k] : [], keep = gs.filter(g => !(g.petId === req.petId && g.ownerId === me.id)); if (keep.length !== gs.length) { fm.g[k] = keep; ch = true; } }); if (ch) put_('meta', fm); } }
     return true;
   },
   feedOnly(req) { mustPlayer_(req.playerId); feed_(String(req.t || '').slice(0, 80)); return true; },
@@ -1964,6 +1977,21 @@ const ACTIONS = {
     put_('meta', { id: 'shoplay', v: v, at: Date.now() });
     return { ok: 1, n: v.length };
   },
+  facLay(req) {   // v131：島主佈置公共空間（place＝arcade／center／pshop／deco；v＝[{id,k,x,y,s,z,f}]，x 0～848、y 0～1264）
+    isAdmin_(req);
+    const pl = String(req.place || '');
+    if (FAC_LAY_.indexOf(pl) < 0) throw new Error('沒有這個地方');
+    const L = Array.isArray(req.v) ? req.v : null;
+    if (!L || L.length > 60) throw new Error('佈置資料不對');
+    const c = (n, a, b) => Math.max(a, Math.min(b, Number(n) || 0));
+    const v = L.map(o => {
+      if (!o || !/^[a-z0-9_]{1,40}$/i.test(String(o.id || '')) || !/^[a-z0-9_]{1,40}$/i.test(String(o.k || ''))) throw new Error('佈置資料不對');
+      return { id: String(o.id), k: String(o.k), x: Math.round(c(o.x, 0, 848)), y: Math.round(c(o.y, 0, 1264)), s: Math.round(c(o.s, 0.2, 4) * 100) / 100, z: Math.round(c(o.z, -50, 50)), f: o.f ? 1 : 0 };
+    });
+    const m = meta_('faclay'); if (!m.p || typeof m.p !== 'object') m.p = {};
+    m.p[pl] = v; m.at = Date.now(); put_('meta', m);
+    return { facLay: m.p };
+  },
   adminNpc(req) {   // v115：島主改 NPC 家（d＝佈置 {mh,mi0,mi1}、d:null＝恢復每週自動換；p＝毛孩 [[代號,名字]]、p:null＝恢復隨機）
     isAdmin_(req);
     const slot = Number(req.slot); if (!is3_(slot)) throw new Error('位置不對');
@@ -2441,10 +2469,10 @@ Object.assign(ACTIONS, {
 // 每天（島上 4 點換日）算好「明天」的空位 → 貼徵才單（今天隨機時間貼出、只開 1～2 小時）→ 隔天 4 點抽籤、寄信公布
 // 臨時工讀 1 班；短期工讀 3～7 天（每天同一時段）。每班表現在錄取時就決定好（前端只看得到已經開始的班）
 // 急徵：今天快開始的班還有空位 → 偶爾貼「急徵」，先搶先贏、馬上錄取
-const JOB_SLOTS_ = [[8, 12], [13, 17], [18, 22]], JOB_SEATS_ = 3, JOB_PLACES_ = ['shop', 'park', 'arcade', 'center'];   // v57：多了玩個毛、島民中心
+const JOB_SLOTS_ = [[8, 12], [13, 17], [18, 22]], JOB_SEATS_ = 3, JOB_PLACES_ = ['shop', 'park', 'arcade', 'center', 'pshop', 'deco'];   // v57：多了玩個毛、島民中心；v131：毛毛商店、毛宅裝潢
 const JOB_PAY_ = 180, JOB_RAISE_ = 30, JOB_LATE_ = 30, JOB_BONUS_ = 300,   // v57：薪水 60 → 180
       JOB_BAN_DAYS_ = 2, JOB_MISS_MAX_ = 3, JOB_APPS_MAX_ = 40;
-const JOB_PLACE_NAME_ = { shop: '毛二街', park: '毛毛公園', arcade: '玩個毛', center: '島民中心' }, JOB_WORK_ = { shop: '賣萌', park: '撿垃圾', arcade: '顧娃娃機', center: '櫃台小幫手' };
+const JOB_PLACE_NAME_ = { shop: '毛二街', park: '毛毛公園', arcade: '玩個毛', center: '島民中心', pshop: '毛毛商店', deco: '毛宅裝潢' }, JOB_WORK_ = { shop: '賣萌', park: '撿垃圾', arcade: '顧娃娃機', center: '櫃台小幫手', pshop: '理貨', deco: '試躺樣品沙發' };
 const JOB_SLOT_NAME_ = ['早班', '午班', '晚班'];
 const jobDay_ = t => twDay_((t || Date.now()) - 4 * HOUR_);                       // 島上的一天從早上 4 點開始
 const dAdd_ = (ds, k) => new Date(Date.parse(ds + 'T00:00:00Z') + k * DAY_).toISOString().slice(0, 10);
