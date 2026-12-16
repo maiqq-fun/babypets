@@ -968,7 +968,7 @@ const PF_OK=10,PF_DAY=5,pfN=(a,b)=>+(((pet(a)||{}).pf||{})[b])||0;let PFQ=[],PFT
 function pfAdd(a,b,n){if(typeof DB==='undefined'||!DB.me||a===b)return;const A=pet(a),B=pet(b);if(!A||!B)return;const d=typeof todayTW==='function'?todayTW():'',day=o=>{if(!o.pfD||o.pfD.d!==d)o.pfD={d,m:{}};return o.pfD};
   const add=Math.max(0,Math.min(n,PF_DAY-(+day(A).m[b]||0)));if(!add)return;const o=pfN(a,b);
   [[A,B],[B,A]].forEach(([x,y])=>{x.pf=x.pf||{};x.pf[y.id]=(+x.pf[y.id]||0)+add;x.pfT=x.pfT||{};x.pfT[y.id]=Date.now();const D=day(x);D.m[y.id]=(+D.m[y.id]||0)+add});
-  if(o<PF_OK&&o+add>=PF_OK){toast('🐾 '+A.name+' 和 '+B.name+' 變成好朋友了！');try{sfx('fanfare')}catch(e){}}
+  if(o<PF_OK&&o+add>=PF_OK){toast('🐾 '+A.name+' 和 '+B.name+' 變成好朋友了！');try{sfx('plup')}catch(e){}}
   PFQ.push([a,b,add]);clearTimeout(PFT);PFT=setTimeout(pfSend,4000)}
 function pfSend(){const L=PFQ;PFQ=[];if(!L.length||typeof call!=='function')return;call('petPlay',{playerId:DB.me.id,list:L},true).then(r=>{const P=r&&r.pf;if(P)for(const id in P){const q=pet(id);if(q)q.pf=P[id]}}).catch(()=>{PFQ=L.concat(PFQ)})}
 const duoOk=t=>!CAVE[t.k]&&!TCAVE[t.k]&&!isPbed(t.k)&&(isBedK(t.k)||(isSeatK(t.k)&&itemW(t)>=170));
