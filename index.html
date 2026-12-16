@@ -2153,7 +2153,9 @@ body:has(#admv.on) .modal{z-index:100000}body:has(#admv.on) .cfm{z-index:100001}
 .cpbox{white-space:pre-wrap;font-size:12.5px;background:#fff;border-radius:10px;padding:10px;line-height:1.5;user-select:text;-webkit-user-select:text}
 /* v8.31：右側按鈕圖示一樣寬、字對齊（emoji 和圖片都一樣）；店家場景自己一層，櫃檯不會蓋到右側按鈕 */
 :is(.famtools,#mhv .rmenu) .act:not(.ftog){display:flex;align-items:center;justify-content:flex-start}
-:is(.famtools,#mhv .rmenu) .act:not(.ftog)>:is(.ii.ic,.mic,img):first-child{width:24px!important;height:24px!important;margin:0 7px 0 0!important;flex:none;vertical-align:middle;object-fit:contain}
+:is(.famtools,#mhv .rmenu) .act:not(.ftog)>:is(.ii.ic,.mic,img):first-child{width:24px!important;height:24px!important;margin:0 2px 0 0!important;flex:none;vertical-align:middle;object-fit:contain}
+/* v8.35：圖示跟字中間不要有洞（右側按鈕、視窗裡的按鈕和標題都一樣） */
+:is(.famtools,.ctools,#mhv .rmenu) .act:not(.ftog){gap:0!important}.mic{margin-right:2px}.tcats .mic{margin-right:2px}.act>.mic,.row2 button>.mic{margin-right:2px!important}#mhIsle{gap:0!important}
 #mhv .rmenu{align-items:stretch!important}#mhv .rmenu>:not(.act),#mhv .rmenu>.ftog{align-self:flex-end}
 .centerv.fac .cstage{isolation:isolate}
 #sheet .shtop{position:sticky;top:-20px;z-index:6;background:var(--sheetbg,var(--c-bg));margin:0 -18px;padding:6px 18px 4px}#sheet .shtop .tcats{margin-bottom:0}
@@ -10142,7 +10144,7 @@ const ICMAP={'📺':'tv','☕':'assets/item_e_coffee.webp','🪴':'assets/item_z
 const ICRE=new RegExp('('+Object.keys(ICMAP).sort((a,b)=>b.length-a.length).join('|')+')️?','gu');
 function iconizeNode(t){const v=t.nodeValue;if(!v||!ICRE.test(v))return;ICRE.lastIndex=0;const pa=t.parentNode;if(!pa||pa.closest('.ii,textarea,script,style,.noic,option,title'))return;
   const f=document.createDocumentFragment();let last=0;v.replace(ICRE,(m,k,i)=>{if(i>last)f.appendChild(document.createTextNode(v.slice(last,i)));const sp=document.createElement('span');sp.className='ii ic';const v0=ICMAP[k];sp.innerHTML=`<img src="${v0.includes('/')?v0:'assets/icon_'+v0+'.webp?v=622'}" alt="" onerror="this.remove()"><b>${m}</b>`;f.appendChild(sp);last=i+m.length;return m});
-  if(last<v.length){let rest=v.slice(last);if(last>0&&pa.closest&&pa.closest('.famtools,.rmenu'))rest=rest.replace(/^\s+/,'');f.appendChild(document.createTextNode(rest))}pa.replaceChild(f,t)}
+  if(last<v.length){let rest=v.slice(last);if(last>0&&pa.closest&&pa.closest('button,h3,h4,summary,label,.act,.pill'))rest=rest.replace(/^\s+/,'');f.appendChild(document.createTextNode(rest))}pa.replaceChild(f,t)}
 function iconize(root){if(root.nodeType===3)return iconizeNode(root);if(root.nodeType!==1)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const a=[];while(w.nextNode())a.push(w.currentNode);a.forEach(iconizeNode)}
 new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')iconizeNode(m.target);else m.addedNodes.forEach(iconize)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
 iconize(document.body);
@@ -10901,7 +10903,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v8.34';
+const APP_VER='v8.35';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
