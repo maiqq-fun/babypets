@@ -2301,7 +2301,7 @@ function load(){
     // v1.81：先用上次存下來的小島畫面（最多 3 天內），連上小島後再換成最新的 → 打開時不會看起來像被登出
     let c={};try{c=JSON.parse(localStorage.getItem(OKEY+'_c')||'{}');if(!(Date.now()-(+c.at||0)<3*864e5))c={}}catch(e){c={}}
     const hs=Array.isArray(c.houses)?c.houses:[],ow={};hs.forEach(h=>{if(!Array.isArray(h.poops))h.poops=[];ow[h.id]=Array.isArray(h.owned)?h.owned:[]});
-    return {me:o.me||null,game:fixGame(o.game||emptyGame()),houses:hs,pets:c.pets||[],weights:[],medical:[],expenses:[],notes:c.notes||[],feed:c.feed||[],owned:ow,famOk:false,players:c.players||[],tlogs:[],notice:c.notice||null,center:c.center||null,rooms:c.rooms||[],fromCache:!!hs.length}}
+    return {me:o.me||null,game:fixGame(o.game||emptyGame()),houses:hs,pets:c.pets||[],weights:[],medical:[],expenses:[],notes:c.notes||[],feed:c.feed||[],owned:ow,famOk:false,players:c.players||[],tlogs:[],notice:c.notice||null,center:c.center||null,rooms:c.rooms||[],facLay:c.facLay||null,shopLay:c.shopLay||null,fromCache:!!hs.length}}
   let db=null;try{const s=localStorage.getItem(KEY);if(s)db=JSON.parse(s)}catch(e){}if(!db)db=seed();
   if(!db.houses.some(h=>h.id==='park'))db.houses.push({id:'park',kind:'park',slot:-1,style:0,name:'毛毛公園',motto:'',room:'park',owned:[],poops:[],toys:[],gifts:[]});
   if(!db.houses.some(isShopH)){const sh=shopSeed();if(db.houses.some(h=>h.slot===SHOP_SLOT))sh.slot=-1;db.houses.push(sh)}return db}
@@ -2418,8 +2418,8 @@ async function sync(quiet){
     if(d.player&&d.player.inbox&&+d.player.inbox.n>0){const ib=d.player.inbox;let k=0;for(let i=0;i<+ib.n;i++)if(reward('guest'))k++;if(k)toast(`你的毛孩在朋友家被照顧了 ${k} 次 💕`);api('claimInbox',{playerId:DB.me.id}).catch(()=>{})}
     if(d.catVer!=null&&+d.catVer!==+CAT.ver)loadCatalog(d.catVer);
     DB.gameSynced=true;DB.synced=true;DB.fromCache=false;syncFail=0;setTimeout(dailyLogin,800);try{localStorage.setItem(OKEY+'_g','1')}catch(e){}
-    try{localStorage.setItem(OKEY+'_c',JSON.stringify({at:Date.now(),houses:d.houses,pets:d.pets,players:d.players||[],notes:d.notes,feed:d.feed,notice:DB.notice,center:DB.center,rooms:DB.rooms}))}catch(e){}
-    const sig=JSON.stringify([d.houses,d.pets,DB.drops,d.online,d.notes,(d.feed||[])[0],DB.letters.length,DB.notice,DB.applies,d.kuji,d.star,d.jobs,Math.floor(Date.now()/600000)]);
+    try{localStorage.setItem(OKEY+'_c',JSON.stringify({at:Date.now(),houses:d.houses,pets:d.pets,players:d.players||[],notes:d.notes,feed:d.feed,notice:DB.notice,center:DB.center,rooms:DB.rooms,facLay:DB.facLay,shopLay:DB.shopLay}))}catch(e){}
+    const sig=JSON.stringify([d.houses,d.pets,DB.drops,DB.facLay,DB.shopLay,d.online,d.notes,(d.feed||[])[0],DB.letters.length,DB.notice,DB.applies,d.kuji,d.star,d.jobs,Math.floor(Date.now()/600000)]);
     save();if(sig!==lastSig){lastSig=sig;rerender()}else{tickerShow();updBell()}if($('#farmv')&&typeof renderFarm==='function')renderFarm();
   }catch(e){if(!quiet&&DB.synced)toast('連不上小島：'+e.message);
     if(!DB.synced&&++syncFail<=8){conBar(true);setTimeout(()=>sync(true),3000+syncFail*1500)}else if(!DB.synced){conBar(false);toast('連不上小島，網路好了會自動再試 🙏')}}
@@ -6614,7 +6614,7 @@ function facBot(v,pl){const fb=v.querySelector('.fbot');if(!fb)return;const ad=!
 // ---- 🧸 島主佈置 ----
 // v8.22：店家一定有貓砂盆（便便大在裡面）。島主佈置裡沒有的話自動放一個，佈置時可以移動、換大小；放了別款，這個就不出現
 const FLIT={center:['lt_12',150,1240,1.6],shop:['lt_14',985,1000,1.4],pshop:['lt_10',150,1240,1.6],deco:['lt_15',150,1240,1.6]},isLitF=k=>/^(lt_\d+|n_litter|z3_50|z6_55|z6_56)$/.test(k);
-const facLayList=pl=>{const L=pl==='shop'?shopLayList():((DB.facLay||{})[pl]||[]).map(o=>Object.assign({},o)),d=FLIT[pl];if(d&&ITEMS[d[0]]&&!L.some(o=>isLitF(o.k))){const w=120*d[3],H=FACS[pl].w,B=L.filter(o=>!facMt(o)&&!facFlat(o.k)&&o.y>d[2]-170);let x=d[1],b=-1e9;
+const facLayList=pl=>{const L=pl==='shop'?shopLayList():((DB.facLay||{})[pl]||[]).map(o=>Object.assign({},o)),d=FLIT[pl];if(d&&ITEMS[d[0]]&&(DB.synced||!!(pl==='shop'?DB.shopLay:DB.facLay))&&!L.some(o=>isLitF(o.k))){const w=120*d[3],H=FACS[pl].w,B=L.filter(o=>!facMt(o)&&!facFlat(o.k)&&o.y>d[2]-170);let x=d[1],b=-1e9;
   for(let k=0;k<H;k+=20)for(const q of k?[d[1]+k,d[1]-k]:[d[1]]){if(q<w/2+25||q>H-w/2-25)continue;const g=Math.min(20,...B.map(o=>Math.abs(o.x-q)-(w+facBase(pl,o.k)*o.s)/2));if(g>b){b=g;x=q}}
   L.push({id:'litbox',k:d[0],x,y:d[2],s:d[3],m:0,z:0,f:0})}return L};
 // 便便放進貓砂盆：好幾個盆子就輪流放；位置照每款砂子的地方（mansion.js LTS）
@@ -10949,7 +10949,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v8.39';
+const APP_VER='v8.40';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷

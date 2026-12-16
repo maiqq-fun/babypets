@@ -60,7 +60,7 @@ const $m=s=>document.querySelector(s);
 // ---------- 圖片、大小 ----------
 // 貓砂盆裡便便放的位置 [砂的中心左右, 便便底部（從圖上面算）, 左右散開]（圖的比例；翻面會鏡射）
 const LTS={lt_01:[.45,.72,.13],lt_02:[.42,.76,.13],lt_03:[.4,.55,.1],lt_04:[.35,.72,.09],lt_05:[.45,.68,.15],lt_06:[.45,.64,.1],lt_07:[.48,.6,.17],lt_08:[.5,.62,.17],lt_09:[.42,.72,.15],lt_10:[.4,.45,.12],lt_11:[.42,.5,.12],lt_12:[.43,.45,.13],lt_13:[.48,.42,.13],lt_14:[.45,.42,.13],lt_15:[.42,.45,.12],lt_16:[.5,.58,.17],lt_17:[.5,.55,.17],lt_18:[.47,.55,.15]};
-const isCab=k=>/^cab_/.test(k),isWsh=k=>/^wsh_/.test(k),isStair=k=>/^st_/.test(k),isBowl=k=>/^bw[fwd]_/.test(k),isFood=k=>k==='bowl'||/^bw[fd]_/.test(k),isWat=k=>/^bw[wd]_/.test(k),isLit=k=>/^lt_/.test(k)||k==='n_litter',isPh=k=>/^pf_/.test(k);
+const isCab=k=>/^cab_/.test(k),isWsh=k=>/^wsh_/.test(k),isStair=k=>/^st_/.test(k),isBowl=k=>/^bw[fwd]_/.test(k),isFood=k=>k==='bowl'||/^bw[fd]_/.test(k),isWat=k=>/^bw[wd]_/.test(k),isLit=k=>/^(lt_\d+|n_litter|z3_50|z6_55|z6_56)$/.test(k),isPh=k=>/^pf_/.test(k);
 const cabId=k=>k.slice(4),wshId=k=>k.slice(4),isWfr=k=>/^wfr_/.test(k),isWcb=k=>/^wcb_/.test(k),isXt=k=>k==='xtree',isNeon=k=>k==='neon',isCam=k=>k==='pcam',fixed=k=>isStair(k)||isXt(k)||isNeon(k)||isCam(k)||/^nb_/.test(k);
 Object.keys(WCB).forEach(k=>{TIERS['wcb_'+k]=WCB[k].y.map(v=>v/100)});
 const NAT={};   // 遊戲玩具圖的長寬比（載入後量）
