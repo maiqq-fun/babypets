@@ -4145,17 +4145,6 @@ async function makePose(file,n3){
   return {u,r:R,a:hd.a,h:hd.h,body,mode,prev:P.map(t=>t)}}
 // v7.99：動作圖存檔：iPhone 不能存 webp、只能存 PNG，12 格常常超過小島一張圖 1.5MB 的上限（「圖片太大了」）→ 超過就整張等比縮小到放得下，格子位置跟著縮
 function poseFit(at,R){const enc=c=>{const u=c.toDataURL('image/webp',.88);return u.startsWith('data:image/webp')?u:c.toDataURL('image/png')};let u=enc(at),r=R,k=1;while(u.length*.75>1.4e6&&k>.45){k*=Math.min(.94,Math.sqrt(1.3e6/(u.length*.75)));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(at.width*k));c.height=Math.max(1,Math.round(at.height*k));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(at,0,0,c.width,c.height);u=enc(c);r=R.map(q=>q.map((n,i)=>i<2?Math.ceil(n*k):Math.max(1,Math.floor(n*k))))}return {u,r}}
-// v7.95：補動作的 3 隻接到原本動作圖最下面一排（大小照「站著舒服臉」對齊原本站姿的高度）；已經補過的換掉第四排
-async function poseAdd(o,file){const P=(await makePose(file,1)).prev;
-  const im=await new Promise((ok,no)=>{const i=new Image();if(/^https?:/.test(o.u)&&!o.u.startsWith(location.origin))i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=()=>no(new Error('讀不到原本的動作圖，晚點再試一次'));i.src=o.u});
-  const R=o.r.slice(0,9),s0=R[0],k=Math.min(s0[3]/P[0].height,420/Math.max(...P.map(t=>t.width))),Z=P.map(t=>[Math.max(1,Math.round(t.width*k)),Math.max(1,Math.round(t.height*k))]);
-  const W0=Math.max(...R.map(q=>q[0]+q[2])),H0=Math.max(...R.map(q=>q[1]+q[3])),y4=H0+4,rw=Z.reduce((s,z)=>s+z[0]+4,0),rh=Math.max(...Z.map(z=>z[1]));
-  const at=document.createElement('canvas');at.width=Math.max(W0,rw);at.height=y4+rh+4;const ax=at.getContext('2d');ax.imageSmoothingQuality='high';ax.drawImage(im,0,0,W0,H0,0,0,W0,H0);
-  let xx=0;const PS=Z.map((z,j)=>{ax.drawImage(P[j],xx,y4,z[0],z[1]);R.push([xx,y4,z[0],z[1]]);xx+=z[0]+4;const c=document.createElement('canvas');c.width=z[0];c.height=z[1];c.getContext('2d').drawImage(P[j],0,0,z[0],z[1]);return c});
-  const S=document.createElement('canvas');S.width=s0[2];S.height=s0[3];S.getContext('2d').drawImage(im,s0[0],s0[1],s0[2],s0[3],0,0,s0[2],s0[3]);
-  let hh=[0,0,0,0];try{hh=poseHeads([S,...PS],0,0,[2]).h}catch(e){}
-  const h=(o.h||[]).slice(0,9);while(h.length<9)h.push(0);h.push(hh[1]||0,0,hh[3]||0);
-  const ft=poseFit(at,R);return {u:ft.u,r:ft.r,h,prev:PS}}
 // 找頭：站著那張上面那一塊最大的（頭＋耳朵），到其他動作裡比對位置和大小（縮小比對比較快）
 // 頭歪的角度：照站姿的頭（樣板）轉 −40～40 度，在已經找到的頭附近比對，挑最像的角度（帽子跟著轉）
 function poseRot(P,a,H){const f=.22,G=t=>{const w=Math.max(4,Math.round(t.width*f)),h=Math.max(4,Math.round(t.height*f)),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(t,0,0,w,h);return {w,h,d:x.getImageData(0,0,w,h).data}};
@@ -4193,86 +4182,61 @@ const POSE_TXT={
   pg:['站著：挺直站好，身體側面朝右，頭轉過來看鏡頭（3/4 側面）','走路：跟 1 一樣的角度，搖搖擺擺往右走，翅膀微微張開','坐著：肚子貼地蹲坐，看鏡頭','趴下：肚子貼地整隻趴著，很放鬆','睡覺：站著縮起脖子、眼睛閉上睡覺','被摸好舒服：眼睛瞇成彎彎的線（咪咪眼），翅膀放鬆垂下，一臉陶醉（只有牠，不要出現人、手或任何其他東西）','伸懶腰：兩邊翅膀往後伸直，眼睛閉著、嘴巴張開打哈欠','想玩：身體往前傾、拍拍翅膀，很興奮','開心跳起來：拍著翅膀往上跳，腳離地','站著舒服臉：跟第 1 格一樣站著、一樣的角度和大小，但眼睛瞇成彎彎的線（咪咪眼），一臉陶醉','肚子貼地滑行：肚子貼地趴著、翅膀往後張開，像在冰上滑，眼睛瞇瞇的很開心','理毛：低頭用嘴整理胸口的羽毛，眼睛閉著'],
   mk:['站著：四肢站在地上，身體側面朝右，頭轉過來看鏡頭（3/4 側面）','走路：跟 1 一樣的角度，四肢往右走一步','坐著：坐在地上、雙手抱著膝蓋，看鏡頭','趴下：趴在地上、下巴靠在手上，眼睛張開','睡覺：抱著尾巴縮成一團，眼睛閉上','被摸好舒服：眼睛瞇成彎彎的線（咪咪眼），嘴角上揚，一臉陶醉（只有牠，不要出現人、手或任何其他東西）','伸懶腰：雙手舉高伸懶腰，眼睛閉著、嘴巴張開打哈欠','想玩：蹲低、雙手拍地，很興奮','開心跳起來：雙手舉高往上跳，腳離地','站著舒服臉：跟第 1 格一樣站著、一樣的角度和大小，但眼睛瞇成彎彎的線（咪咪眼）、嘴角上揚，一臉陶醉','翻肚肚：仰躺在地上露出肚子，手腳放鬆，頭在右邊、眼睛瞇瞇的','洗臉：坐著用雙手搓臉洗臉，眼睛閉著'],
   gn:['站著：照牠平常站著的樣子站好，整個身體側面朝右，頭可以稍微轉過來看鏡頭（3/4 側面）','走路：跟第 1 格完全一樣的方向和角度，正在往右邊走一步，看得出腳在動','坐著：用牠最自然的坐姿，身體一樣朝右，看鏡頭','趴下：肚子貼地趴著休息，頭朝右、眼睛張開，很放鬆','睡覺：用牠最自然的睡姿，眼睛閉上，睡得很熟','被摸好舒服：眼睛瞇成彎彎的線（咪咪眼），一臉陶醉（只有牠，不要出現人、手或任何其他東西）','伸懶腰：伸展身體、打哈欠，眼睛閉著','想玩：身體往前傾、很興奮，像準備撲過去玩','開心跳起來：往上跳，腳離地，很開心','站著舒服臉：跟第 1 格一樣站著、一樣的角度和大小，但眼睛瞇成彎彎的線（咪咪眼），一臉陶醉','翻肚肚：躺著翻過來露出肚子，很放鬆、眼睛瞇瞇的（不會翻肚的動物就用牠最放鬆的躺姿）','洗臉理毛：用牠最自然的方式整理自己（舔毛、洗臉或理毛），眼睛閉著']};
-const PROMPT_POSE=(p,green)=>{const T=POSE_TXT[poseKind(p.species,p.breed)],L=i=>`${i+1}. ${T[i]}（朝右）`;
-  return `請參考我附的毛孩照片，把牠做成「羊毛氈手作公仔」風格的 3D 角色：看起來像真的用羊毛一針一針戳出來的，全身毛茸茸、看得到細細的羊毛纖維，柔軟蓬鬆、像黏土一樣圓潤的手作質感，顏色溫暖柔和。
-一定要保留牠本來的毛色、花紋和斑紋位置、眼睛顏色和特徵（例如白色胸毛、白襪子、耳朵形狀、尾巴長短、毛的長短）。
-如果我另外附了一張已經畫好的牠，請完全照那張的長相畫：臉、花紋、尾巴的長度和形狀都要一模一樣。
+// v8.23：島主 12/16 定的新指令（真正透明背景 RGBA PNG、一次 12 個）。貓狗兔用島主寫的 12 個動作（POSE_CD），其他動物照 POSE_TXT 換動作那段
+const POSE_CD=['站立： 四腳站立，身體側面朝右，頭轉向鏡頭，嘴巴閉合。','走路： 朝右跨出一步，一隻前腳抬起，對角後腳向後。','坐著： 屁股著地，前腳併攏，抬頭看鏡頭，尾巴自然繞在腳邊。','趴著： 肚子貼地，前腳向前伸，抬頭睜眼。','睡覺： 身體捲成一圈側躺，閉眼，尾巴圍著身體。','舒服臉： 趴著，眼睛瞇成彎線，臉微微抬起，嘴角上揚。','伸懶腰： 前腳向前伸直，胸口壓低、屁股抬高，閉眼打哈欠。','翹屁股： 前半身壓低、屁股翹高、尾巴上揚，睜大眼睛準備玩耍。','開心跳躍： 四腳離地向上跳，眼睛明亮、嘴巴開心張開。','站立舒服臉： 與第 1 格相同站姿，眼睛瞇起、嘴角上揚。','翻肚肚： 躺著露出肚子，四腳放鬆彎曲，頭在右邊，呈現撒嬌表情。','舔爪洗臉： 坐著抬起一隻前腳至嘴邊，伸舌頭舔爪，閉眼。'];
+const PROMPT_POSE=p=>{const k=poseKind(p.species,p.breed),T=k==='cd'?POSE_CD:POSE_TXT[k],L=i=>`${i+1}. ${T[i]}`;
+  return `🐾 毛很多｜寵物 3D 角色素材生成指令
 
-【比例】
-- 像小時候的牠：頭稍微大一點、腳短短的，但身體還是真實動物的比例，不要變成頭超大的卡通 Q 版
-- 圓圓亮亮的大眼睛，有自然的反光
+請參考我附上的毛孩照片，將牠製作成精緻可愛的 3D 羊毛氈手作公仔，並生成 12 個不同動作的角色素材。
 
-【畫同一隻毛孩的 12 個動作，排成 4 排、每排 3 個】
-12 格裡必須是同一隻：一樣的大小、毛色、花紋、光線和角度，只有動作和表情不同。
+【美術風格與材質】
+3D 黏土造型結合真實羊毛氈質感。角色圓潤、柔軟、蓬鬆，全身有細緻可見的羊毛纖維，像真正用羊毛一針一針戳製的手工公仔。保留立體感與自然光影，使用溫暖柔和的色彩。
+重點：造型像 3D 黏土公仔，表面必須是真正毛茸茸的羊毛氈質感，不可以光滑塑膠感、橡膠感或樹脂感。
 
-【方向（很重要，12 格全部一樣）】
-- 12 格全部朝向畫面右邊：鼻子、嘴巴（鳥是鳥喙）、胸口都朝右，有尾巴的話尾巴在左邊
-- 不可以有任何一格朝左，也不要把任何一格左右翻轉
-- 頭可以轉過來看鏡頭，但身體一定是側面朝右，不要畫成正面
-- 畫完請一格一格檢查方向，有朝左的就重畫成朝右
-有尾巴的話，12 格的尾巴長短、形狀都要一樣，照照片。
-除了睡覺、伸懶腰和翻肚肚，其他動作的頭跟第 1 格一樣大、一樣角度。
-第一排
+【角色外觀】
+必須保留照片中毛孩原本的毛色、花紋位置、眼睛顏色、臉型、耳朵、鼻子、尾巴及其他辨識特徵，不可自行改變花色或重新設計。
+比例採用可愛的幼年動物比例：頭部稍大、身體圓潤，但保留品種原本的身體比例與四肢特徵。短腿品種必須保留短腿，不可擅自拉長。眼睛圓潤明亮，有自然反光。
+如果另外附有已完成的角色圖，請以該圖為最高優先級，保持外觀一致。
+
+【12 個固定動作】
+同一隻毛孩製作 12 個動作，排列為 4 排 × 3 格。所有角色的大小、毛色、花紋、臉型、材質與光線必須一致，只改變姿勢和表情。
+
+第一排：
 ${L(0)}
 ${L(1)}
 ${L(2)}
-第二排
+
+第二排：
 ${L(3)}
 ${L(4)}
 ${L(5)}
-第三排
+
+第三排：
 ${L(6)}
 ${L(7)}
 ${L(8)}
-第四排
+
+第四排：
 ${L(9)}
 ${L(10)}
 ${L(11)}
 
-【背景（很重要）】
-${green?`- 背景必須是純綠色 #00FF00，整片均勻，不要漸層
-- 牠身上不要有綠色`:`- 輸出 PNG，背景完全透明（真正的透明背景）
-- 不要黑底、不要白底、不要畫灰白棋盤格、不要任何顏色的底`}
-- 整張圖只有毛孩，不要出現人、手、玩具或任何其他東西
-- 格子之間不要畫線、框或格子，只是 12 隻分開擺，彼此留大片空白、不能碰到
-- 不要地板、不要陰影
+【角色方向】
+12 個動作的身體全部統一側面朝向畫面右邊，鼻子、嘴巴及胸口朝右，有尾巴則位於身體後方左側。不可出現朝左的角色，也不可用左右翻轉的方式製作動作。頭部可以轉向鏡頭，但身體仍須朝右。除睡覺、伸懶腰及翻肚肚外，其餘動作的頭部大小與角度盡量一致。
 
-【規格】
-- 直式 3:4（寬 3 份、高 4 份），排成 4 排、每排 3 隻
-- 每一隻在自己那一格置中，全身入鏡，耳朵、腳、尾巴都不能被切到
-- 不要變成真實照片，也不要扁平插畫；不要任何文字`};
-// v7.95：補動作：已經有九宮格的毛孩，另外畫 3 個新動作（站著舒服臉、翻肚肚、洗臉理毛），接在原本動作圖下面變 12 個
-const PROMPT_ADD=(p,green)=>{const T=POSE_TXT[poseKind(p.species,p.breed)],L=i=>`${i-8}. ${T[i]}（朝右）`;
-  return `我附上的圖是我的毛孩已經畫好的動作（九宮格）。請照「完全一樣」的長相，再畫牠 3 個新動作。
-一樣的羊毛氈手作公仔風格，一樣的毛色、花紋和斑紋位置、眼睛顏色、耳朵形狀、尾巴長短和形狀、身體大小比例。
-不要重新設計，要像是同一批做出來的同一隻。
+【透明背景與邊緣品質】
+必須直接在真正透明的背景上創作，輸出具有 Alpha 通道的 RGBA PNG。
+* 角色以外的所有區域必須完全透明（Alpha = 0）。
+* 不可出現棋盤格、白底、黑底、綠幕或任何實色背景。
+* 不可先畫背景再去背，也不可用棋盤格模擬透明。
+* 角色邊緣必須乾淨自然，保留細緻毛髮，不可有白邊、黑邊、彩色光暈、背景殘留或雜色污染。
+* 不可為了去背而裁掉細毛。
 
-【3 個新動作，排成一排，從左到右】
-${L(9)}
-${L(10)}
-${L(11)}
+【構圖與輸出】
+直式 3:4，4 排 × 3 格。每隻角色置中、大小一致、全身完整入鏡，耳朵、腳及尾巴不可裁切。角色彼此保留足夠空間，不可碰撞或重疊。
+整張圖只有 12 隻毛孩，不要格線、邊框、地板、陰影、底座、玩具、人手、文字、水印或其他裝飾。
 
-【方向（很重要）】
-- 3 隻全部朝向畫面右邊，跟我附的圖第 1 格（站著）一樣的方向
-- 不可以有任何一隻朝左，也不要左右翻轉
-- 畫完請一隻一隻檢查方向，有朝左的就重畫成朝右
-
-【大小】
-- 第 1 隻（站著舒服臉）跟我附的圖第 1 格站著的那隻一樣大、一樣角度
-- 3 隻用同一個比例畫
-
-【背景（很重要）】
-${green?`- 背景必須是純綠色 #00FF00，整片均勻，不要漸層
-- 牠身上不要有綠色`:`- 輸出 PNG，背景完全透明（真正的透明背景）
-- 不要黑底、不要白底、不要畫灰白棋盤格、不要任何顏色的底`}
-- 整張圖只有毛孩，不要出現人、手、玩具或任何其他東西
-- 3 隻之間不要畫線、框或格子，分開擺，彼此留大片空白、不能碰到
-- 不要地板、不要陰影
-
-【規格】
-- 橫式 3:2，3 隻排成一排
-- 每一隻全身入鏡，耳朵、腳、尾巴都不能被切到
-- 不要變成真實照片，也不要扁平插畫；不要任何文字`};
+最終交付：12 個一致的 3D 羊毛氈毛孩角色，排列整齊，真正透明背景、乾淨無雜質的 RGBA PNG。`};
 function petForm(hid,pid){
   if(!isFamily(hid))return toast('只有家人可以新增或編輯毛孩');
   const p=pid?{...pet(pid)}:{species:'狗',sex:'',card:CARD_COLORS[0][1],head:'',body:''};const isNew=!pid;
@@ -4309,13 +4273,8 @@ function petForm(hid,pid){
       <div class="guide" id="lguide">
         <div class="gstep"><b>1</b><span>複製動作圖指令（12 個動作）</span><button type="button" id="lcopy">📋 複製</button></div>
         <div class="gstep"><b>2</b><span>貼給 ChatGPT，附上照片（有全身圖也附上，會更像）</span><a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a></div>
-        <div class="gstep"><b>3</b><span>上傳 AI 畫好的綠底動作圖</span><label>⬆️ 上傳<input type="file" accept="image/*" id="lin" hidden></label></div>
-        <details><summary>看指令內容</summary><div class="prompt" id="ltxt"></div><button type="button" class="lgreen" id="lgreen" hidden></button></details>
-        <div id="lxs" hidden><div class="hint" style="margin:8px 0 4px">已經有九宮格？只補 3 個新動作（站著舒服臉、翻肚肚、洗臉理毛），長相不會變</div>
-        <div class="gstep"><b>1</b><span>複製補動作指令</span><button type="button" id="lxcopy">📋 複製</button></div>
-        <div class="gstep"><b>2</b><span>貼給 ChatGPT，附上上面那張九宮格</span><a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a></div>
-        <div class="gstep"><b>3</b><span>上傳畫好的 3 個動作</span><label>⬆️ 上傳<input type="file" accept="image/*" id="lxin" hidden></label></div>
-        <details><summary>看補動作指令</summary><div class="prompt" id="lxtxt"></div></details></div>
+        <div class="gstep"><b>3</b><span>上傳 AI 畫好的透明背景動作圖</span><label>⬆️ 上傳<input type="file" accept="image/*" id="lin" hidden></label></div>
+        <details><summary>看指令內容</summary><div class="prompt" id="ltxt"></div></details>
       </div>
       <div class="pgrid" id="lpv"></div>
       <button type="button" class="lbk" id="lbk" hidden>自己調整睡覺蓋被子的位置</button>
@@ -4323,12 +4282,11 @@ function petForm(hid,pid){
     <div class="err" id="perr"></div>
     ${isNew?'':'<button class="btn-d" id="pdel" style="margin-bottom:6px">刪除這隻毛孩的所有資料</button>'}
     <div class="row2 sticky"><button data-close>取消</button><button class="primary" id="psave">${isNew?'加入這個家':'儲存'}</button></div>`,false,p.card);
-  let pm=p.pose&&+p.pose.on?'live':'one',lg=1,pv=null;const sdU=()=>p._sd||(p.pose&&p.pose.s)||'';
-  const upd=()=>{const q={species:choiceVal('psp'),breed:$('#pb').value.trim()};$('#ptxt').textContent=PROMPT_BODY(q);$('#ltxt').textContent=PROMPT_POSE(q,lg);$('#lxtxt').textContent=PROMPT_ADD(q,lg);$('#lgreen').textContent=lg?'改回透明背景版指令':'做不出透明背景？改用綠底版指令'};upd();$('#pb').oninput=upd;
-  $('#lgreen').onclick=()=>{lg=lg?0:1;upd();toast(lg?'已換成綠底版指令':'已換成透明背景版指令')};
-  const lDraw=()=>{const g=$('#lpv'),o=p.pose;if(!o||!o.u||!o.r){g.innerHTML='<div class="pgempty">還沒上傳動作圖</div>';$('#lxs').hidden=true;$('#lbk').hidden=true;$('#linfo').textContent='上傳 AI 畫好的綠底動作圖，會自動去背、切成 12 個動作';return}$('#lxs').hidden=false;$('#lbk').hidden=false;
+  let pm=p.pose&&+p.pose.on?'live':'one',pv=null;const sdU=()=>p._sd||(p.pose&&p.pose.s)||'';
+  const upd=()=>{const q={species:choiceVal('psp'),breed:$('#pb').value.trim()};$('#ptxt').textContent=PROMPT_BODY(q);$('#ltxt').textContent=PROMPT_POSE(q)};upd();$('#pb').oninput=upd;
+  const lDraw=()=>{const g=$('#lpv'),o=p.pose;if(!o||!o.u||!o.r){g.innerHTML='<div class="pgempty">還沒上傳動作圖</div>';$('#lbk').hidden=true;$('#linfo').textContent='上傳 AI 畫好的透明背景動作圖，會自動切成 12 個動作';return}$('#lbk').hidden=false;
     if(pv){g.innerHTML=pv.map((u,i)=>`<span><img src="${u}" alt=""><em>${POSE_NM[i]}</em></span>`).join('')}else{const AW=Math.max(...o.r.map(r=>r[0]+r[2])),AH=Math.max(...o.r.map(r=>r[1]+r[3]));g.innerHTML=o.r.map((r,i)=>{const k=Math.min(64/r[2],56/r[3]);return `<span><i style="width:${(r[2]*k).toFixed(1)}px;height:${(r[3]*k).toFixed(1)}px;background:url('${o.u}') ${(-r[0]*k).toFixed(1)}px ${(-r[1]*k).toFixed(1)}px/${(AW*k).toFixed(1)}px ${(AH*k).toFixed(1)}px no-repeat"></i><em>${POSE_NM[i]}</em></span>`}).join('');const X=posexOf(p);if(X)g.innerHTML+=X.r.map((r,i)=>{const k=Math.min(64/r[2],56/r[3]),AW=Math.max(...X.r.map(r=>r[0]+r[2])),AH=Math.max(...X.r.map(r=>r[1]+r[3]));return `<span><i style="width:${(r[2]*k).toFixed(1)}px;height:${(r[3]*k).toFixed(1)}px;background:url('${X.u}') ${(-r[0]*k).toFixed(1)}px ${(-r[1]*k).toFixed(1)}px/auto ${(AH*k).toFixed(1)}px no-repeat"></i><em>${POSE_NM[i+9]}</em></span>`}).join('')}
-    $('#linfo').textContent=(o.r.length>=12||posexOf(p)?'✅ 12 個動作都切好了':'✅ 9 個動作切好了（可以用下面「補 3 個新動作」補齊）')+((o.h||[]).filter(Boolean).length<7&&p.wear&&Object.keys(p.wear).length?'（有幾個動作對不到頭的位置，那幾個動作會先不戴配件）':'')};
+    $('#linfo').textContent=(o.r.length>=12||posexOf(p)?'✅ 12 個動作都切好了':'✅ 9 個動作切好了（舊的九宮格；用上面的指令重做 12 個動作圖就會有新動作）')+((o.h||[]).filter(Boolean).length<7&&p.wear&&Object.keys(p.wear).length?'（有幾個動作對不到頭的位置，那幾個動作會先不戴配件）':'')};
   const pmSet=m=>{if(m==='live'&&p.pose){p.pose.on=1;const sd=sdU();if(sd&&p.body!==sd){p.pose.b=p.body||'';p.body=sd}}
     if(m==='one'&&p.pose&&+p.pose.on){p.pose.on=0;if(p.body===sdU())p.body=p.pose.b||''}
     pm=m;$('#pmode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('#pm_one').hidden=m!=='one';$('#pm_live').hidden=m!=='live';
@@ -4337,10 +4295,6 @@ function petForm(hid,pid){
   pmSet(pm);$('#pmode').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.m!==pm)pmSet(b.dataset.m)};
   $('#lcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#ltxt').textContent);toast('動作圖指令已複製 📋')}catch(e){const r=document.createRange();r.selectNodeContents($('#ltxt'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('已幫你選取，長按複製')}};
   $('#lbk').onclick=()=>{if(p.pose)bkEdit(p.pose,v=>{p.pose=Object.assign({},p.pose);if(v)p.pose.bk=v;else delete p.pose.bk;toast(v?'被子位置調好了':'改回自動蓋被子');if(!isNew)setTimeout(()=>$('#psave')&&$('#psave').click(),300)})};
-  $('#lxcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#lxtxt').textContent);toast('補動作指令已複製 📋')}catch(e){const r=document.createRange();r.selectNodeContents($('#lxtxt'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('已幫你選取，長按複製')}};
-  $('#lxin').onchange=async e=>{const f=e.target.files[0];if(!f||!p.pose)return;$('#linfo').textContent='切圖中…（大約 5 秒）';$('#lpv').classList.add('busy');
-    try{await new Promise(r=>setTimeout(r,60));const r=await poseAdd(p.pose,f);p.pose=Object.assign({},p.pose,{u:r.u,r:r.r,h:r.h});pv=null;$('#lpv').classList.remove('busy');lDraw();if(!isNew)setTimeout(()=>$('#psave')&&$('#psave').click(),400)}
-    catch(err){$('#lpv').classList.remove('busy');$('#linfo').textContent='⚠️ '+(err&&err.message||'這張圖讀不了，換一張試試');console.warn(err)}e.target.value=''};
   $('#lin').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#linfo').textContent='切圖中…（大約 5 秒）';$('#lpv').classList.add('busy');
     try{await new Promise(r=>setTimeout(r,60));const r=await makePose(f),old=p.pose&&+p.pose.on?p.pose.b:p.body;p.pose={u:r.u,r:r.r,a:r.a,h:r.h,on:1,b:old&&old!==sdU()?old:(p.pose&&p.pose.b)||''};p._sd=r.body;p.body=r.body;
       pv=r.prev.map(t=>{const k=Math.min(1,120/Math.max(t.width,t.height)),c=document.createElement('canvas');c.width=Math.round(t.width*k);c.height=Math.round(t.height*k);c.getContext('2d').drawImage(t,0,0,c.width,c.height);return c.toDataURL()});
@@ -10521,7 +10475,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v8.22';
+const APP_VER='v8.23';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
