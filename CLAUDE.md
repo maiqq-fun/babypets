@@ -59,13 +59,13 @@
   - [x] 5 毛孩感情「人&毛孩」改「島民&毛孩」
   - [x] 6 四個店：島主擺的玩具寵物可以玩；可以餵飯、打掃、撿錢（下排加按鈕）
 - [x] v8.17 遛遛按了沒反應（12/16 島主回報；v8.16 起朋友家、毛二街、公園都壞，`onclick=walkForm` 把事件當成地點）
-- [ ] v8.18 第四批（12/16 島主）
-  - [ ] 1 店面（島民中心、毛二街、毛毛商店、毛宅裝潢）也要有「NPC 設定・毛二街」，跟 NPC 豪宅一樣可以養預設毛孩（加／換／改名／移除），會跟來遛遛的毛孩互動
-  - [ ] 2 玩個毛今日挑戰：直接亮出今天那隻公仔的圖（隨機一隻該玩家沒有的，每人不同），一天一次機會；拿到後盲盒區那隻變彩色；拿掉「隨機・先挑你還沒有的」那句
-  - [ ] 3 毛起來吃：遊戲中間加 combo 數字（彈跳、可愛圓潤字體）；開始頁下面加「遊戲說明」按鈕（像打地鼠的獎品說明），點開列每個掉落物的圖、功能或分數
-  - [ ] 4 舞池尋寶開始頁的排版、字體、配色跟其他遊戲一樣，離開放左上角
-  - [ ] 5 全部遊戲的玩法說明：重點字用不同顏色＋加粗（像舞池尋寶）
-  - [ ] 6 推幣機改叫「推金幣」；獎品說明版面整理（不要跳行、排整齊）
+- [ ] v8.18 第四批（12/16 島主）：做好了，**前端還沒上線**（等島主部署後端 v133 說「後端好了」才合併）
+  - [x] 1 店面（島民中心、毛二街、毛毛商店、毛宅裝潢）也要有「NPC 設定・毛二街」，跟 NPC 豪宅一樣可以養預設毛孩（加／換／改名／移除），會跟來遛遛的毛孩互動
+  - [x] 2 玩個毛今日挑戰：直接亮出今天那隻公仔的圖（隨機一隻該玩家沒有的，每人不同），一天一次機會；拿到後盲盒區那隻變彩色；拿掉「隨機・先挑你還沒有的」那句
+  - [x] 3 毛起來吃：遊戲中間加 combo 數字（彈跳、可愛圓潤字體）；開始頁下面加「遊戲說明」按鈕（像打地鼠的獎品說明），點開列每個掉落物的圖、功能或分數
+  - [x] 4 舞池尋寶開始頁的排版、字體、配色跟其他遊戲一樣，離開放左上角
+  - [x] 5 全部遊戲的玩法說明：重點字用不同顏色＋加粗（像舞池尋寶）
+  - [x] 6 推幣機改叫「推金幣」；獎品說明版面整理（不要跳行、排整齊）
   - ⚠️ 島主很在意跨行：字數精簡不要跳行；真的要兩行就寫長一點，不要第二行只剩一兩個字
 - [ ] 下一階段：NPC 的預設毛孩全部改成活潑版（12/16 島主；素材等島主）
 - [x] 確認島主 5 隻 v8.00 有看到 3 個新姿勢（12/16 島主：有了）
@@ -114,6 +114,9 @@
 - [x] v7.98 島主 5 隻自動補動作
 
 ## 目前狀態（2026-11）
+- ⏳ 等待中：v8.18 前端在分支 `claude/v818-1797430157`（PR 開著），等島主部署後端 v133（已合併 main）說「後端好了」就合併上線。
+- v8.18：①店面 NPC 設定：`npcAdmin(hid)` 豪宅和店面共用（fp＝店面代號），右側按鈕 #facnpc（只有島主），毛孩 `facNpc(pl)`（NPET，id npf_<代號>_…）在 `facSync` 併進 home.pets，存 DB.npc['f_<代號>'].p（後端 adminNpc slot＝代號）。②今日挑戰 DB.game.ac＝{d,i,f 今天的公仔,tr 0 沒用／1 挑戰中／2 用掉,b,done}，按「開始挑戰」後那個遊戲的下一局才算；拿到的記 DB.game.bf（盲盒區算自己的）。開始頁 `acBan(o.ac)` 顯示挑戰目標。③說明格子 `ghG`／`ghR`／`ghOpen`，毛起來吃 `catchHelp`；玩法重點字 `<b class="g|r|t|o">`（綠加分、紅小心、藍時間、橘特別），每條最多約 17 個字才不會跳行。④舞池尋寶開始頁改用 `arcOv`＋`arcIntro`（danceOpen），iframe 用 danceAPI.lobby／playing／setMus 溝通，iframe 對外 `window.__L`。測試 tools/mhtest/v818.js <資料夾> <寬度>（會量有沒有跳行）。
+- ⚠️ 字體：assets/fonts/mhround.css 裡的網址多寫了 assets/fonts/（相對 CSS 檔會找不到），v6.16 的源泉圓體其實從來沒載到，線上一直是 Huninn 粉圓。島主還沒決定要不要換，先不要修（修了整個遊戲字體會變）。
 - ✅ v8.17（12/16 上線 PR #607，後端 v132 島主已部署）：島主檢查中。順序（島主定）：先把這一版沒改完的改完，再做清單裡其他待辦。
 - v8.17（公共區域統一，index.html「🏢 v8.17 公共區域」一段）：①毛二街不再是「家」的畫面（舊的 shopmode／#shopv／renderShopHome／SHOPED 全刪），openHome('shop2') → `openShop2()`。五個地方都用 `facUI(v,代號,右側按鈕)`，設定表 `FACS`（w／h 場景座標、wide＝新店裝左右滑、care＝餵飯打掃撿錢、fl＝毛孩走動範圍、ps＝毛孩大小）。**要把舊店裝改成新店裝**：畫一張 1500×1024 滿版場景圖、FACS 改 w／h／wide、佈置座標重排。②毛孩直接用一般家的活動程式：home＝{id,fac,fl 那層 .ffl,pets,tl 玩具}，`flEl()`／`hToys()`／`HPW`（畫面寬的座標）／`homeVis()` 會自動分家裡或公共區域；`facStart`／`facEnd` 換 FLOOR、BOWL 再還原；同步走 `facSync`（名單沒變不重畫）。多的動作 `facIdle`（打瞌睡 .fnap、打滾）。點毛孩＝doPat，不跳選單，感情照算。③便便、錢袋 `facPoops`／`facDrops`（前端自己算、每人一份存 DB.game.nps，🪙30～80、4 小時一次 40%，不算排行榜）；餵飯 `facFeed` 真的餵到那隻毛孩（照牠的家送 feedPets）。④下方列用跟 #homewrap 同一組 CSS（`:is(#homewrap,.fbot)`）；下面的說明文字全部拿掉了（#foot 留空）。⑤佈置 `facEdBar`／`facPick`（新店裝多「豪宅專區」一排；天花板的從上面長、掛牆的從中間長），工具列在下面。⑥員工 `NPC0`／`npcList(代號)`／`npcSheet`，後端 facStaff。⑦遛遛按了沒反應＝`onclick=walkForm` 把事件當成地點（公園也是），已擋。⑧拍照：`MH.snap({v,kids,name})`。測試 tools/mhtest/fac.js。
 - ✅ v8.16（12/16 上線 PR #605，後端 v131 島主已部署）：公共空間統一。index.html `facUI(v,pl,btns)`＝右側 #ctools（[顏色class,id,html,fn]，自動加徵才 kD）＋下面 `facBot`（遛遛 walkForm('fac_'+pl)、佈置（島主：玩個毛＝arcEdOn，其他＝facEdOn）、音效音樂等級金幣委託回家）；`FACH`＝4 個假房子 fac_arcade／fac_center／fac_pshop／fac_deco（house() 先找它，`allWH()`），遛遛的毛孩 `facPets`（後端 getState facg）。佈置 `FDE`（注意：舊的 FED 是餵飯用的，不要撞名）、`facLayDraw`／`facEdBar`／`facPick`，存後端 facLay（meta faclay）。玩個毛今日挑戰 `acSheet`、目標 ACH 調高。島民中心 `petBook` 毛孩圖鑑、島主信箱 `MAILP` 三類、島民指南 INTRO_SL 改 L 清單格式（.ilist）。毛毛商店 `shopSheet(tab,1)`＝只開那一類（SHOP_ONE，上面大圖）、`shopCloset(1)` 沒回商店。毛宅裝潢 PSC.deco.btns 7 顆、decoShop 拿掉豪宅專區分頁（decoShop('mh') 獨立）、centerExpand 一般家只剩民宿／農田／第二間民宿＋升級豪宅，圖換 Jessica（npc_dclerk_sitc）。毛二街下排 `#homewrap:has(#home.shopmode) .actions.hbar` 改寬按鈕。測試 scratchpad（t816.js／tw.js／ted.js 照 tools/mhtest/h.js 寫）。
