@@ -1606,9 +1606,14 @@ button:disabled.act,.row2 button:disabled{opacity:.55}
 #isleb{--t:#e1f3ef;--m:#bfe5dc;--e:#86c7b7}
 /* v6.14：按鈕底色跟圖示用對比色（同色會看不清楚）；上排圓鈕圖示縮小不切邊 */
 #sndI,#sndH{--t:#fff3cc;--m:#ffe393;--e:#e8bf4f}#musI,#musH{--t:#e1f3ef;--m:#bfe5dc;--e:#86c7b7}#bell{--t:#e1ecfb;--m:#c0d6f5;--e:#8aa9da}#tix{--t:#efe5fa;--m:#dbc9f3;--e:#ac93d7}#me{--t:#ffe1d6;--m:#ffc0a8;--e:#e88b6c}#rankb{--t:#efe5fa;--m:#dbc9f3;--e:#ac93d7}#isleb{--t:#ffe1d6;--m:#ffc0a8;--e:#e88b6c}
-#feed,#mhFeed{--t:#e1ecfb;--m:#c0d6f5;--e:#8aa9da}#addnote{--t:#fde6ee;--m:#f8c6d6;--e:#e392ad}#giftbtn{--t:#fff3cc;--m:#ffe393;--e:#e8bf4f}#bagA{--t:#e1f3ef;--m:#bfe5dc;--e:#86c7b7}#ftfarm,#mhv .act.fb{--t:#ffe1d6;--m:#ffc0a8;--e:#e88b6c}#ftup,#mhv .act.ib,.act.ib{--t:#e1f3ef;--m:#bfe5dc;--e:#86c7b7}#mhLt{--t:#efe5fa;--m:#dbc9f3;--e:#ac93d7}
+#feed,#mhFeed{--t:#e1ecfb;--m:#c0d6f5;--e:#8aa9da}#addnote{--t:#fde6ee;--m:#f8c6d6;--e:#e392ad}#giftbtn{--t:#fff3cc;--m:#ffe393;--e:#e8bf4f}#bagA{--t:#e1f3ef;--m:#bfe5dc;--e:#86c7b7}
+#arcv .ctools{top:12px!important;right:10px}#arcv .ctools .ftog{align-self:flex-end}#arcv .ctools.fold .act:not(.ftog){display:none}#arcv .ctools .act{display:flex;align-items:center;gap:4px;white-space:nowrap}#arcv .ctools .act.kA,#arcv .ctools .act.kB{font-size:14px}
+.arcm .lbl{--t:#e6efff!important;--m:#c9dbff!important;--e:#8ea8e6!important;color:#3e5596!important;font-weight:700!important;-webkit-text-stroke:.035em currentColor}
+.arcm.ed{outline:2px dashed rgba(120,150,230,.7);outline-offset:2px;touch-action:none}.arcm.ed.sel{outline:3px solid #ff9f6b}
+.arctab button{flex:1;display:flex;align-items:center;justify-content:center;gap:4px}.acbox .vqtop img{border-radius:10px}
+#famtools .act.kA{--t:#ffe1d6;--m:#ffc0a8;--e:#e88b6c}#famtools .act.kB{--t:#efe5fa;--m:#dbc9f3;--e:#ac93d7}#famtools .act.kC{--t:#e1f3ef;--m:#bfe5dc;--e:#86c7b7}#famtools .act.kD{--t:#fff3cc;--m:#ffe393;--e:#e8bf4f}#ftfarm,#mhv .act.fb{--t:#ffe1d6;--m:#ffc0a8;--e:#e88b6c}#ftup,#mhv .act.ib,.act.ib{--t:#e1f3ef;--m:#bfe5dc;--e:#86c7b7}#mhLt{--t:#efe5fa;--m:#dbc9f3;--e:#ac93d7}
 .circle>img,.circle>.ii.ic{width:64%!important;height:64%!important;object-fit:contain!important;border-radius:0!important;margin:auto!important;display:flex!important;align-items:center;justify-content:center}.circle>.ii.ic img{width:100%!important;height:100%!important;object-fit:contain!important}.rankb img{width:64%;height:64%}
-/* v6.00：豪宅下排（擺設模式、農田）也改麻糬 */
+/* v6.00：豪宅下排（佈置模式、農田）也改麻糬 */
 #mhv .mbar button{background:linear-gradient(var(--t,var(--mo-t)),var(--m,var(--mo-m)))!important;color:var(--mo-x)!important;border:0!important;border-radius:999px!important;font-weight:800;letter-spacing:.06em;box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 -2px 0 rgba(0,0,0,.04),0 3px 0 var(--e,var(--mo-e)),0 5px 7px rgba(90,60,40,.14)!important;transition:transform .08s,box-shadow .08s}
 #mhv .mbar button:active{transform:translateY(2px);box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 1px 0 var(--e,var(--mo-e)),0 2px 3px rgba(90,60,40,.16)!important}
 #mhDone,#mhv .mbar button.on,#mhFeed{--t:#ffe1d6;--m:#ffc0a8;--e:#e88b6c}
@@ -2228,6 +2233,7 @@ const cred=()=>({playerId:DB.me&&DB.me.id,houseId:DB.me&&DB.me.houseId,pw:DB.me&
 // 後端忙線（鎖定逾時＝請求根本沒被執行）時，自動等一下再試，最多 2 次
 async function apiRetry(action,payload){for(let i=0;;i++){try{return await api(action,payload)}catch(e){if(i<2&&/鎖定逾時/.test(e.message)){await new Promise(r=>setTimeout(r,2500));continue}throw e}}}
 async function call(action,payload,quiet){
+  if(action==='danceScore'||action==='arcadeScore')try{acHook(action==='arcadeScore'?'mole':payload.mode,+payload.score)}catch(e){}   // v8.15 今日挑戰
   {const n=npcCall(action,payload);if(n!==undefined)return n}
   if(!ONLINE){const r=LOCAL[action](payload||{});save();return r}
   if(!quiet){busy(true);lockSheet(true)}
@@ -3494,7 +3500,7 @@ function renderHome(){
   if($('#ft2'))$('#ft2').onclick=()=>houseSettings(h.id);
   if($('#ft3'))$('#ft3').onclick=()=>joinFlow(h.id);
   $('#walkbtn').style.display=isFamily(h.id)?'none':'';$('#walkbtn').onclick=walkForm;
-  $('#giftbtn').textContent=isFamily(h.id)?'🧸 玩具':'🎁 送禮';$('#giftbtn').onclick=()=>isFamily(h.id)?toyPlacer():giftForm();
+  $('#giftbtn').textContent=isFamily(h.id)?'🧸 佈置':'🎁 送禮';$('#giftbtn').onclick=()=>isFamily(h.id)?toyPlacer():giftForm();
   const ps=petsOf(h.id);
   $('#emptyhome').innerHTML=ps.length?'':`<div class="empty-home">${isFamily(h.id)?'家裡還沒有毛孩<br><button id="eh">＋ 新增第一隻毛孩</button>':'這個家還在準備中'}</div>`;
   if($('#eh'))$('#eh').onclick=()=>petForm(h.id);
@@ -5000,7 +5006,7 @@ function coMove(k){CO.sel.forEach(id=>{if(k===coCur(id))delete CO.P[id];else CO.
 async function coSave(){const set={};Object.keys(CO.P).forEach(id=>{const v=CO.P[id];set[id]=v===coOrig(id)?'':v});
   const b=$('#cosv');b.disabled=true;b.textContent='儲存中…';
   try{const r=await adminCall('adminCats',{set});applyCats(r.cats);CO.P={};toast('存好了，大家重新整理就會看到');coList(false)}catch(e){toast(e.message);coList(false)}}
-const RP0={};function applyRoomPos(P){if(!P||typeof P!=='object')return;wshApply(P);Object.keys(P).forEach(id=>{if(/^(wsh|nbx)_/.test(id))return;const o=P[id]||{};if(!RP0[id])RP0[id]={b:BOARDS[id]?BOARDS[id].slice():null,f:RFLOOR[id]?JSON.parse(JSON.stringify(RFLOOR[id])):null};
+const RP0={};function applyRoomPos(P){if(!P||typeof P!=='object')return;wshApply(P);Object.keys(P).forEach(id=>{if(/^(wsh|nbx|arcm)_/.test(id))return;const o=P[id]||{};if(!RP0[id])RP0[id]={b:BOARDS[id]?BOARDS[id].slice():null,f:RFLOOR[id]?JSON.parse(JSON.stringify(RFLOOR[id])):null};
   if(o.board)BOARDS[id]=o.board;if(o.floor&&o.floor.t)RFLOOR[id]=Object.assign({},RFLOOR[id]||{},{y0:o.floor.y0,t:o.floor.t,b:(RFLOOR[id]&&RFLOOR[id].b)||[0,848]})});DB.roompos=P}
 function builtinRooms(){const S=new Set(['basic1','basic2','basic3','shop2'].concat(typeof CARDS!=='undefined'?CARDS.map(c=>c.id):[]).concat(typeof F2SHOP!=='undefined'?F2SHOP.map(x=>x.id):[]));
   return [...S].filter(id=>!(typeof customRoom==='function'&&customRoom(id))).map(id=>({id,n:(typeof F2SHOP!=='undefined'&&(F2SHOP.find(x=>x.id===id)||{}).n)||(ROOMS.find(r=>r[0]===id)||[])[1]||(id==='shop2'?'毛二街':cardById(id).name),img:roomImg(id),f2:/^f2shop_/.test(id)}))}
@@ -5274,7 +5280,7 @@ function toyPlacer(){
   const h=house(home.id),L=bagList('toy');
   if((h.toys||[]).length>=TOY_MAX)return toast(`地上最多放 ${TOY_MAX} 個玩具，先收一些起來吧`);
   if(isSpecialH(h)){const S=Object.entries(ITEMS).filter(([id,it])=>it.kind==='toy'&&!it.limited&&!it.off&&!it.bday);
-    openModal(`<h3>🧸 布置毛二街</h3><p class="lead">店裡的擺設免費，毛毛商店的玩具都可以用；收起來就會消失，不會進背包</p><div class="shopgrid">${S.map(([id,it])=>`<button class="si pick" data-p="${id}">${mkBtn(id)}${itemIcon(id,'big')}<div class="sn">${it.name}</div><div class="sf">免費</div></button>`).join('')}</div>
+    openModal(`<h3>🧸 佈置毛二街</h3><p class="lead">店裡的佈置免費，毛毛商店的玩具都可以用；收起來就會消失，不會進背包</p><div class="shopgrid">${S.map(([id,it])=>`<button class="si pick" data-p="${id}">${mkBtn(id)}${itemIcon(id,'big')}<div class="sn">${it.name}</div><div class="sf">免費</div></button>`).join('')}</div>
       <div class="row2" style="margin-top:12px"><button data-close>取消</button></div>`);
     $('#sheet').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{closeModal();startPlacing({item:b.dataset.p,free:1})});return}
   openModal(`<h3>🧸 擺玩具到家裡</h3>${L.length?`<div class="shopgrid">${L.map(([id,n])=>`<button class="si pick" data-p="${id}">${mkBtn(id)}${itemIcon(id,'big')}<div class="sn">${ITEMS[id].name}</div><div class="sf">× ${n}</div></button>`).join('')}</div>`:'<div class="locked">背包裡沒有玩具</div>'}
@@ -5691,18 +5697,17 @@ function wantSheet(){if(!needMe())return;const s=house(SHOP_ID);if(!s)return;con
     try{const r=await call('shopWantSell',{playerId:DB.me.id,i,id:x.id});x.by=DB.me.nick;x.byId=DB.me.id;bagAdd(x.id,-1);const rc=b.getBoundingClientRect();sfx('levelup');grant(0,r.p||x.p,{x:rc.left+rc.width/2,y:rc.top});save();toast(`賣給店家，拿到 🪙${r.p||x.p}！`);wantSheet();if(home&&isShopH(house(home.id)))renderBoard()}
     catch(e){toast(e.message);if(/慢了一步/.test(e.message)){x.by='別人';wantSheet()}}})}
 // ---------- 店裡的畫面 ----------
-function renderShopHome(h){const mg=isMgr(h.id);if(SHOPED){renderFloor();shopEdBar();return}   // 擺設中：不要被同步蓋掉
-  $('#famtools').innerHTML=mg?`<button class="act" id="fs1">👔 店員</button><button class="act" id="fs2">⚙️ 店</button><button class="act" id="fs3">🧸 擺設</button>`:adminPw()?'<button class="act" id="fs1">👔 店員</button><button class="act" id="fsed">🧸 擺設</button>':'';
-  if(mg){$('#fs1').onclick=()=>shopMgrSheet('staff');$('#fs2').onclick=()=>shopMgrSheet('shop');$('#fs3').onclick=toyPlacer}else if($('#fs1'))$('#fs1').onclick=()=>shopMgrSheet('staff');if($('#fsed'))$('#fsed').onclick=shopEdOn
-  $('#famtools').insertAdjacentHTML('afterbegin','<button class="act" id="fsbb">🎁 盲盒</button><button class="act" id="fsxc">🔄 交換</button><button class="act" id="fsclr"><img class="mic" src="assets/clr_basket_full.webp" alt="">出清</button><button class="act" id="fscons"><img class="mic" src="assets/icon_tag.webp?v=622" alt="">寄賣</button>');$('#fsclr').onclick=clrSheet;$('#fscons').onclick=()=>consSheet();setTimeout(consAsk,1200);$('#fsbb').onclick=bbShop;$('#fsxc').onclick=()=>xcSheet();xcSync();
-  jobBtn('shop');
-  $('#feed').textContent='🛍️ 買二手';$('#feed').onclick=()=>tradeSheet('buy');
-  $('#giftbtn').textContent='💰 賣東西';$('#giftbtn').onclick=()=>tradeSheet('sell');$('#giftbtn').style.display='';
-  $('#walkbtn').style.display='';$('#sweep').style.display='none';{const wb=$('#walkbtn');if(wb){if(wb._o==null)wb._o=wb.innerHTML;wb.innerHTML='<img class="vsi" src="assets/icon_vegsell.webp" alt="">賣菜';wb.onclick=()=>vegSheet('crop')}}
-  {const bA=$('#bagA');if(bA){if(bA._o==null)bA._o=bA.innerHTML;bA.textContent='🦮 遛遛';bA.onclick=walkForm;bA.style.display=''}}   // v6.60：毛二街下排＝買二手、賣東西、賣菜、遛遛（不要商店）
+function renderShopHome(h){const mg=isMgr(h.id);if(SHOPED){renderFloor();shopEdBar();return}   // 佈置中：不要被同步蓋掉
+  // v8.15：毛二街右側照島主順序（A 買賣、B 公仔、C 賣菜、D 徵才），下排只剩遛遛＋佈置（只有島主）；店員、賣東西撤掉
+  $('#famtools').innerHTML='<button class="act kA" id="fsbuy">🛍️ 二手選物</button><button class="act kA" id="fsclr"><img class="mic" src="assets/clr_basket_full.webp" alt="">特價出清</button><button class="act kB" id="fsbb">🎁 抽盲盒</button><button class="act kB" id="fsxc">🔄 公仔交換</button><button class="act kB" id="fscons"><img class="mic" src="assets/icon_tag.webp?v=622" alt="">公仔寄賣</button><button class="act kC" id="fsveg"><img class="mic" src="assets/icon_vegsell.webp" alt="">賣菜</button>';
+  $('#fsbuy').onclick=()=>tradeSheet('buy');$('#fsclr').onclick=clrSheet;$('#fscons').onclick=()=>consSheet();setTimeout(consAsk,1200);$('#fsbb').onclick=bbShop;$('#fsxc').onclick=()=>xcSheet();xcSync();$('#fsveg').onclick=()=>vegSheet('crop');
+  jobBtn('shop');{const j=$('#fjob');if(j)j.classList.add('kD')}
+  $('#feed').style.display='none';$('#giftbtn').style.display='none';$('#sweep').style.display='none';
+  {const wb=$('#walkbtn');if(wb){if(wb._o!=null){wb.innerHTML=wb._o;wb._o=null}wb.onclick=walkForm;wb.style.display=''}}
+  {const bA=$('#bagA');if(bA){if(bA._o==null)bA._o=bA.innerHTML;bA.innerHTML='<img class="mic" src="assets/icon_toy.webp?v=622" alt="">佈置';bA.onclick=shopEdOn;bA.style.display=adminPw()?'':'none'}}
   $('#emptyhome').innerHTML='';renderBoard();renderFloor();renderFoot2()}
 let staffEls=[];
-// ================= 🛍️ 毛二街（v6.58 寬版）：寬版背景 1500×1024，左右滑；島主可以擺設（後端 v117 shopLay）=================
+// ================= 🛍️ 毛二街（v6.58 寬版）：寬版背景 1500×1024，左右滑；島主可以佈置（後端 v117 shopLay）=================
 const SHOP_W0=1500,SHOP_H0=1024;
 const spos=(x,y)=>({left:(x/SHOP_W0*100)+'%',top:(y/SHOP_H0*100)+'%'});
 const SHOP_IMGS={counter:'assets/shop2/shop_counter.webp',bb:'assets/shop2/shop_blindbox.webp',cons:'assets/shop2/shop_consign.webp',clr:'assets/shop2/shop_clearance.webp',mao2:'assets/shop2/shop_mao2.webp',veg:'assets/shop2/shop_veg.webp',mgr:'assets/shop2/npc_mgr_stand.webp',clerk:'assets/shop2/npc_clerk_stand.webp',vegman:'assets/shop2/npc_veg_stand.webp'};
@@ -5710,9 +5715,9 @@ const SHOP_NAMEOF={counter:'櫃檯',bb:'盲盒櫃',cons:'公仔寄賣',clr:'出�
 const SHOP_BASE={counter:205,bb:84,cons:91,clr:87,mao2:91,veg:113};   // 寬（1500 寬座標）
 const SHOP_STF={mgr:[265,0],clerk:[235,1],vegman:[240,2]};           // 站姿高度、店員序號（同 SHOP_STAFF0）
 const SHOP_DEF=[{id:'counter',k:'counter',x:250,y:930,s:1,m:0,z:0},{id:'bb',k:'bb',x:470,y:930,s:1,m:0,z:0},{id:'cons',k:'cons',x:600,y:930,s:1,m:0,z:0},{id:'clr',k:'clr',x:720,y:930,s:1,m:0,z:0},{id:'mao2',k:'mao2',x:860,y:930,s:1,m:0,z:0},{id:'veg',k:'veg',x:1030,y:930,s:1,m:0,z:0},{id:'mgr',k:'mgr',x:360,y:950,s:1,m:0,z:0},{id:'clerk',k:'clerk',x:560,y:950,s:1,m:0,z:0},{id:'vegman',k:'vegman',x:1210,y:950,s:1,m:0,z:0}];
-let SHOPED=null;   // 島主擺設中：{list,sel}
+let SHOPED=null;   // 島主佈置中：{list,sel}
 const shopImgOf=o=>SHOP_IMGS[o.k]||(ITEMS[o.k]&&ITEMS[o.k].img)||`assets/item_${o.k}.webp`;
-let SHOPLAY_AT=0;   // v6.66：島主剛存好的擺設，之後才開始的同步不蓋掉（不然舊的同步回來會跳回原始版）
+let SHOPLAY_AT=0;   // v6.66：島主剛存好的佈置，之後才開始的同步不蓋掉（不然舊的同步回來會跳回原始版）
 function shopLayList(){return Array.isArray(DB.shopLay)&&DB.shopLay.length?DB.shopLay.map(o=>Object.assign({},o)):SHOP_DEF.map(o=>Object.assign({},o))}
 function shopLayOf(id){return (SHOPED?SHOPED.list:shopLayList()).find(o=>o.id===id)}
 function staffPos(i){const id=['mgr','clerk','vegman'][i],o=shopLayOf(id)||SHOP_DEF[6+i];return {x:o.x,y:o.y,h:SHOP_STF[o.k||id][0]*o.s}}
@@ -5738,15 +5743,15 @@ function shopEl(o){const st=SHOP_STF[o.k],b=document.createElement('button');
   Object.assign(b.style,spos(o.x,o.y),{zIndex:Math.round(o.y)+(o.z||0)});
   b.onclick=e=>{e.stopPropagation();if(SHOPED)return;
     if(st)return staffTap(st[1]);
-    const go={counter:()=>staffTap(0),bb:()=>bbShop(),cons:()=>consSheet(),clr:()=>clrSheet(),mao2:()=>tradeSheet('buy'),veg:()=>vegMenu()}[o.k];if(go)go()};
+    const go={counter:()=>staffTap(0),bb:()=>bbShop(),cons:()=>consSheet(),clr:()=>clrSheet(),mao2:()=>tradeSheet('buy'),veg:()=>vegSheet('crop')}[o.k];if(go)go()};
   return b}
 function renderStaff(f,h){staffEls=[];const S=shopStage(),L=SHOPED?SHOPED.list:shopLayList();
   L.forEach(o=>{const b=shopEl(o);S.appendChild(b);if(SHOP_STF[o.k])staffEls[SHOP_STF[o.k][1]]=b});
   // v6.63：高價收購板掛在背景的牆上（原本的 #board 在毛二街是隱藏的，所以不見了）
   const sb=document.createElement('div');sb.id='shopwant';sb.className='board wantb one';Object.assign(sb.style,{left:'17.4%',top:'26%',width:'25%',height:'22%',zIndex:'5',transform:'scale(.9)',transformOrigin:'50% 50%'});S.appendChild(sb);wantBoard(sb,house(SHOP_ID));
   if(SHOPED)bindShopEdit(S)}
-// ---- 島主擺設（只有島主看得到按鈕）----
-function shopEdOn(){if(!adminPw())return toast('只有島主可以擺設');SHOPED={list:shopLayList(),sel:null};renderFloor();shopEdBar()}
+// ---- 島主佈置（只有島主看得到按鈕）----
+function shopEdOn(){if(!adminPw())return toast('只有島主可以佈置');SHOPED={list:shopLayList(),sel:null};renderFloor();shopEdBar()}
 function shopEdOff(){SHOPED=null;renderFloor();renderShopHome(house(SHOP_ID))}
 function shopEdMark(){const S=$('#shopvi');if(S)S.querySelectorAll('.sv').forEach(x=>x.classList.toggle('sel',!!SHOPED&&x.dataset.lid===SHOPED.sel))}
 function shopEdBar(){if(!SHOPED)return;const sel=SHOPED.list.find(o=>o.id===SHOPED.sel),dis=sel?'':' disabled';
@@ -5794,9 +5799,9 @@ function shopWalkTick(){document.querySelectorAll('#shopvi .sv.staff[data-sk]').
   else{const u=`assets/shop2/npc_${sk}_stand.webp`;if(im.getAttribute('src')!==u)im.src=u}})}
 setInterval(()=>{if(!document.hidden)shopWalkTick()},166);
 const VEG_SAY=['新鮮蔬菜剛到喔！','要買種子跟肥料找我～','菜收來是半價的，記得喔','早上澆水，中午就長大！','今天的番茄超甜的！'];
-function staffTap(i){if(i===2){const el=staffEls[2];if(el&&el.isConnected)staffSay(2,VEG_SAY[Math.floor(Math.random()*VEG_SAY.length)]);return vegMenu()}const st=shopStaffList(house(SHOP_ID))[i]||SHOP_STAFF0[0],el=staffEls[i];
+function staffTap(i){if(i===2){const el=staffEls[2];if(el&&el.isConnected)staffSay(2,VEG_SAY[Math.floor(Math.random()*VEG_SAY.length)]);return vegSheet('crop')}const st=shopStaffList(house(SHOP_ID))[i]||SHOP_STAFF0[0],el=staffEls[i];
   if(el&&st.img2){const im=el.querySelector('img');im.src=st.img2;clearTimeout(el._t);el._t=setTimeout(()=>{if(im.isConnected)im.src=st.img||SHOP_STAFF0[0].img},2600)}
-  staffSay(i);staffMenu(i)}
+  staffSay(i)}   // v8.15：店員只講話，不跳買賣選單
 function staffSay(i,text){const el=staffEls[i];if(!el||!el.isConnected)return;const st=shopStaffList(house(SHOP_ID))[i]||{};
   const own=String(st.about||'').split('\n').map(x=>x.trim()).filter(Boolean),L=own.length&&Math.random()<.6?own:STAFF_SAY,t=text||L[Math.floor(Math.random()*L.length)];
   el.querySelectorAll('.say').forEach(x=>x.remove());const b=document.createElement('div');b.className='say';b.textContent=t;el.appendChild(b);
@@ -5984,7 +5989,7 @@ function tradeSheet(tab,sub){if(sub==='crop'&&tab!=='buy')return vegSheet('crop'
     petsOf(mh2.id).forEach(p=>{if(!p.wear)return;let ch=false;for(const k in p.wear)if(p.wear[k]===id){delete p.wear[k];ch=true}if(ch){if(WPEND[p.id])WPEND[p.id].wear=Object.assign({},p.wear);rewearHome(p.id)}});
     pushStock(r&&r.it);const rc=b.getBoundingClientRect();sfx('coin');grant(0,pr,{x:rc.left+rc.width/2,y:rc.top});if(ONLINE)feedPush(`💰 ${DB.me.nick} 把 ${nm} 賣給毛二街`);toast(`賣掉 ${nm}，拿到 🪙${pr}`);keepScroll(()=>tradeSheet())});
 }
-// ---------- 👔 店長：店員・背景・擺設 ----------
+// ---------- 👔 店長：店員・背景・佈置 ----------
 const PROMPT_STAFF=`請參考我附的照片（或照我的描述），畫成 3D 黏土質感的 Q 版人物角色，當作遊戲裡二手商店的店員。
 
 【姿勢】
@@ -6380,10 +6385,10 @@ function renderF2(){const v=$('#f2v');if(!v||!F2)return;const h=house(F2.hid),st
   (guestPlan().inn[F2.b?h.id+'#3':h.id]||[]).filter(g=>!scamHide(g)&&!qHideT(g)).forEach((g,i)=>{const key=(F2.b?'f3:':'f2:')+h.id+':'+g.i,P0=GPOS[key]||(GPOS[key]={x:200+i*220,y:1000+(i%2)*80});{const w=walker(st,g.img,P0.x,P0.y,250*(g.sc||1),'',el=>guestTalk(g,'inn',el));qMark(w,g.i);f2w(w,key)}});
   if(F2.placing)f2Grid(st,h);
   (F2.b?[]:petsOf(h.id).filter(up2)).forEach((p,i)=>{const key='f2p:'+h.id+':'+(p.id||p.name),P0=GPOS[key]||(GPOS[key]={x:300+i*160,y:1080});f2w(walker(st,petBody(p),P0.x,P0.y,200,p.name,el=>{sayOn(el,['民宿好好玩！','這裡是我的秘密基地','旅客好多喔～',`${p.name} 在民宿玩～`][Math.floor(Math.random()*4)]);if(DB.me&&Math.random()<.5)earn('pat')},wearHTML(p)),key)});
-  if(!gn&&!(h.toys2||[]).length){const tip=document.createElement('div');tip.className='f2hint';tip.textContent=fam?'民宿空空的，擺些玩具家具，旅客就會來住了':'民宿還在布置中';st.appendChild(tip)}
+  if(!gn&&!(h.toys2||[]).length){const tip=document.createElement('div');tip.className='f2hint';tip.textContent=fam?'民宿空空的，擺些玩具家具，旅客就會來住了':'民宿還在佈置中';st.appendChild(tip)}
   const j=document.createElement('button');j.className='rentjar noic';j.id='rentjar';st.appendChild(j);j.onclick=e=>{e.stopPropagation();fam?collectRent():innInfo()};updRent();
   const f2cb=v.querySelector('.cbtns');if(F2.placing){if(!f2cb.style.minHeight)f2cb.style.minHeight=f2cb.offsetHeight+'px';f2cb.innerHTML='<button class="act" id="f2x">✕ 取消擺放</button>';$('#f2x').onclick=()=>{F2.placing=null;renderF2()};return}
-  f2cb.style.minHeight='';v.querySelector('.cbtns').innerHTML=fam?`<button class="act" id="f2toy">🧸 擺設</button><button class="act" id="f2bg">🎨 背景</button><button class="act" id="f2rent"><img class="mic" src="assets/icon_rent.webp?v=622" alt="">收租</button><div class="cbpair"><button class="act" id="f2info"><img class="mic" src="assets/icon_comfort.webp?v=622" alt="">${c}</button><button class="act cbrn" id="f2rn" aria-label="改名字">✏️</button></div>`
+  f2cb.style.minHeight='';v.querySelector('.cbtns').innerHTML=fam?`<button class="act" id="f2toy">🧸 佈置</button><button class="act" id="f2bg">🎨 背景</button><button class="act" id="f2rent"><img class="mic" src="assets/icon_rent.webp?v=622" alt="">收租</button><div class="cbpair"><button class="act" id="f2info"><img class="mic" src="assets/icon_comfort.webp?v=622" alt="">${c}</button><button class="act cbrn" id="f2rn" aria-label="改名字">✏️</button></div>`
     :`<button class="act" id="f2info"><img class="mic" src="assets/icon_comfort.webp?v=622" alt="">舒適度 ${c}</button>`;
   if($('#f2toy'))$('#f2toy').onclick=f2Placer;if($('#f2bg'))$('#f2bg').onclick=f2Bg;if($('#f2rent'))$('#f2rent').onclick=collectRent;if($('#f2rn'))$('#f2rn').onclick=()=>roomRename(h.id,F2.b?'f3':'f2');$('#f2info').onclick=innInfo}
 function updRent(){const j=$('#rentjar');if(!j||!F2)return;const h=house(F2.hid),n=rentNow(h),full=n>=Math.floor(INN_CAP_H*rentRate(h))&&n>0;
@@ -6410,7 +6415,7 @@ function f2Bg(){const h=house(F2.hid);openModal(`<h3>🎨 民宿的背景</h3><p
   let room=h.room2||'basic1';bindRoom('f2rm',v=>room=v);
   $('#f2rok').onclick=async()=>{try{await call('updateHouse',Object.assign(cred(),{patch:{room2:room}}));h.room2=room;closeModal();renderF2();toast('換好了 🎨');f2WallFit(h)}catch(e){toast(e.message)}}}
 function f2Placer(){const h=house(F2.hid),L=bagList('toy');if((h.toys2||[]).length>=TOY2_MAX)return toast(`民宿最多放 ${TOY2_MAX} 個玩具`);
-  openModal(`<h3>🧸 布置民宿</h3><p class="lead">每擺一個玩具，舒適度 +2，旅客會越來越多</p>${L.length?`<div class="shopgrid">${L.map(([id,n])=>`<button class="si pick" data-p="${id}">${mkBtn(id)}${itemIcon(id,'big')}<div class="sn">${ITEMS[id].name}</div><div class="sf">× ${n}</div></button>`).join('')}</div>`:'<div class="locked">背包裡沒有玩具</div>'}
+  openModal(`<h3>🧸 佈置民宿</h3><p class="lead">每擺一個玩具，舒適度 +2，旅客會越來越多</p>${L.length?`<div class="shopgrid">${L.map(([id,n])=>`<button class="si pick" data-p="${id}">${mkBtn(id)}${itemIcon(id,'big')}<div class="sn">${ITEMS[id].name}</div><div class="sf">× ${n}</div></button>`).join('')}</div>`:'<div class="locked">背包裡沒有玩具</div>'}
     <div class="row2" style="margin-top:12px"><button data-close>取消</button><button id="goshop2">🏪 去商店</button></div>`);
   $('#goshop2').onclick=()=>shopSheet('toy');$('#sheet').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{closeModal();F2.placing={item:b.dataset.p};renderF2();toast(gSpan(b.dataset.p)===2?'點格子放下（這個比較大，會占 2 格）':'點格子放下（紅色有東西、灰色不能放）')})}
 function f2ToyMenu(t){if((ITEMS[t.item]||{}).xtm&&!f2ToyMenu._x)return xtMemoView(t.item,()=>{f2ToyMenu._x=1;try{f2ToyMenu(t)}finally{f2ToyMenu._x=0}});const h=house(F2.hid);openModal(`<h3>${itemIcon(t.item)} ${esc((ITEMS[t.item]||{}).name||'玩具')}</h3>
@@ -6616,7 +6621,7 @@ let vegTab='seed';
 // v6.60：菜叔的蔬果車（點菜叔的小選單或攤位進來）：兩個分類「買種子（含肥料）」「賣菜」；種子跟肥料同時也在毛毛商店
 function vegSheet(tab){if(!needMe())return;if(tab)vegTab=tab;const coins=(DB.game&&DB.game.coins)||0;
   const body=vegTab==='seed'?`<div class="shopgrid" id="shopg">${Object.entries(ITEMS).filter(([id,it])=>it.kind==='seed'&&!it.limited&&!it.off&&!it.mho&&!it.wdeco&&!it.bday).map(([id,it])=>shopCard(id,it,coins)).join('')}</div>`:vegTab==='quest'?vqBody():cropSellBody();
-  openModal(`<div style="text-align:center"><img src="assets/shop2/shop_veg.webp" alt="" style="width:100px"><h3>菜叔的蔬果車</h3><p class="lead">我的金幣：<b class="coinv">🪙 ${coins}</b>・收購的菜是原價的一半</p></div><div class="tabs3"><button data-vt="seed" class="${vegTab==='seed'?'on':''}">🌱 買種子</button><button data-vt="crop" class="${vegTab==='crop'?'on':''}"><img class="vsi" src="assets/icon_vegsell.webp" alt="">賣菜</button><button data-vt="quest" class="${vegTab==='quest'?'on':''}">📜 任務</button></div>${body}<div class="row2" style="margin-top:12px"><button data-close>關閉</button></div>`);
+  openModal(`<div style="text-align:center"><img src="assets/shop2/shop_veg.webp" alt="" style="width:100px"><h3>菜叔的蔬果車</h3><p class="lead">我的金幣：<b class="coinv">🪙 ${coins}</b>・收購的菜是原價的一半</p></div><div class="tabs3"><button data-vt="seed" class="${vegTab==='seed'?'on':''}">🌱 買種子</button><button data-vt="crop" class="${vegTab==='crop'?'on':''}"><img class="vsi" src="assets/icon_vegsell.webp" alt="">賣菜</button><button data-vt="quest" class="${vegTab==='quest'?'on':''}">📜 今日任務</button></div>${body}<div class="row2" style="margin-top:12px"><button data-close>關閉</button></div>`);
   const S=$('#sheet');S.querySelectorAll('[data-vt]').forEach(x=>x.onclick=()=>vegSheet(x.dataset.vt));
   if(vegTab==='crop')cropBind(S);
   if(vegTab==='quest'){const qb=S.querySelector('[data-vq]');if(qb)qb.onclick=vqDo}
@@ -6798,7 +6803,7 @@ function cabHTML(cid,items,big,can,sel){const C=SHOW_CABS[cid];if(!C)return '';l
   return `<div class="cabv${big?' cabbig':''}" style="--a:${C.a}"><img class="cabimg" src="${showCabImg(cid)}" alt="">${h}<img class="cabfg" src="assets/show_cabfg_${cid}.webp?v=${C.v||1}" alt="" onerror="this.remove()"></div>`}
 let SHV=null;
 function openShow(hid,b){b=+b||0;const h=houseRaw(hid);if(!hasShow(h))return;h.show=showNorm(h.show);if((b===1&&!h.show.b)||(b===2&&!h.show.c))return;sfx&&sfx('tap');ALTV=b?{hid,k:b===2?'sh3':'sh2'}:null;
-  sceneOpen('shv',esc(h.name),'🗄️ '+esc(showName(h,b)),showRoomImg((b===2?h.show.c:b?h.show.b:h.show).room),'<img class="mic" src="assets/icon_down.webp?v=622" alt="">一樓');SHV={hid,edit:false,b};renderShow();roomNav('shv',hid,b===2?'sh3':b?'sh2':'sh')}   // v2.26：先用客人的角度欣賞，按「布置」才編輯
+  sceneOpen('shv',esc(h.name),'🗄️ '+esc(showName(h,b)),showRoomImg((b===2?h.show.c:b?h.show.b:h.show).room),'<img class="mic" src="assets/icon_down.webp?v=622" alt="">一樓');SHV={hid,edit:false,b};renderShow();roomNav('shv',hid,b===2?'sh3':b?'sh2':'sh')}   // v2.26：先用客人的角度欣賞，按「佈置」才編輯
 function renderShow(){const v=$('#shv');if(!v||!SHV)return;const h=house(SHV.hid);if(!hasShow(h))return;const own=isFamily(h.id),s=showNorm(h.show),fam=own&&!!SHV.edit,st=v.querySelector('.cstage');
   st.querySelector('.cbg').src=showRoomImg(s.room);st.querySelectorAll('.shcab,.shghost,.f2hint,.shw,.shwit,.shneon,.shframe,.shbadge,.shwghost,.shedtag').forEach(x=>x.remove());st.classList.toggle('shediting',fam);
   if(fam){const t=document.createElement('div');t.className='shedtag';t.textContent='✏️ 編輯模式・點虛線框擺東西，好了按「👀 完成」';st.appendChild(t)}
@@ -6810,8 +6815,8 @@ function renderShow(){const v=$('#shv');if(!v||!SHV)return;const h=house(SHV.hid
     const C=SHOW_CABS[cid],w=Math.min(cw,C.a*(cw*.98)/stA),el=document.createElement('button');el.className='shcab';el.innerHTML=cabHTML(cid,s.it[cabIt(p)],false);
     Object.assign(el.style,{left:cx+'%',top:bottom+'%',width:w+'%',zIndex:side?12:10});el.onclick=e=>{e.stopPropagation();showClose(cabIt(p))};st.appendChild(el)});
   renderWall(st,s,fam);
-  if(!s.pos.some(c=>c)){const tip=document.createElement('div');tip.className='f2hint';tip.textContent=fam?'展示間空空的，先買一個櫃子吧！':own?'展示間空空的，按「✏️ 編輯」開始擺吧！':'展示間還在布置中';st.appendChild(tip)}
-  const n=s.it.reduce((a,x)=>a+x.filter(Boolean).length,0);if(own&&ONLINE&&!SHV.hon){SHV.hon=1;call('showEdit',Object.assign(cred(),{houseId:h.id,op:'honor'}),true).then(r=>{if(r&&r.show&&Array.isArray(r.show.hon)){const hh=house(h.id);if(hh){const hon=r.show.hon;hh.show=Object.assign(showNorm(hh.show),{hon});if(SHOWP[h.id])SHOWP[h.id].s.hon=hon;renderShow()}}}).catch(()=>{})}   // v2.20：榮譽牆只更新徽章，不然慢回來的舊資料會蓋掉剛剛的擺設
+  if(!s.pos.some(c=>c)){const tip=document.createElement('div');tip.className='f2hint';tip.textContent=fam?'展示間空空的，先買一個櫃子吧！':own?'展示間空空的，按「✏️ 編輯」開始擺吧！':'展示間還在佈置中';st.appendChild(tip)}
+  const n=s.it.reduce((a,x)=>a+x.filter(Boolean).length,0);if(own&&ONLINE&&!SHV.hon){SHV.hon=1;call('showEdit',Object.assign(cred(),{houseId:h.id,op:'honor'}),true).then(r=>{if(r&&r.show&&Array.isArray(r.show.hon)){const hh=house(h.id);if(hh){const hon=r.show.hon;hh.show=Object.assign(showNorm(hh.show),{hon});if(SHOWP[h.id])SHOWP[h.id].s.hon=hon;renderShow()}}}).catch(()=>{})}   // v2.20：榮譽牆只更新徽章，不然慢回來的舊資料會蓋掉剛剛的佈置
   v.querySelector('.cbtns').innerHTML=fam?`<button class="act" id="shcabs">🗄️ 櫃子</button><button class="act" id="shwall">🧱 牆面</button><button class="act" id="shroom">🎨 裝潢</button><button class="act" id="shview">👀 完成</button>`
     :`${own?'<button class="act" id="shedit">✏️ 編輯</button>':''}${own?'<button class="act" id="shcol">我的收藏</button>':''}${own?`<div class="cbpair"><button class="act" id="shinfo">🧸 收藏 ${n} 件</button><button class="act cbrn" id="shrn2" aria-label="改名字">✏️</button></div>`:`<button class="act" id="shinfo">🧸 收藏 ${n} 件</button>`}<button class="act" id="shhon">🏆 榮譽牆</button><button class="act" id="shxc">🔄 公仔交換</button>`;
   if($('#shhon'))$('#shhon').onclick=()=>honorSheet(s);if($('#shxc'))$('#shxc').onclick=()=>xcSheet(own?undefined:'new');
@@ -7027,7 +7032,7 @@ function xcSync(){if(!DB.me||!ONLINE)return;
       else topPop(`🔄 ${t.toNick} 這次不想換，「${xcName(r.item)}」退回背包了`)}).catch(()=>XCDONE.delete(t.id))});
   const fresh=xcIn().filter(t=>!XCSEEN.has(t.id));if(fresh.length){fresh.forEach(t=>XCSEEN.add(t.id));try{localStorage.setItem('mhd_xcseen',JSON.stringify([...XCSEEN].slice(-60)))}catch(e){}
     setTimeout(()=>topPop(`🔄 ${fresh[0].fromNick} 想用「${xcName(fresh[0].give)}」換你的「${xcName(fresh[0].want)}」${fresh.length>1?`（還有 ${fresh.length-1} 個邀請）`:''}`,()=>xcSheet('in')),1200)}
-  const b=$('#fsxc');if(b)b.innerHTML='🔄 交換'+(xcIn().length?`<span class="bdot">${xcIn().length}</span>`:'')}
+  const b=$('#fsxc');if(b)b.innerHTML='🔄 公仔交換'+(xcIn().length?`<span class="bdot">${xcIn().length}</span>`:'')}
 // 自己有沒有這隻（背包或自己家的展示櫃）
 // v2.66：交換卡片上直接寫「你有幾隻」（背包＋展示櫃）
 function xcHave(id){const b=+(bag()[id]||0),s=xcShowN(myHouse(),id),n=b+s;return `<small class="xchave${n?'':' none'}">${n?`背包 ${b}・家裡 ${s}`:'你家還沒有'}</small>`}
@@ -7256,18 +7261,38 @@ function arcTokCost(n){const a=arcG();return a.tok>0?Math.round(a.paid*Math.min(
 const tokIcon='<img class="mic" src="assets/token.webp?v=3" alt="" style="width:1.3em;height:1.3em;vertical-align:-.3em">';
 // 娃娃機裡的公仔：上架系列的普通款
 function arcPool(){const L=[];bbOn().forEach(S=>S.t.forEach(i=>{const id=bbId(S.id,i);if(ITEMS[id])L.push(id)}));return L}
-function openArcade(){if(!needMe())return;sfx&&sfx('tap');{const a=arcG();if(a.tkt>0){const n=a.tkt;a.tkt=0;grant(0,n);save();updTix&&updTix();setTimeout(()=>toast(`🎟️ 票券取消了，你的 ${n} 張票券換成 🪙${n}`),500)}arcTokBack()}const v=sceneOpen('arcv','玩個毛','🎪 遊樂場','assets/arcade_room2.webp','<img class="mic" src="assets/icon_down.webp?v=622" alt="">小島');renderArcade()}
+function openArcade(){if(!needMe())return;sfx&&sfx('tap');{const a=arcG();if(a.tkt>0){const n=a.tkt;a.tkt=0;grant(0,n);save();updTix&&updTix();setTimeout(()=>toast(`🎟️ 票券取消了，你的 ${n} 張票券換成 🪙${n}`),500)}arcTokBack()}const v=sceneOpen('arcv','玩個毛','🎪 遊樂場','assets/arcade_room2.webp','← 小島');ARCED=null;renderArcade()}
+// v8.15：玩個毛機台（島主可以「佈置」：拖曳移動、放大縮小，存 roompos arcm_<代號>＝[x,y,寬,0]，不用改後端）
+const ARCM=[['catch','arc_catch',424,876,148,'毛起來吃',()=>catchGame()],['pinball','arc_pinball',198,876,148,'彈珠台',()=>pinballGame()],['dance','arc_dance',650,876,158,'舞池尋寶',()=>danceOpen()],['tidy','tidy_machine',158,1196,156,'整貨王',()=>tmGame()],['mole','arc_mole',424,1199,166,'打地鼠',()=>moleGame()],['pusher','arc_pusher',690,1196,138,'推幣機',()=>pusherGame()]];
+let ARCED=null;
+function arcmPos(m){if(ARCED&&ARCED.p[m[0]])return ARCED.p[m[0]];const o=(DB.roompos||{})['arcm_'+m[0]],b=o&&o.board;return b&&b.length>=3?{x:b[0],y:b[1],w:b[2]}:{x:m[2],y:m[3],w:m[4]}}
+function arcEdOn(){if(!adminPw())return toast('只有島主可以佈置');ARCED={p:{},sel:null,ch:{}};ARCM.forEach(m=>{ARCED.p[m[0]]=Object.assign({},arcmPos(m))});renderArcade();toast('拖曳機台移動，選起來後可以放大縮小')}
+function arcEdBar(cb){const s=ARCED.sel;cb.innerHTML=`<button class="act" id="aesm" ${s?'':'disabled'}>➖ 縮小</button><button class="act" id="aebg" ${s?'':'disabled'}>➕ 放大</button><button class="act" id="aers" ${s?'':'disabled'}>恢復這台</button><button class="act" id="aecn">取消</button><button class="act primary" id="aeok">存好</button>`;
+  const sz=f=>{const p=ARCED.p[s];p.w=Math.round(clamp(p.w*f,60,420));ARCED.ch[s]=1;renderArcade()};
+  if(s){$('#aesm').onclick=()=>sz(1/1.1);$('#aebg').onclick=()=>sz(1.1);$('#aers').onclick=()=>{const m=ARCM.find(x=>x[0]===s);ARCED.p[s]={x:m[2],y:m[3],w:m[4]};ARCED.ch[s]='r';renderArcade()}}
+  $('#aecn').onclick=()=>{ARCED=null;renderArcade()};
+  $('#aeok').onclick=async()=>{const ks=Object.keys(ARCED.ch);if(!ks.length){ARCED=null;return renderArcade()}$('#aeok').disabled=true;try{let res=null;for(const k of ks){const p=ARCED.p[k];res=await adminCall('adminRoomPos',ARCED.ch[k]==='r'?{room:'arcm_'+k,reset:1}:{room:'arcm_'+k,board:[Math.round(p.x),Math.round(p.y),Math.round(p.w),0]})}if(res&&res.pos)applyRoomPos(res.pos);ARCED=null;renderArcade();toast('存好了，大家重新整理就會看到')}catch(e){toast('存不起來：'+(e.message||'網路有點慢'));$('#aeok').disabled=false}}}
+function arcEdDrag(el,k,st){el.onpointerdown=e=>{e.preventDefault();e.stopPropagation();ARCED.sel=k;st.querySelectorAll('.arcm').forEach(x=>x.classList.toggle('sel',x===el));arcEdBar(st.closest('.centerv').querySelector('.cbtns'));
+  const r=st.getBoundingClientRect(),p=ARCED.p[k],x0=p.x,y0=p.y,sx=e.clientX,sy=e.clientY;el.setPointerCapture&&el.setPointerCapture(e.pointerId);
+  el.onpointermove=ev=>{p.x=Math.round(clamp(x0+(ev.clientX-sx)/r.width*RW,40,RW-40));p.y=Math.round(clamp(y0+(ev.clientY-sy)/r.height*RH,300,RH));Object.assign(el.style,hp(p.x,p.y),{zIndex:Math.round(p.y)});if(Math.abs(ev.clientX-sx)+Math.abs(ev.clientY-sy)>3)ARCED.ch[k]=ARCED.ch[k]||1};
+  el.onpointerup=el.onpointercancel=()=>{el.onpointermove=null}}}
+// v8.15：今日挑戰：每天指定一個遊戲，一局達到目標就送一隻盲盒公仔（系統選，先挑還沒有的）。前端自己記 DB.game.ac
+const ACH=[['pin','彈珠台','pinball',1500,'分'],['catch','毛起來吃','catch',2000,'分'],['king','舞池尋寶','dance',15,'個'],['tidy','整貨王','tidy',4000,'分'],['mole','打地鼠','mole',15,'分'],['push','推幣機','pusher',1,'金幣']];
+function acGet(){const g=DB.game,d=vqDay();if(!g.ac||g.ac.d!==d){g.ac={d,i:Math.floor(Math.random()*ACH.length),b:null,done:0,f:''};save()}return g.ac}
+function acFig(){const L=[];bbAll().filter(S=>!S.off).forEach(S=>S.f.forEach((_,i)=>{if((S.h||[]).includes(i))return;const id=bbId(S.id,i);if(ITEMS[id])L.push(id)}));if(!L.length)return '';const B=bag(),nw=L.filter(id=>!B[id]);const P=nw.length?nw:L;return P[Math.floor(Math.random()*P.length)]}
+function acHook(mode,sc){if(!DB.game||!isFinite(sc))return;const a=acGet(),c=ACH[a.i];if(!c||c[0]!==mode||a.done)return;a.b=a.b==null?sc:Math.max(a.b,sc);
+  if(sc>=c[3]){a.done=1;const f=acFig();a.f=f;if(f)bagAdd(f,1);save();setTimeout(()=>{sfx('fanfare');toast(`🎯 今日挑戰成功！得到「${f?(ITEMS[f]||{}).name:'公仔'}」公仔，放進背包了`,5000)},1800)}else save()}
+function acBody(){const a=acGet(),c=ACH[a.i];
+  return `<div class="vqbox acbox"><div class="vqtop"><img src="assets/arcic_${c[2]}.webp" alt=""><div><b>今天的挑戰：${c[1]}</b><small>一局${c[0]==='push'?'有賺到金幣（拿回比花的多）':`拿到 ${c[3].toLocaleString()} ${c[4]}以上`}</small></div></div>
+  ${a.done?`<p class="lead">✅ 今天的挑戰完成了！${a.f?`<br><img src="${itemSrc(a.f)}" alt="" style="width:72px"><br>得到「${esc((ITEMS[a.f]||{}).name||'')}」`:''}<br>明天再來挑戰新的遊戲</p>`:`<p class="lead">成功的話：送一隻盲盒公仔（隨機，先挑你還沒有的）<br>${a.b!=null?`今天最好：${(+a.b).toLocaleString()} ${c[4]}`:'今天還沒玩過'}</p><div class="row2"><button class="primary" id="acgo">去玩${c[1]}</button></div>`}</div>`}
 function renderArcade(){const v=$('#arcv');if(!v)return;const st=v.querySelector('.cstage'),a=arcG();st.querySelectorAll('.arcm,.arcdoor').forEach(x=>x.remove());
   const put=(img,x,y,w,lbl,fn)=>{const el=document.createElement('button');el.className='arcm';el.innerHTML=`<img src="assets/${img}.webp" alt="">${lbl?`<span class="lbl">${lbl}</span>`:''}`;Object.assign(el.style,hp(x,y),{width:(w/RW*100)+'%',zIndex:Math.round(y)});el.onclick=e=>{e.stopPropagation();fn()};st.appendChild(el)};
   // v6.96：島主新大廳 arcade_room2＋新機台 arc_*（tools/arcade/cut.py）；練舞室的門撤掉，後排右邊先放「捕魚機」（準備中）
-  put('arc_catch',424,876,148,'<img class="mic" src="assets/arcic_catch.webp" alt="">毛起來吃',()=>catchGame());
-  put('arc_pinball',198,876,148,'<img class="mic" src="assets/arcic_pinball.webp" alt="">彈珠台',pinballGame);
-  put('arc_dance',650,876,158,'<img class="mic" src="assets/arcic_dance.webp" alt="">舞池尋寶',danceOpen);   // v6.97：練舞室改成舞池尋寶機台（島主 tools/arcade/src/dance.png）
-  put('tidy_machine',158,1196,156,'<img class="mic" src="assets/arcic_tidy.webp" alt="">整貨王',tmGame);
-  put('arc_mole',424,1199,166,'<img class="mic" src="assets/arcic_mole.webp" alt="">打地鼠',moleGame);
-  put('arc_pusher',690,1196,138,'<img class="mic" src="assets/arcic_pusher.webp" alt="">推幣機',pusherGame);
-  v.querySelector('.cbtns').classList.add('arccb');v.querySelector('.cbtns').innerHTML='<button class="act arcrkb"><img class="mic" src="assets/arcic_rank.webp" alt="">排行榜</button>';v.querySelector('.arcrkb').onclick=arcRankSheet;if($('#arctm'))$('#arctm').onclick=tmGame;   // v6.11：下面只留買代幣＋徵才；排行移到打地鼠裡面
-  if($('#arcpp'))$('#arcpp').onclick=ppGame;jobScene(st,'arcade',v.querySelector('.cbtns'));const jb=v.querySelector('.arccb .jobbtn');if(jb)jb.innerHTML=jb.innerHTML.replace('📋','<img class="mic noic" src="assets/arcic_job.webp" alt="">')}
+  ARCM.forEach(m=>{const p=arcmPos(m);put(m[1],p.x,p.y,p.w,`<img class="mic" src="assets/arcic_${m[0]}.webp" alt="">${m[5]}`,m[6]);const el=st.lastElementChild;el.dataset.k=m[0];if(ARCED){el.classList.add('ed');el.classList.toggle('sel',ARCED.sel===m[0]);el.onclick=e=>e.stopPropagation();arcEdDrag(el,m[0],st)}});
+  // v8.15：右側 排行榜（A）、徵才（B）；下面 佈置（只有島主）
+  st.querySelectorAll('.ctools').forEach(x=>x.remove());const ct=document.createElement('div');ct.className='famtools ctools';ct.id='arctools';ct.innerHTML='<button class="act kA arcrkb"><img class="mic" src="assets/arcic_rank.webp" alt="">排行榜</button>';st.appendChild(ct);ct.querySelector('.arcrkb').onclick=()=>arcRankSheet();
+  jobScene(st,'arcade',ct);{const jb=ct.querySelector('.jobbtn');if(jb){jb.classList.add('kB');jb.innerHTML=jb.innerHTML.replace('📋','<img class="mic noic" src="assets/arcic_job.webp" alt="">')}}if(ARCED)ct.style.display='none';
+  const cb=v.querySelector('.cbtns');cb.classList.add('arccb');cb.style.gridTemplateColumns=ARCED?'repeat(3,minmax(0,1fr))':'';if(ARCED){cb.style.display='';arcEdBar(cb)}else{cb.innerHTML=adminPw()?'<button class="act" id="arced">🧸 佈置</button>':'';cb.style.display=cb.innerHTML?'':'none';if($('#arced'))$('#arced').onclick=arcEdOn}}
 function arcBuy(){const g=DB.game,a=arcG();openModal(`<h3>${tokIcon} 買代幣</h3><p class="lead">你有 🪙${g.coins||0}・代幣 ${a.tok} 枚<br>代幣只有<b>推幣機</b>用（1 枚 = 🪙10）<br>打地鼠、彈珠台直接付金幣</p>
   <div class="xcpl">${TOK_P.map(([n,c],i)=>`<button data-tk="${i}">${tokIcon} 代幣 ×${n}<small style="color:var(--soft)">　🪙${c}${n*10>c?`（省 ${n*10-c}）`:''}</small></button>`).join('')}</div><div class="row2"><button data-close>關閉</button></div>`);
   $('#sheet').querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{const [n,c]=TOK_P[+b.dataset.tk];if((g.coins||0)<c)return toast(`金幣不夠，要 🪙${c}`);g.coins-=c;a.tok+=n;a.paid+=c;save();updTix&&updTix();sfx('coin');toast(`買了 ${n} 枚代幣！`);renderArcade();document.querySelectorAll('.arcov .atk').forEach(e=>e.textContent=a.tok);if(document.querySelector('.arcov'))closeModal();else arcBuy()})}
@@ -7742,18 +7767,19 @@ let gRkBusy=0;async function gRank(mode,name,unit,lbl){if(gRkBusy)return;gRkBusy
 const tmRank=()=>gRank('tidy','整貨王','分');
 /* v6.99：玩個毛下排「排行榜」總覽（後端 arcRanks）：本週／全部 × 總排行＋每個遊戲前 10 名。總排行＝每個遊戲名次換點數（1 名 10、2 名 8、3 名 6、4 名起每名少 1、最少 1）加起來 */
 const ARK={w:'wk',k:'tot',d:null,at:0};
-async function arcRankSheet(){const T='玩個毛排行榜';
-  if(!ARK.d||Date.now()-ARK.at>30000){openModal(`<h3>${T}</h3><div class="locked">排行榜讀取中…</div><div class="row2"><button data-close>關閉</button></div>`);
+async function arcRankSheet(){const T='玩個毛排行榜',HD=`<div style="text-align:center"><img src="assets/arc_dance.webp" alt="" style="width:96px"><h3>${T}</h3></div><div class="tabs3 arctab"><button data-at="rank" class="${ARK.tab!=='ch'?'on':''}"><img class="mic" src="assets/arcic_rank.webp" alt="">排行榜</button><button data-at="ch" class="${ARK.tab==='ch'?'on':''}">🎯 今日挑戰</button></div>`,tb=()=>document.querySelectorAll('#sheet [data-at]').forEach(b=>b.onclick=()=>{ARK.tab=b.dataset.at;arcRankSheet()});
+  if(ARK.tab==='ch'){openModal(HD+acBody()+'<div class="row2" style="margin-top:12px"><button data-close>關閉</button></div>');tb();const g=$('#acgo');if(g)g.onclick=()=>{closeModal();const c=ACH[acGet().i],m=ARCM.find(x=>x[0]===c[2]);if(m)m[6]()};return}
+  if(!ARK.d||Date.now()-ARK.at>30000){openModal(HD+`<div class="locked">排行榜讀取中…</div><div class="row2"><button data-close>關閉</button></div>`);
     try{ARK.d=await call('arcRanks',cred(),true);ARK.at=Date.now()}catch(e){return openModal(`<h3>${T}</h3><div class="locked">讀不到排行榜：${esc(e.message||'網路有點慢')}<br>等一下再試試</div><div class="row2"><button data-close>關閉</button><button class="primary" id="rkre">再試一次</button></div>`),$('#rkre').onclick=arcRankSheet}}
   const D=ARK.d,w=ARK.w,G=D.games||[],g=ARK.k==='tot'?null:G.find(x=>x.k===ARK.k)||null,L=g?g[w]||[]:(D.tot||{})[w]||[],me=g?g[w+'Me']:(D.tot||{})[w+'Me'],u=g?g.u:'點';
   const tabs=[['tot','總排行']].concat(G.map(x=>[x.k,x.n]));
   const note=g?(w==='wk'?`每週一凌晨 0 點結算・第 1 名 🪙1000　第 2 名 🪙750　第 3 名 🪙500${g.k==='push'?'<br>比的是這週一共賺多少金幣':''}`:(g.k==='push'?'從開始記錄到現在，一共賺了多少金幣':'從開始記錄到現在，每個人最高的一局')):`每個遊戲的名次換成點數加起來：第 1 名 10 點、第 2 名 8 點、第 3 名 6 點，第 4 名起每名少 1 點（最少 1 點）<br>${w==='wk'?'照這週的排名算':'照全部紀錄的排名算'}・會玩很多種遊戲的人比較有利`;
-  openModal(`<h3>${T}</h3><div class="arks">${[['wk','本週'],['all','全部']].map(([k,n])=>`<button data-w="${k}" class="${k===w?'on':''}">${n}</button>`).join('')}</div>
+  openModal(HD+`<div class="arks">${[['wk','本週'],['all','全部']].map(([k,n])=>`<button data-w="${k}" class="${k===w?'on':''}">${n}</button>`).join('')}</div>
     <div class="arkg">${tabs.map(([k,n])=>`<button data-k="${k}" class="${k===ARK.k?'on':''}">${n}</button>`).join('')}</div>
     <div class="arcrank">${L.map((x,i)=>`<div class="${x.me?'me':''}"><b>${['🥇','🥈','🥉'][i]||i+1}</b><span>${esc(x.nick)}</span><i>${(+x.v).toLocaleString()} ${u}</i></div>`).join('')||`<div class="locked">${w==='wk'?'這週':'目前'}還沒有人上榜</div>`}</div>
     <p class="arkme">${me?`我：第 <b>${me.r}</b> 名・${(+me.v).toLocaleString()} ${u}`:'我還沒有上榜'}</p>
     ${g&&w==='wk'&&g.last?`<p class="lead" style="font-size:12px">上週冠軍：${esc(g.last.nick)}（${(+g.last.v).toLocaleString()} ${u}）</p>`:''}<p class="lead arknote">${note}</p><div class="row2"><button data-close class="primary">好</button></div>`);
-  document.querySelectorAll('#sheet .arks button').forEach(b=>b.onclick=()=>{ARK.w=b.dataset.w;arcRankSheet()});
+  tb();document.querySelectorAll('#sheet .arks button').forEach(b=>b.onclick=()=>{ARK.w=b.dataset.w;arcRankSheet()});
   document.querySelectorAll('#sheet .arkg button').forEach(b=>b.onclick=()=>{ARK.k=b.dataset.k;arcRankSheet()})}
 // ---------- 🎯 彈珠台（v2.42）：一局 🪙30、90 秒，珠子掉了會補但倍率歸零；100 分 = 🪙1，大獎洞 +1000 ----------
 const PB={cost:100,mode:'pin',max:600,PZ:[1500,4000],sec:90,W:360,H:600,R:6,G:.16,SUB:6,MAXV:15,LANE:324,
@@ -8105,15 +8131,15 @@ function decoShop(tab){if(!needMe())return;const h=myHouse();if(!h)return toast(
 function decoTabs(){$('#sheet').querySelectorAll('[data-dt]').forEach(b=>b.onclick=()=>decoShop(b.dataset.dt));$('#sheet').querySelectorAll('details.dcfold').forEach(d=>d.ontoggle=()=>{DCF[d.dataset.f]=d.open})}
 // v6.09：毛宅裝潢的收合區（開關記在 DCF）
 const DCF={};const dcFold=(k,t,html)=>`<details class="dcfold" data-f="${k}"${DCF[k]?' open':''}><summary>${t}</summary>${html}</details>`;
-// v6.09：豪宅的家在「展示櫃」「牆面」買豪宅版（cab_／wsh_／wfr_），直接放進背包，到豪宅擺設→加東西→背包拿出來擺
+// v6.09：豪宅的家在「展示櫃」「牆面」買豪宅版（cab_／wsh_／wfr_），直接放進背包，到豪宅佈置→加東西→背包拿出來擺
 function mhWallZone(tab,tabs){const g=DB.game,K=s=>window.MH&&MH.subKeys?MH.subKeys(s):[],bg=bag();
   const grid=L=>`<div class="shgrid mhzg">${L.map(k=>`<button class="si" data-mb="${k}"><img class="pv" src="${MH.img(k)}" alt="" loading="lazy">${bg[k]?`<span class="tag">背包 ${bg[k]}</span>`:''}<div class="sn">${esc(MH.nm(k))}</div><div class="sf">🪙${MH.price(k)}</div></button>`).join('')}</div>`;
-  openModal(`<h3>🛋️ 毛宅裝潢</h3>${tabs}<p class="lead" style="font-size:12px">你有 🪙${g.coins||0}・你家是豪宅：買了放進背包，到豪宅按「擺設」→「加東西」→「背包」拿出來擺</p>
+  openModal(`<h3>🛋️ 毛宅裝潢</h3>${tabs}<p class="lead" style="font-size:12px">你有 🪙${g.coins||0}・你家是豪宅：買了放進背包，到豪宅按「佈置」→「加東西」→「背包」拿出來擺</p>
     ${tab==='cab'?grid(K('cab')):dcFold('mwsh','🪵 牆面層板',grid(K('wsh')))+dcFold('mwfr','📷 掛牆相框',grid(K('wfr')))}
     <div class="row2"><button data-close>關閉</button></div>`);decoTabs();
   $('#sheet').querySelectorAll('[data-mb]').forEach(b=>b.onclick=()=>{const k=b.dataset.mb,p=MH.price(k);
     openModal(`<div style="text-align:center"><img src="${MH.img(k)}" alt="" style="width:150px;max-height:170px;object-fit:contain"><h3>${esc(MH.nm(k))}</h3><p class="lead">🪙${p}・你有 🪙${g.coins||0}</p></div><div class="row2"><button id="mbno">← 回去</button><button class="primary" id="mbyes">買！（🪙${p}）</button></div>`);
-    $('#mbno').onclick=()=>decoShop(tab);$('#mbyes').onclick=()=>{if((g.coins||0)<p)return toast(`金幣不夠，要 🪙${p}`);g.coins-=p;bagAdd(k,1);updTix&&updTix();sfx('coin');toast(`「${MH.nm(k)}」放進背包了，到豪宅擺設→加東西→背包拿出來擺`);decoShop(tab)}})}
+    $('#mbno').onclick=()=>decoShop(tab);$('#mbyes').onclick=()=>{if((g.coins||0)<p)return toast(`金幣不夠，要 🪙${p}`);g.coins-=p;bagAdd(k,1);updTix&&updTix();sfx('coin');toast(`「${MH.nm(k)}」放進背包了，到豪宅佈置→加東西→背包拿出來擺`);decoShop(tab)}})}
 // 🖼️ v6.00 毛宅裝潢「場景」：舊的房間背景直接買（取代一番賞）。普通 🪙800／稀有 1500／超稀有 3000／限定款 3000
 const SCENE_P={N:800,R:1500,SSR:3000,H:3000},SCENE_ORD={H:0,SSR:1,R:2,N:3};
 const sceneList=()=>CARDS.filter(c=>!c.off&&!bgOff(c.id)&&c.id!=='starhouse'&&SCENE_P[c.r]).sort((a,b)=>SCENE_ORD[a.r]-SCENE_ORD[b.r]);
@@ -8129,14 +8155,14 @@ function sceneShop(tabs){const h=myHouse(),g=DB.game,own=owned(h.id);
         if(ONLINE&&c.r!=='N')feedPush(`🛋️ ${DB.me.nick} 在毛宅裝潢買了${RAR[c.r].name}場景「${c.name}」`);
         openModal(`<div style="text-align:center"><img src="${c.img}" alt="" style="width:170px;border-radius:12px"><h3>買到了！</h3><p class="lead">「${esc(c.name)}」收進房間收藏了，在家裡換背景就能用</p></div><div class="row2"><button id="scbk">繼續逛</button><button class="primary" data-close>好</button></div>`);$('#scbk').onclick=()=>decoShop('scene')}
       catch(x){g.coins+=p;save();updTix&&updTix();bt.disabled=false;toast(x.message)}}})}
-// 🏰 毛宅裝潢「豪宅專區」：誰都看得到，有豪宅才買得到（在豪宅「擺設→加東西→豪宅限定」買）
+// 🏰 毛宅裝潢「豪宅專區」：誰都看得到，有豪宅才買得到（在豪宅「佈置→加東西→豪宅限定」買）
 let MHZ=null;
 function mhZone(tabs){const h=myHouse(),mh=isMH(h);if(!window.MH||!MH.subKeys)return openModal(`<h3>🛋️ 毛宅裝潢</h3>${tabs}<div class="locked">豪宅專區準備中</div><div class="row2"><button data-close>關閉</button></div>`),decoTabs();
   const S=MH.SUB.filter(x=>MH.subKeys(x[0]).length&&!['cab','wsh','wfr'].includes(x[0]));if(!MHZ||!S.some(x=>x[0]===MHZ))MHZ=S[0][0];const L=MH.subKeys(MHZ);
-  openModal(`<h3>🛋️ 毛宅裝潢</h3>${tabs}<p class="lead" style="font-size:12px">${mh?'你家是豪宅：在豪宅按「擺設」→「加東西」→「豪宅限定」就能買來擺':'這些是豪宅才買得到的家具，升級成豪宅就能買（島民中心「擴建」→ 升級成豪宅）'}</p>
+  openModal(`<h3>🛋️ 毛宅裝潢</h3>${tabs}<p class="lead" style="font-size:12px">${mh?'你家是豪宅：在豪宅按「佈置」→「加東西」→「豪宅限定」就能買來擺':'這些是豪宅才買得到的家具，升級成豪宅就能買（島民中心「擴建」→ 升級成豪宅）'}</p>
     <div class="mhzc">${S.map(x=>`<button data-mz="${x[0]}" class="${x[0]===MHZ?'on':''}">${esc(x[1])}</button>`).join('')}</div>
     <div class="shgrid mhzg">${L.map(k=>`<div class="si${mh?'':' lock'}"><img class="pv" src="${MH.img(k)}" alt="" loading="lazy"><div class="sn">${esc(MH.nm(k))}</div><div class="sf">🪙${MH.price(k)}</div></div>`).join('')}</div>
-    <div class="row2"><button data-close>關閉</button>${mh?'<button class="primary" id="mhzgo">回豪宅擺設</button>':''}</div>`);decoTabs();
+    <div class="row2"><button data-close>關閉</button>${mh?'<button class="primary" id="mhzgo">回豪宅佈置</button>':''}</div>`);decoTabs();
   $('#sheet').querySelectorAll('[data-mz]').forEach(b=>b.onclick=()=>{MHZ=b.dataset.mz;mhZone(tabs)});
   {const c=$('#sheet .mhzc .on');if(c)c.scrollIntoView({inline:'center',block:'nearest'})}
   if($('#mhzgo'))$('#mhzgo').onclick=()=>{closeModal();openHome(h.id)}}
@@ -8152,7 +8178,7 @@ function centerExpand(){const h=myHouse();if(!h)return toast('要有家才能擴
   const card=(k,ic,desc)=>{const s=expStatus(h,k);return `<div class="expc"><img src="assets/icon_${ic}.webp?v=622" alt=""><div><b>${EXPN[k]}</b><small>${desc}・🪙${expCostOf(k,h)}</small></div>${s==='done'?'<span class="ok">已擴建</span>':s==='wait'?'<span>審核中</span>':`<button data-ap="${k}" ${wait?'disabled':''}>擴建</button>`}</div>`};
   openModal(`<h3 class="mh3"><img class="mic" src="assets/icon_expand.webp?v=622" alt="" style="width:34px;height:34px">擴建</h3>
     <p class="lead">Lv.${EXP_LV} 以上・付錢馬上蓋好<br>你現在 Lv.${lv}・🪙${g.coins||0}</p>
-    ${card('floor2','inn','加蓋民宿：另外布置一間房，毛孩會上去玩，旅客來住會付租金')}
+    ${card('floor2','inn','加蓋民宿：另外佈置一間房，毛孩會上去玩，旅客來住會付租金')}
     ${card('farm','farm','門口開一塊田：種番茄、南瓜、金蘋果，收成拿去賣')}
     ${card('show','expand','加蓋展示間：買櫃子和裝潢，把收藏的玩具擺出來給大家看')}
     ${hasF2(h)?card('inn2','inn','再蓋一間民宿：可以取名（客房、書房…），房租是第一間的一半'):''}
@@ -8171,7 +8197,7 @@ function applyForm(k){const h=myHouse(),g=DB.game;if((g.lv||1)<EXP_LV)return toa
   $('#apok').onclick=async e=>{const btn=e.currentTarget;btn.disabled=true;
     try{const a=await call('applyExpand',Object.assign(cred(),{houseId:h.id,kind:k,note:$('#apn').value.trim(),lv:g.lv||1}));g.coins=(g.coins||0)-COST;save();updTix&&updTix();sfx('coin');(DB.applies=DB.applies||[]).unshift(a);
       if(a.st==='ok'){expBuilt(h,k);sfx('levelup');renderIsland&&renderIsland();
-        openModal(`<div style="text-align:center"><img src="assets/icon_${k==='farm'?'farm':k==='show'||k==='show2'?'expand':'inn'}.webp?v=622" alt="" style="width:90px"><h3>${EXPN[k]}蓋好了！</h3><p class="lead">${k==='farm'?'門口多了一塊田，快去種點什麼吧 🌱':k==='show'?'家裡多了展示間，快去買櫃子吧 🗄️':k==='show2'?'家裡多了第二間展示間，可以幫它取名字喔 🗄️':k==='inn2'?'家裡多了第二間民宿，快去布置、取名字吧 🛏️':'家裡多了民宿，快去布置吧 🛏️'}</p></div><div class="row2"><button data-close class="primary">好耶</button></div>`);if(ONLINE)sync(true)}
+        openModal(`<div style="text-align:center"><img src="assets/icon_${k==='farm'?'farm':k==='show'||k==='show2'?'expand':'inn'}.webp?v=622" alt="" style="width:90px"><h3>${EXPN[k]}蓋好了！</h3><p class="lead">${k==='farm'?'門口多了一塊田，快去種點什麼吧 🌱':k==='show'?'家裡多了展示間，快去買櫃子吧 🗄️':k==='show2'?'家裡多了第二間展示間，可以幫它取名字喔 🗄️':k==='inn2'?'家裡多了第二間民宿，快去佈置、取名字吧 🛏️':'家裡多了民宿，快去佈置吧 🛏️'}</p></div><div class="row2"><button data-close class="primary">好耶</button></div>`);if(ONLINE)sync(true)}
       else openModal(`<div style="text-align:center"><img src="assets/icon_renew.webp?v=622" alt="" style="width:90px"><h3>申請送出了！</h3><p class="lead">島主看過之後會寄信通知你 🐾</p></div><div class="row2"><button data-close class="primary">好</button></div>`)}
     catch(x){$('#aperr').textContent=x.message;btn.disabled=false}}}
 function myApplies(){const L=(DB.applies||[]).filter(a=>myHouse()&&a.houseId===myHouse().id);
@@ -8258,7 +8284,7 @@ const DECO_KINDS=[['b','通用・佈告欄版','一樓、民宿都能用。<br>�
 const decoWait=h=>{const t=+h.decoAt||0;if(!t)return false;return !(Array.isArray(DB.rooms)?DB.rooms:[]).some(r=>r.houseId===h.id&&+r.at>=t)};   // v3.10：寫清楚三種的差別（島主要求）
 const decoKind=m=>m.kind||(m.f2?'w':'b');
 const DECO_HEAD='請幫我畫一張遊戲的房間背景圖：3D 黏土風、可愛粉嫩、柔和打光的室內房間，正面視角，直式 2:3。',DECO_TAIL='下半部是寬敞、空曠、平整的地板（之後要放家具和毛孩，地板上不要有東西）。畫面裡不要有人物、動物，也不要有任何文字。';
-const decoPrompt=(t,k)=>{k=k===true?'w':k===false||!k?'b':k;const mid=k==='w'?'上半部是牆面，牆的正中間留一大塊乾淨的空牆（大約畫面寬度的 4 成、從畫面高度 1/4 到 3/5 左右），上面什麼都不要放（不要佈告欄、層架、相框、海報、窗戶），之後要掛層板；窗戶、植物、燈和小擺設放在左右兩側。'
+const decoPrompt=(t,k)=>{k=k===true?'w':k===false||!k?'b':k;const mid=k==='w'?'上半部是牆面，牆的正中間留一大塊乾淨的空牆（大約畫面寬度的 4 成、從畫面高度 1/4 到 3/5 左右），上面什麼都不要放（不要佈告欄、層架、相框、海報、窗戶），之後要掛層板；窗戶、植物、燈和小佈置放在左右兩側。'
   :k==='d'?'上半部是牆面，整面牆可以盡情裝潢：窗戶、掛畫、層架、燈飾、植物都可以，不用留佈告欄或空牆。':'上半部是牆面和窗戶等裝飾，右上方的牆留一塊可以貼便利貼的軟木佈告欄（四四方方、看得清楚）。';
   return `${DECO_HEAD}${mid}${DECO_TAIL}\n\n房間主人的需求：「${t}」`};
 function adminDecoOne(m){const st=m.st||'wait',done=st==='done',no=st==='no';let img='';
@@ -8293,7 +8319,7 @@ function updAdminBadge(){const b=$('#me');if(!b)return;b.querySelectorAll('.abad
 function toastOnce(n){try{const k='mhd_amailt',o=+(localStorage.getItem(k)||0);if(o===n)return;localStorage.setItem(k,String(n))}catch(e){}setTimeout(()=>toast(`📮 有 ${n} 封島民來信還沒看`),1500)}
 
 // ================= 🌳 毛毛公園＋旅客（v1.70） =================
-// 公園是特別的「家」（id park）：毛孩可以遛去、島主免費布置；沒住民宿的旅客在公園散步、去島民家晃、或出去旅行
+// 公園是特別的「家」（id park）：毛孩可以遛去、島主免費佈置；沒住民宿的旅客在公園散步、去島民家晃、或出去旅行
 const GIFT_DAY=10,GIFT_P=1,PARK_ID='park',PARK_POS={x:440,y:1262},PARK_SC=1.45,PARK_GUESTS=8;
 const isParkH=h=>!!(h&&(h.kind==='park'||h.id===PARK_ID)),isSpecialH=h=>isShopH(h)||isParkH(h);
 GUESTS.push(...[['alpaca','外星人 Bobo'],['otter','河豚師傅'],['fox','燈泡哥'],['sloth','名媛 Vivian'],['dog','貝斯手阿翔'],['penguin','女僕咪咪'],['horse','MC 阿傑'],['sheep','太空人陳大明'],['monkey','打工仔小胖'],['cow','刺青雄哥'],['lion','郵差伯伯'],['zebra','王課長']].map(([k,n])=>({img:`assets/guest_${k}.webp`,n})));
@@ -8483,7 +8509,7 @@ function qRdy(q){if(q.t==='fight')return q.ph===1;if(q.t==='want'){if(q.mode==='
 setInterval(()=>{if(document.hidden)return;document.querySelectorAll('.walker,.mguest').forEach(el=>{if(el._gi!=null)qMark(el,el._gi)});qQuick()},1500);
 // v3.36：小島右上、家裡下排的委託板快捷按鈕（不用每次回島民中心）；數字＝進行中的委託，綠色＝有可以交差的
 function qQuick(){const ok=!!(DB.me&&myHouse()&&DB.game),L=ok&&DB.game.qd&&DB.game.qd.d===todayTW()?qD().L:[],r=L.some(qRdy);
-  {const bA=$('#bagA');if(bA)bA.style.display=ok?'':'none'}
+  {const bA=$('#bagA');if(bA)bA.style.display=ok&&!(bA._o!=null&&!adminPw())?'':'none'}   // v8.15：毛二街的 #bagA 是「佈置」，只有島主
   [['#qbI','#qbIn'],['#qbH','#qbHn']].forEach(([b,n])=>{const B=$(b),N=$(n);if(!B)return;B.style.display=ok?'':'none';N.textContent=L.length||'';N.style.display=L.length?'':'none';N.classList.toggle('qok',r)})}
 function qMark(el,gi){if(el)el._gi=gi;if(!el||!DB.me||!DB.game||!DB.game.qd||DB.game.qd.d!==todayTW())return;const L=qD().L.filter(q=>q.g===gi),T=qD().L.some(q=>qTgOf(q).includes(gi)),c=L.length||T?'qmark noic'+(L.some(qRdy)?' rdy':''):'',o=el.querySelector('.qmark');if(o&&o.className===c)return;if(o)o.remove();if(!c)return;
   const m=document.createElement('span');m.className=c;m.textContent='!';el.appendChild(m)}
@@ -8618,7 +8644,7 @@ function guestWander(f){f.querySelectorAll('.gnpc').forEach(el=>{if(el._busy||Da
 setInterval(()=>{const f=$('#floor');if(!f||!home||$('#home').classList.contains('hidden')||document.hidden)return;if(f.querySelector('.gnpc'))guestWander(f)},900);
 // ---------- 公園的畫面（用家的畫面，按鈕不一樣） ----------
 function renderParkHome(h){const ad=!!adminPw();
-  $('#famtools').innerHTML=ad?'<button class="act" id="fp1">🧸 布置</button>':'';if($('#fp1'))$('#fp1').onclick=toyPlacer;jobBtn('park');$('#famtools').insertAdjacentHTML('beforeend','<button class="act" id="fpwalk">🦮 遛遛</button>');$('#fpwalk').onclick=walkForm;
+  $('#famtools').innerHTML=ad?'<button class="act" id="fp1">🧸 佈置</button>':'';if($('#fp1'))$('#fp1').onclick=toyPlacer;jobBtn('park');$('#famtools').insertAdjacentHTML('beforeend','<button class="act" id="fpwalk">🦮 遛遛</button>');$('#fpwalk').onclick=walkForm;
   $('#feed').style.display='none';$('#sweep').style.display='none';$('#giftbtn').style.display='none';
   $('#walkbtn').style.display='';$('#walkbtn').onclick=walkForm;$('#board').style.display='none';$('#addnote').style.display='none';$('#notebook').style.display='none';
   $('#emptyhome').innerHTML='';renderFloor();renderFoot2();pkOn(h)}
@@ -8782,7 +8808,7 @@ async function thiefCatch(t,el){if(!needMe())return;if(thiefCatch.busy)return;th
 // 📹 v4.73 安裝監視器（島民中心）：一次 🪙3000 整個家都有；小偷一來當場被抓、不會被偷，還有檢舉獎金（後端 camBuy）
 function camSheet(){const h=myHouse();if(!h)return toast('要先有自己的家才能裝監視器');const g=DB.game,on=!!(h.cam&&+h.cam.p),old=!on&&camOld(h);
   openModal(`<div style="text-align:center"><img src="${CAM_IMG}" alt="" style="width:80px"><h3>📹 毛很多寵物監視器</h3></div>
-    <p class="lead">裝在「${esc(h.name)}」，<b>整個家都顧得到</b>（一樓、民宿；豪宅會掛在一樓客廳，擺設模式可以自己移動、放大縮小）。<br>📹 小偷一闖進來就被拍到，<b>警察當場抓走，什麼都不會被偷</b>，全家還會收到檢舉獎金 🪙300（寄到信箱）。<br>💰 地上掉錢也會推播通知你（每天最多 5 則，半夜不吵你）。<br><small>小偷不會常常來同一家（同一家至少隔 10 天）；對扒手、詐騙集團沒有用</small></p>
+    <p class="lead">裝在「${esc(h.name)}」，<b>整個家都顧得到</b>（一樓、民宿；豪宅會掛在一樓客廳，佈置模式可以自己移動、放大縮小）。<br>📹 小偷一闖進來就被拍到，<b>警察當場抓走，什麼都不會被偷</b>，全家還會收到檢舉獎金 🪙300（寄到信箱）。<br>💰 地上掉錢也會推播通知你（每天最多 5 則，半夜不吵你）。<br><small>小偷不會常常來同一家（同一家至少隔 10 天）；對扒手、詐騙集團沒有用</small></p>
     ${on?'<p class="lead" style="text-align:center"><b>✅ 已經裝好了，一直有效</b></p>':`<div class="row2" style="margin-top:8px"><button class="primary" id="camgo" ${old||(g.coins||0)>=CAM_BUY?'':'disabled'}>${old?'免費升級成永久（之前有租）':`安裝 🪙${CAM_BUY}`}</button></div>`}
     <div class="row2" style="margin-top:12px"><button data-close>關閉</button></div>`);
   const b=$('#camgo');if(b)b.onclick=async()=>{const pay=old?0:CAM_BUY;if((g.coins||0)<pay)return toast(`金幣不夠，要 🪙${CAM_BUY}`);g.coins-=pay;save();updTix&&updTix();b.disabled=true;
@@ -10457,7 +10483,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v8.14';
+const APP_VER='v8.15';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -10468,7 +10494,7 @@ function checkUpdate(){
   }).catch(()=>{})}
 setTimeout(checkUpdate,2000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
-// v6.72：一般房子也能右滑回小島（手指從左往右滑，跟毛二街、豪宅一樣）。在房子裡點東西、摸毛孩、拖擺設時不觸發
+// v6.72：一般房子也能右滑回小島（手指從左往右滑，跟毛二街、豪宅一樣）。在房子裡點東西、摸毛孩、拖佈置時不觸發
 (()=>{let sx=0,sy=0,st=0,on=false;
   document.addEventListener('touchstart',e=>{on=false;const cv=$('#centerv');if(cv){if(e.target.closest('button,input,textarea,select,.cbtns,.board,.note,.cstaff,.counter')||e.touches.length!==1)return;const t=e.touches[0];sx=t.clientX;sy=t.clientY;st=Date.now();on=true;return}const hm=$('#home');if(!hm||hm.classList.contains('hidden')||hm.classList.contains('shopmode')||hm.classList.contains('pkmode')||SHOPED)return;
     const mv=$('#mhv');if(mv&&mv.style.display!=='none'&&getComputedStyle(mv).display!=='none'&&mv.matches('.edit,.sh'))return;
@@ -10479,7 +10505,7 @@ sx=t.clientX;sy=t.clientY;st=Date.now();on=true},{passive:true,capture:true});
     if($('#centerv')){if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900){const b=$('#cback');if(b)b.click()}return}
     if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900&&home&&!SHOPED&&$('#home')&&!$('#home').classList.contains('edit')){const b=$('#back');if(b)b.click()}},{passive:true,capture:true})})();
 </script>
-<script src="mansion.js?v=814">
+<script src="mansion.js?v=815">
 </script>
 </body>
 </html>
