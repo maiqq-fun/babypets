@@ -2099,8 +2099,17 @@ body:has(#admv.on) .modal{z-index:100000}body:has(#admv.on) .cfm{z-index:100001}
 :is(.famtools,.ctools,#mhv .rmenu) .act .flv,:is(.famtools,.ctools,#mhv .rmenu) .act small{font-size:10px!important}
 :is(.famtools,.ctools,#mhv .rmenu) .ftog{padding:2px 8px!important;font-size:11px!important}
 :is(.famtools,.ctools,#mhv .rmenu) .ftog img{width:13px!important;height:13px!important}
-.ph1{width:31px!important;height:31px!important;border-width:2px!important}
-.ph1 i{font-size:11px;right:-5px}
+.ph1{width:26px!important;height:26px!important;border-width:2px!important}
+.ph1 i{font-size:10px;right:-5px}
+/* v8.53 小島上排跟左右選單一樣縮小（島主 12/17） */
+#island .icol .topright{gap:5px!important}
+#island .icol .topright .circle{width:32px!important;height:32px!important;min-width:0!important}
+#island .icol .logo{width:100px!important;height:auto!important}
+#island .icol .hud{transform:scale(.82);transform-origin:right top}
+#island .irow2 .circle{width:34px!important;height:34px!important;min-width:0!important}
+#island .irow2 .onpill{font-size:11px!important;padding:3px 8px!important}
+#island .camtop{width:40px!important;height:40px!important;font-size:19px!important}
+#island .badge{transform:scale(.85)}
 .visits{font-size:11px!important;padding:2px 18px 2px 8px!important}
 .phtog{transform:scale(.85);transform-origin:left top}
 </style>
@@ -6439,9 +6448,9 @@ function facPoops(){const pl=home.fac;if(!FACS[pl].care||!DB.me)return [];const 
 function facDrops(){const pl=home.fac;if(!FACS[pl].care||!DB.me)return [];const s=NPS(),P=Math.floor(Date.now()/FDROP),L=[];for(let q=P-1;q<=P;q++){const id='fd'+pl+'_'+q;if(hash01(id)>=.4||s.d.includes(id)||PICKED.has(id))continue;L.push({id,houseId:home.id,fl:1,x:facRx(id),y:facRy(id),amt:facAmt(id),gold:false,_st:home.fl})}return L}
 function facPooped(ids){const s=NPS();s.c=s.c.concat(ids).slice(-160);save()}
 function facMess(){const f=home.fl;f.querySelectorAll(':scope>.poop,:scope>.gift').forEach(x=>x.remove());
-  facPoops().forEach((p,i)=>{const lp=facLitPos(i);if(lp)Object.assign(p,lp);const el=document.createElement('button');el.className='poop';el.dataset.id=p.id;el.innerHTML='<img src="assets/poop.webp" alt="">';el.setAttribute('aria-label','清便便');Object.assign(el.style,hp(p.x,p.y),{zIndex:p.z||Math.round(p.y)},lp?{width:`calc(${(p.w/HPW*100).toFixed(2)}% + 20px)`,marginTop:'10px'}:{});
+  facPoops().forEach((p,i)=>{const lp=facLitPos(i);if(lp)Object.assign(p,lp);const el=document.createElement('button');el.className='poop';el.dataset.id=p.id;el.innerHTML='<img src="assets/poop.webp" alt="">';el.setAttribute('aria-label','清便便');Object.assign(el.style,hp(p.x,p.y),{zIndex:3000+(p.z||Math.round(p.y))},lp?{width:`calc(${(p.w/HPW*100).toFixed(2)}% + 20px)`,marginTop:'10px'}:{});
     el.onclick=e=>{e.stopPropagation();if(FDE||!needMe())return;sfx('sweep');fx('✨',p.x,p.y-40);el.remove();facPooped([p.id]);toast('你清了便便，這裡變乾淨了');earn('poop')};f.appendChild(el)});
-  facDrops().forEach(d=>{const el=document.createElement('button');el.className='gift coin';el.innerHTML='<span class="ii toyi"><img src="assets/money_bag.webp" alt=""></span>';el.setAttribute('aria-label','錢袋');Object.assign(el.style,hp(d.x,d.y),{zIndex:Math.round(d.y)+1});el.onclick=e=>{e.stopPropagation();if(!FDE)pickCoin(d,el)};f.appendChild(el)})}
+  facDrops().forEach(d=>{const el=document.createElement('button');el.className='gift coin';el.innerHTML='<span class="ii toyi"><img src="assets/money_bag.webp" alt=""></span>';el.setAttribute('aria-label','錢袋');Object.assign(el.style,hp(d.x,d.y),{zIndex:3500+Math.round(d.y)});el.onclick=e=>{e.stopPropagation();if(!FDE)pickCoin(d,el)};f.appendChild(el)})}
 function facSweep(){if(!needMe()||!home||!home.fac)return;const L=[...home.fl.querySelectorAll(':scope>.poop')];if(!L.length)return toast('地上很乾淨，沒有便便');
   const br=document.createElement('div');br.className='broom';br.textContent='🧹';Object.assign(br.style,{left:(facMid()/HPW*100-12)+'%',top:'80%'});home.fl.appendChild(br);setTimeout(()=>br.remove(),1300);sfx('sweep');facPooped(L.map(x=>x.dataset.id));
   setTimeout(()=>{L.forEach(x=>x.remove());L.forEach(()=>earn('poop'));toast(`掃乾淨了！清了 ${L.length} 坨便便`)},700)}
@@ -10677,7 +10686,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v8.52';
+const APP_VER='v8.53';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
