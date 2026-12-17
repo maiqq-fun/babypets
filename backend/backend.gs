@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v133
+ * 毛很多 babypets 後端・整理版 v134
+ * v134：🧹 整理（島主 12/17）：刪掉沒人用的功能（餓魔、一番賞、雙倍日、星寶活動、擴建審核、設定代碼）和用不到的設定，遊戲不受影響
  * v133：🐾 店面（毛二街、島民中心、毛毛商店、毛宅裝潢）也可以養 NPC 毛孩：adminNpc 的 slot 可以給 shop／center／pshop／deco（存 meta 'npc' 的 f_<代號>.p，最多 3 隻），getState 的 npc 一起帶。「推幣機」改名「推金幣」。含 v132（還沒部署 v132 的直接部署 v133 就好）。
  * v132：👔 員工都是 NPC：島民當毛二街店長、店長佈置／管店員整個取消（adminShopMgr、shopStaff、shopUpdate、adminCenter 刪掉，店裡存的店長、店員資料清掉一次）；新動作 facStaff（島主改毛二街、島民中心、毛毛商店、毛宅裝潢員工的名字、角色圖、台詞，存 meta 'facstaff'，getState 帶 facStaff；島民中心沒設定過就沿用原本的工讀生）。shopLay 多存 f（翻面）、放大上限 4。毛二街遛遛上限跟公園一樣 8 隻。玩個毛打工文字改「顧遊戲機台」（沒有娃娃機了）。
  * v131：🏢 公共空間（玩個毛、島民中心、毛毛商店、毛宅裝潢）可以遛遛：客人存 meta 'facg'（getState 帶 facg）；島主佈置公共空間 facLay（meta 'faclay'，getState 帶 facLay）；打工多「毛毛商店 理貨」「毛宅裝潢 試躺樣品沙發」。
@@ -130,10 +131,10 @@ const NUM = ['r3','slot','style','no','createdAt','poopAt','at','kg','cost','amo
 const SHEET_NAMES = ['players','houses','pets','weights','medical','expenses','notes','feed','meta','tlogs','letters','adminmail'];
 const HOUR_ = 3600000, DAY_ = 86400000, TW_ = 8 * HOUR_;
 const FLOOR = { x0: 150, x1: 710, y0: 890, y1: 1170 };
-const SLOT_COUNT_ = 16, OUT_BASE_ = 100, OUT_N_ = 13;
+const OUT_BASE_ = 100;
 const isOut_ = h => !!h && Number(h.slot) >= OUT_BASE_ && Number(h.slot) < 200;   // v67：外島的家（冬眠）
 const S3_ = 200, S3N_ = 17, is3_ = n => Number(n) >= S3_ && Number(n) < S3_ + S3N_;   // v106：新小島的 17 棟房子
-const isOld3_ = h => !!h && !isSpecialId_(h.id) && Number(h.slot) >= 0 && Number(h.slot) < OUT_BASE_;   // 改版前的家，還沒選新房子
+   // 改版前的家，還沒選新房子
 const mhSt3_ = h => { if (is3_(h.slot) && h.mh && typeof h.mh === 'object') { h.style = MH_STYLE0_ + (Number(h.slot) - S3_); h.mh.st = h.style; } };
 const r3_ = h => Number(h && h.r3) === 1;   // v113：系統先排、還沒自己選
 const free3_ = (houses, skip) => { const used = {}; houses.forEach(x => { if (is3_(x.slot)) used[Number(x.slot)] = 1; }); const a = []; for (let s = S3_; s < S3_ + S3N_; s++) if (!used[s] && s !== skip) a.push(s); return shuffle_(a); };
@@ -165,10 +166,10 @@ const WALK_MS_ = 30 * 60000, GUEST_MAX_ = 3;              // 遛遛 30 分鐘、
 const FULL_PER_HOUR_ = 100 / 12;                         // 12 小時從飽到空，80 以上不吃
 const DROP_LIFE_ = 6 * HOUR_, DROP_EVERY_ = 20 * 60000, DROP_MAX_ = 36;   // 錢袋：每 20 分鐘有機會掉 1 袋、放 6 小時、最多 36 袋
 const DROP_P_ = 0.65, DROP_DAY_MAX_ = 3300, DROP_GOLD_ = 200;              // v57：每次 65% 會掉、一袋至少 50、全島一天大約 3000（最多 3300）、200 以上是金色福袋
-const DEMON_AFTER_ = 5 * DAY_, DEMON_FREE_ = 3 * HOUR_, DEMON_GOAL_ = 10, DEMON_CD_ = 10 * 60000;
-const DEMON_PTS_ = { feed: 3, pat: 1, toy: 2, treat: 2 };   // v48：任何一種互動都直接解救
+
+   // v48：任何一種互動都直接解救
 const ONLINE_MS_ = 3 * 60000;
-const KUJI_PLAN_ = { A: 1, B: 2, C: 3, D: 4 }, KUJI_PRICE0_ = 800, KUJI_PRICE_NEW_ = 800;            // 一箱 10 張
+const KUJI_PLAN_ = { A: 1, B: 2, C: 3, D: 4 },KUJI_PRICE_NEW_ = 800;            // 一箱 10 張
 const KUJI_ROOMS_ = {                                    // 前端抽籤時會帶最新清單上來覆蓋
   A: ['party','princess'],
   B: ['ocean','star','space','sweetdevil','ufobase','pearl'],
@@ -186,7 +187,7 @@ const POP_DAY_MAX_ = 5;
 const MISS_GAP_ = 5 * HOUR_, MISS_LONG_ = 2 * DAY_;
 const MAIL_TYPES_ = { bug: '🐞 回報問題', idea: '💡 建議', wish: '🌠 許願', talk: '💬 想說的話' }, MAIL_DAY_MAX_ = 3;
 const WEAR_SLOTS_ = ['head','face','neck'];
-const CENTER_SLOT_ = 15;                                  // 第 16 塊地是島民中心
+                                  // 第 16 塊地是島民中心
 const SHOP_ID_ = 'shop2', SHOP_SLOT_ = 6, SHOP_STOCK_MAX_ = 40;
 
 // ================= 入口 =================
@@ -247,7 +248,7 @@ function stateTick_(req, now) {
     if (ch) put_('players', me);
   }
   try { place3_(now); } catch (e) {}
-  seenSince_(); demonCheck_(now);
+  seenSince_();
   try { giftTidy_(now); } catch (e) {}
   spawnDrops_(all_('houses').filter(h => !isOut_(h)));
   const houses = all_('houses'), pets = all_('pets');
@@ -434,7 +435,7 @@ function centerView_() { const m = get_('meta', 'center'); return m && Array.isA
 function catalog_() { const m = meta_('catalog'); if (!Array.isArray(m.styles)) m.styles = []; if (!Array.isArray(m.items)) m.items = []; m.ver = Number(m.ver) || 0; return m; }
 function styleOk_(n) { n = Number(n); if (n >= 1 && n <= STYLE_COUNT_) return true; return catalog_().styles.some(x => Number(x.n) === n && !x.off); }
 function roomsView_() { const m = get_('meta', 'rooms'); return m && Array.isArray(m.list) ? m.list : []; }
-const DECO_COST_ = 1000, DECO_DAYS_ = 30, DECO_QUEUE_ = 3;
+const DECO_COST_ = 1000,DECO_QUEUE_ = 3;
 function starView_() { const m = get_('meta', 'star'); return m && Number(m.start) ? { start: Number(m.start), end: Number(m.end) || Number(m.start) + STAR_DAYS_ * DAY_ } : null; }
 function starOn_() { const v = starView_(), t = Date.now(); return !!(v && t >= v.start && t < v.end); }
 // v129：毛孩好朋友（兩邊都記；每一對每天最多 PF_DAY_）
@@ -601,25 +602,6 @@ function seenSince_() {
   const isl = meta_('island');
   if (!isl.seenSince) { isl.seenSince = Date.now(); put_('meta', isl); }
   return Number(isl.seenSince);
-}
-function demonCheck_(now) {
-  const isl = meta_('island');
-  if (isl.demonClr) return;   // v108：餓魔拿掉了，下面只跑一次把舊的清掉
-  isl.demonClr = now; put_('meta', isl);
-  all_('houses').forEach(h => { if (h.demon) { h.demon = ''; h.demonOff = now; put_('houses', h); } });
-  return;
-  if (now - (Number(isl.demonChk) || 0) < 10 * 60000) return;
-  isl.demonChk = now; if (!isl.seenSince) isl.seenSince = now; put_('meta', isl);
-  const since = Number(isl.seenSince), P = all_('players'), pets = all_('pets');
-  all_('houses').forEach(h => {
-    if (isOut_(h) || (h.demon && typeof h.demon === 'object')) return;
-    const M = P.filter(p => p.houseId === h.id);
-    if (!M.length || !pets.some(p => p.houseId === h.id)) return;
-    const last = Math.max(since, Number(h.demonOff) || 0, ...M.map(p => Number(p.seen) || 0));   // 被救回來之後重新算 5 天
-    if (now - last < DEMON_AFTER_) return;
-    h.demon = { since: last, at: now, prog: 0, until: 0, helpers: [], cd: {} };
-    put_('houses', h);   // v48：不發動態，只在門口顯示
-  });
 }
 // ---------- 遛遛：在別人家被照顧，主人也有獎勵 ----------
 function guestOwner_(petId, actorId) {
@@ -902,7 +884,7 @@ function shop_() {
 }
 // v132：舊的店長、店員資料清掉一次
 function shopMgrOff_() { const s = get_('houses', SHOP_ID_); if (!s || (!s.mgr && !s.staff)) return; s.mgr = ''; s.staff = ''; s.room = 'shop2'; put_('houses', s); }
-const CONS_MIN_ = 200, CONS_MAX_ = 3000, CONS_STEP_ = 1, CONS_PER_ = 1e9, CONS_OLD_ = 21 * 86400000, CONS_SHOP_P_ = 100;
+const CONS_MIN_ = 200,CONS_MAX_ = 3000,CONS_STEP_ = 1,CONS_OLD_ = 21 * 86400000,CONS_SHOP_P_ = 100;
 function consL_(s) { return Array.isArray(s.cons) ? s.cons.filter(x => x && x.id) : []; }
 function consPriceOk_(p) { if (!(p >= CONS_MIN_ && p <= CONS_MAX_ && p % CONS_STEP_ === 0)) throw new Error('價錢要在 🪙200～3000 之間'); }
 function shopItemOk_(t, item) { return (t === 'acc' || t === 'item') && /^[a-z0-9_]{1,20}$/i.test(String(item || '')); }
@@ -962,12 +944,6 @@ const ACTIONS = {
     if (!p) throw new Error('找不到這組轉移碼，請再確認一次');
     const h = p.houseId ? get_('houses', p.houseId) : null;
     return { player: p, pw: h ? h.pw : '' };
-  },
-  setCode(req) {
-    const me = mustPlayer_(req.playerId), c = cleanCode_(req.code);
-    if (codeTaken_(c, me.id)) throw new Error('這組轉移碼有人用了，換一組吧');
-    me.code = 'MH-' + c; put_('players', me);
-    return { code: me.code };
   },
   claimMail(req) {
     const p = get_('players', req.playerId);
@@ -1480,34 +1456,6 @@ const ACTIONS = {
   },
 
   // ---------- 餓魔 ----------
-  demonHelp(req) {
-    const me = resident_(req), h = get_('houses', req.houseId);
-    if (!h) throw new Error('找不到這個家');
-    const d = h.demon;
-    if (!d || typeof d !== 'object') return { none: true };
-    if (me.houseId === h.id) throw new Error('自己家的餓魔，要「摸摸牠」才會變回來');
-    const now = Date.now(), pts = DEMON_PTS_[req.kind] || 0;
-    if (!pts) throw new Error('這個互動不能解救餓魔');
-    // v48：互動一次就解除餓魔（舊資料裡還在「暫時變回來」的也一起解除）
-    h.demon = ''; h.demonOff = now; put_('houses', h);
-    feed_(`🎉 ${me.nick} 解救了餓魔 ${all_('pets').filter(p => p.houseId === h.id).map(p => p.name).join('、')}！`);
-    const fam = all_('players').filter(p => p.houseId === h.id).map(p => p.id);
-    notify_(fam, 'note', `💕 ${me.nick} 去你家把餓魔變回來了，記得回來看看牠`);
-    return { prog: 0, until: now + DEMON_FREE_, rescued: true, ended: true, add: pts };
-  },
-  demonEnd(req) {
-    const h = mustFam_(req), d = h.demon;
-    if (!d || typeof d !== 'object') return { none: true };
-    const days = Math.max(5, Math.floor((Date.now() - Number(d.since || Date.now())) / DAY_));
-    const helpers = Array.isArray(d.helpers) ? d.helpers : [];
-    const names = all_('pets').filter(p => p.houseId === h.id).map(p => p.name).join('、');
-    h.demon = ''; put_('houses', h);
-    feed_(`${names} 變成餓魔 ${days} 天，${helpers.length ? helpers.join('、') + ' 有來救牠 💕' : '還好主人回來了 💕'}`);
-    return { days: days, helpers: helpers };
-  },
-
-  // ---------- 一番賞 ----------
-  // ⭐ 集滿 10 次星寶，跟毛球重逢：500 金幣＋限定房（每人一次）
   starClaim(req) {
     const me = resident_(req);
     if (!starOn_()) throw new Error('星寶活動已經結束了');
@@ -1528,44 +1476,6 @@ const ACTIONS = {
     feed_(`⭐ ${me.nick} 已經幫毛球找到一半的星寶了！`);
     return true;
   },
-  kujiDraw(req) {
-    throw new Error('一番賞已經下架了，房間場景改到小島右下的裝潢店買 🛋️');   // v106
-    kujiSync_(req);
-    const h = mustFam_(req), me = get_('players', req.playerId);
-    if (!me || me.houseId !== h.id) throw new Error('要先住進這個家才能抽');
-    let k = kuji_();
-    if (k.closed || !k.items.some(x => !x.by)) throw new Error('一番賞正在換新箱，等一下再試 🙏');
-    const price = kujiPrice_(k);
-    if ((Number(req.pay) || 0) < price) throw new Error(`一番賞漲價了，現在一抽 🪙${price}，金幣退回給你，重新整理再抽`);
-    const pool = k.items.filter(x => !x.by), t = pool[Math.floor(Math.random() * pool.length)];
-    t.by = me.nick; t.at = Date.now();
-    const last = k.items.every(x => x.by), owned = ownedOf_(h), dup = owned.indexOf(t.room) >= 0;
-    if (!dup) { owned.push(t.room); h.owned = owned; put_('houses', h); }
-    k.log = (Array.isArray(k.log) ? k.log : []).concat([{ nick: me.nick, g: t.g, room: t.room, at: t.at, last: last }]).slice(-20);
-    const no = Number(k.no) || 1;
-    put_('meta', k);
-    if (last) k = kuji_();   // 這箱抽完 → 馬上開下一箱
-    if (t.g === 'A') feed_(`🎉 ${me.nick} 抽中一番賞 A 賞！`);
-    if (last) feed_(`🏁 ${me.nick} 抽到第 ${no} 箱最後一張，拿到最後賞！第 ${no + 1} 箱開箱囉，一抽 🪙${kujiPrice_(k)} 🎊`);
-    return { g: t.g, room: t.room, dup: dup, last: last, no: no, kuji: kujiView_(k) };
-  },
-  kujiGiftRoom(req) {
-    kujiSync_(req);
-    noShop_(req.toHouseId);
-    const me = resident_(req), to = get_('houses', req.toHouseId);
-    if (!to) throw new Error('找不到這個家');
-    if (me.houseId === to.id) throw new Error('不能送給自己家');
-    const room = String(req.room || '');
-    if ([].concat(KUJI_ROOMS_.A, KUJI_ROOMS_.B, KUJI_ROOMS_.C, KUJI_ROOMS_.D).indexOf(room) < 0) throw new Error('沒有這個房間');
-    const owned = ownedOf_(to);
-    if (owned.indexOf(room) >= 0) throw new Error('他們家已經有這間了');
-    owned.push(room); to.owned = owned; put_('houses', to);
-    feed_(`🎁 ${me.nick} 送給 ${to.name} 一間「${String(req.name || room).slice(0, 12)}」`);
-    notify_(membersOf_(to.id, me.id), 'gift', `🎁 ${me.nick} 送你們家一間新房間！`);
-    return { owned: owned };
-  },
-
-  // ---------- 島主信件（玩家這邊） ----------
   readLetter(req) { letterMark_(req, 'read'); return true; },
   hideLetter(req) { letterMark_(req, 'hidden'); return true; },
   claimLetter(req) {
@@ -1767,12 +1677,6 @@ const ACTIONS = {
     const at = Date.now(), days = [1, 3, 7].indexOf(Number(req.days)) >= 0 ? Number(req.days) : 0;
     isl.notice = t ? { t: t, at: at, until: days ? at + days * DAY_ : 0 } : ''; put_('meta', isl);
     if (req.push && t) notify_(residents_().map(p => p.id), 'notice', '📢 島主公告：' + t);
-    return true;
-  },
-  adminDouble(req) {
-    isAdmin_(req);
-    const isl = meta_('island'); isl.dbl = req.on ? twDay_() : ''; put_('meta', isl);
-    if (req.on) feed_('👑 島主宣布：今天是雙倍日！賺到的金幣和愛心值都 ×2');
     return true;
   },
   adminRain(req) {
@@ -2158,17 +2062,6 @@ const ACTIONS = {
   adminMailDelete(req) { isAdmin_(req); del_('adminmail', req.id); return true; },
   // 指派毛二街店長（最多 2 位，要有家）
   // ⭐ 星寶活動：開始（從現在算兩週）／提早結束
-  adminStar(req) {
-    isAdmin_(req);
-    const t = Date.now(), m = meta_('star');
-    if (req.on) {
-      m.start = t; m.end = t + STAR_DAYS_ * DAY_; put_('meta', m);
-      feed_('⭐ 探險家毛球來到島上了！他好像在找什麼……');
-      notify_(residents_().map(p => p.id), 'letter', '⭐ 探險家毛球來到島上了！去大家家裡看看他在找什麼吧');
-    } else { m.end = t; put_('meta', m); }
-    return starView_();
-  },
-  // 👔 v132：公共區域的員工（NPC）：place＝shop／center／pshop／deco；staff＝[{id,name,img,img2,about}] 最多 3 位
   facStaff(req) {
     isAdmin_(req);
     const pl = String(req.place || '');
@@ -2224,32 +2117,6 @@ const ACTIONS = {
     if (admin) notify_([admin], 'mail', `🏗️ ${me.nick} 申請幫「${h.name}」擴建${EXP_NAME_[kind]}`);
     return a;
   },
-  adminApplyDecide(req) {
-    isAdmin_(req);
-    const a = get_('apply', req.id);
-    if (!a || a.st !== 'wait') throw new Error('這張申請已經處理過了');
-    const h = get_('houses', a.houseId), ok = !!req.ok, reply = String(req.reply || '').trim().slice(0, 100), now = Date.now();
-    if (ok && !h) throw new Error('這個家已經不在了');
-    if (ok && a.kind === 'renew') renewStyleOk_(h, Number(a.style));   // 等審核的時候被別人蓋走了 → 只能駁回
-    if (!ok && a.kind === 'renew' && h) { h.renewAt = ''; put_('houses', h); }   // 駁回：馬上可以再申請
-    if (ok) {
-      if (a.kind === 'renew') h.style = Number(a.style);
-      else if (a.kind === 'floor2') { h.floor2 = 1; h.room2 = h.room2 || 'basic1'; h.toys2 = Array.isArray(h.toys2) ? h.toys2 : []; h.inn = { at: now }; }
-      else h.farm = { n: FARM_N0_, p: [] };
-      put_('houses', h);
-      feed_(a.kind === 'renew' ? `🏗️ 「${h.name}」都更完成，換上新外觀了！` : `🏗️ 「${h.name}」擴建了${EXP_NAME_[a.kind]}！`);
-    }
-    a.st = ok ? 'ok' : 'no'; a.reply = reply; a.doneAt = now; put_('apply', a);
-    const mem = all_('players').filter(p => p.houseId === a.houseId).map(p => p.id);
-    put_('letters', { id: uid_(), to: a.playerId, title: ok ? `🏗️ ${EXP_NAME_[a.kind]}${a.kind === 'renew' ? '完成了' : '蓋好了'}！` : `🏗️ ${a.kind === 'renew' ? '都更' : '擴建'}申請沒有通過`,
-      body: (a.kind === 'renew'
-        ? (ok ? `島主核准了「${a.house}」的都更，房子已經換上新外觀，快回小島看看！` : `島主這次沒有核准「${a.house}」的都更，申請費 🪙${a.cost} 退還給你，可以馬上再申請一次。`)
-        : (ok ? `島主核准了「${a.house}」的${EXP_NAME_[a.kind]}擴建，快回家看看！` : `島主這次沒有核准「${a.house}」的${EXP_NAME_[a.kind]}擴建，申請費 🪙${a.cost} 退還給你。`)) + (reply ? `\n\n島主說：${reply}` : ''),
-      at: now, coins: ok ? 0 : Number(a.cost) || EXP_COST_, tickets: 0, item: '', n: 0, read: [], claimed: [], hidden: [] });
-    notify_(ok ? mem : [a.playerId], 'letter', ok ? (a.kind === 'renew' ? `🏗️ 「${a.house}」都更完成，換上新外觀了！` : `🏗️ 「${a.house}」的${EXP_NAME_[a.kind]}蓋好了！`) : `🏗️ ${a.kind === 'renew' ? '都更' : '擴建'}申請有結果了，打開信看看`);
-    return a;
-  },
-  // ---------- 🛏️ 民宿：收租（全家共用一個存錢筒，最多存 12 小時；v57：每小時 舒適度÷2） ----------
   innCollect(req) {
     const h = mustFam_(req);
     if (!Number(h.floor2)) throw new Error('這個家還沒有民宿');
@@ -2757,7 +2624,7 @@ function cronTick() {
     const now = Date.now(), houses = all_('houses'), pets = all_('pets');
     spawnDrops_(houses);
     houses.forEach(h => spawnPoops_(h, pets.filter(p => p.houseId === h.id).length, now));
-    seenSince_(); demonCheck_(now);
+    seenSince_();
     rank_();
     try { jobTick_(now); } catch (e) {}
     try { thiefTick_(now); } catch (e) {}
@@ -3801,7 +3668,7 @@ Object.assign(ACTIONS, {
 // 家升級成豪宅：一樓、二樓一格一格（寬 750），每格可以打通、換壁紙地板天花板、自由擺家具。
 // 資料：h.mh＝{v,st,rev,r:[一樓格子,二樓格子],own:{…},inn:{'樓:第幾格':{at,last,by}}}；物件分開放 h.mi0（一樓）、h.mi1（二樓）（一格試算表最多 5 萬字）。
 // 金幣照舊前端扣（跟擴建、農田一樣），後端只檢查等級、格式、30 天一次的都更。
-const MH_LV_ = 30, MH_STYLE0_ = 1001, MH_STYLE_N_ = 27, MH_CELLS_ = 12, MH_ITEMS_ = 400, MH_RW_ = 750, MH_INN_PER_ = 25;
+const MH_STYLE0_ = 1001,MH_STYLE_N_ = 27,MH_CELLS_ = 12,MH_ITEMS_ = 400,MH_RW_ = 750,MH_INN_PER_ = 25;
 const MH_K_ = /^[a-z0-9_]{1,24}$/i;
 const mhStyleOk_ = n => { n = Number(n); return n >= MH_STYLE0_ && n < MH_STYLE0_ + MH_STYLE_N_; };
 function mhCell_(c) {
