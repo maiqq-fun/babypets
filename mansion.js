@@ -560,7 +560,7 @@ function tapItem(t,ev){if(M.edit)return;const fam=isFamily(M.hid);
   if(isPh(t.k)&&fam)return toast('佈置模式可以換照片');
   if(treeOf(t.k)&&!t.o){treeCall(t);const f1=t.el.firstElementChild;if(f1&&f1.animate)f1.animate([{scale:'1'},{scale:'1.04'},{scale:'1'}],{duration:260});return}
   if(isScr(t.k)){toyCall(t);const f0=t.el.firstElementChild;if(f0&&f0.animate)f0.animate([{scale:'1'},{scale:'1.06'},{scale:'1'}],{duration:260});return}
-  {const kk=tpKindT(t);if(kk==='carry'||kk==='poke'){tpTap(t.el.firstElementChild,t.k,kk==='poke');{const sn=toySnd(t.k);if(sn)sfx(sn)}tpCall(t);return}}   // v8.09：點小玩具會跳一下，叫貓狗來叼
+  {const kk=tpKindT(t);if(kk==='nap'){if(tpCall(t))return}if(kk==='carry'||kk==='poke'){tpTap(t.el.firstElementChild,t.k,kk==='poke');{const sn=toySnd(t.k);if(sn)sfx(sn)}tpCall(t);return}}   // v8.09：點小玩具會跳一下，叫貓狗來叼
   if(tpKind(t)){if(tpCall(t)){if(tpKind(t)!=='rug'&&tpKind(t)!=='fly')tpTap(t.el.firstElementChild,t.k);const sn=toySnd(t.k);if(sn)sfx(sn);return}if(window.toyPlay&&!toyPlay(t.el,t.k,1/M.scale)&&tpKind(t)!=='rug'){tpTap(t.el.firstElementChild,t.k);const sn=toySnd(t.k);if(sn)sfx(sn)}return}   // v8.08：會玩的玩具＝叫毛孩來玩
   if(window.toyPlay&&toyPlay(t.el,t.k,1/M.scale)){toyCall(t);return}
   const fc=t.el.firstElementChild;if(fc&&fc.animate)fc.animate([{scale:'1'},{scale:'1.06'},{scale:'1'}],{duration:260})}
@@ -1122,8 +1122,16 @@ function tpFly(p,t){const F=M.F[p.fl],boom=isBoom(t.k),w=itemW(t),q=tpQ(p),dog=t
   flyToy(t.el,d*dist,1,boom,()=>tpAlive(p,tok),()=>{landed=true;grab()});
   say(p,dog?pick(['飛盤！','我來接！','等我～']):pick(['喵？！','那是什麼！','追！']),1.3);const s1=p.x<lx?-1:1;p.spd=1.9;
   goTo(p,lx+s1*(w*.5+18),gy,()=>{p.spd=0;if(!tpAlive(p,tok))return;p.dir=-s1;tpHold(p);setPose(p,'play',2.5);here=true;grab()});return true}
+// v8.44：點睡窩：開放的睡窩跳進去，帳篷／狗屋這種有洞的趴在門口；趴一下或躺著翻滾
+function tpNap(p,t){const tok=tpBegin(p,t,18),q=tpQ(p),b=p.el.querySelector('.b'),c=poseOk(q)?poseOf(q):null,w=itemW(t),gy=FLY(t.y+8),side=p.x<t.x?-1:1,cave=!!(CAVE[t.k]||TCAVE[t.k]),roll=Math.random()<.5,top=bedY(t),bx=t.x+(Math.random()-.5)*w*.15;
+  const act=()=>{if(!tpAlive(p,tok))return;const s=4.5+Math.random()*2;tpHold(p);
+    if(roll){b.classList.add('troll');tpS(p,'rug');fz(p,'love');say(p,pick(['翻滾～','睡窩好軟','滾來滾去～']),2);let i=0;const fl=()=>{if(!tpAlive(p,tok)||!b.classList.contains('troll'))return;setPose(p,c&&c.x?(i++%2?'lie':'belly'):'lie',1.1);setTimeout(fl,900)};fl()}
+    else{setPose(p,'lie',s);fz(p,'love');say(p,pick(['趴一下～','好舒服喔','呼～']),2)}
+    tpLater(p,tok,s*1000,()=>{b.classList.remove('troll');const done=()=>{tpEnd(p);tpHold(p,1);emo(p,'joy')};if(cave){p.perch=null;p.ride=null;done()}else if(p.perch&&p.perch.t===t){const py=p.perch.y;p.perch=null;p.ride=null;jump(p,t.x+side*(w*.5+30),gy,.45,()=>{if(tpAlive(p,tok))done()},py)}else done()})};
+  if(cave){const cx=t.x+(Math.random()-.5)*w*.2;goTo(p,cx,gy,()=>{if(!tpAlive(p,tok))return;p.ride=t;p.perch={y:t.y+4,t,x:cx};act()});return true}
+  goTo(p,t.x+side*(w*.5+30),gy,()=>{if(!tpAlive(p,tok))return;p.ride=t;jump(p,bx,top,.45,()=>{if(!tpAlive(p,tok))return;p.st='do';p.perch={y:top,t,x:bx};act()})});return true}
 const tpKindT=t=>{const k=tpKind(t);if(k||!t||t.o||t.np||!t.el||flatOf(t.k)||typeof tapKind!=='function')return k;return tapKind(t.k)};
-const TPF={fly:tpFly,carry:tpCarry,poke:tpPoke,ball:tpBall,wand:tpWand,doll:tpDoll,squeak:tpSqk,box:tpBox,bone:tpBone,robot:tpRobot,rug:tpRug};
+const TPF={nap:tpNap,fly:tpFly,carry:tpCarry,poke:tpPoke,ball:tpBall,wand:tpWand,doll:tpDoll,squeak:tpSqk,box:tpBox,bone:tpBone,robot:tpRobot,rug:tpRug};
 function tpGo(p,t,k){k=k||tpKind(t);const f=TPF[k];if(!f||!tpOk(p,k)||t._tp)return false;p.path=[];p.then=null;return f(p,t)!==false}
 function toyThink(p,F){const n=Date.now();if(n<(p.tpN||0))return false;p.tpN=n+25000+Math.random()*30000;if(Math.random()>.45)return false;
   const L=F.it.filter(t=>{const k=tpKind(t);return k&&k!=='fly'&&tpOk(p,k)&&!t._tp&&okX(F,t.x)});if(!L.length)return false;const T=L.filter(t=>tpKind(t)!=='rug'),R=L.filter(t=>tpKind(t)==='rug'),pool=T.length&&(!R.length||Math.random()<.75)?T:R;
