@@ -1540,6 +1540,12 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
 /* v5.00：點玩具會動 */
 .tpp{position:absolute;pointer-events:none;display:block;font-style:normal;z-index:9}.tpp img{width:100%;height:100%;display:block}
 .tpnote{animation:tpfly 1.6s ease-out forwards}
+.tpglow{border-radius:50%;background:radial-gradient(circle,rgba(255,240,180,.8),rgba(255,222,130,.32) 42%,transparent 70%);animation:tpglow 1.5s ease forwards}.tpglow.fire{background:radial-gradient(circle,rgba(255,170,80,.6),rgba(255,120,40,.22) 45%,transparent 70%);animation-duration:1.8s}@keyframes tpglow{0%,15%{opacity:0}30%{opacity:.8}42%{opacity:.15}60%,80%{opacity:1}100%{opacity:0}}
+.tpding{transform:translate(-50%,-100%);background:#fff;border-radius:14px;padding:.1em .55em;color:#e0763a;font-weight:900;white-space:nowrap;box-shadow:0 2px 0 #e6cdb0;animation:tpding 1.4s ease-out forwards}@keyframes tpding{0%{opacity:0;scale:.4}20%{opacity:1;scale:1.15}35%{scale:1}80%{opacity:1}100%{opacity:0;translate:0 -30%}}
+.tpsteam{border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,255,255,.5) 55%,transparent 72%);animation:tpsteam 1.8s ease-out forwards}@keyframes tpsteam{0%{opacity:0;transform:translate(0,0) scale(.5)}25%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.6)}}
+.tpbub{border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 18%,rgba(190,230,255,.55) 30%,rgba(150,205,245,.25) 62%,rgba(255,255,255,.85) 70%,transparent 74%);animation:tpsteam 1.7s ease-out forwards}
+.tpspark{border-radius:50%;background:radial-gradient(circle,#fff3b0,#ffa53a 55%,transparent 72%);animation:tpdrop 1.2s ease-out forwards}
+.tpleaf{border-radius:0 80% 0 80%;background:linear-gradient(135deg,#9ccc65,#5f9b3a);animation:tpleaf 1.9s ease-in forwards}@keyframes tpleaf{0%{opacity:0;transform:translate(0,0) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(260deg)}}
 @keyframes tpfly{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.1)}}
 .tpring{border:solid #ffb84d;border-width:0 3px 0 0;border-radius:0 50% 50% 0;transform:scaleX(var(--sd));animation:tpring .7s ease-out forwards}
 @keyframes tpring{0%{opacity:0;scale:.6}40%{opacity:1}100%{opacity:0;scale:1.4}}
@@ -3745,7 +3751,7 @@ function renderHome(){
   if($('#ft2'))$('#ft2').onclick=()=>houseSettings(h.id);
   if($('#ft3'))$('#ft3').onclick=()=>joinFlow(h.id);
   $('#walkbtn').style.display=isFamily(h.id)?'none':'';$('#walkbtn').onclick=walkForm;
-  $('#giftbtn').innerHTML=isFamily(h.id)?'<img class="mic" src="assets/item_z4_01.webp" alt="">佈置':'🎁 送禮';$('#giftbtn').onclick=()=>isFamily(h.id)?toyPlacer():giftForm();
+  $('#giftbtn').innerHTML=isFamily(h.id)?'<span class="ii ic"><img src="assets/item_z4_01.webp" alt=""></span>佈置':'🎁 送禮';$('#giftbtn').onclick=()=>isFamily(h.id)?toyPlacer():giftForm();
   const ps=petsOf(h.id);
   $('#emptyhome').innerHTML=ps.length?'':`<div class="empty-home">${isFamily(h.id)?'家裡還沒有毛孩<br><button id="eh">＋ 新增第一隻毛孩</button>':'這個家還在準備中'}</div>`;
   if($('#eh'))$('#eh').onclick=()=>petForm(h.id);
@@ -5380,7 +5386,7 @@ const uBase=id=>{const it=ITEMS[id];return CAT0[id]||(CAT0[id]={c:it.cat,s:it.ms
 const uBack=id=>{const it=ITEMS[id],o=CAT0[id];if(it&&o){it.cat=o.c;it.msub=o.s;it.off=o.o;it.mho=o.m;it.price=o.p;it.wdeco=o.w;it.limited=o.l;it.hid=o.h}};
 const uLock0=(id,o)=>!!(o.m||o.w||uMount(id));   // 預設要不要鎖：本來就是豪宅限定的、掛牆／掛天花板的
 function applyCats(m){if(!m||typeof m!=='object')return;DB.cats=m;if(!UC.length)return;
-  Object.keys(ITEMS).forEach(id=>{const it=ITEMS[id];if(!it||it.gone||it.honor||(it.kind!=='toy'&&it.kind!=='care'))return;const o=uBase(id),v=String(m[id]||'');uBack(id);let lk=uLock0(id,o),c='';
+  Object.keys(ITEMS).forEach(id=>{const it=ITEMS[id];if(!it||it.gone||it.honor||(it.kind!=='toy'&&it.kind!=='care'))return;const o=uBase(id);let v=String(m[id]||'');if(!v&&window.MH&&MH.cvBase){const b=MH.cvBase(id),w=b!==id?String(m[b]||''):'';if(w!=='off'&&w!=='hid')v=w}uBack(id);let lk=uLock0(id,o),c='';
     if(v==='hid'){it.off=1;it.hid=1}else if(v)it.hid=0;
     if(v==='off'||v==='hid')it.off=1;else if(v){it.off=0;lk=v.startsWith('m:');c=uMap(lk?v.slice(2):v==='food'?'deco':v,id)}
     if(LKFIX(id))lk=true;it.cat=c||uDef(id,o);it.wdeco=0;it.mho=lk?1:0;
@@ -6622,7 +6628,7 @@ function facUI(v,pl,btns){v.classList.add('fac');v.dataset.fac=pl;document.query
   facBot(v,pl);facStart(v,pl);return ct}
 function facBot(v,pl){const fb=v.querySelector('.fbot');if(!fb)return;const ad=!!adminPw(),c=FACS[pl];fb.classList.toggle('ed',!!(FDE&&FDE.pl===pl));
   if(FDE&&FDE.pl===pl){fb.innerHTML='<div class="actions hbar fedb"></div>';facEdBar(fb.firstChild);return}
-  fb.innerHTML=`<div class="actions hbar">${c.care?'<button class="act ffeed">🍖 餵飯</button>':''}<button class="act fwalk">🦮 遛遛</button>${c.care?'<button class="act fsweep">🧹 打掃</button>':''}${ad?'<button class="act fdec"><img class="mic" src="assets/item_z4_01.webp" alt="">佈置</button>':''}</div>
+  fb.innerHTML=`<div class="actions hbar">${c.care?'<button class="act ffeed">🍖 餵飯</button>':''}<button class="act fwalk">🦮 遛遛</button>${c.care?'<button class="act fsweep">🧹 打掃</button>':''}${ad?'<button class="act fdec"><span class="ii ic"><img src="assets/item_z4_01.webp" alt=""></span>佈置</button>':''}</div>
     <div class="hrow hbar"><button class="circle sndb noic" aria-label="音效開關"></button><button class="circle musb noic" aria-label="音樂開關"></button><button class="hud hudH hudF noic" aria-label="等級與金幣"></button><button class="circle qquick noic fqb" aria-label="委託板"><img src="assets/icon_tasks.webp?v=622" alt=""><span class="badge"></span></button><button class="circle gohome noic fgo" aria-label="回我家"><img src="assets/icon_home.webp?v=622" alt=""></button></div>`;
   const q=s=>fb.querySelector(s);
   q('.fwalk').onclick=()=>walkForm(facHid(pl));if(q('.ffeed'))q('.ffeed').onclick=facFeed;if(q('.fsweep'))q('.fsweep').onclick=facSweep;if(q('.fdec'))q('.fdec').onclick=()=>pl==='arcade'?arcEdOn():facEdOn(pl);
@@ -6634,7 +6640,7 @@ function facBot(v,pl){const fb=v.querySelector('.fbot');if(!fb)return;const ad=!
   updSndBtns();updMusBtns();updHud();qQuick()}
 // ---- 🧸 島主佈置 ----
 // v8.22：店家一定有貓砂盆（便便大在裡面）。島主佈置裡沒有的話自動放一個，佈置時可以移動、換大小；放了別款，這個就不出現
-const FLIT={center:['lt_12',150,1240,1.6],shop:['lt_14',985,1000,1.4],pshop:['lt_10',150,1240,1.6],deco:['lt_15',150,1240,1.6]},isLitF=k=>/^(lt_\d+|n_litter|z3_50|z6_55|z6_56)$/.test(k);
+const FLIT={center:['lt_12',150,1240,1.6],shop:['lt_14',985,1000,1.4],pshop:['lt_10',150,1240,1.6],deco:['lt_15',150,1240,1.6]},isLitF=k=>/^(lt_\d+[a-z]?|n_litter|z3_50|z6_55|z6_56)$/.test(k);
 const facLayList=pl=>{const L=pl==='shop'?shopLayList():((DB.facLay||{})[pl]||[]).map(o=>Object.assign({},o)),d=FLIT[pl];if(d&&ITEMS[d[0]]&&(DB.synced||!!(pl==='shop'?DB.shopLay:DB.facLay))&&!L.some(o=>isLitF(o.k))){const w=120*d[3],H=FACS[pl].w,B=L.filter(o=>!facMt(o)&&!facFlat(o.k)&&o.y>d[2]-170);let x=d[1],b=-1e9;
   for(let k=0;k<H;k+=20)for(const q of k?[d[1]+k,d[1]-k]:[d[1]]){if(q<w/2+25||q>H-w/2-25)continue;const g=Math.min(20,...B.map(o=>Math.abs(o.x-q)-(w+facBase(pl,o.k)*o.s)/2));if(g>b){b=g;x=q}}
   L.push({id:'litbox',k:d[0],x,y:d[2],s:d[3],m:0,z:0,f:0})}return L};
@@ -6656,7 +6662,7 @@ function facLayDraw(){if(!home||!home.fac)return;const pl=home.fac,f=home.fl,st=
     Object.assign(el.style,facPos(pl,o.x,o.y),{width:(facBase(pl,o.k)*o.s/FACS[pl].w*100)+'%',zIndex:facZ(pl,o)});f.appendChild(el);if(!ed)el.onclick=e=>facTapToy(e,el,o)});
   if(ed)f.querySelectorAll(':scope>.fdeco,:scope>.sv').forEach(el=>facDrag(el,L.find(o=>o.id===el.dataset.id),st,pl))}
 function facTapToy(e,el,o){const t=home.tl.find(x=>x.id===o.id);if(!t)return;e.stopPropagation();const kk=hTpKindT(t),fc=el.firstElementChild,hop=big=>{tpTap(fc,t.item,big);const s=toySnd(t.item);if(s)sfx(s)};
-  if(kk){const sm=kk==='carry'||kk==='poke',go=hTpCall(t,kk);if(sm||go){if(!/^(rug|fly|nap)$/.test(kk))hop(kk==='poke')}else if(!toyPlay(el,t.item)&&kk!=='rug')hop()}else{toyPlay(el,t.item);if(t.w==null&&(ITEMS[t.item].cat==='toy'||isScrK(t.item)))hToyCall(t)}}
+  if(kk){const sm=kk==='carry'||kk==='poke',go=hTpCall(t,kk);if(sm||go){if(!/^(rug|fly|nap)$/.test(kk))hop(kk==='poke')}else if(!toyPlay(el,t.item)&&kk!=='rug')hop()}else{toyPlay(el,t.item);if(t.w==null&&(ITEMS[t.item].cat==='toy'||isScrK(t.item)||toyKind(t.item)==='soft'))hToyCall(t)}}
 function facDrag(el,o,st,pl){if(!o)return;const c=FACS[pl];el.onpointerdown=e=>{e.preventDefault();e.stopPropagation();FDE.sel=o.id;if(ARCED)ARCED.sel=null;st.querySelectorAll('.fdeco,.sv,.arcm').forEach(x=>x.classList.toggle('sel',x===el));facBot(facV(pl),pl);
   const r=st.getBoundingClientRect(),x0=o.x,y0=o.y,sx=e.clientX,sy=e.clientY;el.setPointerCapture&&el.setPointerCapture(e.pointerId);
   el.onpointermove=ev=>{o.x=Math.round(clamp(x0+(ev.clientX-sx)/r.width*c.w,0,c.w));o.y=Math.round(clamp(y0+(ev.clientY-sy)/r.height*c.h,40,c.h));Object.assign(el.style,facPos(pl,o.x,o.y),{zIndex:facZ(pl,o)});if(Math.abs(ev.clientX-sx)+Math.abs(ev.clientY-sy)>3)FDE.ch=1};
@@ -6817,7 +6823,7 @@ function renderF2(){const v=$('#f2v');if(!v||!F2)return;const h=house(F2.hid),st
   if(!gn&&!(h.toys2||[]).length){const tip=document.createElement('div');tip.className='f2hint';tip.textContent=fam?'民宿空空的，擺些玩具家具，旅客就會來住了':'民宿還在佈置中';st.appendChild(tip)}
   const j=document.createElement('button');j.className='rentjar noic';j.id='rentjar';st.appendChild(j);j.onclick=e=>{e.stopPropagation();fam?collectRent():innInfo()};updRent();
   const f2cb=v.querySelector('.cbtns');if(F2.placing){if(!f2cb.style.minHeight)f2cb.style.minHeight=f2cb.offsetHeight+'px';f2cb.innerHTML='<button class="act" id="f2x">✕ 取消擺放</button>';$('#f2x').onclick=()=>{F2.placing=null;renderF2()};return}
-  f2cb.style.minHeight='';v.querySelector('.cbtns').innerHTML=fam?`<button class="act" id="f2toy"><img class="mic" src="assets/item_z4_01.webp" alt="">佈置</button><button class="act" id="f2bg">🎨 背景</button><button class="act" id="f2rent"><img class="mic" src="assets/icon_rent.webp?v=622" alt="">收租</button><div class="cbpair"><button class="act" id="f2info"><img class="mic" src="assets/icon_comfort.webp?v=622" alt="">${c}</button><button class="act cbrn" id="f2rn" aria-label="改名字">✏️</button></div>`
+  f2cb.style.minHeight='';v.querySelector('.cbtns').innerHTML=fam?`<button class="act" id="f2toy"><span class="ii ic"><img src="assets/item_z4_01.webp" alt=""></span>佈置</button><button class="act" id="f2bg">🎨 背景</button><button class="act" id="f2rent"><img class="mic" src="assets/icon_rent.webp?v=622" alt="">收租</button><div class="cbpair"><button class="act" id="f2info"><img class="mic" src="assets/icon_comfort.webp?v=622" alt="">${c}</button><button class="act cbrn" id="f2rn" aria-label="改名字">✏️</button></div>`
     :`<button class="act" id="f2info"><img class="mic" src="assets/icon_comfort.webp?v=622" alt="">舒適度 ${c}</button>`;
   if($('#f2toy'))$('#f2toy').onclick=f2Placer;if($('#f2bg'))$('#f2bg').onclick=f2Bg;if($('#f2rent'))$('#f2rent').onclick=collectRent;if($('#f2rn'))$('#f2rn').onclick=()=>roomRename(h.id,F2.b?'f3':'f2');$('#f2info').onclick=innInfo}
 function updRent(){const j=$('#rentjar');if(!j||!F2)return;const h=house(F2.hid),n=rentNow(h),full=n>=Math.floor(INN_CAP_H*rentRate(h))&&n>0;
@@ -8814,7 +8820,7 @@ function npcAdmin(hid){const fh=house(hid),fp=isFacH(fh)&&Object.keys(NPC0).find
     <div class="npcpl">${L.map(([k,nm],i)=>`<div class="npcpr"><img src="assets/npcpet/${k}_h.webp" alt=""><select data-npk="${i}">${opt(k)}</select><input data-npn="${i}" maxlength="8" value="${esc(nm||'')}" placeholder="名字"><button class="act" data-npx="${i}">移除</button></div>`).join('')||'<p class="lead">還沒有養毛孩</p>'}</div>
     <div class="row2">${L.length<3?'<button class="act" id="npAdd">＋ 加一隻</button>':''}<button class="act" id="npRnd">隨機重配</button></div>
     <div class="row2"><button class="act primary" id="npSave">存毛孩</button>${!fp&&c&&c.p?'<button class="act" id="npPR">毛孩恢復自動</button>':''}</div>
-    <div class="row2" style="margin-top:14px">${fp?'<button class="act" id="npStaff">👔 改員工</button>':''}<button class="act" id="npDeco"><img class="mic" src="assets/item_z4_01.webp" alt="">改佈置</button>${!fp&&c&&c.d?'<button class="act danger" id="npDR">恢復每週自動換</button>':''}</div>
+    <div class="row2" style="margin-top:14px">${fp?'<button class="act" id="npStaff">👔 改員工</button>':''}<button class="act" id="npDeco"><span class="ii ic"><img src="assets/item_z4_01.webp" alt=""></span>改佈置</button>${!fp&&c&&c.d?'<button class="act danger" id="npDR">恢復每週自動換</button>':''}</div>
     ${fp?'':`<p class="lead" style="margin-top:8px">${c&&c.d?'現在固定用你排的佈置':'現在每週一自動換佈置'}</p>`}`);
     document.querySelectorAll('[data-npk]').forEach(s=>s.onchange=()=>{const i=+s.dataset.npk,q=NPC_PETS.find(x=>x[0]===s.value);L[i]=[s.value,q[2]];draw()});
     document.querySelectorAll('[data-npn]').forEach(s=>s.oninput=()=>{L[+s.dataset.npn][1]=s.value.trim()});
@@ -9086,7 +9092,7 @@ function guestWander(f){f.querySelectorAll('.gnpc').forEach(el=>{if(el._busy||Da
 setInterval(()=>{const f=$('#floor');if(!f||!home||$('#home').classList.contains('hidden')||document.hidden)return;if(f.querySelector('.gnpc'))guestWander(f)},900);
 // ---------- 公園的畫面（用家的畫面，按鈕不一樣） ----------
 function renderParkHome(h){const ad=!!adminPw();
-  $('#famtools').innerHTML=ad?'<button class="act" id="fp1"><img class="mic" src="assets/item_z4_01.webp" alt="">佈置</button>':'';if($('#fp1'))$('#fp1').onclick=toyPlacer;jobBtn('park');$('#famtools').insertAdjacentHTML('beforeend','<button class="act" id="fpwalk">🦮 遛遛</button>');$('#fpwalk').onclick=walkForm;
+  $('#famtools').innerHTML=ad?'<button class="act" id="fp1"><span class="ii ic"><img src="assets/item_z4_01.webp" alt=""></span>佈置</button>':'';if($('#fp1'))$('#fp1').onclick=toyPlacer;jobBtn('park');$('#famtools').insertAdjacentHTML('beforeend','<button class="act" id="fpwalk">🦮 遛遛</button>');$('#fpwalk').onclick=walkForm;
   $('#feed').style.display='none';$('#sweep').style.display='none';$('#giftbtn').style.display='none';
   $('#walkbtn').style.display='';$('#walkbtn').onclick=walkForm;$('#board').style.display='none';$('#addnote').style.display='none';$('#notebook').style.display='none';
   $('#emptyhome').innerHTML='';renderFloor();renderFoot2();pkOn(h)}
@@ -10276,7 +10282,41 @@ function toyKind(id){const it=ITEMS[id]||{},n=it.name||'';if(TP_X.test(id))retur
   if(/電腦|筆電|平板/.test(n))return 'pc';
   if(/洗手台|水槽|流理台|洗臉/.test(n))return 'sink';
   if(/推車|台車|滑板|嬰兒車|購物車|餐車/.test(n))return 'cart';
+  return tpKind2(id,it,n)}
+// v8.45：更多家具點了會動（島主 12/17：現有家具多一點互動動畫）：燈閃一下亮起來、時鐘噹噹、冰箱微波爐叮、咖啡機茶壺冒煙、洗衣機轉、樂器音符、壁爐蠟燭火光、盆栽搖掉葉子、浴缸冒泡、沙發床抱枕被按下去彈回來、櫃子晃、門開一下
+const TP_NEW=new Set(['lamp','clock','ding','steam','wash','music','fire','plant','bub','soft','wob','door']),TP_SND={lamp:'click',clock:'tick',ding:'pop',steam:'tap',wash:'tap',music:'plup',fire:'tap',plant:'tap',bub:'pop',soft:'jump',wob:'click',door:'click'};
+function tpKind2(id,it,n){if(/^(wsh_|wcb_|sh\d_|cab_)/.test(id))return '';if(/^door_/.test(id))return 'door';
+  if(/壁爐|蠟燭|燭台|營火|火爐|暖爐/.test(n))return 'fire';
+  if((it.cat==='lamp'||/燈/.test(n))&&!/燈芯絨|鏡|燈籠褲/.test(n))return 'lamp';
+  if(/時鐘|鬧鐘|掛鐘|座鐘|擺鐘|鐘$/.test(n))return 'clock';
+  if(/冰箱|微波|烤箱|烤麵包|吐司機|氣炸|電鍋|飯鍋|麵包機/.test(n))return 'ding';
+  if(/咖啡機|茶壺|水壺|熱水|快煮|茶具|茶盤|鍋$|馬克杯|杯$/.test(n))return 'steam';
+  if(/洗衣機|烘衣/.test(n))return 'wash';
+  if(/鋼琴|吉他|琴|鼓|樂器|口琴|手風琴|烏克|豎笛/.test(n))return 'music';
+  if(/浴缸|泡澡|澡盆|溫泉池|桶浴|按摩池/.test(n)&&!/鴨|玩具|小船/.test(n))return 'bub';
+  if(it.cat==='plant'||/盆栽|龜背芋|仙人掌|多肉|花盆|花槽|綠植|蕨|盆花|花束|花瓶|植物/.test(n))return 'plant';
+  if(/沙發|床|抱枕|懶骨頭|坐墊|坐墩|靠墊|軟墊/.test(n)&&!/床頭|床邊|櫃|燈/.test(n))return 'soft';
+  if(/衣櫃|櫃|抽屜|書架|層架/.test(n))return 'wob';
   return ''}
+function toyPlay2(k,el,fc,W,H,part,px,S,done){
+  if(k==='lamp'){const g=Math.max(W,H)*1.1;fc.animate([{filter:'brightness(1)'},{filter:'brightness(.55)',offset:.18},{filter:'brightness(1.3)',offset:.3},{filter:'brightness(.6)',offset:.42},{filter:'brightness(1.35)',offset:.6},{filter:'brightness(1)'}],{duration:1500});part('tpglow',{left:px(W/2-g/2),top:px(H*.3-g/2),width:px(g),height:px(g)},1500);done(1550);return true}
+  if(k==='clock'){fc.style.transformOrigin='50% 10%';fc.animate([{rotate:'0deg'},{rotate:'-6deg'},{rotate:'6deg'},{rotate:'-4deg'},{rotate:'3deg'},{rotate:'0deg'}],{duration:1400,easing:'ease-in-out'});
+    [0,650].forEach((t,i)=>setTimeout(()=>{const s=S(34);part('tpnote',{left:px(i?W-s*.3:-s*.7),top:px(-s*.2),width:px(s),height:px(s),'--dx':px((i?1:-1)*S(30)),'--dy':px(-S(50))},1600,'<img src="assets/icon_bell.webp?v=622" alt="">');try{sfx('tick')}catch(e){}},t));done(1700);return true}
+  if(k==='ding'){fc.style.transformOrigin='50% 100%';fc.animate([{scale:'1 1',translate:'0 0'},{scale:'1.04 .96'},{scale:'.98 1.03',translate:'0 -2%'},{scale:'1 1',translate:'0 0'}],{duration:420,iterations:2});setTimeout(()=>{part('tpding',{left:px(W/2),top:px(-S(8)),fontSize:px(S(18))},1400,'叮！');try{sfx('pop')}catch(e){}},700);done(2100);return true}
+  if(k==='steam'){for(let i=0;i<7;i++)setTimeout(()=>{const s=S(20+Math.random()*16);part('tpsteam',{left:px(W*(.35+Math.random()*.3)-s/2),top:px(-s*.3),width:px(s),height:px(s),'--dx':px((Math.random()-.5)*S(30)),'--dy':px(-S(60+Math.random()*30))},1800)},i*260);fc.animate([{scale:'1'},{scale:'1.04'},{scale:'1'}],{duration:300});done(2200);return true}
+  if(k==='wash'){fc.style.transformOrigin='50% 100%';fc.animate([{translate:'0 0',rotate:'0deg'},{translate:'-2% 0',rotate:'-1.5deg'},{translate:'2% 0',rotate:'1.5deg'},{translate:'0 0',rotate:'0deg'}],{duration:160,iterations:14});
+    for(let i=0;i<9;i++)setTimeout(()=>{const s=S(12+Math.random()*12);part('tpbub',{left:px(W*(.2+Math.random()*.6)-s/2),top:px(H*(.25+Math.random()*.3)),width:px(s),height:px(s),'--dx':px((Math.random()-.5)*S(40)),'--dy':px(-S(60+Math.random()*40))},1700)},i*230);done(2400);return true}
+  if(k==='music'){fc.style.transformOrigin='50% 100%';fc.animate([{rotate:'0deg'},{rotate:'-2deg'},{rotate:'2deg'},{rotate:'0deg'}],{duration:700,iterations:3});
+    for(let i=0;i<7;i++)setTimeout(()=>{const s=S(28+Math.random()*12);part('tpnote',{left:px(W*(.15+Math.random()*.7)-s/2),top:px(-s*.3),width:px(s),height:px(s),'--dx':px((Math.random()-.5)*S(70)),'--dy':px(-S(80))},1600,'<img src="assets/fx_notes.webp" alt="">')},i*330);done(2500);return true}
+  if(k==='fire'){fc.animate([{filter:'brightness(1)'},{filter:'brightness(1.25) saturate(1.2)'},{filter:'brightness(.95)'},{filter:'brightness(1.3) saturate(1.25)'},{filter:'brightness(1)'}],{duration:1800});const g=Math.max(W,H)*1;part('tpglow fire',{left:px(W/2-g/2),top:px(H*.55-g/2),width:px(g),height:px(g)},1800);
+    for(let i=0;i<10;i++)setTimeout(()=>{const s=S(6+Math.random()*6);part('tpspark',{left:px(W*(.3+Math.random()*.4)),top:px(H*(.45+Math.random()*.2)),width:px(s),height:px(s),'--dx':px((Math.random()-.5)*S(40)),'--dy':px(-S(50+Math.random()*40))},1200)},i*150);done(1900);return true}
+  if(k==='plant'){fc.style.transformOrigin='50% 100%';fc.animate([{rotate:'0deg'},{rotate:'-5deg'},{rotate:'4deg'},{rotate:'-2deg'},{rotate:'0deg'}],{duration:1100,easing:'ease-in-out'});
+    for(let i=0;i<2+Math.floor(Math.random()*2);i++)setTimeout(()=>{const s=S(13+Math.random()*5);part('tpleaf',{left:px(W*(.25+Math.random()*.5)),top:px(H*(.15+Math.random()*.25)),width:px(s),height:px(s*.6),'--dx':px((Math.random()-.5)*S(70)),'--dy':px(H*.7)},1900)},200+i*250);done(2100);return true}
+  if(k==='bub'){for(let i=0;i<14;i++)setTimeout(()=>{const s=S(12+Math.random()*16);part('tpbub',{left:px(W*(.15+Math.random()*.7)-s/2),top:px(H*(.25+Math.random()*.2)),width:px(s),height:px(s),'--dx':px((Math.random()-.5)*S(50)),'--dy':px(-S(70+Math.random()*50))},1800)},i*140);fc.animate([{scale:'1'},{scale:'1.03'},{scale:'1'}],{duration:300});done(2300);return true}
+  if(k==='soft'){fc.style.transformOrigin='50% 100%';fc.animate([{scale:'1 1'},{scale:'1.06 .88',offset:.25},{scale:'.97 1.05',offset:.55},{scale:'1.02 .98',offset:.8},{scale:'1 1'}],{duration:700,easing:'ease-out'});done(750);return true}
+  if(k==='wob'){fc.style.transformOrigin='50% 100%';fc.animate([{rotate:'0deg'},{rotate:'-2.5deg'},{rotate:'2deg'},{rotate:'-1deg'},{rotate:'0deg'}],{duration:600});done(650);return true}
+  if(k==='door'){fc.style.transformOrigin='0% 50%';fc.animate([{scale:'1 1'},{scale:'.78 1',offset:.35},{scale:'.78 1',offset:.6},{scale:'1 1'}],{duration:1100,easing:'ease-in-out'});done(1150);return true}
+  return false}
 // ================= v8.08：毛孩自己玩玩具（島主 12/16 選 A 全做，豪宅 mansion.js tp*、一般家 hTp*）=================
 // 種類：ball 球（推了滾、追過去推回來）、wand 逗貓棒／羽毛（貓撲）、doll 玩偶（貓狗叼去床上抱著睡或抱著翻肚滾，再叼回來）、squeak 尖叫雞（咬三下啾，狗叼起來甩）、box 紙箱／隧道（鑽進去探頭、翹屁屁露尾巴）、bone 骨頭（狗趴著啃）、robot 掃地機器人（貓狗追、偶爾坐上去）、rug 地毯（打滾，豪宅／一般家自己判斷）。漏食球不玩（島主）
 const TPK={fly:['n_frisbee','z6_65','z8_07','z8_08'],wand:['wand','c_feather','xm_a44','z3_56','z6_61'],box:['box','n_tunnel','b_tunnel','c_cubehouse','xm_a50','z4_14'],bone:['bone','z6_64','z8_11','z8_24','n_teether','b_daisy','b_leaf'],robot:['robot','z5_52'],squeak:['squeaky'],doll:['xm_b50']};
@@ -10313,7 +10353,8 @@ function toyPlay(el,id,u){const k=toyKind(id);if(!k||!el||el._tp)return false;u=
   const W=el.offsetWidth||60,H=el.offsetHeight||60,z0=el.style.zIndex,to0=fc.style.transformOrigin;el._tp=1;el.style.zIndex=String((+z0||0)+20000);
   const done=ms=>setTimeout(()=>{el._tp=0;el.style.zIndex=z0;fc.style.transformOrigin=to0},ms);
   const part=(cls,css,ms,html)=>{const d=document.createElement('i');d.className='tpp '+cls;if(html)d.innerHTML=html;Object.assign(d.style,css);el.appendChild(d);setTimeout(()=>d.remove(),ms);return d};
-  const px=v=>v+'px',S=s=>s*u;try{sfx&&sfx(toySnd(id)||'tap')}catch(e){}
+  const px=v=>v+'px',S=s=>s*u;try{sfx&&sfx(toySnd(id)||TP_SND[k]||'tap')}catch(e){}
+  if(TP_NEW.has(k)){if(toyPlay2(k,el,fc,W,H,part,px,S,done))return true}
   if(k==='ball'){fc.style.transformOrigin='50% 50%';const d=Math.random()<.5?1:-1;fc.animate([{translate:'0 0',rotate:'0deg'},{translate:`${d*45}% 0`,rotate:`${d*320}deg`,offset:.45},{translate:`${-d*8}% 0`,rotate:`${-d*30}deg`,offset:.8},{translate:'0 0',rotate:'0deg'}],{duration:1500,easing:'ease-out'});done(1550);return true}
   if(k==='spk'){fc.style.transformOrigin='50% 100%';fc.animate([{scale:'1 1'},{scale:'1.07 .93'},{scale:'.95 1.08'},{scale:'1 1'}],{duration:400,iterations:6});
     for(let i=0;i<6;i++)setTimeout(()=>{const s=S(30+Math.random()*12);part('tpnote',{left:px(W*(.2+Math.random()*.6)-s/2),top:px(-s*.4),width:px(s),height:px(s),'--dx':px((Math.random()-.5)*S(60)),'--dy':px(-S(70))},1600,'<img src="assets/fx_notes.webp" alt="">')},i*380);done(2500);return true}
@@ -10998,7 +11039,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v8.44';
+const APP_VER='v8.45';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -11021,7 +11062,7 @@ sx=t.clientX;sy=t.clientY;st=Date.now();on=true},{passive:true,capture:true});
     if($('#centerv')){if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900){const b=$('#cback');if(b)b.click()}return}
     if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900&&home&&$('#home')&&!$('#home').classList.contains('edit')){const b=$('#back');if(b)b.click()}},{passive:true,capture:true})})();
 </script>
-<script src="mansion.js?v=833">
+<script src="mansion.js?v=845">
 </script>
 </body>
 </html>
