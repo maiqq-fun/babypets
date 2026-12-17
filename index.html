@@ -3844,7 +3844,7 @@ function renderFloor(){if(home&&home.fac)return facMess();
   const f=$('#floor');f.innerHTML='';const h=house(home.id);useRoom(h);
   (h.toys||[]).forEach(t=>{const it=ITEMS[t.item]||{},el=document.createElement('button');el.className='toy'+(t.flip?' flip':'')+(it.an?' an-'+it.an:'')+(it.flat?' flat':'');el.innerHTML=itemIcon(t.item,'toyi');el.setAttribute('aria-label',it.name||'玩具');
     if(it.sz)el.style.setProperty('--sz',it.sz);el.dataset.tid=t.id;
-    Object.assign(el.style,hp(t.x,t.y),{zIndex:it.flat?1:Math.round(t.y)-300});el.onclick=e=>{e.stopPropagation();if(placing){if(placing.toy===t){placing=null;if($('#gcancel'))$('#gcancel').remove();renderFloor();return toast('沒有移動')}toast('這格已經有家具了，換一格放吧');return}const kk=hTpKindT(t);if(kk){const sm=kk==='carry'||kk==='poke',go=canEdit(home.id)&&hTpCall(t,kk);if(sm||go){if(kk!=='rug')tpTap(el.firstElementChild,t.item,kk==='poke');const sn=toySnd(t.item);if(sn)sfx(sn)}else if(!toyPlay(el,t.item)&&kk!=='rug'){tpTap(el.firstElementChild,t.item);const sn=toySnd(t.item);if(sn)sfx(sn)}}else{toyPlay(el,t.item);if(canEdit(home.id))hToyCall(t)}toyMenu(t)};f.appendChild(el)});
+    Object.assign(el.style,hp(t.x,t.y),{zIndex:it.flat?1:Math.round(t.y)-300});el.onclick=e=>{e.stopPropagation();if(placing){if(placing.toy===t){placing=null;if($('#gcancel'))$('#gcancel').remove();renderFloor();return toast('沒有移動')}toast('這格已經有家具了，換一格放吧');return}const kk=hTpKindT(t);if(kk){const sm=kk==='carry'||kk==='poke',go=canEdit(home.id)&&hTpCall(t,kk);if(sm||go){if(kk!=='rug'&&kk!=='fly')tpTap(el.firstElementChild,t.item,kk==='poke');const sn=toySnd(t.item);if(sn)sfx(sn)}else if(!toyPlay(el,t.item)&&kk!=='rug'){tpTap(el.firstElementChild,t.item);const sn=toySnd(t.item);if(sn)sfx(sn)}}else{toyPlay(el,t.item);if(canEdit(home.id))hToyCall(t)}toyMenu(t)};f.appendChild(el)});
   xtDraw(f,houseRaw(h.id)||h,1);
   const GV=(h.gifts||[]).filter(g=>giftVisible(g,h));
   (DB.drops||[]).filter(d=>d.houseId===h.id&&!PICKED.has(d.id)&&(+d.fl||1)!==2).forEach(d=>{const el=document.createElement('button');let dx=d.x,dz=Math.round(d.y)+4;GV.forEach(g=>{if(Math.abs(g.x-dx)<80&&Math.abs(g.y-d.y)<70){dx=g.x+(d.x>=g.x?90:-90);if(dx<FLOOR.x0+30||dx>FLOOR.x1-30)dx=g.x+(d.x>=g.x?-90:90);dz=Math.max(dz,Math.round(g.y)+4)}});el.className='gift coin'+(d.gold?' gold':'');el.innerHTML=`<span class="ii toyi"><img src="assets/money_bag.webp" alt="" onerror="this.remove()"><b>💰</b></span>`;el.setAttribute('aria-label',d.gold?'金色福袋':'錢袋');
@@ -4073,13 +4073,27 @@ function hTpCarry(r,t,el){const tok=hTpBegin(r,t,el,26),q=hTpQ(r);if(!canCarry(q
     const run=()=>{if(n--<=0)return hGo(r,hTpX(ox+side*(w*.5+22)),oy,false,()=>{if(!hTpAlive(r,tok))return;r.facing=-side;hTpEnd(r);tpHop(el.firstElementChild);tsfx('doll');hTpHold(r,1500);petSay(r,null,hpick(['放回去～','還給你','好好玩！']))});
       hGo(r,hTpX(r.x+(Math.random()<.5?-1:1)*(90+Math.random()*170)),hTpY(r.y+(Math.random()-.5)*120),true,()=>{if(!hTpAlive(r,tok))return;hTpHold(r);if(Math.random()<.5){startAnim(r,'pop');tsfx('shake')}hTpLater(r,tok,350,run)})};
     hTpLater(r,tok,500,run)});return true}
+// v8.43：飛盤、迴力鏢（島主 12/17）：點了往天上飛、一邊轉圈；飛盤飛一條拋物線落地，迴力鏢飛出去再繞回來。狗狗優先去接（貓咪也會），接到叼回原位
+const isBoom=id=>/迴力/.test((ITEMS[id]||{}).name||'');
+function flyToy(el,dx,k,boom,alive,done){const fc=el.firstElementChild,H=boom?300:380,N=28,K=[],land=boom?dx*.3:dx,ms=boom?1900:1500,z0=el.style.zIndex;
+  for(let i=0;i<=N;i++){const s=i/N,x=boom?dx*Math.sin(Math.PI*s)+land*s:dx*s,y=boom?-H*Math.sin(Math.PI*s):-H*4*s*(1-s);K.push({translate:`${(x*k).toFixed(1)}px ${(y*k).toFixed(1)}px`})}
+  el.style.zIndex=9000;const a=el.animate(K,{duration:ms,easing:'linear',fill:'forwards'});
+  if(fc&&fc.animate)fc.animate(boom?[{rotate:'0deg'},{rotate:(dx>0?1440:-1440)+'deg'}]:[{rotate:'0deg',scale:'1 1'},{rotate:(dx>0?720:-720)+'deg',scale:'1 .55'},{rotate:(dx>0?900:-900)+'deg',scale:'1 1'}],{duration:ms,easing:'ease-out'});
+  tsfx('fly');a.onfinish=()=>{el.style.zIndex=z0;if(alive())el.style.translate=`${(land*k).toFixed(1)}px 0px`;a.cancel();if(fc&&fc.animate)fc.animate([{translate:'0 0'},{translate:'0 -12%'},{translate:'0 0'}],{duration:260});tsfx('drop');done&&done()};return land}
+function hTpFly(r,t,el){const boom=isBoom(t.item),w=hTpU(el.offsetWidth),q=hTpQ(r),dog=tpIsDog(q),lf=boom?.3:1,room=d=>(d>0?FLOOR.x1-40-t.x:t.x-FLOOR.x0-40)/lf;let d=room(1)>=room(-1)?1:-1;if(Math.random()<.4&&room(-d)>140)d=-d;const dist=Math.min((boom?300:340)+Math.random()*120,room(d));if(dist<90)return false;
+  const tok=hTpBegin(r,t,el,26),bd=r.el.querySelector('.body'),src=hTpSrc(el);let landed=false,here=false,lx=t.x+d*dist*lf;
+  const grab=()=>{if(!landed||!here||!hTpAlive(r,tok))return;startAnim(r,'jump');tsfx('pick');el.style.visibility='hidden';carryOn(bd,src,hTpWp(r,el,.6));fx('✨',lx,t.y-60);petSay(r,null,dog?hpick(['接到了！','汪！叼回來囉～','我最會接了！']):hpick(['抓到了！','喵～是我的','嘿嘿']));
+    hTpLater(r,tok,700,()=>{const s2=r.x<t.x?-1:1;hGo(r,hTpX(t.x+s2*(w*.5+24)),t.y,false,()=>{if(!hTpAlive(r,tok))return;r.facing=-s2;hTpEnd(r);tpHop(el.firstElementChild);hfz(r,'love');hTpHold(r,1800);petSay(r,null,dog?hpick(['再丟一次！','汪汪！還要玩','放好囉～']):hpick(['還你','好好玩～']))})})};
+  flyToy(el,d*dist,homeK(),boom,()=>hTpAlive(r,tok),()=>{landed=true;grab()});
+  fx('❗',r.x,hTop(r));petSay(r,null,dog?hpick(['飛盤！','我來接！','等我～']):hpick(['喵？！','那是什麼！','追！']));const s1=r.x<lx?-1:1;
+  hGo(r,hTpX(lx+s1*(w*.5+18)),t.y,true,()=>{if(!hTpAlive(r,tok))return;r.facing=-s1;hTpHold(r);hTpPose(r,'play',2500);here=true;grab()});return true}
 function hTpKindT(t){const k=hTpKind(t);if(k)return k;const it=ITEMS[t&&t.item]||{};return !t||it.flat||t.w!=null?'':tapKind(t.item)}
-const HTPF={carry:hTpCarry,poke:hTpPoke,ball:hTpBall,wand:hTpWand,doll:hTpDoll,squeak:hTpSqk,box:hTpBox,bone:hTpBone,robot:hTpRobot,rug:hTpRug};
+const HTPF={fly:hTpFly,carry:hTpCarry,poke:hTpPoke,ball:hTpBall,wand:hTpWand,doll:hTpDoll,squeak:hTpSqk,box:hTpBox,bone:hTpBone,robot:hTpRobot,rug:hTpRug};
 function hTpGo(r,t,k){k=k||hTpKind(t);const f=HTPF[k],el=hTpEl(t);if(!f||!el||t._tp||r.demon||!tpFits(hTpQ(r),k))return false;return f(r,t,el)!==false}
 function hToyThink(r,p,now){if(placing||r.demon||r.tp)return false;const n=Date.now();if(n<(r.tpN||0))return false;r.tpN=n+25000+Math.random()*30000;if(Math.random()>.45)return false;
-  const L=hToys().filter(t=>{const k=hTpKind(t);return k&&!t._tp&&tpFits(p,k)&&hTpEl(t)});if(!L.length)return false;const T=L.filter(t=>hTpKind(t)!=='rug'),R=L.filter(t=>hTpKind(t)==='rug'),pool=T.length&&(!R.length||Math.random()<.75)?T:R;
+  const L=hToys().filter(t=>{const k=hTpKind(t);return k&&k!=='fly'&&!t._tp&&tpFits(p,k)&&hTpEl(t)});if(!L.length)return false;const T=L.filter(t=>hTpKind(t)!=='rug'),R=L.filter(t=>hTpKind(t)==='rug'),pool=T.length&&(!R.length||Math.random()<.75)?T:R;
   pool.sort((a,b)=>Math.hypot(a.x-r.x,a.y-r.y)-Math.hypot(b.x-r.x,b.y-r.y));return hTpGo(r,pool[Math.floor(Math.random()*Math.min(3,pool.length))])}
-function hTpCall(t,k){if(!home||placing)return false;k=k||hTpKind(t);if(!k||t._tp)return false;const n=Date.now(),r=home.pets.filter(r=>r.el&&!r.sleep&&!r.bathing&&!r.hdrag&&!r.demon&&!r.tp&&r.state!=='bath'&&n-(r.toyT||0)>8000&&tpFits(pet(r.id),k)).sort((a,b)=>Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(b.x-t.x,b.y-t.y))[0];if(!r)return false;
+function hTpCall(t,k){if(!home||placing)return false;k=k||hTpKind(t);if(!k||t._tp)return false;const n=Date.now(),r=home.pets.filter(r=>r.el&&!r.sleep&&!r.bathing&&!r.hdrag&&!r.demon&&!r.tp&&r.state!=='bath'&&n-(r.toyT||0)>8000&&tpFits(pet(r.id),k)).sort((a,b)=>(k==='fly'?(tpIsDog(pet(b.id))-tpIsDog(pet(a.id)))*1e5:0)+Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(b.x-t.x,b.y-t.y))[0];if(!r)return false;
   r.toyT=n;fx('❗',r.x,hTop(r));petSay(r,null,'玩具！');if(!hTpGo(r,t,k))return false;r.fast=true;const p=pet(r.id);if(p&&typeof plAdd==='function')plAdd(p,1);return true}
 // 好朋友來遛遛：家裡的好朋友跑過去迎接
 function hWelcome(g){if(!home||!g||!g.el||FDE)return;const o=home.pets.filter(o=>o!==g&&hFree(o)&&hPfN(o.id,g.id)>=H_OK()).sort((a,b)=>hPfN(b.id,g.id)-hPfN(a.id,g.id))[0];if(!o)return;hMeet(o,g,2800,()=>{startAnim(o,'jump');startAnim(g,'jump');fx('💞',(o.x+g.x)/2,Math.min(hTop(o),hTop(g)));hfz(o,'love');petSay(o,null,'你來啦！');hPfAdd(o.id,g.id,1)})}
@@ -6635,7 +6649,7 @@ function facLayDraw(){if(!home||!home.fac)return;const pl=home.fac,f=home.fl,st=
     Object.assign(el.style,facPos(pl,o.x,o.y),{width:(facBase(pl,o.k)*o.s/FACS[pl].w*100)+'%',zIndex:facZ(pl,o)});f.appendChild(el);if(!ed)el.onclick=e=>facTapToy(e,el,o)});
   if(ed)f.querySelectorAll(':scope>.fdeco,:scope>.sv').forEach(el=>facDrag(el,L.find(o=>o.id===el.dataset.id),st,pl))}
 function facTapToy(e,el,o){const t=home.tl.find(x=>x.id===o.id);if(!t)return;e.stopPropagation();const kk=hTpKindT(t),fc=el.firstElementChild,hop=big=>{tpTap(fc,t.item,big);const s=toySnd(t.item);if(s)sfx(s)};
-  if(kk){const sm=kk==='carry'||kk==='poke',go=hTpCall(t,kk);if(sm||go){if(kk!=='rug')hop(kk==='poke')}else if(!toyPlay(el,t.item)&&kk!=='rug')hop()}else{toyPlay(el,t.item);if(t.w==null&&(ITEMS[t.item].cat==='toy'||isScrK(t.item)))hToyCall(t)}}
+  if(kk){const sm=kk==='carry'||kk==='poke',go=hTpCall(t,kk);if(sm||go){if(kk!=='rug'&&kk!=='fly')hop(kk==='poke')}else if(!toyPlay(el,t.item)&&kk!=='rug')hop()}else{toyPlay(el,t.item);if(t.w==null&&(ITEMS[t.item].cat==='toy'||isScrK(t.item)))hToyCall(t)}}
 function facDrag(el,o,st,pl){if(!o)return;const c=FACS[pl];el.onpointerdown=e=>{e.preventDefault();e.stopPropagation();FDE.sel=o.id;if(ARCED)ARCED.sel=null;st.querySelectorAll('.fdeco,.sv,.arcm').forEach(x=>x.classList.toggle('sel',x===el));facBot(facV(pl),pl);
   const r=st.getBoundingClientRect(),x0=o.x,y0=o.y,sx=e.clientX,sy=e.clientY;el.setPointerCapture&&el.setPointerCapture(e.pointerId);
   el.onpointermove=ev=>{o.x=Math.round(clamp(x0+(ev.clientX-sx)/r.width*c.w,0,c.w));o.y=Math.round(clamp(y0+(ev.clientY-sy)/r.height*c.h,40,c.h));Object.assign(el.style,facPos(pl,o.x,o.y),{zIndex:facZ(pl,o)});if(Math.abs(ev.clientX-sx)+Math.abs(ev.clientY-sy)>3)FDE.ch=1};
@@ -9978,7 +9992,33 @@ z7_62:{name:'彩色小旗子',emo:'🧸',kind:'toy',price:40,sz:1.0,cat:'deco',a
 z7_63:{name:'貓咪掛毯',emo:'🧸',kind:'toy',price:60,sz:0.9,cat:'deco',an:'sway',nw:1},
 z7_64:{name:'月亮捕夢網',emo:'🧸',kind:'toy',price:60,sz:0.9,cat:'deco',an:'sway',nw:1},
 z7_65:{name:'水母風鈴',emo:'🧸',kind:'toy',price:60,sz:0.9,cat:'deco',an:'sway',nw:1},
-z7_66:{name:'星球吊飾',emo:'🧸',kind:'toy',price:70,sz:0.9,cat:'deco',an:'sway',nw:1}});
+z7_66:{name:'星球吊飾',emo:'🧸',kind:'toy',price:70,sz:0.9,cat:'deco',an:'sway',nw:1},
+// v8.43：島主 12/17 新玩具娃娃（tools/toys8/cut.py）：點了跟毛孩互動（玩偶抱去睡、啾啾會叫、球會滾、骨頭狗狗啃、迴力鏢飛盤會飛）
+z8_00:{name:'紫色毛線球',emo:'🧸',kind:'toy',price:30,sz:0.7,cat:'toy',nw:1,nd:20261217},
+z8_01:{name:'粉紅老鼠玩具',emo:'🧸',kind:'toy',price:30,sz:0.7,cat:'toy',nw:1,nd:20261217},
+z8_02:{name:'小丑魚玩偶',emo:'🧸',kind:'toy',price:40,sz:0.8,cat:'toy',nw:1,nd:20261217},
+z8_03:{name:'酪梨貓玩偶',emo:'🧸',kind:'toy',price:40,sz:0.8,cat:'toy',nw:1,nd:20261217},
+z8_04:{name:'甜甜圈啾啾',emo:'🧸',kind:'toy',price:30,sz:0.7,cat:'toy',nw:1,nd:20261217},
+z8_05:{name:'草莓啾啾',emo:'🧸',kind:'toy',price:30,sz:0.7,cat:'toy',nw:1,nd:20261217},
+z8_06:{name:'茄子啾啾',emo:'🧸',kind:'toy',price:30,sz:0.7,cat:'toy',nw:1,nd:20261217},
+z8_07:{name:'肉球迴力鏢',emo:'🧸',kind:'toy',price:40,sz:0.75,cat:'toy',nw:1,nd:20261217},
+z8_08:{name:'藍色肉球飛盤',emo:'🧸',kind:'toy',price:40,sz:0.75,cat:'toy',nw:1,nd:20261217},
+z8_09:{name:'黑貓頭玩偶',emo:'🧸',kind:'toy',price:40,sz:0.8,cat:'toy',nw:1,nd:20261217},
+z8_10:{name:'黑白足球',emo:'🧸',kind:'toy',price:30,sz:0.7,cat:'toy',an:'roll',nw:1,nd:20261217},
+z8_11:{name:'黑色骨頭玩具',emo:'🧸',kind:'toy',price:30,sz:0.75,cat:'toy',nw:1,nd:20261217},
+z8_12:{name:'黑色小老鼠',emo:'🧸',kind:'toy',price:30,sz:0.7,cat:'toy',nw:1,nd:20261217},
+z8_13:{name:'小熊玩偶',emo:'🧸',kind:'toy',price:40,sz:0.85,cat:'toy',nw:1,nd:20261217},
+z8_14:{name:'垂耳兔玩偶',emo:'🧸',kind:'toy',price:40,sz:0.85,cat:'toy',nw:1,nd:20261217},
+z8_15:{name:'黃色啾啾小鴨',emo:'🧸',kind:'toy',price:30,sz:0.75,cat:'toy',nw:1,nd:20261217},
+z8_16:{name:'玉米啾啾',emo:'🧸',kind:'toy',price:30,sz:0.75,cat:'toy',nw:1,nd:20261217},
+z8_17:{name:'條紋小丑魚玩偶',emo:'🧸',kind:'toy',price:40,sz:0.8,cat:'toy',nw:1,nd:20261217},
+z8_18:{name:'紅蘿蔔啾啾',emo:'🧸',kind:'toy',price:30,sz:0.75,cat:'toy',nw:1,nd:20261217},
+z8_19:{name:'螃蟹玩偶',emo:'🧸',kind:'toy',price:40,sz:0.8,cat:'toy',nw:1,nd:20261217},
+z8_20:{name:'草莓玩偶',emo:'🧸',kind:'toy',price:40,sz:0.8,cat:'toy',nw:1,nd:20261217},
+z8_21:{name:'章魚玩偶',emo:'🧸',kind:'toy',price:40,sz:0.8,cat:'toy',nw:1,nd:20261217},
+z8_22:{name:'蘋果啾啾',emo:'🧸',kind:'toy',price:30,sz:0.7,cat:'toy',nw:1,nd:20261217},
+z8_23:{name:'彩虹繩結球',emo:'🧸',kind:'toy',price:30,sz:0.7,cat:'toy',nw:1,nd:20261217},
+z8_24:{name:'彩點骨頭玩具',emo:'🧸',kind:'toy',price:30,sz:0.75,cat:'toy',nw:1,nd:20261217}});
 {const F={"m_sink": "bath", "m_tub": "bath", "m_bath": "bath", "m_shower": "bath", "m_toilet": "bath", "m_robe": "bath", "m_tcart": "bath", "m_laundry": "bath", "r_catbed": "pet", "g_tissue": "bath", "trash": "toy", "piggy": "deco", "t_suitcase": "daily", "monstera": "plant", "m_succ": "plant", "r_plant": "plant", "k_terra": "plant", "v_terra": "plant"};for(const k in F)if(ITEMS[k])ITEMS[k].cat=F[k]}
 // v3.46：分類重新整理（島主說好亂）：燈都放「燈具」、家電拆成廚房／3C 影音／生活家電、寵物用品裡的玩具搬去玩具、收納盒和毛毯去生活雜貨
 {const K=/冰箱|微波|氣炸|咖啡|烤麵包|吐司|電子鍋|快煮|熱水壺|果汁|攪拌|燉鍋|電磁爐|鬆餅|蒸籠|榨汁|爆米花機|飲水機|手沖|摩卡|磨豆|茶壺|麵包機|小烤箱|販賣機/,TE=/電視|電玩|唱片機|唱盤|音響|電腦|筆電|拍立得|相機|收音機|耳機|遊戲機|喇叭|投影|手機|電話|遙控|對講|VR|留聲|印表|夾娃娃|DJ/,PT=/玩具|逗貓|麻花繩|刺刺球|小鼠|咬咬|飛盤|網球|扭蛋機/;
@@ -10232,11 +10272,11 @@ function toyKind(id){const it=ITEMS[id]||{},n=it.name||'';if(TP_X.test(id))retur
   return ''}
 // ================= v8.08：毛孩自己玩玩具（島主 12/16 選 A 全做，豪宅 mansion.js tp*、一般家 hTp*）=================
 // 種類：ball 球（推了滾、追過去推回來）、wand 逗貓棒／羽毛（貓撲）、doll 玩偶（貓狗叼去床上抱著睡或抱著翻肚滾，再叼回來）、squeak 尖叫雞（咬三下啾，狗叼起來甩）、box 紙箱／隧道（鑽進去探頭、翹屁屁露尾巴）、bone 骨頭（狗趴著啃）、robot 掃地機器人（貓狗追、偶爾坐上去）、rug 地毯（打滾，豪宅／一般家自己判斷）。漏食球不玩（島主）
-const TPK={wand:['wand','c_feather','xm_a44','z3_56','z6_61'],box:['box','n_tunnel','b_tunnel','c_cubehouse','xm_a50','z4_14'],bone:['bone','z6_64','n_teether','b_daisy','b_leaf'],robot:['robot','z5_52'],squeak:['squeaky'],doll:['xm_b50']};
+const TPK={fly:['n_frisbee','z6_65','z8_07','z8_08'],wand:['wand','c_feather','xm_a44','z3_56','z6_61'],box:['box','n_tunnel','b_tunnel','c_cubehouse','xm_a50','z4_14'],bone:['bone','z6_64','z8_11','z8_24','n_teether','b_daisy','b_leaf'],robot:['robot','z5_52'],squeak:['squeaky'],doll:['xm_b50']};
 function playKind(id){const it=ITEMS[id]||{},n=it.name||'';if(!n||/^(n_feeder|n_puzzleball)$/.test(id)||/漏食/.test(n))return '';for(const k in TPK)if(TPK[k].includes(id))return k;
   if(toyKind(id)==='ball')return 'ball';if(/尖叫|啾啾/.test(n))return 'squeak';if(/(玩偶|娃娃)$/.test(n)&&!/機/.test(n))return 'doll';return ''}
 const tpSp=q=>(q&&q.species)||'',tpIsCat=q=>/^(貓|cat)$/.test(tpSp(q)),tpIsDog=q=>/^(狗|dog)$/.test(tpSp(q)),canCarry=q=>tpIsCat(q)||tpIsDog(q);
-const tpFits=(q,k)=>k==='wand'?tpIsCat(q):k==='bone'?tpIsDog(q):k==='robot'?canCarry(q):true;
+const tpFits=(q,k)=>k==='fly'?canCarry(q):k==='wand'?tpIsCat(q):k==='bone'?tpIsDog(q):k==='robot'?canCarry(q):true;
 // v8.09：點「玩具」分類的小東西＝貓狗跑來叼著跑一圈再放回去（carry）；大的（扭蛋機、搖搖馬…）＝動一下、毛孩來聞聞撲撲（poke）。只有點了才會，不會自己去玩
 const TBIG=/扭蛋機|娃娃機|搖搖馬|玩具箱|球塔|套圈圈|垃圾堆|枕|機器人|小火車/;
 function tapKind(id){const k=playKind(id);if(k)return k;const it=ITEMS[id]||{},n=it.name||'';if(it.cat!=='toy'||it.flat||!n||/漏食/.test(n)||/^(n_feeder|n_puzzleball)$/.test(id))return '';return TBIG.test(n)?'poke':'carry'}
@@ -10256,7 +10296,7 @@ function carryPos(box,q,k){const im=box&&box._car;if(!im)return;const m=mouthAt(
 function bxClip(pe,be,tail,keepLeft){if(!pe||!be)return;const P=pe.getBoundingClientRect(),B=be.getBoundingClientRect();if(!P.width||!B.width)return;const k=pe.offsetWidth/P.width;let L=Math.max(0,B.left+B.width*.1-P.left),R=Math.max(0,P.right-(B.right-B.width*.1)),Bo=Math.max(0,P.bottom-(B.bottom-B.height*.15));if(tail){if(keepLeft)R=Math.max(R,P.width*.5);else L=Math.max(L,P.width*.5)}const v=`inset(0px ${(R*k).toFixed(1)}px ${(Bo*k).toFixed(1)}px ${(L*k).toFixed(1)}px)`;if(pe._cp!==v){pe._cp=v;pe.style.clipPath=v}}
 function bxOff(pe){if(pe&&pe._cp){pe._cp='';pe.style.clipPath=''}}
 // 玩具音效：島主還沒給的先用現有的（給了以後加進 SVOL＋assets/sfx_<名字>.mp3 就會自動換）
-const TP_SFX={roll:'sqz',pounce:'jump',pick:'pop',squeak:'pop',chew:'click',box:'click',robot:'tap',shake:'click',rug:'tap',doll:'sqz'};
+const TP_SFX={fly:'flip',drop:'tap',roll:'sqz',pounce:'jump',pick:'pop',squeak:'pop',chew:'click',box:'click',robot:'tap',shake:'click',rug:'tap',doll:'sqz'};
 function tsfx(n){try{if(SVOL[n])sfx(n);else if(TP_SFX[n])sfx(TP_SFX[n])}catch(e){}}
 // 洗手台／流理台的水龍頭出水口 [左右,上下,水柱長]（圖的比例；kc_ 流理台都在 [.805,.12,.14]）
 var TP_TAP={m_sink:[.43,.17,.14],ps_07:[.33,.135,.13],ps_06:[.47,.1,.16],dk_09:[.26,.2,.08],cc_09:[.33,.125,.13],dk_07:[.537,.19,.07],cc_07:[.57,.13,.1],sk_01:[.506,.4,.1],sk_02:[.52,.42,.08],sk_03:[.5,.36,.11],sk_04:[.5,.34,.11],sk_05:[.51,.34,.1],sk_06:[.51,.34,.11],sk_07:[.6,.35,.08],sk_08:[.58,.38,.09],sk_09:[.51,.38,.1],in_02:[.53,.37,.12]};
@@ -10949,7 +10989,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v8.42';
+const APP_VER='v8.43';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
