@@ -164,7 +164,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 details{margin-top:6px}
 details summary{font-size:13px;color:var(--accent-d);cursor:pointer}
 .visits{position:absolute;left:12px;top:60px;z-index:2900;background:rgba(255,250,238,.9);border-radius:12px;padding:3px 10px;font-size:12px;white-space:nowrap;max-width:58%;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 0 rgba(0,0,0,.1)}
-.nightdim{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 35%,rgba(255,214,140,.10),rgba(255,180,90,.20) 70%,rgba(150,95,40,.26));mix-blend-mode:multiply;opacity:0;transition:opacity 1s;pointer-events:none}   /* v3.01：晚上改成暖黃小夜燈（以前是深藍色，奶油色房間會變灰） */
+.nightdim{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 35%,rgba(255,205,130,.05),rgba(170,105,40,.13) 70%,rgba(110,65,25,.2));opacity:0;transition:opacity 1s;pointer-events:none}   /* v3.01：晚上改成暖黃小夜燈（以前是深藍色，奶油色房間會變灰） */
 .nightdim.on{opacity:1}
 .poop{width:clamp(30px,9cqw,46px)}.poop img{width:100%;display:block;pointer-events:none}
 .bowl{width:clamp(56px,15cqw,80px)}.bowl img{width:100%;display:block}
@@ -233,7 +233,7 @@ b.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff
 .guide{background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 10px}
 .pmode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}.pmode button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 6px;border-radius:14px;background:#fff;border:2px solid var(--line);color:var(--ink,#79583F)}.pmode button small{font-size:11px;color:var(--soft,#A58A73)}.pmode button.on{background:#fff3df;border-color:#f0b35a;box-shadow:0 2px 0 #e8c48e}
 .pmexp{font-size:12px;line-height:1.55;color:var(--soft,#A58A73);background:#fffaf0;border-radius:12px;padding:6px 10px;margin-bottom:8px}.pmexp b{color:var(--ink,#79583F)}
-.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/14px 14px;border-radius:14px;padding:8px}.pgrid span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;min-height:76px}.pgrid img{max-width:64px;max-height:56px;display:block}.pgrid i{display:block}.pgrid em{font-style:normal;font-size:10px;color:var(--soft,#A58A73);background:rgba(255,255,255,.85);border-radius:8px;padding:0 5px}.pgrid .pgempty{grid-column:1/-1;text-align:center;font-size:12px;color:var(--soft,#A58A73);padding:18px 0}.pgrid.busy{opacity:.5}.bkov{position:fixed;inset:0;z-index:9000;background:rgba(60,40,25,.45);display:flex;align-items:center;justify-content:center}.bkc{background:var(--c-card,#fffaf2);border-radius:20px;padding:16px;width:min(92vw,380px);text-align:center}.bkc .hint{margin:4px 0 10px}.bks{position:relative;width:86%;margin:20px auto 18px;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/14px 14px;border-radius:12px;touch-action:none}.bks .bkp{width:100%;display:block}.bks .bkb{transform-origin:50% 100%;position:absolute;touch-action:none;cursor:move}.bks .bkh{position:absolute;width:26px;height:26px;margin:0 0 -13px -13px;border-radius:50%;background:#f2a65a;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);touch-action:none}.bkrot{display:flex;align-items:center;gap:8px;margin:0 6px 14px;font-size:14px}.bkrot input{flex:1;min-width:0;accent-color:#f2a65a}.bkrot b{width:38px;text-align:right}.stkw{position:relative}.stkw>#stuck{width:100%}.sheet .big3 .stkw #sbkadj{position:absolute;right:12px;top:50%;translate:0 -50%;width:auto;padding:10px 14px;border-radius:999px;background:var(--t-lav);color:var(--c-ink);font-size:13px;font-weight:700;box-shadow:0 2px 0 rgba(120,90,160,.25)}.bkr{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.bkr button{padding:7px 12px;border-radius:999px}.bkr .primary{background:#f5c95c;color:#6b4a35}.lbk{margin-top:8px;width:100%}.lgreen{margin-top:6px;font-size:12px;padding:4px 10px;border-radius:999px}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/14px 14px;border-radius:14px;padding:8px}.pgrid span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;min-height:76px}.pgrid img{max-width:64px;max-height:56px;display:block}.pgrid i{display:block}.pgrid em{font-style:normal;font-size:10px;color:var(--soft,#A58A73);background:rgba(255,255,255,.85);border-radius:8px;padding:0 5px}.pgrid .pgempty{grid-column:1/-1;text-align:center;font-size:12px;color:var(--soft,#A58A73);padding:18px 0}.pgrid.busy{opacity:.5}.bkov{position:fixed;inset:0;z-index:9000;background:rgba(60,40,25,.45);display:flex;align-items:center;justify-content:center}.bkc{background:var(--c-card,#fffaf2);border-radius:20px;padding:16px;width:min(92vw,380px);text-align:center}.bkc .hint{margin:4px 0 10px}.bks{position:relative;width:86%;margin:20px auto 18px;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/14px 14px;border-radius:12px;touch-action:none}.bks .bkp{width:100%;display:block}.bks .bkb{transform-origin:50% 100%;position:absolute;touch-action:none;cursor:move}.bks .bkh{position:absolute;width:26px;height:26px;margin:0 0 -13px -13px;border-radius:50%;background:#f2a65a;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);touch-action:none}.bkrot{display:flex;align-items:center;gap:8px;margin:0 6px 14px;font-size:14px}.bkrot input{flex:1;min-width:0;accent-color:#f2a65a}.bkrot b{width:38px;text-align:right}.stkw{position:relative}.stkw>#stuck{width:100%}.sheet .big3 .stkw #sbkadj{position:absolute;right:12px;top:50%;translate:0 -50%;width:auto;padding:10px 14px;border-radius:999px;background:var(--t-lav);color:var(--c-ink);font-size:13px;font-weight:700;box-shadow:0 2px 0 rgba(120,90,160,.25)}.bkr{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.bkr button{padding:7px 12px;border-radius:999px}.bkr .primary{background:#f5c95c;color:#6b4a35}.lbk{margin-top:8px;width:100%}
 .guide.warn{border-color:#f0b429;background:#fffaf0}
 .gstep{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:13px;flex-wrap:wrap}
 .gstep b{width:22px;height:22px;border-radius:50%;background:var(--cc,var(--accent));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:normal;font-size:12px;flex:none}
@@ -316,8 +316,6 @@ b.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff
 .idfields dt{color:#a08670;font-size:12px;padding-top:2px}
 .idfields dd{margin:0}
 .idname{grid-column:1/-1;font-size:22px;margin-bottom:2px}
-.stamp{position:absolute;right:16px;bottom:12px;width:58px;height:58px;border:2.5px solid var(--cc);opacity:.6;border-radius:50%;color:var(--cc);
-  display:flex;align-items:center;justify-content:center;font-size:11px;transform:rotate(-14deg);text-align:center;line-height:1.2}
 .idbottom{position:relative;padding:0 80px 14px 14px;font-size:14px;color:#7a6050;min-height:64px}
 .idcard.idimg{background:none;border-style:solid;border-width:62px 18px 18px;border-image:var(--idf) 128 36 36 fill / 62px 18px 18px stretch;box-shadow:none;border-radius:0;overflow:visible;filter:drop-shadow(0 3px 3px rgba(90,60,30,.18))}
 .idcard.idimg .idhead{position:absolute;left:-18px;right:-18px;top:-62px;height:62px;background:none;padding:0;display:block}
@@ -692,35 +690,13 @@ html,body,button,.island,.imap,.logo{touch-action:manipulation}
 @keyframes gbad{0%,60%{fill:rgba(226,75,74,.7)}100%{fill:rgba(226,75,74,0)}}
 .gcancel{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:4000;background:rgba(255,250,238,.96);border:2px solid var(--wood);border-radius:999px;padding:6px 14px;font-size:14px;color:#6b4a2b;box-shadow:0 2px 0 rgba(0,0,0,.15)}
 .tabic{width:1.4em;height:1.4em;vertical-align:-.35em;margin-right:2px;object-fit:contain}
-.kbooth{text-align:center;margin:-4px 0 6px}.kbooth img{width:min(62%,240px)}
 .kopt{display:flex;align-items:center;gap:10px;background:#fff8ec;border:2px solid #ead7bb;border-radius:14px;padding:10px 12px;margin-bottom:8px}
 .kopt.hot{background:linear-gradient(#fff3d6,#ffe7b8);border-color:#e7b65a}
 .kopt .kot{flex:1;min-width:0}.kopt .kot b{display:block;font-size:16px}.kopt .kot small{color:#8a6a4a;font-size:12px}
 .kopt button{flex:none;min-width:84px}
-.kopt .kleft{font-style:normal;font-weight:bold;color:#c0522a;font-size:15px}
-.kboard{background:#fffdf8;border:2px dashed #e2c9a5;border-radius:14px;padding:6px 10px;margin:4px 0 10px}
 .krow{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed #efdcc2}.krow:last-child{border-bottom:0}
 .krow>img{width:42px;height:42px;object-fit:contain;flex:none}
-.krooms{flex:1;display:flex;flex-wrap:wrap;gap:4px}.krooms span{font-size:12px;background:#fff1dc;border-radius:999px;padding:2px 8px;color:#6b4a2b}
-.krooms span.gone{opacity:.4;text-decoration:line-through}
 .krow em{font-style:normal;font-weight:bold;color:#a0703a;font-size:14px;flex:none}
-.kujiov .kstage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:min(92vw,440px);min-height:300px;z-index:2}
-.kujiov .ktc{width:100%;cursor:pointer;animation:kbob 1.6s ease-in-out infinite;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
-.kujiov .ktc.tear{animation:ktear .7s ease-in forwards}
-@keyframes kbob{50%{transform:translateY(-8px) rotate(-1deg)}}
-@keyframes ktear{0%{transform:none}30%{transform:rotate(-4deg) scale(1.03)}60%{transform:rotate(3deg) scale(1.05)}100%{transform:scale(1.15);opacity:0}}
-.kujiov .kbadge{width:min(38vw,150px);animation:kpop .6s cubic-bezier(.3,1.6,.5,1) both;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3));margin-bottom:-14px;position:relative;z-index:2}
-@keyframes kpop{0%{transform:scale(0) rotate(-20deg)}100%{transform:none}}
-.kujiov .kopen{position:relative;width:100%;animation:kin .5s ease-out both}
-@keyframes kin{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
-.kujiov .kopen .kt{width:100%;display:block;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
-.kujiov .kl{position:absolute;left:9%;top:14%;width:34%;height:66%;border-radius:8px;overflow:hidden;transform:rotate(1.5deg)}
-.kujiov .kl img{width:100%;height:100%;object-fit:cover}
-.kujiov .kr{position:absolute;left:53%;top:26%;width:42%;height:46%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#6b3a2a;line-height:1.25}
-.kujiov .kr b{font-size:clamp(20px,6vw,28px)}.kujiov .kr span{font-size:clamp(13px,3.8vw,16px);font-weight:bold}.kujiov .kr small{font-size:11px;color:#b0705a}
-.kujiov .klast{display:flex;align-items:center;gap:6px;margin-top:10px;background:rgba(255,255,255,.95);border-radius:999px;padding:4px 14px 4px 4px;font-weight:bold;color:#8a4a9a;animation:kpop .6s .3s both}
-.kujiov .klast img{width:40px;height:40px}
-.kgive{display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow:auto;width:100%}.kgive p{margin:0;color:#fff;font-size:13px;text-align:center}
 /* v1.42 金色福袋・家人金幣 */
 .gift.coin.gold img{filter:sepia(1) saturate(4) hue-rotate(5deg) brightness(1.15) drop-shadow(0 0 8px rgba(255,210,60,.95)) drop-shadow(0 0 18px rgba(255,230,120,.8))}
 .gift.coin.gold{animation:bob 1.6s ease-in-out infinite}
@@ -776,7 +752,6 @@ html,body,button,.island,.imap,.logo{touch-action:manipulation}
 .rrow .rn{flex:1;min-width:0}.rrow .rn small{display:block;font-size:11px;color:var(--soft)}
 .rrow .rv{font-weight:bold;color:#7a5a40}
 .rmine{margin-top:8px;padding:9px 12px;border-radius:12px;background:#fff0f4;color:#c0506e;font-weight:bold;font-size:14px;text-align:center}
-.codein{display:flex;align-items:center;gap:6px}.codein span{font-weight:bold;color:#7a5a40;letter-spacing:1px}.codein input{letter-spacing:2px;text-transform:uppercase}
 .pet .nm .crownk{margin-left:2px}
 .plist .mini{aspect-ratio:auto;height:auto}.plist .frow>span:last-child{display:flex;gap:4px;align-items:center;flex:none}
 .acci.try{border-color:#4a90e2;background:#eef5ff}.acci.try em{color:#2f6fbf;font-weight:bold}
@@ -869,7 +844,7 @@ img{-webkit-user-drag:none}
 .mbtn .ubadge{background:#e0453a;color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;line-height:1.5;margin-left:6px}
 /* v1.58 🪧 木頭名牌 */
 .imap{container-type:inline-size}
-.sign{position:absolute;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 2px 2px rgba(80,45,15,.3))}
+.sign{position:absolute;transform:translateX(-50%);pointer-events:none}.sign>:not(.xlt){filter:drop-shadow(0 2px 2px rgba(80,45,15,.3))}
 .sign>img{display:block;width:100%;height:auto}.sign>img.xlt{position:absolute;left:-5%;width:110%;top:-16%;z-index:1;will-change:opacity;animation:xtw 1.4s steps(1) infinite}@keyframes xtw{50%{opacity:.55}}.xdeco{position:absolute;transform:translate(-50%,-100%);pointer-events:none}.xdeco img{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 2px rgba(60,40,30,.25))}.pkl .xdeco{pointer-events:none}#pksnow{position:absolute;inset:0;pointer-events:none;z-index:6;overflow:hidden}#pksnow i{position:absolute;top:-3%;border-radius:50%;background:#fff;box-shadow:0 0 3px rgba(255,255,255,.9);animation:pksn linear infinite}@keyframes pksn{to{transform:translate(-38vh,105vh)}}
 #catorg{position:fixed;inset:0;z-index:6000;background:#fff8ee;display:none;flex-direction:column}#catorg.on{display:flex}
 #catorg .cohd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 6px}#catorg .cohd b{font-size:17px;color:#6b4a2e}#catorg .cohd button{padding:7px 12px;border-radius:14px;font-size:14px}#catorg .cohd button:disabled{opacity:.45}
@@ -889,13 +864,12 @@ img{-webkit-user-drag:none}
 #dancev{position:fixed;inset:0;z-index:99990;background:#140a24}#dancev iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 .pkl .xtree{pointer-events:auto;border:0;background:none;padding:0;cursor:pointer}.pkl .xdeco>img{width:100%;height:auto}.xtree.lit img{animation:xtglow 2s steps(8) infinite}@keyframes xtglow{50%{filter:brightness(1.15) drop-shadow(0 0 10px rgba(255,220,120,.8))}}
 .sign>span{position:absolute;left:7%;right:7%;top:6%;height:60%;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.12;color:#6b3f1d;font-weight:bold;white-space:nowrap;overflow:hidden;text-shadow:0 1px 0 rgba(255,240,215,.7)}
-.sign.mine{filter:drop-shadow(0 0 5px rgba(255,140,80,.95)) drop-shadow(0 2px 2px rgba(80,45,15,.3))}.sign.mine>span{color:#b4401a}
+.sign.mine>:not(.xlt){filter:drop-shadow(0 0 5px rgba(255,140,80,.95)) drop-shadow(0 2px 2px rgba(80,45,15,.3))}.sign.mine>span{color:#b4401a}
 .sign.shop>span{color:#7a4a00}.sign.shop2>span{color:#5a3a8a}.sign.center>span{color:#3f6b2a}
 .sign .ii.ic{width:1.15em;height:1.15em}.sign.smh>span{top:25%;height:42%;left:14%;right:14%}.sign.sfac>span{top:28%;height:40%;left:11%;right:11%}.sign.smh>img.xlt,.sign.sfac>img.xlt{top:2%}
 /* v1.56 🛍️ 毛二街 */
 .label.shop2{background:#efe2ff;border-color:#8a62c9;color:#5a3a8a}
 .staff{position:absolute;transform:translate(-50%,-100%);border:0;background:none;padding:0;cursor:pointer;display:block}
-.clrbk{position:absolute;transform:translate(-50%,-100%);border:0;background:none;padding:0;cursor:pointer}.clrbk img{display:block;width:100%;filter:drop-shadow(0 6px 4px rgba(40,25,15,.35))}.placing .clrbk{pointer-events:none;opacity:.5}
 .si.clrsold{opacity:.45}
 .staff>img{display:block;height:100%;width:auto;transform-origin:50% 100%;animation:sbreathe 3.6s ease-in-out infinite;filter:drop-shadow(0 4px 3px rgba(60,35,15,.25));pointer-events:none}
 .staff .snm{position:absolute;left:50%;top:-1.6em;transform:translateX(-50%);font-size:clamp(10px,2.6cqw,13px);background:rgba(255,250,238,.92);border:1.5px solid #8a62c9;color:#5a3a8a;border-radius:999px;padding:0 8px;white-space:nowrap;pointer-events:none}
@@ -906,7 +880,6 @@ img{-webkit-user-drag:none}
 .counter{position:absolute;transform:translate(-50%,-100%);border:0;background:none;padding:0;cursor:pointer}
 .counter img{display:block;width:100%;pointer-events:none;filter:drop-shadow(0 6px 4px rgba(60,35,15,.25))}
 .placing .staff,.placing .counter{pointer-events:none}
-.shopdeco{position:absolute;transform:translate(-50%,-100%);pointer-events:none}button.shopdeco{border:0;background:none;padding:0;cursor:pointer;pointer-events:auto}.shopdeco img{display:block;width:100%;filter:drop-shadow(0 6px 4px rgba(60,35,15,.25))}
 .cstage.placing .toy,.cstage.placing .f2hint,.cstage.placing .rentjar{pointer-events:none}
 .si s{color:#b0a090}
 .tm .ic img.stf{width:34px;height:42px;object-fit:contain;display:block}
@@ -975,12 +948,7 @@ img{-webkit-user-drag:none}
 .cnote.empty{background:rgba(255,251,224,.75);color:#9a8a70}
 .cbtns{display:flex;gap:8px;justify-content:center;padding:10px 12px calc(env(safe-area-inset-bottom) + 12px);flex-wrap:wrap}
 .cbtns .act{display:flex;align-items:center}
-.lockd{opacity:.65}
 .snm.cs{border-color:#6a9a4a;color:#3f6b2a}
-.cmenu{display:flex;flex-direction:column;gap:8px;margin:10px 0}
-.cmenu button{display:flex;align-items:center;gap:10px;text-align:left;border:2px solid #f0d9a8;background:#fff;border-radius:14px;padding:10px 12px;font-size:15px;color:var(--ink)}
-.cmenu button .mic{width:30px;height:30px;font-size:22px;text-align:center}
-.cmenu small{display:block;color:#999;font-size:12px}
 /* 📐 擴建：民宿、農田 */
 .scene .cstage{cursor:default}
 .walker>img{display:block;height:100%;width:auto;transform-origin:50% 100%;animation:sbreathe 3.4s ease-in-out infinite;filter:drop-shadow(0 4px 3px rgba(60,35,15,.25));pointer-events:none}
@@ -1006,7 +974,6 @@ img{-webkit-user-drag:none}
 .expc{display:flex;align-items:center;gap:10px;border:2px solid #f0d9a8;background:#fff;border-radius:14px;padding:10px;margin:8px 0;text-align:left}
 .expc>img{width:52px;height:52px;object-fit:contain}.expc>div{flex:1}.expc small{display:block;color:#888;font-size:12px}
 .expc em{display:block;font-style:normal;font-weight:700;font-size:14px;color:#c9761a;white-space:nowrap;margin-top:2px}.expc small.ms{color:#d0525f}.expc>div{min-width:0}.expc>button{flex:none;border:0;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700;color:#6b4a35;background:linear-gradient(#ffe9a8,#ffd778);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 3px 0 #e2ae45}.expc>button:disabled{filter:saturate(.35);opacity:.7}.expc>span{flex:none;font-size:13px;color:#b07a10}.expc>span.ok{color:#3f8a2a}
-.apbox{border:2px solid #f0d9a8;border-radius:12px;padding:8px 10px;margin:6px 0;background:#fffdf6}.apbox small{display:block;color:#888}.apbox p{margin:4px 0}.apbox input{width:100%;margin:4px 0}
 .f2tag{position:absolute;transform:translate(-50%,-50%);background:#8a62c9;color:#fff;font-weight:700;border-radius:6px;padding:0 4px;font-size:clamp(8px,1.6cqw,11px);line-height:1.5;pointer-events:none;box-shadow:0 1px 0 rgba(0,0,0,.2)}
 .f2tag.farm{background:none;box-shadow:none;padding:0}.f2tag.farm img{width:clamp(14px,3cqw,22px);display:block}
 /* 🎨 訂製裝潢 */
@@ -1087,9 +1054,6 @@ img{-webkit-user-drag:none}
 #conbar{position:absolute;left:50%;transform:translateX(-50%);top:calc(min(40vw,210px)*.6 + 70px);z-index:30;background:rgba(255,250,236,.95);color:#7a5a40;border:2px solid #e8d2ae;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;box-shadow:0 3px 8px rgba(0,0,0,.12);pointer-events:none;white-space:nowrap}
 /* v1.77 民宿布告欄 MAIMINE */
 .f2board{position:absolute;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:1}
-.mmcard{position:relative;background:#fffbe0;border-radius:6px;box-shadow:0 3px 6px rgba(80,40,10,.3);padding:.5em .9em .45em;transform:rotate(-3deg);font-family:inherit;font-weight:900;letter-spacing:.12em;color:#8a5a2b;font-size:clamp(12px,4.2cqw,24px);line-height:1.1;text-align:center;display:flex;flex-direction:column;align-items:center}
-.mmcard small{font-size:.7em;letter-spacing:0;margin-top:2px}
-.mmcard .pin{position:absolute;top:-.35em;left:50%;width:.6em;height:.6em;margin-left:-.3em;border-radius:50%;background:#e2604f;box-shadow:0 1px 2px rgba(0,0,0,.35)}
 /* v1.77 毛毛商店分頁對齊、島民中心按鈕 2×2、公告便條字不會被切、都更 */
 .tabs6 button{justify-content:flex-start;gap:2px;padding:6px 0 5px}
 .tabs6 .tbi{height:1.7em;display:flex;align-items:center;justify-content:center;font-size:1.25em;line-height:1}
@@ -1103,10 +1067,6 @@ img{-webkit-user-drag:none}
 .centerv .cbtns .act{justify-content:center;gap:6px;width:100%;margin:0;white-space:nowrap}
 .cbpair{display:flex;gap:6px;min-width:0}.cbpair .act{flex:1;min-width:0}.cbpair .act.cbrn{flex:none;width:52px;padding-left:0;padding-right:0}   /* v3.17：改名字小按鈕 */
 .cnote{-webkit-line-clamp:4;font-size:clamp(9px,2.6cqw,13px);line-height:1.35}
-.rnprev{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
-.rnprev img{width:84px;height:84px;object-fit:contain;background:#fff;border:2px solid var(--line);border-radius:12px;padding:3px;transition:opacity .2s}
-.rnprev span{font-size:20px;color:#b07a10}.rnprev small{flex-basis:100%;text-align:center;color:#7a5a40;font-size:13px}
-.apbox .rnprev img{width:60px;height:60px}
 
 /* ===== 🗄️ 展示間 ===== */
 .shcab{position:absolute;transform:translate(-50%,-100%);border:0;background:none;padding:0;cursor:pointer}
@@ -1191,8 +1151,6 @@ img{-webkit-user-drag:none}
 #icol .topright{gap:6px!important;flex-wrap:nowrap;min-width:0}
 #icol .topright .circle{width:clamp(34px,calc((100vw - 34vw - 62px) / 5),46px)!important;height:clamp(34px,calc((100vw - 34vw - 62px) / 5),46px)!important;font-size:clamp(15px,4.6vw,20px)!important}
 #icol .topright .circle .badge{transform:scale(.9);transform-origin:top right}
-.bbshelf{position:absolute;transform:translate(-50%,-100%);border:0;background:none;padding:0;cursor:pointer}
-.bbshelf img{display:block;width:100%;pointer-events:none;filter:drop-shadow(0 6px 4px rgba(60,35,15,.25))}
 
 /* ===== 🎄 豆豆的聖誕禮物 ===== */
 .xmgift{position:absolute;width:11%;transform:translate(-50%,-100%);border:0;background:none;padding:0;cursor:pointer;animation:sbbob 1.6s ease-in-out infinite}
@@ -1327,7 +1285,6 @@ body.xtdecon{overflow:hidden}
 .arcmach>img.bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .arcmach .prz{position:absolute;transform:translate(-50%,-100%);pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
 .arcmach .claw{position:absolute;transform:translateX(-50%);pointer-events:none;transition:none;z-index:5}
-.arcmach .cable{position:absolute;width:3px;background:#6a5a70;transform:translateX(-50%);z-index:4}
 .arcmach .hole{position:absolute;transform:translate(-50%,-50%);border:0;background:none;padding:0;overflow:visible}
 .arcmach .mole{position:absolute;left:50%;bottom:20%;transform:translate(-50%,0) scale(0);transform-origin:50% 100%;transition:transform .12s ease-out;pointer-events:none}
 .arcmach .hole.up .mole{transform:translate(-50%,0) scale(1)}
@@ -1335,8 +1292,6 @@ body.xtdecon{overflow:hidden}
 .arcmach .hit{position:absolute;left:50%;bottom:60%;transform:translateX(-50%);font-weight:900;font-size:20px;animation:arcup .6s ease-out forwards;pointer-events:none;text-shadow:0 2px 3px rgba(0,0,0,.5)}
 @keyframes arcup{to{transform:translate(-50%,-40px);opacity:0}}
 .arcmach .disp{position:absolute;left:50%;transform:translate(-50%,-50%);font-family:monospace;font-weight:900;color:#ffd23f;font-size:clamp(18px,6vw,28px);text-shadow:0 0 6px #ff9a00;background:#3a2a26;border-radius:6px;padding:0 8px;min-width:26%;text-align:center;padding:2px 8px}
-.arcmallet{position:fixed;width:70px;pointer-events:none;z-index:99999;transform:translate(-30%,-80%) rotate(-30deg);transition:transform .08s}
-.arcmallet.down{transform:translate(-30%,-80%) rotate(10deg)}
 .arcbig{margin-top:14px;border:0;border-radius:22px;padding:14px 42px;font-size:20px;font-weight:900;background:linear-gradient(#ff8fb1,#ff5f8f);color:#fff;box-shadow:0 5px 0 #c23f6a}
 .arcbig:active{transform:translateY(3px);box-shadow:0 2px 0 #c23f6a}
 .arcbig:disabled{opacity:.5}
@@ -1345,38 +1300,24 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
 .arccv{position:relative;width:min(92vw,400px,calc(64vh * var(--a)));aspect-ratio:var(--a);margin-top:6px;border-radius:24px;padding:8px;background:linear-gradient(#ff9ec0,#f2709c);box-shadow:0 8px 0 #b84a74,0 12px 24px rgba(0,0,0,.35)}
 .arccv canvas{display:block;width:100%;height:100%;border-radius:18px;touch-action:none}
 .arccv .pshwin{top:40%}
-.ppcv{max-height:58dvh}.ppui{width:100%;max-width:400px;padding:6px 14px 14px;box-sizing:border-box;display:flex;flex-direction:column;gap:7px}.pprow{display:flex;gap:6px;align-items:center}
-.pprow button{border:0;border-radius:12px;padding:8px 10px;font-weight:800;background:rgba(255,255,255,.16);color:#fff;font-size:14px}.pprow button.on{background:#ff8fb8}
-.ppcnt{flex:1;display:flex;align-items:center;gap:5px;font-weight:800}.ppcnt b{font-size:20px;color:#ffd23f}.ppb{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#9aa3b5)}
-.ppnet{font-size:12px;font-weight:700}.ppnet.up{color:#7dffb2}.ppnet.dn{color:#ffb3c7}.pplab{font-size:13px;font-weight:800;white-space:nowrap}.pprow input[type=range]{flex:1;accent-color:#ff8fb8}
-.ppbets button{flex:1}.ppfire{flex:3;padding:14px!important;font-size:17px!important;background:#ff5f9a!important;box-shadow:0 4px 0 #b83a6b}.ppfire.on{transform:translateY(3px);box-shadow:0 1px 0 #b83a6b}.ppauto{flex:1}.ppauto.on{background:#ffd23f!important;color:#5a3a00!important}.pphint{font-size:11px;opacity:.75;text-align:center}.pshwin.big{font-size:clamp(26px,9vw,40px)}
-.clwpad{display:flex;align-items:center;gap:12px;margin-top:12px}.clwpad .mv{width:64px;height:64px;border-radius:50%;border:0;font-size:26px;background:#ffe9c9;color:#7a3b55;box-shadow:0 5px 0 #c99a6a;touch-action:none;user-select:none;-webkit-user-select:none}
-.clwpad .mv.on{transform:translateY(3px);box-shadow:0 2px 0 #c99a6a}.clwpad .arcbig{margin-top:0;padding:10px 26px;line-height:1.1}.clwpad .arcbig small{display:block;font-size:12px;font-weight:700;opacity:.85}
+.ppcv{max-height:58dvh}.ppui{width:100%;max-width:400px;padding:6px 14px 14px;box-sizing:border-box;display:flex;flex-direction:column;gap:7px}.ppb{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#9aa3b5)}.pshwin.big{font-size:clamp(26px,9vw,40px)}
 .pshsum{margin-top:6px;display:flex;gap:6px;justify-content:center;min-height:1.3em}.pshsum span{display:flex;flex-direction:column;align-items:center;background:rgba(255,255,255,.12);border-radius:12px;padding:4px 12px;font-size:11px;font-weight:700;opacity:.95}.pshsum b{font-size:15px;color:#ffd23f}.pshsum .up{background:#3fbf7f}.pshsum .up b{color:#fff}.pshsum .dn b{color:#ffb3c7}.pshsum small{font-size:10px;font-weight:600;opacity:.85;white-space:nowrap;display:inline-flex;align-items:center;gap:2px}.pshsum small img{width:1.2em!important;height:1.2em!important;margin:0!important}
-.pshmsg{font-size:13px;margin-top:6px}.pshlg{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin:6px auto 0;max-width:330px;font-size:13px;font-weight:700}.pshlg span{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.08);border-radius:10px;padding:3px 8px}.pshlg span.w{grid-column:1/-1;justify-content:center}.pshlg img{width:20px;height:20px;object-fit:contain}.pshlg b{margin-left:auto;color:#ffd23f;white-space:nowrap;display:inline-flex;align-items:center}.pshsum b{white-space:nowrap;display:inline-flex;align-items:center}.pshlg span.w b{margin-left:6px}
+.pshmsg{font-size:13px;margin-top:6px}.pshsum b{white-space:nowrap;display:inline-flex;align-items:center}
 .arcmsg{margin-top:8px;min-height:1.4em;font-weight:700;text-align:center;padding:0 16px}
 .arcmsg small{font-weight:600;opacity:.85}
-.mlrow{display:flex;gap:10px;justify-content:center;margin-top:10px}.mlrow .mlrule{margin-top:0;display:flex;align-items:center;gap:4px}.mlrow .mlrule .mic{width:1.3em;height:1.3em}.mlrule{margin-top:10px;border:0;border-radius:999px;padding:6px 16px;font-weight:800;background:rgba(255,255,255,.15);color:#fff}
-.mlrules{margin:0 0 12px;padding-left:1.2em;line-height:1.8}
 .pbhud{display:flex;gap:6px;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}.pbhud span{background:rgba(255,255,255,.12);border-radius:999px;padding:3px 12px}.pbhud b{color:#ffd23f}
 .arccv.pbcab{width:min(94vw,420px,calc((100dvh - 220px) * .6));padding:6px}
 .pbover{position:absolute;inset:6px;border-radius:18px;background:rgba(42,26,51,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:14px}.pbover[hidden]{display:none}
-.pbsign{width:72%;max-width:240px;margin-bottom:-4px}.pbover h2{margin:0;color:#ffd23f}.pbover p{margin:0}.pbover .pbwin{font-size:30px;font-weight:900;color:#ffd23f}.pbover .pbnet{font-size:16px;font-weight:900;border-radius:999px;padding:4px 14px}.pbover .pbnet.up{background:#3fbf7f;color:#fff}.pbover .pbnet.dn{background:rgba(255,255,255,.18);color:#ffd6e0}.pbover .arcbig{margin-top:6px}
+.pbsign{width:72%;max-width:240px;margin-bottom:-4px}.pbover h2{margin:0;color:#ffd23f}.pbover p{margin:0}.pbover .arcbig{margin-top:6px}
 .pbrules{list-style:none;margin:0;padding:0;display:grid;gap:5px;text-align:left;font-size:14px;line-height:1.4}.pbrules li{white-space:nowrap}.pbrules li::before{content:'';display:inline-block;width:1.1em;height:1.1em;margin-right:4px;vertical-align:-.15em;background:url(assets/icon_paws.webp?v=622) center/contain no-repeat}.pbrules b{color:#ffd23f}
 .pbbtns{display:flex;gap:8px;margin-top:10px;width:min(94vw,420px,calc((100dvh - 220px) * .6));box-sizing:border-box}.pbbtns button{flex:1;height:56px;border:0;border-radius:18px;font-weight:900;font-size:18px;color:#3b2433;background:#ff9ec0;box-shadow:0 5px 0 #c96a8e;touch-action:none;user-select:none;-webkit-user-select:none}.pbbtns .pbp{flex:none;width:16%;font-size:14px;margin-left:6px;padding:0;background:#ffd23f;box-shadow:0 5px 0 #b8860b}.pbbtns .pbr{background:#d4b5ef;box-shadow:0 5px 0 #9a7bbf}.pbbtns button.on{transform:translateY(3px);box-shadow:none}
 .arcrank{display:flex;flex-direction:column;gap:6px;margin:8px 0}.arcrank div{display:flex;gap:8px;align-items:center;background:#fffaf0;border:2px solid var(--wood);border-radius:12px;padding:6px 10px}
-.centerv .arccb .act{--t:#fffaf0;--m:#ffeccc;--e:#e6bf86;--x:#8a5a3c;min-height:50px;font-size:17px;letter-spacing:.08em;border-radius:999px;background:linear-gradient(var(--t),var(--m));color:var(--x);border:0;box-shadow:inset 0 2px 0 rgba(255,255,255,.85),0 4px 0 var(--e),0 7px 10px rgba(90,60,40,.18)}
-.centerv .arccb .act .mic,.centerv .arccb .act img{width:26px;height:26px}.centerv .arccb .arcrkb{--t:#fbf4ff;--m:#ecdcfb;--e:#bfa0dc;--x:#7a4f9a}.centerv .arccb .jobbtn{--t:#fff6f8;--m:#ffdfe8;--e:#e9a9bd;--x:#9a4f68}
-.centerv .arccb .act:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.85),0 1px 0 var(--e)}
 .arks{display:flex;gap:6px;margin:4px 0 8px}.arks button,.arkg button{flex:1;border:0;border-radius:999px;padding:7px 0;background:#f6ece2;color:var(--ink);font:inherit;font-weight:700}.arks button.on{background:#ffd98a;box-shadow:0 2px 0 #e0b25c}
 .arkg{display:flex;flex-wrap:wrap;gap:5px}.arkg button{flex:0 0 auto;padding:5px 11px;font-size:13px}.arkg button.on{background:#f7c6d8;box-shadow:0 2px 0 #d98fae}
 .arcrank .me{background:#fff0c9;border-color:#e6bf86}.arkme{text-align:center;margin:2px 0;font-size:14px}.arknote{font-size:12px;line-height:1.5}
 .arcrank b{width:24px}.arcrank span{flex:1}.arcrank i{font-style:normal;font-weight:800;color:#c2477a}
 
 .pshc{position:absolute;transform:translate(-50%,-50%);width:7.5%;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
-.pshbar{position:absolute;left:24%;width:52%;height:3.2%;border-radius:6px;background:linear-gradient(#ffe0ea,#f7a9c0);box-shadow:0 2px 3px rgba(0,0,0,.25);pointer-events:none}
-.pshfall{position:absolute;transform:translate(-50%,-50%);width:7.5%;pointer-events:none;transition:top .5s ease-in,opacity .5s;z-index:6}
-.pshbag{position:absolute;transform:translate(-50%,-100%);width:13%;pointer-events:none;filter:drop-shadow(0 0 8px rgba(255,214,90,.9))}
 .pshwin{position:absolute;left:50%;top:84%;transform:translate(-50%,-50%);font-weight:900;font-size:clamp(20px,7vw,32px);color:#ffd23f;text-shadow:0 0 8px #ff9a00,0 2px 3px rgba(0,0,0,.5);pointer-events:none;animation:arcup 1.2s ease-out forwards}
 
 /* v2.18 打地鼠：點的範圍變大、打中有特效 */
@@ -1408,7 +1349,6 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
 .cstage.shediting{outline:3px dashed rgba(255,210,63,.85);outline-offset:-6px}
 /* v2.22 🦹 小偷・📹 監視器・👛 扒手 */
 .thiefnpc>img{animation:none!important;transition:none}
-@keyframes sneak{0%,100%{transform:translateX(0) rotate(-3deg)}50%{transform:translateX(6%) rotate(3deg)}}
 .thiefnpc .snm{background:#c0392b!important;color:#fff!important}
 .camhang{position:absolute;transform:translateX(-50%);pointer-events:none;z-index:2900}
 .camhang img{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 4px rgba(60,35,15,.3))}
@@ -1422,8 +1362,6 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
 .copov .siren{font-size:40px;animation:camrec .5s steps(2) infinite}
 .copov button{margin-top:14px;font-size:16px;padding:10px 26px;border:0;border-radius:999px;background:#ffd23f;color:#5a3a10;font-weight:700}
 @keyframes coppop{0%{transform:scale(.3)}100%{transform:scale(1)}}
-.camrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(255,240,220,.6);margin:8px 0}
-.camrow small{display:block;opacity:.75}
 
 .centerv .cbtns .qbtn{grid-column:1/-1;order:-1}
 /* v3.32：島民中心改成跟毛二街一樣：房間滿版、按鈕排在右邊（可以收起來） */
@@ -1432,7 +1370,6 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
 #centerv .ctools{top:12px!important;right:10px}
 #centerv .ctools .ftog{align-self:flex-end}#centerv .ctools.fold .act:not(.ftog){display:none}.ctools .ftog{padding:3px 10px;display:flex;align-items:center;gap:4px;font-size:12px}.ctools .ftog img{width:16px;height:16px;transform:rotate(180deg);transition:transform .2s}.ctools.fold .ftog img{transform:none}
 #centerv .ctools .act{display:flex;align-items:center;gap:4px;white-space:nowrap}
-#centerv .cfoot{padding:8px 16px calc(env(safe-area-inset-bottom) + 8px);font-size:12px;line-height:1.5;text-align:center;max-width:520px;color:#e8d6bd}
 /* v3.31 旅客委託 */
 .qcard{display:flex;gap:10px;align-items:flex-end;margin:4px 0 8px}.qcard .qnpc{width:96px;flex:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.15))}
 .qcard .mqbub{flex:1;background:#fff8ea;border:2px solid #ecd9b4;border-radius:16px;padding:10px 12px;font-weight:700;line-height:1.5;position:relative}
@@ -1578,10 +1515,7 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
 @keyframes tpstream{0%{transform:scaleY(0);opacity:0}10%{transform:scaleY(1);opacity:1}88%{opacity:1}100%{opacity:0}}
 .tpdrop{animation:tpdrop .7s ease-in forwards}
 @keyframes tpdrop{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),var(--dy,26px))}}
-.tppile{border-radius:50%;background:radial-gradient(circle at 20% 55%,#c77a33 0 18%,transparent 20%),radial-gradient(circle at 45% 40%,#e09a4c 0 20%,transparent 22%),radial-gradient(circle at 70% 55%,#b8692a 0 18%,transparent 20%),radial-gradient(circle at 55% 70%,#d88b3e 0 18%,transparent 20%),radial-gradient(circle at 32% 72%,#e5a45a 0 16%,transparent 18%);animation:tppile 1.8s ease forwards}
-@keyframes tppile{0%{opacity:0;transform:scale(.4)}15%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
 #notebook{display:none!important}#bagH{display:none!important}
-.kpile{position:absolute;bottom:18%;aspect-ratio:2.4;pointer-events:none}.kpile b{position:absolute;width:24%;aspect-ratio:1.15;border-radius:50%;background:radial-gradient(circle at 35% 35%,#eeae63,#a8581f);box-shadow:0 1px 1px rgba(0,0,0,.2)}.kpile b:nth-child(1){left:2%;top:42%}.kpile b:nth-child(2){left:20%;top:22%}.kpile b:nth-child(3){left:38%;top:38%}.kpile b:nth-child(4){left:56%;top:18%}.kpile b:nth-child(5){left:73%;top:42%}.kpile b:nth-child(6){left:29%;top:2%}.kpile b:nth-child(7){left:48%;top:0}
 .tpkib{border-radius:50%;background:radial-gradient(circle at 35% 35%,#e9a55a,#a3561f);animation:tpkib 1s cubic-bezier(.5,0,.8,.6) forwards}
 @keyframes tpkib{0%{opacity:0;transform:translate(0,0)}10%{opacity:1}70%{opacity:1;transform:translate(var(--dx),var(--dy))}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
 /* v5.11 🍡 糖果麻糬按鈕（v5.12 換成「島上房子色」＋統一咖啡字、字距開一點）：奶油底、沒框，底下一層厚度；動作、右側選單各一個顏色 */
@@ -1616,8 +1550,7 @@ button:disabled.act,.row2 button:disabled{opacity:.55}
 #feed,#mhFeed{--t:#e1ecfb;--m:#c0d6f5;--e:#8aa9da}#addnote{--t:#fde6ee;--m:#f8c6d6;--e:#e392ad}#giftbtn{--t:#fff3cc;--m:#ffe393;--e:#e8bf4f}#bagA{--t:#e1f3ef;--m:#bfe5dc;--e:#86c7b7}
 #arcv .ctools{top:12px!important;right:10px}#arcv .ctools .ftog{align-self:flex-end}#arcv .ctools.fold .act:not(.ftog){display:none}#arcv .ctools .act{display:flex;align-items:center;gap:4px;white-space:nowrap}#arcv .ctools .act.kA,#arcv .ctools .act.kB{font-size:14px}
 .arcm .lbl{--t:#e6efff!important;--m:#c9dbff!important;--e:#8ea8e6!important;color:#3e5596!important;font-weight:700!important;-webkit-text-stroke:.035em currentColor}
-.arcm.ed{outline:2px dashed rgba(120,150,230,.7);outline-offset:2px;touch-action:none}.arcm.ed.sel{outline:3px solid #ff9f6b}
-.arctab button{flex:1;display:flex;align-items:center;justify-content:center;gap:4px}.acbox .vqtop img{border-radius:10px}
+.arcm.ed{outline:2px dashed rgba(120,150,230,.7);outline-offset:2px;touch-action:none}.arcm.ed.sel{outline:3px solid #ff9f6b}.acbox .vqtop img{border-radius:10px}
 #famtools .act.kA{--t:#ffe1d6;--m:#ffc0a8;--e:#e88b6c}#famtools .act.kB{--t:#efe5fa;--m:#dbc9f3;--e:#ac93d7}#famtools .act.kC{--t:#e1f3ef;--m:#bfe5dc;--e:#86c7b7}#famtools .act.kD{--t:#fff3cc;--m:#ffe393;--e:#e8bf4f}#ftfarm,#mhv .act.fb{--t:#ffe1d6;--m:#ffc0a8;--e:#e88b6c}#ftup,#mhv .act.ib,.act.ib{--t:#e1f3ef;--m:#bfe5dc;--e:#86c7b7}#mhLt{--t:#efe5fa;--m:#dbc9f3;--e:#ac93d7}
 .circle>img,.circle>.ii.ic{width:64%!important;height:64%!important;object-fit:contain!important;border-radius:0!important;margin:auto!important;display:flex!important;align-items:center;justify-content:center}.circle>.ii.ic img{width:100%!important;height:100%!important;object-fit:contain!important}.rankb img{width:64%;height:64%}
 /* v6.00：豪宅下排（佈置模式、農田）也改麻糬 */
@@ -1655,8 +1588,7 @@ details.dcfold{margin:8px 0;border-radius:16px;background:#fffaf1;box-shadow:0 2
 details.dcfold>summary::-webkit-details-marker{display:none}details.dcfold>summary::after{content:'▾';margin-left:auto;transition:transform .2s}details.dcfold[open]>summary::after{transform:rotate(180deg)}details.dcfold>:not(summary){margin-left:10px;margin-right:10px}details.dcfold[open]{padding-bottom:8px}
 .arcm .lbl{--t:#fffaf0;--m:#ffeccc;--e:#e6bf86;background:linear-gradient(var(--t),var(--m));color:var(--mo-x);border:0;font-weight:800;letter-spacing:.06em;box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 -2px 0 rgba(0,0,0,.04),0 3px 0 var(--e),0 5px 7px rgba(90,60,40,.14);border-radius:999px;padding:1px 12px}
 .arcov .ah button{--t:var(--mo-t);--m:var(--mo-m);--e:var(--mo-e);background:linear-gradient(var(--t),var(--m));color:var(--mo-x);border:0;font-weight:800;letter-spacing:.06em;box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 -2px 0 rgba(0,0,0,.04),0 3px 0 var(--e),0 5px 7px rgba(90,60,40,.14);border-radius:999px}.arcov .ah .apill .abuy{--t:#ffe1d6;--m:#ffc0a8;--e:#e88b6c}
-.arcbig{--t:#fde6ee;--m:#f8c6d6;--e:#e392ad;background:linear-gradient(var(--t),var(--m));color:var(--mo-x);border:0;font-weight:800;letter-spacing:.06em;box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 -2px 0 rgba(0,0,0,.04),0 3px 0 var(--e),0 5px 7px rgba(90,60,40,.14);border-radius:999px}.arcbig:active{transform:translateY(3px);box-shadow:0 1px 0 var(--e)}
-.clwpad .mv{--t:var(--mo-t);--m:var(--mo-m);--e:var(--mo-e);background:linear-gradient(var(--t),var(--m));color:var(--mo-x);border:0;font-weight:800;letter-spacing:.06em;box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 -2px 0 rgba(0,0,0,.04),0 3px 0 var(--e),0 5px 7px rgba(90,60,40,.14)}.pbbtns button{--t:#fde6ee;--m:#f8c6d6;--e:#e392ad;background:linear-gradient(var(--t),var(--m));color:var(--mo-x);border:0;font-weight:800;letter-spacing:.06em;box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 -2px 0 rgba(0,0,0,.04),0 3px 0 var(--e),0 5px 7px rgba(90,60,40,.14)}
+.arcbig{--t:#fde6ee;--m:#f8c6d6;--e:#e392ad;background:linear-gradient(var(--t),var(--m));color:var(--mo-x);border:0;font-weight:800;letter-spacing:.06em;box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 -2px 0 rgba(0,0,0,.04),0 3px 0 var(--e),0 5px 7px rgba(90,60,40,.14);border-radius:999px}.arcbig:active{transform:translateY(3px);box-shadow:0 1px 0 var(--e)}.pbbtns button{--t:#fde6ee;--m:#f8c6d6;--e:#e392ad;background:linear-gradient(var(--t),var(--m));color:var(--mo-x);border:0;font-weight:800;letter-spacing:.06em;box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 -2px 0 rgba(0,0,0,.04),0 3px 0 var(--e),0 5px 7px rgba(90,60,40,.14)}
 
 .si .scr{position:absolute;left:6px;top:6px;font-style:normal;font-size:10.5px;font-weight:900;color:#fff;border-radius:999px;padding:1px 7px;z-index:2}
 .tcats.tc2{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:max-content;justify-content:start;gap:6px}.tcats .mic{width:21px;height:21px;margin:-3px 3px -3px 0}
@@ -1682,7 +1614,7 @@ details.dcfold>summary::-webkit-details-marker{display:none}details.dcfold>summa
 .claim3{position:absolute;transform:translate(-50%,-100%);cursor:pointer;container-type:inline-size;filter:drop-shadow(0 1px 1px rgba(80,45,15,.3))}.claim3>img{display:block;width:100%;height:auto;pointer-events:none}.claim3>span{position:absolute;left:6%;right:22%;top:30%;bottom:12%;display:flex;align-items:center;justify-content:center;color:#8a6040;font-weight:900;font-size:21cqw;white-space:nowrap;letter-spacing:.04em}
 .claim3.pick{filter:drop-shadow(0 0 4px #ffd75a) drop-shadow(0 0 2px #fff);animation:pick3 1.1s ease-in-out infinite}
 .islebtn.mv3{background:#ffd75a;color:#6b4a35}
-#crenew,#cm2{display:none!important}
+#cm2{display:none!important}
 #isleb{display:none!important}
 .p3g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0;max-height:58vh;overflow-y:auto;padding:2px}
 .p3c{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border:2px solid #e8d6bf;border-radius:14px;background:#fffaf0;font-size:12px;color:#6b4a35}
@@ -1726,7 +1658,6 @@ html{font-synthesis:none;font-synthesis-weight:none}
 .lgshop{display:block;width:100%;margin:4px 0 6px;padding:11px;border:0!important;border-radius:999px!important;--t:#ffe1d6;--m:#ffc0a8;--e:#e88b6c;background:linear-gradient(var(--t),var(--m))!important;color:var(--mo-x)!important;font-weight:700;box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 3px 0 var(--e),0 5px 7px rgba(90,60,40,.14)!important}.lgpop img[src*="siren"]{width:96px!important;height:96px!important;object-fit:contain}
 /* v6.16：全站字體改源泉圓體（assets/fonts，MH Round，500 一般／700 標題按鈕），有真的粗體，不用再描邊加粗 */
 html,body{font-weight:500}input,textarea,select{font-family:inherit}.nm,.landlb,.plab,.lead,small{font-weight:500!important}
-.mlrule{--t:#efe5fa;--m:#dbc9f3;--e:#ac93d7;background:linear-gradient(var(--t),var(--m));color:var(--mo-x);border:0;font-weight:800;letter-spacing:.06em;box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 -2px 0 rgba(0,0,0,.04),0 3px 0 var(--e),0 5px 7px rgba(90,60,40,.14);border-radius:999px}
 
 /* v6.12：擴建（豪宅）、訂製裝潢的可愛版面；.kp＝中文照標點斷行（不會一個字掉到下一行） */
 .kp,.kp p,.kp small,.kp b{word-break:keep-all;overflow-wrap:break-word;line-break:strict}
@@ -1907,12 +1838,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .colbub b{display:block;margin-bottom:2px}.colbub i{font-style:normal;color:#a58a73}
 .vsi{height:1.6em;width:auto;vertical-align:-.35em;margin-right:2px}
 .vqbox{background:var(--c-card,#fff);border-radius:16px;padding:14px;text-align:center;margin-top:10px}.vqtop{display:flex;gap:12px;align-items:center;justify-content:center;text-align:left}.vqtop img{width:84px;height:auto}.vqtop small{display:block;color:var(--soft,#A58A73)}
-
-.mlbtns{display:flex;gap:10px;margin-top:12px}.mlbtns .arcbig{margin-top:0;padding:10px 22px;font-size:18px;line-height:1.15;display:flex;flex-direction:column;align-items:center}.mlbtns .arcbig small{font-size:12px;font-weight:700;opacity:.85}
-.mlbtns .mlrk{--t:#efe6fb;--m:#d9c8f3;--e:#a98fd6;flex-direction:column}.mlbtns .mlrk .mic{width:22px;height:22px;vertical-align:-4px;margin-right:2px}
 .mlrl{margin-top:8px;background:none;border:0;color:#fff;opacity:.8;text-decoration:underline;font-size:13px;font-weight:700}
 .mlprzw{text-align:center}.mlprz{display:flex;justify-content:center;gap:12px;margin:8px 0}.mlprz i{display:flex;flex-direction:column;align-items:center;gap:4px;font-style:normal;background:var(--t-honey,#fff4d6);border-radius:16px;padding:10px 14px;min-width:96px}.mlprz .ii{width:72px;height:72px}.mlprz .ii img{width:100%;height:100%;object-fit:contain}.mlprz em{font-style:normal;font-size:13px;font-weight:800}
-.arccv.psh2{background:none;box-shadow:none;padding:0;margin-top:0;width:min(100vw,620px,calc((100dvh - 150px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * var(--a)))}.pshend{background:linear-gradient(#ffe9a8,#ffd36b)!important;color:#6b4a35!important}.pshmsg{margin-top:2px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}.pshlb{border:0;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;color:#6b4a35;background:linear-gradient(#fffaf2,#ffe9c9);box-shadow:0 2px 0 #e2b98a}#modal .pshlg{color:#6b4a35;font-size:14px;max-width:none;margin:8px 0}#modal .pshlg span{background:#fff1dc}.arccv.psh2 canvas{border-radius:0}
+.arccv.psh2{background:none;box-shadow:none;padding:0;margin-top:0;width:min(100vw,620px,calc((100dvh - 150px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * var(--a)))}.pshend{background:linear-gradient(#ffe9a8,#ffd36b)!important;color:#6b4a35!important}.pshmsg{margin-top:2px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}.pshlb{border:0;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;color:#6b4a35;background:linear-gradient(#fffaf2,#ffe9c9);box-shadow:0 2px 0 #e2b98a}.arccv.psh2 canvas{border-radius:0}
 /* v6.91 打地鼠改版 */
 .arcmach.mlm.ml2{width:min(96vw,460px,calc(64vh * var(--a)))}
 .ml2 .mlh{position:absolute;border:0;background:none;padding:0}
@@ -1936,7 +1864,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .ml2 .disp{transform:translate(-50%,-50%);background:none;box-shadow:none;text-shadow:0 1px 0 #fff;color:#c4506f;font-family:inherit;font-size:clamp(18px,6vw,30px);display:flex;align-items:center;justify-content:center;padding:0;min-width:0;border-radius:0}
 .ml2 .mlham{position:absolute;width:30%;pointer-events:none;z-index:40;opacity:0;transform:translate(-38%,-118%)}
 .ml2 .mlham.on{opacity:1}.ml2 .mlham.dn{transform:translate(-54%,-86%)}
-.mlwho{display:flex;justify-content:center;gap:10px;margin:4px 0 6px}.mlwho span{display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:800;gap:2px}.mlwho img{width:58px}
 /* v6.94 遊戲開頭：模糊畫面＋浮窗 */
 .aint{position:absolute;left:0;right:0;bottom:0;top:calc(max(12px,env(safe-area-inset-top)) + 44px);z-index:30;display:flex;align-items:center;justify-content:center;padding:14px 14px max(14px,env(safe-area-inset-bottom));box-sizing:border-box;background:rgba(50,25,60,.28);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}.aint[hidden]{display:none}
 .aicard{width:100%;max-width:360px;max-height:100%;overflow-y:auto;background:#fffaf2;border-radius:26px;padding:16px 16px 12px;box-sizing:border-box;box-shadow:0 6px 0 #e2c39d,0 16px 36px rgba(40,10,60,.35);color:#6b4a35;text-align:center;animation:tmin .28s cubic-bezier(.3,1.4,.5,1)}
@@ -1959,7 +1886,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .acfig{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0}.acfig img{height:150px;max-width:70%;object-fit:contain;filter:drop-shadow(0 5px 5px rgba(120,70,40,.22));animation:ctbop 1.6s ease-in-out infinite}.acfig b{font-size:17px;color:#e0785a}.acfig small{font-size:12px;color:#a58a73}
 .acgl{background:#fff1dc;border-radius:14px;padding:8px 10px;margin:8px 0 10px;text-align:center;font-size:14px;line-height:1.6}.acgl b{color:#e07f1f}.acgl b.t{color:#3f86cf}
 /* 說明文字換行時兩行差不多長，不要最後只剩一兩個字 */
-#sheet p,.sheet .lead,.muted,.locked,#toast{text-wrap:balance}
+#sheet p,.sheet .lead,.locked,#toast{text-wrap:balance}
 #dancev.arcov{background:#140a24}#dancev .ah{position:relative;z-index:31;max-width:none;background:linear-gradient(#4a2f68,#3a2454)}#dancev .aint{top:calc(max(12px,env(safe-area-inset-top)) + 46px)}#dancev.play .ah{display:none}
 /* v8.20 毛起來吃的字：胖圓字。i.pop＝白字自己再長胖一圈，::before 在後面畫圓圓的彩色外框 */
 /* v8.21：其他遊戲也一起（上面那排和開始頁照舊粉圓） */
@@ -2025,10 +1952,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .tmsub{margin:2px 0 10px;font-size:13px;color:#a58a73}
 .tmcard .arcbig{width:100%;margin:10px 0 0}
 .tmrow2{display:flex;gap:8px;margin-top:10px}
-.tmtitle h2{margin:2px 0 2px;font-size:26px;letter-spacing:.08em;color:#e0785a;-webkit-text-stroke:.5px #e0785a}
-.tmtitle p{margin:0 0 8px;font-size:13px;color:#8a6a52}
-.tmdeco{display:flex;justify-content:center;gap:4px}.tmdeco img{height:40px;filter:drop-shadow(0 3px 2px rgba(90,50,20,.25))}
-.tmdeco img:nth-child(odd){transform:rotate(-8deg)}.tmdeco img:nth-child(even){transform:rotate(8deg) translateY(4px)}
 .tmrule{list-style:none;padding:8px 10px;margin:0 0 8px;background:#fff1dc;border-radius:14px;font-size:13px;text-align:left;line-height:1.7}
 .tmrule li::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#ffb08f;margin:0 7px 2px 2px}
 .tmst{display:flex;justify-content:space-around;font-size:13px;margin:4px 0 8px}.tmst b{color:#e0785a}
@@ -2047,8 +1970,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .tmprz{margin:12px 0 0;padding:10px;border-radius:16px;background:#fff1c9;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap}
 .tmprz img{width:24px;height:24px}.tmprz b{font-size:22px;color:#e0785a}.tmprz small{font-size:11px;background:#ffd88a;border-radius:9px;padding:2px 7px}
 .tmpk{position:absolute;z-index:7;pointer-events:none;background:url(assets/tidy/plank.webp?v=692) center/100% 100% no-repeat;filter:drop-shadow(0 3px 3px rgba(80,45,20,.35))}
-.tmpk[hidden]{display:none}
-.tmhome{width:100%;display:flex;flex-direction:column;align-items:center;padding:0 12px max(10px,env(safe-area-inset-bottom));box-sizing:border-box}.tmhome[hidden],.tmbtns[hidden]{display:none}.tmhome .mlbtns{margin-top:2px}.tmlinks{display:flex;gap:18px}
+.tmpk[hidden]{display:none}.tmbtns[hidden]{display:none}
 .tmpk.in{animation:tmpk .42s cubic-bezier(.3,1.5,.5,1)}
 @keyframes tmpk{0%{transform:translateY(-35%) scale(1.25);opacity:0}60%{opacity:1}100%{transform:none}}
 
@@ -2061,9 +1983,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @keyframes tmland{0%{transform:scale(1.12,.88)}100%{transform:none}}
 .tmc img.fwd{animation:tmfwd .3s cubic-bezier(.3,1.3,.5,1)}
 @keyframes tmfwd{0%{transform:translateY(-10%) scale(.82);opacity:.4;filter:grayscale(.35)}100%{transform:none;opacity:1}}
-.tmtabs{display:flex;gap:6px;margin:0 0 8px;padding:4px;background:#f3e3cf;border-radius:999px}
-.tmtabs button{flex:1;border:0;border-radius:999px;padding:7px 4px;font-weight:800;font-size:14px;color:#a58a73;background:none}
-.tmtabs button.on{color:#6b4a35;background:linear-gradient(#ffe8a8,#ffd27a);box-shadow:0 2px 0 #e8a94a}
 .tmtot{margin:10px 0 0;display:flex;align-items:baseline;justify-content:center;gap:8px}.tmtot small{font-size:13px;color:#a58a73}.tmtot b{font-size:32px;color:#e0785a;font-variant-numeric:tabular-nums}
 .tmtot em,.tmrk em{font-style:normal;font-size:11px;color:#fff;background:#ff8f7a;border-radius:9px;padding:1px 7px}
 .tmrk{margin:6px 0 0;padding:7px;border-radius:12px;background:#eef6ff;font-size:13px;color:#5a6f8a}.tmrk b{color:#3f7fc4}.tmrk.ng{background:#ffecec;color:#c0566a}
@@ -2102,7 +2021,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .ctpz{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:rgba(255,240,246,.6)}.ctpz[hidden]{display:none}.ctpzc{background:#fffaf2;border-radius:22px;padding:18px 22px;text-align:center;color:#7a3f5f;box-shadow:0 6px 0 #f0c2d8;min-width:200px}.ctpzc b{display:block;font-size:20px}
 .ctch{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0}.ctch button{border:0;border-radius:16px;background:#fff6ef;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800;color:#6b4a35}.ctch button.on{background:#ffe3ef;box-shadow:0 0 0 2.5px #f08ab4}.ctch img{width:64px;height:64px;object-fit:cover;border-radius:50%}
 /* v8.16 公共空間統一：右側選單固定在畫面右上、下面 遛遛／佈置＋等級金幣那一條 */
-.centerv.fac .cfoot,.centerv.fac>.cbtns{display:none!important}
+.centerv.fac>.cbtns{display:none!important}
 .centerv>#ctools.ctools{position:absolute;top:70px!important;right:max(10px,calc(50% - 250px))!important;z-index:40}
 .centerv>.ctools .ftog{align-self:flex-end}.centerv>.ctools.fold .act:not(.ftog){display:none}.centerv>.ctools .act{display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:14px}
 .ctools .act.kA{--t:#ffe1d6;--m:#ffc0a8;--e:#e88b6c}.ctools .act.kB{--t:#efe5fa;--m:#dbc9f3;--e:#ac93d7}.ctools .act.kC{--t:#e1f3ef;--m:#bfe5dc;--e:#86c7b7}.ctools .act.kD{--t:#fff3cc;--m:#ffe393;--e:#e8bf4f}.ctools .act.kE{--t:#e1ecfb;--m:#c0d6f5;--e:#8aa9da}.ctools .act.kF{--t:#ffe3ea;--m:#f7c0cf;--e:#e08aa3}.ctools .act.kG{--t:#f6ead8;--m:#ead0ad;--e:#c79f6d}
@@ -2223,6 +2142,16 @@ body:has(#admv.on) .modal{z-index:100000}body:has(#admv.on) .cfm{z-index:100001}
 <div id="busy" class="hidden" role="status"><div class="bbox">⏳<div>處理中…</div></div></div><div id="cap" class="hidden" role="status">⏳ 更新中…</div>
 
 <script>
+// v8.50 省電節拍（島主 12/17 手機很燙，治本）：手機只要畫面上有東西在動就每秒重畫整個畫面 60 次。
+// 一直重複的小動畫（呼吸、Zz、雪、燈串…）、走路的移動、家裡和豪宅的程式動畫，全部對齊同一個節拍＝每秒 20 格，
+// 同一格一起變，手機每秒最多重畫 20 次。fgSnap 每 0.3 秒把新出現的動畫改成一格一格（steps）並對齊節拍。
+const FG=50,FGT={};let RWN=0;
+function fgDue(now,k){const g=Math.floor(now/FG);if(FGT[k+'g']===g)return false;FGT[k+'g']=g;FGT[k]=now;return true}
+function fgSnap(){if(document.hidden||!document.getAnimations)return;for(const a of document.getAnimations()){if(a._fg)continue;try{const e=a.effect,t=e&&e.getTiming&&e.getTiming();if(!t){a._fg=1;continue}const d=+t.duration||0,tr=typeof CSSTransition!=='undefined'&&a instanceof CSSTransition;
+  if(!((t.iterations===Infinity&&d>=200)||(tr&&d>=700))||(t.easing&&t.easing!=='linear')){a._fg=1;continue}if(a.startTime==null){if(!a._fr){a._fr=1;a.ready.then(fgSnap,()=>{})}continue}a._fg=1;
+  e.updateTiming({easing:'steps('+Math.max(2,Math.round(d/FG))+')'});const dl=+t.delay||0;a.startTime=Math.round((a.startTime+dl)/FG)*FG-dl}catch(er){a._fg=1}}}
+setInterval(fgSnap,300);['animationstart','transitionrun'].forEach(k=>document.addEventListener(k,()=>{if(!fgSnap.q){fgSnap.q=1;requestAnimationFrame(()=>{fgSnap.q=0;fgSnap()})}},true));
+
 // ================= 常數 =================
 // 小島的地（v1.61 用排版工具自己排的）。0～13 是原本的地，6＝毛二街，14、15 是新增的
 const SLOTS=[[400,279],[590,280],[237,634],[402,548],[795,334],[568,513],[517,781],[706,640],[696,885],[542,1062],[236,401],[377,941],[900,774],[853,557],[203,876],[778,1132]];
@@ -2858,10 +2787,7 @@ function chromaCut(im,max){const sc=Math.min(1,(max||1400)/Math.max(im.width,im.
 // 放進正方形：房子貼底、商品置中
 function fitSq(src,S,bottom){const c=document.createElement('canvas');c.width=c.height=S;const sc=Math.min(S*.94/src.width,S*.94/src.height),w=src.width*sc,h=src.height*sc;c.getContext('2d').drawImage(src,(S-w)/2,bottom?S-h-6:(S-h)/2,w,h);return c}
 // 清晨／日落／夜晚用調色做（窗戶燈光保留）
-function tintPhase(src,mul,add,glow){const c=document.createElement('canvas');c.width=src.width;c.height=src.height;const x=c.getContext('2d');x.drawImage(src,0,0);const D=x.getImageData(0,0,c.width,c.height),a=D.data;
-  for(let i=0;i<a.length;i+=4){if(!a[i+3])continue;const r=a[i],g=a[i+1],b=a[i+2],l=.299*r+.587*g+.114*b,w=glow?Math.max(0,Math.min(1,(l-185)/50))*Math.max(0,Math.min(1,(r-b-40)/60))*glow:0;
-    a[i]=Math.min(255,(r*mul[0]+add[0])*(1-w)+r*1.08*w);a[i+1]=Math.min(255,(g*mul[1]+add[1])*(1-w)+g*w);a[i+2]=Math.min(255,(b*mul[2]+add[2])*(1-w)+b*.85*w)}
-  x.putImageData(D,0,0);return c}
+
 function canvasUrl(c,q){let u=c.toDataURL('image/webp',q||.88);if(!/^data:image\/webp/.test(u))u=c.toDataURL('image/png');return u}
 async function upImg(dataUrl){const r=await call('upload',Object.assign(cred(),{dataUrl}),true);return r.url}
 function adminUploadSec(d){
@@ -3099,21 +3025,7 @@ function roomEditor(o){const E=o?JSON.parse(JSON.stringify(o)):{name:'',r:'N',bo
       const to=r==='CU'&&$('#rehouse').value;if(to&&to!==(o&&o.houseId)){b.textContent='送給那一家…';try{await adminCall('adminGiftHouse',{houseId:to,room:res.id,roomName:name})}catch(x){toast(x.message)}}
       toast(o?'房間改好了':'新房間上架了 🖼️'+(to?'，也送給那一家了':''));rmBack()}catch(x){$('#reerr').textContent=x.message;b.disabled=false;b.textContent=o?'儲存':'上傳'}}}
 // ---------- 房子款式 ----------
-function styleEditor(o){let imgs=null;
-  openModal(`<h3>🏠 ${o?'編輯房子':'上傳新房子'}</h3>
-    ${o?'':`<label class="mimg" style="display:block;text-align:center"><input type="file" accept="image/*" id="stfile" hidden><span id="stl">📷 選一張白天的房子圖（透明背景、512×512）</span></label>`}
-    <div class="stprev" id="stprev">${o?['dawn','day','sunset','night'].map(p=>`<img src="${(o.img||{})[p]||''}" alt="">`).join(''):''}</div>
-    ${fld('stname','名字',`<input id="stname" maxlength="12" value="${esc(o?o.name:'')}" placeholder="例如：星空露營屋">`)}
-    ${o?`<label class="chk"><input type="checkbox" id="stoff" ${o.off?'checked':''}> 下架（蓋房子、都更的選單不會出現；已經住的人不受影響）</label>`:''}
-    <div class="err" id="sterr"></div><div class="row2 sticky"><button id="stback">← 後台</button><button class="primary" id="stsave">${o?'儲存':'上架'}</button></div>`);
-  $('#stback').onclick=adminSheet;
-  if($('#stfile'))$('#stfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#stl').textContent='去背、調色中…';
-    try{const sq=fitSq(chromaCut(await fileImg(f),1200),512,true);const P={day:sq,dawn:tintPhase(sq,[1,.93,.96],[10,4,10],0),sunset:tintPhase(sq,[1.02,.82,.68],[12,0,0],.6),night:tintPhase(sq,[.42,.46,.68],[0,0,8],.95)};
-      imgs={};for(const k in P)imgs[k]=canvasUrl(P[k]);$('#stprev').innerHTML=['dawn','day','sunset','night'].map(p=>`<img src="${imgs[p]}" alt="">`).join('');$('#stl').textContent='📷 換一張'}catch(x){$('#stl').textContent='這張圖讀不了，換一張'}};
-  $('#stsave').onclick=async ev=>{const b=ev.currentTarget,name=$('#stname').value.trim();if(!name)return $('#sterr').textContent='幫房子取個名字';if(!o&&!imgs)return $('#sterr').textContent='先選一張房子圖';
-    b.disabled=true;try{let img=null;if(imgs){img={};for(const k of ['day','dawn','sunset','night']){b.textContent=`上傳圖片中…（${Object.keys(img).length+1}/4）`;img[k]=await upImg(imgs[k])}}
-      b.textContent='儲存中…';await adminCall('adminCatSave',{kind:'style',obj:{n:o?o.n:0,name,img,off:$('#stoff')?$('#stoff').checked:false}});
-      await loadCatalog();toast(o?'房子改好了':'新房子上架了 🏠');adminSheet()}catch(x){$('#sterr').textContent=x.message;b.disabled=false;b.textContent=o?'儲存':'上架'}}}
+
 // ---------- 商店商品 ----------
 function itemEditor(o){let img=null;const I=o?Object.assign({},o):{kind:'treat',price:0,fav:'',limited:''};let tier=o?'custom':'normal';
   const tiersHTML=k=>(PRICE_TIERS[k]||[]).map(([id,n,a,b])=>`<button type="button" data-t="${id}" class="${tier===id?'on':''}">${n}<small>🪙${a===b?a:a+'～'+b}</small></button>`).join('')+`<button type="button" data-t="custom" class="${tier==='custom'?'on':''}">✏️ 自己打<small>&nbsp;</small></button>`;
@@ -3168,7 +3080,7 @@ function checkAdminGifts(){const L=myGiftsUnopened().filter(g=>g.admin);if(!L.le
     $('#aggo').onclick=()=>{closeModal();openHome(myHouse().id)}},1000)}
 
 // ================= 小島 =================
-const HOUSE_W=150,LOT_W=110,SHOP_IMG=true,SHOP_SC=1.25,MH_SC=1.3,houseW=h=>HOUSE_W*(h&&+h.style>=1001?MH_SC:1);let mode='auto',picking=false;   // SHOP_SC：毛毛商店、毛二街比一般房子大一點
+const HOUSE_W=150,SHOP_IMG=true,SHOP_SC=1.25,MH_SC=1.3,houseW=h=>HOUSE_W*(h&&+h.style>=1001?MH_SC:1);let mode='auto',picking=false;   // SHOP_SC：毛毛商店、毛二街比一般房子大一點
 function taipeiHour(){try{return +new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Taipei',hour:'numeric',hour12:false}).format(new Date())%24}catch(e){return new Date().getHours()}}
 function autoPeriod(){const h=taipeiHour();return h>=5&&h<7?'dawn':h>=7&&h<17?'day':h>=17&&h<19?'sunset':'night'}
 const period=()=>mode==='auto'?autoPeriod():mode;
@@ -3190,7 +3102,7 @@ function adminIsleBind(d){const S=$('#admsh'),H=(d.houses||[]).filter(h=>!isSpec
     openModal(`<h3>🏡 幫「${esc(h.name)}」選房子</h3><p class="lead">點一間房子：空的直接搬；還沒自己選的家會被換到別間；已經選好的家會跟「${esc(h.name)}」互換位置</p><div class="xcpl" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center">${F.map(i=>{const o=oc(i);return `<button data-ito="${i}"><img src="${h3img(i-S3,isMH(h),'day')}" alt="" style="width:56px;display:block;margin:0 auto">第 ${i-S3+1} 棟<small style="display:block;font-size:10px;color:var(--soft);max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${o?(need3(o)?'':'互換・')+esc(o.name):'空房子'}</small></button>`}).join('')}</div><div class="row2"><button id="ibk">← 回去</button></div>`);
     $('#ibk').onclick=adminSheet;$('#sheet').querySelectorAll('[data-ito]').forEach(x=>x.onclick=()=>{const i=+x.dataset.ito,o=oc(i),sw=o&&!need3(o),h0slot=h.slot;if(sw&&!armBtn(x,`再按一次：跟「${o.name}」互換`))return;mv(h.id,i,x,sw?`「${h.name}」跟「${o.name}」互換房子了 🏡`:`「${h.name}」選好房子了 🏡`).then(ok=>{if(ok&&sw){o.slot=+h0slot;const oo=house(o.id);if(oo)oo.slot=o.slot}})})})}
 // ================= 🏝️ 外島（v2.65）：島主把沒在玩的家搬過來，冬眠中（不會餓、不長便便、小偷不來），只有島主能搬回主島 =================
-const OUT_BASE=100,OSLOTS=[[253,277],[550,202],[861,317],[144,479],[536,533],[901,527],[185,743],[847,756],[503,858],[104,986],[888,986],[307,1169],[712,1135]];
+const OUT_BASE=100;
 let ISLE='main';
 const isOutH=h=>!!h&&+h.slot>=OUT_BASE&&+h.slot<200,outPets=p=>isOutH(house(p&&p.houseId));
 function goIsle(w){ISLE=w==='out'&&DB.houses.some(isOutH)?'out':'main';sfx&&sfx('tap');renderIsland();const z=$('#izoom');if(z&&z.style)z.style.transform='';}
@@ -3624,7 +3536,7 @@ function dirtLook(c,p){if(!c)return;const d=p&&dirtOf(p),f=p&&!d&&freshOf(p),key
   c.appendChild(s)}
 // 浴缸上的泡泡
 function bathFoam(el,on){if(!el)return;if(on){el.querySelectorAll('.bfoam').forEach(e=>e.remove());const s=document.createElement('span');s.className='bfoam noic';s.innerHTML=`<img class="fm" src="${BA}bub_1.webp" alt=""><img class="fm2" src="${BA}bub_2.webp" alt=""><img class="br" src="${BA}bub_row.webp" alt=""><img class="spl" src="${BA}splash.webp" alt="">`;el.appendChild(s)}else el.querySelectorAll('.bfoam').forEach(e=>{e.classList.add('out');setTimeout(()=>e.remove(),500)})}
-function bathNoTub(p){openModal(`<h3>🛁 這裡沒有浴缸</h3><p class="lead">${esc(p.name)} 身上臭臭的，可是這裡沒有浴缸或淋浴間。<br>可以在家裡擺一個浴缸（商店「盥洗」分類），或帶牠去有浴缸的朋友家遛遛，在那邊洗香香。</p><div class="row2" style="margin-top:12px"><button data-close>知道了</button></div>`)}
+
 async function bathCall(p,dry){if(!DB.me)return;const live=()=>(DB.pets||[]).find(x=>x.id===p.id)||p;p=live();const now=Date.now(),b0=p.bathAt;plAdd(p,3);p.bathAt=now;PEND.bath[p.id]={v:now,t:now};
   const give=c=>{DB.game.coins=(DB.game.coins||0)+c;save();typeof updTix==='function'&&updTix()};
   // v4.88：乾洗不用等小島：馬上香香、馬上拿 🪙200，小島在背景慢慢存（沒存到再重試一次；還是不行才收回）
@@ -3742,7 +3654,7 @@ function renderFoot2(){
 }
 function renderHome(){
   const h=house(home.id);if(!isParkH(h))pkOff();$('#feed').style.display='';$('#board').style.display='';$('#addnote').style.display='';$('#notebook').style.display='';
-  if(isParkH(h))return renderParkHome(h);
+  if(isParkH(h)){if(window.MH)MH.close();return renderParkHome(h)}   // v8.50：從豪宅去公園，豪宅的程式要停掉（原本在背景一直跑）
   $('#feed').textContent='🍖 餵飯';$('#feed').onclick=()=>feedNow();$('#sweep').style.display='';$('#giftbtn').style.display='';
   $('#famtools').innerHTML=isFamily(h.id)?`<button class="act" id="ft1">＋ 毛孩</button><button class="act" id="ft2">⚙️ 家</button>`:(DB.me&&!DB.me.houseId?`<button class="act" id="ft3">🔑 我是家人</button>`:'');
   if(hasF2(h)||hasFarm(h)||hasShow(h)){$('#famtools').insertAdjacentHTML('beforeend',(hasFarm(h)?'<button class="act" id="ftfarm"><img class="mic" src="assets/icon_farm.webp?v=622" alt="">農田</button>':'')+(hasF2(h)?`<button class="act ib" id="ftup"><img class="mic" src="assets/icon_inn.webp?v=622" alt="">${esc(innName(h))}</button>`:'')+(hasF2(h)&&+h.inn2?`<button class="act ib" id="ftup2"><img class="mic" src="assets/icon_inn.webp?v=622" alt="">${esc(innName(h,1))}</button>`:'')+(hasShow(h)?`<button class="act sb" id="ftshow">🗄️ ${esc(showName(h))}</button>`:'')+(hasShow(h)&&h.show.b?`<button class="act sb" id="ftshow2">🗄️ ${esc(showName(h,1))}</button>`:'')+(hasShow(h)&&h.show.c?`<button class="act sb" id="ftshow3">🗄️ ${esc(showName(h,2))}</button>`:''));
@@ -3934,7 +3846,7 @@ function hPoseKey(r,now){if(r.state!==r._ps){r._ps=r.state;r.i0=now;r.rk=null;r.
   if(r.anim&&HPOSE[r.anim.type])return HPOSE[r.anim.type];if(r.state==='walk')return Math.floor(now/(r.fast?130:220))%2?'stand':'walk';if(r.ask)return 'sit';
   if(r.state==='idle'&&now-r.i0>2200){if(!r.rk){const x=r._pu&&r._pu.x,q=Math.random();r.rk=!x?(q<.5?'sit':'lie'):q<.3?'sit':q<.55?'lie':q<.72?'belly':q<.84?'groom':q<.92?'happy':'stand'}return r.rk}return 'stand'}
 function tick(now){
-  if(!home)return;if(home.fac&&!home.fl.isConnected)return facEnd();if(now-last<30){raf=requestAnimationFrame(tick);return}const dt=Math.min(0.05,(now-last)/1000);last=now;   // v8.49：每秒 30 格就夠順，手機比較不燙
+  if(!home)return;if(home.fac&&!home.fl.isConnected)return facEnd();if(!fgDue(now,'h')){raf=requestAnimationFrame(tick);return}const dt=Math.min(0.08,(now-last)/1000);last=now;if(++RWN%3===0)resWalkTick();   // v8.50：跟著省電節拍（每秒 20 格）
   if(!(home.fac&&FDE))home.pets.forEach(r=>{if(!r.el)return;const p=pet(r.id);if(!p)return;
     if(r.sleep){placePet(r);return}
     if(r.hdrag){placePet(r);return}
@@ -5339,15 +5251,8 @@ function shopSheet(tab,one){
 const KUJI_TIER={LTD:'A',SSR:'B',R:'C',N:'D'};
 // v3.04：島主在後台調整過的內建背景位置（佈告欄／層板框、地板線）
 // v6.08：🖼️ 島主下架背景（毛宅裝潢的場景／民宿／展示間＋抽卡）。存在整理商品分類同一個地方（meta cats.m，key＝'bg_'+背景id，值 'off'），不用改後端；已經買過的照樣能用
-const bgOff=id=>!!(DB.cats&&DB.cats['bg_'+id]==='off');let BGP={};
-function bgOrg(tab,keep){if(!keep)BGP={};const L=tab==='scene'?CARDS.filter(c=>!c.off&&c.id!=='starhouse').map(c=>({id:c.id,n:c.name,img:c.img})):tab==='f2'?f2All().map(r=>({id:r.id,n:r.n,img:r.img})):Object.entries(SHOW_ROOMS).map(([id,R])=>({id,n:R.n,img:showRoomImg(id)}));
-  const off=id=>id in BGP?BGP[id]==='off':bgOff(id),nOff=L.filter(x=>off(x.id)).length,ch=Object.keys(BGP).length;
-  openModal(`<h3>🖼️ 背景上架／下架</h3><div class="dctab">${[['scene','場景・抽卡'],['f2','民宿'],['show','展示間']].map(([k,n])=>`<button data-bgt="${k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</div><p class="lead" style="font-size:12px">點一下切換上架／下架（灰色＝下架）。下架的毛宅裝潢不賣、抽卡抽不到；已經買過的人照樣能用。這一頁下架 ${nOff} 個</p>
-    <div class="shgrid">${L.map(x=>`<button class="si room bgo${off(x.id)?' off':''}" data-bg="${x.id}"><img class="pv" src="${x.img}" alt="" loading="lazy"><div class="sn">${esc(x.n)}</div><div class="sf">${off(x.id)?'已下架':'上架中'}</div></button>`).join('')}</div>
-    <div class="row2"><button data-close>關閉</button><button class="primary" id="bgsv" ${ch?'':'disabled'}>儲存${ch?`（改了 ${ch} 個）`:''}</button></div>`);
-  $('#sheet').querySelectorAll('[data-bgt]').forEach(b=>b.onclick=()=>bgOrg(b.dataset.bgt,1));
-  $('#sheet').querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{const id=b.dataset.bg,now=off(id),want=now?'':'off';if((bgOff(id)?'off':'')===want)delete BGP[id];else BGP[id]=want;const sc=$('#sheet').scrollTop;bgOrg(tab,1);$('#sheet').scrollTop=sc});
-  $('#bgsv').onclick=async e=>{const bt=e.currentTarget;bt.disabled=true;const set={};Object.keys(BGP).forEach(id=>set['bg_'+id]=BGP[id]);try{const r=await adminCall('adminCats',{set});applyCats(r.cats);BGP={};toast('背景存好了 🖼️');bgOrg(tab)}catch(x){bt.disabled=false;toast(x.message)}}}
+const bgOff=id=>!!(DB.cats&&DB.cats['bg_'+id]==='off');
+
 // v4.46：🗂️ 島主整理商品分類（後台）。後端 meta 'cats'＝{玩具id: 分類 | 'm:豪宅限定分類' | 'off' 下架}，沒寫的＝原本的分類
 const CAT0={};
 // v7.37：🔀 島主合併商品（{刪掉的: 留下的}）：刪掉的下架、背包裡的換成留下的；家裡擺的後端 adminMergeItems 換好了
@@ -5367,7 +5272,7 @@ const IC_OLD={groom:'comb',storage:'box',clean:'broom',aroma:'fire',sweets:'cake
 const U_IC={groom:'groom',storage:'storage',clean:'clean',aroma:'aroma',sweets:'sweets',books:'books',sport:'sport',instr:'instrument',paint:'paint',tub:'tub',towel:'towel',toy:'toy',pet:'leash',pbed:'bed',bowl:'bowl',sofa:'comfort',bed:'inn',cab:'showcase',lamp:'idea',clk:'alarm',deco:'ornament',wfurn:'plank',frame:'box',nb:'pin',plant:'bush',hobby:'palette',daily:'broom',bath:'toothbrush',door:'door',win:'window',st:'up',xmas:'xmas',table:'table',store:'drawer',rug:'rug',furn:'mirror',wa:'art',cup:'mug',kitch:'fridge',tech:'tv',appl:'fan',onsen:'spa',gym:'gym'},U_ICN=[[/便盆|貓砂|尿布/,'litter'],[/跳台/,'cattree'],[/抓板|抓柱/,'scratch'],[/工作台|流理台/,'sink'],[/衛浴|浴室/,'tub']];
 let UC=[],UALS={};
 const SHOWF=/^(cab|wsh|wfr|wcb)_/,LKFIX=id=>SHOWF.test(id)||/^(st|pf)_/.test(id);   // v8.37：可以放照片的（pf_ 馬克杯、相框）一律豪宅限定
-const ucGet=k=>UC.find(x=>x.k===k),ucName=k=>(ucGet(k)||{n:k}).n,ucImg=ic=>/^[a-z0-9_]+$/.test(ic||'')?`<img class="mic" src="assets/icon_${ic}.webp?v=622" alt="">`:'';
+const ucGet=k=>UC.find(x=>x.k===k),ucImg=ic=>/^[a-z0-9_]+$/.test(ic||'')?`<img class="mic" src="assets/icon_${ic}.webp?v=622" alt="">`:'';
 const ucSec=(k,n)=>/^(toy|pet|pbed|bowl)$/.test(k)||/寵物|毛孩|貓|狗|便盆|尿布|睡窩|玩具/.test(n||'')?'p':/^(door|win|st)$/.test(k)?'s':'h';
 const ucIc=(k,n)=>U_IC[k]||(U_ICN.find(x=>x[0].test(n||''))||[,''])[1];   // 沒設定過圖示就照 key 或名字配；'-'＝島主選「無」
 function ucAdd(N,L){L.forEach(([k,n,sc,af])=>{if(N.some(x=>x.k===k)||UALS[k])return;const same=N.find(x=>x.n===n);if(same){UALS[k]=same.k;return}const o={k,n,s:sc,ic:ucIc(k,n)},i=N.findIndex(x=>x.k===af);if(i>=0)N.splice(i+1,0,o);else N.push(o)})}
@@ -5546,69 +5451,17 @@ const KUJI_POOL={
   B:['ocean','star','space','ufobase','pearl','spacecat','crystalstar'],
   C:['sakura','forest','cloud','xmas','arcade','washitsu','circus','pinkroom','street','nightmkt','hiphop','calibeach','magicattic','clouddream','catbakery','monsterroom','starcircus'],
   D:['study','garden','cafe','beach','dessert','library','cabin','surf','mushroomstudy','sunnypet','cattreehouse']};
-const KUJI_PRICE=800,KUJI_PRICE2=800,KUJI_SELL0=100,KUJI_SELL2=400,CARD_PRICE=100;   // v2.90：一番賞一抽 🪙800，重複的賣 🪙400
-const kujiSell=p=>(p||kujiPrice())>=KUJI_PRICE2?KUJI_SELL2:KUJI_SELL0;   // v2.71：🪙1200 的箱子，重複的賣 🪙400
-const kujiPrice=()=>+(DB.kuji&&DB.kuji.price)||KUJI_PRICE;   // v2.71：一番賞不下架了，抽完開新箱，新箱一抽 🪙1200（價錢跟著箱子，小島說了算）
+   // v2.90：一番賞一抽 🪙800，重複的賣 🪙400
+   // v2.71：🪙1200 的箱子，重複的賣 🪙400
+   // v2.71：一番賞不下架了，抽完開新箱，新箱一抽 🪙1200（價錢跟著箱子，小島說了算）
 const KG={A:{n:'A 賞',img:'assets/badge_a.webp'},B:{n:'B 賞',img:'assets/badge_b.webp'},C:{n:'C 賞',img:'assets/badge_c.webp'},D:{n:'D 賞',img:'assets/badge_d.webp'},L:{n:'最後賞',img:'assets/badge_last.webp'}};
 const KUJI_IMGS=['assets/kuji_booth.webp','assets/kuji_closed.webp','assets/kuji_open.webp'].concat(Object.values(KG).map(x=>x.img));
-let kujiPre=false;function preloadKuji(){if(kujiPre)return;kujiPre=true;KUJI_IMGS.forEach(src=>{const i=new Image();i.src=src})}
+
 const cardById=id=>CARDS.find(c=>c.id===id)||(customRoom(id)?{id,name:customRoom(id).name,img:customRoom(id).img,r:'C'}:{id,name:id,img:roomImg(id),r:'N'});
 const rName=id=>(typeof F2SHOP!=='undefined'&&F2SHOP.find(x=>x.id===id)||{}).n||cardById(id).name.replace('（限定）','');
-function kujiBody(coins){preloadKuji();const k=DB.kuji,h=myHouse();
-  const top=`<div class="kbooth"><img src="assets/kuji_booth.webp" alt="毛很多一番賞"></div>
-  `;   // v2.22：卡包不能用金幣買了，只能用抽卡券抽
-  if(k&&k.closed)return top+'<div class="locked">🎊 房間一番賞已經圓滿下架囉！<br><small>謝謝大家的支持，卡包可以用抽卡券抽</small></div>';
-  if(!k||!Array.isArray(k.items))return top+'<div class="locked">房間一番賞準備中，等一下再來看看</div>';
-  const left=k.items.filter(x=>!x.t).length;
-  return top+`<div class="kopt hot"><div class="kot"><b>🏠 房間一番賞</b><small>全島共用一箱・第 ${k.no} 箱・剩 <em class="kleft">${left}</em> / ${k.items.length} 張</small></div><button data-kuji ${coins>=kujiPrice()&&h?'':'disabled'}>🪙 ${kujiPrice()}</button></div>
-  <div class="kboard">${['A','B','C','D'].map(g=>{const L=k.items.filter(x=>x.g===g);return `<div class="krow"><img src="${KG[g].img}" alt="${KG[g].n}"><div class="krooms">${L.map(x=>`<span class="${x.t?'gone':''}">${cardById(x.room).r==='H'?'隱藏版':esc(rName(x.room))}</span>`).join('')}</div><em>${L.filter(x=>!x.t).length}/${L.length}</em></div>`}).join('')}
-    <div class="krow"><img src="${KG.L.img}" alt="最後賞"><div class="krooms"><span>抽到最後一張的人，再送 1 次卡牌</span></div></div></div>
-  ${(k.log||[]).length?`<div class="sec"><h4>🎊 最近抽到</h4>${k.log.slice().reverse().slice(0,5).map(l=>`<div class="frow"><span>${esc(l.nick)} 抽到 ${KG[l.g]?KG[l.g].n:''}「${esc(rName(l.room))}」${l.last?' 🏁':''}</span><span class="ago">${ago(+l.at)}</span></div>`).join('')}</div>`:''}
-  <div class="hint">${h?`抽到已經有的房間，可以送給還沒有的家、賣掉換 ${kujiSell()} 金幣，或放棄`:'有家之後才能抽喔'}${kujiPrice()<KUJI_PRICE2?`<br>⚠️ 這箱抽完就漲價囉，下一箱開始一抽 🪙${KUJI_PRICE2}`:''}</div>`}
-function kujiBind(S){
-  const c=S.querySelector('[data-card]');if(c)c.onclick=()=>{const h=myHouse(),g=DB.game;if(!h||(g.coins||0)<CARD_PRICE)return;
-    const go=()=>{g.coins-=CARD_PRICE;sfx('coin');save();updHud();closeModal();openPack({free:1,ok:1})};
-    if(CARDS.filter(x=>x.r!=='H').every(x=>owned(h.id).has(x.id)))return packNotice(go);go()};
-  const k=S.querySelector('[data-kuji]');if(k)k.onclick=()=>kujiDraw();
-}
-function kujiDraw(ok){
-  const h=myHouse(),g=DB.game;if(!h)return toast('有家之後才能抽一番賞');if(DB.kuji&&DB.kuji.closed)return toast('一番賞已經下架了 🙏');const kp=kujiPrice();if((g.coins||0)<kp)return toast('金幣不夠喔');
-  if(!ok&&CARDS.every(c=>owned(h.id).has(c.id))){openModal(`<div style="text-align:center"><img src="${KG.A.img}" alt="" style="width:80px"><h3>房間都收集完了！</h3><p class="lead">一番賞抽到的都會是重複的房間，可以送給還沒有的家，或賣掉換 ${kujiSell()} 金幣</p></div><div class="row2"><button data-close>先不要</button><button class="primary" id="kgo">還是要抽</button></div>`);$('#kgo').onclick=()=>{closeModal();kujiDraw(1)};return}
-  g.coins-=kp;sfx('coin');save();updHud();closeModal();preloadKuji();
-  const ov=document.createElement('div');ov.className='gacha kujiov';
-  ov.innerHTML=`<div class="rays" id="rays"></div><div class="hint2" id="kh">點籤紙撕開</div><div class="kstage" id="kst"><img class="ktc" id="ktc" src="assets/kuji_closed.webp" alt="籤紙"></div><div class="gbtns" id="kb"></div>`;
-  document.body.appendChild(ov);
-  let res=null,err=null,anim=false,shown=false;
-  call('kujiDraw',Object.assign(cred(),{kpool:KUJI_POOL,pay:kp}),true).then(r=>{res=r;if(r&&r.kuji)DB.kuji=r.kuji;show()}).catch(e=>{err=e;show()});
-  ov.querySelector('#ktc').onclick=()=>{if(anim)return;anim=true;sfx('flip');ov.querySelector('#ktc').classList.add('tear');ov.querySelector('#kh').textContent='';
-    setTimeout(()=>{anim=2;if(!res&&!err)ov.querySelector('#kh').textContent='籤紙打開中…';show()},700)};
-  function show(){if(shown||anim!==2||(!res&&!err))return;shown=true;
-    if(err||!res||!res.room){g.coins+=kp;save();updHud();ov.remove();return toast((err&&err.message)||'抽籤失敗，金幣退回給你了')}
-    const c=cardById(res.room),gi=KG[res.g]||KG.D;
-    if(!res.dup){const own=owned(h.id);own.add(res.room);DB.owned[h.id]=[...own]}
-    ov.querySelector('#kst').innerHTML=`<img class="kbadge" src="${gi.img}" alt="${gi.n}"><div class="kopen"><img class="kt" src="assets/kuji_open.webp" alt=""><div class="kl"><img src="${c.img}" alt=""></div><div class="kr"><b>${gi.n}</b><span>${esc(rName(res.room))}</span><small>${res.dup?'你已經有這間了':'新房間！'}</small></div></div>${res.last?`<div class="klast"><img src="${KG.L.img}" alt="">最後賞！再送你 1 次卡牌</div>`:''}`;
-    const kh=ov.querySelector('#kh');kh.textContent=res.g==='A'?'✨ A 賞！ ✨':res.dup?'抽到重複的房間了':'抽到新房間！';
-    if(res.g==='A'||res.g==='B'){ov.querySelector('#rays').classList.add('on');burst(ov,res.g==='A'?28:14);if(res.g==='A')setTimeout(()=>sfx('ssr'),200)}else sfx('levelup');
-    if(ONLINE){if(res.g==='A')feedPush(`🎉 ${DB.me.nick} 抽中一番賞 A 賞！`);if(res.last)feedPush(`🏁 ${DB.me.nick} 抽到第 ${res.no} 箱最後一張，拿到最後賞！`)}
-    buttons()}
-  function finish(){ov.remove();if(res&&res.last)setTimeout(()=>openPack({free:1}),250);else shopSheet('kuji')}
-  function buttons(){const kb=ov.querySelector('#kb');kb.classList.add('on');
-    if(!res.dup){kb.innerHTML=`<button id="kuse" class="primary">換上這間</button><button id="kok">收進收藏</button>`;
-      kb.querySelector('#kok').onclick=finish;
-      kb.querySelector('#kuse').onclick=()=>{const old=h.room;h.room=res.room;ov.remove();toast(`已經換成「${rName(res.room)}」🏠`);openHome(h.id);if(res.last)setTimeout(()=>openPack({free:1}),400);
-        call('updateHouse',Object.assign(cred(),{patch:{room:res.room}}),true).catch(e=>{h.room=old;toast(e.message)})};return}
-    kb.innerHTML=`<button id="kgive" class="primary">🎁 送人</button><button id="ksell">🪙 賣掉 +${kujiSell(kp)}</button><button id="kdrop">放棄</button>`;
-    kb.querySelector('#ksell').onclick=()=>{g.coins=(g.coins||0)+kujiSell(kp);save();updHud();toast(`賣掉了，拿回 ${kujiSell(kp)} 金幣 🪙`);finish()};
-    kb.querySelector('#kdrop').onclick=()=>{if(!armBtn(kb.querySelector('#kdrop'),'確定放棄？'))return;finish()};
-    kb.querySelector('#kgive').onclick=()=>{const L=DB.houses.filter(x=>x.id!==h.id&&!isSpecialH(x)&&!owned(x.id).has(res.room));
-      if(!L.length)return toast('島上每一家都已經有這間了，賣掉吧');
-      kb.innerHTML=`<div class="kgive"><p>送給哪一家？（只會列出還沒有這間的家）</p>${L.map(x=>`<button data-to="${x.id}">🏠 ${esc(x.name)}</button>`).join('')}</div><button id="kback">返回</button>`;
-      kb.querySelector('#kback').onclick=buttons;
-      kb.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>{const to=house(b.dataset.to);const o=owned(to.id);o.add(res.room);DB.owned[to.id]=[...o];
-        toast(`送給「${to.name}」了 🎁 他們會收到通知`);if(ONLINE)feedPush(`🎁 ${DB.me.nick} 送給 ${to.name} 一間「${rName(res.room)}」`);
-        call('kujiGiftRoom',{playerId:DB.me.id,toHouseId:to.id,room:res.room,name:rName(res.room),kpool:KUJI_POOL},true).catch(e=>toast('沒送成功：'+e.message));finish()})};
-  }
-}
+
+
+
 // ---------- 餵零食 ----------
 function treatPicker(r,p){
   if(!needMe())return;const L=bagList('treat');
@@ -6178,7 +6031,7 @@ async function shopBuyBg(x,pr,nm,clr){let err=null;
   if(clr){const s=house(SHOP_ID),it=s&&(s.clr||[]).find(y=>y.id===x.id);if(it&&/買走/.test(err.message))it.sold=1;else if(it)it.sold=0;if($('#clrsh'))clrSheet()}
   if($('#sheet')&&/毛二街/.test(($('#sheet h3')||{}).textContent||''))keepScroll(()=>tradeSheet());if(ONLINE)sync(true)}
 // ---------- v2.81：出清籃（二手架擠下來的貨，每天換一批 6 樣，二手價的 1/4；後端 v72） ----------
-const CLR_POS={x:646,y:1150,w:108};   // v6.49：出清區，櫃檯跟展示櫃同寬（254）
+   // v6.49：出清區，櫃檯跟展示櫃同寬（254）
 const clrList=s=>(s&&Array.isArray(s.clr)?s.clr:[]).filter(x=>x&&(x.t==='acc'?ACC[x.item]:x.t==='cab'?SHOW_CABS[x.item]:x.t==='w'?wDef(x.item):ITEMS[x.item]));
 const clrPrice=x=>Math.max(1,Math.round(shopPrice(x.t,x.item)/4));
 function clrSheet(){if(!needMe())return;const s=house(SHOP_ID);if(!s)return toast('毛二街還在裝潢中');const g=DB.game,coins=g.coins||0,mh=myHouse(),own=mh?accOwn(mh.id):new Set(),L=clrList(s);
@@ -6428,12 +6281,8 @@ function starSheet(){const E=starEv();if(!E)return;const s=starToday(),n=s.n;sfx
     ${sbIcons(n)}<p class="lead"><b>${n} / ${STAR_GOAL}</b>${n>=STAR_GOAL?'・集滿了！快去大家家裡找毛球':''}</p><p class="lead" style="font-size:12px">活動還剩 ${starLeft()}・完成可以拿到 🪙${STAR_COINS}＋限定房「星星探險屋」</p></div>
     <div class="row2"><button data-close class="primary">去找找看</button></div>`)}
 // ---------- 👑 島主：開始／結束活動 ----------
-function adminStarSec(d){const S=d.star||DB.star,E=S&&+S.start?{start:+S.start,end:+S.end||+S.start+14*864e5}:null,now=Date.now();
-  const st=!E?'還沒開始':now<E.end?`進行中・還剩 ${starLeft()}（${new Date(E.start).toLocaleDateString('zh-TW')} 開始）`:'已經結束';
-  return `<div class="sec adm"><h4>⭐ 星寶活動<span>${st}</span></h4><p class="lead">按「開始」後兩週，星寶和毛球會出現在大家家裡；兩週到就自動消失</p>
-    <div class="row2"><button id="astar1" class="primary">${E&&now<E.end?'重新開始（從現在算兩週）':'現在開始（兩週）'}</button>${E&&now<E.end?'<button id="astar0" class="danger">提早結束</button>':''}</div></div>`}
-function adminStarBind(){const go=async(on,b)=>{if(!armBtn(b,on?'確定開始？':'確定結束？'))return;try{const r=await adminCall('adminStar',{on:on?1:0});DB.star=r;updStarBtn();toast(on?'⭐ 星寶活動開始了！':'星寶活動結束了');adminSheet()}catch(e){toast(e.message)}};
-  if($('#astar1'))$('#astar1').onclick=e=>go(1,e.currentTarget);if($('#astar0'))$('#astar0').onclick=e=>go(0,e.currentTarget)}
+
+
 
 // ================= 🏛️ 島民中心（v1.65） =================
 // 小島右下（第 16 塊地）。裡面：背景＋櫃檯＋工讀生（預設 Amy，島主可改，最多 3 位）；軟木板貼島主公告
@@ -6522,7 +6371,7 @@ const plotCost=n=>n<6?500:n<8?2000:3000;   // v3.57：第 5、6 格 500，7、8 
 const EXPN={floor2:'民宿',farm:'農田',show:'展示間',renew:'都更・外牆整修',inn2:'第二間民宿',show2:'第二間展示間',show3:'第三間展示間'};
 const exp2N=h=>(h&&+h.inn2?1:0)+(h&&h.show&&typeof h.show==='object'&&h.show.b?1:0);
 const SHOW3_COST=9000;const expCostOf=(k,h)=>k==='show3'?SHOW3_COST:k==='show'?SHOW_COST:k==='renew'?RENEW_COST:(k==='inn2'||k==='show2')?[3000,6000][Math.min(1,exp2N(h||myHouse()))]:EXP_COST;   // v3.10：第二間，第 1 次加蓋 3000、第 2 次 6000
-const RENEW_COST=500,RENEW_LV=7,RENEW_DAYS=30;
+const RENEW_COST=500;
 const CROP={tomato:{n:'小番茄',seed:'seed_tomato',item:'c_tomato'},pumpkin:{n:'南瓜',seed:'seed_pumpkin',item:'c_pumpkin'},apple:{n:'金蘋果',seed:'seed_apple',item:'c_apple'},blueberry:{n:'藍莓',seed:'seed_blueberry',item:'c_blueberry'},corn:{n:'玉米',seed:'seed_corn',item:'c_corn'},swpot:{n:'地瓜',seed:'seed_swpot',item:'c_swpot'},watermelon:{n:'西瓜',seed:'seed_watermelon',item:'c_watermelon'},banana:{n:'香蕉',seed:'seed_banana',item:'c_banana'}};
 Object.assign(ITEMS,{
   seed_tomato:{name:'小番茄種子',emo:'🌱',kind:'seed',price:30,crop:'tomato'},     // v2.22：利潤 +50（長得快）
@@ -6564,7 +6413,7 @@ function up2(p){const h=house(p.houseId);if(!hasF2(h)||isHungry(p)||outAt(p.id))
 const FACS={center:{w:848,h:1264,care:1,fl:[90,758,1060,1215],ps:.8},shop:{w:1500,h:1024,wide:1,care:1,fl:[110,1742,990,1200],ps:.82},pshop:{w:848,h:1264,care:1,fl:[90,758,1060,1215],ps:.8},deco:{w:848,h:1264,care:1,fl:[90,758,1060,1215],ps:.8},arcade:{w:848,h:1264,care:0,fl:[90,758,960,1130],ps:.72}};
 const facHid=pl=>pl==='shop'?SHOP_ID:'fac_'+pl,facU=pl=>RH/FACS[pl].h,facPos=(pl,x,y)=>({left:(x/FACS[pl].w*100)+'%',top:(y/FACS[pl].h*100)+'%'});
 const isFacH=h=>!!(h&&(h.fac||isShopH(h)));
-let FACP=null,FDE=null,FACLAY_AT=0,FACT=0;   // FACP＝進公共區域前的地板範圍；FDE＝島主佈置中 {pl,list,sel,ch}
+let FACP=null,FDE=null,FACLAY_AT=0;   // FACP＝進公共區域前的地板範圍；FDE＝島主佈置中 {pl,list,sel,ch}
 function facV(pl){return [...document.querySelectorAll('.centerv.fac')].find(v=>v.dataset.fac===pl)}
 // 這個畫面現在看到的正中間（毛孩座標）
 function facMid(){const w=home&&home.fl&&home.fl.closest('.cwrap'),f=home&&home.fl;if(!w||!f||!f.clientWidth)return (FLOOR.x0+FLOOR.x1)/2;return clamp((w.scrollLeft+w.clientWidth/2)/f.clientWidth*HPW,FLOOR.x0+60,FLOOR.x1-60)}
@@ -6618,7 +6467,7 @@ function facFeed(){if(!needMe()||!home||!home.fac)return;const R=home.pets.filte
   toast(`你餵了 ${H.map(r=>pet(r.id).name).join('、')} 🍖`);earn('feed')}
 setInterval(()=>{if(home&&home.fac&&!document.hidden&&!FDE&&$('#modal').classList.contains('hidden'))facSync()},60000);
 // ---- 右側選單、下方列（跟去島民家同一排按鈕、同樣高低大小；CSS 一起用 #homewrap 那幾條）----
-function facUI(v,pl,btns){v.classList.add('fac');v.dataset.fac=pl;document.querySelectorAll('#ctools').forEach(x=>x.remove());
+function facUI(v,pl,btns){if(window.MH)MH.close();v.classList.add('fac');v.dataset.fac=pl;document.querySelectorAll('#ctools').forEach(x=>x.remove());
   if(!v.querySelector('.cam')){const c=v.querySelector('.cpad'),b=document.createElement('button');b.className='pill cam';b.setAttribute('aria-label','拍照');b.textContent='📷';b.onclick=takePhoto;c?c.replaceWith(b):v.querySelector('.chead').appendChild(b)}
   const ct=document.createElement('div');ct.className='famtools ctools';ct.id='ctools';
   btns.filter(Boolean).forEach(([k,id,html,fn])=>{const b=document.createElement('button');b.className='act '+k;b.id=id;b.innerHTML=html;b.onclick=e=>{e.stopPropagation();fn()};ct.appendChild(b)});
@@ -6711,7 +6560,7 @@ function npcSheet(pl){if(!adminPw())return;const L=npcList(pl),ct=pl==='center';
   <div class="row2">${ct&&L.length<CENTER_STAFF_MAX?'<button id="npadd">＋ 新增</button>':''}<button data-close class="primary">關閉</button></div>`);
   const S=$('#sheet');S.querySelectorAll('[data-np]').forEach(b=>b.onclick=()=>npcForm(pl,+b.dataset.np));S.querySelectorAll('[data-nx]').forEach(b=>b.onclick=async e=>{if(!armBtn(e.currentTarget,'確定移除？'))return;if(await npcSave(pl,L.filter((x,j)=>j!==+b.dataset.nx)))npcSheet(pl)});if($('#npadd'))$('#npadd').onclick=()=>npcForm(pl,-1)}
 async function npcSave(pl,L){if(DB.facStaff===undefined&&ONLINE){toast('要先更新後端 v132 才能改員工');return false}try{const r=await adminCall('facStaff',{place:pl,staff:L.map(s=>({id:s.id,name:s.name,img:s.img,img2:s.raw2||s.img2,about:s.about}))});DB.facStaff=r.facStaff;npcRedraw(pl);toast('員工存好了');return true}catch(e){toast(e.message);return false}}
-const PROMPT_NPC='可愛的 3D 黏土風 Q 版店員角色，［寫你想要的樣子，例如：穿黃色背心、掛名牌的小豬］，全身從頭到腳都入鏡、正面站立、頭大身體小，直式 1:2。請直接在真正透明背景上生成創作，輸出 PNG（RGBA／Alpha）。背景必須完全透明，不得使用白底、色底、黑底、棋盤格或綠幕，不得先畫底色再去背。不得有背景色暈染陰影或髒邊。不要地板、不要文字';
+
 function npcForm(pl,i){const L=npcList(pl).map(x=>Object.assign({},x)),isNew=i<0,D0=pl==='center'?CENTER_STAFF0[0]:NPC0[pl][i],st=isNew?{id:'c'+uid().slice(0,6),name:'',img:D0.img,img2:D0.img2,about:''}:L[i];
   const pv=(k,t)=>`<div class="photo" style="margin-top:8px"><div class="pv check" id="npp${k}"><img src="${esc(k===1?st.img:st.img2||st.img)}" alt=""></div><div class="info" id="npi${k}">${t}<div class="btns"><label>⬆️ 上傳<input type="file" accept="image/*" id="npf${k}" hidden></label></div></div></div>`;
   openModal(`<h3>${isNew?'＋ 新增員工':'✏️ 編輯 '+esc(st.name)}</h3>${fld('npn','名字',`<input id="npn" maxlength="8" value="${esc(st.name)}">`)}
@@ -7693,10 +7542,10 @@ const ARC_POS={x:640,y:1300},ARC_SC=1.25,TOK_P=[[1,10],[10,100],[30,270]];
 function arcCoin(n){const g=DB.game;if((g.coins||0)<n){toast(`金幣不夠，要 🪙${n}`);return false}g.coins-=n;save();updTix&&updTix();return true}
 function arcG(){const g=DB.game;if(!g.arc||typeof g.arc!=='object')g.arc={tok:0,tkt:0};const a=g.arc;a.tok=+a.tok||0;a.tkt=+a.tkt||0;a.paid=a.paid==null?a.tok*10:Math.max(0,+a.paid||0);if(!a.tok)a.paid=0;delete a.pn;return a}
 // v2.68：代幣記著實際花了多少金幣買的（30 枚包一枚只要 🪙9；推金幣推出來的代幣是免費的），推金幣的「賺」照實際花的錢算
-function arcTokCost(n){const a=arcG();return a.tok>0?Math.round(a.paid*Math.min(n,a.tok)/a.tok):0}
+
 const tokIcon='<img class="mic" src="assets/token.webp?v=3" alt="" style="width:1.3em;height:1.3em;vertical-align:-.3em">';
 // 娃娃機裡的公仔：上架系列的普通款
-function arcPool(){const L=[];bbOn().forEach(S=>S.t.forEach(i=>{const id=bbId(S.id,i);if(ITEMS[id])L.push(id)}));return L}
+
 function openArcade(){if(!needMe())return;sfx&&sfx('tap');{const a=arcG();if(a.tkt>0){const n=a.tkt;a.tkt=0;grant(0,n);save();updTix&&updTix();setTimeout(()=>toast(`🎟️ 票券取消了，你的 ${n} 張票券換成 🪙${n}`),500)}arcTokBack()}const v=sceneOpen('arcv','玩個毛','🎪 遊樂場','assets/arcade_room2.webp','← 小島');ARCED=null;renderArcade()}
 // v8.15：玩個毛機台（島主可以「佈置」：拖曳移動、放大縮小，存 roompos arcm_<代號>＝[x,y,寬,0]，不用改後端）
 const ARCM=[['catch','arc_catch',424,876,148,'毛起來吃',()=>catchGame()],['pinball','arc_pinball',198,876,148,'彈珠台',()=>pinballGame()],['dance','arc_dance',650,876,158,'舞池尋寶',()=>danceOpen()],['tidy','tidy_machine',158,1196,156,'整貨王',()=>tmGame()],['mole','arc_mole',424,1199,166,'打地鼠',()=>moleGame()],['pusher','arc_pusher',690,1196,138,'推金幣',()=>pusherGame()]];
@@ -7733,7 +7582,7 @@ function arcBuy(){const g=DB.game,a=arcG();openModal(`<h3>${tokIcon} 買代幣</
   $('#sheet').querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{const [n,c]=TOK_P[+b.dataset.tk];if((g.coins||0)<c)return toast(`金幣不夠，要 🪙${c}`);g.coins-=c;a.tok+=n;a.paid+=c;save();updTix&&updTix();sfx('coin');toast(`買了 ${n} 枚代幣！`);renderArcade();document.querySelectorAll('.arcov .atk').forEach(e=>e.textContent=a.tok);if(document.querySelector('.arcov'))closeModal();else arcBuy()})}
 // v6.95：推金幣改成直接用金幣玩，代幣取消：手上的代幣一枚換 🪙10
 function arcTokBack(){const a=arcG();if(a.tok>0){const n=a.tok,c=n*10;a.tok=0;a.paid=0;grant(0,c);save();updTix&&updTix();setTimeout(()=>toast(`代幣取消了，你的 ${n} 枚代幣換成 🪙${c}`),600)}}
-function arcPay(n){n=n||1;const a=arcG();if(a.tok<n){arcBuy();toast(`代幣不夠，要 ${n} 枚`);return false}const k=arcTokCost(n);a.tok-=n;a.paid=a.tok?Math.max(0,a.paid-k):0;arcPay.cost=k;save();renderArcade();return true}
+
 // v8.21 胖圓字：popT＝網頁上的字（白字長胖＋圓圓彩色外框 --cs），popC＝畫布上的字；popLoad 先把會用到的字載好（畫布要先載才畫得出來）
 const popT=t=>`<i class="pop" data-t="${t}">${t}</i>`,POPF='"MH Pop","Huninn",sans-serif';
 function popC(c,t,x,y,fs,col,fill){c.font=`700 ${fs}px ${POPF}`;c.lineJoin=c.lineCap='round';c.strokeStyle=col;c.lineWidth=fs*.36;c.strokeText(t,x,y);c.strokeStyle=c.fillStyle=fill||'#fff';c.lineWidth=fs*.06;c.strokeText(t,x,y);c.fillText(t,x,y)}
@@ -7747,91 +7596,14 @@ function arcAV(ov){ov.querySelectorAll('.aav.sndb').forEach(b=>b.onclick=e=>{e.s
   ov.querySelectorAll('.aav.musb').forEach(b=>b.onclick=e=>{e.stopPropagation();musOn=!musOn;bgmUnlocked=true;avSave('mus',musOn);updMusBtns();ov.querySelectorAll('.tmmu').forEach(x=>x._r&&x._r())});updSndBtns();updMusBtns()}
 // ================= 🎯 珠珠台（v2.93）：珠珠一路撞釘子往下掉，掉進洞吐珠珠；可以選倍數；珠珠 1 顆 = 🪙1，隨時換回金幣 =================
 // 珠珠台物理核心（遊戲和模擬共用）
-function ppMake(P){
-  const W=360,H=560,R=5.5,PR=3.2,G=900;
-  const pins=[];
-  // 釘子：交錯排列，中間留出風車通道
-  for(let r=0;r<13;r++){const y=120+r*28,off=r%2?0:17;for(let x=36+off;x<=W-36;x+=34){
-    if(r>=9&&Math.abs(x-W/2)<26)continue;   // 開花洞上方留空
-    pins.push({x,y})}}
-  // 開花洞旁邊的導引釘
-  pins.push({x:W/2-22,y:418},{x:W/2+22,y:418},{x:W/2-9,y:484},{x:W/2+9,y:484});   // 大放送洞上方兩根擋釘
-  // 洞：x0..x1 在 y 那條線上接住
-  const pockets=[
-    {k:'side',x0:60-P.sw,x1:60+P.sw,y:300,pay:P.side},
-    {k:'side',x0:W-60-P.sw,x1:W-60+P.sw,y:300,pay:P.side},
-    {k:'tulip',x0:W/2-P.tw,x1:W/2+P.tw,y:440,pay:P.tulip},
-    {k:'low',x0:85-P.lw,x1:85+P.lw,y:476,pay:P.low},
-    {k:'low',x0:W-85-P.lw,x1:W-85+P.lw,y:476,pay:P.low},
-    {k:'jack',x0:W/2-P.jw,x1:W/2+P.jw,y:500,pay:0},
-  ];
-  return {W,H,R,PR,G,pins,pockets};
-}
+
 // 一顆珠：power 0..1 → 從頂部哪裡落下；回傳 {k,pay}
-function ppStep(M,b,dt,st){
-  b.vy+=M.G*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
-  if(b.x<M.R+8){b.x=M.R+8;b.vx=Math.abs(b.vx)*.6}
-  if(b.x>M.W-M.R-8){b.x=M.W-M.R-8;b.vx=-Math.abs(b.vx)*.6}
-  for(const p of M.pins){const dx=b.x-p.x,dy=b.y-p.y,d2=dx*dx+dy*dy,rr=M.R+M.PR;if(d2<rr*rr&&d2>0.01){const d=Math.sqrt(d2),nx=dx/d,ny=dy/d;b.x=p.x+nx*rr;b.y=p.y+ny*rr;
-    const vn=b.vx*nx+b.vy*ny;if(vn<0){b.vx-=1.55*vn*nx;b.vy-=1.55*vn*ny;b.vx+=(Math.random()-.5)*40}}}
-  const open=st&&st.tulipOpen>0,fever=st&&st.fever>0;
-  // v2.95：碰到畫出來的洞（含珠子半徑）就算進洞，看起來進了就一定有分
-  for(const q of M.pockets){const w=q.k==='tulip'&&open?14:0,j=q.k==='jack',x0=j?q.x0-3:q.x0-w-M.R*.5,x1=j?q.x1+3:q.x1+w+M.R*.5,y0=j?q.y-2:q.y-2-M.R*.6,y1=j?q.y+10:q.y+14;
-    if(b.x>x0&&b.x<x1&&b.y>y0&&b.y<y1)return q}
-  b.py=b.y;
-  if(b.y>M.H-20)return {k:'out',pay:0};
-  return null}
-function ppLaunch(M,power){const x=40+power*(M.W-80)+(Math.random()-.5)*24;return {x,y:60,vx:(Math.random()-.5)*60,vy:40,py:60}}
-const PP_P={sw:5,lw:4,side:2,tulip:3,low:2,tw:4,jw:1,jack:20,fx:1,fn:10,topen:3};   // 模擬過：瞄最好的地方長期拿回約 97%
-const PP_BUY=[100,300,1000],PP_BETS=[1,2,5,10];
-const ppG=()=>{const a=arcG();a.pb=Math.max(0,Math.floor(+a.pb||0));return a};
-function ppGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/icon_pinball.webp?v=622" alt="">珠珠台');const M=ppMake(PP_P);const {box,cv,ctx}=arcCanvas(ov,M.W,M.H,'ppcv');
-  const ui=document.createElement('div');ui.className='ppui';ov.appendChild(ui);
-  let bet=1,power=.45,firing=false,auto=false,balls=[],st={tulipOpen:0,fever:0},net=0,lastShot=0,flash=[],raf=0,feverMsg=0;
-  const A=ppG(),save2=()=>{save();upd()};
-  ui.innerHTML=`<div class="pprow"><span class="ppcnt"><i class="ppb"></i><b id="ppn">0</b> 顆</span><span class="ppnet" id="ppnet"></span><button id="ppbuy">買珠珠</button><button id="ppex">換金幣</button></div>
-    <div class="pprow"><span class="pplab">力道</span><input type="range" id="pppow" min="0" max="100" value="45"></div>
-    <div class="pprow ppbets">${PP_BETS.map(b=>`<button data-bet="${b}" class="${b===1?'on':''}">×${b}</button>`).join('')}</div>
-    <div class="pprow"><button id="ppfire" class="ppfire">按住發射</button><button id="ppauto" class="ppauto">自動</button></div>
-    <div class="pphint">每打一顆扣 ${'1'} 顆珠珠（×倍數），掉進洞吐回珠珠（也×倍數）・中間星星洞是大放送</div>`;
-  const q=s=>ui.querySelector(s),refresh=()=>{q('#ppn').textContent=A.pb.toLocaleString();const e=q('#ppnet');e.textContent=net?`這次${net>0?'贏':'輸'} ${Math.abs(net)} 顆`:'';e.className='ppnet '+(net>0?'up':net<0?'dn':'');
-    q('.pphint').textContent=`每打一顆扣 ${bet} 顆珠珠，掉進洞吐回的也是 ×${bet}・中間星星洞是大放送`};refresh();
-  q('#pppow').oninput=e=>power=+e.target.value/100;
-  ui.querySelectorAll('[data-bet]').forEach(b=>b.onclick=()=>{bet=+b.dataset.bet;ui.querySelectorAll('[data-bet]').forEach(x=>x.classList.toggle('on',x===b));refresh()});
-  const fb=q('#ppfire'),start=e=>{e.preventDefault();firing=true;fb.classList.add('on')},stop=()=>{firing=false;fb.classList.remove('on')};
-  fb.addEventListener('pointerdown',start);['pointerup','pointerleave','pointercancel'].forEach(t=>fb.addEventListener(t,stop));
-  q('#ppauto').onclick=()=>{auto=!auto;q('#ppauto').classList.toggle('on',auto);q('#ppauto').textContent=auto?'停止':'自動'};
-  q('#ppbuy').onclick=()=>{const g=DB.game;openModal(`<h3>買珠珠</h3><p class="lead">1 顆珠珠 = 🪙1・你有 🪙${(g.coins||0).toLocaleString()}</p><div class="xcpl">${PP_BUY.map(n=>`<button data-pn="${n}" ${(g.coins||0)>=n?'':'disabled'}>珠珠 ×${n}<small style="color:var(--soft)">　🪙${n}</small></button>`).join('')}</div><div class="row2"><button data-close>關閉</button></div>`);
-    $('#sheet').querySelectorAll('[data-pn]').forEach(b=>b.onclick=()=>{const n=+b.dataset.pn;if((g.coins||0)<n)return toast('金幣不夠');g.coins-=n;A.pb+=n;save2();updTix&&updTix();sfx('coin');closeModal();refresh();toast(`買了 ${n} 顆珠珠`)})};
-  q('#ppex').onclick=()=>{if(!A.pb)return toast('沒有珠珠可以換');openModal(`<h3>珠珠換金幣</h3><p class="lead">你有 ${A.pb.toLocaleString()} 顆珠珠・1 顆 = 🪙1</p><div class="row2"><button data-close>先不要</button><button class="primary" id="ppexok">全部換成 🪙${A.pb.toLocaleString()}</button></div>`);
-    $('#ppexok').onclick=()=>{const n=A.pb;if(!n||balls.length)return toast(balls.length?'等珠珠都掉完再換':'沒有珠珠');A.pb=0;grant(0,n);save2();updTix&&updTix();sfx('levelup');closeModal();refresh();toast(`換到 🪙${n.toLocaleString()}！`)}};
-  const shoot=()=>{if(A.pb<bet){firing=false;auto=false;fb.classList.remove('on');q('#ppauto').classList.remove('on');q('#ppauto').textContent='自動';toast('珠珠不夠了，按「買珠珠」');return}
-    A.pb-=bet;net-=bet;const b=ppLaunch(M,power);b.bet=bet;b.t=0;balls.push(b);refresh()};
-  const land=(b,qk)=>{let pay=qk.pay;if(st.fever>0&&qk.k!=='out'){pay+=PP_P.fx}if(qk.k==='tulip')st.tulipOpen=PP_P.topen;else if(st.tulipOpen>0&&qk.k!=='out')st.tulipOpen--;
-    if(qk.k==='jack'){pay+=PP_P.jack;st.fever=PP_P.fn;feverMsg=performance.now();sfx('levelup');arcFloat(box,'大放送！',1);if(ONLINE)feedPush(`🎯 ${DB.me.nick} 在珠珠台打中大放送！`)}
-    if(st.fever>0&&qk.k!=='jack')st.fever--;
-    const w=pay*b.bet;if(w){A.pb+=w;net+=w;flash.push({x:b.x,y:b.y,t:0,w});sfx('coin');refresh()}};
-  let last=performance.now(),saveT=0;
-  const loop=now=>{if(!ov.isConnected){cancelAnimationFrame(raf);save();return}const dt=Math.min(.05,(now-last)/1000);last=now;
-    if((firing||auto)&&now-lastShot>260&&balls.length<30){lastShot=now;shoot()}
-    const sub=4,h=dt/sub;for(let s=0;s<sub;s++)balls=balls.filter(b=>{b.t+=h;const r=ppStep(M,b,h,st);if(r){land(b,r);return false}if(b.t>8)return false;return true});
-    if(now-saveT>3000){saveT=now;save();upd()}
-    draw(now);raf=requestAnimationFrame(loop)};
-  const draw=now=>{const c=ctx,W=M.W,H=M.H;c.clearRect(0,0,W,H);
-    const gr=c.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#ffd9ec');gr.addColorStop(1,'#e9d6ff');c.fillStyle=gr;rrect(c,0,0,W,H,26);c.fill();
-    c.strokeStyle='#ff8fb8';c.lineWidth=8;rrect(c,4,4,W-8,H-8,24);c.stroke();
-    c.fillStyle='rgba(255,255,255,.55)';rrect(c,40,48,W-80,22,11);c.fill();c.fillStyle='#ff5f9a';const ax=40+power*(W-80);c.beginPath();c.arc(ax,59,8,0,7);c.fill();
-    c.fillStyle='#c9a227';M.pins.forEach(p=>{c.beginPath();c.arc(p.x,p.y,M.PR,0,7);c.fill()});
-    c.fillStyle='#fff6c2';M.pins.forEach(p=>{c.beginPath();c.arc(p.x-1,p.y-1,1.2,0,7);c.fill()});
-    M.pockets.forEach(qp=>{const open=qp.k==='tulip'&&st.tulipOpen>0,w=open?14:0,x0=qp.x0-w,x1=qp.x1+w,cx=(x0+x1)/2;
-      if(qp.k==='jack'){c.save();c.translate(cx,qp.y+4);c.fillStyle=st.fever>0?'#ffd23f':'#ff5f9a';c.beginPath();for(let i=0;i<10;i++){const r=i%2?3.5:8,a=-Math.PI/2+i*Math.PI/5;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.closePath();c.fill();c.restore();c.fillStyle='#7a2a5a';c.font='bold 10px sans-serif';c.textAlign='center';c.fillText('大放送',cx,qp.y+24);return}
-      c.fillStyle=qp.k==='tulip'?(open?'#ff5f9a':'#ff9cc4'):qp.k==='side'?'#7fc8ff':'#9be3b5';rrect(c,x0-M.R*.5,qp.y-2,x1-x0+M.R,16,6);c.fill();
-      if(qp.k==='tulip'){c.fillStyle='#ff5f9a';c.beginPath();c.ellipse(x0-6-(open?6:0),qp.y-6,6,11,open?-.8:-.2,0,7);c.ellipse(x1+6+(open?6:0),qp.y-6,6,11,open?.8:.2,0,7);c.fill()}
-      c.fillStyle='#fff';c.font='bold 10px sans-serif';c.textAlign='center';c.fillText('+'+qp.pay*bet,cx,qp.y+11)});
-    balls.forEach(b=>{const g2=c.createRadialGradient(b.x-2,b.y-2,1,b.x,b.y,M.R);g2.addColorStop(0,'#ffffff');g2.addColorStop(1,'#9aa3b5');c.fillStyle=g2;c.beginPath();c.arc(b.x,b.y,M.R,0,7);c.fill()});
-    flash=flash.filter(f=>{f.t+=1/60;c.globalAlpha=Math.max(0,1-f.t);c.fillStyle='#ff3d7f';c.strokeStyle='#fff';c.lineWidth=3;c.font='bold 22px sans-serif';c.textAlign='center';c.strokeText('+'+f.w,f.x,f.y-f.t*40);c.fillText('+'+f.w,f.x,f.y-f.t*40);c.globalAlpha=1;return f.t<1});
-    if(st.fever>0){c.fillStyle='rgba(255,210,63,.92)';rrect(c,W/2-80,84,160,26,13);c.fill();c.fillStyle='#7a2a00';c.font='bold 14px sans-serif';c.textAlign='center';c.fillText(`大放送中！剩 ${st.fever} 顆`,W/2,102)}};
-  raf=requestAnimationFrame(loop)}
+
+
+   // 模擬過：瞄最好的地方長期拿回約 97%
+
+
+
 // ---------- 🧸 娃娃機 ----------
 // ================= v2.36 玩個毛：娃娃機、推金幣改成真的物理（自己操作、自己瞄準）=================
 // 共用：畫布機台（邏輯大小 W×H，依螢幕縮放；圖片先載好）
@@ -7839,78 +7611,12 @@ function arcCanvas(ov,W,H,cls){const box=document.createElement('div');box.class
   const cv=document.createElement('canvas');const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;box.appendChild(cv);ov.appendChild(box);
   const ctx=cv.getContext('2d');ctx.scale(dpr,dpr);const toXY=e=>{const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}};return {box,cv,ctx,toXY}}
 const arcImg={};function arcLoad(src){if(!arcImg[src]){const i=new Image();i.src=src;arcImg[src]=i}return arcImg[src]}
-function rrect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+
 function arcFloat(box,txt,big){const d=document.createElement('div');d.className='pshwin'+(big?' big':'');d.innerHTML=popT(txt);box.appendChild(d);setTimeout(()=>d.remove(),1100)}
 
 // ---------- 🧸 娃娃機：按住 ◀ ▶ 移動爪子，對準了按「夾！」；抓越準越牢，掉進左邊洞口才算 ----------
-const CLW={W:360,H:470,L:18,R:342,floor:430,chute:96,top:58,pr:31,cost:30,pity:300,sec:15};
-function clawGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/icon_claw.webp?v=622" alt="">娃娃機');const P=arcPool();if(!P.length){ov.remove();return toast('娃娃機還沒放公仔')}
-  const {box,ctx}=arcCanvas(ov,CLW.W,CLW.H,'clw');const C=CLW;
-  const msg=document.createElement('div');msg.className='arcmsg';const A0=arcG();A0.clw=+A0.clw||0;const pityTxt=()=>arcG().clw>=C.pity?'💪 保夾！下一次爪子超有力（還是要對準）':`保夾進度 🪙${arcG().clw}/${C.pity}`;msg.innerHTML='按住 ◀ ▶ 移動爪子，對準公仔按「夾！」<br><small>'+pityTxt()+'</small>';ov.appendChild(msg);
-  const pad=document.createElement('div');pad.className='clwpad';pad.innerHTML=`<button class="mv" data-d="-1">◀</button><button class="arcbig" id="clgo">夾！<small>🪙${C.cost}</small></button><button class="mv" data-d="1">▶</button>`;ov.appendChild(pad);
-  const go=pad.querySelector('#clgo');let hold=0;pad.querySelectorAll('.mv').forEach(b=>{const d=+b.dataset.d,on=e=>{e.preventDefault();hold=d;b.classList.add('on')},off=()=>{if(hold===d)hold=0;b.classList.remove('on')};
-    b.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,off))});
-  const kd=e=>{if(e.key==='ArrowLeft')hold=-1;else if(e.key==='ArrowRight')hold=1;else if(e.key===' '){e.preventDefault();go.click()}},ku=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight')hold=0};
-  document.addEventListener('keydown',kd);document.addEventListener('keyup',ku);
-  // 公仔：圓形物體，有重力、會互相堆疊
-  let pz=[];const spawn=()=>{const n=8;for(let k=0;k<n;k++){const id=P[Math.floor(Math.random()*P.length)];arcLoad(xcImg(id));
-      pz.push({id,x:C.chute+C.pr+10+Math.random()*(C.R-C.chute-2*C.pr-20),y:80+k*30-Math.random()*20,vx:(Math.random()-.5)*2,vy:0,r:C.pr*(.92+Math.random()*.16),rot:(Math.random()-.5)*.4,held:false,gone:false})}};spawn();
-  for(let i=0;i<240;i++)phys();   // 先讓公仔掉下來堆好
-  const cl={x:(C.chute+C.R)/2,y:C.top,open:1,st:'move',t:C.sec,hold:null,grip:0,sw:0,swv:0};let tLast=performance.now(),played=0;
-  function phys(){const g=.45;for(const p of pz){if(p.held||p.gone)continue;p.vy+=g;p.vx*=.985;p.vy*=.995;p.x+=p.vx;p.y+=p.vy;
-      if(p.x-p.r<C.L){p.x=C.L+p.r;p.vx*=-.3}if(p.x+p.r>C.R){p.x=C.R-p.r;p.vx*=-.3}
-      const inChute=p.x<C.chute;   // 左邊洞口：沒有地板，旁邊有一道矮牆
-      if(!inChute&&p.y+p.r>C.floor){p.y=C.floor-p.r;p.vy*=-.2;p.vx*=.8}
-      if(!inChute&&p.x-p.r<C.chute&&p.y+p.r>C.floor-64){p.x=C.chute+p.r;p.vx=Math.abs(p.vx)*.3}   // 矮牆擋住，公仔不會自己滾進洞
-      if(inChute&&p.y-p.r>C.floor+10)p.gone='win'}
-    for(let i=0;i<pz.length;i++)for(let j=i+1;j<pz.length;j++){const a=pz[i],b=pz[j];if(a.gone||b.gone)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01,m=a.r+b.r-2;
-      if(d<m){const o=(m-d)/2,nx=dx/d,ny=dy/d,fa=a.held?0:b.held?2:1,fb=b.held?0:a.held?2:1;a.x-=nx*o*fa;a.y-=ny*o*fa;b.x+=nx*o*fb;b.y+=ny*o*fb;
-        const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<0){const k=rv*.5;if(!a.held){a.vx+=k*nx;a.vy+=k*ny}if(!b.held){b.vx-=k*nx;b.vy-=k*ny}}}}}
-  const W2=ms=>new Promise(r=>setTimeout(r,ms));
-  const tw=(o,k,to,sp)=>new Promise(r=>{const f=()=>{const d=to-o[k];if(Math.abs(d)<=sp){o[k]=to;r()}else{o[k]+=Math.sign(d)*sp;requestAnimationFrame(f)}};f()});
-  async function grab(){if(cl.st!=='move')return;if(!arcCoin(C.cost))return;const AA=arcG();cl.strong=AA.clw>=C.pity;AA.clw=(+AA.clw||0)+C.cost;save();upd();played++;cl.st='busy';go.disabled=true;hold=0;msg.textContent=cl.strong?'💪 保夾中……':'……';sfx&&sfx('tap');
-    // 往下：碰到公仔頭頂或地板就停
-    await new Promise(r=>{const f=()=>{cl.y+=3.2;const tip=cl.y+44,hit=pz.some(p=>!p.gone&&Math.abs(p.x-cl.x)<p.r*.75&&tip>p.y-p.r*.55);if(hit||tip>C.floor-6)r();else requestAnimationFrame(f)};f()});
-    await W2(150);cl.open=0;sfx&&sfx('tap');await W2(280);
-    // 抓：爪子中心離公仔中心越近抓越牢
-    const cand=pz.filter(p=>!p.gone).map(p=>({p,d:Math.hypot(p.x-cl.x,p.y-(cl.y+44+p.r*.2))})).sort((a,b)=>a.d-b.d)[0];
-    if(cand&&cand.d<cand.p.r*1.1&&Math.abs(cand.p.x-cl.x)<cand.p.r*.85){const p=cand.p,off=Math.abs(p.x-cl.x)/(p.r*.85);cl.hold=p;p.held=true;cl.grip=cl.strong?1:Math.max(0,1-off*off)*(.8+Math.random()*.2)*(Math.random()<.4?1:.55);cl.ox=p.x-cl.x;cl.sw=0;cl.swv=(p.x>cl.x?1:-1)*.04}
-    // 往上（抓不牢的會在半空中滑掉）
-    await new Promise(r=>{const f=()=>{cl.y-=2.6;slip();if(cl.y<=C.top){cl.y=C.top;r()}else requestAnimationFrame(f)};f()});
-    await W2(200);if(cl.hold){cl.swv+=(Math.random()-.5)*.06}
-    await new Promise(r=>{const f=()=>{const d=C.chute/2+6-cl.x;if(Math.abs(d)<=2.4){cl.x=C.chute/2+6;r()}else{cl.x+=Math.sign(d)*2.4;slip();requestAnimationFrame(f)}};f()});
-    await W2(250);cl.open=1;sfx&&sfx('tap');if(cl.hold){const p=cl.hold;p.held=false;p.vx=0;p.vy=0;cl.hold=null}
-    await W2(900);const won=pz.filter(p=>p.gone==='win');
-    if(won.length){won.forEach(p=>{bagAdd(p.id,1)});arcG().clw=0;save();sfx('levelup');const w=won[0];arcFloat(box,'夾到了！',1);msg.textContent=`夾到「${xcName(w.id)}」！放進背包了`;
-      if(ONLINE)feedPush(`🧸 ${DB.me.nick} 在玩個毛夾到了「${xcName(w.id)}」！`);
-      setTimeout(()=>openModal(`<div style="text-align:center"><div class="giftopen"><img src="${xcImg(w.id)}" alt="" style="width:120px"></div><h3>🧸 夾到了！</h3><p class="lead">「${esc(xcName(w.id))}」放進背包了，可以擺進展示櫃</p></div><div class="row2"><button data-close class="primary">耶 🎉</button></div>`),700)}
-    else{msg.innerHTML=(cl.lost?'啊！滑掉了……':'沒夾到……')+'<br><small>'+pityTxt()+'</small>'}
-    pz=pz.filter(p=>!p.gone);if(pz.length<5){spawn()}upd();
-    await tw(cl,'x',(C.chute+C.R)/2,2.6);cl.lost=false;cl.t=C.sec;cl.st='move';go.disabled=false}
-  function slip(){const p=cl.hold;if(!p)return;cl.swv+=-cl.sw*.02;cl.sw+=cl.swv;cl.swv*=.98;p.x=cl.x+cl.ox+Math.sin(cl.sw)*14;p.y=cl.y+44+p.r*.6;
-    const risk=cl.strong?0:(1-cl.grip)*.025+Math.abs(cl.swv)*.15+.003;if(Math.random()<risk){p.held=false;p.vx=cl.swv*20;p.vy=0;cl.hold=null;cl.lost=true;cl.open=.5;msg.textContent='啊——！'}}
-  go.onclick=grab;
-  function draw(){const c=ctx;c.clearRect(0,0,C.W,C.H);
-    const bg=c.createLinearGradient(0,0,0,C.H);bg.addColorStop(0,'#ffe6ef');bg.addColorStop(1,'#ffc7d9');c.fillStyle=bg;rrect(c,C.L-8,10,C.R-C.L+16,C.floor-2,18);c.fill();
-    c.fillStyle='rgba(255,255,255,.35)';for(let x=C.L+20;x<C.R;x+=46)c.fillRect(x,14,18,C.floor-24);
-    c.fillStyle='#f39bb6';c.fillRect(C.chute,C.floor,C.R-C.chute,8);c.fillStyle='#e07a9a';c.fillRect(C.chute-6,C.floor-64,8,72);   // 地板、洞口矮牆
-    c.fillStyle='#3b2433';rrect(c,C.L,C.floor-2,C.chute-C.L-4,40,8);c.fill();c.fillStyle='#ffd23f';c.font='bold 13px sans-serif';c.textAlign='center';c.fillText('⬇ 出口',(C.L+C.chute)/2-2,C.floor+24);
-    c.fillStyle='#b98aa0';c.fillRect(C.L,C.top-34,C.R-C.L,6);   // 軌道
-    for(const p of pz){if(p.gone)continue;const im=arcLoad(xcImg(p.id));c.save();c.translate(p.x,p.y);c.rotate(p.rot+(p.held?Math.sin(cl.sw)*.3:0));
-      if(im.complete&&im.naturalWidth){const s=p.r*2.25,ar=im.naturalHeight/im.naturalWidth;c.drawImage(im,-s/2,-s*ar*.58,s,s*ar)}else{c.fillStyle='#fff';c.beginPath();c.arc(0,0,p.r,0,7);c.fill()}c.restore()}
-    // 纜繩＋爪子
-    c.strokeStyle='#6a5a70';c.lineWidth=3;c.beginPath();c.moveTo(cl.x,C.top-30);c.lineTo(cl.x,cl.y);c.stroke();
-    c.fillStyle='#c0c4d2';rrect(c,cl.x-16,cl.y-6,32,16,6);c.fill();c.fillStyle='#ff8fb1';c.beginPath();c.arc(cl.x,cl.y+2,6,0,7);c.fill();
-    const op=cl.open;c.strokeStyle='#9aa0b4';c.lineWidth=6;c.lineCap='round';
-    [-1,0,1].forEach(s=>{c.beginPath();c.moveTo(cl.x+s*8,cl.y+8);const ang=s===0?0:s*(.25+op*.55);const ex=cl.x+s*8+Math.sin(ang)*24+(s===0?0:0),ey=cl.y+8+Math.cos(ang)*28;c.lineTo(ex,ey);c.lineTo(ex-(s||1)*(4+ (1-op)*6)*(s===0?0:1),ey+10);c.stroke()});
-    // 瞄準線
-    if(cl.st==='move'){c.strokeStyle='rgba(255,90,140,.35)';c.setLineDash([5,6]);c.lineWidth=2;c.beginPath();c.moveTo(cl.x,cl.y+44);c.lineTo(cl.x,C.floor);c.stroke();c.setLineDash([])}
-    // 倒數
-    c.fillStyle='rgba(59,36,51,.85)';rrect(c,C.R-62,18,52,26,10);c.fill();c.fillStyle=cl.st==='move'&&cl.t<5?'#ff6b8b':'#ffd23f';c.font='bold 16px monospace';c.textAlign='center';if(arcG().clw>=C.pity)c.fillText('保夾',C.R-36,37);else{const ci=arcLoad('assets/icon_coin.webp?v=622');if(ci.complete&&ci.naturalWidth)c.drawImage(ci,C.R-58,22,18,18);c.fillText(C.cost,C.R-28,37)}}
-  function loop(t){if(!document.body.contains(ov)){document.removeEventListener('keydown',kd);document.removeEventListener('keyup',ku);return}const dt=Math.min(.05,(t-tLast)/1000);tLast=t;
-    if(cl.st==='move'){cl.x=Math.max(C.L+20,Math.min(C.R-20,cl.x+hold*170*dt));}
-    phys();phys();draw();requestAnimationFrame(loop)}
-  requestAnimationFrame(loop)}
+
+
 
 // ---------- 🪙 推金幣：點檯面任何位置投下代幣，推板會一直推，從前緣掉下來的是你的、從兩邊掉下去就沒了 ----------
 const PSX={W:360,H:520,L:34,R:326,front:470,pt:60,pl:120,pmin:88,pmax:150,r:15};
@@ -7921,12 +7627,7 @@ const PSK={c:{img:'assets/icon_coin.webp?v=622',r:15},t:{img:'assets/token.webp?
 function pushKind(){const r=Math.random();return r<.0045?'big':r<.0165?'stk':'c'}   // v6.95：代幣取消：代幣→金幣 🪙10、藍籌碼(5 枚)→一疊 🪙50、紅籌碼(10 枚)→一大疊 🪙100，平均回收不變
 const PUSH_COST=10,PKOLD={t:'c',t5:'stk',t10:'big',t20:'big'};   // v2.64：一疊金幣 🪙50（從藍籌碼分出來，平均回收不變）   // v2.42：拿掉金色 ×20，紅色 ×10 變多一點，平均回收不變
 // 紅色 ×10、金色 ×20 籌碼：用畫的（賭場籌碼的樣子：邊緣白色色塊、中間圓圈寫數字）
-const chipCv={};function chipImg(k){const K=PSK[k];if(!K.col)return arcLoad(K.img);if(chipCv[k])return chipCv[k];
-  const c=document.createElement('canvas');c.width=c.height=120;const x=c.getContext('2d');x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.arc(62,64,56,0,7);x.fill();
-  x.fillStyle=K.col;x.beginPath();x.arc(60,60,56,0,7);x.fill();x.fillStyle='#fff';for(let i=0;i<8;i++){x.save();x.translate(60,60);x.rotate(i*Math.PI/4);x.fillRect(-8,-56,16,15);x.restore()}
-  x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=4;x.setLineDash([7,6]);x.beginPath();x.arc(60,60,36,0,7);x.stroke();x.setLineDash([]);x.fillStyle=K.col;x.beginPath();x.arc(60,60,33,0,7);x.fill();
-  x.fillStyle='rgba(255,255,255,.25)';x.beginPath();x.ellipse(48,40,22,12,-.5,0,7);x.fill();x.fillStyle='#fff';x.strokeStyle='rgba(80,20,30,.6)';x.lineWidth=5;x.font='900 34px sans-serif';x.textAlign='center';x.textBaseline='middle';x.strokeText('×'+K.n,60,62);x.fillText('×'+K.n,60,62);
-  c.complete=true;c.naturalWidth=120;return chipCv[k]=c}
+
 function pusherGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/arcic_pusher.webp" alt="">推金幣');arcTokBack();const {box,cv,ctx,toXY}=arcCanvas(ov,PSX2.W,PSX2.H,'psh psh2');const X=PSX;
   const toP=e=>{const q=toXY(e),f=Math.max(0,Math.min(1,(q.y/PSX2.H*100-PSX2.FB[0])/(PSX2.FF[0]-PSX2.FB[0]))),l=PSX2.FB[1]+(PSX2.FF[1]-PSX2.FB[1])*f,r=PSX2.FB[2]+(PSX2.FF[2]-PSX2.FB[2])*f;return {x:X.L+(q.x/PSX2.W*100-l)/(r-l)*(X.R-X.L)}};
   const msg=document.createElement('div');msg.className='arcmsg';msg.className='arcmsg pshmsg';const PC=k=>'assets/psh/'+k+'.webp?v=691',PLG=ghG([[PC('coin'),'金幣','🪙10','o'],[PC('stack'),'一疊金幣','🪙50','o'],[PC('stack'),'一大疊金幣','🪙100','o'],[PC('bag'),'錢袋','🪙60～500','o']],2);msg.innerHTML=`點檯面投一枚 🪙${PUSH_COST}`+'<button class="pshlb">獎品說明</button><button class="pshlb pshend">結算</button>';ov.appendChild(msg);msg.querySelector('.pshlb').onclick=()=>ghOpen('推金幣・獎品說明',PLG);   // v6.93：獎品說明收進按鈕，機台放大
@@ -8648,37 +8349,14 @@ function myApplies(){const L=(DB.applies||[]).filter(a=>myHouse()&&a.houseId===m
     <div class="row2"><button id="myb">← 回去</button></div>`);$('#myb').onclick=centerExpand}
 // ================= 🏗️ 島民中心：都更・外牆整修（v1.77） =================
 // 家人申請、Lv7、🪙300（送出先扣，駁回全額退）、一個家 30 天一次、只能選島上沒人用的款式；島主審核（跟擴建同一套）
-function centerRenew(){const h=myHouse();if(!h)return toast('要有家才能申請都更');if(window.MH&&MH.on(h))return MH.renewSheet();const g=DB.game,lv=g.lv||1,A=DB.applies||[];
-  const mine=A.find(x=>x.houseId===h.id&&x.st==='wait'),last=+h.renewAt||0,lock=!mine&&last&&Date.now()-last<RENEW_DAYS*864e5;
-  const head=`<h3 class="mh3"><img class="mic" src="assets/icon_renew.webp?v=622" alt="" style="width:34px;height:34px">都更・外牆整修</h3>`;
-  if(mine)return openModal(`${head}<div class="locked">${mine.kind==='renew'?`你家的都更申請在等島主看<br><img src="${hsrc(+mine.style,'day')}" alt="" style="width:90px;margin-top:6px"><br>${esc(STYLE_NAMES[mine.style]||'')}`:`你家已經有一張「${EXPN[mine.kind]||mine.kind}」申請在等島主看<br>處理完才能再申請`}</div><div class="row2"><button id="rnmy">📋 我的申請</button><button data-close>好</button></div>`),$('#rnmy').onclick=myApplies;
-  if(lock)return openModal(`${head}<div class="locked">你家這個月已經都更過了<br>${Math.ceil((last+RENEW_DAYS*864e5-Date.now())/864e5)} 天後可以再申請</div><div class="row2"><button data-close>好</button></div>`);
-  const taken=new Set(DB.houses.filter(x=>x.id!==h.id).map(x=>+x.style).concat(A.filter(x=>x.kind==='renew'&&x.st==='wait').map(x=>+x.style)));let pick=0;
-  openModal(`${head}<p class="lead">Lv.${RENEW_LV} 以上・🪙${RENEW_COST}・一個月一次・島主審核（沒通過會全額退錢）<br>你現在 Lv.${lv}・金幣 ${g.coins||0}</p>
-    <div class="rnprev"><img src="${hsrc(+h.style,'day')}" alt=""><span>➜</span><img id="rnto" src="${hsrc(+h.style,'day')}" alt="" style="opacity:.25"><small id="rnn">點一款新外觀</small></div>
-    <div class="styles" id="rnsty">${Object.keys(STYLE_NAMES).filter(n=>+n!==+h.style&&!STYLE_OFF.has(+n)).map(n=>`<button data-s="${n}" ${taken.has(+n)?'disabled':''} aria-label="${STYLE_NAMES[n]}${taken.has(+n)?'（已有人住）':''}"><img src="${hsrc(n,'day')}" alt="" loading="lazy"></button>`).join('')}</div>
-    ${fld('rnnote','想跟島主說的話（選填）','<input id="rnnote" maxlength="60" placeholder="例如：想住進櫻花屋！">')}<div class="err" id="rnerr"></div>
-    <div class="row2 sticky"><button data-close>取消</button><button class="primary" id="rnok" disabled>送出申請（🪙${RENEW_COST}）</button></div>`);
-  $('#rnsty').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;pick=+b.dataset.s;$('#rnsty').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
-    const to=$('#rnto');to.src=`${hsrc(pick,'day')}`;to.style.opacity=1;$('#rnn').textContent=STYLE_NAMES[pick];$('#rnok').disabled=false};
-  $('#rnok').onclick=async e=>{const btn=e.currentTarget;if(!pick)return;if((g.lv||1)<RENEW_LV)return $('#rnerr').textContent=`要 Lv.${RENEW_LV} 以上才能申請，再加油一下！`;if((g.coins||0)<RENEW_COST)return $('#rnerr').textContent=`金幣不夠，要 🪙${RENEW_COST}`;
-    btn.disabled=true;
-    try{const a=await call('applyExpand',Object.assign(cred(),{houseId:h.id,kind:'renew',style:pick,note:$('#rnnote').value.trim(),lv:g.lv||1}));g.coins=(g.coins||0)-RENEW_COST;save();updHud&&updHud();updTix&&updTix();sfx('coin');(DB.applies=DB.applies||[]).unshift(a);h.renewAt=Date.now();
-      openModal(`<div style="text-align:center"><img src="${hsrc(pick,'day')}" alt="" style="width:110px"><h3>都更申請送出了！</h3><p class="lead">島主核准之後，你家就會換成「${esc(STYLE_NAMES[pick]||'')}」<br>結果會寄信通知你 🐾</p></div><div class="row2"><button data-close class="primary">好</button></div>`)}
-    catch(x){$('#rnerr').textContent=x.message;btn.disabled=false}}}
+
 // ---------- 👑 島主：審核擴建・都更 ----------
-function adminApplySec(d){const L=(d.applies||[]),W=L.filter(a=>a.st==='wait');
-  return `<div class="sec adm"><h4><img class="mic" src="assets/icon_expand.webp?v=622" alt="">擴建・都更申請<span>${W.length} 張等你看</span></h4>
-    ${W.map(a=>`<div class="apbox"><b>${esc(a.house)}・${EXPN[a.kind]||a.kind}</b><small>${esc(a.nick)}・${ago(+a.at)}・已付 🪙${a.cost||EXP_COST}</small>${a.kind==='renew'?`<div class="rnprev"><img src="${hsrc(+a.from||1,'day')}" alt=""><span>➜</span><img src="${hsrc(+a.style,'day')}" alt=""><small>${esc(STYLE_NAMES[a.style]||'')}${DB.houses.some(x=>x.id!==a.houseId&&+x.style===+a.style)?'<br>⚠️ 這款已經被別家蓋走了，只能駁回':''}</small></div>`:''}${a.note?`<p>「${esc(a.note)}」</p>`:''}
-      <input data-apr="${a.id}" maxlength="100" placeholder="回覆（選填）"><div class="row2"><button data-apn="${a.id}"><img class="mic" src="assets/icon_no.webp?v=622" alt="">駁回（退錢）</button><button class="primary" data-apy="${a.id}"><img class="mic" src="assets/icon_ok.webp?v=622" alt="">核准</button></div></div>`).join('')||'<div class="locked">目前沒有申請</div>'}
-    ${L.filter(a=>a.st!=='wait').slice(0,5).map(a=>`<div class="frow"><span>${esc(a.house)}・${EXPN[a.kind]||a.kind}<small>${esc(a.nick)}</small></span><span>${a.st==='ok'?'✅':'❌'}</span></div>`).join('')}</div>`}
-function adminApplyBind(){const go=async(id,ok,b)=>{if(!armBtn(b,ok?'確定核准？':'確定駁回？'))return;const inp=document.querySelector(`[data-apr="${id}"]`);
-  try{await adminCall('adminApplyDecide',{id,ok:ok?1:0,reply:inp?inp.value.trim():''});toast(ok?'核准了，已經寄信通知 🏗️':'駁回了，錢會退還給他');if(ONLINE)sync(true);adminSheet()}catch(e){toast(e.message)}};
-  document.querySelectorAll('[data-apy]').forEach(b=>b.onclick=e=>go(b.dataset.apy,1,e.currentTarget));document.querySelectorAll('[data-apn]').forEach(b=>b.onclick=e=>go(b.dataset.apn,0,e.currentTarget))}
+
+
 
 // ================= 🎨 訂製裝潢（v1.69） =================
 // 島民中心申請：🪙500、一個家 30 天一次、全島最多 3 件排隊；島主照描述生圖、上傳後寄信給申請人（只屬於那一家）
-const DECO_COST=1000,DECO_DAYS=30;
+const DECO_COST=1000;
 MAILN.deco='訂製裝潢';MAILT.deco='🎨 訂製裝潢';
 const customRoom=id=>(typeof DB!=='undefined'&&Array.isArray(DB.rooms)?DB.rooms:[]).find(r=>r.id===id);
 function decoForm(){const h=myHouse();if(!h)return toast('要有家才能申請訂製裝潢');if(!ONLINE)return toast('試做版沒有訂製裝潢');const g=DB.game,last=+h.decoAt||0,wait=decoWait(h);let img='';
@@ -9056,11 +8734,10 @@ Object.assign(ITEMS,{qpc_fireworks:{name:'煙火港灣明信片',emo:'',kind:'to
   fert:{name:'肥料',emo:'',kind:'seed',price:50,img:'assets/q_fert.webp'}});
 GUESTS.forEach(g=>{ITEMS['qcert_'+g.i]={name:`${g.n}的感謝狀`,emo:'',kind:'toy',price:0,limited:1,img:['assets/q_cert_wood.webp','assets/q_cert_gold.webp','assets/q_cert_pink.webp'][g.i%3],cat:'deco',honor:1,sz:.95};
   ITEMS['qfig_'+g.i]={name:`${g.n}公仔`,emo:'',kind:'toy',price:0,limited:1,img:g.img,cat:'deco',honor:1,sz:1}});
-// 感謝狀上寫字（用畫布畫好存成圖）
-function certPaint(){GUESTS.forEach(g=>{const id='qcert_'+g.i,src=ITEMS[id].img;if(/^data:/.test(src))return;const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);
+// 感謝狀上寫字（用畫布畫好存成圖）。v8.50：原本一開遊戲就幫全部 134 位畫（手機卡 1 秒多），改成第一次用到那張才畫
+GUESTS.forEach(g=>{const it=ITEMS['qcert_'+g.i],src=it.img;let cur=src,go=0;Object.defineProperty(it,'img',{configurable:true,enumerable:true,get(){if(!go){go=1;const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);
   const W=c.width,H=c.height;x.textAlign='center';x.fillStyle='#fff';x.font=`900 ${Math.round(H*.1)}px sans-serif`;x.font=`900 ${Math.round(H*.075)}px sans-serif`;x.fillText('感謝狀',W/2,H*.405);x.fillStyle='#6b4226';x.font=`800 ${Math.round(H*.085)}px sans-serif`;x.fillText('熱心好厝邊',W/2,H*.58);x.font=`600 ${Math.round(H*.06)}px sans-serif`;x.fillText(g.n,W/2,H*.68);
-  ITEMS[id].img=c.toDataURL('image/webp',.9)}catch(e){}};im.src=src})}
-setTimeout(certPaint,1500);
+  cur=c.toDataURL('image/webp',.9)}catch(e){}};im.src=src}return cur},set(v){cur=v;go=1}})});
 // 熱心助人獎盃：每週一款造型（tro_tNN），金銀銅；id＝tw＋週一日期 yymmdd＋g/s/b（後端 troId_ 一樣）
 const TRO_N=13,TRO_BASE='2026-11-23';
 for(let w=-2;w<156;w++){const d=new Date(Date.parse(TRO_BASE+'T00:00:00Z')+w*7*86400e3),ymd=d.toISOString().slice(2,10).replace(/-/g,''),k=String(((w%TRO_N)+TRO_N)%TRO_N).padStart(2,'0');
@@ -9232,13 +8909,13 @@ function resWalkTick(){document.querySelectorAll('.walker').forEach(el=>{const g
   if(!RWPRE.has(g.r)){RWPRE.add(g.r);for(let i=1;i<5;i++)new Image().src=`assets/npc/${g.r}_walk${i}.webp`}
   if(el.classList.contains('walking')){if(el._h0==null){el._h0=el.style.height;el.style.height=`calc(${el._h0} * ${g.hw||1})`;el.classList.add('rwk')}el._wf=((el._wf||0)%4)+1;const u=`assets/npc/${g.r}_walk${el._wf}.webp`;if(im.getAttribute('src')!==u)im.src=u}
   else if(el._h0!=null){el.style.height=el._h0;el._h0=null;el.classList.remove('rwk');im.src=g.img}})}
-setInterval(()=>{if(!document.hidden)resWalkTick()},166);
+setInterval(()=>{if(!document.hidden&&performance.now()-(FGT.h||0)>400)resWalkTick()},150);   // 家裡、公園由 tick 一起換（對齊節拍），其他地方才用這個
 setInterval(()=>{const v=$('#pkv');if(!v||!home||$('#home').classList.contains('hidden')||document.hidden)return;if(v.clientWidth!==PKV.vw||v.clientHeight!==PKV.vh)pkLayout(!PKV.vw);pkWander();
   if(PKV.gsig!==guestPlan().sig)pkPeople();if(pkTick()){pkItems();pkUI()}},900);
 
 
 // ================= 🦹 玩具小偷・📹 寵物監視器・👛 扒手和詐騙集團（v2.22） =================
-const CAM_P=500,CAM_DAYS=7,THIEF_IMG='assets/thief_w1.webp',THIEF_CAUGHT='assets/thief_caught2.webp',THIEF_WALK=[1,2,3,4].map(i=>`assets/thief_w${i}.webp`),CAM_IMG='assets/pet_cam.webp';
+const THIEF_IMG='assets/thief_w1.webp',THIEF_CAUGHT='assets/thief_caught2.webp',THIEF_WALK=[1,2,3,4].map(i=>`assets/thief_w${i}.webp`),CAM_IMG='assets/pet_cam.webp';
 const camUntil=(h,fl)=>+((h&&h.cam&&typeof h.cam==='object'?h.cam:{})['f'+(fl===2?2:1)])||0;
 const CAM_BUY=3000,camOld=h=>camUntil(h,1)>Date.now()||camUntil(h,2)>Date.now();   // v4.73：島民中心安裝，一次裝好整個家（之前租的沒到期也算）
 const camOn=(h,fl)=>!!(h&&h.cam&&+h.cam.p)||camOld(h);
@@ -10109,14 +9786,14 @@ function catFix2(id){const it=ITEMS[id];if(!it||it.kind!=='toy'||it.cat==='xmas'
   if(c!=='furn')return;if(/床頭櫃/.test(n))it.cat='store';else if(/床/.test(n))it.cat='bed';else if(/沙發|懶骨頭|躺椅|貴妃椅/.test(n))it.cat='sofa';else if(/櫃|架|衣櫥|抽屜|收納|書牆/.test(n))it.cat='store';else if(/桌|椅|凳|吧台|中島|化妝台|茶几/.test(n))it.cat='table'}
 for(const k in RN837)if(ITEMS[k])ITEMS[k].name=RN837[k];
 for(const id in ITEMS){catFix2(id);catFix3(id)}
-const TOY_CATS=[['all','全部'],['new','🆕 新品'],['xmas','🎄 聖誕節'],['toy','🧸 玩具'],['pet','🐾 寵物用品'],['sofa','🛋️ 沙發'],['table','🪑 桌椅'],['bed','🛏️ 床'],['pbed','🧺 睡窩'],['bowl','🍚 寵物碗'],['store','🗄️ 櫃子'],['rug','🧶 地毯'],['furn','🪵 其他家具'],['lamp','💡 燈具'],['deco','🌸 擺飾'],['kitch','☕ 廚房家電'],['tech','📺 3C 影音'],['appl','🏠 生活家電'],['plant','🪴 植物'],['hobby','🎨 嗜好'],['daily','🧹 日用品'],['bath','🧴 盥洗保養']];let toyCat='all';
+const TOY_CATS=[['all','全部'],['new','🆕 新品'],['xmas','🎄 聖誕節'],['toy','🧸 玩具'],['pet','🐾 寵物用品'],['sofa','🛋️ 沙發'],['table','🪑 桌椅'],['bed','🛏️ 床'],['pbed','🧺 睡窩'],['bowl','🍚 寵物碗'],['store','🗄️ 櫃子'],['rug','🧶 地毯'],['furn','🪵 其他家具'],['lamp','💡 燈具'],['deco','🌸 擺飾'],['kitch','☕ 廚房家電'],['tech','📺 3C 影音'],['appl','🏠 生活家電'],['plant','🪴 植物'],['hobby','🎨 嗜好'],['daily','🧹 日用品'],['bath','🧴 盥洗保養']];
 const TOY0=TOY_CATS.slice(),BOWL7=['fountain','z6_54','n_bowl','g_slowbowl','g_autofeed','z6_53','dinerbowl'];
 BOWL7.forEach(k=>{const it=ITEMS[k];if(it){it.mho=1;it.msub='bowl';it.off=1}});   // 島主：舊碗全部下架，等新的一批   // v4.49：寵物碗改成豪宅限定（一般家按餵飯會自己出現碗）；貓掌飲水機 ka_10 在 mansion.js 改放廚房家電
 // v6.34：新品＝最近 NEW_DAYS 天上架的（ITEMS.nd＝上架日 YYYYMMDD；以後新東西都要給 nd）。超過 7 天都沒新東西時，至少列最近那一批。商店照上架日新的排前面
 const NEW_DAYS=7,ndOf=it=>+it.nd||(it.nw?20261130:0),ndT=d=>Date.UTC(Math.floor(d/1e4),Math.floor(d/100)%100-1,d%100);let NCUT=null;
 function newCut(){if(NCUT&&Date.now()-NCUT.t<6e4)return NCUT.v;let mx=0;for(const k in ITEMS){const it=ITEMS[k];if(it.kind==='toy'&&!it.mho&&!it.off)mx=Math.max(mx,ndOf(it))}const v=Math.min(Date.now()-NEW_DAYS*864e5,mx?ndT(mx):0);NCUT={t:Date.now(),v};return v}
 const isNewIt=it=>{const d=ndOf(it);return !!d&&ndT(d)>=newCut()};
-const byNewId=L=>L.map((k,i)=>[k,i]).sort((a,b)=>ndOf(ITEMS[b[0]]||{})-ndOf(ITEMS[a[0]]||{})||a[1]-b[1]).map(x=>x[0]),byNew=L=>{const m=new Map(L);return byNewId(L.map(x=>x[0])).map(k=>[k,m.get(k)])};
+const byNewId=L=>L.map((k,i)=>[k,i]).sort((a,b)=>ndOf(ITEMS[b[0]]||{})-ndOf(ITEMS[a[0]]||{})||a[1]-b[1]).map(x=>x[0]);
 ucBuild(DB&&DB.catDefs);CATRDY=1;
 const toyCatOk=(it,c)=>c==='all'||(c==='new'?isNewIt(it):(it.cat||'toy')===c);
 function toyCatBar(cur,attr,sec,pre){const L=(pre||[]).concat([['all','全部',''],['new','新品','new']],uChips(sec).filter(x=>x.k!=='st').map(x=>[x.k,x.n,x.ic]));return `<div class="tcats${L.length>9?' tc2':''}">${L.map(([k,n,ic])=>`<button ${attr}="${k}" class="${k===cur?'on':''}">${ucImg(ic)}${esc(n)}</button>`).join('')}</div>`}
@@ -11040,7 +10717,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v8.49';
+const APP_VER='v8.50';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
