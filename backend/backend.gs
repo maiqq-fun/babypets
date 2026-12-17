@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v134
+ * 毛很多 babypets 後端・整理版 v135
+ * v135：🧱 豪宅每格多存 wz（壁紙花紋大小）、bz（護牆板高度）、cz（天花板花紋大小），0.5～1.5（島主 12/17：牆壁、天花板也要能放大縮小）
  * v134：🧹 整理（島主 12/17）：刪掉沒人用的功能（餓魔、一番賞、雙倍日、星寶活動、擴建審核、設定代碼）和用不到的設定，遊戲不受影響
  * v133：🐾 店面（毛二街、島民中心、毛毛商店、毛宅裝潢）也可以養 NPC 毛孩：adminNpc 的 slot 可以給 shop／center／pshop／deco（存 meta 'npc' 的 f_<代號>.p，最多 3 隻），getState 的 npc 一起帶。「推幣機」改名「推金幣」。含 v132（還沒部署 v132 的直接部署 v133 就好）。
  * v132：👔 員工都是 NPC：島民當毛二街店長、店長佈置／管店員整個取消（adminShopMgr、shopStaff、shopUpdate、adminCenter 刪掉，店裡存的店長、店員資料清掉一次）；新動作 facStaff（島主改毛二街、島民中心、毛毛商店、毛宅裝潢員工的名字、角色圖、台詞，存 meta 'facstaff'，getState 帶 facStaff；島民中心沒設定過就沿用原本的工讀生）。shopLay 多存 f（翻面）、放大上限 4。毛二街遛遛上限跟公園一樣 8 隻。玩個毛打工文字改「顧遊戲機台」（沒有娃娃機了）。
@@ -3679,7 +3680,8 @@ function mhCell_(c) {
   if (c.bg) o.bg = s(c.bg);
   if (c.pl) o.pl = s(c.pl);
   if (c.wb !== undefined && c.wb !== null) o.wb = c.wb === '' ? '' : s(c.wb);   // 護牆板（''＝不要）
-  if (c.ws !== undefined && c.ws !== null && isFinite(Number(c.ws))) o.ws = Math.round(Math.min(1.2, Math.max(0.5, Number(c.ws))) * 100) / 100;   // 牆面大小
+  if (c.ws !== undefined && c.ws !== null && isFinite(Number(c.ws))) o.ws = Math.round(Math.min(1.2, Math.max(0.5, Number(c.ws))) * 100) / 100;   // 地板花紋大小（前端 v8.55 起）
+  ['wz', 'bz', 'cz'].forEach(k => { if (c[k] !== undefined && c[k] !== null && isFinite(Number(c[k])) && Number(c[k]) > 0) o[k] = Math.round(Math.min(1.5, Math.max(0.5, Number(c[k]))) * 100) / 100; });   // v135：壁紙／護牆板／天花板大小
   if (c.pp && typeof c.pp === 'object') { const pp = {}; Object.keys(c.pp).slice(0, 12).forEach(k => { if (/^\d{1,2}$/.test(k) && MH_K_.test(String(c.pp[k] || ''))) pp[k] = String(c.pp[k]); }); if (Object.keys(pp).length) o.pp = pp; }   // 每格菜圃款式
   return o;
 }
