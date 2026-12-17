@@ -1290,8 +1290,8 @@ function liveAct(p,F){const q=pet(p.id),c=q&&typeof poseOf==='function'?poseOf(q
   if(r<.53&&x){const w=3+Math.random()*2.5,b=p.el&&p.el.querySelector('.b');rs('groom',w);if(b){b.classList.add('grm');clearTimeout(p.gt);p.gt=setTimeout(()=>b.classList.remove('grm'),w*1000)}if(Math.random()<.4)say(p,'舔舔～',1.6);return true}
   if(r<.6){p.st='do';p.wait=1.4;setPose(p,'play',1.4);say(p,'來玩！',1.2);p.after=()=>{let xx=p.x;for(let k=0;k<8;k++){xx=60+Math.random()*(W(F)-120);if(okX(F,xx))break}p.spd=1.85;goTo(p,xx,Y0+Math.random()*(Y1-Y0),()=>{p.spd=0})};return true}
   return false}
-// ---------- 🧪 試住居民（v4.56 原型：島主在管理頁打開才出現）：走路、坐沙發椅子、睡床（只露頭，蓋床自己的被子）、吃東西、摸毛孩、點她有表情 ----------
-let NPC_A='assets/npc/cafe_',NPC_N='咖啡店小栗',NPC_Q='.webp?v=467',NPC_SAY=[['f_happy','今天的拿鐵拉花超成功！'],['f_happy','哇，你家好漂亮！'],['f_happy','毛孩好可愛喔～'],['f_happy','這張沙發好好坐！'],['f_happy','今天天氣真好～']];   // 平常只用開心的臉；哭、生氣、擔心、困擾留給之後的任務（NPC_EMO）
+// ---------- 🏠 NPC 豪宅的屋主（原本是 v4.56 試住居民小栗，小栗 v8.51 刪掉）：走路、坐沙發椅子、睡床（只露頭，蓋床自己的被子）、吃東西、摸毛孩、點她有表情 ----------
+let NPC_A='assets/npc/r01_',NPC_N='咖啡店小栗',NPC_Q='.webp?v=467',NPC_SAY=[['f_happy','今天的拿鐵拉花超成功！'],['f_happy','哇，你家好漂亮！'],['f_happy','毛孩好可愛喔～'],['f_happy','這張沙發好好坐！'],['f_happy','今天天氣真好～']];   // 平常只用開心的臉；哭、生氣、擔心、困擾留給之後的任務（NPC_EMO）
 const npcOn=()=>!!(M&&M.npcR);   // v6.35：NPC 豪宅的屋主在家裡走動   // v4.97：試住居民（小栗）拿掉了（島主：新居民已上線，不用再試住）；程式先留著
 function npcSync(){if(!M)return;if(!npcOn()){if(M.npc){M.npc.el.remove();M.npc=null}return}if(M.npc)return;
   const F=M.F[0],x=npcX(F,0);
