@@ -1,0 +1,7 @@
+// 精簡量測：每秒「合成畫面」毫秒（手機 GPU 的工作）、「主程式」毫秒、解碼圖片毫秒、每格幾塊、幾層。用法：node m.js <h1|h2|park|isle> [css] [js]
+const H=require('/home/user/babypets/tools/mhtest/h.js');const sc=process.argv[2]||'h2',css=process.argv[3]||'',js=process.argv[4]||'';
+(async()=>{const {br,pg,ctx}=await H({});const cdp=await ctx.newCDPSession(pg);await H.ready(pg);if(sc==='isle')await pg.evaluate(()=>document.querySelector('#back').click());else if(sc!=='h1')await pg.evaluate(s=>openHome(s),sc);if(css)await pg.addStyleTag({content:css});if(js)await pg.evaluate(js);await pg.waitForTimeout(3000);
+const ev=[];cdp.on('Tracing.dataCollected',d=>ev.push(...d.value));await cdp.send('Tracing.start',{categories:'devtools.timeline,disabled-by-default-devtools.timeline,cc,viz',transferMode:'ReportEvents'});await pg.waitForTimeout(5000);
+const done=new Promise(r=>cdp.once('Tracing.tracingComplete',r));await cdp.send('Tracing.end');await done;
+const R={},N={};for(const e of ev){if(e.dur&&e.ph==='X'){R[e.name]=(R[e.name]||0)+e.dur;N[e.name]=(N[e.name]||0)+1}}const f=N['Display::DrawAndSwap']||1;
+const g=k=>((R[k]||0)/5000).toFixed(0);console.log(sc.padEnd(5),(css+js).slice(0,60).padEnd(60),'合成',g('Display::DrawAndSwap'),'主',g('ProxyMain::BeginMainFrame'),'解碼',g('ImageDecodeTask'),'格',(f/5)|0,'塊',((N['SoftwareRenderer::DoDrawQuad']||0)/f).toFixed(0),'層',((N['DirectRenderer::DrawRenderPass']||0)/f).toFixed(1));await br.close()})();
