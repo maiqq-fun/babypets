@@ -1,0 +1,19 @@
+# v8.55 地板重做（島主 12/17 兩張無縫地板表）：sheet_a 6×7、sheet_b 6×6，每格往內 1px 切（格線有 1px 糊到隔壁）
+# 用法：python3 tools/floorfix/seam2.py   → 直接覆蓋 assets/mh/<代號>.webp（384×384）
+from PIL import Image;import os
+R=os.path.dirname(os.path.abspath(__file__));OUT=os.path.join(R,'../../assets/mh')
+MAP={  # 格子(表 列 欄) → 代號（舊代號＝直接覆蓋，f2_67 起＝新款）
+ 'A11':'f_oak','A12':'f2_49','A13':'f_walnut','A14':'f2_67','A15':'f2_68','A16':'f2_69',
+ 'A21':'f2_01','A22':'f2_06','A23':'f2_70','A24':'f2_03','A25':'f2_71','A26':'f2_12',
+ 'A31':'f_pink','A32':'f2_15','A33':'f2_26','A34':'f2_72','A35':'f2_73','A36':'f2_74',
+ 'A41':'f2_53','A42':'f2_18','A43':'f2_59','A44':'f2_17','A45':'f2_25',
+ 'A51':'f2_14','A52':'f2_60','A53':'f2_23','A54':'f2_16','A55':'f2_22','A56':'f2_75',
+ 'A61':'f2_38','A62':'f2_37','A63':'f2_39','A64':'f2_40','A65':'f2_41','A66':'f2_47',
+ 'A71':'f2_52','A72':'f2_76','A73':'f2_50','A74':'f2_77','A75':'f2_62','A76':'f2_61',
+ 'B41':'f2_31','B43':'f_marble','B44':'f2_27','B45':'f2_30','B51':'f2_42','B56':'f2_43','B66':'f2_21',
+}
+S={'A':('sheet_a.jpg',6,7),'B':('sheet_b.jpg',6,6)}
+for k,v in MAP.items():
+  f,n,m=S[k[0]];im=Image.open(os.path.join(R,'src',f)).convert('RGB');r,c=int(k[1])-1,int(k[2])-1;W=im.width/n;H=im.height/m
+  t=im.crop((round(c*W)+1,round(r*H)+1,round((c+1)*W)-1,round((r+1)*H)-1)).resize((384,384),Image.LANCZOS)
+  t.save(os.path.join(OUT,v+'.webp'),quality=90,method=6);print(k,'→',v)
