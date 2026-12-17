@@ -12,8 +12,12 @@ MAP={  # 格子(表 列 欄) → 代號（舊代號＝直接覆蓋，f2_67 起�
  'A71':'f2_52','A72':'f2_76','A73':'f2_50','A74':'f2_77','A75':'f2_62','A76':'f2_61',
  'B41':'f2_31','B43':'f_marble','B44':'f2_27','B45':'f2_30','B51':'f2_42','B56':'f2_43','B66':'f2_21',
 }
+# 特例：A76 寬木板一張有 5 排（單數），上下接起來會有兩排接縫對齊 → 只取 4 排（y 1～228），寬高不是正方形
+CUT={'A76':(1,1,285,228)}
 S={'A':('sheet_a.jpg',6,7),'B':('sheet_b.jpg',6,6)}
 for k,v in MAP.items():
   f,n,m=S[k[0]];im=Image.open(os.path.join(R,'src',f)).convert('RGB');r,c=int(k[1])-1,int(k[2])-1;W=im.width/n;H=im.height/m
-  t=im.crop((round(c*W)+1,round(r*H)+1,round((c+1)*W)-1,round((r+1)*H)-1)).resize((384,384),Image.LANCZOS)
+  x0,y0=round(c*W),round(r*H)
+  if k in CUT:a=CUT[k];t=im.crop((x0+a[0],y0+a[1],x0+a[2],y0+a[3]));t=t.resize((384,round(384*t.height/t.width)),Image.LANCZOS)
+  else:t=im.crop((x0+1,y0+1,round((c+1)*W)-1,round((r+1)*H)-1)).resize((384,384),Image.LANCZOS)
   t.save(os.path.join(OUT,v+'.webp'),quality=90,method=6);print(k,'→',v)
