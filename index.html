@@ -2101,17 +2101,14 @@ body:has(#admv.on) .modal{z-index:100000}body:has(#admv.on) .cfm{z-index:100001}
 :is(.famtools,.ctools,#mhv .rmenu) .ftog img{width:13px!important;height:13px!important}
 .ph1{width:26px!important;height:26px!important;border-width:2px!important}
 .ph1 i{font-size:10px;right:-5px}
-/* v8.53 小島上排跟左右選單一樣縮小（島主 12/17） */
-#island .icol .topright{gap:5px!important}
-#island .icol .topright .circle{width:32px!important;height:32px!important;min-width:0!important}
-#island .icol .logo{width:100px!important;height:auto!important}
-#island .icol .hud{transform:scale(.82);transform-origin:right top}
-#island .irow2 .circle{width:34px!important;height:34px!important;min-width:0!important}
-#island .irow2 .onpill{font-size:11px!important;padding:3px 8px!important}
-#island .camtop{width:40px!important;height:40px!important;font-size:19px!important}
-#island .badge{transform:scale(.85)}
 .visits{font-size:11px!important;padding:2px 18px 2px 8px!important}
 .phtog{transform:scale(.85);transform-origin:left top}
+/* v8.54 家裡／豪宅／店裡上排（小島鈕、名字、相機）縮小（島主 12/17） */
+#homewrap .top.hbar,.centerv .chead,#mhv .mtop{height:50px!important;min-height:50px!important}
+#homewrap .top.hbar>.pill:not(.housename),.centerv .chead>.pill,#mhv .mtop>.pill{height:32px!important;padding:3px 10px!important;font-size:13px!important}
+#homewrap .top.hbar .pill img,.centerv .chead .pill img,#mhv .mtop .mic{width:19px!important;height:19px!important}
+#homewrap .top.hbar .housename,.centerv .chead .ctitle,#mhv .mtop .ctitle{height:38px!important;padding:2px 12px!important;font-size:14px!important}
+:is(#homewrap .top.hbar .housename,.centerv .chead .ctitle,#mhv .mtop .ctitle) small{font-size:10px!important}
 </style>
 </head>
 <body>
@@ -10686,7 +10683,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v8.53';
+const APP_VER='v8.54';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
