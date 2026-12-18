@@ -13,13 +13,14 @@ module.exports=async function(opts={}){
   h.mi1=[{i:'c1',k:'cab_'+(opts.cab||'wood'),x:1700,y:1000,cf:['bb1_01','bb1_02','','','','','','','','','','','','','','','','','','']},{i:'c2',k:'cab_'+(opts.cab||'wood'),x:2000,y:1000,cf:['bb1_01']},{i:'f1',k:'bb1_01',x:1500,y:1100}];
   h.toys=[];h.toys2=[];h.show=null;
   S.pets.pet1.sleepAt=0;if(opts.pre)opts.pre(S);
-  const br=await chromium.launch();const ctx=await br.newContext({...devices['iPhone 13'],deviceScaleFactor:opts.dpr||1,...(opts.vp?{viewport:opts.vp}:{})});
+  const br=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});const ctx=await br.newContext({...devices['iPhone 13'],deviceScaleFactor:opts.dpr||1,...(opts.vp?{viewport:opts.vp}:{})});
   const pg=await ctx.newPage();pg.on('pageerror',e=>console.log('PAGEERR',e.message));
   await ctx.route('**/*',async rt=>{const u=rt.request().url();
     if(u.includes('script.google.com')){let r;try{r=B.__api(rt.request().postData()||'{}')}catch(e){r={ok:false,error:String(e)}}return rt.fulfill({status:200,contentType:'application/json',body:JSON.stringify(r)})}
     if(u.startsWith('http://t/')){const f=path.join(R,decodeURIComponent(u.slice(9).split('?')[0])||'index.html');if(fs.existsSync(f)&&fs.statSync(f).isFile())return rt.fulfill({path:f});return rt.fulfill({status:404,body:''})}
     return rt.abort()});
   await pg.addInitScript((GAME)=>{localStorage.setItem('mhd_intro','1');if(!localStorage.getItem('maohenduo_online_v1'))localStorage.setItem('maohenduo_online_v1',JSON.stringify({me:{id:'p1',nick:'阿麥',houseId:'h1',pw:'1234',code:'MH-AAAA',pin:'1111'},game:GAME}))},p1.game);
+  if(opts.beforeLoad)await opts.beforeLoad(pg);
   await pg.goto('http://t/index.html');await pg.waitForTimeout(1500);
   // 登入 p1
   await pg.evaluate(()=>{const p=JSON.parse(localStorage.getItem('maohenduo_proto_v4')||'null');});
