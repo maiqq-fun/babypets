@@ -1,4 +1,4 @@
-// 🏝️ 隱藏版新小島（只有島主手機看得到，12/17）：土地 A｜豪宅區 B｜商店 B｜一般 B｜C，房子位置可以自己拖，存在這支手機（localStorage mhd_i5）
+// 🏝️ 新小島（12/17 島主試做，v8.74 給大家用）：土地 A｜豪宅區 B｜商店 B｜一般 B｜C。島主佈置（拖房子、裝飾）先記在島主手機（localStorage mhd_i5），按「擺好了」存到小島（後端 isle5Save），大家看到一樣的
 (function(){
 const AR={"ha00":0.771,"ha01":1.092,"ha02":0.844,"ha03":0.883,"ha04":0.854,"ha05":0.945,"ha06":1.045,"ha07":0.913,"ha08":0.95,"ha09":0.971,"ha10":0.977,"ha11":0.911,"ha12":0.952,"ha13":0.928,"ha14":0.857,"ha15":0.945,"ha16":0.864,"ha17":0.882,"hb00":0.946,"hb01":0.861,"hb02":0.868,"hb03":1.007,"hb04":0.804,"hb05":0.854,"hb06":0.932,"hb07":0.825,"hb08":0.814,"ma00":0.976,"ma01":0.982,"ma02":0.935,"ma03":0.965,"ma04":0.924,"ma05":0.95,"ma06":1.012,"mb00":1.012,"mb01":1.071,"mb02":0.994,"mb03":0.932,"mb04":0.994,"mb05":0.924,"mb06":1.006,"mb07":0.929,"mc00":1.006,"mc01":1.026,"mc02":1.021,"mc03":0.938,"mc04":0.985,"mc05":0.962,"mc06":0.956,"md00":0.944,"md01":1.082,"md02":1.126,"md03":0.971,"md04":0.982,"md05":0.985,"md06":1.029,"md07":0.994,"md08":0.991,"me03":0.879,"me04":0.988,"me05":0.912,"me06":0.985,"me07":0.921,"me08":0.921,"sh00":1.661,"sh01":1.45,"sh02":1.55,"sh03":1.417,"sh04":1.381,"gate":0.75,"ma00b":0.976,"ma04b":0.953,"mb03b":1.103,"mc01b":1.009,"mc02b":0.968};
 const CSS=`#isle5v{position:absolute;inset:0;z-index:2500;background:#7cc6f0;touch-action:none;-webkit-user-select:none;user-select:none}
@@ -105,17 +105,26 @@ const SLOT=[[170,880],[450,860],[720,890],[300,1080],[600,1070],[150,1290],[440,
 const SHOPS=[['sh00','島民中心',150,930,()=>openCenter()],['sh01','毛毛商店',440,900,()=>openShopScene('pet')],['sh02','毛二街',730,930,()=>{const sh=house(SHOP_ID);sh?openHome(SHOP_ID):toast('毛二街還在裝潢中')}],
   ['sh03','毛宅裝潢',190,1180,()=>decoStore()],['sh04','玩個毛',700,1180,()=>openArcade()],['gate','毛毛公園',445,1300,()=>{const pk=house(PARK_ID);pk?openHome(PARK_ID):toast('公園還在整理中')}]];
 const hh=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
-let V,Z=1,ED=false,PER=null,T=[],IT=[],SV={},SEL=null;
-const load=()=>{try{SV=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){SV={}}},keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(SV))}catch(e){}};
+let V,Z=1,ED=false,PER=null,T=[],IT=[],SV={},SEL=null,UP=false;
+const ADM=()=>{try{return !!localStorage.getItem('mhd_admin')}catch(e){return false}},srv=()=>typeof DB!=='undefined'&&DB.isle5&&DB.isle5.v?DB.isle5:null;
+// 島主：手機上的比小島上的新（或小島上還沒有）＝用手機的、等一下傳上去；其他人＝小島上的
+const load=()=>{const S=srv();let L=null;if(ADM())try{L=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  const has=L&&typeof L==='object'&&Object.keys(L).length>0;UP=!!(has&&(!S||(+L._at||0)>+S.at));SV=UP||!S?(has?L:{}):JSON.parse(JSON.stringify(S.v))},
+  keep=()=>{if(!ADM())return;SV._at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(SV))}catch(e){}};
+// 存到小島前：還沒拖過的房子也把現在的位置記下來（以後有新房子，舊的才不會跟著換位置）
+function freeze(){SV._fz=1;IT.forEach(o=>{if(!/^[hm]$/.test(o.kind))return;const v=SV[o.id]=SV[o.id]||{};if(v.x==null||o.lt){v.t=o.t;v.x=o.x;v.y=o.y}if(!v.img||o.lt)v.img=o.img})}
+async function upload(quiet){if(!ADM()||typeof adminCall!=='function')return;freeze();
+  try{const r=await adminCall('isle5Save',{v:SV});SV._at=+r.at||Date.now();try{localStorage.setItem(KEY,JSON.stringify(SV))}catch(e){}DB.isle5={at:SV._at,v:JSON.parse(JSON.stringify(SV))};UP=false;toast(quiet?'新小島的佈置傳到小島了，大家都看得到':'存好了！大家看到的小島都換成這樣了')}
+  catch(e){UP=true;toast('小島佈置沒存成功：'+e.message+'（先記在這支手機，等一下再進佈置按「擺好了」）')}}
 function build(){
   const L=DB.houses.filter(h=>!isSpecialH(h)&&!isOutH(h)&&!h.npc),M=L.filter(isMH),N=L.filter(h=>!isMH(h)),O=DB.houses.filter(h=>isOutH(h)&&!h.npc);
   const nm=Math.max(1,Math.ceil(M.length/SLOT.length)),nn=Math.max(1,Math.ceil(N.length/SLOT.length));
   const XL=SV._x||{};T=['A','x0'];for(let i=1;i<=(XL.l||0);i++)T.push('x'+i);for(let i=0;i<nm;i++)T.push('m'+i);T.push('s');for(let i=0;i<nn;i++)T.push('n'+i);for(let i=0;i<Math.ceil(O.length/SLOT.length);i++)T.push('o'+i);for(let i=0;i<(XL.r||0);i++)T.push('y'+i);T.push('C');
   IT=[];
-  const used=new Set(),put=(list,pre,pool0,kind0)=>{list.slice().sort((a,b)=>hh(a.id)-hh(b.id)).forEach((h,i)=>{
-      const pool=pool0||(isMH(h)?MP:NP),kind=kind0||(isMH(h)?'m':'h'),sv=SV[h.id];let img=sv&&sv.img;if(!img||!AR[img]){let j=hh(h.id+'i')%pool.length;for(let n=0;n<pool.length&&used.has(pool[j]);n++)j=(j+1)%pool.length;img=pool[j]}used.add(img);
-      const t=pre+Math.floor(i/SLOT.length),s=SLOT[i%SLOT.length],jx=(hh(h.id+'x')%61)-30,jy=(hh(h.id+'y')%41)-20;
-      IT.push({id:h.id,h,img,kind,t:sv&&T.includes(sv.t)?sv.t:t,x:sv&&sv.x!=null?sv.x:s[0]+jx,y:sv&&sv.y!=null?sv.y:s[1]+jy,name:h.name,mine:isFamily(h.id)})})};
+  const used=new Set(),LATE=[],put=(list,pre,pool0,kind0)=>{list.slice().sort((a,b)=>hh(a.id)-hh(b.id)).forEach((h,i)=>{
+      const pool=pool0||(isMH(h)?MP:NP),kind=kind0||(isMH(h)?'m':'h'),sv=SV[h.id],bad=!!(sv&&sv.img&&AR[sv.img]&&!pool.includes(sv.img));let img=!bad&&sv&&sv.img;if(!img||!AR[img]){let j=hh(h.id+'i')%pool.length;for(let n=0;n<pool.length&&used.has(pool[j]);n++)j=(j+1)%pool.length;img=pool[j]}used.add(img);
+      const t=pre+Math.floor(i/SLOT.length),s=SLOT[i%SLOT.length],jx=(hh(h.id+'x')%61)-30,jy=(hh(h.id+'y')%41)-20,o={id:h.id,h,img,kind,t,x:s[0]+jx,y:s[1]+jy,name:h.name,mine:isFamily(h.id)};
+      if(sv&&sv.x!=null&&sv.y!=null&&T.includes(sv.t)&&!bad)Object.assign(o,{t:sv.t,x:sv.x,y:sv.y});else if(SV._fz){o.lt=1;LATE.push([o,pre])}IT.push(o)})};
   put(M,'m',MP,'m');put(N,'n',NP,'h');put(O,'o',null,null);
   T.forEach((t,ti)=>{const L=tplOf(t),fl=/^[mn]/.test(t)&&ti%2;L.forEach(([img,x,y,w,flat],j)=>{const id='d_'+t+'_'+j,sv=SV[id];if(sv&&sv.off)return;
     IT.push(dec({id,img,kind:'d',w,flat:!!flat,fl:!!fl,t,x:fl?LW-x:x,y,name:''},sv))})});
@@ -123,6 +132,9 @@ function build(){
   SHOPS.forEach(([img,name,x,y,go])=>{const sv=SV['f_'+img];if(sv&&sv.off)return;const o=dec({id:'f_'+img,img,kind:img==='gate'?'g':'s',label:img==='gate'?'':name,t:'s',x,y,name,go},sv);if(img==='gate'&&sv&&sv.img&&AR[sv.img])o.img=sv.img;IT.push(o)});
   IT.forEach(o=>{const v=SV[o.id];if(!v)return;if(o.kind==='d'&&v.pk){o.pk=1;o.go=SHOPS[5][4]}if((o.kind==='h'||o.kind==='m')&&v.zb)o.zb=v.zb});
   {const sv=SV.kite;if(!(sv&&sv.off))IT.push(dec({id:'kite',kind:'kt',img:'fx_kite',w:200,t:'C',x:570,y:600,name:''},sv))}
+  // 新搬來的家／剛升級豪宅：在自己那一區找一個沒有房子、店的空位（佈置過的小島才這樣，沒佈置過照原本排法）
+  LATE.forEach(([o,pre])=>{const B=IT.filter(q=>q!==o&&/^[hmesg]$/.test(q.kind)&&!LATE.some(l=>l[0]===q&&!l[2])),n=T.filter(t=>t[0]===pre).length;
+    for(let ti=0;ti<n;ti++)for(const s of SLOT){const t=pre+ti,X=tx(t)+s[0];if(B.every(q=>Math.hypot(tx(q.t)+q.x-X,(q.y-s[1])*1.6)>170)){Object.assign(o,{t,x:s[0],y:s[1]});LATE.find(l=>l[0]===o)[2]=1;return}}})
   const HS=IT.filter(q=>/^[hme]$/.test(q.kind));if(!SV._sg&&HS.some(q=>q.kind!=='e'))mig(HS);
   const S=SGS();HS.forEach(h=>{const v=SV[h.id]||{},k=v.sk===undefined?S.k:v.sk;if(!k||!SGN[k])return;
     const o={id:'sg_'+h.id,kind:'sn',img:k,w:S.w,fl:!!v.sf,link:h,hn:h.id,sd:v.sd||-1,name:'',go:h.go||(()=>openHome(h.id))};sgPut(o);h.sg=o.id;IT.push(o)})}
@@ -174,7 +186,7 @@ function fx(wd){const TW=T.length*LW,d=document.createElement('div');d.className
   const nf=Math.max(4,Math.round(TW/800));for(let i=0;i<nf;i++){const r=hh('f'+i),k=i===1?5:r%6,y=1560+r%170,tt=(r>>3)%2;
     const [sp,inner]=k<3?[55+r%25,fxSp('fishw',.9)]:k===3?[45,FXI('fish_04',130)]:k===4?[62,FXI('fish_05',90)]:tt?[15,FXI('fish_06',150)]:[28,FXI('fish_07',170)];
     fly('f'+i,y,sp,i/nf+(r%10)/30,1,'fsh ngt',inner,0)}
-  const B=[['A',120,1260,'02',.75],['s',300,1690,'01',.62],['C',700,1640,'02',.62]];B.forEach(([t,x,y,n,sc],i)=>{const ti=T.indexOf(t);if(ti<0)return;h+=`<div class="btl" style="left:${ti*LW+x}px;top:${y}px;animation-delay:-${i*1.3}s">${FXI('bottle_'+n,(n==='02'?130:98)*sc)}</div>`});
+  const B=[];B.forEach(([t,x,y,n,sc],i)=>{const ti=T.indexOf(t);if(ti<0)return;h+=`<div class="btl" style="left:${ti*LW+x}px;top:${y}px;animation-delay:-${i*1.3}s">${FXI('bottle_'+n,(n==='02'?130:98)*sc)}</div>`});
   h+=`<div style="position:absolute;left:0;top:1490px;width:100%;height:284px">${SPK()}</div>`;const ci=T.indexOf('C');
   d.innerHTML=h;wd.appendChild(d);if(ci>=0)[[230,0],[470,1]].forEach(([x,j])=>crab(d,ci*LW,x,j))}
 // 螃蟹：沙灘上左右橫著走，偶爾停下來舉鉗子／揮手／躲沙子／吐泡泡（3～6 秒換一次，畫面重畫就停）
@@ -280,8 +292,8 @@ function bind(){const w=V.querySelector('.i5w');let drag=null,pts=new Map(),pin=
   w.addEventListener('pointerup',up);w.addEventListener('pointercancel',up);
   w.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();setZ(Z*(e.deltaY<0?1.06:.94),e.clientX,e.clientY)}},{passive:false});
   V.querySelector('.i5zi').onclick=()=>setZ(Z*1.15);V.querySelector('.i5zo').onclick=()=>setZ(Z/1.15);
-  V.querySelector('.i5x').onclick=()=>{close();try{localStorage.removeItem('mhd_i5on')}catch(e){}};
-  V.querySelector('.i5e').onclick=e=>{ED=!ED;e.currentTarget.textContent=ED?'擺好了':'佈置新小島';V.classList.toggle('ed',ED);V.querySelectorAll('.i5r,.i5a').forEach(b=>b.style.display=ED?'':'none');V.querySelector('.i5u').style.display=ED&&localStorage.getItem('mhd_i5bak')?'':'none';if(!ED){SEL=null;selShow();palClose();toast('位置記在這支手機了')}};
+  V.querySelector('.i5x').onclick=()=>{close();try{localStorage.setItem('mhd_i5off','1')}catch(e){}};
+  V.querySelector('.i5e').onclick=e=>{ED=!ED;e.currentTarget.textContent=ED?'擺好了':'佈置新小島';V.classList.toggle('ed',ED);V.querySelectorAll('.i5r,.i5a').forEach(b=>b.style.display=ED?'':'none');V.querySelector('.i5u').style.display=ED&&localStorage.getItem('mhd_i5bak')?'':'none';if(!ED){SEL=null;selShow();palClose();upload()}};
   V.querySelector('.i5u').onclick=()=>{untidy();V.querySelector('.i5u').style.display='none'};
   V.querySelector('.i5a').onclick=()=>{SEL=null;selShow();addPal()};
   V.querySelector('.i5r').onclick=e=>{const b=e.currentTarget;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='再按一次確定（加的東西也會不見）';setTimeout(()=>{b.dataset.ok='';b.textContent='全部恢復'},2500);return}SV={};keep();SEL=null;build();draw();selShow();b.dataset.ok='';b.textContent='全部恢復';toast('恢復原本的樣子了')};
@@ -291,9 +303,9 @@ function open(){load();if(!document.getElementById('i5css')){const st=document.c
   V.innerHTML=`<div class="i5w"><div class="i5z"></div><div class="i5d"></div></div>
   <div class="i5zm"><button class="i5zi">＋</button><button class="i5zo">－</button></div>
   <div class="i5tool"><button class="i5x">看舊小島</button><button class="i5e">佈置新小島</button><button class="i5a" style="display:none">＋加東西</button><button class="i5u" style="display:none">復原整理前</button><button class="i5r" style="display:none">全部恢復</button></div><div class="i5sel"></div><div class="i5pal"></div>`;
-  (document.getElementById('island')||document.body).appendChild(V);try{localStorage.setItem('mhd_i5on','1')}catch(e){}ED=false;SEL=null;PER=null;Z=1;let TD=null;build();draw();bind();setZ(1);
+  (document.getElementById('island')||document.body).appendChild(V);try{localStorage.setItem('mhd_i5on','1')}catch(e){}ED=false;SEL=null;PER=null;Z=1;let TD=null;build();draw();bind();setZ(1);if(!ADM())V.querySelectorAll('.i5x,.i5e').forEach(b=>b.style.display='none');if(UP)setTimeout(()=>upload(1),1200);
   const me=IT.find(o=>o.mine),w=V.querySelector('.i5w');w.scrollLeft=me?(tx(me.t)+me.x)*sc()-VW()/2:(tx('s')+LW/2)*sc()-VW()/2;if(TD)setTimeout(()=>toast(`新小島幫你整理好了（立牌門牌 ${TD.sg} 個、收起花草 ${TD.off} 個）；不喜歡：佈置新小島 →「復原整理前」`),800)}
 function close(){if(V){V.remove();V=null}}
-function redraw(){if(!V||!V.isConnected)return;const w=V.querySelector('.i5w'),sl=w.scrollLeft,st=w.scrollTop;if(!ED){build();draw();lay()}w.scrollLeft=sl;w.scrollTop=st}
+function redraw(){if(!V||!V.isConnected)return;const w=V.querySelector('.i5w'),sl=w.scrollLeft,st=w.scrollTop;if(!ED){if(!UP)load();build();draw();lay()}w.scrollLeft=sl;w.scrollTop=st}
 window.I5={open,close,redraw,on:()=>!!(V&&V.isConnected),_z:z=>setZ(z),_s:()=>sc()};
 })();
