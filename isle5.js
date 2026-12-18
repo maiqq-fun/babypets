@@ -81,7 +81,8 @@ const CSS=`#isle5v{position:absolute;inset:0;z-index:2500;background:#7cc6f0;tou
 @keyframes i5tw2{from{opacity:.08}to{opacity:.85}}
 #isle5v.p-night .spk{filter:brightness(.55)}
 #isle5v .i5pal .gr div.nm.w2{grid-column:span 2}
-#isle5v.pz .i5fx{display:none}
+#isle5v.pz .i5fx,#isle5v.zout .i5fx{display:none}
+#isle5v.zout .i5i .fs,#isle5v.zout .i5i .kt2{animation:none}
 #isle5v.zin .stl,#isle5v.zin .spk{animation:none;opacity:.6}`;
 const AR2={"d108":0.653,"d109":0.763,"d110":0.598,"d111":0.583,"d112":0.535,"d115":2.576,"d116":0.662,"d119":1.084,"p_00":1.027,"p_01":1.186,"p_02":0.974,"p_03":0.996,"p_04":0.775,"p_05":0.743,"p_06":0.729,"p_07":0.628,"p_08":0.787,"p_09":0.785,"p_10":0.428,"p_11":1.143,"p_12":1.064,"p_13":0.882,"p_14":0.839,"p_15":0.564,"r_00":1.037,"r_01":1.149,"r_02":0.957,"r_03":0.966,"r_04":1.162,"r_05":1.279,"r_06":1.189,"r_07":0.845,"r_08":0.736,"r_09":0.277,"r_10":0.872,"r_11":0.354,"r_12":0.795,"r_13":0.546,"r_14":0.206,"r_15":0.56};Object.assign(AR,AR2,{"fx_kite":0.996,"k_00":1.103,"k_01":0.917,"k_02":0.89,"k_03":3.083,"k_04":0.803,"k_05":0.66,"k_06":0.76,"k_07":0.787,"k_08":1.029,"k_09":0.79,"k_10":0.69,"k_11":0.496,"k_12":1.052,"k_13":1.27,"k_14":1.056,"k_15":1.128,"k_16":0.61,"k_17":0.93,"k_18":0.707,"k_19":0.772,"k_20":0.881,"k_21":0.418,"k_22":0.455,"k_23":0.66,"k_24":0.74,"k_25":0.757,"k_26":0.757,"k_27":0.973,"k_28":0.87,"k_29":0.69,"k_30":0.627,"k_31":0.957,"k_32":0.927,"k_33":0.857,"k_34":0.553,"k_35":0.703,"k_36":0.61,"k_37":0.529,"k_38":0.818,"k_39":0.529,"k_40":0.822,"k_41":0.577,"k_set":0.752});
 // 裝飾預設位置（我先擺的）：[圖, x, y(底), 寬, 平的]；平的＝路、石頭、水池，畫在最下面
@@ -177,7 +178,7 @@ function draw(){
   T.forEach((t,i)=>{const im=document.createElement('img');im.className='i5l';const tk=t==='A'||t==='C'?t:'B';im.src=A+tk+'_'+p+'.webp'+(tk==='B'?'':'?v=2');im.style.left=i*LW+'px';im.draggable=false;wd.appendChild(im);
     const ex=document.createElement('div');ex.className='i5ex';ex.style.cssText=`position:absolute;left:${i*LW}px;top:${LH}px;width:${LW}px;height:0;overflow:hidden;pointer-events:none;background:url(${A}sea_${tk}_${p}.webp?v=3) 0 0/${LW+1}px auto repeat-y`;wd.appendChild(ex);
     const up=document.createElement('div');up.className='i5ex up';up.style.cssText=`position:absolute;left:${i*LW}px;top:0;width:${LW}px;height:0;overflow:hidden;pointer-events:none;background:url(${A}sky_${tk}_${p}.webp?v=3) 0 100%/${LW+1}px auto repeat-y`;wd.appendChild(up)});
-  const lit=p==='night'||p==='sunset';V.className='i5 p-'+p+(ED?' ed':'')+(Z>1.05?' zin':'')+(V.classList.contains('pz')?' pz':'');
+  const lit=p==='night'||p==='sunset';V.className='i5 p-'+p+(ED?' ed':'')+(Z>1.05?' zin':'')+(Z<.97?' zout':'')+(V.classList.contains('pz')?' pz':'');
   IT.forEach(o=>{const el=document.createElement("div"),W=o.w||HW[o.kind],src=A+o.img+(lit&&(o.kind==='h'||o.kind==='m')?'_l':'')+'.webp?v=2';o.el=el;o.src=src;el.className='i5i k'+o.kind+(o.kind==='kt'?' kkt':'')+(o.mine?' mine':'')+(o.fl?' fl':'')+(SEL===o.id?' sel':'');
     el.innerHTML=(o.kind==='kt'?`<div class="kt2" style="height:${W*AR.fx_kite}px"><div class="fs" style="width:100%;height:100%;background-image:url(${A}fx_kite.webp);--n:200%;--e:200%;--k:2;--f:.9s"></div></div>`:`<img src="${src}" alt="" draggable="false">`)+`${o.name&&!o.label&&!o.sg?`<b>${esc(o.name)}</b>`:''}${o.hn?sgTxt(o,W):''}`;el.style.cssText=`left:${tx(o.t)+o.x}px;top:${o.y}px;width:${W}px;z-index:${zi(o,o.y)}`;wd.appendChild(el);if(o.kind!=='kt'&&typeof a3Load==='function')a3Load(src)});
   fx(wd);bg(p)}
@@ -225,7 +226,7 @@ function hit(e){const wd=V.querySelector('.i5d'),r=wd.getBoundingClientRect(),s=
   const zz=o=>zi(o,o.y),s1=C.filter(c=>c.v>0&&(ED||c.o.go||c.o.kind==='h'||c.o.kind==='m')).sort((a,b)=>zz(b.o)-zz(a.o))[0];return s1?s1.o:null}
 function tap(o){if(!o)return;if(o.go)return o.go();openHome(o.id)}
 function setZ(z,cx,cy){const w=V.querySelector('.i5w'),s0=sc();const vr=V.getBoundingClientRect();cx=cx==null?VW()/2:cx-vr.left;cy=cy==null?VH()/2:cy-vr.top;const wx=(w.scrollLeft+cx)/s0,wy=(w.scrollTop+cy)/s0;
-  Z=Math.max(zmin(),Math.min(ZMAX,z));const s=sc();lay();V.classList.toggle('zin',Z>1.05);
+  Z=Math.max(zmin(),Math.min(ZMAX,z));const s=sc();lay();V.classList.toggle('zin',Z>1.05);V.classList.toggle('zout',Z<.97);
   w.scrollLeft=wx*s-cx;w.scrollTop=wy*s-cy;V.querySelector('.i5zo').disabled=Z<=zmin()+.001;V.querySelector('.i5zi').disabled=Z>=ZMAX-.001}
 function save(o,f){SV[o.id]=Object.assign(SV[o.id]||{},{t:o.t,x:o.x,y:o.y,img:o.img},f||{});keep()}
 function selShow(){const b=V.querySelector('.i5sel'),o=IT.find(q=>q.id===SEL);V.querySelectorAll('.i5i.sel').forEach(e=>e.classList.remove('sel'));if(!o){b.classList.remove('on');return}
