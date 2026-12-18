@@ -7,6 +7,10 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 TREES = {
+    "wall2": "b8e6c3ab63f960bd46248d8a496b613fb303819a",
+    "rug2": "e9084c1cb1e81c1beb482b2fd373c13881af34d6",
+    "toys8": "3881cd4ed298f0f1d4646032f5b3a4504dbece96",
+    "bed6": "e97be43b2951ed38cb436fe69dc5ef4ab21d10c1",
     "floorfix": "070daa075ecf5af5a05dbd294710866e6eeceb9c",
     "isle5": "79a6e7927bc851f15b9344e3066f0dd7c4fca07f",
     "arcade": "b188af37ce68ac5ab9c9dc55db5ce8b9c61b0b7f",
@@ -34,6 +38,11 @@ def restore(group, repo):
     except subprocess.CalledProcessError:
         raise SystemExit("Clone babypets-dev branch archive/phase2-d33c630, then run "
                          f"python tools/source_archive.py {group} /path/to/babypets-dev")
+    if group in ("bed6", "toys8", "rug2", "wall2"):
+        # These pinned trees also include cut.py and ar.json.
+        entries = [e for e in entries if e.split(b"\t", 1)[1].startswith(b"sheet")]
+        if not entries:
+            raise ValueError(group)
     with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
         stage = Path(tmp) / "src"
         stage.mkdir()
@@ -49,6 +58,15 @@ def restore(group, repo):
             (stage / name.decode()).write_bytes(data)
         stage.rename(target)
     print(f"Restored {len(entries)} {group} sources to {target}")
+
+
+def sheet_source(path):
+    original = Path(path)
+    if original.exists():
+        return original
+    group = original.parent.name
+    ensure_sources(group)
+    return HERE / group / "src" / original.name
 
 
 def ensure_sources(group):

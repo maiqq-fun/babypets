@@ -1,10 +1,14 @@
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from source_archive import sheet_source
 # 床換新圖（島主 12/14，2 張透明 PNG；打叉的不換）：python3 tools/bed6/cut.py
 import numpy as np,json,os
 from PIL import Image
 from scipy import ndimage as nd
 AR={}
 def sheet(path,names,th=200):
-  im=np.asarray(Image.open(path).convert('RGBA')).copy();a=im[...,3]
+  im=np.asarray(Image.open(sheet_source(path)).convert('RGBA')).copy();a=im[...,3]
   core=a>th;lab,n=nd.label(core);sz=np.bincount(lab.ravel());sz[0]=0
   big=[i for i in range(1,n+1) if sz[i]>8000];objs=nd.find_objects(lab)
   cen={i:((objs[i-1][0].start+objs[i-1][0].stop)/2,(objs[i-1][1].start+objs[i-1][1].stop)/2) for i in big}
