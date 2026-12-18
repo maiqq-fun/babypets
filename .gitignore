@@ -11,3 +11,12 @@ __pycache__/
 
 # Restored island source PNGs
 /tools/isle5/src/
+/tools/arcade/src/
+/tools/catch/src/
+/tools/gym/src/
+/tools/mole/src/
+/tools/npcpet/src/
+/tools/pusher/src/
+/tools/spa/src/
+/tools/tidy/src/
+/tools/ui6/src/
