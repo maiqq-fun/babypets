@@ -1,4 +1,6 @@
 # 切天上飛的（fly.png 3 排×4）：透明底有很多彩色雜點 → alpha>200 開運算、只留大塊，照格子歸位
+from restore_sources import ensure_sources
+ensure_sources()
 # 輸出 assets/isle5/fx_gull.webp、fx_blue.webp（4 格橫條，每格同大小、置中）、fx_plane.webp（2 格）、fx_kite.webp（2 格）
 import numpy as np,sys
 from PIL import Image

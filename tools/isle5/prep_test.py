@@ -1,4 +1,6 @@
 # 做試做頁素材 test/isle5/a/：土地、房子（白天＋開燈同框切）、商店、公園、裝飾
+from restore_sources import ensure_sources
+ensure_sources()
 import os,json,numpy as np
 from PIL import Image
 from scipy import ndimage as nd

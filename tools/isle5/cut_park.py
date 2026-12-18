@@ -1,4 +1,6 @@
 # 12/17 島主給的公園零件表 pk_deco_b（6 欄×7 排＝42 塊）→ assets/isle5/k_00..41；整組公園 pk_gate → k_set
+from restore_sources import ensure_sources
+ensure_sources()
 import numpy as np,json;from PIL import Image;from scipy import ndimage as nd
 a=np.array(Image.open('src/pk_deco_b.png').convert('RGBA'));H,W=a.shape[:2];AR={}
 m=a[:,:,3]>60
