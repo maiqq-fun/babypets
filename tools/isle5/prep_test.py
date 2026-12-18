@@ -1,8 +1,15 @@
 # 做試做頁素材 test/isle5/a/：土地、房子（白天＋開燈同框切）、商店、公園、裝飾
+from restore_sources import ensure_sources
+ensure_sources()
 import os,json,numpy as np
 from PIL import Image
 from scipy import ndimage as nd
-S='tools/isle5/src/';O='test/isle5/a/';os.makedirs(O,exist_ok=True)
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from publish_preview import publish
+S='tools/isle5/src/'
+stage=TemporaryDirectory()
+O=stage.name+os.sep
 def boxes(im,minarea=3000):
     a=np.array(im.convert('RGBA'));m=a[:,:,3]>60
     lab,n=nd.label(nd.binary_dilation(m,iterations=6));B=[s for s in nd.find_objects(lab) if (s[0].stop-s[0].start)*(s[1].stop-s[1].start)>=minarea]
@@ -38,3 +45,6 @@ for r in ['road_straight','road_wave']:
     w,h=save(Image.open(S+r+'.png').convert('RGBA'),r,900);M[r]=dict(c='road',w=w,h=h,l=0)
 json.dump(M,open(O+'items.json','w'),separators=(',',':'))
 print(len(M),{c:sum(1 for v in M.values() if v['c']==c) for c in set(v['c'] for v in M.values())})
+
+publish(stage.name, Path('test/isle5'), Path('assets/isle5'))
+stage.cleanup()

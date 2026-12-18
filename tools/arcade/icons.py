@@ -1,3 +1,8 @@
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from source_archive import ensure_sources
+ensure_sources("arcade")
 # 玩個毛遊戲名稱小圖示（島主 12/14 GPT，洋紅底 3×3）：python3 tools/arcade/icons.py → assets/arcic_<名字>.webp（寬 128）
 import numpy as np
 from PIL import Image

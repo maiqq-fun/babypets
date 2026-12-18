@@ -1,3 +1,8 @@
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from source_archive import ensure_sources
+ensure_sources("tidy")
 # 整理毛毛櫃：島主的櫃子圖（紫色底）去背 → assets/tidy/cab.webp，並量 30 格的位置
 # python3 tools/tidy/cut.py
 import numpy as np

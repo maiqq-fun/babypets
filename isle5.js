@@ -62,14 +62,12 @@ const CSS=`#isle5v{position:absolute;inset:0;z-index:2500;background:#7cc6f0;tou
 #isle5v .i5fx .fsh{opacity:.4}
 #isle5v .i5fx .kt{position:absolute;transform-origin:50% 90%;animation:i5kite 3.4s ease-in-out infinite alternate}
 @keyframes i5kite{from{rotate:-7deg;translate:-12px 0}to{rotate:8deg;translate:14px -16px}}
-#isle5v .i5fx .btl{position:absolute;transform:translate(-50%,-60%);animation:i5btl 3.2s ease-in-out infinite alternate}
 #isle5v .i5fx .crb{position:absolute;transform:translate(-50%,-100%)}
-@keyframes i5btl{from{rotate:-7deg;translate:0 -5px}to{rotate:6deg;translate:6px 5px}}
 @keyframes i5fly{from{transform:translate(var(--x0),0)}to{transform:translate(var(--x1),var(--dy))}}
 @keyframes i5flap{from{background-position:0 0}to{background-position:var(--e) 0}}
 @keyframes i5bob{from{translate:0 -10px}to{translate:0 10px}}
 #isle5v.p-night .i5fx .ngt{display:none}
-#isle5v.p-night .i5fx .btl,#isle5v.p-night .i5fx .crb{filter:brightness(.85)}
+#isle5v.p-night .i5fx .crb{filter:brightness(.85)}
 #isle5v.p-night .i5fx .cl{filter:brightness(.55) saturate(.7);opacity:.75}
 #isle5v .i5fx .stl{position:absolute;left:0;top:0;width:100%;height:620px;display:none;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent);animation:i5tw var(--d) ease-in-out infinite alternate;animation-delay:var(--dl)}
 #isle5v.p-night .i5fx .stl{display:block}
@@ -168,11 +166,17 @@ function mig(HS){try{localStorage.setItem('mhd_i5bak2',JSON.stringify(SV))}catch
     IT=IT.filter(o=>!us.has(o))}
   SV._sg=S;keep()}
 function dec(o,sv){if(!sv)return o;['x','y','w','zb'].forEach(k=>{if(sv[k]!=null)o[k]=sv[k]});if(sv.t&&T.includes(sv.t))o.t=sv.t;if(sv.fl!=null)o.fl=!!sv.fl;if(sv.flat!=null)o.flat=!!sv.flat;return o}
-const zmin=()=>Math.min(ZMIN,VW()*LH/(VH()*T.length*LW));
-function lay(){const s=sc(),wd=V.querySelector('.i5d');wd.style.transform=`scale(${s})`;const top=Math.max(0,(VH()-LH*s)/2);wd.style.top=top+'px';const eh=Math.min(30000,Math.max(0,Math.ceil(top/s)+4));wd.querySelectorAll('.i5ex').forEach(e=>{e.style.height=eh+'px';if(e.classList.contains('up'))e.style.top=-eh+'px'});V.querySelector('.i5z').style.cssText=`width:${T.length*LW*s}px;height:${LH*s}px`}
+const zmin=(width,height)=>Math.min(ZMIN,width*LH/(height*T.length*LW));
+function lay(height=VH(),s=height/LH*Z){const wd=V.querySelector('.i5d');wd.style.transform=`scale(${s})`;const top=Math.max(0,(height-LH*s)/2);wd.style.top=top+'px';const eh=Math.min(30000,Math.max(0,Math.ceil(top/s)+4));wd.querySelectorAll('.i5ex').forEach(e=>{e.style.height=eh+'px';if(e.classList.contains('up'))e.style.top=-eh+'px'});V.querySelector('.i5z').style.cssText=`width:${T.length*LW*s}px;height:${LH*s}px`}
 const VW=()=>V.clientWidth||innerWidth,VH=()=>V.clientHeight||innerHeight;
 const zi=(o,y)=>o.flat?Math.round(y/10+(o.zb||0)/10):Math.round(y+(o.zb||0)),tx=t=>T.indexOf(t)*LW,sc=()=>VH()/LH*Z;
+const crabTimers=new Map();
+function stopCrabs(){
+  crabTimers.forEach(id=>clearTimeout(id));
+  crabTimers.clear();
+}
 function draw(){
+  stopCrabs();
   const p=PER||period(),w=V.querySelector('.i5w'),wd=V.querySelector('.i5d');wd.innerHTML='';const s=sc();
   wd.style.width=T.length*LW+'px';wd.style.height=LH+'px';lay();
   T.forEach((t,i)=>{const im=document.createElement('img');im.className='i5l';const tk=t==='A'||t==='C'?t:'B';im.src=A+tk+'_'+p+'.webp'+(tk==='B'?'':'?v=2');im.style.left=i*LW+'px';im.draggable=false;wd.appendChild(im);
@@ -186,7 +190,7 @@ function draw(){
 const FXS={gull:[185,139,4,.3],blue:[143,111,4,.24],fishw:[128,74,4,.7],crabw:[118,76,4,.45]};
 function fxSp(k,sc){const [w,h,n,f]=FXS[k];return `<div class="fs" style="width:${w*sc}px;height:${h*sc}px;background-image:url(${A}fx_${k}.webp?v=2);--n:${n*100}%;--e:${n/(n-1)*100}%;--k:${n};--f:${f}s"></div>`}
 const FXI=(n,w,st)=>`<img src="${A}fx_${n}.webp" style="display:block;width:${w}px;${st||''}" alt="">`;
-// 雲、鳥（天上）、魚影子（海裡）、漂流瓶（海上漂）、螃蟹（C 的沙灘）。v8.67 飛機拿掉（島主）、鳥快一點
+// 雲、鳥（天上）、魚影子（海裡）、螃蟹（C 的沙灘）。v8.67 飛機拿掉（島主）、鳥快一點
 function fx(wd){const TW=T.length*LW,d=document.createElement('div');d.className='i5fx';d.style.width=TW+'px';let h='';
   const fly=(k,y,sp,dl,dir,cls,inner,bob)=>{const dur=(TW+800)/sp;h+=`<div class="fm ${cls||''}" style="top:${y}px;--x0:${dir>0?-400:TW+400}px;--x1:${dir>0?TW+400:-400}px;--dy:${bob===0?0:(hh(k+y)%120)-60}px;--d:${dur.toFixed(0)}s;--dl:${(-dur*dl).toFixed(0)}s"><div class="${bob===0?'':'bob'}" style="${dir<0?'transform:scaleX(-1)':''}">${inner}</div></div>`};
   [[420,300,0],[530,340,-2.6]].forEach(([w,hh2,dl],li)=>{let g=[];for(let j=0;j<3;j++){const r=hh('st'+li+j),x=r%w,y=(r>>>9)%hh2,s=1+(r>>>5)%3*.35;g.push(`radial-gradient(circle at ${x}px ${y}px,rgba(255,243,212,.9) 0 ${s}px,rgba(255,236,200,.25) ${s+.8}px,transparent ${s+1.8}px)`)}h+=`<div class="stl" style="background:${g.join(',')};background-size:${w}px ${hh2}px;--d:${3.6+li*1.3}s;--dl:${dl}s"></div>`});
@@ -197,7 +201,6 @@ function fx(wd){const TW=T.length*LW,d=document.createElement('div');d.className
   const nf=Math.max(4,Math.round(TW/800));for(let i=0;i<nf;i++){const r=hh('f'+i),k=i===1?5:r%6,y=1560+r%170,tt=(r>>3)%2;
     const [sp,inner]=k<3?[55+r%25,fxSp('fishw',.9)]:k===3?[45,FXI('fish_04',130)]:k===4?[62,FXI('fish_05',90)]:tt?[15,FXI('fish_06',150)]:[28,FXI('fish_07',170)];
     fly('f'+i,y,sp,i/nf+(r%10)/30,1,'fsh ngt',inner,0)}
-  const B=[];B.forEach(([t,x,y,n,sc],i)=>{const ti=T.indexOf(t);if(ti<0)return;h+=`<div class="btl" style="left:${ti*LW+x}px;top:${y}px;animation-delay:-${i*1.3}s">${FXI('bottle_'+n,(n==='02'?130:98)*sc)}</div>`});
   h+=`<div style="position:absolute;left:0;top:1490px;width:100%;height:284px">${SPK()}</div>`;const ci=T.indexOf('C');
   d.innerHTML=h;wd.appendChild(d);if(ci>=0)[[230,0],[470,1]].forEach(([x,j])=>crab(d,ci*LW,x,j))}
 // 螃蟹：沙灘上左右橫著走，偶爾停下來舉鉗子／揮手／躲沙子／吐泡泡（3～6 秒換一次，畫面重畫就停）
@@ -206,11 +209,11 @@ function crab(d,x0,x,j){const el=document.createElement('div');el.className='crb
   const at=(x,ms)=>{el.style.transition=ms?`left ${ms}ms linear,top ${ms}ms linear`:'none';el.style.left=(x0+x)+'px';el.style.top=sandY(x)+'px'};
   const walk=()=>{el.innerHTML=fxSp('crabw',.55)},pose=n=>{el.innerHTML=FXI('crab_0'+n,n===7?73:64)};
   at(cx,0);pose(0);
-  const step=()=>{if(!el.isConnected)return;let ms;
+  const step=()=>{if(!el.isConnected){crabTimers.delete(el);return}let ms;
     if(Math.random()<.55){const nx=160+Math.random()*400,dx=nx-cx;ms=Math.round(Math.abs(dx)/22*1000)+300;walk();at(nx,ms);cx=nx}
     else{pose([0,4,5,6,7][Math.floor(Math.random()*5)]);ms=2200+Math.random()*2500}
-    setTimeout(step,ms)};
-  setTimeout(step,800+j*1700)}
+    crabTimers.set(el,setTimeout(step,ms))};
+  crabTimers.set(el,setTimeout(step,800+j*1700))}
 // 海上波光：很多小白線一閃一閃（三層錯開）；海的下面延伸那段也有
 function SPK(){let h='';[[620,260,2.2,0],[740,300,2.7,-2]].forEach(([w,ht,d,dl],li)=>{const g=[];for(let j=0;j<8;j++){const r=hh('sp'+li+j),x=r%w,y=(r>>>8)%ht,a=16+(r>>>4)%14;g.push(`radial-gradient(ellipse ${a}px 4.5px at ${x}px ${y}px,rgba(255,255,255,.95),rgba(255,255,255,.4) 55%,rgba(255,255,255,0))`)}
   h+=`<div class="spk" style="top:0;height:100%;background:${g.join(',')};background-size:${w}px ${ht}px;--d:${d}s;--dl:${dl}s"></div>`});return h}
@@ -225,9 +228,22 @@ function hit(e){const wd=V.querySelector('.i5d'),r=wd.getBoundingClientRect(),s=
     if(m&&m.d){const px=Math.min(m.w-1,Math.floor((X-x0)/W*m.w)),py=Math.min(m.h-1,Math.floor((Y-(o.y-H))/H*m.h));v=m.d[(py*m.w+(o.fl?m.w-1-px:px))*4+3]>60?1:0}return {o,v}});
   const zz=o=>zi(o,o.y),s1=C.filter(c=>c.v>0&&(ED||c.o.go||c.o.kind==='h'||c.o.kind==='m')).sort((a,b)=>zz(b.o)-zz(a.o))[0];return s1?s1.o:null}
 function tap(o){if(!o)return;if(o.go)return o.go();openHome(o.id)}
-function setZ(z,cx,cy){const w=V.querySelector('.i5w'),s0=sc();const vr=V.getBoundingClientRect();cx=cx==null?VW()/2:cx-vr.left;cy=cy==null?VH()/2:cy-vr.top;const wx=(w.scrollLeft+cx)/s0,wy=(w.scrollTop+cy)/s0;
-  Z=Math.max(zmin(),Math.min(ZMAX,z));const s=sc();lay();V.classList.toggle('zin',Z>1.05);V.classList.toggle('zout',Z<.97);
-  w.scrollLeft=wx*s-cx;w.scrollTop=wy*s-cy;V.querySelector('.i5zo').disabled=Z<=zmin()+.001;V.querySelector('.i5zi').disabled=Z>=ZMAX-.001}
+function setZ(z,cx,cy){
+  const w=V.querySelector('.i5w'),width=VW(),height=VH(),min=zmin(width,height);
+  const vr=V.getBoundingClientRect(),s0=height/LH*Z;
+  cx=cx==null?width/2:cx-vr.left;
+  cy=cy==null?height/2:cy-vr.top;
+  const wx=(w.scrollLeft+cx)/s0,wy=(w.scrollTop+cy)/s0;
+  Z=Math.max(min,Math.min(ZMAX,z));
+  const s=height/LH*Z;
+  lay(height,s);
+  V.classList.toggle('zin',Z>1.05);
+  V.classList.toggle('zout',Z<.97);
+  w.scrollLeft=wx*s-cx;
+  w.scrollTop=wy*s-cy;
+  V.querySelector('.i5zo').disabled=Z<=min+.001;
+  V.querySelector('.i5zi').disabled=Z>=ZMAX-.001;
+}
 function save(o,f){SV[o.id]=Object.assign(SV[o.id]||{},{t:o.t,x:o.x,y:o.y,img:o.img},f||{});keep()}
 function selShow(){const b=V.querySelector('.i5sel'),o=IT.find(q=>q.id===SEL);V.querySelectorAll('.i5i.sel').forEach(e=>e.classList.remove('sel'));if(!o){b.classList.remove('on');return}
   o.el&&o.el.classList.add('sel');const B=[];const res=o.kind==='d'||o.kind==='g'||o.kind==='kt';
@@ -284,9 +300,16 @@ function addPal(){const LD=PT===PAL.length,XL=SV._x||{};palOpen(`<div class="tb"
     let X=(vr.left+VW()/2-r.left)/s,Y=(vr.top+VH()*.4-r.top)/s;X=Math.max(20,Math.min(T.length*LW-20,X+(Math.random()*60-30)));Y=Math.max(760,Math.min(1400,Y+(Math.random()*40-20)));
     const i=Math.max(0,Math.min(T.length-1,Math.floor(X/LW))),id='u_'+Date.now().toString(36)+Math.floor(Math.random()*99);
     const eh=LD;if(eh)Y=Math.max(GY0+60,Math.min(GY1,Y+100));SV[eh?'e'+id:id]={add:1,img:k,t:T[i],x:Math.round(X-i*LW),y:Math.round(Y)};if(eh)SV['e'+id].eh=1;keep();SEL=eh?'e'+id:id;const w=V.querySelector('.i5w'),sl=w.scrollLeft,st=w.scrollTop;build();draw();w.scrollLeft=sl;w.scrollTop=st})}
+let releaseGesture;
 function bind(){const w=V.querySelector('.i5w');let drag=null,pts=new Map(),pin=null,down=null,pan=null;
+  let resetPin;
+  releaseGesture=()=>{
+    if(pin&&pin.r)cancelAnimationFrame(pin.r);
+    clearTimeout(resetPin);
+    pin=null;
+  };
   w.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    if(pts.size===2){const [a,b]=[...pts.values()];pin={d:Math.hypot(a.x-b.x,a.y-b.y),z:Z};drag=null;pan=null;V.classList.add('pz');return}
+    if(pts.size===2){const [a,b]=[...pts.values()];clearTimeout(resetPin);pin={d:Math.hypot(a.x-b.x,a.y-b.y),z:Z};drag=null;pan=null;V.classList.add('pz');return}
     down={x:e.clientX,y:e.clientY,t:Date.now()};
     if(ED){const o=hit(e);w.setPointerCapture(e.pointerId);e.preventDefault();
       if(o){const m=o.kind==='sn'?o.link:o;drag={o:m,sel:o,x:e.clientX,y:e.clientY,ox:tx(m.t)+m.x,oy:m.y}}else pan={x:e.clientX,y:e.clientY,sl:w.scrollLeft,st:w.scrollTop}}});
@@ -297,7 +320,7 @@ function bind(){const w=V.querySelector('.i5w');let drag=null,pts=new Map(),pin=
       o.el.style.left=X+'px';o.el.style.top=Y+'px';o.el.style.zIndex=zi(o,Y);o.X=X;o.Y=Y;
       const sg=o.sg&&IT.find(q=>q.id===o.sg);if(sg&&sg.el){const [sx,sy]=sgXY(sg,X,Y);sg.el.style.left=sx+'px';sg.el.style.top=sy+'px';sg.el.style.zIndex=zi(sg,sy)}
       const r=w.getBoundingClientRect();if(e.clientX<r.left+40)w.scrollLeft-=12;else if(e.clientX>r.right-40)w.scrollLeft+=12}});
-  const up=e=>{pts.delete(e.pointerId);if(pts.size<2&&pin){if(pin.r){cancelAnimationFrame(pin.r);setZ(...pin.q)}pin=null;setTimeout(()=>V&&V.classList.remove('pz'),250)}
+  const up=e=>{pts.delete(e.pointerId);if(pts.size<2&&pin){if(pin.r){cancelAnimationFrame(pin.r);setZ(...pin.q)}pin=null;resetPin=setTimeout(()=>V&&V.classList.remove('pz'),250)}
     const tapd=down&&e.type==='pointerup'&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<10&&Date.now()-down.t<500;
     if(pan){pan=null;if(tapd&&SEL){SEL=null;selShow()}down=null;return}
     if(drag){const o=drag.o;if(o.X!=null){const i=Math.max(0,Math.min(T.length-1,Math.floor(o.X/LW)));o.t=T[i];o.x=Math.round(o.X-i*LW);o.y=Math.round(o.Y);o.X=null;save(o);const sg=o.sg&&IT.find(q=>q.id===o.sg);if(sg)sgPut(sg)}else if(tapd){SEL=drag.sel.id;selShow()}drag=null;down=null;return}
@@ -311,13 +334,21 @@ function bind(){const w=V.querySelector('.i5w');let drag=null,pts=new Map(),pin=
   V.querySelector('.i5r').onclick=e=>{const b=e.currentTarget;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='再按一次確定（加的東西也會不見）';setTimeout(()=>{b.dataset.ok='';b.textContent='全部恢復'},2500);return}SV={};keep();SEL=null;build();draw();selShow();b.dataset.ok='';b.textContent='全部恢復';toast('恢復原本的樣子了')};
 }
 function untidy(){const b=localStorage.getItem('mhd_i5bak');if(!b)return toast('沒有整理前的紀錄');SV=JSON.parse(b)||{};keep();localStorage.removeItem('mhd_i5bak');rebuild();toast('回到整理前的樣子了')}
-function open(){document.querySelectorAll('#isle5v').forEach(e=>e!==V&&e.remove());load();if(!document.getElementById('i5css')){const st=document.createElement('style');st.id='i5css';st.textContent=CSS;document.head.appendChild(st)}V&&V.remove();V=document.createElement('div');V.id='isle5v';
+function open(){document.querySelectorAll('#isle5v').forEach(e=>e!==V&&e.remove());load();if(!document.getElementById('i5css')){const st=document.createElement('style');st.id='i5css';st.textContent=CSS;document.head.appendChild(st)}close();V=document.createElement('div');V.id='isle5v';
   V.innerHTML=`<div class="i5w"><div class="i5z"></div><div class="i5d"></div></div>
   <div class="i5zm"><button class="i5zi">＋</button><button class="i5zo">－</button></div>
   <div class="i5tool"><button class="i5e">佈置新小島</button><button class="i5a" style="display:none">＋加東西</button><button class="i5u" style="display:none">復原整理前</button><button class="i5r" style="display:none">全部恢復</button></div><div class="i5sel"></div><div class="i5pal"></div>`;
   (document.getElementById('island')||document.body).appendChild(V);try{localStorage.setItem('mhd_i5on','1')}catch(e){}ED=false;SEL=null;PER=null;Z=1;let TD=null;build();draw();bind();setZ(1);if(!ADM())V.querySelectorAll('.i5e').forEach(b=>b.style.display='none');if(UP)setTimeout(()=>upload(1),1200);
   const me=IT.find(o=>o.mine),w=V.querySelector('.i5w');w.scrollLeft=me?(tx(me.t)+me.x)*sc()-VW()/2:(tx('s')+LW/2)*sc()-VW()/2;if(TD)setTimeout(()=>toast(`新小島幫你整理好了（立牌門牌 ${TD.sg} 個、收起花草 ${TD.off} 個）；不喜歡：佈置新小島 →「復原整理前」`),800)}
-function close(){if(V){V.remove();V=null}}
+function close(){
+  if(releaseGesture){releaseGesture();releaseGesture=null}
+  stopCrabs();
+  if(V){
+    IT.forEach(o=>{o.el=null});
+    V.remove();
+    V=null;
+  }
+}
 function redraw(){if(!V||!V.isConnected)return;const w=V.querySelector('.i5w'),sl=w.scrollLeft,st=w.scrollTop;if(!ED){if(!UP)load();build();draw();lay()}w.scrollLeft=sl;w.scrollTop=st}
 window.I5={open,close,redraw,on:()=>!!(V&&V.isConnected),_z:z=>setZ(z),_s:()=>sc()};
 })();

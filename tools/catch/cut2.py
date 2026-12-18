@@ -1,3 +1,8 @@
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from source_archive import ensure_sources
+ensure_sources("catch")
 # 毛起來吃素材第二版（島主 12/14 自己去背的透明 PNG，不要粉色光暈）：python3 tools/catch/cut2.py
 # src/skills3.png 3×2 技能、src/items2.png 4×5（零食、磁鐵、便便、貓砂盆…）、src/shield2.png 泡泡護盾
 # 每格只留主體（不透明的那一大塊＋邊緣 2px），光暈、雜點全部丟掉 → assets/catch/<名字>.webp（寬 220）

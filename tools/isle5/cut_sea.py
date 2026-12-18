@@ -1,4 +1,6 @@
 # 切新小島海邊素材（12/18 島主 5 張，透明底有很多彩色雜點）：alpha>thr 開運算、只留大塊，照格子歸位，各存一張 assets/isle5/fx_<名>_NN.webp
+from restore_sources import ensure_sources
+ensure_sources()
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd

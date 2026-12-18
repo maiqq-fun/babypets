@@ -1,3 +1,8 @@
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from source_archive import ensure_sources
+ensure_sources("catch")
 # 毛起來吃素材（島主 12/14 GPT，洋紅底）：python3 tools/catch/cut.py
 # src/items1.png 4×5（只用一般零食、貓砂盆、磁鐵、泡泡、3 種便便）、src/skills2.png 3×2（技能重畫版）
 # 照格子切、半透明光暈用「去掉洋紅混色」還原顏色 → assets/catch/<名字>.webp（寬 220）

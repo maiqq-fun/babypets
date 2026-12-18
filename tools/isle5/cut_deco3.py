@@ -1,4 +1,6 @@
 # 12/17 島主給的植物、小路素材表（4×4）→ assets/isle5/p_00..15、r_00..15（植物表雜點多：每格只留最大一塊＋縮小再長回來去掉黏在邊上的雜點）
+from restore_sources import ensure_sources
+ensure_sources()
 import numpy as np;from PIL import Image;from scipy import ndimage as nd
 def cut(src,pre,er,thr):
     a=np.array(Image.open(src).convert('RGBA'));H,W=a.shape[:2];out=[]

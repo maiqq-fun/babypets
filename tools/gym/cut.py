@@ -1,3 +1,8 @@
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from source_archive import ensure_sources
+ensure_sources("gym")
 # 島主 12/13 新素材：泳池 2（隱藏家具）＋健身器材 32（綠色表 16、粉色表 16）。python3 tools/gym/cut.py → assets/mh/ 與 tools/gym/ar.json
 import os,json,types
 _s=open(os.path.join(os.path.dirname(__file__),'../ui6/cut.py'),encoding='utf8').read().split('\nJ={}')[0].replace("os.makedirs(OUT,exist_ok=True)",'')

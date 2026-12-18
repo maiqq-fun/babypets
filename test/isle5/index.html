@@ -67,7 +67,9 @@ body.ed #selbar.show{display:flex}
 <div id="tools"><button id="bEd">擺擺看</button><button id="bAdd">＋加東西</button><button id="bTime">白天</button><button id="bUI" class="on">按鈕示意</button><button id="bB">土地</button><button id="bMore">⋯</button></div>
 <div id="pal"><div class="tabs"></div><div class="grid"></div></div>
 <div id="toast"></div>
+<script src="shared.js"></script>
 <script>
+const previewImage=key=>(sharedImages.has(key)?'../../assets/isle5/':A)+key+'.webp';
 const A='a/',TW=887,TH=1774,GY0=690,GY1=1320;
 let IT={},S,sel=null,ed=false;
 const $=q=>document.querySelector(q),W=$('#world'),WR=$('#wrap');
@@ -90,13 +92,13 @@ function save(){localStorage.isle5=JSON.stringify(S)}
 function isLit(){return S.t!=='day'}
 function draw(){const kk=k();W.style.width=(S.tiles.length*TW*kk)+'px';W.innerHTML='';
   const inner=document.createElement('div');inner.style.cssText=`position:absolute;left:0;top:0;width:${S.tiles.length*TW}px;height:${TH}px;transform:scale(${kk});transform-origin:0 0`;W.appendChild(inner);W._in=inner;
-  S.tiles.forEach((t,i)=>{const im=new Image();im.className='land';im.src=A+t+'_'+S.t+'.webp';im.style.left=(i*TW)+'px';inner.appendChild(im)});
+  S.tiles.forEach((t,i)=>{const im=new Image();im.className='land';im.src=previewImage(t+'_'+S.t);im.style.left=(i*TW)+'px';inner.appendChild(im)});
   S.items.forEach((o,i)=>inner.appendChild(itemEl(o,i)));
   document.body.className=(S.t==='sunset'?'dusk':S.t)+(ed?' ed':'');$('#bTime').textContent=TIMES.find(x=>x[0]===S.t)[1]}
 function itemEl(o,i){const m=IT[o.k];const e=document.createElement('div');e.className='it'+(o.f?' fl':'')+(sel===i?' sel':'');e.dataset.i=i;
   const lit=m&&m.l&&isLit();if(lit||(m&&(m.c==='shop')))e.classList.add('lit');
   const w=(m?m.w:200)*o.s;e.style.cssText=`left:${o.x}px;top:${o.y}px;width:${w}px;z-index:${Math.round(o.y)}`;
-  e.innerHTML=`<img src="${A}${o.k}${lit?'_l':''}.webp" alt="">`+(o.n?`<span class="nm">${o.n}</span>`:'');return e}
+  e.innerHTML=`<img src="${previewImage(o.k+(lit?'_l':''))}" alt="">`+(o.n?`<span class="nm">${o.n}</span>`:'');return e}
 // 拖曳
 let drag=null;
 WR.addEventListener('pointerdown',e=>{if(!ed)return;const el=e.target.closest('.it');if(!el){return}
@@ -125,7 +127,7 @@ $('#bMore').onclick=()=>{const c=prompt('輸入數字：\n1＝重新排（恢復
   if(c==='2'){const t=JSON.stringify(S);navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>toast('複製好了，貼給 Claude'),()=>prompt('複製這段',t))}};
 let PT='house';
 function palDraw(){const tb=$('#pal .tabs');tb.innerHTML=CATS.map(c=>`<button data-c="${c[0]}" class="${c[0]===PT?'on':''}">${c[1]}</button>`).join('')+'<button data-c="x">收起</button>';
-  $('#pal .grid').innerHTML=Object.keys(IT).filter(x=>IT[x].c===PT).map(x=>`<div data-k="${x}"><img loading="lazy" src="${A}${x}.webp"></div>`).join('')}
+  $('#pal .grid').innerHTML=Object.keys(IT).filter(x=>IT[x].c===PT).map(x=>`<div data-k="${x}"><img loading="lazy" src="${previewImage(x)}"></div>`).join('')}
 $('#pal .tabs').onclick=e=>{const c=e.target.dataset.c;if(!c)return;if(c==='x'){$('#pal').classList.remove('show');return}PT=c;palDraw()};
 $('#pal .grid').onclick=e=>{const d=e.target.closest('[data-k]');if(!d)return;const kk=k(),x=Math.round((WR.scrollLeft+innerWidth/2)/kk);
   S.items.push({k:d.dataset.k,x,y:1000,s:1,n:''});sel=S.items.length-1;save();draw();$('#selbar').classList.add('show');toast('放在畫面中間了，拖到想要的位置')};
