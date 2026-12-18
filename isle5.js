@@ -125,7 +125,7 @@ function draw(){
   fx(wd);bg(p)}
 // 天上飛的：海鷗、藍鳥、拉布條的飛機、風箏（12/18 島主素材 fly.png，tools/isle5/cut_fly.py）
 const FXS={gull:[185,139,4,.55],blue:[143,111,4,.45],plane:[253,133,2,.18]};
-function fxSp(k,sc){const [w,h,n,f]=FXS[k];return `<div class="fs" style="width:${w*sc}px;height:${h*sc}px;background-image:url(${A}fx_${k}.webp);--n:${n*100}%;--e:${n/(n-1)*100}%;--k:${n};--f:${f}s"></div>`}
+function fxSp(k,sc){const [w,h,n,f]=FXS[k];return `<div class="fs" style="width:${w*sc}px;height:${h*sc}px;background-image:url(${A}fx_${k}.webp?v=2);--n:${n*100}%;--e:${n/(n-1)*100}%;--k:${n};--f:${f}s"></div>`}
 function fx(wd){const TW=T.length*LW,d=document.createElement('div');d.className='i5fx';d.style.width=TW+'px';let h='';
   const fly=(k,y,sc,sp,dl,dir,cls,inner)=>{const dur=(TW+800)/sp;h+=`<div class="fm ${cls||''}" style="top:${y}px;--x0:${dir>0?-400:TW+400}px;--x1:${dir>0?TW+400:-400}px;--dy:${(hh(k+y)%120)-60}px;--d:${dur.toFixed(0)}s;--dl:${(-dur*dl).toFixed(0)}s"><div class="bob" style="${dir<0?'transform:scaleX(-1)':''}">${inner||fxSp(k,sc)}</div></div>`};
   fly('gull',420,.7,70,.1,1,'ngt');fly('gull',470,.56,62,.55,1,'ngt');fly('gull',380,.48,58,.8,-1,'ngt');
