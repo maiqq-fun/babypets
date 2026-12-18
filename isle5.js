@@ -138,8 +138,9 @@ function build(){
   LATE.forEach(([o,pre])=>{const B=IT.filter(q=>q!==o&&/^[hmesg]$/.test(q.kind)&&!LATE.some(l=>l[0]===q&&!l[2])),n=T.filter(t=>t[0]===pre).length;
     for(let ti=0;ti<n;ti++)for(const s of SLOT){const t=pre+ti,X=tx(t)+s[0];if(B.every(q=>Math.hypot(tx(q.t)+q.x-X,(q.y-s[1])*1.6)>170)){Object.assign(o,{t,x:s[0],y:s[1]});LATE.find(l=>l[0]===o)[2]=1;return}}})
   npcIn();
+  IT.forEach(o=>{if(o.mine&&(o.kind==='h'||o.kind==='m'))o.w=Math.round(HW[o.kind]*1.1)});
   const HS=IT.filter(q=>/^[hme]$/.test(q.kind));if(!SV._sg&&HS.some(q=>q.kind!=='e'))mig(HS);
-  const S=SGS();HS.forEach(h=>{const v=SV[h.id]||{},k=v.sk===undefined?S.k:v.sk;if(!k||!SGN[k])return;
+  const S=SGS();HS.forEach(h=>{const v=SV[h.id]||{},k=h.mine?'k_27':v.sk===undefined?S.k:v.sk;if(!k||!SGN[k])return;
     const o={id:'sg_'+h.id,kind:'sn',img:k,w:S.w,fl:!!v.sf,link:h,hn:h.id,sd:v.sd||-1,name:'',go:h.go||(()=>openHome(h.id))};sgPut(o);h.sg=o.id;IT.push(o)})}
 // NPC 入住（12/18 島主）：綠色門牌（k_28）的空房子＝NPC 的家（跟舊小島一樣自動佈置）。SV[空房子].np＝NPC 編號（舊小島的房子號碼）；還沒有的照左到右，先給舊小島現在住著的 NPC（直接搬過來），不夠再找新的。島主手機會記下來傳到小島
 function npcIn(){if(typeof npcHouse!=='function'||typeof npcSlots!=='function')return;const S=SGS(),E=IT.filter(o=>o.kind==='e'&&(((SV[o.id]||{}).sk===undefined?S.k:SV[o.id].sk)==='k_28')).sort((a,b)=>tx(a.t)+a.x-tx(b.t)-b.x);if(!E.length)return;
@@ -167,14 +168,15 @@ function mig(HS){try{localStorage.setItem('mhd_i5bak2',JSON.stringify(SV))}catch
   SV._sg=S;keep()}
 function dec(o,sv){if(!sv)return o;['x','y','w','zb'].forEach(k=>{if(sv[k]!=null)o[k]=sv[k]});if(sv.t&&T.includes(sv.t))o.t=sv.t;if(sv.fl!=null)o.fl=!!sv.fl;if(sv.flat!=null)o.flat=!!sv.flat;return o}
 const zmin=()=>Math.min(ZMIN,VW()*LH/(VH()*T.length*LW));
-function lay(){const s=sc(),wd=V.querySelector('.i5d');wd.style.transform=`scale(${s})`;const top=Math.max(0,(VH()-LH*s)/2);wd.style.top=top+'px';const eh=Math.min(1600,Math.max(0,Math.ceil(top/s)+4));wd.querySelectorAll('.i5ex').forEach(e=>e.style.height=eh+'px');V.querySelector('.i5z').style.cssText=`width:${T.length*LW*s}px;height:${LH*s}px`}
+function lay(){const s=sc(),wd=V.querySelector('.i5d');wd.style.transform=`scale(${s})`;const top=Math.max(0,(VH()-LH*s)/2);wd.style.top=top+'px';const eh=Math.min(30000,Math.max(0,Math.ceil(top/s)+4));wd.querySelectorAll('.i5ex').forEach(e=>{e.style.height=eh+'px';if(e.classList.contains('up'))e.style.top=-eh+'px'});V.querySelector('.i5z').style.cssText=`width:${T.length*LW*s}px;height:${LH*s}px`}
 const VW=()=>V.clientWidth||innerWidth,VH=()=>V.clientHeight||innerHeight;
 const zi=(o,y)=>o.flat?Math.round(y/10+(o.zb||0)/10):Math.round(y+(o.zb||0)),tx=t=>T.indexOf(t)*LW,sc=()=>VH()/LH*Z;
 function draw(){
   const p=PER||period(),w=V.querySelector('.i5w'),wd=V.querySelector('.i5d');wd.innerHTML='';const s=sc();
   wd.style.width=T.length*LW+'px';wd.style.height=LH+'px';lay();
   T.forEach((t,i)=>{const im=document.createElement('img');im.className='i5l';const tk=t==='A'||t==='C'?t:'B';im.src=A+tk+'_'+p+'.webp'+(tk==='B'?'':'?v=2');im.style.left=i*LW+'px';im.draggable=false;wd.appendChild(im);
-    const ex=document.createElement('div');ex.className='i5ex';ex.style.cssText=`position:absolute;left:${i*LW}px;top:${LH}px;width:${LW}px;height:0;overflow:hidden;pointer-events:none;background:url(${A}sea_${tk}_${p}.webp) 0 0/${LW+1}px auto repeat-y`;wd.appendChild(ex)});
+    const ex=document.createElement('div');ex.className='i5ex';ex.style.cssText=`position:absolute;left:${i*LW}px;top:${LH}px;width:${LW}px;height:0;overflow:hidden;pointer-events:none;background:url(${A}sea_${tk}_${p}.webp?v=3) 0 0/${LW+1}px auto repeat-y`;wd.appendChild(ex);
+    const up=document.createElement('div');up.className='i5ex up';up.style.cssText=`position:absolute;left:${i*LW}px;top:0;width:${LW}px;height:0;overflow:hidden;pointer-events:none;background:url(${A}sky_${tk}_${p}.webp?v=3) 0 100%/${LW+1}px auto repeat-y`;wd.appendChild(up)});
   const lit=p==='night'||p==='sunset';V.className='i5 p-'+p+(ED?' ed':'')+(Z>1.05?' zin':'')+(V.classList.contains('pz')?' pz':'');
   IT.forEach(o=>{const el=document.createElement("div"),W=o.w||HW[o.kind],src=A+o.img+(lit&&(o.kind==='h'||o.kind==='m')?'_l':'')+'.webp?v=2';o.el=el;o.src=src;el.className='i5i k'+o.kind+(o.kind==='kt'?' kkt':'')+(o.mine?' mine':'')+(o.fl?' fl':'')+(SEL===o.id?' sel':'');
     el.innerHTML=(o.kind==='kt'?`<div class="kt2" style="height:${W*AR.fx_kite}px"><div class="fs" style="width:100%;height:100%;background-image:url(${A}fx_kite.webp);--n:200%;--e:200%;--k:2;--f:.9s"></div></div>`:`<img src="${src}" alt="" draggable="false">`)+`${o.name&&!o.label&&!o.sg?`<b>${esc(o.name)}</b>`:''}${o.hn?sgTxt(o,W):''}`;el.style.cssText=`left:${tx(o.t)+o.x}px;top:${o.y}px;width:${W}px;z-index:${zi(o,o.y)}`;wd.appendChild(el);if(o.kind!=='kt'&&typeof a3Load==='function')a3Load(src)});
