@@ -35,7 +35,7 @@ const CSS=`#isle5v{position:absolute;inset:0;z-index:2500;background:#7cc6f0;tou
 #island:has(#isle5v.ed) #imap{z-index:2400}
 #isle5v.p-night .i5i.kd.kd.kd img[src*=k_03]{filter:brightness(.92) drop-shadow(0 -3px 7px rgba(255,214,120,.4))}
 #isle5v .i5i.pk::after{content:'';position:absolute;inset:0}
-#isle5v .i5sel{position:absolute;left:50%;bottom:calc(16% + 8px);transform:translateX(-50%);display:none;flex-wrap:wrap;justify-content:center;gap:5px;width:min(96%,380px);background:rgba(255,248,236,.95);border-radius:16px;padding:7px;box-shadow:0 3px 10px rgba(0,0,0,.2);z-index:5}
+#isle5v .i5sel{position:absolute;left:50%;bottom:max(6px,env(safe-area-inset-bottom));transform:translateX(-50%);display:none;flex-wrap:wrap;justify-content:center;gap:5px;width:min(96%,380px);background:rgba(255,248,236,.95);border-radius:16px;padding:7px;box-shadow:0 3px 10px rgba(0,0,0,.2);z-index:5}
 #isle5v .i5sel.on{display:flex}
 #isle5v .i5sel button{font-size:12px;padding:6px 9px;background:#fff;border:1.5px solid #e7cfae;box-shadow:none}
 #isle5v .i5sel button.on{background:#ffd36b}
@@ -73,8 +73,16 @@ const CSS=`#isle5v{position:absolute;inset:0;z-index:2500;background:#7cc6f0;tou
 #isle5v.p-night .i5fx .cl{filter:brightness(.55) saturate(.7);opacity:.75}
 #isle5v .i5fx .stl{position:absolute;left:0;top:0;width:100%;height:620px;display:none;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent);animation:i5tw var(--d) ease-in-out infinite alternate;animation-delay:var(--dl)}
 #isle5v.p-night .i5fx .stl{display:block}
-@keyframes i5tw{from{opacity:.45}to{opacity:.95}}`;
-const AR2={"d108":0.653,"d109":0.763,"d110":0.598,"d111":0.583,"d112":0.535,"d115":2.576,"d116":0.662,"d119":1.084,"p_00":1.027,"p_01":1.186,"p_02":0.974,"p_03":0.996,"p_04":0.775,"p_05":0.743,"p_06":0.729,"p_07":0.628,"p_08":0.787,"p_09":0.785,"p_10":0.428,"p_11":1.143,"p_12":1.064,"p_13":0.882,"p_14":0.839,"p_15":0.564,"r_00":1.037,"r_01":1.149,"r_02":0.957,"r_03":0.966,"r_04":1.162,"r_05":1.279,"r_06":1.189,"r_07":0.845,"r_08":0.736,"r_09":0.277,"r_10":0.872,"r_11":0.354,"r_12":0.795,"r_13":0.546,"r_14":0.206,"r_15":0.56};Object.assign(AR,AR2,{"k_00":1.103,"k_01":0.917,"k_02":0.89,"k_03":3.083,"k_04":0.803,"k_05":0.66,"k_06":0.76,"k_07":0.787,"k_08":1.029,"k_09":0.79,"k_10":0.69,"k_11":0.496,"k_12":1.052,"k_13":1.27,"k_14":1.056,"k_15":1.128,"k_16":0.61,"k_17":0.93,"k_18":0.707,"k_19":0.772,"k_20":0.881,"k_21":0.418,"k_22":0.455,"k_23":0.66,"k_24":0.74,"k_25":0.757,"k_26":0.757,"k_27":0.973,"k_28":0.87,"k_29":0.69,"k_30":0.627,"k_31":0.957,"k_32":0.927,"k_33":0.857,"k_34":0.553,"k_35":0.703,"k_36":0.61,"k_37":0.529,"k_38":0.818,"k_39":0.529,"k_40":0.822,"k_41":0.577,"k_set":0.752});
+@keyframes i5tw{from{opacity:.45}to{opacity:.95}}
+#isle5v .i5i .fs{background-repeat:no-repeat;background-size:var(--n) 100%;animation:i5flap var(--f) steps(var(--k)) infinite}
+#isle5v .i5i .kt2{transform-origin:50% 90%;animation:i5kite 3.4s ease-in-out infinite alternate}
+#isle5v.p-night .i5i.kkt{display:none}
+#isle5v.p-night .i5ex{filter:brightness(1.3) saturate(1.05)}
+#isle5v .spk{position:absolute;left:0;width:100%;pointer-events:none;animation:i5tw2 var(--d) ease-in-out infinite alternate;animation-delay:var(--dl)}
+@keyframes i5tw2{from{opacity:.08}to{opacity:.85}}
+#isle5v.p-night .spk{filter:brightness(.55)}
+#isle5v .i5pal .gr div.nm.w2{grid-column:span 2}`;
+const AR2={"d108":0.653,"d109":0.763,"d110":0.598,"d111":0.583,"d112":0.535,"d115":2.576,"d116":0.662,"d119":1.084,"p_00":1.027,"p_01":1.186,"p_02":0.974,"p_03":0.996,"p_04":0.775,"p_05":0.743,"p_06":0.729,"p_07":0.628,"p_08":0.787,"p_09":0.785,"p_10":0.428,"p_11":1.143,"p_12":1.064,"p_13":0.882,"p_14":0.839,"p_15":0.564,"r_00":1.037,"r_01":1.149,"r_02":0.957,"r_03":0.966,"r_04":1.162,"r_05":1.279,"r_06":1.189,"r_07":0.845,"r_08":0.736,"r_09":0.277,"r_10":0.872,"r_11":0.354,"r_12":0.795,"r_13":0.546,"r_14":0.206,"r_15":0.56};Object.assign(AR,AR2,{"fx_kite":0.996,"k_00":1.103,"k_01":0.917,"k_02":0.89,"k_03":3.083,"k_04":0.803,"k_05":0.66,"k_06":0.76,"k_07":0.787,"k_08":1.029,"k_09":0.79,"k_10":0.69,"k_11":0.496,"k_12":1.052,"k_13":1.27,"k_14":1.056,"k_15":1.128,"k_16":0.61,"k_17":0.93,"k_18":0.707,"k_19":0.772,"k_20":0.881,"k_21":0.418,"k_22":0.455,"k_23":0.66,"k_24":0.74,"k_25":0.757,"k_26":0.757,"k_27":0.973,"k_28":0.87,"k_29":0.69,"k_30":0.627,"k_31":0.957,"k_32":0.927,"k_33":0.857,"k_34":0.553,"k_35":0.703,"k_36":0.61,"k_37":0.529,"k_38":0.818,"k_39":0.529,"k_40":0.822,"k_41":0.577,"k_set":0.752});
 // 裝飾預設位置（我先擺的）：[圖, x, y(底), 寬, 平的]；平的＝路、石頭、水池，畫在最下面
 const DB_=[['p_00',70,775,190],['p_01',330,755,150],['p_02',615,770,190],['p_03',860,790,170],['p_04',40,1010,120],['p_06',455,975,85],['p_05',790,1020,115],
   ['p_10',600,1195,150],['p_08',300,1190,90],['p_07',60,1160,95],['p_13',855,1170,90],['p_14',245,1322,70],['p_15',700,1325,95],['p_09',580,1322,80],['d110',880,1318,90]];
@@ -89,7 +97,7 @@ const PAL=[['植物',Array.from({length:16},(_,i)=>'p_'+String(i).padStart(2,'0'
 const FLAT=k=>/^r_/.test(k)||/^k_(05|21|22|3[4-9]|4[01])$/.test(k)||/^d11[12]$/.test(k);
 const DW=k=>k==='k_set'?380:k==='k_00'?230:k==='k_03'||k==='d115'?45:/^k_(3[4-9]|4[01])$/.test(k)?50:/^k_(1[89]|2[0-3])$/.test(k)?90:/^k_2[4-9]$/.test(k)?110:/^k_3[0-3]$/.test(k)?120:/^r_/.test(k)?150:140;
 const SGN={k_24:[.25,.2,.92,.6],k_25:[.08,.2,.75,.6],k_26:[.1,.12,.9,.62],k_27:[.16,.2,.84,.64],k_28:[.15,.14,.85,.62],k_29:[.16,.17,.84,.58]};
-const tplOf=(t,i)=>t==='A'?DA:t==='C'?DC:t==='s'?DS:DB_;
+const tplOf=(t,i)=>t==='A'?DA:t==='C'?DC:t==='s'?DS:/^(x[1-9]|y)/.test(t)?[]:DB_;
 const A='assets/isle5/',LW=887,LH=1774,GY0=700,GY1=1420,ZMIN=.85,ZMAX=2.2,KEY='mhd_i5';
 const HW={h:200,m:250,s:250,g:360};   // 寬度（土地座標）
 const NP=Object.keys(AR).filter(k=>/^h[ab]/.test(k)),MP=Object.keys(AR).filter(k=>/^m[a-e]/.test(k));
@@ -103,35 +111,55 @@ const load=()=>{try{SV=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){
 function build(){
   const L=DB.houses.filter(h=>!isSpecialH(h)&&!isOutH(h)&&!h.npc),M=L.filter(isMH),N=L.filter(h=>!isMH(h)),O=DB.houses.filter(h=>isOutH(h)&&!h.npc);
   const nm=Math.max(1,Math.ceil(M.length/SLOT.length)),nn=Math.max(1,Math.ceil(N.length/SLOT.length));
-  T=['A','x0'];for(let i=0;i<nm;i++)T.push('m'+i);T.push('s');for(let i=0;i<nn;i++)T.push('n'+i);for(let i=0;i<Math.ceil(O.length/SLOT.length);i++)T.push('o'+i);T.push('C');
+  const XL=SV._x||{};T=['A','x0'];for(let i=1;i<=(XL.l||0);i++)T.push('x'+i);for(let i=0;i<nm;i++)T.push('m'+i);T.push('s');for(let i=0;i<nn;i++)T.push('n'+i);for(let i=0;i<Math.ceil(O.length/SLOT.length);i++)T.push('o'+i);for(let i=0;i<(XL.r||0);i++)T.push('y'+i);T.push('C');
   IT=[];
   const used=new Set(),put=(list,pre,pool0,kind0)=>{list.slice().sort((a,b)=>hh(a.id)-hh(b.id)).forEach((h,i)=>{
       const pool=pool0||(isMH(h)?MP:NP),kind=kind0||(isMH(h)?'m':'h'),sv=SV[h.id];let img=sv&&sv.img;if(!img||!AR[img]){let j=hh(h.id+'i')%pool.length;for(let n=0;n<pool.length&&used.has(pool[j]);n++)j=(j+1)%pool.length;img=pool[j]}used.add(img);
       const t=pre+Math.floor(i/SLOT.length),s=SLOT[i%SLOT.length],jx=(hh(h.id+'x')%61)-30,jy=(hh(h.id+'y')%41)-20;
-      IT.push({id:h.id,h,img,kind,t:sv&&T.includes(sv.t)?sv.t:t,x:sv?sv.x:s[0]+jx,y:sv?sv.y:s[1]+jy,name:h.name,mine:isFamily(h.id)})})};
+      IT.push({id:h.id,h,img,kind,t:sv&&T.includes(sv.t)?sv.t:t,x:sv&&sv.x!=null?sv.x:s[0]+jx,y:sv&&sv.y!=null?sv.y:s[1]+jy,name:h.name,mine:isFamily(h.id)})})};
   put(M,'m',MP,'m');put(N,'n',NP,'h');put(O,'o',null,null);
   T.forEach((t,ti)=>{const L=tplOf(t),fl=/^[mn]/.test(t)&&ti%2;L.forEach(([img,x,y,w,flat],j)=>{const id='d_'+t+'_'+j,sv=SV[id];if(sv&&sv.off)return;
     IT.push(dec({id,img,kind:'d',w,flat:!!flat,fl:!!fl,t,x:fl?LW-x:x,y,name:''},sv))})});
-  Object.keys(SV).forEach(id=>{const sv=SV[id];if(!sv.add||sv.off||!AR[sv.img])return;IT.push(dec({id,add:1,img:sv.img,kind:'d',w:DW(sv.img),flat:FLAT(sv.img),fl:false,t:'s',x:LW/2,y:1000,name:''},sv))});
+  Object.keys(SV).forEach(id=>{const sv=SV[id];if(!sv||!sv.add||sv.off||!AR[sv.img])return;if(sv.eh){IT.push(dec({id,add:1,img:sv.img,kind:'e',w:MP.includes(sv.img)?HW.m:HW.h,t:'s',x:LW/2,y:1000,name:'',go:()=>toast('這是空房子，還沒有人住')},sv));return}IT.push(dec({id,add:1,img:sv.img,kind:'d',w:DW(sv.img),flat:FLAT(sv.img),fl:false,t:'s',x:LW/2,y:1000,name:''},sv))});
   SHOPS.forEach(([img,name,x,y,go])=>{const sv=SV['f_'+img];if(sv&&sv.off)return;const o=dec({id:'f_'+img,img,kind:img==='gate'?'g':'s',label:img==='gate'?'':name,t:'s',x,y,name,go},sv);if(img==='gate'&&sv&&sv.img&&AR[sv.img])o.img=sv.img;IT.push(o)});
   IT.forEach(o=>{const v=SV[o.id];if(!v)return;if(o.kind==='d'&&v.pk){o.pk=1;o.go=SHOPS[5][4]}if((o.kind==='h'||o.kind==='m')&&v.zb)o.zb=v.zb});
-  IT.forEach(o=>{const v=SV[o.id];if(o.kind!=='d'||!SGN[o.img]||!v||!v.hn)return;const h=IT.find(q=>q.id===v.hn&&(q.kind==='h'||q.kind==='m'));if(h&&!h.sg){o.hn=h.id;h.sg=o.id}});
-  const G=o=>tx(o.t)+o.x,HS=IT.filter(q=>q.kind==='h'||q.kind==='m'),pr=[];IT.forEach(o=>{const v=SV[o.id];if(o.kind!=='d'||!SGN[o.img]||o.hn||(v&&v.hn===''))return;HS.forEach(h=>{if(h.sg)return;const dd=Math.abs(G(h)-G(o))+Math.abs(h.y-o.y)*1.5;if(dd<600)pr.push([dd,o,h])})});
-  pr.sort((a,b)=>a[0]-b[0]).forEach(([dd,o,h])=>{if(o.hn||h.sg)return;o.hn=h.id;h.sg=o.id})}
+  {const sv=SV.kite;if(!(sv&&sv.off))IT.push(dec({id:'kite',kind:'kt',img:'fx_kite',w:200,t:'C',x:570,y:600,name:''},sv))}
+  const HS=IT.filter(q=>/^[hme]$/.test(q.kind));if(!SV._sg&&HS.some(q=>q.kind!=='e'))mig(HS);
+  const S=SGS();HS.forEach(h=>{const v=SV[h.id]||{},k=v.sk===undefined?S.k:v.sk;if(!k||!SGN[k])return;
+    const o={id:'sg_'+h.id,kind:'sn',img:k,w:S.w,fl:!!v.sf,link:h,hn:h.id,sd:v.sd||-1,name:'',go:h.go||(()=>openHome(h.id))};sgPut(o);h.sg=o.id;IT.push(o)})}
+// 門牌（12/18 島主）：每間房子（有人住＋空房子）一個門牌，跟房子鎖在一起；距離、大小全部一樣（SV._sg＝{rx 離房子多遠（房子寬的幾倍）,dy 往下多少,w 寬,k 預設款式}）
+// 每間自己的：SV[房子].sk 款式（''＝不要門牌）、sd 在左 -1／右 1、sf 翻面、st 空房子門牌上的字
+const G=o=>tx(o.t)+o.x,Wd=o=>o.w||HW[o.kind];
+const SGS=()=>SV._sg||{rx:.45,dy:12,w:110,k:'k_29'};
+function sgXY(s,X,Y){const S=SGS(),h=s.link;return [(X==null?G(h):X)+s.sd*S.rx*Wd(h),(Y==null?h.y:Y)+S.dy]}
+function putX(o,X){X=Math.max(20,Math.min(T.length*LW-20,X));const i=Math.max(0,Math.min(T.length-1,Math.floor(X/LW)));o.t=T[i];o.x=Math.round(X-i*LW)}
+function sgPut(s,X,Y){const [x,y]=sgXY(s,X,Y);putX(s,x);s.y=Math.round(y)}
+// 第一次：島主原本擺的立牌（有寫門牌的）變成跟房子鎖在一起，距離、大小取平均；原本的立牌收起來。改之前存 mhd_i5bak2
+function mig(HS){try{localStorage.setItem('mhd_i5bak2',JSON.stringify(SV))}catch(e){}
+  const D=IT.filter(o=>o.kind==='d'&&SGN[o.img]),P=[],pr=[],us=new Set(),hu=new Set();
+  D.forEach(o=>{const v=SV[o.id];if(v&&v.hn){const h=HS.find(q=>q.id===v.hn);if(h&&!hu.has(h)){P.push([o,h]);us.add(o);hu.add(h)}}});
+  D.forEach(o=>{const v=SV[o.id];if(us.has(o)||(v&&v.hn===''))return;HS.forEach(h=>{if(hu.has(h))return;const dd=Math.abs(G(h)-G(o))+Math.abs(h.y-o.y)*1.5;if(dd<600)pr.push([dd,o,h])})});
+  pr.sort((a,b)=>a[0]-b[0]).forEach(([dd,o,h])=>{if(us.has(o)||hu.has(h))return;us.add(o);hu.add(h);P.push([o,h])});
+  const S={rx:.45,dy:12,w:110,k:'k_29'};
+  if(P.length){let rx=0,dy=0,w=0;const n={};P.forEach(([o,h])=>{rx+=Math.abs(G(o)-G(h))/Wd(h);dy+=o.y-h.y;w+=o.w||DW(o.img);n[o.img]=(n[o.img]||0)+1});
+    S.rx=+Math.max(.15,Math.min(.9,rx/P.length)).toFixed(3);S.dy=Math.round(Math.max(-40,Math.min(120,dy/P.length)));S.w=Math.round(Math.max(60,Math.min(220,w/P.length)));S.k=Object.keys(n).sort((a,b)=>n[b]-n[a])[0];
+    P.forEach(([o,h])=>{SV[h.id]=Object.assign(SV[h.id]||{},{sk:o.img,sd:G(o)<G(h)?-1:1,sf:o.fl?1:0});SV[o.id]=Object.assign(SV[o.id]||{},{off:1})});
+    IT=IT.filter(o=>!us.has(o))}
+  SV._sg=S;keep()}
 function dec(o,sv){if(!sv)return o;['x','y','w','zb'].forEach(k=>{if(sv[k]!=null)o[k]=sv[k]});if(sv.t&&T.includes(sv.t))o.t=sv.t;if(sv.fl!=null)o.fl=!!sv.fl;if(sv.flat!=null)o.flat=!!sv.flat;return o}
 const zmin=()=>Math.min(ZMIN,VW()*LH/(VH()*T.length*LW));
-function lay(){const s=sc(),wd=V.querySelector('.i5d');wd.style.transform=`scale(${s})`;const top=Math.max(0,(VH()-LH*s)/2);wd.style.top=top+'px';const eh=Math.min(354,Math.max(0,top/s-2));wd.querySelectorAll('.i5ex').forEach(e=>e.style.height=eh+'px');V.querySelector('.i5z').style.cssText=`width:${T.length*LW*s}px;height:${LH*s}px`}
+function lay(){const s=sc(),wd=V.querySelector('.i5d');wd.style.transform=`scale(${s})`;const top=Math.max(0,(VH()-LH*s)/2);wd.style.top=top+'px';const eh=Math.max(0,Math.ceil(top/s)+4);wd.querySelectorAll('.i5ex,.i5sp').forEach(e=>e.style.height=eh+'px');V.querySelector('.i5z').style.cssText=`width:${T.length*LW*s}px;height:${LH*s}px`}
 const VW=()=>V.clientWidth||innerWidth,VH=()=>V.clientHeight||innerHeight;
 const zi=(o,y)=>o.flat?Math.round(y/10+(o.zb||0)/10):Math.round(y+(o.zb||0)),tx=t=>T.indexOf(t)*LW,sc=()=>VH()/LH*Z;
 function draw(){
   const p=PER||period(),w=V.querySelector('.i5w'),wd=V.querySelector('.i5d');wd.innerHTML='';const s=sc();
   wd.style.width=T.length*LW+'px';wd.style.height=LH+'px';lay();
-  T.forEach((t,i)=>{const im=document.createElement('img');im.className='i5l';im.src=A+(t==='A'||t==='C'?t:'B')+'_'+p+'.webp';im.style.left=i*LW+'px';im.draggable=false;wd.appendChild(im);
-    const ex=document.createElement('div');ex.className='i5ex';ex.style.cssText=`position:absolute;left:${i*LW}px;top:${LH}px;width:${LW}px;height:0;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)`;
-    ex.innerHTML=`<img src="${im.src}" style="position:absolute;left:0;top:0;width:${LW}px;height:${LH}px;transform:scaleY(-1)">`;wd.appendChild(ex)});
+  T.forEach((t,i)=>{const im=document.createElement('img');im.className='i5l';const tk=t==='A'||t==='C'?t:'B';im.src=A+tk+'_'+p+'.webp'+(tk==='B'?'':'?v=2');im.style.left=i*LW+'px';im.draggable=false;wd.appendChild(im);
+    const ex=document.createElement('div');ex.className='i5ex';ex.style.cssText=`position:absolute;left:${i*LW}px;top:${LH}px;width:${LW}px;height:0;overflow:hidden;pointer-events:none;background:url(${A}sea_${tk}_${p}.webp) 0 0/${LW+1}px auto repeat-y`;wd.appendChild(ex)});
+  {const sp=document.createElement('div');sp.className='i5sp';sp.style.cssText=`position:absolute;left:0;top:${LH}px;width:${T.length*LW}px;height:0;overflow:hidden;pointer-events:none`;sp.innerHTML=SPK();wd.appendChild(sp)}
   const lit=p==='night'||p==='sunset';V.className='i5 p-'+p+(ED?' ed':'');
-  IT.forEach(o=>{const el=document.createElement("div"),W=o.w||HW[o.kind],src=A+o.img+(lit&&(o.kind==='h'||o.kind==='m')?'_l':'')+'.webp?v=2';o.el=el;o.src=src;el.className='i5i k'+o.kind+(o.mine?' mine':'')+(o.fl?' fl':'')+(SEL===o.id?' sel':'');
-    el.innerHTML=`<img src="${src}" alt="" draggable="false">${o.name&&!o.label&&!o.sg?`<b>${esc(o.name)}</b>`:''}${o.hn?sgTxt(o,W):''}`;el.style.cssText=`left:${tx(o.t)+o.x}px;top:${o.y}px;width:${W}px;z-index:${zi(o,o.y)}`;wd.appendChild(el);if(typeof a3Load==='function')a3Load(src)});
+  IT.forEach(o=>{const el=document.createElement("div"),W=o.w||HW[o.kind],src=A+o.img+(lit&&(o.kind==='h'||o.kind==='m')?'_l':'')+'.webp?v=2';o.el=el;o.src=src;el.className='i5i k'+o.kind+(o.kind==='kt'?' kkt':'')+(o.mine?' mine':'')+(o.fl?' fl':'')+(SEL===o.id?' sel':'');
+    el.innerHTML=(o.kind==='kt'?`<div class="kt2" style="height:${W*AR.fx_kite}px"><div class="fs" style="width:100%;height:100%;background-image:url(${A}fx_kite.webp);--n:200%;--e:200%;--k:2;--f:.9s"></div></div>`:`<img src="${src}" alt="" draggable="false">`)+`${o.name&&!o.label&&!o.sg?`<b>${esc(o.name)}</b>`:''}${o.hn?sgTxt(o,W):''}`;el.style.cssText=`left:${tx(o.t)+o.x}px;top:${o.y}px;width:${W}px;z-index:${zi(o,o.y)}`;wd.appendChild(el);if(o.kind!=='kt'&&typeof a3Load==='function')a3Load(src)});
   fx(wd);bg(p)}
 // 天上飛的：海鷗、藍鳥、拉布條的飛機、風箏（12/18 島主素材 fly.png，tools/isle5/cut_fly.py）
 const FXS={gull:[185,139,4,.3],blue:[143,111,4,.24],fishw:[128,74,4,.7],crabw:[118,76,4,.45]};
@@ -140,14 +168,16 @@ const FXI=(n,w,st)=>`<img src="${A}fx_${n}.webp" style="display:block;width:${w}
 // 雲、鳥（天上）、魚影子（海裡）、漂流瓶（海上漂）、螃蟹（C 的沙灘）。v8.67 飛機拿掉（島主）、鳥快一點
 function fx(wd){const TW=T.length*LW,d=document.createElement('div');d.className='i5fx';d.style.width=TW+'px';let h='';
   const fly=(k,y,sp,dl,dir,cls,inner,bob)=>{const dur=(TW+800)/sp;h+=`<div class="fm ${cls||''}" style="top:${y}px;--x0:${dir>0?-400:TW+400}px;--x1:${dir>0?TW+400:-400}px;--dy:${bob===0?0:(hh(k+y)%120)-60}px;--d:${dur.toFixed(0)}s;--dl:${(-dur*dl).toFixed(0)}s"><div class="${bob===0?'':'bob'}" style="${dir<0?'transform:scaleX(-1)':''}">${inner}</div></div>`};
-  [[420,300,0],[530,340,-2.6]].forEach(([w,hh2,dl],li)=>{let g=[];for(let j=0;j<3;j++){const r=hh('st'+li+j),x=r%w,y=(r>>9)%hh2,s=1+(r>>5)%3*.35;g.push(`radial-gradient(circle at ${x}px ${y}px,rgba(255,243,212,.9) 0 ${s}px,rgba(255,236,200,.25) ${s+.8}px,transparent ${s+1.8}px)`)}h+=`<div class="stl" style="background:${g.join(',')};background-size:${w}px ${hh2}px;--d:${3.6+li*1.3}s;--dl:${dl}s"></div>`});
+  [[420,300,0],[530,340,-2.6]].forEach(([w,hh2,dl],li)=>{let g=[];for(let j=0;j<3;j++){const r=hh('st'+li+j),x=r%w,y=(r>>>9)%hh2,s=1+(r>>>5)%3*.35;g.push(`radial-gradient(circle at ${x}px ${y}px,rgba(255,243,212,.9) 0 ${s}px,rgba(255,236,200,.25) ${s+.8}px,transparent ${s+1.8}px)`)}h+=`<div class="stl" style="background:${g.join(',')};background-size:${w}px ${hh2}px;--d:${3.6+li*1.3}s;--dl:${dl}s"></div>`});
   const nc=Math.max(4,Math.round(TW/650));for(let i=0;i<nc;i++){const r=hh('c'+i);fly('c'+i,110+r%260,9+r%7,i/nc+(r%10)/40,1,'cl',FXI('cloud_'+String(i%8).padStart(2,'0'),(.75+(r%40)/100)*240,'opacity:'+[.93,.6,.8,.5,.72][i%5]),0)}
   fly('gull',420,120,.1,1,'ngt',fxSp('gull',.7));fly('gull',470,105,.55,1,'ngt',fxSp('gull',.56));fly('gull',380,100,.8,-1,'ngt',fxSp('gull',.48));
   fly('blue',560,90,.3,1,'ngt',fxSp('blue',.55));fly('blue',590,96,.35,1,'ngt',fxSp('blue',.46));
-  const nf=Math.max(3,Math.round(TW/900));for(let i=0;i<nf;i++){const r=hh('f'+i),k=r%5,y=1560+r%170;
-    fly('f'+i,y,k===4?14:22+r%14,i/nf+(r%10)/30,1,'fsh ngt',k<3?fxSp('fishw',.9):FXI('fish_0'+(4+(r>>3)%4),k===4?180:120),0)}
+  // 魚影子：小魚游得快（55～80），大魚 45、魟魚 28，海龜最慢 15（12/18 島主：魚要比海龜快）
+  const nf=Math.max(4,Math.round(TW/800));for(let i=0;i<nf;i++){const r=hh('f'+i),k=i===1?5:r%6,y=1560+r%170,tt=(r>>3)%2;
+    const [sp,inner]=k<3?[55+r%25,fxSp('fishw',.9)]:k===3?[45,FXI('fish_04',130)]:k===4?[62,FXI('fish_05',90)]:tt?[15,FXI('fish_06',150)]:[28,FXI('fish_07',170)];
+    fly('f'+i,y,sp,i/nf+(r%10)/30,1,'fsh ngt',inner,0)}
   const B=[['A',120,1260,'02',.75],['s',300,1690,'01',.62],['C',700,1640,'02',.62]];B.forEach(([t,x,y,n,sc],i)=>{const ti=T.indexOf(t);if(ti<0)return;h+=`<div class="btl" style="left:${ti*LW+x}px;top:${y}px;animation-delay:-${i*1.3}s">${FXI('bottle_'+n,(n==='02'?130:98)*sc)}</div>`});
-  const ci=T.indexOf('C');if(ci>=0)h+=`<div class="kt ngt" style="left:${ci*LW+470}px;top:400px;width:200px;height:199px"><div class="fs" style="width:200px;height:199px;background-image:url(${A}fx_kite.webp);--n:200%;--e:200%;--k:2;--f:.9s"></div></div>`;
+  h+=`<div style="position:absolute;left:0;top:1490px;width:100%;height:284px">${SPK()}</div>`;const ci=T.indexOf('C');
   d.innerHTML=h;wd.appendChild(d);if(ci>=0)[[230,0],[470,1]].forEach(([x,j])=>crab(d,ci*LW,x,j))}
 // 螃蟹：沙灘上左右橫著走，偶爾停下來舉鉗子／揮手／躲沙子／吐泡泡（3～6 秒換一次，畫面重畫就停）
 const sandY=x=>1458-(x-160)*.1;
@@ -160,8 +190,11 @@ function crab(d,x0,x,j){const el=document.createElement('div');el.className='crb
     else{pose([0,4,5,6,7][Math.floor(Math.random()*5)]);ms=2200+Math.random()*2500}
     setTimeout(step,ms)};
   setTimeout(step,800+j*1700)}
+// 海上波光：很多小白線一閃一閃（三層錯開）；海的下面延伸那段也有
+function SPK(){let h='';[[620,260,2.2,0],[520,220,3.1,-1.2],[740,300,2.7,-2]].forEach(([w,ht,d,dl],li)=>{const g=[];for(let j=0;j<8;j++){const r=hh('sp'+li+j),x=r%w,y=(r>>>8)%ht,a=16+(r>>>4)%14;g.push(`radial-gradient(ellipse ${a}px 4.5px at ${x}px ${y}px,rgba(255,255,255,.95),rgba(255,255,255,.4) 55%,rgba(255,255,255,0))`)}
+  h+=`<div class="spk" style="top:0;height:100%;background:${g.join(',')};background-size:${w}px ${ht}px;--d:${d}s;--dl:${dl}s"></div>`});return h}
 const BGC={day:['#90d2fe','#3fc9d2'],night:['#0f1632','#1d5288'],dawn:['#8fb4d8','#5abcd6'],sunset:['#5a629d','#518fcc']};
-function sgTxt(o,W){const h=IT.find(q=>q.id===o.hn);if(!h)return '';let [x0,y0,x1,y1]=SGN[o.img];if(o.fl)[x0,x1]=[1-x1,1-x0];const H=W*AR[o.img],bw=W*(x1-x0),bh=H*(y1-y0),n=String(h.name||'');
+function sgTxt(o,W){const h=o.link;if(!h)return '';let [x0,y0,x1,y1]=SGN[o.img];if(o.fl)[x0,x1]=[1-x1,1-x0];const H=W*AR[o.img],bw=W*(x1-x0),bh=H*(y1-y0),n=String(h.kind==='e'?((SV[h.id]||{}).st||''):(h.name||''));if(!n)return '';
   const cw=s=>[...s].reduce((a,c)=>a+(/[\x00-\xff]/.test(c)?.6:1),0);let t=n,fs=Math.min(bh*.62,bw/Math.max(1,cw(n))*.96);
   if(fs<bh*.48&&[...n].length>3){const a=[...n],m=Math.ceil(a.length/2),l1=a.slice(0,m).join(''),l2=a.slice(m).join('');t=l1+'\n'+l2;fs=Math.min(bh*.44,bw/Math.max(cw(l1),cw(l2))*.96)}
   return `<i class="i5sg" style="left:${x0*100}%;width:${(x1-x0)*100}%;top:${H*y0}px;height:${bh}px;font-size:${fs.toFixed(1)}px">${esc(t)}</i>`}
@@ -169,108 +202,97 @@ function bg(p){const C=BGC[p]||BGC.day;V.querySelector('.i5w').style.background=
 function hit(e){const wd=V.querySelector('.i5d'),r=wd.getBoundingClientRect(),s=sc(),X=(e.clientX-r.left)/s,Y=(e.clientY-r.top)/s;
   const C=IT.filter(o=>{const W=o.w||HW[o.kind],H=W*AR[o.img],x0=tx(o.t)+o.x-W/2;return X>=x0&&X<=x0+W&&Y>=o.y-H&&Y<=o.y}).map(o=>{const W=o.w||HW[o.kind],H=W*AR[o.img],x0=tx(o.t)+o.x-W/2,m=typeof A3!=='undefined'&&A3[o.src];let v=.5;
     if(m&&m.d){const px=Math.min(m.w-1,Math.floor((X-x0)/W*m.w)),py=Math.min(m.h-1,Math.floor((Y-(o.y-H))/H*m.h));v=m.d[(py*m.w+(o.fl?m.w-1-px:px))*4+3]>60?1:0}return {o,v}});
-  const zz=o=>zi(o,o.y),s1=C.filter(c=>c.v>0&&(ED||c.o.kind!=='d'||c.o.go)).sort((a,b)=>zz(b.o)-zz(a.o))[0];return s1?s1.o:null}
+  const zz=o=>zi(o,o.y),s1=C.filter(c=>c.v>0&&(ED||c.o.go||c.o.kind==='h'||c.o.kind==='m')).sort((a,b)=>zz(b.o)-zz(a.o))[0];return s1?s1.o:null}
 function tap(o){if(!o)return;if(o.go)return o.go();openHome(o.id)}
 function setZ(z,cx,cy){const w=V.querySelector('.i5w'),s0=sc();const vr=V.getBoundingClientRect();cx=cx==null?VW()/2:cx-vr.left;cy=cy==null?VH()/2:cy-vr.top;const wx=(w.scrollLeft+cx)/s0,wy=(w.scrollTop+cy)/s0;
   Z=Math.max(zmin(),Math.min(ZMAX,z));const s=sc();lay();
   w.scrollLeft=wx*s-cx;w.scrollTop=wy*s-cy;V.querySelector('.i5zo').disabled=Z<=zmin()+.001;V.querySelector('.i5zi').disabled=Z>=ZMAX-.001}
 function save(o,f){SV[o.id]=Object.assign(SV[o.id]||{},{t:o.t,x:o.x,y:o.y,img:o.img},f||{});keep()}
 function selShow(){const b=V.querySelector('.i5sel'),o=IT.find(q=>q.id===SEL);V.querySelectorAll('.i5i.sel').forEach(e=>e.classList.remove('sel'));if(!o){b.classList.remove('on');return}
-  o.el&&o.el.classList.add('sel');const B=[];const res=o.kind==='d'||o.kind==='g';
-  if(o.kind==='h'||o.kind==='m')B.push(['換房子','hs'],[o.sg?'選它的立牌':'加立牌','as']);
-  if(o.kind==='d'&&SGN[o.img])B.push([o.hn?'門牌：換一家':'寫門牌','sg']);
+  o.el&&o.el.classList.add('sel');const B=[];const res=o.kind==='d'||o.kind==='g'||o.kind==='kt';
+  if(o.kind==='sn'){B.push(['換款式','sk'],['換到另一邊','sd'],['翻面','sf']);if(o.link.kind==='e')B.push(['寫字','st']);
+    B.push(['全部門牌大一點','gz1'],['全部門牌小一點','gz0'],['全部離房子遠一點','gd1'],['全部離房子近一點','gd0'],['拿掉這個門牌','srm'],['好了','ok']);
+    b.innerHTML=`<div class="t">「${esc(o.link.kind==='e'?'空房子':o.link.name||'')}」的門牌（拖它＝房子一起動）</div>`+B.map(([t,k])=>`<button data-k="${k}">${t}</button>`).join('');b.classList.add('on');b.querySelectorAll('button').forEach(x=>x.onclick=()=>act(o,x.dataset.k));return}
+  if(/^[hme]$/.test(o.kind))B.push(['換房子','hs'],[o.sg?'選它的門牌':'加門牌','as']);
   if(o.kind==='g')B.push([o.img==='k_set'?'換回原本入口':'換成整組公園','gs']);
   if(res)B.push(['放大','zi'],['縮小','zo'],['翻面','fl']);
   B.push(['往前','zf'],['往後','zb']);
   if(o.kind==='d')B.push([o.pk?'點了進公園：開':'點了進公園：關','pk',o.pk]);
-  if(o.kind==='d'||o.kind==='g')B.push(['收起來','rm']);
+  if(/^[dgekt]$/.test(o.kind)||o.kind==='kt')B.push(['收起來','rm']);
   if(o.add)B.push(['複製一個','cp']);
-  b.innerHTML=`<div class="t">${esc(o.kind==='d'?'裝飾':o.name||'')}</div>`+B.map(([t,k,on])=>`<button data-k="${k}"${on?' class="on"':''}>${t}</button>`).join('')+'<button data-k="ok">好了</button>';b.classList.add('on');
+  b.innerHTML=`<div class="t">${esc(o.kind==='d'?'裝飾':o.kind==='e'?'空房子':o.kind==='kt'?'風箏':o.name||'')}</div>`+B.map(([t,k,on])=>`<button data-k="${k}"${on?' class="on"':''}>${t}</button>`).join('')+'<button data-k="ok">好了</button>';b.classList.add('on');
   b.querySelectorAll('button').forEach(x=>x.onclick=()=>act(o,x.dataset.k))}
 function act(o,k){const W=o.w||HW[o.kind];
   if(k==='ok'){SEL=null;return selShow()}
+  if(o.kind==='sn'){const h=o.link,v=SV[h.id]=SV[h.id]||{},S=SV._sg=SGS();
+    if(k==='sk')return palOpen(`<div class="tb"><b style="font-size:13px;color:#6b4a35">換門牌款式</b><button class="cl">關掉</button></div><div class="hint">只換這一間</div><div class="gr">${Object.keys(SGN).map(q=>`<div data-k="${q}"${q===o.img?' style="border-color:#ff5a7a;border-width:3px"':''}><img src="${A+q}.webp"></div>`).join('')}</div>`,q=>{v.sk=q;keep();palClose();rebuild()});
+    if(k==='sd')v.sd=-(v.sd||-1);if(k==='sf')v.sf=v.sf?0:1;
+    if(k==='st'){const t=prompt('門牌要寫什麼？（空白＝不寫字）',v.st||'');if(t==null)return;v.st=t.trim().slice(0,12)}
+    if(k==='gz1'||k==='gz0')S.w=Math.round(Math.max(50,Math.min(260,S.w*(k==='gz1'?1.1:1/1.1))));
+    if(k==='gd1'||k==='gd0')S.rx=+Math.max(0,Math.min(1.2,S.rx+(k==='gd1'?.06:-.06))).toFixed(3);
+    if(k==='srm'){v.sk='';SEL=h.id;toast('拿掉了（選房子 →「加門牌」可以加回來）')}
+    keep();return rebuild()}
   if(k==='zi'||k==='zo'){o.w=Math.round(Math.max(20,Math.min(900,W*(k==='zi'?1.15:1/1.15))));save(o,{w:o.w})}
   if(k==='fl'){o.fl=!o.fl;save(o,{fl:o.fl})}
   if(k==='zf'||k==='zb'){o.zb=(o.zb||0)+(k==='zf'?60:-60);save(o,{zb:o.zb})}
   if(k==='pk'){const v=!o.pk;save(o,{pk:v?1:0});toast(v?'點這個就會進毛毛公園':'取消了')}
   if(k==='gs'){o.img=o.img==='k_set'?'gate':'k_set';o.w=o.img==='k_set'?380:360;save(o,{w:o.w})}
   if(k==='rm'){save(o,{off:1});SEL=null;toast(o.kind==='g'?'公園入口收起來了（可以把零件設成「點了進公園」）':'收起來了')}
-  if(k==='cp'){const id='u_'+Date.now().toString(36);SV[id]={add:1,img:o.img,t:o.t,x:Math.min(LW-10,o.x+60),y:o.y,w:o.w,fl:o.fl,flat:o.flat};keep();SEL=id}
+  if(k==='cp'){const id=(o.kind==='e'?'e_':'u_')+Date.now().toString(36);SV[id]=o.kind==='e'?Object.assign({},SV[o.id],{t:o.t,x:Math.min(LW-10,o.x+120),y:o.y,st:''}):{add:1,img:o.img,t:o.t,x:Math.min(LW-10,o.x+60),y:o.y,w:o.w,fl:o.fl,flat:o.flat};keep();SEL=id}
   if(k==='hs')return housePick(o);
-  if(k==='sg')return signPick(o);
-  if(k==='as'){if(o.sg){SEL=o.sg;return selShow()}const id='u_'+Date.now().toString(36);SV[id]={add:1,img:'k_29',t:o.t,x:Math.max(30,o.x-W/2+10),y:o.y+12,w:110,hn:o.id};keep();SEL=id}
+  if(k==='as'){if(o.sg){SEL=o.sg;return selShow()}const v=SV[o.id]=SV[o.id]||{};delete v.sk;keep();SEL='sg_'+o.id}
   rebuild()}
 function rebuild(){const w=V.querySelector('.i5w'),sl=w.scrollLeft,st=w.scrollTop;build();draw();w.scrollLeft=sl;w.scrollTop=st;selShow()}
-function housePick(o){const pool=o.kind==='m'?MP:NP,used=new Set(IT.filter(q=>q!==o&&q.kind===o.kind).map(q=>q.img));
-  palOpen(`<div class="tb"><b style="font-size:13px;color:#6b4a35">換「${esc(o.name||'')}」的房子</b><button class="cl">關掉</button></div><div class="hint">淡淡的＝別家在用（選了會跟他交換）</div><div class="gr">${pool.map(k=>`<div data-k="${k}" style="${k===o.img?'border-color:#ff5a7a;border-width:3px':used.has(k)?'opacity:.45':''}"><img src="${A+k}.webp?v=2" loading="lazy"></div>`).join('')}</div>`,k=>{
+function housePick(o){const pool=o.kind==='m'?MP:o.kind==='e'?NP.concat(MP):NP,used=new Set(o.kind==='e'?[]:IT.filter(q=>q!==o&&q.kind===o.kind).map(q=>q.img));
+  palOpen(`<div class="tb"><b style="font-size:13px;color:#6b4a35">換「${esc(o.kind==='e'?'空房子':o.name||'')}」的房子</b><button class="cl">關掉</button></div><div class="hint">淡淡的＝別家在用（選了會跟他交換）</div><div class="gr">${pool.map(k=>`<div data-k="${k}" style="${k===o.img?'border-color:#ff5a7a;border-width:3px':used.has(k)?'opacity:.45':''}"><img src="${A+k}.webp?v=2" loading="lazy"></div>`).join('')}</div>`,k=>{
     const other=IT.find(q=>q!==o&&q.kind===o.kind&&q.img===k);if(other){other.img=o.img;save(other)}o.img=k;save(o);palClose();rebuild()})}
-function signPick(o){const H=IT.filter(q=>q.kind==='h'||q.kind==='m'),d=q=>Math.abs(tx(q.t)+q.x-tx(o.t)-o.x)+Math.abs(q.y-o.y);H.sort((a,b)=>d(a)-d(b));
-  palOpen(`<div class="tb"><b style="font-size:13px;color:#6b4a35">這個立牌要寫哪一家？</b><button class="cl">關掉</button></div><div class="hint">最近的排最前面；一家只有一個立牌，選了別家的會從那邊搬過來</div><div class="gr nmg">${o.hn?'<div class="nm" data-k="-">不寫字</div>':''}${H.map(q=>`<div class="nm" data-k="${q.id}"${q.id===o.hn?' style="border-color:#ff5a7a;border-width:3px"':''}>${esc(q.name||'')}</div>`).join('')}</div>`,k=>{
-    Object.keys(SV).forEach(q=>{if(k!=='-'&&SV[q].hn===k)delete SV[q].hn});save(o,{hn:k==='-'?'':k});palClose();rebuild()})}
 let PT=0;
 function palOpen(html,pick){const P=V.querySelector('.i5pal');P.innerHTML=html;P.classList.add('on');V.classList.add('pal');P.querySelector('.cl').onclick=palClose;
   P.querySelectorAll('.gr [data-k]').forEach(d=>d.onclick=()=>pick(d.dataset.k));P.querySelectorAll('.tb [data-t]').forEach(b=>b.onclick=()=>{PT=+b.dataset.t;addPal()})}
 function palClose(){const P=V.querySelector('.i5pal');P.classList.remove('on');V.classList.remove('pal');selShow()}
-function addPal(){palOpen(`<div class="tb">${PAL.map(([n],i)=>`<button data-t="${i}"${i===PT?' class="on"':''}>${n}</button>`).join('')}<button class="cl">好了</button></div><div class="hint">點一下就放在畫面中間，可以一直放（同一個可以放很多個）；上面的島照樣可以滑、拖</div><div class="gr">${PAL[PT][1].map(k=>`<div data-k="${k}"><img src="${A+k}.webp" loading="lazy"></div>`).join('')}</div>`,k=>{
+function addPal(){const LD=PT===PAL.length,XL=SV._x||{};palOpen(`<div class="tb" style="overflow-x:auto">${PAL.map(([n],i)=>`<button data-t="${i}"${i===PT?' class="on"':''}>${n}</button>`).join('')}<button data-t="${PAL.length}"${LD?' class="on"':''}>土地・空房子</button><button class="cl">好了</button></div><div class="hint">${LD?'空地加在最旁邊；空房子點一下放在畫面中間（預設有門牌）':'點一下就放在畫面中間，可以一直放（同一個可以放很多個）；上面的島照樣可以滑、拖'}</div><div class="gr">${LD?
+    [['L+','＋左邊加一塊空地'],['R+','＋右邊加一塊空地'],XL.l?['L-','拿掉左邊加的空地']:0,XL.r?['R-','拿掉右邊加的空地']:0,SV.kite&&SV.kite.off?['kt','風箏放回來']:0].filter(Boolean).map(([k,t])=>`<div class="nm w2" data-k="${k}">${t}</div>`).join('')+NP.concat(MP).map(k=>`<div data-k="${k}"><img src="${A+k}.webp?v=2" loading="lazy"></div>`).join('')
+    :PAL[PT][1].map(k=>`<div data-k="${k}"><img src="${A+k}.webp" loading="lazy"></div>`).join('')}</div>`,k=>{
+    if(LD&&/^[LR][+-]$/.test(k)){const X=SV._x=SV._x||{},s=k[0]==='L'?'l':'r',n=X[s]||0;
+      if(k[1]==='+'){X[s]=n+1;keep();build();draw();addPal();const id=s==='l'?'x'+(n+1):'y'+n,w=V.querySelector('.i5w');w.scrollLeft=tx(id)*sc()+LW*sc()/2-VW()/2;return toast('加好了一塊空地')}
+      const id=s==='l'?'x'+n:'y'+(n-1);if(IT.some(o=>o.t===id&&!/^s[gn]/.test(o.kind)))return toast('那塊空地上還有東西，先搬走再拿掉');X[s]=n-1;keep();rebuild();return addPal()}
+    if(k==='kt'){delete SV.kite.off;keep();rebuild();return addPal()}
     const wd=V.querySelector('.i5d'),r=wd.getBoundingClientRect(),vr=V.getBoundingClientRect(),s=sc();
     let X=(vr.left+VW()/2-r.left)/s,Y=(vr.top+VH()*.4-r.top)/s;X=Math.max(20,Math.min(T.length*LW-20,X+(Math.random()*60-30)));Y=Math.max(760,Math.min(1400,Y+(Math.random()*40-20)));
     const i=Math.max(0,Math.min(T.length-1,Math.floor(X/LW))),id='u_'+Date.now().toString(36)+Math.floor(Math.random()*99);
-    SV[id]={add:1,img:k,t:T[i],x:Math.round(X-i*LW),y:Math.round(Y)};keep();SEL=id;const w=V.querySelector('.i5w'),sl=w.scrollLeft,st=w.scrollTop;build();draw();w.scrollLeft=sl;w.scrollTop=st})}
+    const eh=LD;if(eh)Y=Math.max(GY0+60,Math.min(GY1,Y+100));SV[eh?'e'+id:id]={add:1,img:k,t:T[i],x:Math.round(X-i*LW),y:Math.round(Y)};if(eh)SV['e'+id].eh=1;keep();SEL=eh?'e'+id:id;const w=V.querySelector('.i5w'),sl=w.scrollLeft,st=w.scrollTop;build();draw();w.scrollLeft=sl;w.scrollTop=st})}
 function bind(){const w=V.querySelector('.i5w');let drag=null,pts=new Map(),pin=null,down=null,pan=null;
   w.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pts.size===2){const [a,b]=[...pts.values()];pin={d:Math.hypot(a.x-b.x,a.y-b.y),z:Z};drag=null;pan=null;return}
     down={x:e.clientX,y:e.clientY,t:Date.now()};
     if(ED){const o=hit(e);w.setPointerCapture(e.pointerId);e.preventDefault();
-      if(o)drag={o,x:e.clientX,y:e.clientY,ox:tx(o.t)+o.x,oy:o.y};else pan={x:e.clientX,y:e.clientY,sl:w.scrollLeft,st:w.scrollTop}}});
+      if(o){const m=o.kind==='sn'?o.link:o;drag={o:m,sel:o,x:e.clientX,y:e.clientY,ox:tx(m.t)+m.x,oy:m.y}}else pan={x:e.clientX,y:e.clientY,sl:w.scrollLeft,st:w.scrollTop}}});
   w.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pin&&pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);setZ(pin.z*d/pin.d,(a.x+b.x)/2,(a.y+b.y)/2);return}
     if(pan){w.scrollLeft=pan.sl-(e.clientX-pan.x);w.scrollTop=pan.st-(e.clientY-pan.y);return}
-    if(drag){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6&&drag.o.X==null)return;const s=sc(),o=drag.o;if(SEL!==o.id){SEL=o.id;selShow()}let X=Math.max(20,Math.min(T.length*LW-20,drag.ox+(e.clientX-drag.x)/s)),Y=Math.max(o.kind==='d'||o.kind==='g'?560:GY0,Math.min(o.kind==='d'||o.kind==='g'?1600:GY1,drag.oy+(e.clientY-drag.y)/s));
+    if(drag){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6&&drag.o.X==null)return;const s=sc(),o=drag.o;if(SEL!==drag.sel.id){SEL=drag.sel.id;selShow()}const yb=o.kind==='kt'?[150,1600]:o.kind==='d'||o.kind==='g'?[560,1600]:[GY0,GY1];let X=Math.max(20,Math.min(T.length*LW-20,drag.ox+(e.clientX-drag.x)/s)),Y=Math.max(yb[0],Math.min(yb[1],drag.oy+(e.clientY-drag.y)/s));
       o.el.style.left=X+'px';o.el.style.top=Y+'px';o.el.style.zIndex=zi(o,Y);o.X=X;o.Y=Y;
+      const sg=o.sg&&IT.find(q=>q.id===o.sg);if(sg&&sg.el){const [sx,sy]=sgXY(sg,X,Y);sg.el.style.left=sx+'px';sg.el.style.top=sy+'px';sg.el.style.zIndex=zi(sg,sy)}
       const r=w.getBoundingClientRect();if(e.clientX<r.left+40)w.scrollLeft-=12;else if(e.clientX>r.right-40)w.scrollLeft+=12}});
   const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pin=null;
     const tapd=down&&e.type==='pointerup'&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<10&&Date.now()-down.t<500;
     if(pan){pan=null;if(tapd&&SEL){SEL=null;selShow()}down=null;return}
-    if(drag){const o=drag.o;if(o.X!=null){const i=Math.max(0,Math.min(T.length-1,Math.floor(o.X/LW)));o.t=T[i];o.x=Math.round(o.X-i*LW);o.y=Math.round(o.Y);o.X=null;save(o)}else if(tapd){SEL=o.id;selShow()}drag=null;down=null;return}
+    if(drag){const o=drag.o;if(o.X!=null){const i=Math.max(0,Math.min(T.length-1,Math.floor(o.X/LW)));o.t=T[i];o.x=Math.round(o.X-i*LW);o.y=Math.round(o.Y);o.X=null;save(o);const sg=o.sg&&IT.find(q=>q.id===o.sg);if(sg)sgPut(sg)}else if(tapd){SEL=drag.sel.id;selShow()}drag=null;down=null;return}
     if(down&&!ED&&tapd)tap(hit(e));down=null};
   w.addEventListener('pointerup',up);w.addEventListener('pointercancel',up);
   w.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();setZ(Z*(e.deltaY<0?1.06:.94),e.clientX,e.clientY)}},{passive:false});
   V.querySelector('.i5zi').onclick=()=>setZ(Z*1.15);V.querySelector('.i5zo').onclick=()=>setZ(Z/1.15);
   V.querySelector('.i5x').onclick=()=>{close();try{localStorage.removeItem('mhd_i5on')}catch(e){}};
   V.querySelector('.i5e').onclick=e=>{ED=!ED;e.currentTarget.textContent=ED?'擺好了':'佈置新小島';V.classList.toggle('ed',ED);V.querySelectorAll('.i5r,.i5a').forEach(b=>b.style.display=ED?'':'none');V.querySelector('.i5u').style.display=ED&&localStorage.getItem('mhd_i5bak')?'':'none';if(!ED){SEL=null;selShow();palClose();toast('位置記在這支手機了')}};
-  V.querySelector('.i5t').onclick=()=>{SEL=null;const n=tidy();rebuild();V.querySelector('.i5u').style.display='';toast(`整理好了：立牌寫上門牌 ${n.sg} 個、收起太擠的花草 ${n.off} 個`)};
   V.querySelector('.i5u').onclick=()=>{untidy();V.querySelector('.i5u').style.display='none'};
   V.querySelector('.i5a').onclick=()=>{SEL=null;selShow();addPal()};
   V.querySelector('.i5r').onclick=e=>{const b=e.currentTarget;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='再按一次確定（加的東西也會不見）';setTimeout(()=>{b.dataset.ok='';b.textContent='全部恢復'},2500);return}SV={};keep();SEL=null;build();draw();selShow();b.dataset.ok='';b.textContent='全部恢復';toast('恢復原本的樣子了')};
 }
-// 一鍵整理（12/18 島主）：①沒寫字的立牌→最近、還沒有立牌的那家 ②同一排的房子間距平均（上下高低不動）③花草太擠的收起來；立牌底下的花草不動。整理前的樣子存 mhd_i5bak 可以復原
-function tidy(){build();const bak=JSON.stringify(SV),G=o=>tx(o.t)+o.x,W=o=>o.w||HW[o.kind],mv=new Map(),N={sg:0,off:0};
-  const B=IT.filter(o=>/^[hmsg]$/.test(o.kind)),D=IT.filter(o=>o.kind==='d'),SG=D.filter(o=>SGN[o.img]),HS=B.filter(o=>o.kind==='h'||o.kind==='m');
-  const pr=[];SG.filter(s=>!s.hn).forEach(s=>HS.filter(h=>!h.sg).forEach(h=>{const dd=Math.abs(G(h)-G(s))+Math.abs(h.y-s.y)*1.5;if(dd<420)pr.push([dd,s,h])}));
-  pr.sort((a,b)=>a[0]-b[0]).forEach(([dd,s,h])=>{if(s.hn||h.sg)return;s.hn=h.id;h.sg=s.id;SV[s.id]=Object.assign(SV[s.id]||{},{hn:h.id});N.sg++});
-  const own=new Map(),near=(a,b,r,up,dn)=>Math.abs(G(a)-G(b))<r&&a.y-b.y>-up&&a.y-b.y<dn;
-  SG.forEach(s=>{const h=s.hn&&HS.find(q=>q.id===s.hn);if(h)own.set(s,h)});
-  D.forEach(d=>{if(own.has(d))return;const s=SG.find(s=>own.has(s)&&s!==d&&near(d,s,70,40,70));if(s){own.set(d,own.get(s));d.us=1;return}
-    const h=B.filter(h=>near(d,h,W(h)/2+30,40,90)).sort((a,b)=>Math.abs(G(a)-G(d))-Math.abs(G(b)-G(d)))[0];if(h)own.set(d,h)});
-  const ys=B.slice().sort((a,b)=>a.y-b.y),rows=[];ys.forEach(o=>{const r=rows[rows.length-1];if(r&&o.y-r[r.length-1].y<110)r.push(o);else rows.push([o])});
-  rows.forEach(r=>{r.sort((a,b)=>G(a)-G(b));const seg=[[r[0]]];for(let i=1;i<r.length;i++){const a=r[i-1],b=r[i];if(G(b)-G(a)>(W(a)+W(b))/2+320)seg.push([b]);else seg[seg.length-1].push(b)}
-    seg.forEach(s=>{if(s.length<2)return;const X=s.map(G),n=s.length;
-      for(let i=1;i<n-1;i++)X[i]=X[0]+(X[n-1]-X[0])*i/(n-1);
-      for(let i=1;i<n;i++){const m=(W(s[i-1])+W(s[i]))/2*.92;if(X[i]-X[i-1]<m)X[i]=X[i-1]+m}
-      s.forEach((o,i)=>{const dx=Math.round(X[i]-G(o));if(Math.abs(dx)>2)mv.set(o,dx)})})});
-  const TW=T.length*LW,put=(o,X)=>{X=Math.max(20,Math.min(TW-20,X));const i=Math.max(0,Math.min(T.length-1,Math.floor(X/LW)));o.t=T[i];o.x=Math.round(X-i*LW)};
-  B.forEach(o=>{const dx=mv.get(o);if(!dx)return;D.forEach(d=>{if(own.get(d)===o)put(d,G(d)+dx)});put(o,G(o)+dx)});
-  const P=D.filter(d=>/^p_/.test(d.img)&&!d.us&&!d.flat),gone=new Set(),dist=(a,b)=>Math.hypot(G(a)-G(b),(a.y-b.y)*1.4);
-  P.forEach(a=>{if(gone.has(a))return;P.forEach(b=>{if(a===b||gone.has(b)||gone.has(a))return;if(dist(a,b)<55)gone.add(W(a)<W(b)?a:b)})});
-  for(let k=0;k<200;k++){const L=P.filter(p=>!gone.has(p)).map(p=>[p,P.filter(q=>q!==p&&!gone.has(q)&&dist(p,q)<160).length]).sort((a,b)=>b[1]-a[1]);if(!L.length||L[0][1]<4)break;gone.add(L[0][0])}
-  P.forEach(p=>{if(gone.has(p))return;const h=HS.find(h=>Math.abs(G(p)-G(h))<W(h)*.28&&p.y-h.y>0&&p.y-h.y<110&&W(p)*AR[p.img]>W(h)*AR[h.img]*.45);if(h)put(p,G(h)+(G(p)<G(h)?-1:1)*W(h)*.45)});
-  IT.forEach(o=>{if(o.kind==='d'&&gone.has(o)){save(o,{off:1});N.off++}else if(mv.has(o)||(o.kind==='d'&&own.has(o)&&mv.has(own.get(o)))||P.includes(o))save(o)});
-  try{localStorage.setItem('mhd_i5bak',bak)}catch(e){}keep();return N}
 function untidy(){const b=localStorage.getItem('mhd_i5bak');if(!b)return toast('沒有整理前的紀錄');SV=JSON.parse(b)||{};keep();localStorage.removeItem('mhd_i5bak');rebuild();toast('回到整理前的樣子了')}
 function open(){load();if(!document.getElementById('i5css')){const st=document.createElement('style');st.id='i5css';st.textContent=CSS;document.head.appendChild(st)}V&&V.remove();V=document.createElement('div');V.id='isle5v';
   V.innerHTML=`<div class="i5w"><div class="i5z"></div><div class="i5d"></div></div>
   <div class="i5zm"><button class="i5zi">＋</button><button class="i5zo">－</button></div>
-  <div class="i5tool"><button class="i5x">看舊小島</button><button class="i5e">佈置新小島</button><button class="i5a" style="display:none">＋加東西</button><button class="i5t" style="display:none">一鍵整理</button><button class="i5u" style="display:none">復原整理前</button><button class="i5r" style="display:none">全部恢復</button></div><div class="i5sel"></div><div class="i5pal"></div>`;
+  <div class="i5tool"><button class="i5x">看舊小島</button><button class="i5e">佈置新小島</button><button class="i5a" style="display:none">＋加東西</button><button class="i5u" style="display:none">復原整理前</button><button class="i5r" style="display:none">全部恢復</button></div><div class="i5sel"></div><div class="i5pal"></div>`;
   (document.getElementById('island')||document.body).appendChild(V);try{localStorage.setItem('mhd_i5on','1')}catch(e){}ED=false;SEL=null;PER=null;Z=1;let TD=null;build();draw();bind();setZ(1);
   const me=IT.find(o=>o.mine),w=V.querySelector('.i5w');w.scrollLeft=me?(tx(me.t)+me.x)*sc()-VW()/2:(tx('s')+LW/2)*sc()-VW()/2;if(TD)setTimeout(()=>toast(`新小島幫你整理好了（立牌門牌 ${TD.sg} 個、收起花草 ${TD.off} 個）；不喜歡：佈置新小島 →「復原整理前」`),800)}
 function close(){if(V){V.remove();V=null}}
