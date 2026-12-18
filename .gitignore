@@ -4,3 +4,7 @@ tools/ui6/out/
 毛很多後端_v*.txt
 tools/isle4/al/
 tools/npcpet/out/
+
+# Generated Python caches
+__pycache__/
+*.py[cod]
