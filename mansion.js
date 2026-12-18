@@ -290,7 +290,7 @@ function open(hid){const h=houseRaw(hid);if(!on(h))return;const same=M&&M.hid===
   clearInterval(M.tk);M.tk=setInterval(()=>{if(!$m('#mhv'))return clearInterval(M&&M.tk);live();bar();top()},20000);
   cancelAnimationFrame(LOOP);LAST=performance.now();LOOP=requestAnimationFrame(loop);stopHome()}
 function stopHome(){setTimeout(()=>{try{if(M)cancelAnimationFrame(raf)}catch(e){}},0)}   // 豪宅開著的時候，底下舊房間的動畫先停（省電）
-function close(){if(M&&M.np)dropUnpaid();const v=$m('#mhv');if(v)v.remove();cancelAnimationFrame(LOOP);if(M)clearInterval(M.tk);M=null}
+function close(){if(M&&M.np)dropUnpaid();const v=$m('#mhv');if(v)v.remove();cancelAnimationFrame(LOOP);if(M){clearInterval(M.tk);clearInterval(M.fk)}M=null}
 // v8.48：手指滑動畫面時，放開那一下不算「點」（iPhone 滑動時手指跟著畫面停在同一隻毛孩上，會被當成摸摸頭一直拿金幣）
 function tapGuard(){const v=$m('#mhv');if(!v||v._tg)return;v._tg=1;let P=null;const sv=()=>{const w=$m('#mhview');return w?[w.scrollLeft,w.scrollTop]:[0,0]};
   v.addEventListener('pointerdown',e=>{const s=sv();P={x:e.clientX,y:e.clientY,l:s[0],t:s[1]}},true);
