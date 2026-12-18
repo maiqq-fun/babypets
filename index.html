@@ -7693,7 +7693,10 @@ function arcCount(ov,cb,refund){const c=document.createElement('div');c.classNam
   const el=()=>t0!=null?actx.currentTime-t0:(performance.now()-p0)/1000;
   const fr=()=>{if(!c.isConnected||!document.body.contains(ov)){if(!fired&&refund){grant(0,refund);save();updTix&&updTix()}return}
     if(t0==null&&!p0){if(sndOn&&performance.now()-w0<800&&!(actx&&SBUF.go&&actx.state==='running'))return requestAnimationFrame(fr);t0=sfxAt('go');if(t0==null)p0=performance.now()}
-    const e=el(),n=e<0?3:3-Math.floor(e);if(e>=3.6){c.remove();return}const k=n>0?n:0;
+    const e=el(),n=e<0?3:3-Math.floor(e);
+    // 卡頓跨過「開始」的 0.6 秒時仍須開局。已離場的退款由上方處理。
+    if(e>=3.6){c.remove();if(!fired){fired=true;cb()}return}
+    const k=n>0?n:0;
     if(k!==shown){shown=k;c.innerHTML=`<b class="${k?'':'gogo'}">${k||'開始！'}</b>`;if(!k&&!fired){fired=true;cb()}}requestAnimationFrame(fr)};
   c.innerHTML='<b>3</b>';shown=3;requestAnimationFrame(fr)}
 // 最後 5 秒每秒滴一聲
@@ -10499,7 +10502,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v8.86';
+const APP_VER='v8.87';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
