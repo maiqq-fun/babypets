@@ -2,11 +2,11 @@
 
 島主（使用者）不寫程式、用繁體中文溝通。回覆用簡單的白話中文，少用術語；說明改了什麼、要不要更新後端、怎麼確認。
 
-## 維護分支 v8.84
-十一組原稿已分離，切圖前先讀 AGENTS.md。素材函式索引見該檔，備份與回歸測試見 docs/MAINTENANCE_PHASE2.md。本批只送 PR，勿執行下方舊流程的合併或部署步驟。
+## 維護分支 v8.88
+十一組原稿已分離，切圖前先讀 AGENTS.md。素材函式索引見該檔，原稿備份見 docs/MAINTENANCE_PHASE2.md，玩個毛測試見 docs/MAINTENANCE_PHASE3.md。本批只送 PR，勿執行下方舊流程的合併或部署步驟。
 
 ## 架構
-- **前端**：`index.html` 單一檔案（CSS + 一個很大的 `<script>`），GitHub Pages 上線。圖片在 `assets/`。
+- **前端**：`index.html` 搭配 js/、mansion.js、isle5.js 與 dance/index.html，GitHub Pages 上線。圖片在 `assets/`。
 - **後端**：`backend/backend.gs`（Google Apps Script）。**島主自己貼到 Apps Script 並部署**，Claude 不能直接部署。
 - **資料**：Google 試算表（players、houses、pets、meta…），不在 GitHub。
 - 版本號：前端 `const APP_VER='v2.xx'`（每次改前端都 +1）；後端檔案開頭註解 `整理版 vXX`（改後端就 +1，並寫一行變更說明）。

@@ -4,6 +4,7 @@
 
 ## 專案索引
 - index.html：主遊戲 UI、狀態同步、一般住宅、商店與多個小遊戲。
+- js/tidy.js：整貨王設定、排盤、移動、拖曳及結算。同步載入，呼叫時使用 index.html 的 DB、arcOv、arcIntro、arcCount、tmRank 等。測試索引見 docs/MAINTENANCE_PHASE3.md。
 - js/visual-assets.js：主程式前同步載入的共用素材路徑、物種及色票。roomImg、noteBg 呼叫時依賴 index.html 的 customRoom、CARDS、ncShow。
 - mansion.js：豪宅、家具與場景生命週期。地板合款見 floorKey、mergeTileOwnership、styleOwned。f2_30 已併入 f2_17，勿重新上架。
 - isle5.js：新版小島地圖。
