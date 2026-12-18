@@ -1,7 +1,7 @@
 const h=require('./h'),assert=require('node:assert/strict');
 (async()=>{
  const errors=[];
- const {pg,br,B}=await h({beforeLoad:async p=>p.on('pageerror',e=>errors.push(e.message))});
+ const {pg,br,B}=await h({pre(S){S.pets.pet1.bathAt=Date.now();S.houses.h1.mi0=[{i:"a2",k:"bf_03",x:420,y:865}]},beforeLoad:async p=>p.on('pageerror',e=>errors.push(e.message))});
  try{
  await h.ready(pg);
  const result=await pg.evaluate(()=>{
@@ -14,7 +14,8 @@ const h=require('./h'),assert=require('node:assert/strict');
  console.log(result);
  assert.deepEqual(result,[false,true,[[70,32],[70,32]]]);
  await pg.evaluate(()=>document.querySelector('#giftbtn').click());
- await pg.waitForTimeout(400);
+ await pg.waitForSelector("#mhv.edit .flr.on .it",{timeout:3500});
+ await pg.evaluate(()=>closeModal());await pg.waitForTimeout(400);
  const xy=await pg.evaluate(()=>{
   const m=MH._M(),t=m.F[0].it.find(t=>t.i==='a2');
   const r=t.el.getBoundingClientRect(),v=document.querySelector('#mhview').getBoundingClientRect();
