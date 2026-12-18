@@ -7619,7 +7619,8 @@ function arcFloat(box,txt,big){const d=document.createElement('div');d.className
 const PSX={W:360,H:520,L:34,R:326,front:470,pt:60,pl:120,pmin:88,pmax:150,r:15};
 // v6.91：立體畫面。S＝[圖, 寬倍數, 錨點（圖由上往下幾成＝放在物理位置）]
 const PSX2={W:360,H:538,FB:[44.5,25.5,74.5],FF:[71,10.5,89.5],SLOT:41,SL:[28,72],RAIL:26,S:{c:['coin',1.25,.42],t:['token',1.25,.42],t5:['chip5',1.25,.42],t10:['chip10',1.25,.42],t20:['chip10',1.25,.42],stk:['stack',.85,.83],big:['stack',1.1,.83],bag:['bag',1.15,.86]}};
-const PSK={c:{img:'assets/icon_coin.webp?v=622',r:15},t:{img:'assets/token.webp?v=3',r:16},t5:{img:'assets/token5.webp',r:17},t10:{img:'assets/icon_chip10.webp?v=622',r:18,n:10},t20:{r:19,col:'#f2b51c',n:20},bag:{img:'assets/luckybag.webp',r:28},stk:{img:'assets/icon_stack50.webp?v=622',r:21},big:{img:'assets/icon_stack50.webp?v=622',r:24}};
+// 保留舊存檔的籌碼種類與半徑。顯示用圖統一由 PSX2.S 指定。
+const PSK={c:{r:15},t:{r:16},t5:{r:17},t10:{r:18},t20:{r:19},bag:{r:28},stk:{r:21},big:{r:24}};
 // v2.36：籌碼多了紅色 ×10、金色 ×20（拿藍綠籌碼的圖重新上色）；機率調過，平均回收還是約 9 成
 function pushKind(){const r=Math.random();return r<.0045?'big':r<.0165?'stk':'c'}   // v6.95：代幣取消：代幣→金幣 🪙10、藍籌碼(5 枚)→一疊 🪙50、紅籌碼(10 枚)→一大疊 🪙100，平均回收不變
 const PUSH_COST=10,PKOLD={t:'c',t5:'stk',t10:'big',t20:'big'};   // v2.64：一疊金幣 🪙50（從藍籌碼分出來，平均回收不變）   // v2.42：拿掉金色 ×20，紅色 ×10 變多一點，平均回收不變
@@ -7629,7 +7630,7 @@ function pusherGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/arcic_p
   const toP=e=>{const q=toXY(e),f=Math.max(0,Math.min(1,(q.y/PSX2.H*100-PSX2.FB[0])/(PSX2.FF[0]-PSX2.FB[0]))),l=PSX2.FB[1]+(PSX2.FF[1]-PSX2.FB[1])*f,r=PSX2.FB[2]+(PSX2.FF[2]-PSX2.FB[2])*f;return {x:X.L+(q.x/PSX2.W*100-l)/(r-l)*(X.R-X.L)}};
   const msg=document.createElement('div');msg.className='arcmsg';msg.className='arcmsg pshmsg';const PC=k=>'assets/psh/'+k+'.webp?v=691',PLG=ghG([[PC('coin'),'金幣','🪙10','o'],[PC('stack'),'一疊金幣','🪙50','o'],[PC('stack'),'一大疊金幣','🪙100','o'],[PC('bag'),'錢袋','🪙60～500','o']],2);msg.innerHTML=`點檯面投一枚 🪙${PUSH_COST}`+'<button class="pshlb">獎品說明</button><button class="pshlb pshend">結算</button>';ov.appendChild(msg);msg.querySelector('.pshlb').onclick=()=>ghOpen('推金幣・獎品說明',PLG);   // v6.93：獎品說明收進按鈕，機台放大
   const sum=document.createElement('div');sum.className='pshsum';ov.appendChild(sum);let got={c:0,t:0,n:0,s:0};const updSum=()=>{if(!got.n&&!got.c&&!got.t){sum.textContent='';return}const net=got.c-got.s;sum.innerHTML=`<span>這局花了<b>🪙${got.s}</b><small>投了 ${got.n} 枚</small></span><span>拿回<b>🪙${got.c}</b><small>推下來的</small></span><span class="${net>=0?'up':'dn'}">${net>=0?'賺了':'賠了'}<b>🪙${Math.abs(net)}</b><small>　</small></span>`};
-  Object.values(PSK).forEach(k=>arcLoad(k.img));['machine','pusher','coin','stack','token','chip5','chip10','bag','coin_up','spark'].forEach(k=>arcLoad('assets/psh/'+k+'.webp?v=691'));
+  arcLoad('assets/icon_coin.webp?v=622');['machine','pusher','coin','stack','token','chip5','chip10','bag','coin_up','spark'].forEach(k=>arcLoad('assets/psh/'+k+'.webp?v=691'));
   // 檯面上的東西會記住（下次打開還在，不會每次都是滿的）
   const a=arcG();let cs=Array.isArray(a.psh)&&a.psh.length?a.psh.map(o=>({x:+o.x,y:+o.y,k:PKOLD[o.k]||(PSK[o.k]?o.k:'c')})):[];
   if(!cs.length){for(let i=0;i<46;i++)cs.push({x:X.L+X.r+Math.random()*(X.R-X.L-2*X.r),y:X.pmax+30+Math.random()*(X.front-X.pmax-60),k:pushKind()});if(Math.random()<.5)cs.push({x:180,y:X.pmax+60,k:'bag'})}
@@ -10502,7 +10503,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v8.87';
+const APP_VER='v8.88';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷

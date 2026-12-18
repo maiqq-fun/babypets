@@ -14,10 +14,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#38c5d6;font:16px/1.4 
 #vp{position:fixed;inset:0;overflow:hidden;touch-action:none}
 #map{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 #map>img.bg{display:block;width:1536px;height:2712px;pointer-events:none}
-.fall{position:absolute;left:1018px;top:141px;width:195px;height:331px;pointer-events:none;-webkit-mask:url(fallmask.png) 0 0/100% 100% no-repeat;mask:url(fallmask.png) 0 0/100% 100% no-repeat;background:repeating-linear-gradient(180deg,rgba(255,255,255,0) 0 10px,rgba(255,255,255,.85) 15px,rgba(255,255,255,0) 22px,rgba(255,255,255,0) 34px);animation:fall .45s linear infinite}
-@keyframes fall{from{background-position:0 0}to{background-position:0 34px}}
-.gl{position:absolute;width:46px;height:12px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,0));pointer-events:none;opacity:0;animation:gl 3.6s ease-in-out infinite}
-@keyframes gl{0%,100%{opacity:0;transform:translateX(-10px) scaleX(.6)}45%{opacity:.9;transform:translateX(6px) scaleX(1)}}
 .sp{position:absolute;left:0;top:0;transform-origin:50% 100%;pointer-events:none;will-change:transform;contain:layout style}
 .sp img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block}
 .sp::before{content:"";position:absolute;left:18%;right:18%;bottom:-3%;height:9%;border-radius:50%;background:rgba(40,0,40,.22)}
@@ -71,7 +67,7 @@ button{font:inherit;cursor:pointer}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .note{font-size:12px;opacity:.7;margin-top:12px}
 .lv{display:flex;gap:6px;justify-content:center;margin:4px 0 10px}.lv button{border:2px solid #e8d2a4;background:#fff;border-radius:12px;padding:6px 12px;font-weight:800;color:var(--ink)}.lv button.on{background:#ffb35a;border-color:#c97a26}
-#map.disco .fall,#map.disco .gl,#map.roof .fall,#map.roof .gl{display:none}#map:not(.disco) .dz{display:none}
+#map:not(.disco) .dz{display:none}
 .dz{position:absolute;pointer-events:none}
 .spot{border-radius:50%;opacity:.35;z-index:1}
 .spot.a{width:520px;height:300px;background:radial-gradient(closest-side,rgba(255,120,220,.9),rgba(255,120,220,0));animation:sa 7s ease-in-out infinite alternate}
@@ -153,7 +149,6 @@ html,body{background:#f3d3e6;color:#6b4a5a}
 #map>img.bg2{position:absolute;left:0;top:0;pointer-events:none;animation:flk calc(var(--bt)*2) ease-in-out infinite}#map>img.bg2[hidden]{display:none}
 @keyframes flk{0%,40%{opacity:0}50%,90%{opacity:1}100%{opacity:0}}
 #lights.off~#vp #map>img.bg2,body.nolt #map>img.bg2{animation:none;opacity:0}
-#map.party .gl,#map.party .fall{display:none}
 .sp::before{background:rgba(120,40,90,.2)}
 .board{background:rgba(255,250,244,.95);border:3px solid #f6c6dc;color:#8a4a6a;box-shadow:0 3px 0 #e8a2c2,0 6px 14px rgba(150,60,110,.18)}
 .gt .im{background:none;border:0;position:relative;overflow:visible}.gt .im img{filter:drop-shadow(0 2px 2px rgba(120,40,90,.25))}
@@ -192,7 +187,7 @@ i.pop{font-style:normal;position:relative;display:inline-block;isolation:isolate
 i.pop::before{content:attr(data-t);position:absolute;left:0;top:0;z-index:-1;color:var(--cs);-webkit-text-stroke:.3em var(--cs);stroke-linejoin:round;paint-order:stroke fill}
 .fx{-webkit-text-stroke:0;--cs:#f0689a;font-size:64px}.fx.bad{--cs:#5a9ee0}#cd{-webkit-text-stroke:0;text-shadow:none;--cs:#f0689a}#tm{font-size:26px}#sc{font-size:14px}
 </style></head><body>
-<div id="vp"><div id="map"><img class="bg" src="../assets/dance_disco.webp" alt="遊戲地圖"><img class="bg2" src="../assets/dance_party_b.webp" alt=""><div class="fall"></div><div class="dz spot a"></div><div class="dz spot b"></div><div class="dz spot c"></div><i class="dz twk" style="left:690px;top:60px"></i><i class="dz twk" style="left:820px;top:150px;animation-delay:-.5s"></i><i class="dz twk" style="left:720px;top:230px;animation-delay:-1s"></i><i class="dz twk" style="left:860px;top:40px;animation-delay:-1.3s"></i></div></div>
+<div id="vp"><div id="map"><img class="bg" src="../assets/dance_disco.webp" alt="遊戲地圖"><img class="bg2" src="../assets/dance_party_b.webp" alt=""><div class="dz spot a"></div><div class="dz spot b"></div><div class="dz spot c"></div><i class="dz twk" style="left:690px;top:60px"></i><i class="dz twk" style="left:820px;top:150px;animation-delay:-.5s"></i><i class="dz twk" style="left:720px;top:230px;animation-delay:-1s"></i><i class="dz twk" style="left:860px;top:40px;animation-delay:-1.3s"></i></div></div>
 <div id="hud"><div class="board" id="goals"></div><div class="board" id="stat"><span>倒數</span><b id="tm">60</b><span id="el">計時 0:00</span><span id="sc">0/20</span></div></div>
 <div id="toast"></div><div id="cd"></div>
 <div class="side"><button id="zout" aria-label="縮小">−</button><button id="zin" aria-label="放大">+</button><button class="h" id="radar" aria-label="雷達">雷達 −10秒</button></div>
@@ -387,7 +382,6 @@ function rankSheet(mode){mode=mode||'king';modal(`<h2>本週排行</h2><div clas
   GAME.top(mode).then(t=>{const b=document.getElementById('rkb');if(!b)return;b.innerHTML=rkHtml(t.top||[],GAME.nick())+(t.last?`<div><span>上週冠軍：${t.last.nick}（${t.last.v} ${UNIT[mode]}）</span></div>`:'')}).catch(e=>{const b=document.getElementById('rkb');if(b)b.innerHTML=`<div><span>${e&&e.message||'讀不到排行'}</span></div>`})}
 if(GAME){document.body.classList.add('game');document.getElementById('lbn').innerHTML='按開始遊戲才扣錢，一局 '+COIN+'100';document.getElementById('lbrank').onclick=()=>rankSheet('king');document.getElementById('lbexit').onclick=()=>{au.pause();GAME.close()};document.getElementById('lbn').hidden=true;
   }
-{const W={"fall": [1018, 141, 195, 331], "glints": [[1418, 2675], [454, 45], [1483, 116], [76, 2583], [52, 1919], [1515, 440], [23, 2243], [1437, 2424], [439, 2679], [1505, 1156], [1044, 2652], [20, 951], [42, 1135], [1495, 1638], [1342, 42], [46, 1656], [592, 2663], [1513, 922], [268, 2625], [828, 2677], [39, 371], [87, 129], [1070, 543], [219, 23], [1192, 38], [1494, 1842], [1508, 276], [1268, 2679], [1252, 2539], [1510, 673], [46, 1276], [30, 1457], [252, 211], [21, 2418], [21, 514], [1514, 1482], [153, 2312], [59, 807], [1515, 2256], [1515, 2096], [1243, 511], [20, 2102], [285, 2226]]};W.glints.forEach(([x,y],i)=>{const d=document.createElement('i');d.className='gl';d.style.left=(x-23)+'px';d.style.top=(y-6)+'px';d.style.animationDelay=(-(i*0.37)%3.6)+'s';d.style.animationDuration=(3+(i%5)*.4)+'s';map.insertBefore(d,map.children[1])})}
 
 window.__S=()=>({S,s,tx,ty});setScene(scn);setMode('king');newGame();lobby();
 }
