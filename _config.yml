@@ -1,0 +1,7 @@
+# Keep development files out of the GitHub Pages build.
+exclude:
+  - docs/
+  - tools/
+  - backend/
+  - CLAUDE.md
+  - AGENTS.md
