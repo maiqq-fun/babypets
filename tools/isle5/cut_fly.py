@@ -20,14 +20,14 @@ def piece(r,c):
     b=a[y0:y1,x0:x1].copy();b[...,3]*=k[y0:y1,x0:x1]
     al=b[...,3];al[al<40]=0
     return Image.fromarray(b.astype(np.uint8))
-def strip(name,cl,sc,left=0):
-    P=[piece(*rc) for rc in cl]
-    cw=max(p.size[0] for p in P);ch=max(p.size[1] for p in P)
+def strip(name,cl,sc,left=0,off=None):
+    P=[piece(*rc) for rc in cl];off=off or [0]*len(P)
+    cw=max(p.size[0]+o for p,o in zip(P,off));ch=max(p.size[1] for p in P)
     out=Image.new('RGBA',(cw*len(P),ch))
-    for i,p in enumerate(P):out.paste(p,(i*cw+(0 if left else (cw-p.size[0])//2),(ch-p.size[1])//2))
+    for i,p in enumerate(P):out.paste(p,(i*cw+off[i]+(0 if left else (cw-p.size[0])//2),(ch-p.size[1])//2))
     out=out.resize((int(out.size[0]*sc),int(out.size[1]*sc)),Image.LANCZOS)
     out.save(f'assets/isle5/{name}.webp',quality=88);print(name,out.size,[p.size for p in P])
 strip('fx_gull',[(0,i) for i in range(4)],.6)
 strip('fx_blue',[(1,i) for i in range(4)],.5)
-strip('fx_plane',[(2,0),(2,1)],.7,1)
+strip('fx_plane',[(2,0),(2,1)],.7,1,[36,0])  # 第 2 格布條比較長、飛機比較右邊：第 1 格往右 36 對齊機身
 strip('fx_kite',[(2,2),(2,3)],.7)
