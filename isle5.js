@@ -14,10 +14,11 @@ const CSS=`#isle5v{position:absolute;inset:0;z-index:2500;background:#7cc6f0;tou
 #island:has(#isle5v) #imap{z-index:2600;pointer-events:none}
 #island:has(#isle5v) #izoom{visibility:hidden}
 #island:has(#isle5v) #imap .irows,#island:has(#isle5v) #imap #cami{pointer-events:auto}
-#isle5v.p-night .i5i.ks img,#isle5v.p-night .i5i.kg img{filter:brightness(.66) saturate(.85)}
-#isle5v.p-night .i5i:not(.ks):not(.kg) img{filter:brightness(.62) saturate(.78)}
-#isle5v.p-night .i5i.kd.kd.kd img{filter:brightness(.5) saturate(.7) hue-rotate(-10deg)}
-#isle5v.p-night .i5i.kd.kd.kd img[src*=d115]{filter:brightness(.68) drop-shadow(0 -3px 7px rgba(255,214,120,.4))}
+#isle5v.p-night .i5l{filter:brightness(1.3) saturate(1.05)}
+#isle5v.p-night .i5i.ks img,#isle5v.p-night .i5i.kg img{filter:brightness(.9) saturate(.92)}
+#isle5v.p-night .i5i:not(.ks):not(.kg) img{filter:brightness(.88) saturate(.9)}
+#isle5v.p-night .i5i.kd.kd.kd img{filter:brightness(.8) saturate(.85)}
+#isle5v.p-night .i5i.kd.kd.kd img[src*=d115]{filter:brightness(.92) drop-shadow(0 -3px 7px rgba(255,214,120,.4))}
 #isle5v.p-dawn .i5i img{filter:brightness(.95) saturate(.92)}
 #isle5v.p-sunset .i5i img{filter:brightness(.95) sepia(.12)}
 #isle5v .i5i b{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);font-size:26px;background:#fff8ec;border:3px solid #b9855a;border-radius:16px;padding:0 12px;white-space:nowrap;color:#6b4a35;line-height:1.35}
@@ -32,7 +33,7 @@ const CSS=`#isle5v{position:absolute;inset:0;z-index:2500;background:#7cc6f0;tou
 #isle5v .i5tool button{font-size:12px;padding:6px 10px;opacity:.92}
 #isle5v.ed .i5e{background:#ffd36b}
 #island:has(#isle5v.ed) #imap{z-index:2400}
-#isle5v.p-night .i5i.kd.kd.kd img[src*=k_03]{filter:brightness(.68) drop-shadow(0 -3px 7px rgba(255,214,120,.4))}
+#isle5v.p-night .i5i.kd.kd.kd img[src*=k_03]{filter:brightness(.92) drop-shadow(0 -3px 7px rgba(255,214,120,.4))}
 #isle5v .i5i.pk::after{content:'';position:absolute;inset:0}
 #isle5v .i5sel{position:absolute;left:50%;bottom:calc(16% + 8px);transform:translateX(-50%);display:none;flex-wrap:wrap;justify-content:center;gap:5px;width:min(96%,380px);background:rgba(255,248,236,.95);border-radius:16px;padding:7px;box-shadow:0 3px 10px rgba(0,0,0,.2);z-index:5}
 #isle5v .i5sel.on{display:flex}
@@ -50,7 +51,7 @@ const CSS=`#isle5v{position:absolute;inset:0;z-index:2500;background:#7cc6f0;tou
 #isle5v .i5pal .gr img{max-width:84%;max-height:84%;object-fit:contain;min-width:0}
 #isle5v .i5pal .hint{font-size:11px;color:#a58a73;padding:0 10px}
 #isle5v .i5sg{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;color:#5a3b22;font-weight:900;line-height:1.08;overflow:hidden;white-space:pre;font-style:normal;pointer-events:none;text-shadow:0 1px 0 rgba(255,240,215,.6)}
-#isle5v.p-night .i5sg{filter:brightness(.62)}
+#isle5v.p-night .i5sg{filter:brightness(.88)}
 #isle5v .i5pal .gr div.nm{aspect-ratio:auto;padding:10px 4px;font-size:13px;font-weight:700;color:#6b4a35;text-align:center}
 #isle5v .i5pal .gr.nmg{grid-template-columns:repeat(3,minmax(0,1fr))}
 #isle5v.pal .i5zm,#isle5v.pal .i5sel,#isle5v.pal .i5tool{display:none}
@@ -68,7 +69,11 @@ const CSS=`#isle5v{position:absolute;inset:0;z-index:2500;background:#7cc6f0;tou
 @keyframes i5flap{from{background-position:0 0}to{background-position:var(--e) 0}}
 @keyframes i5bob{from{translate:0 -10px}to{translate:0 10px}}
 #isle5v.p-night .i5fx .ngt{display:none}
-#isle5v.p-night .i5fx{filter:brightness(.6)}`;
+#isle5v.p-night .i5fx .btl,#isle5v.p-night .i5fx .crb{filter:brightness(.85)}
+#isle5v.p-night .i5fx .cl{filter:brightness(.55) saturate(.7);opacity:.75}
+#isle5v .i5fx .stl{position:absolute;left:0;top:0;width:100%;height:620px;display:none;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent);animation:i5tw var(--d) ease-in-out infinite alternate;animation-delay:var(--dl)}
+#isle5v.p-night .i5fx .stl{display:block}
+@keyframes i5tw{from{opacity:.25}to{opacity:1}}`;
 const AR2={"d108":0.653,"d109":0.763,"d110":0.598,"d111":0.583,"d112":0.535,"d115":2.576,"d116":0.662,"d119":1.084,"p_00":1.027,"p_01":1.186,"p_02":0.974,"p_03":0.996,"p_04":0.775,"p_05":0.743,"p_06":0.729,"p_07":0.628,"p_08":0.787,"p_09":0.785,"p_10":0.428,"p_11":1.143,"p_12":1.064,"p_13":0.882,"p_14":0.839,"p_15":0.564,"r_00":1.037,"r_01":1.149,"r_02":0.957,"r_03":0.966,"r_04":1.162,"r_05":1.279,"r_06":1.189,"r_07":0.845,"r_08":0.736,"r_09":0.277,"r_10":0.872,"r_11":0.354,"r_12":0.795,"r_13":0.546,"r_14":0.206,"r_15":0.56};Object.assign(AR,AR2,{"k_00":1.103,"k_01":0.917,"k_02":0.89,"k_03":3.083,"k_04":0.803,"k_05":0.66,"k_06":0.76,"k_07":0.787,"k_08":1.029,"k_09":0.79,"k_10":0.69,"k_11":0.496,"k_12":1.052,"k_13":1.27,"k_14":1.056,"k_15":1.128,"k_16":0.61,"k_17":0.93,"k_18":0.707,"k_19":0.772,"k_20":0.881,"k_21":0.418,"k_22":0.455,"k_23":0.66,"k_24":0.74,"k_25":0.757,"k_26":0.757,"k_27":0.973,"k_28":0.87,"k_29":0.69,"k_30":0.627,"k_31":0.957,"k_32":0.927,"k_33":0.857,"k_34":0.553,"k_35":0.703,"k_36":0.61,"k_37":0.529,"k_38":0.818,"k_39":0.529,"k_40":0.822,"k_41":0.577,"k_set":0.752});
 // 裝飾預設位置（我先擺的）：[圖, x, y(底), 寬, 平的]；平的＝路、石頭、水池，畫在最下面
 const DB_=[['p_00',70,775,190],['p_01',330,755,150],['p_02',615,770,190],['p_03',860,790,170],['p_04',40,1010,120],['p_06',455,975,85],['p_05',790,1020,115],
@@ -110,7 +115,9 @@ function build(){
   Object.keys(SV).forEach(id=>{const sv=SV[id];if(!sv.add||sv.off||!AR[sv.img])return;IT.push(dec({id,add:1,img:sv.img,kind:'d',w:DW(sv.img),flat:FLAT(sv.img),fl:false,t:'s',x:LW/2,y:1000,name:''},sv))});
   SHOPS.forEach(([img,name,x,y,go])=>{const sv=SV['f_'+img];if(sv&&sv.off)return;const o=dec({id:'f_'+img,img,kind:img==='gate'?'g':'s',label:img==='gate'?'':name,t:'s',x,y,name,go},sv);if(img==='gate'&&sv&&sv.img&&AR[sv.img])o.img=sv.img;IT.push(o)});
   IT.forEach(o=>{const v=SV[o.id];if(!v)return;if(o.kind==='d'&&v.pk){o.pk=1;o.go=SHOPS[5][4]}if((o.kind==='h'||o.kind==='m')&&v.zb)o.zb=v.zb});
-  IT.forEach(o=>{const v=SV[o.id];if(o.kind!=='d'||!SGN[o.img]||!v||!v.hn)return;const h=IT.find(q=>q.id===v.hn&&(q.kind==='h'||q.kind==='m'));if(h&&!h.sg){o.hn=h.id;h.sg=o.id}})}
+  IT.forEach(o=>{const v=SV[o.id];if(o.kind!=='d'||!SGN[o.img]||!v||!v.hn)return;const h=IT.find(q=>q.id===v.hn&&(q.kind==='h'||q.kind==='m'));if(h&&!h.sg){o.hn=h.id;h.sg=o.id}});
+  const G=o=>tx(o.t)+o.x,HS=IT.filter(q=>q.kind==='h'||q.kind==='m'),pr=[];IT.forEach(o=>{const v=SV[o.id];if(o.kind!=='d'||!SGN[o.img]||o.hn||(v&&v.hn===''))return;HS.forEach(h=>{if(h.sg)return;const dd=Math.abs(G(h)-G(o))+Math.abs(h.y-o.y)*1.5;if(dd<600)pr.push([dd,o,h])})});
+  pr.sort((a,b)=>a[0]-b[0]).forEach(([dd,o,h])=>{if(o.hn||h.sg)return;o.hn=h.id;h.sg=o.id})}
 function dec(o,sv){if(!sv)return o;['x','y','w','zb'].forEach(k=>{if(sv[k]!=null)o[k]=sv[k]});if(sv.t&&T.includes(sv.t))o.t=sv.t;if(sv.fl!=null)o.fl=!!sv.fl;if(sv.flat!=null)o.flat=!!sv.flat;return o}
 const zmin=()=>Math.min(ZMIN,VW()*LH/(VH()*T.length*LW));
 function lay(){const s=sc(),wd=V.querySelector('.i5d');wd.style.transform=`scale(${s})`;const top=Math.max(0,(VH()-LH*s)/2);wd.style.top=top+'px';const eh=Math.min(354,Math.max(0,top/s-2));wd.querySelectorAll('.i5ex').forEach(e=>e.style.height=eh+'px');V.querySelector('.i5z').style.cssText=`width:${T.length*LW*s}px;height:${LH*s}px`}
@@ -133,11 +140,12 @@ const FXI=(n,w,st)=>`<img src="${A}fx_${n}.webp" style="display:block;width:${w}
 // 雲、鳥（天上）、魚影子（海裡）、漂流瓶（海上漂）、螃蟹（C 的沙灘）。v8.67 飛機拿掉（島主）、鳥快一點
 function fx(wd){const TW=T.length*LW,d=document.createElement('div');d.className='i5fx';d.style.width=TW+'px';let h='';
   const fly=(k,y,sp,dl,dir,cls,inner,bob)=>{const dur=(TW+800)/sp;h+=`<div class="fm ${cls||''}" style="top:${y}px;--x0:${dir>0?-400:TW+400}px;--x1:${dir>0?TW+400:-400}px;--dy:${bob===0?0:(hh(k+y)%120)-60}px;--d:${dur.toFixed(0)}s;--dl:${(-dur*dl).toFixed(0)}s"><div class="${bob===0?'':'bob'}" style="${dir<0?'transform:scaleX(-1)':''}">${inner}</div></div>`};
+  [[230,190,0],[310,250,-2.3],[170,230,-4.1]].forEach(([w,hh2,dl],li)=>{let g=[];for(let j=0;j<4;j++){const r=hh('st'+li+j),x=r%w,y=(r>>9)%hh2,s=1.8+(r>>5)%3*.7;g.push(`radial-gradient(circle at ${x}px ${y}px,rgba(255,252,232,1) 0 ${s}px,rgba(255,240,200,.45) ${s+2}px,rgba(255,236,190,.12) ${s+6}px,transparent ${s+10}px)`)}h+=`<div class="stl" style="background:${g.join(',')};background-size:${w}px ${hh2}px;--d:${3.2+li*1.1}s;--dl:${dl}s"></div>`});
   const nc=Math.max(4,Math.round(TW/650));for(let i=0;i<nc;i++){const r=hh('c'+i);fly('c'+i,260+r%300,9+r%7,i/nc+(r%10)/40,1,'cl',FXI('cloud_'+String(i%8).padStart(2,'0'),(.75+(r%40)/100)*240,'opacity:.93'),0)}
   fly('gull',420,120,.1,1,'ngt',fxSp('gull',.7));fly('gull',470,105,.55,1,'ngt',fxSp('gull',.56));fly('gull',380,100,.8,-1,'ngt',fxSp('gull',.48));
   fly('blue',560,90,.3,1,'ngt',fxSp('blue',.55));fly('blue',590,96,.35,1,'ngt',fxSp('blue',.46));
   const nf=Math.max(3,Math.round(TW/900));for(let i=0;i<nf;i++){const r=hh('f'+i),k=r%5,y=1560+r%170;
-    fly('f'+i,y,k===4?14:22+r%14,i/nf+(r%10)/30,1,'fsh',k<3?fxSp('fishw',.9):FXI('fish_0'+(4+(r>>3)%4),k===4?180:120),0)}
+    fly('f'+i,y,k===4?14:22+r%14,i/nf+(r%10)/30,1,'fsh ngt',k<3?fxSp('fishw',.9):FXI('fish_0'+(4+(r>>3)%4),k===4?180:120),0)}
   const B=[['A',120,1260,'02',.75],['s',300,1690,'01',.62],['C',700,1640,'02',.62]];B.forEach(([t,x,y,n,sc],i)=>{const ti=T.indexOf(t);if(ti<0)return;h+=`<div class="btl" style="left:${ti*LW+x}px;top:${y}px;animation-delay:-${i*1.3}s">${FXI('bottle_'+n,(n==='02'?130:98)*sc)}</div>`});
   const ci=T.indexOf('C');if(ci>=0)h+=`<div class="kt ngt" style="left:${ci*LW+470}px;top:400px;width:200px;height:199px"><div class="fs" style="width:200px;height:199px;background-image:url(${A}fx_kite.webp);--n:200%;--e:200%;--k:2;--f:.9s"></div></div>`;
   d.innerHTML=h;wd.appendChild(d);if(ci>=0)[[230,0],[470,1]].forEach(([x,j])=>crab(d,ci*LW,x,j))}
@@ -263,7 +271,7 @@ function open(){load();if(!document.getElementById('i5css')){const st=document.c
   V.innerHTML=`<div class="i5w"><div class="i5z"></div><div class="i5d"></div></div>
   <div class="i5zm"><button class="i5zi">＋</button><button class="i5zo">－</button></div>
   <div class="i5tool"><button class="i5x">看舊小島</button><button class="i5e">佈置新小島</button><button class="i5a" style="display:none">＋加東西</button><button class="i5t" style="display:none">一鍵整理</button><button class="i5u" style="display:none">復原整理前</button><button class="i5r" style="display:none">全部恢復</button></div><div class="i5sel"></div><div class="i5pal"></div>`;
-  (document.getElementById('island')||document.body).appendChild(V);try{localStorage.setItem('mhd_i5on','1')}catch(e){}ED=false;SEL=null;PER=null;Z=1;let TD=null;if(localStorage.getItem('mhd_i5td')!=='1'&&localStorage.getItem(KEY)){TD=tidy();localStorage.setItem('mhd_i5td','1')}build();draw();bind();setZ(1);
+  (document.getElementById('island')||document.body).appendChild(V);try{localStorage.setItem('mhd_i5on','1')}catch(e){}ED=false;SEL=null;PER=null;Z=1;let TD=null;if(localStorage.getItem('mhd_i5td2')!=='1'&&localStorage.getItem(KEY)&&DB.houses.filter(h=>!isSpecialH(h)).length>3){TD=tidy();localStorage.setItem('mhd_i5td2','1')}build();draw();bind();setZ(1);
   const me=IT.find(o=>o.mine),w=V.querySelector('.i5w');w.scrollLeft=me?(tx(me.t)+me.x)*sc()-VW()/2:(tx('s')+LW/2)*sc()-VW()/2;if(TD)setTimeout(()=>toast(`新小島幫你整理好了（立牌門牌 ${TD.sg} 個、收起花草 ${TD.off} 個）；不喜歡：佈置新小島 →「復原整理前」`),800)}
 function close(){if(V){V.remove();V=null}}
 function redraw(){if(!V||!V.isConnected)return;const w=V.querySelector('.i5w'),sl=w.scrollLeft,st=w.scrollTop;if(!ED){build();draw();lay()}w.scrollLeft=sl;w.scrollTop=st}
