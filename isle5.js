@@ -51,6 +51,7 @@ const CSS=`#isle5v{position:absolute;inset:0;z-index:2500;background:#7cc6f0;tou
 #isle5v .i5pal .gr img{max-width:84%;max-height:84%;object-fit:contain;min-width:0}
 #isle5v .i5pal .hint{font-size:11px;color:#a58a73;padding:0 10px}
 #isle5v .i5sg{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;color:#5a3b22;font-weight:900;line-height:1.08;overflow:hidden;white-space:pre;font-style:normal;pointer-events:none;text-shadow:0 1px 0 rgba(255,240,215,.6)}
+#isle5v .i5sg,#isle5v .i5i b{font-weight:900;-webkit-text-stroke:.035em currentColor}
 #isle5v.p-night .i5sg{filter:brightness(.88)}
 #isle5v .i5pal .gr div.nm{aspect-ratio:auto;padding:10px 4px;font-size:13px;font-weight:700;color:#6b4a35;text-align:center}
 #isle5v .i5pal .gr.nmg{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -175,17 +176,47 @@ function stopCrabs(){
   crabTimers.forEach(id=>clearTimeout(id));
   crabTimers.clear();
 }
-function draw(){
+const tileKey=t=>t==='A'||t==='C'?t:'B';
+const tileUrl=(k,p)=>A+k+'_'+p+'.webp'+(k==='B'?'':'?v=2');
+const objectUrl=(o,p)=>A+o.img+((p==='night'||p==='sunset')&&(o.kind==='h'||o.kind==='m')?'_l':'')+'.webp?v=2';
+let pendingSky=null;
+async function changeSky(p){
+  if(pendingSky?.p===p)return;
+  const ticket=pendingSky={p};
+  const urls=new Set();
+  for(const k of new Set(T.map(tileKey))){
+    urls.add(tileUrl(k,p));
+    for(const part of ['sky','sea'])urls.add(A+part+'_'+k+'_'+p+'.webp?v=3');
+  }
+  for(const o of IT)if(o.kind!=='kt'&&o.src!==objectUrl(o,p))urls.add(objectUrl(o,p));
+  // Hold the decoded images through the frame that replaces the old scene.
+  const images=Array.from(urls,src=>{const im=new Image();im.src=src;return im});
+  try{
+    await Promise.all(images.map(im=>im.decode()));
+  }catch(e){
+    if(pendingSky===ticket){pendingSky=null;toast('小島圖片載入失敗，請再切換一次')}
+    return;
+  }
+  requestAnimationFrame(()=>{
+    if(pendingSky!==ticket)return;
+    pendingSky=null;
+    if(!V||ED||period()!==p)return;
+    refreshMap(images);
+  });
+}
+function draw(images=[]){
   stopCrabs();
   const p=PER||period(),w=V.querySelector('.i5w'),wd=V.querySelector('.i5d');wd.innerHTML='';const s=sc();
   wd.style.width=T.length*LW+'px';wd.style.height=LH+'px';lay();
-  T.forEach((t,i)=>{const im=document.createElement('img');im.className='i5l';const tk=t==='A'||t==='C'?t:'B';im.src=A+tk+'_'+p+'.webp'+(tk==='B'?'':'?v=2');im.style.left=i*LW+'px';im.draggable=false;wd.appendChild(im);
+  T.forEach((t,i)=>{const im=document.createElement('img');im.className='i5l';const tk=tileKey(t);im.src=tileUrl(tk,p);im.style.left=i*LW+'px';im.draggable=false;wd.appendChild(im);
     const ex=document.createElement('div');ex.className='i5ex';ex.style.cssText=`position:absolute;left:${i*LW}px;top:${LH}px;width:${LW}px;height:0;overflow:hidden;pointer-events:none;background:url(${A}sea_${tk}_${p}.webp?v=3) 0 0/${LW+1}px auto repeat-y`;wd.appendChild(ex);
     const up=document.createElement('div');up.className='i5ex up';up.style.cssText=`position:absolute;left:${i*LW}px;top:0;width:${LW}px;height:0;overflow:hidden;pointer-events:none;background:url(${A}sky_${tk}_${p}.webp?v=3) 0 100%/${LW+1}px auto repeat-y`;wd.appendChild(up)});
-  const lit=p==='night'||p==='sunset';V.className='i5 p-'+p+(ED?' ed':'')+(Z>1.05?' zin':'')+(Z<.97?' zout':'')+(V.classList.contains('pz')?' pz':'');
-  IT.forEach(o=>{const el=document.createElement("div"),W=o.w||HW[o.kind],src=A+o.img+(lit&&(o.kind==='h'||o.kind==='m')?'_l':'')+'.webp?v=2';o.el=el;o.src=src;el.className='i5i k'+o.kind+(o.kind==='kt'?' kkt':'')+(o.mine?' mine':'')+(o.fl?' fl':'')+(SEL===o.id?' sel':'');
+  V.className='i5 p-'+p+(ED?' ed':'')+(Z>1.05?' zin':'')+(Z<.97?' zout':'')+(V.classList.contains('pz')?' pz':'');
+  IT.forEach(o=>{const el=document.createElement("div"),W=o.w||HW[o.kind],src=objectUrl(o,p);o.el=el;o.src=src;el.className='i5i k'+o.kind+(o.kind==='kt'?' kkt':'')+(o.mine?' mine':'')+(o.fl?' fl':'')+(SEL===o.id?' sel':'');
     el.innerHTML=(o.kind==='kt'?`<div class="kt2" style="height:${W*AR.fx_kite}px"><div class="fs" style="width:100%;height:100%;background-image:url(${A}fx_kite.webp);--n:200%;--e:200%;--k:2;--f:.9s"></div></div>`:`<img src="${src}" alt="" draggable="false">`)+`${o.name&&!o.label&&!o.sg?`<b>${esc(o.name)}</b>`:''}${o.hn?sgTxt(o,W):''}`;el.style.cssText=`left:${tx(o.t)+o.x}px;top:${o.y}px;width:${W}px;z-index:${zi(o,o.y)}`;wd.appendChild(el);if(o.kind!=='kt'&&typeof a3Load==='function')a3Load(src)});
-  fx(wd);bg(p)}
+  fx(wd);bg(p);
+  if(images.length)requestAnimationFrame(()=>{images.length=0});
+}
 // 天上飛的：海鷗、藍鳥、拉布條的飛機、風箏（12/18 島主素材 fly.png，tools/isle5/cut_fly.py）
 const FXS={gull:[185,139,4,.3],blue:[143,111,4,.24],fishw:[128,74,4,.7],crabw:[118,76,4,.45]};
 function fxSp(k,sc){const [w,h,n,f]=FXS[k];return `<div class="fs" style="width:${w*sc}px;height:${h*sc}px;background-image:url(${A}fx_${k}.webp?v=2);--n:${n*100}%;--e:${n/(n-1)*100}%;--k:${n};--f:${f}s"></div>`}
@@ -341,6 +372,7 @@ function open(){document.querySelectorAll('#isle5v').forEach(e=>e!==V&&e.remove(
   (document.getElementById('island')||document.body).appendChild(V);try{localStorage.setItem('mhd_i5on','1')}catch(e){}ED=false;SEL=null;PER=null;Z=1;let TD=null;build();draw();bind();setZ(1);if(!ADM())V.querySelectorAll('.i5e').forEach(b=>b.style.display='none');if(UP)setTimeout(()=>upload(1),1200);
   const me=IT.find(o=>o.mine),w=V.querySelector('.i5w');w.scrollLeft=me?(tx(me.t)+me.x)*sc()-VW()/2:(tx('s')+LW/2)*sc()-VW()/2;if(TD)setTimeout(()=>toast(`新小島幫你整理好了（立牌門牌 ${TD.sg} 個、收起花草 ${TD.off} 個）；不喜歡：佈置新小島 →「復原整理前」`),800)}
 function close(){
+  pendingSky=null;
   if(releaseGesture){releaseGesture();releaseGesture=null}
   stopCrabs();
   if(V){
@@ -349,6 +381,13 @@ function close(){
     V=null;
   }
 }
-function redraw(){if(!V||!V.isConnected)return;const w=V.querySelector('.i5w'),sl=w.scrollLeft,st=w.scrollTop;if(!ED){if(!UP)load();build();draw();lay()}w.scrollLeft=sl;w.scrollTop=st}
+function redraw(){
+  if(!V||!V.isConnected||ED)return;
+  const p=period();
+  if(!V.classList.contains('p-'+p))return changeSky(p);
+  if(pendingSky)pendingSky=null;
+  refreshMap();
+}
+function refreshMap(images){const w=V.querySelector('.i5w'),sl=w.scrollLeft,st=w.scrollTop;if(!ED){if(!UP)load();build();draw(images);lay()}w.scrollLeft=sl;w.scrollTop=st}
 window.I5={open,close,redraw,on:()=>!!(V&&V.isConnected),_z:z=>setZ(z),_s:()=>sc()};
 })();
