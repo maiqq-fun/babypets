@@ -5935,6 +5935,52 @@ async function mansionPhoto(view){
     if(!assets.has(url))assets.set(url,loadImg(url));
     return assets.get(url)
   };
+  // 配件外框已包含旋轉，不能直接把原圖拉伸到外框。從姿勢、朝向與配件矩陣還原投影。
+  function accessory(el,cs,x,y,w,h){
+    const iw=parseFloat(cs.width),ih=parseFloat(cs.height);
+    if(!iw||!ih)return null;
+    let m=new DOMMatrix(cs.transform==='none'?undefined:cs.transform);
+    for(let p=el.parentElement;p&&p!==view;p=p.parentElement){
+      const t=getComputedStyle(p).transform;
+      if(t==='none')continue;
+      const a=new DOMMatrix(t);
+      m=new DOMMatrix([a.a,a.b,a.c,a.d,0,0]).multiply(m)
+    }
+    // 以四角的實際投影對齊畫面座標，捲動、縮放只計算一次。
+    const corners=[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].map(([u,v])=>{
+      const pt=m.transformPoint({x:u*iw,y:v*ih});
+      return [pt.x/pt.w,pt.y/pt.w]
+    });
+    const axis=(i,offset,size)=>{
+      const values=corners.map(p=>p[i]),lo=Math.min(...values),span=Math.max(...values)-lo;
+      return values.map(v=>offset+(v-lo)*size/(span||1))
+    };
+    const X=axis(0,x,w),Y=axis(1,y,h);
+    if(!m.m14&&!m.m24)return im=>{
+      g.transform(X[1]-X[0],Y[1]-Y[0],X[3]-X[0],Y[3]-Y[0],X[0],Y[0]);
+      g.drawImage(im,0,0,1,1)
+    };
+    // 有前後傾斜時，將外框內的像素反投影回原圖，保留透明邊緣。
+    const U=corners.map(p=>p[0]),V=corners.map(p=>p[1]);
+    const u0=Math.min(...U),v0=Math.min(...V),du=Math.max(...U)-u0,dv=Math.max(...V)-v0;
+    return im=>{
+      const tmp=document.createElement('canvas');
+      const tw=tmp.width=Math.min(1536,Math.ceil(w*s)),th=tmp.height=Math.min(1536,Math.ceil(h*s));
+      const t=tmp.getContext('2d');t.drawImage(im,0,0,tw,th);
+      const src=t.getImageData(0,0,tw,th).data,out=t.createImageData(tw,th);
+      for(let j=0;j<th;j++)for(let i=0;i<tw;i++){
+        const u=u0+(i+.5)*du/tw,v=v0+(j+.5)*dv/th;
+        const a=m.a-u*m.m14,b=m.b-v*m.m14,c=m.c-u*m.m24,d=m.d-v*m.m24;
+        const e=u*m.m44-m.e,f=v*m.m44-m.f,det=a*d-b*c;
+        const px=Math.floor(((e*d-c*f)/det/iw+.5)*tw),py=Math.floor(((a*f-b*e)/det/ih+.5)*th);
+        if(px>=0&&px<tw&&py>=0&&py<th){
+          const from=(py*tw+px)*4,to=(j*tw+i)*4;
+          for(let k=0;k<4;k++)out.data[to+k]=src[from+k]
+        }
+      }
+      t.putImageData(out,0,0);g.drawImage(tmp,x,y,w,h)
+    }
+  }
   // 先記錄整個可見區的座標及圖層，載入窗景時即使玩家繼續拖動也不會改變構圖。
   function record(el,alpha=1,flip=1){
     if(el.matches('.mpmenu,.petmenu,.zpart,.zhl,.ii.ic,button,.cam,.hud,.i5zm'))return;
@@ -5952,8 +5998,10 @@ async function mansionPhoto(view){
       const color=cs.color,fill=el.matches('.stub,.slab')?'#e9d6b8':cs.backgroundColor;
       const font=cs.fontWeight+' '+parseFloat(cs.fontSize)*w/(el.offsetWidth||w)+'px '+cs.fontFamily;
       if(image||bg||text||fill!=='rgba(0, 0, 0, 0)'){
+        const wear=image&&el.matches(".wear .acc")?accessory(el,cs,x,y,w,h):null;
         const paint=(im,mk)=>{
           g.save();g.globalAlpha=alpha;
+          if(wear){wear(im);g.restore();return}
           if(flip<0&&!text){g.translate(2*x+w,0);g.scale(-1,1)}
           if(fill!=='rgba(0, 0, 0, 0)'){
             g.fillStyle=fill;
@@ -10693,7 +10741,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v8.98';
+const APP_VER='v8.99';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -10716,7 +10764,7 @@ sx=t.clientX;sy=t.clientY;st=Date.now();on=true},{passive:true,capture:true});
     if($('#centerv')){if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900){const b=$('#cback');if(b)b.click()}return}
     if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900&&home&&$('#home')&&!$('#home').classList.contains('edit')){const b=$('#back');if(b)b.click()}},{passive:true,capture:true})})();
 </script>
-<script src="mansion.js?v=895">
+<script src="mansion.js?v=899">
 </script>
 </body>
 </html>
