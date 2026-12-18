@@ -405,7 +405,7 @@ async function paint(fi){const F=M.F[fi],cv=F.cv,g=cv.getContext('2d'),Wd=W(F),S
   const showCv=()=>{if(!cv.parentNode){cv.style.cssText+=';position:absolute;left:0;top:0;pointer-events:none';F.div.insertBefore(cv,F.div.firstChild)}F.bg.style.display='none'};try{cv.toBlob(b=>{if(!b)return showCv();const u=URL.createObjectURL(b);if(F.bgUrl)URL.revokeObjectURL(F.bgUrl);F.bgUrl=u;F.bg.onerror=showCv;F.bg.onload=()=>{F.bg.style.display='';if(cv.parentNode)cv.remove();if(F.pid===pid){cv.width=cv.height=0}};F.bg.src=u;F.bg.style.width=Wd+'px';F.bg.style.height=H+'px'},'image/jpeg',.92)}catch(e){showCv()}   // 畫好的牆地板變成一張圖（比一直重畫大畫布省電）
   if(TEXMISS>miss0&&(F.rt=(F.rt||0)+1)<=3)setTimeout(()=>{if(M&&M.F[fi]===F)paint(fi)},4000);   // v6.11：有圖沒載到，等一下自動重畫
   deco(fi)}
-function deco(fi){const F=M.F[fi];F.div.querySelectorAll('.stub,.landlb,.plot,.mjar').forEach(e=>e.remove());F.stubX=[];
+function deco(fi){const F=M.F[fi];F.bedBounds=null;F.div.querySelectorAll('.stub,.landlb,.plot,.mjar').forEach(e=>e.remove());F.stubX=[];
   F.r.forEach((r,i)=>{const x=(i+1)*RW;if(i<F.r.length-1&&(r.wl||F.r[i+1].u==='farm')){const d=document.createElement('div');d.className='stub';Object.assign(d.style,{left:x-9+'px',top:'0px',width:'18px',height:FY+26+'px',zIndex:FY+26});F.div.appendChild(d);F.stubX.push(x)}});
   if(fi>0){const L=F.it.find(t=>t.ld);if(L){const lb=document.createElement('div');lb.className='landlb dn';const hh=itemW(L)/ar(L.k);Object.assign(lb.style,{left:L.x+'px',top:L.y-hh-44+'px',zIndex:L.y+5});lb.textContent='下樓';lb.onclick=()=>{if(!M.edit)go(fi-1,stCell(fi-1))};F.div.appendChild(lb);F.landing={x:L.x-15,y:L.y-10}}}else F.landing=null;
   {const su=fi<M.F.length-1&&stairOf(fi);if(su){const lb=document.createElement('div');lb.className='landlb up';const hh=itemW(su)/ar(su.k);Object.assign(lb.style,{left:su.x+'px',top:su.y-hh-44+'px',zIndex:su.y+5});lb.textContent='上樓';lb.onclick=()=>{if(!M.edit)go(fi+1,ldCell(fi+1))};F.div.appendChild(lb)}}
@@ -474,7 +474,7 @@ function drawItem(t){const F=M.F[t.fl];if(!t.el){t.el=document.createElement('di
 const PHT={};
 function phSm(u){u=String(u||'');return /^https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]+$/.test(u)?u+'=w360':u}
 function phRetry(t){const el=t.el&&t.el.querySelector('.pfp,.pml');if(!el)return;const u=phSm(t.ph||'');if(!u||u.startsWith('data:'))return;const k=t.i+u;if(PHT[k])return;PHT[k]=1;let n=0;const go=src=>{const im=new Image();im.onload=()=>{if(src!==u&&el.isConnected)el.style.backgroundImage=`url(${src})`};im.onerror=()=>{if(++n>3)return;const raw=u.replace(/=w\d+$/,'');setTimeout(()=>go([raw,u.replace(/=w\d+$/,'=w400'),raw+'?r='+n][n-1]),1500*n)};im.src=src};go(u)}
-function posItem(t){if(!t.el)return;const F=M.F[t.fl],mt=mountOf(t.k),Wd=itemW(t);
+function posItem(t){if(!t.el)return;M.F[t.fl].bedBounds=null;const F=M.F[t.fl],mt=mountOf(t.k),Wd=itemW(t);
   if(t.o){if(TIERS[t.o.k]&&t.tr!=null&&!isWcb(t.o.k)){const m=Math.max(0,itemW(t.o)*TIW(t.o.k)-itemW(t)/2);t.dx=Math.max(-m,Math.min(m,t.dx||0))}t.x=t.o.x+(t.dx||0);t.y=TIERS[t.o.k]&&t.tr!=null?botY(t.o)-hOf(t.o)*(1-TIERS[t.o.k][t.tr]+(isWcb(t.o.k)?0:.016)):topOf(t.o)+(t.dy||0)}
   if(t.ld){const lb=F.div.querySelector('.landlb');if(lb){Object.assign(lb.style,{left:t.x+'px',top:t.y-Wd/ar(t.k)-44+'px'})}F.landing={x:t.x-15,y:t.y-10}}
   t.el.classList.toggle('on',!!t.o);const st=t.el.style;st.transform=t.o?'translate(-50%,-100%)':mt==='c'?'translate(-50%,0)':mt==='w'?'translate(-50%,-50%)':'';st.left=t.x+'px';st.top=t.y+'px';st.width=Wd+'px';st.zIndex=zOf(t);
@@ -990,7 +990,7 @@ function guestsSync(h){const P=guestPlan(),want=[];const ok=g=>g&&!scamHide(g)&&
   old.forEach(q=>{q.el.remove();gOvOff(q);if(q.ch)gChatEnd(q.ch)});M.guests.forEach(q=>{try{qMark(q.el,q.g.i)}catch(e){}guestPos(q)})}
 function guestPos(q){const g=q.g;if(q.pet&&g.r){const im=q.el.firstElementChild,u=`assets/npc/${g.r}_pet2.webp`,fl=q.dir<0;if(im.getAttribute('src')!==u)im.src=u;im.style.transform=`translateX(${(Math.sin(performance.now()/1000*7)*3*(fl?-1:1)).toFixed(2)}%)${fl?' scaleX(-1)':''}`;const k='p'+[q.x|0,q.y|0,q.dir].join();if(q.el._k===k)return;q.el._k=k;q.el.classList.remove('walk');Object.assign(q.el.style,{left:q.x+'px',top:q.y+'px',height:185*depth(q.y)*MUL*.98*(g.sc||1)+'px',width:'',zIndex:Math.round(q.y)});q.el.classList.toggle('flip',fl);return}if(q.on&&q.slp&&g.r){gBedPos(q);return}if(q.on&&g.r){const t=q.on,u=`assets/npc/${g.r}_sitc.webp`,im=q.el.firstElementChild,r=SITR[g.r]||.8;if(im.getAttribute('src')!==u){im.src=u;if(!SITR[g.r])im.onload=()=>{if(im.naturalHeight)SITR[g.r]=im.naturalHeight/360;q.el._k=''}}const x=t.x+(q.sx||0)*itemW(t),y=t.y-hOf(t)*PERCH[t.k]*.62,h=Math.min(185*depth(t.y)*MUL*r*(g.sc||1)*.85,itemW(t)*.8*359/210),k='s'+[x|0,y|0,h|0,q.dir].join();if(q.el._k===k)return;q.el._k=k;q.el.classList.remove('walk');Object.assign(q.el.style,{left:x+'px',top:y+'px',height:h+'px',zIndex:zOf(t)+1});q.el.classList.toggle('flip',q.dir<0);return}const fr=g.r&&q.path?1+(Math.floor((q.ft||0)*6)%4):0,k=(q.x|0)+','+(q.y|0)+(q.dir<0?'f':'')+fr;if(q.el._k===k)return;q.el._k=k;
   if(g.r){const im=q.el.firstElementChild,u=fr?`assets/npc/${g.r}_walk${fr}.webp`:g.img;if(im.getAttribute('src')!==u)im.src=u;Object.assign(q.el.style,{left:q.x+'px',top:q.y+'px',height:185*depth(q.y)*MUL*(fr?g.hw||1:1)*(g.sc||1)+'px',width:'',zIndex:Math.round(q.y)})}   // v4.75 新居民：跟小栗一樣高，走路 4 張一循環（每秒 6 張）
-  else Object.assign(q.el.style,{left:q.x+'px',top:q.y+'px',width:86*depth(q.y)*MUL+'px',zIndex:Math.round(q.y)});q.el.classList.toggle('flip',q.dir<0)}
+  else Object.assign(q.el.style,{left:q.x+'px',top:q.y+'px',width:86*depth(q.y)*MUL+'px',zIndex:q.on?Math.round(q.y):floorPetZ(M.F[q.fl],q.x,q.y)});q.el.classList.toggle('flip',q.dir<0)}
 function guestTick(q,dt){if(q.el.classList.contains('busy'))return;if(q.ch&&!q.path){if(q.ch.a===q)gChatTick(q.ch,dt);return}if(q.path){const dx=q.path.x-q.x,dy=q.path.y-q.y,d=Math.hypot(dx,dy),s=45*dt;if(Math.abs(dx)>1)q.dir=dx>0?1:-1;q.ft=(q.ft||0)+dt;if(d<=s){q.x=q.path.x;q.y=q.path.y;q.path=q.rt&&q.rt.length?q.rt.shift():null;if(!q.path&&q.pp)gPetStart(q);else if(!q.path&&q.ch)gChatStart(q);else if(!q.path){q.wait=2+Math.random()*6;const t=q.tgt,bd=q.bd;q.tgt=null;q.bd=0;if(t&&M.F[q.fl].it.includes(t)&&!petOn(t)&&!gSeatUsed(t,q)){q.on=t;q.sx=(Math.random()-.5)*.3;q.wait=18+Math.random()*30;if(bd){q.slp=1;q.slv=Math.random()<.5?'bed1':'bed2';q.wait=15+Math.random()*15;q.el.classList.add('zz')}}}}else{q.x+=dx/d*s;q.y+=dy/d*s}q.el.classList.toggle('walk',!!q.path);guestPos(q);return}
   q.wait-=dt;if(q.on&&!M.F[q.fl].it.includes(q.on)){q.on=null;q.el._k='';if(q.slp){q.slp=0;q.el.classList.remove('zz');gOvOff(q)}}if(q.wait>0){if(q.on||q.pet)guestPos(q);return}if(q.pet||q.pp){gPetEnd(q);q.wait=1+Math.random()*2;return}if(q.on){const t=q.on;q.on=null;if(q.slp){q.slp=0;q.el.classList.remove('zz');gOvOff(q);q.x=t.x+itemW(t)*.45*(Math.random()<.5?-1:1);gSay(q,'f_happy',['睡飽了～','好好睡喔','精神好好！'][Math.floor(Math.random()*3)],2)}q.y=Math.min(Y1-20,t.y+16);q.el._k='';guestPos(q);q.wait=1+Math.random()*2;return}if(q.g.r&&q.w==='inn'&&Math.random()<.22&&gBedTry(q))return;if(q.g.r&&Math.random()<.3&&gChatTry(q))return;if(q.g.r&&Math.random()<.5&&gPetTry(q))return;if(q.g.r&&Math.random()<.55){const t=gSeat(q);if(t){q.tgt=t;q.path={x:t.x+(q.x<t.x?-1:1)*itemW(t)*.3,y:Math.min(Y1-20,t.y+16)};q.rt=null;return}}if(q.w==='inn'&&q.fl>0){const F=M.F[q.fl],S=npcSp(F,q.fl);if(S.length&&Math.random()<.3){const sp=S[Math.floor(Math.random()*S.length)],x=npcXin(sp),y=Y0+40+Math.random()*(Y1-Y0-60);q.sp=sp;const L=[...via(q,x,y),{x,y}];q.path=L.shift();q.rt=L;return}const c=spaceOf(F,roomAt(F,q.x));if(c&&c.u!=='show')q.sp=c}const x0=q.sp.a*RW+90,x1=(q.sp.b+1)*RW-90;q.path={x:Math.max(x0,Math.min(x1,q.x+(Math.random()-.5)*360)),y:Math.max(Y0+40,Math.min(Y1-20,q.y+(Math.random()-.5)*160))}}
 // v8.45：民宿客人（新島民）會去民宿裡的床睡覺（島主 12/17：旅客只睡民宿的床，毛孩整個家都可以）：只露出頭（rNN_bed1／bed2），下面疊一塊從那張床自己的被子剪下來的鼓起被面，看起來像身體躺在被子裡
@@ -1277,9 +1277,51 @@ function bathGo2(p,q){if(typeof needMe==='function'&&!needMe())return;if(p.bathi
   goTo(p,t.x,FLY(t.y+8),()=>{p.el.style.visibility='hidden';bathFoam(t.el,1);bathCall(q);p.st='do';p.wait=3.8;p.after=()=>{bathFoam(t.el,0);p.el.style.visibility='';p.bathing=0;p.y=FLY(t.y+30);say(p,'香香的～',2);fx(p.fl,'✨',p.x,p.y-120);petLook2(p)}})}
 const FLY=y=>Math.max(Y0,Math.min(Y1,y));   // v8.03：地板範圍。掛在牆上的東西（冷氣、壁燈…）y 在牆上，毛孩要停在它下面的地板，不能走到牆上
 // v8.46：毛孩不要停在床、沙發、櫃子這些大家具「後面」（會被整個蓋住，看起來像鑽到床底下，島主 12/17 截圖）：目的地在家具後面就改停到家具前面，路上經過也從前面繞
+// Cache only the bed footprints, not per-frame furniture scans.
+function bedBounds(F){
+  if(!F.bedBounds)F.bedBounds=F.it.filter(t=>!t.o&&!t.np&&(isBedK(t.k)||isPbed(t.k))).map(t=>{
+    const r=itemW(t)/2+38;
+    return {t,left:t.x-r,right:t.x+r,front:FLY(t.y+22)};
+  });
+  return F.bedBounds;
+}
+// Cross the full width in front, including when the bed touches the bottom edge.
+function aroundBeds(F,a,b,out){
+  const lo=Math.min(a.x,b.x),hi=Math.max(a.x,b.x);
+  let left=hi,right=lo,y=0;
+  for(const bed of bedBounds(F)){
+    if(bed.right<lo||bed.left>hi||Math.min(a.y,b.y)>=bed.front)continue;
+    left=Math.min(left,bed.left);right=Math.max(right,bed.right);y=Math.max(y,bed.front);
+  }
+  if(y){
+    const l=Math.max(lo,left),r=Math.min(hi,right);
+    out.push({x:a.x<b.x?l:r,y});
+    if(l!==r)out.push({x:a.x<b.x?r:l,y});
+  }
+  out.push(b);
+}
+function floorPetZ(F,x,y){
+  let z=Math.round(y)+1;
+  for(const bed of bedBounds(F)){
+    if(x>=bed.left&&x<=bed.right)z=Math.max(z,zOf(bed.t)+1);
+  }
+  return z;
+}
 function hideBy(fl,x,y){const F=M.F[fl];if(!F)return null;for(const t of F.it){if(t.o||t.np||mountOf(t.k)||flatOf(t.k)||isStair(t.k))continue;const h=hOf(t);if(h<110||y>=t.y-2||y<t.y-h+60||Math.abs(x-t.x)>itemW(t)*.42)continue;return t}return null}
-function unhide(fl,x,y){for(let k=0;k<3;k++){const t=hideBy(fl,x,y);if(!t)break;const ny=FLY(t.y+14);if(ny>t.y+2)y=ny;else{const F=M.F[fl],s=x<t.x?-1:1,nx=t.x+s*(itemW(t)*.5+30);const ox=t.x-s*(itemW(t)*.5+30),ok=v=>v>40&&v<W(F)-40&&okX(F,v);if(ok(nx))x=nx;else if(ok(ox))x=ox;else break}}return {x,y}}
-function goTo(p,x,y,then){y=FLY(y);if(p.onSt){p.onSt=0;p.y=FLY(p.y)}{const u=unhide(p.fl,x,y);x=u.x;y=u.y}const P=[...via(p,x,y),{x,y}],Q=[];let a={x:p.x,y:p.y};P.forEach(b=>{for(let i=1;i<10;i++){const m={x:a.x+(b.x-a.x)*i/10,y:a.y+(b.y-a.y)*i/10},t=hideBy(p.fl,m.x,m.y);if(t&&!hideBy(p.fl,b.x,b.y)){const fy=FLY(t.y+14);if(fy>t.y+2){Q.push({x:Math.max(t.x-itemW(t)*.45,Math.min(t.x+itemW(t)*.45,m.x)),y:fy});break}}}Q.push(b);a=b});p.path=Q;p.then=then;p.st='walk'}
+function unhide(fl,x,y){
+  for(const b of bedBounds(M.F[fl])){
+    if(x<b.left||x>b.right||y>=b.front)continue;
+    if(b.t.y>=Y1-5){
+      const sides=[b.left-1,b.right+1].sort((a,b)=>Math.abs(a-x)-Math.abs(b-x));
+      const side=sides.find(nx=>nx>40&&nx<W(M.F[fl])-40&&okX(M.F[fl],nx)&&roomAt(M.F[fl],nx)===roomAt(M.F[fl],x)&&!hideBy(fl,nx,y));
+      if(side!=null){x=side;continue}
+    }
+    y=b.front;
+  }
+  for(let k=0;k<3;k++){const t=hideBy(fl,x,y);if(!t)break;const ny=FLY(t.y+14);if(ny>t.y+2)y=ny;else{const F=M.F[fl],s=x<t.x?-1:1,nx=t.x+s*(itemW(t)*.5+30);const ox=t.x-s*(itemW(t)*.5+30),ok=v=>v>40&&v<W(F)-40&&okX(F,v);if(ok(nx))x=nx;else if(ok(ox))x=ox;else break}}return {x,y}}
+function goTo(p,x,y,then){y=FLY(y);if(p.onSt){p.onSt=0;p.y=FLY(p.y)}{const u=unhide(p.fl,x,y);x=u.x;y=u.y}const P=[...via(p,x,y),{x,y}],Q=[];let a={x:p.x,y:p.y};P.forEach(b=>{for(let i=1;i<10;i++){const m={x:a.x+(b.x-a.x)*i/10,y:a.y+(b.y-a.y)*i/10},t=hideBy(p.fl,m.x,m.y);if(t&&!hideBy(p.fl,b.x,b.y)){const fy=FLY(t.y+14);if(fy>t.y+2){Q.push({x:Math.max(t.x-itemW(t)*.45,Math.min(t.x+itemW(t)*.45,m.x)),y:fy});break}}}Q.push(b);a=b});const route=[];let from=p;
+  for(const to of Q){aroundBeds(M.F[p.fl],from,to,route);from=to}
+  p.path=route;p.then=then;p.st='walk'}
 function moveFloor(p,fi,x,y){p.fl=fi;p.x=x;p.y=y;M.F[fi].div.appendChild(p.el)}
 const stairOf=(fi=0)=>{const F=M&&M.F[fi];return F?F.it.find(t=>isStair(t.k)&&!t.ld&&!t.o):null};
 function okX(F,x){const sp=spaceOf(F,roomAt(F,x));return sp&&sp.u!=='show'&&sp.u!=='farm'}
@@ -1417,7 +1459,7 @@ function loop(now){LOOP=requestAnimationFrame(loop);if(!M)return;const dt=Math.m
     else if(p.jp){const J=p.jp;J.t+=Dd/J.d;if(J.t>=1){p.jp=null;p.x=J.x1;if(J.then)J.then()}}
     else{p.wait-=Dd;if(p.wait<=0){if(p.st==='do'&&p.after){const f=p.after;p.after=null;p.st='idle';f();if(p.st==='walk'||p.jp)return}p.st='idle';p.perch=null;think(p)}}
     let jy=null;if(p.jp){const J=p.jp,k=Math.min(1,J.t);p.x=J.x0+(J.x1-J.x0)*k;jy=J.y0+(J.y1-J.y0)*k-J.h*4*k*(1-k)}
-    const q=pet(p.id),sc=q&&typeof hungerScale==='function'?hungerScale(q):1,W2=94*depth(p.y)*MUL*sc*poseApply(p,q),y=p.drag?p.dragY:jy!=null?jy:p.bx?bxY(p,W2):p.perch?p.perch.y:p.y,zi=p.drag?9000:p.bx?zOf(p.bx.t)-1:p.perch?zOf(p.perch.t)+1:p.jp&&p.jp.z?p.jp.z:p.onSt?Math.max(4,...M.F[p.fl].it.filter(q=>isStair(q.k)&&!q.ld).map(q=>zOf(q)+1)):Math.round(p.y)+1;
+    const q=pet(p.id),sc=q&&typeof hungerScale==='function'?hungerScale(q):1,W2=94*depth(p.y)*MUL*sc*poseApply(p,q),y=p.drag?p.dragY:jy!=null?jy:p.bx?bxY(p,W2):p.perch?p.perch.y:p.y,zi=p.drag?9000:p.bx?zOf(p.bx.t)-1:p.perch?zOf(p.perch.t)+1:p.jp&&p.jp.z?p.jp.z:p.onSt?Math.max(4,...M.F[p.fl].it.filter(q=>isStair(q.k)&&!q.ld).map(q=>zOf(q)+1)):floorPetZ(M.F[p.fl],p.x,p.y);
     const k=(p.x|0)+','+(y|0)+','+(W2|0)+','+zi;if(p.el._k!==k){p.el._k=k;Object.assign(p.el.style,{left:p.x+'px',top:y+'px',width:W2+'px',zIndex:zi})}p.el.classList.toggle('walk',p.st==='walk');p.el.classList.toggle('flip',p.dir<0);{const bb=p.el._bb&&p.el._bb.isConnected?p.el._bb:(p.el._bb=p.el.querySelector('.b'));if(bb&&bb._car)carryPos(bb,q,p.pk||'stand')}if(p.bx)bxClip(p.el,p.bx.t.el,p.bx.tail,p.dir>0)})}
 // ---------- 綁按鈕 ----------
 function bindUI(){
