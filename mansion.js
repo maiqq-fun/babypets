@@ -316,7 +316,28 @@ function reopen(){if(!M)return;const hid=M.hid,cur=M.cur,sl=$m('#mhview').scroll
 function refresh(){if(!M||M.edit||$m('#mhv.sh'))return;const h=houseRaw(M.hid);if(!on(h))return close();
   if(+h.mh.rev!==M.rev&&!PEND[M.hid]){return reopen()}live();bar();top();menu();stopHome()}
 // ---------- 牆、地板、天花板 ----------
-const WPT={};function wpTile(k,im,z){const kz=k+'|'+(z||1);if(WPT[kz])return WPT[kz];const dx=WPP[k]||0,w=im.width,th=im.height,n=Math.ceil(700/(z||1)/th)+1,c=document.createElement('canvas');c.width=w;c.height=th*n;const x=c.getContext('2d');for(let j=0;j<n;j++){const o=((j*dx)%w+w)%w;x.drawImage(im,o,j*th);if(o)x.drawImage(im,o-w,j*th)}return WPT[kz]=c}   // 壁紙圖已經切成上下接得起來的一段（v4.42）；dx＝往下一排錯開多少，先在原尺寸疊成一長條，縮小時才不會在接縫取樣到錯的地方
+// Limit retained wallpaper canvases to 4 Mi pixels (~16 MiB RGBA), without resampling.
+const WPT=new Map(), WALL_PIXELS=4*1024*1024;
+let wallPixels=0;
+function wpTile(k,im,z){
+  const kz=k+'|'+(z||1),cached=WPT.get(kz);
+  if(cached){
+    WPT.delete(kz);
+    WPT.set(kz,cached);
+    return cached;
+  }
+  const dx=WPP[k]||0,w=im.width,th=im.height,n=Math.ceil(700/(z||1)/th)+1,c=document.createElement('canvas');c.width=w;c.height=th*n;const x=c.getContext('2d');for(let j=0;j<n;j++){const o=((j*dx)%w+w)%w;x.drawImage(im,o,j*th);if(o)x.drawImage(im,o-w,j*th)}
+  const area=c.width*c.height;
+  if(area>WALL_PIXELS)return c;
+  while(wallPixels+area>WALL_PIXELS){
+    const first=WPT.keys().next().value,old=WPT.get(first);
+    wallPixels-=old.width*old.height;
+    WPT.delete(first);
+  }
+  WPT.set(kz,c);
+  wallPixels+=area;
+  return c;
+}   // 壁紙圖已經切成上下接得起來的一段（v4.42）；dx＝往下一排錯開多少，先在原尺寸疊成一長條，縮小時才不會在接縫取樣到錯的地方
 // v6.11：圖載不到會再試 2 次；還是失敗就不記住（下次重畫再載），並記 TEXMISS 讓 paint 等一下重畫（不然 JPEG 透明的地方會變一片黑）
 const FGEO=/^(f_pink|f_marble|f2_(14|15|16|17|18|21|22|23|25|26|27|28|29|30|31|32|52|53|58|59|60|63|64|65|72|73|74|75))$/;   // v6.31：格子磁磚地板透視放輕（八角磚、方格磚的線原本會歪成斜的）
 const TEX={};let TEXMISS=0;function tex(k){return TEX[k]||(TEX[k]=new Promise(ok=>{let n=0;const go=()=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>{if(++n<3)return setTimeout(go,800*n);delete TEX[k];TEXMISS++;ok(null)};im.src=img(k)+(n?(img(k).includes('?')?'&':'?')+'r='+n:'')};go()}))}
