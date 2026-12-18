@@ -95,7 +95,9 @@ const shelfY=k=>isWsh(k)?((WSH[wshId(k)]||{}).y||50)/100:null;
 let NEONAR=3;const mountOf=k=>isWsh(k)||isWfr(k)||isWcb(k)||isNeon(k)||isCam(k)?'w':MOUNT[k];
 const flatOf=k=>FLAT[k]||(ITEMS[k]||{}).flat;
 // ---------- 價錢 ----------
-function price(k){
+// v8.74 通膨改價：NP＝新價錢（檔案最後 repriceAll 算），price0＝原本的價錢
+const NP={};function price(k){return NP[k]||price0(k)}
+function price0(k){
   if(/^gym_/.test(k))return /^gym_[gp]09$/.test(k)?300:400;if(/^pool_/.test(k))return 800;
   {const o=OSX.OS[k]||OSX.PEND[k];if(o)return o[2];if(OSX.WIN[k])return 450}
   if(MH_GEN[k])return MH_GEN[k][2];if(isWfr(k))return (WFR[k.slice(4)]||{}).p||400;if(isWcb(k))return (WCB[k.slice(4)]||{}).p||800;
@@ -1581,6 +1583,20 @@ async function styleBuy(hid,kd,k){const g=DB.game,p=decoPrice(kd,k),h=houseRaw(h
   try{const r=await call('mhSave',Object.assign(cred(),{houseId:hid,rev:mh.rev,mh,mi0:src.mi0||[],mi1:src.mi1||[],mi2:src.mi2||[]}));mh.rev=r.rev;delete PEND[hid];h.mh=mh;return 1}
   catch(e){g.coins+=p;save();toast('沒買成：'+e.message);return 0}}
 window.MH={cvBase,_M:()=>M,_chat:q=>gChatTry(q),_tap:t=>tapItem(t),LTS,styleList:kd=>(SKD[kd]||(()=>[]))(),styleThumb:sThumb,stylePrice:decoPrice,styleOwned:(hid,kd,k)=>ownHas(ownSrc(hid),kd,k),styleBuy,xtBg:()=>{if(!M)return null;for(const F of M.F){const t=F.it.find(q=>isXt(q.k));if(t&&F.bgUrl){const W=parseFloat(F.bg.style.width)||1;return {url:F.bgUrl,fx:t.x/W}}}return null},xmMenu:()=>{try{if(M)menu()}catch(e){}},npcEdit:()=>{if(!M||!M.npcR)return;M.npcEd=1;setEdit(true)},npcHome,npcWk,NPC_TH,SUB:MH_SUB,nbNotes,nbLay,nbBox,board:()=>{try{if(M&&M.F&&M.F[0])board()}catch(e){}},subKeys,add3,has3:h=>on(h)&&((PEND[h.id]||h).mh.r||[]).length>=3,F3C:MH_F3C,walkIn,pop:mhPop,snap,on,spName,sweepAnim,farmFx,open,close,refresh,keep,comfortN,innCount,upSheet,upMiss,downSheet,renewSheet,lookImg:mhLookImg,isLook:n=>+n>=MH_STYLE0&&+n<MH_STYLE0+MH_LOOK.length,LV:MH_LV,COST:MH_COST,get cur(){return M},price,nm,img,D,szOf,mountOf,ar};
+// 💰 v8.74 通膨改價（12/18 島主：直接改）：照東西在畫面上的大小（寬，100＝一格的 1/7.5）×分類算，平均約 4 倍、不會比原本便宜。
+// 小物 100～800、中型 150～4000、大型 600～15000；豪宅限定 ×1.3；鋼琴冰箱洗衣機爵士鼓 ≥2500、貓跳台 ≥3000、三角鋼琴 8000；遙控器梳子蠟燭馬克杯 ≤150。
+// 不改：零食種子肥料噴霧、聖誕掛飾、榮譽獎品、限定、配件、裝潢費、擴建、升級豪宅
+function repriceAll(){const BIG=/^(sofa|bed|furn|table|tub|onsen|kitch|appl|store|cab|gym)$/,LOW={rug:.35,win:.3,door:.35,nb:.3,wa:.5,frame:.5},rnd=x=>{const q=x<1000?10:x<5000?50:100;return Math.round(x/q)*q};
+  Object.keys(ITEMS).forEach(id=>{const it=ITEMS[id];if(!it||it.kind!=='toy'||it.off||it.limited||it.honor||NP[id])return;const old=it.mho?price0(id):+it.price;if(!(old>0))return;
+    const w=(it.mho?(D.SZ[id]||(+it.sz||1)*100):(D.SZ[id]||(+it.sz||1)*70))/100,c=it.cat||'';let p=700*w*w*(/^wsh_/.test(id)?.2:BIG.test(c)?1:LOW[c]||.6);
+    p=Math.min(w<1?800:w<1.8?4000:15000,Math.max(w<1?100:w<1.8?150:600,p));const n=it.name||'';
+    if(/鋼琴|冰箱|洗衣|爵士鼓|大型電玩|街機|貓跳台/.test(n))p=Math.max(p,/貓跳台/.test(n)?3000:/三角鋼琴/.test(n)?8000:2500);if(/遙控器|梳|蠟燭|馬克杯/.test(n))p=Math.min(p,150);
+    if(it.mho)p*=1.3;NP[id]=rnd(Math.max(old,Math.min(p,15000)));if(!it.mho)it.price=NP[id];
+    if(typeof CAT0!=='undefined'&&CAT0[id]&&+CAT0[id].p>0)CAT0[id].p=Math.max(+CAT0[id].p,it.mho?rnd(NP[id]/1.3):NP[id])});   // applyCats 每次會把價錢還原成 CAT0.p，所以這裡也要改
+  // 舊展示間的櫃子、層板、相框、壁櫃（一般房子也買得到）跟著一樣的價錢
+  [[SHOW_CABS,'cab_'],[typeof WSH!=='undefined'?WSH:{},'wsh_'],[typeof WFR!=='undefined'?WFR:{},'wfr_'],[typeof WCB!=='undefined'?WCB:{},'wcb_']].forEach(([T,pre])=>Object.keys(T).forEach(k=>{const v=NP[pre+k];if(v&&T[k]&&v>(+T[k].p||0))T[k].p=v}))}
+window.MH.NP=NP;
 if(typeof DB!=='undefined'){ucBuild(DB.catDefs);applyCats(DB.cats||{})}
+try{repriceAll()}catch(e){console.warn('reprice',e)}   // 分類整理好（applyCats）之後才算
 Object.assign(window.MH,{pfAdd,pfN,PF_OK});   // v7.72：一般的家也用同一套好朋友
 })();
