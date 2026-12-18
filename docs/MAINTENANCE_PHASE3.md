@@ -31,3 +31,14 @@ test/isle/disco.webp 與正式圖及私人備份 blob 同為 5c102fc7，測試�
 - python tools/check_npc.py：Pillow 逐檔解碼 r01–r75 各 20 個動作，共 1500 圖完整。206 組相同內容共多 4,130,882 bytes，涉及 bed1/bed2、eat/stand、pet/pet2 及 sitc。保留各動作 ID 及網址，未測所有動畫姿勢與自訂島民。
 - node tools/mhtest/home-soak.js：8 隻毛孩普通住宅與毛二街切換 12 輪，點店員後返回。第 1／6／12 輪及再閒置 30 秒，強制回收後舊商店 WeakRef 存活數均為 0。整頁 JS heap 為 3,989,448／4,369,660／4,691,820／4,693,456 bytes；節點 899／842／842／925，監聽 283／281／281／294。沒有 404 或頁面錯誤。含同步、拜訪及通知，仍需更長時間及不操作對照，不能據此排除其他洩漏。
 - node tools/mhtest/shoplit.js /tmp：四處公共場所清掃、島民中心移動貓砂盆、八種 NPC 住宅盆內位置測試全數通過。
+
+## v8.91–8.92 日常操作與住宅
+
+發佈時 index.html、js/daily.js、js/tidy.js 要一起更新。每日簽到及任務從 index.html 原樣移入 daily.js，依賴見 AGENTS.md。移除兩條沒有使用的舊機台 .prz、.claw 樣式，保留打地鼠、家具 t_claw 及舞池尋寶。原稿還原見 MAINTENANCE_PHASE2.md。
+
+- node tools/mhtest/player-actions.js 用記憶體版 Apps Script 測兩層家具放置、移動、收回、失效 ID、成熟前後採收、重複收租、餵食、投履歷與撤回、商店重送、寄賣改價與賣家信件、存讀背包及榜單排序。這些測試直接呼叫模擬後端，沒有操作正式帳號。
+- node tools/mhtest/shop-scroll.js 在 Playwright 連開八次全部商品。舊版 #sheet 的 scroll 監聽開啟／關閉為 8／8，新版 1／0。驗證一次按鈕載入一頁，簽到第七天後回到第一天，連按兩次只領一次。
+- node tools/mhtest/rooms-cycle.js 使用一般住宅，切農田、民宿、回家並依序打開背包、商店、毛二街、打工、排行榜和簽到，12 輪後閒置 31 秒。用 locator.waitFor 避免測試保留已離場的 DOM。重現基準可用 git show fa54451:index.html > /tmp/v890.html，設 BASELINE=/tmp/v890.html 執行兩個瀏覽器腳本，舊版預期會觸發斷言。
+- 每輪回家立即取樣，未停的場景計時器合計 24 次降至 0 次（同一計時器可能多次取樣，不是同時 24 個）。第 12 輪兩版皆 3 次 getState、2 次 savePlayer，模擬後端總上傳皆 1,754 bytes。圖片請求 1,123／1,110，均為 200 個不同網址。攔截請求會停用 HTTP 快取，不能推論實機流量下降。沒有改同步頻率。
+- 閒置後強制回收，JS 堆積 5,238,296／5,240,768 bytes。節點 555／640、監聽 202／203。新版第 4、8、12 輪監聽 190、190、203。最後一輪增加原因未確認，後續需記錄彈窗狀態與節點保留路徑，不能宣稱整體記憶體下降或完全無洩漏。
+- 另跑 zoom.js、floor-merge.js、arcade-compat.js、sync.js 通過。48 秒待機多一次 getState（下載 6,252 bytes），savePlayer 次數未增加。尚待 iOS 真機長時間耗電、發熱、快取與弱網量測、多人同時交易和完整跨週結算。動態素材與歷史存檔仍有相容風險，未批量刪除重複圖。

@@ -2,8 +2,8 @@
 
 島主（使用者）不寫程式、用繁體中文溝通。回覆用簡單的白話中文，少用術語；說明改了什麼、要不要更新後端、怎麼確認。
 
-## 維護分支 v8.90
-十一組原稿已分離，切圖前先讀 AGENTS.md。素材函式索引見該檔，原稿備份見 docs/MAINTENANCE_PHASE2.md，玩個毛及住宅測試見 docs/MAINTENANCE_PHASE3.md。本批只送 PR，勿執行下方舊流程的合併或部署步驟。
+## 維護分支 v8.92
+十五組原稿已分離，切圖前先讀 AGENTS.md。素材函式索引見該檔，原稿備份見 docs/MAINTENANCE_PHASE2.md，玩個毛、住宅與日常操作測試見 docs/MAINTENANCE_PHASE3.md。本批只送 PR，勿執行下方舊流程的合併或部署步驟。
 
 ## 架構
 - **前端**：`index.html` 搭配 js/、mansion.js、isle5.js 與 dance/index.html，GitHub Pages 上線。圖片在 `assets/`。

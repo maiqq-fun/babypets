@@ -3,6 +3,8 @@
 先讀本檔及 CLAUDE.md 的現行版本資訊；只讀任務相關區段，避免每次載入完整歷史與大型素材。修改前確認 main 最新 SHA，使用獨立分支，禁止未經島主核准合併或部署。
 
 ## 專案索引
+- js/daily.js：簽到 CI、ciState、checkinSheet 和每日任務 dmToday、dmTick、dmHTML。主程式前同步載入，執行時使用 index.html 的 DB、台灣日期、獎勵和視窗函式。
+- index.html：農田與民宿用 sceneInterval，切換房間看 roomGo。商店分頁看 shopSheet、stopShopPaging，關閉或換頁時解除捲動監聽。測試索引見 docs/MAINTENANCE_PHASE3.md。
 - index.html：主遊戲 UI、狀態同步、一般住宅、商店與多個小遊戲。
 - js/tidy.js：整貨王設定、排盤、移動、拖曳及結算。同步載入，呼叫時使用 index.html 的 DB、arcOv、arcIntro、arcCount、tmRank 等。測試索引見 docs/MAINTENANCE_PHASE3.md。
 - js/visual-assets.js：主程式前同步載入的共用素材路徑、物種及色票。roomImg、noteBg 呼叫時依賴 index.html 的 customRoom、CARDS、ncShow。
