@@ -2492,8 +2492,9 @@ function morphKids(a,b){const A=a.childNodes,B=[...b.childNodes];if(A.length!==B
   for(let i=0;i<B.length;i++){const x=A[i],y=B[i];if(x.nodeType!==y.nodeType||x.nodeName!==y.nodeName||x.nodeName==='CANVAS'||x.nodeName==='INPUT'||x.nodeName==='TEXTAREA'||x.nodeName==='SELECT'){a.replaceChild(y,x);continue}
     if(x.nodeType===3){if(x.nodeValue!==y.nodeValue)x.nodeValue=y.nodeValue;continue}if(x.nodeType!==1)continue;if(x.outerHTML===y.outerHTML)continue;
     for(const at of [...x.attributes])if(!y.hasAttribute(at.name))x.removeAttribute(at.name);for(const at of y.attributes)if(x.getAttribute(at.name)!==at.value)x.setAttribute(at.name,at.value);morphKids(x,y)}}
-function openModal(html,locked,theme){if(typeof CDRAFT!=='undefined'&&CDRAFT&&!closetOpening)draftCancel();const sh=$('#sheet');sh.classList.toggle('themed',!!theme);if(theme)sh.style.setProperty('--cc',ccShow(theme));else sh.style.removeProperty('--cc');const HX={};sh.querySelectorAll('.tcats,.sibs,.itrack').forEach(e=>{if(e.scrollLeft>0&&e.className&&typeof e.className==='string'&&!HX[e.className])HX[e.className]=e.scrollLeft});const H2=(locked?'':'<button class="xclose" data-close aria-label="關閉">✕</button>')+html;if(CLMORPH&&sh.querySelector('.clstick')&&!$('#modal').classList.contains('hidden')){const t=document.createElement('div');t.innerHTML=H2;iconize(t);morphKids(sh,t);modalLocked=!!locked;return}sh.innerHTML=H2;for(const c in HX){try{const e=sh.getElementsByClassName(c.split(' ')[0])[0];if(e)e.scrollLeft=HX[c]}catch(_){}}$('#modal').classList.remove('hidden');modalLocked=!!locked;$('#sheet').scrollTop=0}
-function closeModal(){if(typeof CDRAFT!=='undefined'&&CDRAFT)draftCancel();$('#modal').classList.add('hidden');$('#sheet').innerHTML='';$('#sheet').classList.remove('themed');modalLocked=false}
+let stopShopPaging=null;
+function openModal(html,locked,theme){if(stopShopPaging)stopShopPaging();if(typeof CDRAFT!=='undefined'&&CDRAFT&&!closetOpening)draftCancel();const sh=$('#sheet');sh.classList.toggle('themed',!!theme);if(theme)sh.style.setProperty('--cc',ccShow(theme));else sh.style.removeProperty('--cc');const HX={};sh.querySelectorAll('.tcats,.sibs,.itrack').forEach(e=>{if(e.scrollLeft>0&&e.className&&typeof e.className==='string'&&!HX[e.className])HX[e.className]=e.scrollLeft});const H2=(locked?'':'<button class="xclose" data-close aria-label="關閉">✕</button>')+html;if(CLMORPH&&sh.querySelector('.clstick')&&!$('#modal').classList.contains('hidden')){const t=document.createElement('div');t.innerHTML=H2;iconize(t);morphKids(sh,t);modalLocked=!!locked;return}sh.innerHTML=H2;for(const c in HX){try{const e=sh.getElementsByClassName(c.split(' ')[0])[0];if(e)e.scrollLeft=HX[c]}catch(_){}}$('#modal').classList.remove('hidden');modalLocked=!!locked;$('#sheet').scrollTop=0}
+function closeModal(){if(stopShopPaging)stopShopPaging();if(typeof CDRAFT!=='undefined'&&CDRAFT)draftCancel();$('#modal').classList.add('hidden');$('#sheet').innerHTML='';$('#sheet').classList.remove('themed');modalLocked=false}
 $('#modal').addEventListener('click',e=>{if((e.target.id==='modal'&&!modalLocked)||e.target.closest('[data-close]')){if(typeof draftDirty==='function'&&draftDirty())return draftAsk();closeModal()}});
 const houseRaw=id=>DB.houses.find(h=>h.id===id)||(isNpcId(id)?npcHouse(+id.slice(3)):undefined);   // v6.35：NPC 豪宅不在 DB.houses 裡（不會被小偷、旅客、排行算進去）
 // v3.10：第二間民宿／展示間。ALTV＝現在開著的是哪個家的第二間；house() 在那個畫面裡回傳「換過欄位」的家（Proxy），原本的程式都不用改；送出的請求帶 slot，後端也照樣換
@@ -5240,7 +5241,25 @@ function shopSheet(tab,one){
   const S=$('#sheet');
   S.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>shopSheet(b.dataset.tab));S.querySelectorAll('[data-tc]').forEach(b=>b.onclick=()=>{if(b.dataset.tc==='acc')return shopCloset(SHOP_ONE);SC[shopTab]=b.dataset.tc;shopSheet(shopTab,SHOP_ONE);S.scrollTop=0});
   {const o=S.querySelector('.shtop .tcats .on');if(o){const t=o.parentNode,r=o.getBoundingClientRect(),q=t.getBoundingClientRect();if(r.left<q.left||r.right>q.right)t.scrollLeft+=r.left-q.left-q.width/2+r.width/2}}
-  {const m=S.querySelector('.shmore');if(m){const chk=()=>{const mm=S.querySelector('.shmore');if(!mm){S.removeEventListener('scroll',chk);return}const r=mm.getBoundingClientRect();if(r.top<window.innerHeight+600)shopMore(S)};S.addEventListener('scroll',chk,{passive:true});m.onclick=()=>shopMore(S);setTimeout(chk,50)}}
+  const more=S.querySelector('.shmore');
+  if(more){
+    const load=()=>{
+      if(!more.isConnected)return;
+      shopMore(S);
+      if(!more.isConnected)stop();
+    };
+    const check=()=>{if(more.getBoundingClientRect().top<window.innerHeight+600)load()};
+    const timer=setTimeout(check,50);
+    const stop=()=>{
+      clearTimeout(timer);
+      S.removeEventListener('scroll',check);
+      more.onclick=null;
+      stopShopPaging=null;
+    };
+    stopShopPaging=stop;
+    S.addEventListener('scroll',check,{passive:true});
+    more.onclick=load;
+  }
   const G=S.querySelector('#shopg');if(G)G.onclick=e=>{const b=e.target.closest('[data-buy]');if(!b||b.disabled)return;const id=b.dataset.buy;if(!uBuy(id))return;const f=uInfo(id),sm=b.parentElement.querySelector('small');if(sm)sm.textContent=f.show?`展示間有 ${f.n}`:`背包裡有 ${bag()[id]||0}`;S.querySelectorAll('[data-buy]').forEach(x=>{x.disabled=!x.classList.contains('lk')&&(g.coins||0)<uPrice(x.dataset.buy)});const cv=S.querySelector('.coinv');if(cv){const t=[...cv.childNodes].reverse().find(n=>n.nodeType===3);if(t)t.textContent=' '+(g.coins||0)}};
   S.querySelectorAll('[data-bfold]').forEach(b=>b.onclick=()=>{let FD={};try{FD=JSON.parse(localStorage.getItem('mhd_bagfold')||'{}')}catch(e){}const k=b.dataset.bfold;FD[k]=!FD[k];try{localStorage.setItem('mhd_bagfold',JSON.stringify(FD))}catch(e){}
     b.classList.toggle('off',FD[k]);b.querySelector('i').lastChild.textContent=FD[k]?'展開':'收起';S.querySelector(`[data-bfb="${k}"]`).classList.toggle('off',FD[k])});
@@ -10492,7 +10511,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v8.91';
+const APP_VER='v8.92';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷

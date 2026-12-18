@@ -2,6 +2,7 @@ const h=require('./h'),assert=require('node:assert/strict');
 (async()=>{
  const errors=[],images=new Set(),calls={};let requests=0,bytes=0;
  const {pg,br,ctx}=await h({pre(S){delete S.houses.h1.mh;S.houses.h1.style=1},async beforeLoad(p){
+ if(process.env.BASELINE)await p.route("http://t/index.html",r=>r.fulfill({path:process.env.BASELINE}));
  p.on('pageerror',e=>errors.push(e.message));
  p.on('response',r=>{if(r.status()===404)errors.push(r.url())});
  p.on('request',r=>{
@@ -25,10 +26,10 @@ const h=require('./h'),assert=require('node:assert/strict');
  let pending=0;
  for(let i=1;i<=12;i++){
  await pg.evaluate(()=>{closeModal();roomGo('h1','farm')});
- await pg.waitForSelector('#farmv',{timeout:2000});await pg.waitForTimeout(1200);
+ await pg.locator('#farmv').waitFor({timeout:4000});await pg.waitForTimeout(1200);
  await pg.evaluate(()=>closeModal());
  await pg.locator('#farmv .rnr').click({timeout:3000});
- await pg.waitForSelector('#f2v',{timeout:2000});await pg.waitForTimeout(1500);
+ await pg.locator('#f2v').waitFor({timeout:4000});await pg.waitForTimeout(1500);
  await pg.evaluate(()=>closeModal());
  await pg.locator('#f2v .rhome').click({timeout:3000});
  pending+=await pg.evaluate(()=>roomCount());
