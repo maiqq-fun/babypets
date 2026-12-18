@@ -14,10 +14,10 @@ const CSS=`#isle5v{position:absolute;inset:0;z-index:2500;background:#7cc6f0;tou
 #island:has(#isle5v) #imap{z-index:2600;pointer-events:none}
 #island:has(#isle5v) #izoom{visibility:hidden}
 #island:has(#isle5v) #imap .irows,#island:has(#isle5v) #imap #cami{pointer-events:auto}
-#isle5v.p-night .i5i.ks img,#isle5v.p-night .i5i.kg img{filter:brightness(.8)}
-#isle5v.p-night .i5i:not(.ks):not(.kg) img{filter:brightness(.78) saturate(.9)}
+#isle5v.p-night .i5i.ks img,#isle5v.p-night .i5i.kg img{filter:brightness(.66) saturate(.85)}
+#isle5v.p-night .i5i:not(.ks):not(.kg) img{filter:brightness(.62) saturate(.78)}
 #isle5v.p-night .i5i.kd.kd.kd img{filter:brightness(.5) saturate(.7) hue-rotate(-10deg)}
-#isle5v.p-night .i5i.kd.kd.kd img[src*=d115]{filter:brightness(.8) drop-shadow(0 -8px 14px rgba(255,214,120,.95))}
+#isle5v.p-night .i5i.kd.kd.kd img[src*=d115]{filter:brightness(.68) drop-shadow(0 -3px 7px rgba(255,214,120,.4))}
 #isle5v.p-dawn .i5i img{filter:brightness(.95) saturate(.92)}
 #isle5v.p-sunset .i5i img{filter:brightness(.95) sepia(.12)}
 #isle5v .i5i b{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);font-size:26px;background:#fff8ec;border:3px solid #b9855a;border-radius:16px;padding:0 12px;white-space:nowrap;color:#6b4a35;line-height:1.35}
@@ -32,7 +32,7 @@ const CSS=`#isle5v{position:absolute;inset:0;z-index:2500;background:#7cc6f0;tou
 #isle5v .i5tool button{font-size:12px;padding:6px 10px;opacity:.92}
 #isle5v.ed .i5e{background:#ffd36b}
 #island:has(#isle5v.ed) #imap{z-index:2400}
-#isle5v.p-night .i5i.kd.kd.kd img[src*=k_03]{filter:brightness(.8) drop-shadow(0 -8px 14px rgba(255,214,120,.95))}
+#isle5v.p-night .i5i.kd.kd.kd img[src*=k_03]{filter:brightness(.68) drop-shadow(0 -3px 7px rgba(255,214,120,.4))}
 #isle5v .i5i.pk::after{content:'';position:absolute;inset:0}
 #isle5v .i5sel{position:absolute;left:50%;bottom:calc(16% + 8px);transform:translateX(-50%);display:none;flex-wrap:wrap;justify-content:center;gap:5px;width:min(96%,380px);background:rgba(255,248,236,.95);border-radius:16px;padding:7px;box-shadow:0 3px 10px rgba(0,0,0,.2);z-index:5}
 #isle5v .i5sel.on{display:flex}
@@ -49,6 +49,10 @@ const CSS=`#isle5v{position:absolute;inset:0;z-index:2500;background:#7cc6f0;tou
 #isle5v .i5pal .gr div{aspect-ratio:1;background:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;border:1.5px solid #f0e0c8}
 #isle5v .i5pal .gr img{max-width:84%;max-height:84%;object-fit:contain;min-width:0}
 #isle5v .i5pal .hint{font-size:11px;color:#a58a73;padding:0 10px}
+#isle5v .i5sg{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;color:#5a3b22;font-weight:900;line-height:1.08;overflow:hidden;white-space:pre;font-style:normal;pointer-events:none;text-shadow:0 1px 0 rgba(255,240,215,.6)}
+#isle5v.p-night .i5sg{filter:brightness(.62)}
+#isle5v .i5pal .gr div.nm{aspect-ratio:auto;padding:10px 4px;font-size:13px;font-weight:700;color:#6b4a35;text-align:center}
+#isle5v .i5pal .gr.nmg{grid-template-columns:repeat(3,minmax(0,1fr))}
 #isle5v.pal .i5zm,#isle5v.pal .i5sel,#isle5v.pal .i5tool{display:none}`;
 const AR2={"d108":0.653,"d109":0.763,"d110":0.598,"d111":0.583,"d112":0.535,"d115":2.576,"d116":0.662,"d119":1.084,"p_00":1.027,"p_01":1.186,"p_02":0.974,"p_03":0.996,"p_04":0.775,"p_05":0.743,"p_06":0.729,"p_07":0.628,"p_08":0.787,"p_09":0.785,"p_10":0.428,"p_11":1.143,"p_12":1.064,"p_13":0.882,"p_14":0.839,"p_15":0.564,"r_00":1.037,"r_01":1.149,"r_02":0.957,"r_03":0.966,"r_04":1.162,"r_05":1.279,"r_06":1.189,"r_07":0.845,"r_08":0.736,"r_09":0.277,"r_10":0.872,"r_11":0.354,"r_12":0.795,"r_13":0.546,"r_14":0.206,"r_15":0.56};Object.assign(AR,AR2,{"k_00":1.103,"k_01":0.917,"k_02":0.89,"k_03":3.083,"k_04":0.803,"k_05":0.66,"k_06":0.76,"k_07":0.787,"k_08":1.029,"k_09":0.79,"k_10":0.69,"k_11":0.496,"k_12":1.052,"k_13":1.27,"k_14":1.056,"k_15":1.128,"k_16":0.61,"k_17":0.93,"k_18":0.707,"k_19":0.772,"k_20":0.881,"k_21":0.418,"k_22":0.455,"k_23":0.66,"k_24":0.74,"k_25":0.757,"k_26":0.757,"k_27":0.973,"k_28":0.87,"k_29":0.69,"k_30":0.627,"k_31":0.957,"k_32":0.927,"k_33":0.857,"k_34":0.553,"k_35":0.703,"k_36":0.61,"k_37":0.529,"k_38":0.818,"k_39":0.529,"k_40":0.822,"k_41":0.577,"k_set":0.752});
 // 裝飾預設位置（我先擺的）：[圖, x, y(底), 寬, 平的]；平的＝路、石頭、水池，畫在最下面
@@ -64,6 +68,7 @@ const PAL=[['植物',Array.from({length:16},(_,i)=>'p_'+String(i).padStart(2,'0'
   ['公園零件',['k_set'].concat(Array.from({length:42},(_,i)=>'k_'+String(i).padStart(2,'0')))],['其他',['d108','d109','d110','d111','d112','d115','d116','d119']]];
 const FLAT=k=>/^r_/.test(k)||/^k_(05|21|22|3[4-9]|4[01])$/.test(k)||/^d11[12]$/.test(k);
 const DW=k=>k==='k_set'?380:k==='k_00'?230:k==='k_03'||k==='d115'?45:/^k_(3[4-9]|4[01])$/.test(k)?50:/^k_(1[89]|2[0-3])$/.test(k)?90:/^k_2[4-9]$/.test(k)?110:/^k_3[0-3]$/.test(k)?120:/^r_/.test(k)?150:140;
+const SGN={k_24:[.25,.2,.92,.6],k_25:[.08,.2,.75,.6],k_26:[.1,.12,.9,.62],k_27:[.16,.2,.84,.64],k_28:[.15,.14,.85,.62],k_29:[.16,.17,.84,.58]};
 const tplOf=(t,i)=>t==='A'?DA:t==='C'?DC:t==='s'?DS:DB_;
 const A='assets/isle5/',LW=887,LH=1774,GY0=700,GY1=1420,ZMIN=.85,ZMAX=2.2,KEY='mhd_i5';
 const HW={h:200,m:250,s:250,g:360};   // 寬度（土地座標）
@@ -76,20 +81,21 @@ const hh=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Mat
 let V,Z=1,ED=false,PER=null,T=[],IT=[],SV={},SEL=null;
 const load=()=>{try{SV=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){SV={}}},keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(SV))}catch(e){}};
 function build(){
-  const L=DB.houses.filter(h=>!isSpecialH(h)&&!isOutH(h)&&!h.npc),M=L.filter(isMH),N=L.filter(h=>!isMH(h));
+  const L=DB.houses.filter(h=>!isSpecialH(h)&&!isOutH(h)&&!h.npc),M=L.filter(isMH),N=L.filter(h=>!isMH(h)),O=DB.houses.filter(h=>isOutH(h)&&!h.npc);
   const nm=Math.max(1,Math.ceil(M.length/SLOT.length)),nn=Math.max(1,Math.ceil(N.length/SLOT.length));
-  T=['A'];for(let i=0;i<nm;i++)T.push('m'+i);T.push('s');for(let i=0;i<nn;i++)T.push('n'+i);T.push('C');
+  T=['A'];for(let i=0;i<nm;i++)T.push('m'+i);T.push('s');for(let i=0;i<nn;i++)T.push('n'+i);for(let i=0;i<Math.ceil(O.length/SLOT.length);i++)T.push('o'+i);T.push('C');
   IT=[];
-  const put=(list,pre,pool,kind)=>{const used=new Set();list.slice().sort((a,b)=>hh(a.id)-hh(b.id)).forEach((h,i)=>{
-      const sv=SV[h.id];let img=sv&&sv.img;if(!img||!AR[img]){let j=hh(h.id+'i')%pool.length;for(let n=0;n<pool.length&&used.has(pool[j]);n++)j=(j+1)%pool.length;img=pool[j]}used.add(img);
+  const used=new Set(),put=(list,pre,pool0,kind0)=>{list.slice().sort((a,b)=>hh(a.id)-hh(b.id)).forEach((h,i)=>{
+      const pool=pool0||(isMH(h)?MP:NP),kind=kind0||(isMH(h)?'m':'h'),sv=SV[h.id];let img=sv&&sv.img;if(!img||!AR[img]){let j=hh(h.id+'i')%pool.length;for(let n=0;n<pool.length&&used.has(pool[j]);n++)j=(j+1)%pool.length;img=pool[j]}used.add(img);
       const t=pre+Math.floor(i/SLOT.length),s=SLOT[i%SLOT.length],jx=(hh(h.id+'x')%61)-30,jy=(hh(h.id+'y')%41)-20;
       IT.push({id:h.id,h,img,kind,t:sv&&T.includes(sv.t)?sv.t:t,x:sv?sv.x:s[0]+jx,y:sv?sv.y:s[1]+jy,name:h.name,mine:isFamily(h.id)})})};
-  put(M,'m',MP,'m');put(N,'n',NP,'h');
+  put(M,'m',MP,'m');put(N,'n',NP,'h');put(O,'o',null,null);
   T.forEach((t,ti)=>{const L=tplOf(t),fl=/^[mn]/.test(t)&&ti%2;L.forEach(([img,x,y,w,flat],j)=>{const id='d_'+t+'_'+j,sv=SV[id];if(sv&&sv.off)return;
     IT.push(dec({id,img,kind:'d',w,flat:!!flat,fl:!!fl,t,x:fl?LW-x:x,y,name:''},sv))})});
   Object.keys(SV).forEach(id=>{const sv=SV[id];if(!sv.add||sv.off||!AR[sv.img])return;IT.push(dec({id,add:1,img:sv.img,kind:'d',w:DW(sv.img),flat:FLAT(sv.img),fl:false,t:'s',x:LW/2,y:1000,name:''},sv))});
   SHOPS.forEach(([img,name,x,y,go])=>{const sv=SV['f_'+img];if(sv&&sv.off)return;const o=dec({id:'f_'+img,img,kind:img==='gate'?'g':'s',label:img==='gate'?'':name,t:'s',x,y,name,go},sv);if(img==='gate'&&sv&&sv.img&&AR[sv.img])o.img=sv.img;IT.push(o)});
-  IT.forEach(o=>{const v=SV[o.id];if(!v)return;if(o.kind==='d'&&v.pk){o.pk=1;o.go=SHOPS[5][4]}if((o.kind==='h'||o.kind==='m')&&v.zb)o.zb=v.zb})}
+  IT.forEach(o=>{const v=SV[o.id];if(!v)return;if(o.kind==='d'&&v.pk){o.pk=1;o.go=SHOPS[5][4]}if((o.kind==='h'||o.kind==='m')&&v.zb)o.zb=v.zb});
+  IT.forEach(o=>{const v=SV[o.id];if(o.kind!=='d'||!SGN[o.img]||!v||!v.hn)return;const h=IT.find(q=>q.id===v.hn&&(q.kind==='h'||q.kind==='m'));if(h&&!h.sg){o.hn=h.id;h.sg=o.id}})}
 function dec(o,sv){if(!sv)return o;['x','y','w','zb'].forEach(k=>{if(sv[k]!=null)o[k]=sv[k]});if(sv.t&&T.includes(sv.t))o.t=sv.t;if(sv.fl!=null)o.fl=!!sv.fl;if(sv.flat!=null)o.flat=!!sv.flat;return o}
 const zmin=()=>Math.min(ZMIN,VW()*LH/(VH()*T.length*LW));
 function lay(){const s=sc(),wd=V.querySelector('.i5d');wd.style.transform=`scale(${s})`;const top=Math.max(0,(VH()-LH*s)/2);wd.style.top=top+'px';const eh=Math.min(354,Math.max(0,top/s-2));wd.querySelectorAll('.i5ex').forEach(e=>e.style.height=eh+'px');V.querySelector('.i5z').style.cssText=`width:${T.length*LW*s}px;height:${LH*s}px`}
@@ -98,14 +104,18 @@ const zi=(o,y)=>o.flat?Math.round(y/10+(o.zb||0)/10):Math.round(y+(o.zb||0)),tx=
 function draw(){
   const p=PER||period(),w=V.querySelector('.i5w'),wd=V.querySelector('.i5d');wd.innerHTML='';const s=sc();
   wd.style.width=T.length*LW+'px';wd.style.height=LH+'px';lay();
-  T.forEach((t,i)=>{const im=document.createElement('img');im.className='i5l';im.src=A+(t==='A'||t==='C'?'A':'B')+'_'+p+'.webp';im.style.left=i*LW+'px';if(t==='C')im.style.transform='scaleX(-1)';im.draggable=false;wd.appendChild(im);
+  T.forEach((t,i)=>{const im=document.createElement('img');im.className='i5l';im.src=A+(t==='A'||t==='C'?t:'B')+'_'+p+'.webp';im.style.left=i*LW+'px';im.draggable=false;wd.appendChild(im);
     const ex=document.createElement('div');ex.className='i5ex';ex.style.cssText=`position:absolute;left:${i*LW}px;top:${LH}px;width:${LW}px;height:0;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)`;
-    ex.innerHTML=`<img src="${im.src}" style="position:absolute;left:0;top:0;width:${LW}px;height:${LH}px;transform:scaleY(-1)${t==='C'?' scaleX(-1)':''}">`;wd.appendChild(ex)});
+    ex.innerHTML=`<img src="${im.src}" style="position:absolute;left:0;top:0;width:${LW}px;height:${LH}px;transform:scaleY(-1)">`;wd.appendChild(ex)});
   const lit=p==='night'||p==='sunset';V.className='i5 p-'+p+(ED?' ed':'');
   IT.forEach(o=>{const el=document.createElement("div"),W=o.w||HW[o.kind],src=A+o.img+(lit&&(o.kind==='h'||o.kind==='m')?'_l':'')+'.webp?v=2';o.el=el;o.src=src;el.className='i5i k'+o.kind+(o.mine?' mine':'')+(o.fl?' fl':'')+(SEL===o.id?' sel':'');
-    el.innerHTML=`<img src="${src}" alt="" draggable="false">${o.name&&!o.label?`<b>${esc(o.name)}</b>`:''}`;el.style.cssText=`left:${tx(o.t)+o.x}px;top:${o.y}px;width:${W}px;z-index:${zi(o,o.y)}`;wd.appendChild(el);if(typeof a3Load==='function')a3Load(src)});
+    el.innerHTML=`<img src="${src}" alt="" draggable="false">${o.name&&!o.label&&!o.sg?`<b>${esc(o.name)}</b>`:''}${o.hn?sgTxt(o,W):''}`;el.style.cssText=`left:${tx(o.t)+o.x}px;top:${o.y}px;width:${W}px;z-index:${zi(o,o.y)}`;wd.appendChild(el);if(typeof a3Load==='function')a3Load(src)});
   bg(p)}
 const BGC={day:['#90d2fe','#3fc9d2'],night:['#0f1632','#1d5288'],dawn:['#8fb4d8','#5abcd6'],sunset:['#5a629d','#518fcc']};
+function sgTxt(o,W){const h=IT.find(q=>q.id===o.hn);if(!h)return '';let [x0,y0,x1,y1]=SGN[o.img];if(o.fl)[x0,x1]=[1-x1,1-x0];const H=W*AR[o.img],bw=W*(x1-x0),bh=H*(y1-y0),n=String(h.name||'');
+  const cw=s=>[...s].reduce((a,c)=>a+(/[\x00-\xff]/.test(c)?.6:1),0);let t=n,fs=Math.min(bh*.62,bw/Math.max(1,cw(n))*.96);
+  if(fs<bh*.48&&[...n].length>3){const a=[...n],m=Math.ceil(a.length/2),l1=a.slice(0,m).join(''),l2=a.slice(m).join('');t=l1+'\n'+l2;fs=Math.min(bh*.44,bw/Math.max(cw(l1),cw(l2))*.96)}
+  return `<i class="i5sg" style="left:${x0*100}%;width:${(x1-x0)*100}%;top:${H*y0}px;height:${bh}px;font-size:${fs.toFixed(1)}px">${esc(t)}</i>`}
 function bg(p){const C=BGC[p]||BGC.day;V.querySelector('.i5w').style.background=`linear-gradient(${C[0]} 0 50%,${C[1]} 50% 100%)`}
 function hit(e){const wd=V.querySelector('.i5d'),r=wd.getBoundingClientRect(),s=sc(),X=(e.clientX-r.left)/s,Y=(e.clientY-r.top)/s;
   const C=IT.filter(o=>{const W=o.w||HW[o.kind],H=W*AR[o.img],x0=tx(o.t)+o.x-W/2;return X>=x0&&X<=x0+W&&Y>=o.y-H&&Y<=o.y}).map(o=>{const W=o.w||HW[o.kind],H=W*AR[o.img],x0=tx(o.t)+o.x-W/2,m=typeof A3!=='undefined'&&A3[o.src];let v=.5;
@@ -118,7 +128,8 @@ function setZ(z,cx,cy){const w=V.querySelector('.i5w'),s0=sc();const vr=V.getBou
 function save(o,f){SV[o.id]=Object.assign(SV[o.id]||{},{t:o.t,x:o.x,y:o.y,img:o.img},f||{});keep()}
 function selShow(){const b=V.querySelector('.i5sel'),o=IT.find(q=>q.id===SEL);V.querySelectorAll('.i5i.sel').forEach(e=>e.classList.remove('sel'));if(!o){b.classList.remove('on');return}
   o.el&&o.el.classList.add('sel');const B=[];const res=o.kind==='d'||o.kind==='g';
-  if(o.kind==='h'||o.kind==='m')B.push(['換房子','hs']);
+  if(o.kind==='h'||o.kind==='m')B.push(['換房子','hs'],[o.sg?'選它的立牌':'加立牌','as']);
+  if(o.kind==='d'&&SGN[o.img])B.push([o.hn?'門牌：換一家':'寫門牌','sg']);
   if(o.kind==='g')B.push([o.img==='k_set'?'換回原本入口':'換成整組公園','gs']);
   if(res)B.push(['放大','zi'],['縮小','zo'],['翻面','fl']);
   B.push(['往前','zf'],['往後','zb']);
@@ -137,11 +148,16 @@ function act(o,k){const W=o.w||HW[o.kind];
   if(k==='rm'){save(o,{off:1});SEL=null;toast(o.kind==='g'?'公園入口收起來了（可以把零件設成「點了進公園」）':'收起來了')}
   if(k==='cp'){const id='u_'+Date.now().toString(36);SV[id]={add:1,img:o.img,t:o.t,x:Math.min(LW-10,o.x+60),y:o.y,w:o.w,fl:o.fl,flat:o.flat};keep();SEL=id}
   if(k==='hs')return housePick(o);
+  if(k==='sg')return signPick(o);
+  if(k==='as'){if(o.sg){SEL=o.sg;return selShow()}const id='u_'+Date.now().toString(36);SV[id]={add:1,img:'k_29',t:o.t,x:Math.max(30,o.x-W/2+10),y:o.y+12,w:110,hn:o.id};keep();SEL=id}
   rebuild()}
 function rebuild(){const w=V.querySelector('.i5w'),sl=w.scrollLeft,st=w.scrollTop;build();draw();w.scrollLeft=sl;w.scrollTop=st;selShow()}
 function housePick(o){const pool=o.kind==='m'?MP:NP,used=new Set(IT.filter(q=>q!==o&&q.kind===o.kind).map(q=>q.img));
   palOpen(`<div class="tb"><b style="font-size:13px;color:#6b4a35">換「${esc(o.name||'')}」的房子</b><button class="cl">關掉</button></div><div class="hint">淡淡的＝別家在用（選了會跟他交換）</div><div class="gr">${pool.map(k=>`<div data-k="${k}" style="${k===o.img?'border-color:#ff5a7a;border-width:3px':used.has(k)?'opacity:.45':''}"><img src="${A+k}.webp?v=2" loading="lazy"></div>`).join('')}</div>`,k=>{
     const other=IT.find(q=>q!==o&&q.kind===o.kind&&q.img===k);if(other){other.img=o.img;save(other)}o.img=k;save(o);palClose();rebuild()})}
+function signPick(o){const H=IT.filter(q=>q.kind==='h'||q.kind==='m'),d=q=>Math.abs(tx(q.t)+q.x-tx(o.t)-o.x)+Math.abs(q.y-o.y);H.sort((a,b)=>d(a)-d(b));
+  palOpen(`<div class="tb"><b style="font-size:13px;color:#6b4a35">這個立牌要寫哪一家？</b><button class="cl">關掉</button></div><div class="hint">最近的排最前面；一家只有一個立牌，選了別家的會從那邊搬過來</div><div class="gr nmg">${o.hn?'<div class="nm" data-k="-">不寫字</div>':''}${H.map(q=>`<div class="nm" data-k="${q.id}"${q.id===o.hn?' style="border-color:#ff5a7a;border-width:3px"':''}>${esc(q.name||'')}</div>`).join('')}</div>`,k=>{
+    Object.keys(SV).forEach(q=>{if(k!=='-'&&SV[q].hn===k)delete SV[q].hn});save(o,{hn:k==='-'?'':k});palClose();rebuild()})}
 let PT=0;
 function palOpen(html,pick){const P=V.querySelector('.i5pal');P.innerHTML=html;P.classList.add('on');V.classList.add('pal');P.querySelector('.cl').onclick=palClose;
   P.querySelectorAll('.gr [data-k]').forEach(d=>d.onclick=()=>pick(d.dataset.k));P.querySelectorAll('.tb [data-t]').forEach(b=>b.onclick=()=>{PT=+b.dataset.t;addPal()})}
