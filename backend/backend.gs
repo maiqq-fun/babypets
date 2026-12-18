@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v135
+ * 毛很多 babypets 後端・整理版 v136
+ * v136：🏝️ 新小島佈置存在小島（isle5Save，要島主密碼，meta 'isle5'），getState 帶 isle5（手機上已經是最新的只回時間）；擴建、都更不用等級（EXP_LV_、RENEW_LV_ 0）
  * v135：🧱 豪宅每格多存 wz（壁紙花紋大小）、bz（護牆板高度）、cz（天花板花紋大小），0.5～1.5（島主 12/17：牆壁、天花板也要能放大縮小）
  * v134：🧹 整理（島主 12/17）：刪掉沒人用的功能（餓魔、一番賞、雙倍日、星寶活動、擴建審核、設定代碼）和用不到的設定，遊戲不受影響
  * v133：🐾 店面（毛二街、島民中心、毛毛商店、毛宅裝潢）也可以養 NPC 毛孩：adminNpc 的 slot 可以給 shop／center／pshop／deco（存 meta 'npc' 的 f_<代號>.p，最多 3 隻），getState 的 npc 一起帶。「推幣機」改名「推金幣」。含 v132（還沒部署 v132 的直接部署 v133 就好）。
@@ -304,6 +305,7 @@ function stateView_(req, now) {
     roompos: (get_('meta', 'roompos') || {}).pos || {},
     npc: npcView_(),
     shopLay: shopLayView_(),
+    isle5: isle5View_(req),
     facg: facView_(),
     facLay: facLayView_(),
     facStaff: facStaffView_(),
@@ -424,6 +426,7 @@ function facView_() { const m = get_('meta', 'facg'), now = Date.now(), o = {}; 
 function facOut_(m, petId, now, skip) { let ch = false; Object.keys(m.g).forEach(k => { if (k === skip) return; const gs = Array.isArray(m.g[k]) ? m.g[k] : [], keep = gs.filter(g => g.petId !== petId && (now == null || Number(g.until) > now)); if (keep.length !== gs.length) { m.g[k] = keep; ch = true; } }); return ch; }
 function facLayView_() { const m = get_('meta', 'faclay'); return m && m.p && typeof m.p === 'object' ? m.p : null; }
 function facStaffView_() { const m = get_('meta', 'facstaff'), o = m && m.p && typeof m.p === 'object' ? Object.assign({}, m.p) : {}; if (!o.center) { const c = get_('meta', 'center'); if (c && Array.isArray(c.staff) && c.staff.length) o.center = c.staff; } return o; }   // v132
+function isle5View_(req) { const m = get_('meta', 'isle5'); if (!m || !m.v || typeof m.v !== 'object') return null; return Number((req || {}).i5at) === Number(m.at) ? { at: Number(m.at) } : { at: Number(m.at), v: m.v }; }
 function shopLayView_() { const m = get_('meta', 'shoplay'); return m && Array.isArray(m.v) ? m.v : null; }
 function npcView_() { const m = get_('meta', 'npc') || {}, o = {}; Object.keys(m).forEach(k => { if (/^(s\d+|f_[a-z]+)$/.test(k) && m[k] && typeof m[k] === 'object') o[k] = m[k]; }); return o; }   // v115
 // ⭐ 星寶活動：島主按開始後兩週（星寶出現的時間、躲在哪家，前端照同一套公式各自算）
@@ -1854,6 +1857,16 @@ const ACTIONS = {
   // v41：島主自己上傳背景（也用來改名字、類別、軟木板、地板範圍、下架）
   // r：N／R／SSR（可抽卡、一番賞）、LTD 限定款（只進一番賞）、CU 訂製款（不抽、不進一番賞，送給島民）
   // v75：調整內建背景的位置（id 不在上傳清單裡的）；空的 board＝用原本的
+  isle5Save(req) {   // v136：島主佈置新小島（v＝{id:{t,x,y,img,w,fl,zb,off,…}}，整包存）
+    isAdmin_(req);
+    const v = req.v;
+    if (!v || typeof v !== 'object' || Array.isArray(v)) throw new Error('佈置資料不對');
+    if (Object.keys(v).some(k => !/^[\w-]{1,48}$/.test(k))) throw new Error('佈置資料不對');
+    if (JSON.stringify(v).length > 45000) throw new Error('小島上的東西太多了，收一些再存');
+    const at = Date.now();
+    put_('meta', { id: 'isle5', v: v, at: at });
+    return { ok: 1, at: at };
+  },
   shopLay(req) {   // v117：島主存毛二街擺設（v＝[{id,k,x,y,s,m,z}]，x 0～1500、y 0～1024）
     isAdmin_(req);
     const L = Array.isArray(req.v) ? req.v : null;
@@ -2228,13 +2241,13 @@ const ACTIONS = {
 
 
 // ================= 📐 擴建：民宿＋農田（v33） =================
-const EXP_COST_ = 1000, EXP_LV_ = 7, INN_CAP_H_ = 12, FARM_N0_ = 4, FARM_MAX_ = 10, FARM_GROW_H_ = 8, FARM_WATER_MAX_ = 3;
+const EXP_COST_ = 1000, EXP_LV_ = 0, INN_CAP_H_ = 12, FARM_N0_ = 4, FARM_MAX_ = 10, FARM_GROW_H_ = 8, FARM_WATER_MAX_ = 3;
 const CROPS_ = { tomato: 1, pumpkin: 1, apple: 1, blueberry: 1, corn: 1, swpot: 1, watermelon: 1, banana: 1 };
 const EXP_NAME_ = { floor2: '民宿', farm: '農田', show: '展示間', renew: '都更・外牆整修', inn2: '第二間民宿', show2: '第二間展示間', show3: '第三間展示間' };
 const EXP2_COST_ = [3000, 6000];   // v76：第二間民宿／展示間，這個家第 1 次加蓋 3000、第 2 次 6000
 const exp2N_ = h => (Number(h.inn2) ? 1 : 0) + (h.show && typeof h.show === 'object' && h.show.b ? 1 : 0);
 const SHOW_COST_ = 1500;
-const RENEW_COST_ = 500, RENEW_LV_ = 7, RENEW_DAYS_ = 30;
+const RENEW_COST_ = 500, RENEW_LV_ = 0, RENEW_DAYS_ = 30;
 const SHOW3_COST_ = 9000;
 const expCost_ = (k, h) => k === 'show3' ? SHOW3_COST_ : k === 'renew' ? RENEW_COST_ : k === 'show' ? SHOW_COST_ : (k === 'inn2' || k === 'show2') ? EXP2_COST_[Math.min(1, h ? exp2N_(h) : 0)] : EXP_COST_;
 const expLv_ = k => k === 'renew' ? RENEW_LV_ : EXP_LV_;
