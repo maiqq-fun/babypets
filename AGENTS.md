@@ -11,7 +11,7 @@
 - backend/backend.gs：Apps Script 後端；玩家存檔相容性優先。
 - assets/：正式素材，包含動態組合路徑與舊玩家持有物。
 - tools/：素材原稿、生成腳本及開發工具；mockback.js、seed.js、mhtest/h.js、patch.py 先保留。
-- 小島原稿：tools/isle5/restore_sources.py 可由本機 Git 還原；淺層副本與原稿備份流程見 docs/MAINTENANCE_PHASE2.md。
+- 原稿還原用 python tools/source_archive.py 組名，組名見 --help。淺層副本及測試圖共用說明見 docs/MAINTENANCE_PHASE2.md。
 - test/：測試頁及素材，需確認依賴再搬移。
 - docs/歷史紀錄.md：按需求查閱，不必整份載入。
 

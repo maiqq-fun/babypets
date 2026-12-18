@@ -36,3 +36,12 @@
 - node tools/mhtest/zoom.js 057f2de 以相同 mock 頁面交錯測試兩版，每輪直接設定 60 次縮放。Chromium RecalcStyleCount 舊版 137、126，新版 63、64。LayoutCount 舊版 61、63，新版 60、60。捲動位置、縮放比例、背景延伸區與容器行內尺寸的 SHA-256 一致。此數據不代表真機 FPS 或逐像素截圖。
 - 用原工作目錄與私人還原的 PNG 分別執行上述五支腳本。兩次 108 個正式素材、226 個測試檔逐位元組相同，且與目前版本一致。另在缺少 src 的隔離副本執行修改後的 cut_fly.py，自動還原 43 張並產出相同的三個飛行素材。既有目錄拒絕覆寫測試通過。
 - node tools/mhtest/crowd.js 模擬 12 隻毛孩、130 件物品。單獨跑約 5 秒，豪宅子節點 681 → 681，關閉後根節點 0，無頁面錯誤，RAF 間隔中位數 16.7 ms、P95 16.8 ms、長任務 0。與切圖並行時 P95 116.7 ms、長任務 24，環境負載不同，不能當作版本效能差異。兩次從載入起各有 7 次 mock 請求，請求本文總計 1146 bytes，未量回應及長期同步。RAF 間隔不等於毛孩動畫幀率。移出原稿後 island.js 回歸通過。
+
+## v8.82 原稿、測試頁與小島離場
+
+- 以 1c4887b 為基準。新增 arcade、catch、gym、mole、npcpet、pusher、spa、tidy、ui6 九組，共 43 張 PNG、76,455,607 bytes。加上 isle5 共十組。python tools/source_archive.py 組名 [私人倉庫路徑] 使用 Git tree 還原，私人副本取法見 v8.81。逐組核對本機與私人 tree、檔案內容，從子目錄還原也通過。自動還原僅在缺少 src 時執行，已存在目錄不補缺檔。手動指定輸入的工具請先還原。新原稿另存私人倉庫並更新 TREES。
+- 隔離副本依序執行 arcade/cut、arcade/icons、gym/cut、spa/cut、mole/cut、pusher/cut、tidy/cut、npcpet/cut、catch/cut、catch/cut2、catch/goldheart、ui6/cut（tools/ 下 .py）。原版與私人還原版的 assets、npcpet/out、ui6/out 共 248 檔及 gym、spa 兩份 ar.json 相同。未覆寫遊戲素材。ui6 的 J={} 以前片段由其他工具讀取，還原呼叫須留在分隔點之後。
+- 測試頁 test/isle5 的 136 張重複圖共 3,220,204 bytes 改讀 assets/isle5。以 v8.81 已重建的輸出測試 publish_preview.py，乾淨輸出與提交內容一致。本批未重跑 prep_test.py 全流程。之後若正式素材換圖，重跑 prep_test.py 更新 shared.js 及本地差異圖，勿手改清單。舊測試頁直連的 136 個 a/ 路徑已移除。全樹剩 230 組重複（237 個額外副本），保留正式素材與舊存檔 ID。
+- python tools/mhtest/preview.py 1c4887b 驗證 226 個來源檔內容、四時段幾何與 149 個選圖項目。390×844 Chromium 截圖最終比較前三時段相同，夜晚 1057 像素最大色階差 2，舊版自行重跑日落也有 1129 像素差 2。早期另一次觀測白天 14 像素差至 10。測試容許平均通道誤差低於 0.01、最大 16。保留真機視覺檢查。
+- node tools/mhtest/island-exit.js 1c4887b 同步快速開啟、重畫、關閉十輪。關閉當下未到期 step 從 40 降至 0，IT 仍引用的離場節點從 93 降至 0。舊計時器到期會自己停，不代表永久洩漏。移除空陣列永遠不執行的漂流瓶效果及專用 CSS。island.js 與 zoom.js 1c4887b 通過，60 次縮放幾何雜湊一致。
+- node tools/mhtest/sync.js 在 mock 豪宅穩定後觀測 48 秒。新增 getState 一次（上傳 86、回應 6559 bytes），noteWatch 四次（合計上傳 348、回應 204 bytes）。僅本文，無正式寫入。未改同步頻率。豪宅 20 輪清理與 12 隻毛孩、130 件物品短測也通過。尚待真機長測及剩餘正式素材、外部舊路徑與玩家自訂資料核對。
