@@ -27,3 +27,12 @@
 - node tools/mhtest/lifecycle.js c1086e6 從 Git 讀基準前端。20 次直接開關豪宅，關閉後的豪宅 interval 從 1 累積到 20。移除參數測工作區，原維護版與 v8.80 每次關閉後 interval、RAF、#mhv 都為 0。只統計 mansion.js 呼叫堆疊與豪宅根節點。
 - node tools/mhtest/island.js 在一般家啟動玩具後返回，模擬按鈕縮放、設定水平捲動與雙指移動後立即關閉。修改前玩具占用未清且出現 null.querySelector，修改後占用解除、無頁面例外，並檢查三種素材路徑。
 - 尚需真機 Safari 日夜切換、連續滑動、大量家具與毛孩、截圖比對、影格時間、長任務、記憶體、圖片快取及同步流量量測。未完整稽核事件、CSS 或舊版相容邏輯。
+
+## v8.81 小島原稿與縮放
+
+- 43 張原稿（69,661,107 bytes）存於私人備份 baef5bc 的 tools/isle5/src。正式素材、試做頁及原稿歷史不變。完整 Git 副本中，五個固定讀原稿的腳本缺少 src 時會從本機 Git 歷史還原，不需網路。原稿目錄已存在時不覆蓋，也不補齊缺檔。自行傳入圖片路徑的 cut.py 仍照原參數使用。若要先取回原稿，從專案根目錄執行 python tools/isle5/restore_sources.py。
+- 淺層或 ZIP 副本可先 git clone --depth 1 -b archive/phase2-d33c630 https://github.com/maiqq-fun/babypets-dev.git ../babypets-dev，再執行 python tools/isle5/restore_sources.py ../babypets-dev。腳本只讀固定 Git tree，逐檔核對 blob SHA。還原 PNG 不納入版本控制，新原稿須另外提交至私人倉庫。舊版本 Git 歷史仍含原稿，這次只縮減最新版工作目錄。
+- 重建請使用隔離副本，避免覆寫正式圖片。根目錄執行 tools/isle5/ 下的 prep_test.py、cut_sea.py、cut_fly.py，切換至 tools/isle5 執行 cut_deco3.py、cut_park.py。需 Python、Pillow、NumPy、SciPy，先建立 assets/isle5。
+- node tools/mhtest/zoom.js 057f2de 以相同 mock 頁面交錯測試兩版，每輪直接設定 60 次縮放。Chromium RecalcStyleCount 舊版 137、126，新版 63、64。LayoutCount 舊版 61、63，新版 60、60。捲動位置、縮放比例、背景延伸區與容器行內尺寸的 SHA-256 一致。此數據不代表真機 FPS 或逐像素截圖。
+- 用原工作目錄與私人還原的 PNG 分別執行上述五支腳本。兩次 108 個正式素材、226 個測試檔逐位元組相同，且與目前版本一致。另在缺少 src 的隔離副本執行修改後的 cut_fly.py，自動還原 43 張並產出相同的三個飛行素材。既有目錄拒絕覆寫測試通過。
+- node tools/mhtest/crowd.js 模擬 12 隻毛孩、130 件物品。單獨跑約 5 秒，豪宅子節點 681 → 681，關閉後根節點 0，無頁面錯誤，RAF 間隔中位數 16.7 ms、P95 16.8 ms、長任務 0。與切圖並行時 P95 116.7 ms、長任務 24，環境負載不同，不能當作版本效能差異。兩次從載入起各有 7 次 mock 請求，請求本文總計 1146 bytes，未量回應及長期同步。RAF 間隔不等於毛孩動畫幀率。移出原稿後 island.js 回歸通過。
