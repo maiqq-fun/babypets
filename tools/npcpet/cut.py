@@ -1,3 +1,8 @@
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from source_archive import ensure_sources
+ensure_sources("npcpet")
 # NPC 毛孩切圖：素材表本身是透明背景，照不透明的大塊切開（小碎片如鬍鬚歸給最近的那隻），存成 out/s<表>_<n>.png（高 360）
 import os,numpy as np
 from PIL import Image

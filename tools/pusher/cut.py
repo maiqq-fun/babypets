@@ -1,3 +1,8 @@
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from source_archive import ensure_sources
+ensure_sources("pusher")
 # 推幣機新素材（12/14 島主 GPT 3 張洋紅底）：python3 tools/pusher/cut.py → assets/psh/
 import os,numpy as np,types
 from PIL import Image

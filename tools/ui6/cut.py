@@ -42,6 +42,11 @@ def save(c,name,maxw=None,maxh=None):
     if s<1:im=im.resize((round(w*s),round(h*s)),Image.LANCZOS)
     im.save(OUT+name+'.png');return im.size
 J={}
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from source_archive import ensure_sources
+ensure_sources("ui6")
 for sh,R,C in [('icons',4,4),('signs',3,3),('wd_boards',4,4),('wd_bath1',4,4),('wd_bath2',4,4),('wd_bath3',4,4),('badge_pack',1,4),('cards',1,3),('logo',1,1)]:
     rg=key(SRC+sh+'.png',sh.startswith('wd_'));cs=grid(rg,R,C)
     for i,c in enumerate(cs):J[f'{sh}_{i+1:02d}']=save(c,f'{sh}_{i+1:02d}')

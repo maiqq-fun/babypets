@@ -1,3 +1,8 @@
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from source_archive import ensure_sources
+ensure_sources("spa")
 # 島主 12/12 新素材：躺椅 10＋SPA 庭院 17（打叉的不做）。python3 tools/spa/cut.py → assets/mh/<id>.webp＋tools/spa/ar.json
 import sys,os,json,types
 # 借 tools/ui6/cut.py 的 key／grid（只拿函式，不跑它下面的切圖）

@@ -1,3 +1,8 @@
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from source_archive import ensure_sources
+ensure_sources("arcade")
 # 玩個毛大廳新素材（12/14 再加 src/dance.png 舞池尋寶機台 → assets/arc_dance.webp）；12/14 src/catch.png 毛起來吃機台 → assets/arc_catch.webp
 #（島主 12/14 GPT）：src/room.png → assets/arcade_room2.webp（848×1264）；src/machines.png（洋紅底 4 台）→ assets/arc_<pinball|pusher|cab|mole>.webp
 import numpy as np

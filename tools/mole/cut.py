@@ -1,3 +1,8 @@
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from source_archive import ensure_sources
+ensure_sources("mole")
 # 打地鼠新素材（12/14 島主 GPT 3 張洋紅底）：python3 tools/mole/cut.py → assets/mole/
 import os,numpy as np,types
 # key／grid 借 tools/ui6/cut.py（只取函式，不跑它的切圖）
