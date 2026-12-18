@@ -57,7 +57,24 @@ Object.assign(D.AR,{"br_01":2.6129,"br_02":2.9815,"br_03":2.9062,"br_04":3.4421,
 // v8.55 地板重做（島主 12/17 兩張無縫地板表，tools/floorfix/seam2.py）：FV9＝換了新圖的（直接覆蓋，384 正方形）；清單重新排（木頭橫／直、拼花、格子磚、磁磚、大理石磨石子、地毯、戶外）；不在 FORD 的＝下架（已經鋪的照樣顯示）
 const FV9=new Set(["f_oak", "f2_49", "f_walnut", "f2_67", "f2_68", "f2_69", "f2_01", "f2_06", "f2_70", "f2_03", "f2_71", "f2_12", "f_pink", "f2_15", "f2_26", "f2_72", "f2_73", "f2_74", "f2_53", "f2_18", "f2_59", "f2_17", "f2_25", "f2_14", "f2_60", "f2_23", "f2_16", "f2_22", "f2_75", "f2_38", "f2_37", "f2_39", "f2_40", "f2_41", "f2_47", "f2_52", "f2_76", "f2_50", "f2_77", "f2_62", "f2_61", "f2_31", "f_marble", "f2_27", "f2_30", "f2_42", "f2_43", "f2_21"]);FV9.forEach(k=>D.AR[k]=1);
 // v8.57 島主：下架的直接刪圖。DELM＝刪掉的 → 畫的時候換成最像的那款（img() 一開始就換；護牆板沿用 WBREP，打叉的 19 款也在裡面）
-const FDEL={"f2_09":"f2_01","f2_32":"f2_28","f2_61":"f2_67","f2_54":"f2_50","f2_55":"f2_66","f2_57":"f2_62","f2_58":"f2_74","f2_63":"f2_21","f2_64":"f2_53","f2_65":"f2_26"},dR=k=>FDEL[k]||WBREP[k]||k;
+// v8.83 藍菱形八角磚合款。只合併這兩款的購買權，其他 FDEL 仍只替換圖片。
+const OLD_TILE='f2_30', BLUE_TILE='f2_17';
+const floorKey=k=>k===OLD_TILE?BLUE_TILE:k;
+function mergeTileOwnership(own){
+  if(Array.isArray(own.f)&&own.f.includes(OLD_TILE)){
+    const rest=own.f.filter(k=>k!==OLD_TILE);
+    if(!rest.includes(BLUE_TILE))rest.push(BLUE_TILE);
+    own.f=rest;
+  }
+  return own;
+}
+function copyLayout(src){
+  const mh=JSON.parse(JSON.stringify(src));
+  if(mh.own)mergeTileOwnership(mh.own);
+  for(const row of mh.r||[])for(const c of row)if(c.f===OLD_TILE)c.f=BLUE_TILE;
+  return mh;
+}
+const FDEL={[OLD_TILE]:BLUE_TILE,"f2_09":"f2_01","f2_32":"f2_28","f2_61":"f2_67","f2_54":"f2_50","f2_55":"f2_66","f2_57":"f2_62","f2_58":"f2_74","f2_63":"f2_21","f2_64":"f2_53","f2_65":"f2_26"},dR=k=>FDEL[k]||WBREP[k]||k;
 // v8.57 護牆板變清楚（tools/wbhd/up.py：AI 放大 2 倍＋銳化；太矮的 tall.py 先加高到 124）：圖變 2 倍大，畫的時候照 D.WBH 原本高度；?v=11
 const WBHD=new Set(["w3_02b","w3_03b","w3_04b","w3_07b","w3_09b","w3_11b","w3_12b","w3_13b","w3_14b","w3_15b","w3_17b","w3_18b","w3_19b","w3_22b","w3_25b","w3_26b","w3_29b","w3_31b","w3_32b","w3_37b","w3_38b","w3_39b","w3_40b","w3_41b","w3_42b","w3_43b","w3_44b","w3_46b","w3_47b","w3_48b","w3_49b","w3_50b","w3_51b","w3_53b","w3_54b","w3_55b","w3_56b","w3_57b","w3_58b","w3_60b","w3_62b","w3_63b","w3_64b","w3_65b","w3_66b","w3_67b","w3_68b","w3_70b","w3_72b","w3_73b","w3_74b","w3_75b","w3_77b","w3_79b","w3_80b","w3_01b"]);Object.assign(D.WBH,{w3_01b:124,w3_02b:124,w3_04b:124,w3_07b:124,w3_17b:124,w3_18b:124,w3_22b:124,w3_25b:124,w3_29b:124});D.FLOORS=["f_oak", "f2_49", "f_walnut", "f2_67", "f2_68", "f2_69", "f2_01", "f2_06", "f2_70", "f2_03", "f2_71", "f2_12", "f2_61", "f2_56", "f2_02", "f2_05", "f2_08", "f2_10", "f2_24", "f2_07", "f2_11", "f_pink", "f2_31", "f2_15", "f2_26", "f2_72", "f2_73", "f2_74", "f2_53", "f2_18", "f2_59", "f2_17", "f2_30", "f2_25", "f2_21", "f2_28", "f2_32", "f_marble", "f2_14", "f2_60", "f2_23", "f2_16", "f2_27", "f2_22", "f2_29", "f2_75", "f2_38", "f2_42", "f2_37", "f2_39", "f2_40", "f2_41", "f2_47", "f2_43", "f2_33", "f2_34", "f2_35", "f2_36", "f2_44", "f2_45", "f2_46", "f2_48", "f2_52", "f2_76", "f2_50", "f2_66", "f2_77", "f2_51", "f2_62"].filter(k=>!FDEL[k]);
 // 花紋大小：存在每格的 ws（後端本來就收 0.5～1.2，原本沒在用），整個空間一起；FSZ0＝舊的大花紋地板預設縮小一點
@@ -115,7 +132,7 @@ const WFC=k=>['w','wb','f','c'].includes(k);
 // v6.25：重複／幾乎一樣的護牆板只列代表款（WBREP：被藏的→代表款），買過其中一款＝整組都算有
 const WBREP={"w3_86b":"w3_02b","w3_84b":"w3_04b","w3_83b":"w3_47b","w3_81b":"w3_56b","w3_85b":"w3_50b","w3_82b":"w3_54b","w3_78b":"w3_54b","w3_06b":"w3_54b","w3_08b":"w3_54b","w3_33b":"w3_26b","w3_52b":"w3_41b","w3_90b":"w3_54b","w3_91b":"w3_54b","w3_92b":"w3_54b","w3_93b":"w3_54b","w3_94b":"w3_54b","w3_96b":"w3_54b","w3_100b":"w3_54b","w3_101b":"w3_54b","w3_102b":"w3_54b","w3_103b":"w3_54b","w3_106b":"w3_54b","w3_107b":"w3_54b","w3_108b":"w3_54b","w3_109b":"w3_54b","w3_110b":"w3_54b","w3_111b":"w3_54b","w3_112b":"w3_54b","w3_87b":"w3_77b","w3_88b":"w3_77b","w3_89b":"w3_77b","w3_97b":"w3_77b","w3_98b":"w3_77b","w3_99b":"w3_77b","w3_104b":"w3_77b","w3_105b":"w3_77b","w3_113b":"w3_77b","w3_114b":"w3_77b","w3_05b":"w3_54b","w3_10b":"w3_63b","w3_16b":"w3_17b","w3_20b":"w3_19b","w3_21b":"w3_47b","w3_23b":"w3_12b","w3_24b":"w3_19b","w3_27b":"w3_55b","w3_28b":"w3_04b","w3_30b":"w3_17b","w3_34b":"w3_40b","w3_35b":"w3_25b","w3_36b":"w3_43b","w3_45b":"w3_54b","w3_59b":"w3_50b","w3_61b":"w3_09b","w3_69b":"w3_51b","w3_71b":"w3_62b","w3_76b":"w3_67b"},wbR=k=>WBREP[k]||k;
 const NPCE=()=>!!(M&&M.npcR&&M.npcEd),famM=()=>!!M&&(isFamily(M.hid)||NPCE()),NPB=new Proxy({},{get:(o,k)=>typeof k==='string'?99:undefined}),bagM=()=>NPCE()?NPB:bag(),bagAddM=(k,n)=>{if(!NPCE())bagAdd(k,n)};   // v6.35：島主改 NPC 家的佈置＝什麼都有、免費、不動背包
-const owned=(kd,k)=>NPCE()||(M.own[kd]||[]).includes(k)||(kd==='wb'&&[...(M.own.wb||[]),...(M.own.w||[]).map(x=>x+'b')].some(x=>wbR(x)===wbR(k)));
+const owned=(kd,k)=>NPCE()||ownHas(M.own,kd,k);
 const wbH=c=>{const k=dR(wbOf(c));return k?(/^br_/.test(k)?RAILH:Math.round((D.WBH[k]||110)*WS*fsV(c.bz))):0};
 // ---------- 狀態 ----------
 let M=null;   // {hid,F:[{r,it,div,cv,stubX,landing}],cur,edit,sel,Z,scale,rev,own,pi}
@@ -138,7 +155,7 @@ function spName(h,kind,n){if(!on(h))return '';const R=M&&M.hid===h.id?M.F.map(F=
 function innCount(h){if(!on(h))return 0;let k=0;FIS(h).forEach(fi=>spaces({r:h.mh.r[fi]||[]}).forEach(sp=>{if(sp.u==='inn')k++}));return k}
 // ---------- 讀寫資料 ----------
 function load(h){const P=PEND[h.id],src=P?P:{mh:h.mh,mi0:h.mi0,mi1:h.mi1,mi2:h.mi2};['mi0','mi1','mi2'].forEach(f=>(src[f]||[]).forEach(t=>{if(t&&t.k)t.k=cvBase(t.k)}));const nF=Math.max(2,Math.min(3,(src.mh.r||[]).length));
-  return Array.from({length:nF},(_,fi)=>fi).map(fi=>{const cells=JSON.parse(JSON.stringify((src.mh.r||[])[fi]||[])).map(c=>{if(isBalC(c)&&/^bt_0\d$/.test(c.c||''))c.c='btp_'+c.c.slice(3);if(c.u==='study'){c.u='other';if(!c.n)c.n='書房'}return c}),raw=(src['mi'+fi]||[]).map(o=>Object.assign({},o,{cf:Array.isArray(o.cf)?o.cf.slice():undefined})),byId={};
+  return Array.from({length:nF},(_,fi)=>fi).map(fi=>{const cells=JSON.parse(JSON.stringify((src.mh.r||[])[fi]||[])).map(c=>{if(c.f===OLD_TILE)c.f=BLUE_TILE;if(isBalC(c)&&/^bt_0\d$/.test(c.c||''))c.c='btp_'+c.c.slice(3);if(c.u==='study'){c.u='other';if(!c.n)c.n='書房'}return c}),raw=(src['mi'+fi]||[]).map(o=>Object.assign({},o,{cf:Array.isArray(o.cf)?o.cf.slice():undefined})),byId={};
     raw.forEach(t=>{t.fl=fi;byId[t.i]=t;if(/^(gym|pool)_/.test(t.k)&&+t.s>1.5)t.s=1});   // v8.14：健身器材以前小到看不見，被放到最大的先回到原本大小
     raw.forEach(t=>{if(t.o&&byId[t.o]&&byId[t.o]!==t)t.o=byId[t.o];else delete t.o});return {r:cells,it:raw}})}
 function ser(t){const o={i:t.i,k:t.k,x:Math.round(t.x),y:Math.round(t.y)};if(t.o)o.o=t.o.i;['dx','dy','tr','s','z','tp','fp','v','fd','wt','ld','ph','nt','nc'].forEach(k=>{if(t[k]!=null&&t[k]!==''&&t[k]!==false&&!(k==='s'&&t[k]===1))o[k]=typeof t[k]==='number'?Math.round(t[k]*10)/10:t[k]});if(t.cf)o.cf=t.cf.slice(0,20);return o}
@@ -280,7 +297,7 @@ function build(){const old=$m('#mhv');if(old)old.remove();css();const v=document
   document.body.appendChild(v);return v}
 // ---------- 開／關 ----------
 function open(hid){const h=houseRaw(hid);if(!on(h))return;const same=M&&M.hid===hid&&$m('#mhv');
-  if(same)return refresh();if(M){M.pets?.forEach(tpEnd);glideStop()}const v=build(),F=load(h);M={hid,F,cur:0,edit:false,sel:null,Z:1,scale:1,rev:+h.mh.rev||0,st:+h.mh.st||+h.style||MH_STYLE0,own:(o=>{if(Array.isArray(o.c))o.c=o.c.map(k=>/^bt_0\d$/.test(k)?'btp_'+k.slice(3):k);return o})(JSON.parse(JSON.stringify(h.mh.own||{}))),pi:-1,pets:[],guests:[]};ownUsed();if(isFamily(hid)&&capInn())setTimeout(()=>{if(M&&M.hid===hid){menu();saveSoon(100)}},800);
+  if(same)return refresh();if(M){M.pets?.forEach(tpEnd);glideStop()}const v=build(),F=load(h);M={hid,F,cur:0,edit:false,sel:null,Z:1,scale:1,rev:+h.mh.rev||0,st:+h.mh.st||+h.style||MH_STYLE0,own:(o=>{if(Array.isArray(o.c))o.c=o.c.map(k=>/^bt_0\d$/.test(k)?'btp_'+k.slice(3):k);return mergeTileOwnership(o)})(JSON.parse(JSON.stringify((PEND[hid]||h).mh.own||{}))),pi:-1,pets:[],guests:[]};ownUsed();if(isFamily(hid)&&capInn())setTimeout(()=>{if(M&&M.hid===hid){menu();saveSoon(100)}},800);
   const world=$m('#mhworld');M.F.forEach((Fl,fi)=>{Fl.div=document.createElement('div');Fl.div.className='flr'+(fi===0?' on':'');Fl.cv=document.createElement('canvas');Fl.cv.height=H;Fl.bg=new Image();Fl.bg.alt='';Fl.bg.style.cssText='position:absolute;left:0;top:0;pointer-events:none';Fl.div.appendChild(Fl.bg);
     const n=document.createElement('div');n.className='nt';Fl.div.appendChild(n);world.appendChild(Fl.div)});
   M.F.forEach((Fl,fi)=>{fixLanding(fi);paint(fi).catch(e=>console.warn('paint',e));Fl.it.forEach(drawItem)});{const M0=M;setTimeout(()=>{if(M!==M0)return;M.F.forEach((Fl,fi)=>{if(!(Fl.bg.naturalWidth>0)&&!Fl.cv.parentNode)paint(fi).catch(()=>{})})},5000)}
@@ -1399,7 +1416,7 @@ function build3(k){if(!M||M.F.length>=3)return;if(M.edit){M.es=null;uReset();M.e
 async function add3(hid){const h=houseRaw(hid),g=DB.game;if(!on(h)||!isFamily(hid))return;const src=PEND[hid]||h;if((src.mh.r||[]).length>=3||(M&&M.hid===hid&&M.F.length>=3))return toast('你家已經有三樓了');
   if((g.coins||0)<MH_F3C)return toast(`金幣不夠，加蓋三樓要 🪙${MH_F3C}`);
   if(M&&M.hid===hid){if(unpaid().length)return toast('先回家把試擺的東西結帳或拿掉');g.coins-=MH_F3C;save();sfx&&sfx('coin');typeof updTix==='function'&&updTix();if(!(M.own.st||[]).includes('st_cream1'))(M.own.st=M.own.st||[]).push('st_cream1');build3('st_cream1');return 1}
-  const mh=JSON.parse(JSON.stringify(src.mh)),mi1=JSON.parse(JSON.stringify(src.mi1||[])),s1=(src.mi0||[]).find(t=>isStair(t.k)&&!t.ld&&!t.o),st=f3Stair({r:mh.r[1],it:mi1},'st_cream1',s1?s1.y:602);delete st.fl;mi1.push(st);mh.r.push([NEWC()]);mh.own=mh.own||{};if(!(mh.own.st||[]).includes('st_cream1'))(mh.own.st=mh.own.st||[]).push('st_cream1');
+  const mh=copyLayout(src.mh),mi1=JSON.parse(JSON.stringify(src.mi1||[])),s1=(src.mi0||[]).find(t=>isStair(t.k)&&!t.ld&&!t.o),st=f3Stair({r:mh.r[1],it:mi1},'st_cream1',s1?s1.y:602);delete st.fl;mi1.push(st);mh.r.push([NEWC()]);mh.own=mh.own||{};if(!(mh.own.st||[]).includes('st_cream1'))(mh.own.st=mh.own.st||[]).push('st_cream1');
   const mi2=[{i:nid(),k:'st_cream2',x:230,y:FY+70,ld:1}];g.coins-=MH_F3C;save();
   try{const r=await call('mhSave',Object.assign(cred(),{houseId:hid,rev:mh.rev,mh,mi0:src.mi0||[],mi1,mi2}));mh.rev=r.rev;delete PEND[hid];Object.assign(h,{mh,mi0:src.mi0||[],mi1,mi2});sfx&&sfx('coin');typeof updTix==='function'&&updTix();return 1}
   catch(e){g.coins+=MH_F3C;save();toast('沒蓋成：'+e.message);return 0}}
@@ -1573,16 +1590,25 @@ function npcHome(slot,wk){wk=wk==null?npcWk():wk;const T=NPC_TH[(wk+slot*3)%NPC_
 function npcLay(){M.F.forEach((F,fi)=>{try{tidyFloor(fi)}catch(e){console.warn('npcLay',e)}})}
 // v8.39：毛宅裝潢在外面也能買壁紙、護牆板、地板、天花板、樓梯（記進 mh.own，回家按「裝潢」才換得上；後端不用改）
 const SKD={w:()=>D.WALLS.filter(k=>decoPrice('w',k)),wb:()=>D.WALLS.map(k=>k+'b').filter(k=>!WBREP[k]&&decoPrice('wb',k)),f:()=>D.FLOORS.filter(k=>decoPrice('f',k)),c:()=>CEIL.filter(k=>decoPrice('c',k)),st:()=>D.STAIRS.filter(k=>decoPrice('st',k))};
-const ownSrc=hid=>{if(M&&M.hid===hid)return M.own||{};const h=houseRaw(hid),s=PEND[hid]||h;return (s&&s.mh&&s.mh.own)||{}};
-const ownHas=(o,kd,k)=>(o[kd]||[]).includes(k)||(kd==='wb'&&[...(o.wb||[]),...(o.w||[]).map(x=>x+'b')].some(x=>wbR(x)===wbR(k)));
+function styleOwned(hid,kd,k){
+  if(kd==='f')k=floorKey(k);
+  if(M&&M.hid===hid)return ownHas(M.own,kd,k);
+  const mh=(PEND[hid]||houseRaw(hid))?.mh;
+  if(ownHas(mh?.own||{},kd,k))return true;
+  // 早期存檔可能只有已鋪設的地板，沒有持有清單。與進屋的 ownUsed 一致。
+  return kd==='f'&&k===BLUE_TILE&&!!mh?.r?.some(row=>row.some(c=>floorKey(c.f)===BLUE_TILE));
+}
+const ownHas=(o,kd,k)=>(o[kd]||[]).includes(k)||
+  (kd==='f'&&k===BLUE_TILE&&(o.f||[]).includes(OLD_TILE))||
+  (kd==='wb'&&[...(o.wb||[]),...(o.w||[]).map(x=>x+'b')].some(x=>wbR(x)===wbR(k)));
 const sThumb=(kd,k)=>kd==='st'?`background:#f6ecdf url(${img(k)}) center/contain no-repeat`:thumb(kd,k);
-async function styleBuy(hid,kd,k){const g=DB.game,p=decoPrice(kd,k),h=houseRaw(hid);if(!on(h)||!isFamily(hid)){toast('升級成豪宅才能買');return 0}
-  if(ownHas(ownSrc(hid),kd,k)){toast('你家已經有這款了');return 0}if((g.coins||0)<p){toast(`金幣不夠，要 🪙${p}`);return 0}g.coins-=p;save();
+async function styleBuy(hid,kd,k){if(kd==='f'&&k===OLD_TILE)return 0;const g=DB.game,p=decoPrice(kd,k),h=houseRaw(hid);if(!on(h)||!isFamily(hid)){toast('升級成豪宅才能買');return 0}
+  if(styleOwned(hid,kd,k)){toast('你家已經有這款了');return 0}if((g.coins||0)<p){toast(`金幣不夠，要 🪙${p}`);return 0}g.coins-=p;save();
   if(M&&M.hid===hid){(M.own[kd]=M.own[kd]||[]).push(k);saveSoon(100);return 1}
-  const src=PEND[hid]||h,mh=JSON.parse(JSON.stringify(src.mh));mh.own=mh.own||{};(mh.own[kd]=mh.own[kd]||[]).push(k);
+  const src=PEND[hid]||h,mh=copyLayout(src.mh);mh.own=mh.own||{};(mh.own[kd]=mh.own[kd]||[]).push(k);
   try{const r=await call('mhSave',Object.assign(cred(),{houseId:hid,rev:mh.rev,mh,mi0:src.mi0||[],mi1:src.mi1||[],mi2:src.mi2||[]}));mh.rev=r.rev;delete PEND[hid];h.mh=mh;return 1}
   catch(e){g.coins+=p;save();toast('沒買成：'+e.message);return 0}}
-window.MH={cvBase,_M:()=>M,_chat:q=>gChatTry(q),_tap:t=>tapItem(t),LTS,styleList:kd=>(SKD[kd]||(()=>[]))(),styleThumb:sThumb,stylePrice:decoPrice,styleOwned:(hid,kd,k)=>ownHas(ownSrc(hid),kd,k),styleBuy,xtBg:()=>{if(!M)return null;for(const F of M.F){const t=F.it.find(q=>isXt(q.k));if(t&&F.bgUrl){const W=parseFloat(F.bg.style.width)||1;return {url:F.bgUrl,fx:t.x/W}}}return null},xmMenu:()=>{try{if(M)menu()}catch(e){}},npcEdit:()=>{if(!M||!M.npcR)return;M.npcEd=1;setEdit(true)},npcHome,npcWk,NPC_TH,SUB:MH_SUB,nbNotes,nbLay,nbBox,board:()=>{try{if(M&&M.F&&M.F[0])board()}catch(e){}},subKeys,add3,has3:h=>on(h)&&((PEND[h.id]||h).mh.r||[]).length>=3,F3C:MH_F3C,walkIn,pop:mhPop,snap,on,spName,sweepAnim,farmFx,open,close,refresh,keep,comfortN,innCount,upSheet,upMiss,downSheet,renewSheet,lookImg:mhLookImg,isLook:n=>+n>=MH_STYLE0&&+n<MH_STYLE0+MH_LOOK.length,LV:MH_LV,COST:MH_COST,get cur(){return M},price,nm,img,D,szOf,mountOf,ar};
+window.MH={cvBase,_M:()=>M,_chat:q=>gChatTry(q),_tap:t=>tapItem(t),LTS,styleList:kd=>(SKD[kd]||(()=>[]))(),styleThumb:sThumb,stylePrice:decoPrice,styleOwned,styleBuy,xtBg:()=>{if(!M)return null;for(const F of M.F){const t=F.it.find(q=>isXt(q.k));if(t&&F.bgUrl){const W=parseFloat(F.bg.style.width)||1;return {url:F.bgUrl,fx:t.x/W}}}return null},xmMenu:()=>{try{if(M)menu()}catch(e){}},npcEdit:()=>{if(!M||!M.npcR)return;M.npcEd=1;setEdit(true)},npcHome,npcWk,NPC_TH,SUB:MH_SUB,nbNotes,nbLay,nbBox,board:()=>{try{if(M&&M.F&&M.F[0])board()}catch(e){}},subKeys,add3,has3:h=>on(h)&&((PEND[h.id]||h).mh.r||[]).length>=3,F3C:MH_F3C,walkIn,pop:mhPop,snap,on,spName,sweepAnim,farmFx,open,close,refresh,keep,comfortN,innCount,upSheet,upMiss,downSheet,renewSheet,lookImg:mhLookImg,isLook:n=>+n>=MH_STYLE0&&+n<MH_STYLE0+MH_LOOK.length,LV:MH_LV,COST:MH_COST,get cur(){return M},price,nm,img,D,szOf,mountOf,ar};
 // 💰 v8.74 通膨改價（12/18 島主：直接改）：照東西在畫面上的大小（寬，100＝一格的 1/7.5）×分類算，平均約 4 倍、不會比原本便宜。
 // 小物 100～800、中型 150～4000、大型 600～15000；豪宅限定 ×1.3；鋼琴冰箱洗衣機爵士鼓 ≥2500、貓跳台 ≥3000、三角鋼琴 8000；遙控器梳子蠟燭馬克杯 ≤150。
 // 不改：零食種子肥料噴霧、聖誕掛飾、榮譽獎品、限定、配件、裝潢費、擴建、升級豪宅
