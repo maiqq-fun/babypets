@@ -53,7 +53,19 @@ const CSS=`#isle5v{position:absolute;inset:0;z-index:2500;background:#7cc6f0;tou
 #isle5v.p-night .i5sg{filter:brightness(.62)}
 #isle5v .i5pal .gr div.nm{aspect-ratio:auto;padding:10px 4px;font-size:13px;font-weight:700;color:#6b4a35;text-align:center}
 #isle5v .i5pal .gr.nmg{grid-template-columns:repeat(3,minmax(0,1fr))}
-#isle5v.pal .i5zm,#isle5v.pal .i5sel,#isle5v.pal .i5tool{display:none}`;
+#isle5v.pal .i5zm,#isle5v.pal .i5sel,#isle5v.pal .i5tool{display:none}
+#isle5v .i5fx{position:absolute;left:0;top:0;height:1774px;pointer-events:none;z-index:4000;overflow:hidden}
+#isle5v .i5fx .fm{position:absolute;left:0;animation:i5fly var(--d) linear infinite;animation-delay:var(--dl)}
+#isle5v .i5fx .fs{background-repeat:no-repeat;background-size:var(--n) 100%;animation:i5flap var(--f) steps(var(--k)) infinite}
+#isle5v .i5fx .bob{animation:i5bob 2.6s ease-in-out infinite alternate}
+#isle5v .i5fx .kt{position:absolute;transform-origin:50% 90%;animation:i5kite 3.4s ease-in-out infinite alternate}
+#isle5v .i5fx .bn{position:absolute;left:4%;top:58%;width:42%;height:30%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:23px;line-height:1;color:#a8553c;white-space:nowrap;transform:rotate(-3deg)}
+@keyframes i5fly{from{transform:translate(var(--x0),0)}to{transform:translate(var(--x1),var(--dy))}}
+@keyframes i5flap{from{background-position:0 0}to{background-position:var(--e) 0}}
+@keyframes i5bob{from{translate:0 -10px}to{translate:0 10px}}
+@keyframes i5kite{from{rotate:-7deg;translate:-12px 0}to{rotate:8deg;translate:14px -16px}}
+#isle5v.p-night .i5fx .ngt{display:none}
+#isle5v.p-night .i5fx{filter:brightness(.6)}`;
 const AR2={"d108":0.653,"d109":0.763,"d110":0.598,"d111":0.583,"d112":0.535,"d115":2.576,"d116":0.662,"d119":1.084,"p_00":1.027,"p_01":1.186,"p_02":0.974,"p_03":0.996,"p_04":0.775,"p_05":0.743,"p_06":0.729,"p_07":0.628,"p_08":0.787,"p_09":0.785,"p_10":0.428,"p_11":1.143,"p_12":1.064,"p_13":0.882,"p_14":0.839,"p_15":0.564,"r_00":1.037,"r_01":1.149,"r_02":0.957,"r_03":0.966,"r_04":1.162,"r_05":1.279,"r_06":1.189,"r_07":0.845,"r_08":0.736,"r_09":0.277,"r_10":0.872,"r_11":0.354,"r_12":0.795,"r_13":0.546,"r_14":0.206,"r_15":0.56};Object.assign(AR,AR2,{"k_00":1.103,"k_01":0.917,"k_02":0.89,"k_03":3.083,"k_04":0.803,"k_05":0.66,"k_06":0.76,"k_07":0.787,"k_08":1.029,"k_09":0.79,"k_10":0.69,"k_11":0.496,"k_12":1.052,"k_13":1.27,"k_14":1.056,"k_15":1.128,"k_16":0.61,"k_17":0.93,"k_18":0.707,"k_19":0.772,"k_20":0.881,"k_21":0.418,"k_22":0.455,"k_23":0.66,"k_24":0.74,"k_25":0.757,"k_26":0.757,"k_27":0.973,"k_28":0.87,"k_29":0.69,"k_30":0.627,"k_31":0.957,"k_32":0.927,"k_33":0.857,"k_34":0.553,"k_35":0.703,"k_36":0.61,"k_37":0.529,"k_38":0.818,"k_39":0.529,"k_40":0.822,"k_41":0.577,"k_set":0.752});
 // 裝飾預設位置（我先擺的）：[圖, x, y(底), 寬, 平的]；平的＝路、石頭、水池，畫在最下面
 const DB_=[['p_00',70,775,190],['p_01',330,755,150],['p_02',615,770,190],['p_03',860,790,170],['p_04',40,1010,120],['p_06',455,975,85],['p_05',790,1020,115],
@@ -110,7 +122,17 @@ function draw(){
   const lit=p==='night'||p==='sunset';V.className='i5 p-'+p+(ED?' ed':'');
   IT.forEach(o=>{const el=document.createElement("div"),W=o.w||HW[o.kind],src=A+o.img+(lit&&(o.kind==='h'||o.kind==='m')?'_l':'')+'.webp?v=2';o.el=el;o.src=src;el.className='i5i k'+o.kind+(o.mine?' mine':'')+(o.fl?' fl':'')+(SEL===o.id?' sel':'');
     el.innerHTML=`<img src="${src}" alt="" draggable="false">${o.name&&!o.label&&!o.sg?`<b>${esc(o.name)}</b>`:''}${o.hn?sgTxt(o,W):''}`;el.style.cssText=`left:${tx(o.t)+o.x}px;top:${o.y}px;width:${W}px;z-index:${zi(o,o.y)}`;wd.appendChild(el);if(typeof a3Load==='function')a3Load(src)});
-  bg(p)}
+  fx(wd);bg(p)}
+// 天上飛的：海鷗、藍鳥、拉布條的飛機、風箏（12/18 島主素材 fly.png，tools/isle5/cut_fly.py）
+const FXS={gull:[185,139,4,.55],blue:[143,111,4,.45],plane:[253,133,2,.18]};
+function fxSp(k,sc){const [w,h,n,f]=FXS[k];return `<div class="fs" style="width:${w*sc}px;height:${h*sc}px;background-image:url(${A}fx_${k}.webp);--n:${n*100}%;--e:${n/(n-1)*100}%;--k:${n};--f:${f}s"></div>`}
+function fx(wd){const TW=T.length*LW,d=document.createElement('div');d.className='i5fx';d.style.width=TW+'px';let h='';
+  const fly=(k,y,sc,sp,dl,dir,cls,inner)=>{const dur=(TW+800)/sp;h+=`<div class="fm ${cls||''}" style="top:${y}px;--x0:${dir>0?-400:TW+400}px;--x1:${dir>0?TW+400:-400}px;--dy:${(hh(k+y)%120)-60}px;--d:${dur.toFixed(0)}s;--dl:${(-dur*dl).toFixed(0)}s"><div class="bob" style="${dir<0?'transform:scaleX(-1)':''}">${inner||fxSp(k,sc)}</div></div>`};
+  fly('gull',420,.7,70,.1,1,'ngt');fly('gull',470,.56,62,.55,1,'ngt');fly('gull',380,.48,58,.8,-1,'ngt');
+  fly('blue',560,.55,48,.3,1,'ngt');fly('blue',590,.46,52,.35,1,'ngt');
+  fly('plane',330,1.15,55,.62,1,'',`<div style="position:relative">${fxSp('plane',1)}<i class="bn">毛很多島</i></div>`);
+  const ci=T.indexOf('C');if(ci>=0)h+=`<div class="kt ngt" style="left:${ci*LW+470}px;top:400px;width:200px;height:199px;"><div class="fs" style="width:200px;height:199px;background-image:url(${A}fx_kite.webp);--n:200%;--e:200%;--k:2;--f:.9s"></div></div>`;
+  d.innerHTML=h;wd.appendChild(d)}
 const BGC={day:['#90d2fe','#3fc9d2'],night:['#0f1632','#1d5288'],dawn:['#8fb4d8','#5abcd6'],sunset:['#5a629d','#518fcc']};
 function sgTxt(o,W){const h=IT.find(q=>q.id===o.hn);if(!h)return '';let [x0,y0,x1,y1]=SGN[o.img];if(o.fl)[x0,x1]=[1-x1,1-x0];const H=W*AR[o.img],bw=W*(x1-x0),bh=H*(y1-y0),n=String(h.name||'');
   const cw=s=>[...s].reduce((a,c)=>a+(/[\x00-\xff]/.test(c)?.6:1),0);let t=n,fs=Math.min(bh*.62,bw/Math.max(1,cw(n))*.96);
@@ -188,17 +210,43 @@ function bind(){const w=V.querySelector('.i5w');let drag=null,pts=new Map(),pin=
   w.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();setZ(Z*(e.deltaY<0?1.06:.94),e.clientX,e.clientY)}},{passive:false});
   V.querySelector('.i5zi').onclick=()=>setZ(Z*1.15);V.querySelector('.i5zo').onclick=()=>setZ(Z/1.15);
   V.querySelector('.i5x').onclick=()=>{close();try{localStorage.removeItem('mhd_i5on')}catch(e){}};
-  V.querySelector('.i5e').onclick=e=>{ED=!ED;e.currentTarget.textContent=ED?'擺好了':'佈置新小島';V.classList.toggle('ed',ED);V.querySelectorAll('.i5r,.i5a').forEach(b=>b.style.display=ED?'':'none');if(!ED){SEL=null;selShow();palClose();toast('位置記在這支手機了')}};
+  V.querySelector('.i5e').onclick=e=>{ED=!ED;e.currentTarget.textContent=ED?'擺好了':'佈置新小島';V.classList.toggle('ed',ED);V.querySelectorAll('.i5r,.i5a,.i5t').forEach(b=>b.style.display=ED?'':'none');V.querySelector('.i5u').style.display=ED&&localStorage.getItem('mhd_i5bak')?'':'none';if(!ED){SEL=null;selShow();palClose();toast('位置記在這支手機了')}};
+  V.querySelector('.i5t').onclick=()=>{SEL=null;const n=tidy();rebuild();V.querySelector('.i5u').style.display='';toast(`整理好了：立牌寫上門牌 ${n.sg} 個、收起太擠的花草 ${n.off} 個`)};
+  V.querySelector('.i5u').onclick=()=>{untidy();V.querySelector('.i5u').style.display='none'};
   V.querySelector('.i5a').onclick=()=>{SEL=null;selShow();addPal()};
   V.querySelector('.i5r').onclick=e=>{const b=e.currentTarget;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='再按一次確定（加的東西也會不見）';setTimeout(()=>{b.dataset.ok='';b.textContent='全部恢復'},2500);return}SV={};keep();SEL=null;build();draw();selShow();b.dataset.ok='';b.textContent='全部恢復';toast('恢復原本的樣子了')};
 }
+// 一鍵整理（12/18 島主）：①沒寫字的立牌→最近、還沒有立牌的那家 ②同一排的房子間距平均（上下高低不動）③花草太擠的收起來；立牌底下的花草不動。整理前的樣子存 mhd_i5bak 可以復原
+function tidy(){build();const bak=JSON.stringify(SV),G=o=>tx(o.t)+o.x,W=o=>o.w||HW[o.kind],mv=new Map(),N={sg:0,off:0};
+  const B=IT.filter(o=>/^[hmsg]$/.test(o.kind)),D=IT.filter(o=>o.kind==='d'),SG=D.filter(o=>SGN[o.img]),HS=B.filter(o=>o.kind==='h'||o.kind==='m');
+  const pr=[];SG.filter(s=>!s.hn).forEach(s=>HS.filter(h=>!h.sg).forEach(h=>{const dd=Math.abs(G(h)-G(s))+Math.abs(h.y-s.y)*1.5;if(dd<420)pr.push([dd,s,h])}));
+  pr.sort((a,b)=>a[0]-b[0]).forEach(([dd,s,h])=>{if(s.hn||h.sg)return;s.hn=h.id;h.sg=s.id;SV[s.id]=Object.assign(SV[s.id]||{},{hn:h.id});N.sg++});
+  const own=new Map(),near=(a,b,r,up,dn)=>Math.abs(G(a)-G(b))<r&&a.y-b.y>-up&&a.y-b.y<dn;
+  SG.forEach(s=>{const h=s.hn&&HS.find(q=>q.id===s.hn);if(h)own.set(s,h)});
+  D.forEach(d=>{if(own.has(d))return;const s=SG.find(s=>own.has(s)&&s!==d&&near(d,s,70,40,70));if(s){own.set(d,own.get(s));d.us=1;return}
+    const h=B.filter(h=>near(d,h,W(h)/2+30,40,90)).sort((a,b)=>Math.abs(G(a)-G(d))-Math.abs(G(b)-G(d)))[0];if(h)own.set(d,h)});
+  const ys=B.slice().sort((a,b)=>a.y-b.y),rows=[];ys.forEach(o=>{const r=rows[rows.length-1];if(r&&o.y-r[r.length-1].y<110)r.push(o);else rows.push([o])});
+  rows.forEach(r=>{r.sort((a,b)=>G(a)-G(b));const seg=[[r[0]]];for(let i=1;i<r.length;i++){const a=r[i-1],b=r[i];if(G(b)-G(a)>(W(a)+W(b))/2+320)seg.push([b]);else seg[seg.length-1].push(b)}
+    seg.forEach(s=>{if(s.length<2)return;const X=s.map(G),n=s.length;
+      for(let i=1;i<n-1;i++)X[i]=X[0]+(X[n-1]-X[0])*i/(n-1);
+      for(let i=1;i<n;i++){const m=(W(s[i-1])+W(s[i]))/2*.92;if(X[i]-X[i-1]<m)X[i]=X[i-1]+m}
+      s.forEach((o,i)=>{const dx=Math.round(X[i]-G(o));if(Math.abs(dx)>2)mv.set(o,dx)})})});
+  const TW=T.length*LW,put=(o,X)=>{X=Math.max(20,Math.min(TW-20,X));const i=Math.max(0,Math.min(T.length-1,Math.floor(X/LW)));o.t=T[i];o.x=Math.round(X-i*LW)};
+  B.forEach(o=>{const dx=mv.get(o);if(!dx)return;D.forEach(d=>{if(own.get(d)===o)put(d,G(d)+dx)});put(o,G(o)+dx)});
+  const P=D.filter(d=>/^p_/.test(d.img)&&!d.us&&!d.flat),gone=new Set(),dist=(a,b)=>Math.hypot(G(a)-G(b),(a.y-b.y)*1.4);
+  P.forEach(a=>{if(gone.has(a))return;P.forEach(b=>{if(a===b||gone.has(b)||gone.has(a))return;if(dist(a,b)<55)gone.add(W(a)<W(b)?a:b)})});
+  for(let k=0;k<200;k++){const L=P.filter(p=>!gone.has(p)).map(p=>[p,P.filter(q=>q!==p&&!gone.has(q)&&dist(p,q)<160).length]).sort((a,b)=>b[1]-a[1]);if(!L.length||L[0][1]<4)break;gone.add(L[0][0])}
+  P.forEach(p=>{if(gone.has(p))return;const h=HS.find(h=>Math.abs(G(p)-G(h))<W(h)*.28&&p.y-h.y>0&&p.y-h.y<110&&W(p)*AR[p.img]>W(h)*AR[h.img]*.45);if(h)put(p,G(h)+(G(p)<G(h)?-1:1)*W(h)*.45)});
+  IT.forEach(o=>{if(o.kind==='d'&&gone.has(o)){save(o,{off:1});N.off++}else if(mv.has(o)||(o.kind==='d'&&own.has(o)&&mv.has(own.get(o)))||P.includes(o))save(o)});
+  try{localStorage.setItem('mhd_i5bak',bak)}catch(e){}keep();return N}
+function untidy(){const b=localStorage.getItem('mhd_i5bak');if(!b)return toast('沒有整理前的紀錄');SV=JSON.parse(b)||{};keep();localStorage.removeItem('mhd_i5bak');rebuild();toast('回到整理前的樣子了')}
 function open(){load();if(!document.getElementById('i5css')){const st=document.createElement('style');st.id='i5css';st.textContent=CSS;document.head.appendChild(st)}V&&V.remove();V=document.createElement('div');V.id='isle5v';
   V.innerHTML=`<div class="i5w"><div class="i5z"></div><div class="i5d"></div></div>
   <div class="i5zm"><button class="i5zi">＋</button><button class="i5zo">－</button></div>
-  <div class="i5tool"><button class="i5x">看舊小島</button><button class="i5e">佈置新小島</button><button class="i5a" style="display:none">＋加東西</button><button class="i5r" style="display:none">全部恢復</button></div><div class="i5sel"></div><div class="i5pal"></div>`;
-  (document.getElementById('island')||document.body).appendChild(V);try{localStorage.setItem('mhd_i5on','1')}catch(e){}ED=false;SEL=null;PER=null;Z=1;build();draw();bind();setZ(1);
-  const me=IT.find(o=>o.mine),w=V.querySelector('.i5w');w.scrollLeft=me?(tx(me.t)+me.x)*sc()-VW()/2:(tx('s')+LW/2)*sc()-VW()/2}
+  <div class="i5tool"><button class="i5x">看舊小島</button><button class="i5e">佈置新小島</button><button class="i5a" style="display:none">＋加東西</button><button class="i5t" style="display:none">一鍵整理</button><button class="i5u" style="display:none">復原整理前</button><button class="i5r" style="display:none">全部恢復</button></div><div class="i5sel"></div><div class="i5pal"></div>`;
+  (document.getElementById('island')||document.body).appendChild(V);try{localStorage.setItem('mhd_i5on','1')}catch(e){}ED=false;SEL=null;PER=null;Z=1;let TD=null;if(localStorage.getItem('mhd_i5td')!=='1'&&localStorage.getItem(KEY)){TD=tidy();localStorage.setItem('mhd_i5td','1')}build();draw();bind();setZ(1);
+  const me=IT.find(o=>o.mine),w=V.querySelector('.i5w');w.scrollLeft=me?(tx(me.t)+me.x)*sc()-VW()/2:(tx('s')+LW/2)*sc()-VW()/2;if(TD)setTimeout(()=>toast(`新小島幫你整理好了（立牌門牌 ${TD.sg} 個、收起花草 ${TD.off} 個）；不喜歡：佈置新小島 →「復原整理前」`),800)}
 function close(){if(V){V.remove();V=null}}
 function redraw(){if(!V||!V.isConnected)return;const w=V.querySelector('.i5w'),sl=w.scrollLeft,st=w.scrollTop;if(!ED){build();draw();lay()}w.scrollLeft=sl;w.scrollTop=st}
-window.I5={open,close,redraw,on:()=>!!(V&&V.isConnected)};
+window.I5={open,close,redraw,on:()=>!!(V&&V.isConnected),_z:z=>setZ(z),_s:()=>sc()};
 })();
