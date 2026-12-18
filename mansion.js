@@ -113,7 +113,7 @@ SOFA2.forEach(k=>{const it=ITEMS[k];if(it)it.img=(it.img||'assets/item_'+k+'.web
 const TBL2=new Set(['os_pine_b','os_maple_b','os_milk_a','os_milk_b','os_bench_a','os_bench_b','os_noren_a','os_step_a','os_sign_a','os_sign_b','os_tbl_1','os_tbl_2','os_tbl_3','os_scr_1','os_scr_2','os_scr_3','os_sau_1','os_sau_2','os_sau_3','wn_x21','wn_x23','wn_x24','wn_x25','wn_x26','wn_x27','wn_x28','wn_x29','wn_x30','wn_x31','wn_x32','wn_x33','wn_x34','wn_x35','wn_x36','wn_x37','wn_x38','wn_x39','wn_x40','wn_x22','bt_01','bt_02','bt_03','bt_04','bt_05','bt_06','bt_07','bt_08','bt_09','bt_10','bt_11','bt_12','bt_13','bt_14','bt_15','bt_16','bt_18','bt_17','bf_08','bf_06','bp_06','ls_01','ls_02','ls_03','ls_04','ls_05','ls_06','ls_07','ls_08','ls_09','ls_10','ls_11','ls_12','ls_13','ls_14','ls_15','ls_18','bd_03','bd_04','bd_11','bd_12','bd_13','bd_14','bd_15','bd_16','bd_17','bd_18','bf_03','bp_03','mp_03','dk_04','cc_04','bd_01','bd_02','bd_05','bd_06','bd_07','ba_13','ba_14','ba_15','ba_16','sr_02','sr_01','sr_03','sr_04','sr_05','sr_06','sr_07','sr_08','sr_09','tb_06','cbn_01','cbn_02','cbn_03','cbn_04','cbn_05','cbn_06','cbn_07','cbn_08','cbn_09','in_06','in_07','ub_01','uc_01','lp_09','lp_10','lp_11','lp_12','lp_13','lp_14','lp_15','lp_16','lp_17','lp_18','rt_07','rt_09','ls_22','ls_23','ls_24','lamp_floor','lamp_mush','lamp_star','tlt_01','tlt_02','tlt_03','tlt_04','tlt_05','tlt_06','tlt_07','tlt_08','tlt_09','in_03','clk_01','clk_02','clk_03','clk_04','clk_05','clk_06','clk_07','clk_08','clk_09','clk_10','clk_11','clk_12','clk_13','clk_14','clk_15','clk_17','clk_18','nb_35','wd_01','wd_02','wd_03','wd_04','pend_11','sc2_25','sc2_26','sc2_27','sc2_28','sc2_29','sc2_30','sc2_31','sc2_32','sc2_33','sc2_34','sc2_35','sc2_36','sconce_cap','sconce_flower','sconce_paw','sc2_37','sc2_38','pend_02','pend_03','pend_04','pend_05','pend_06','pend_07','pend_08','pend_09','pend_10','pend_12','pend_13','pend_14','pend_15','pend_16','pend_17','pend_18','pend_19','pend_20','pend_wa1','pend_wa2','wdx_17','wdx_18','wdx_19','wdx_20','wdx_21','wdx_22','wdx_23','wdx_24','wdx_25','wdx_26','wdx_27','wdx_28','wdx_29','wdx_30','wdx_31','wdx_32','wdx_33','wdx_34','wdx_35','wdx_36','wdx_37','wdx_38','wdx_39','wdx_40','wdx_41','wdx_42','wdx_43','wdx_44','wdx_45','wdx_46','wdx_47','wdx_48','wdx_49','wdx_50','wdx_51','wdx_52','wdx_53','wdx_54','wdx_55','wdx_56','wdx_57','wdx_58','wdx_59','wdx_60','wdx_61','wdx_62','wdx_63','wdx_64','wdx_65','wdx_66','wdx_67','wdx_68','wdx_69','wdx_70','wdx_71','wdx_72','wdx_73','wdx_74','wdx_75','wdx_76','wdx_77','wdx_78','wdx_79','wdx_80','wdx_81','wdx_82','wdx_83','ps_04','ps_05','dk_08','ps_06','tlt_01','tlt_02','tlt_04','ba_23','ls_14','ls_17','pf_12','clk_16','pt_05','pt_06','pt_07','pt_08','pt_09','rt_08','ba_06','ba_07','ba_08','ba_09','ba_10','ba_19','ba_20','ba_21','ba_22','ls_21','ls_25','bf_08','rt_12','rt_11','mp_09','lp_01','lp_02','lp_03','lp_04','lp_05','lp_06','lp_07','lp_08','rug_32','rug_16','rug_33','rug_10','rug_13','rug_07','rug_18','rug_31','rug_01','rug_24','rug_25','rug_29','rug_19','rug_02','rug_23','rug_05','rug_03','rug_11','rug_08','rug_06','rug_28','rug_35','rug_34','rug_30','rug_15','rug_12','rug_26','rug_21','rug_14','rug_17','rug_22','fc_08','fm_08','fr_08','mp_04','fc_01','fm_01','fr_01','fc_03','fm_03','fr_03','fc_04','fm_04','fr_04','fc_05','fm_05','fr_05','fc_07','fm_07','fr_07','bp_08','mp_02','bf_06','bp_06','mp_08','bn_06','dn_01','dn_02','dn_03','dn_04','dn_05','dn_06','rt_04','ba_01','ba_02','ba_03','ba_04','ba_05','ba_24','dn_07','dn_08','gd_01','gd_02','pbd_01','pbd_02','pbd_03','pbd_04','pbd_05','pbd_06','pbd_07','pbd_08','pbd_09','ba_17','ba_18']);   // v7.13～v7.18 島主重新做的桌椅、睡窩：島主重新做的桌椅（tools/tbl2、tbl3 cut.py），換圖不換檔名＝加版本號
 TBL2.forEach(k=>{const it=ITEMS[k];if(it)it.img=(it.img||'assets/item_'+k+'.webp').split('?')[0]+'?v=12'});
 const TBL3=new Set(['ap_04','ap_05','in_04','fan_01','fan_02','fan_04','fan_05','ba_12','os_stool_b','os_towel_b','os_tea_a','os_tea_b']);TBL3.forEach(k=>{const it=ITEMS[k];if(it)it.img=(it.img||'assets/item_'+k+'.webp').split('?')[0]+'?v=13'});   // v7.57：換過兩次的圖，用新版號（v7.55 那版有人已經存在手機裡）
-function img(k){k=dR(k);if(D.AR[k])return A+k+'.webp'+(WBHD.has(k)?'?v=11':FV9.has(k)?'?v=9':TBL3.has(k)?'?v=13':TBL2.has(k)?'?v=12':SOFA2.has(k)?'?v=11':/^pf_\d+(_h)?$/.test(k)?'?v=9':/^(f2_56|f2_30|btp_0[56])$/.test(k)?'?v=8':/^w3_\d+$/.test(k)?'?v=7':GFX.has(k)?'?v=6':/^(w3_\d+b?|f2_\d+)$/.test(k)?'?v=5':/^w3_(22|23|33)$/.test(k)?'?v=4':/^w3_\d+b?$/.test(k)?'?v=3':k==='fr_09'?'?v=2':/^bt_0[1-4]$/.test(k)?'?v=5':'');if(isWfr(k)||isWcb(k))return `assets/${k}.webp`;if(isXt(k))return 'assets/xt_tree.webp';if(isCab(k))return showCabImg(cabId(k));if(isWsh(k))return `assets/wsh_${wshId(k)}.webp`;return itemSrc(k)}
+function img(k){k=dR(k);if(D.AR[k])return A+k+'.webp'+(k==='w3_03b'?'?v=900':WBHD.has(k)?'?v=11':FV9.has(k)?'?v=9':TBL3.has(k)?'?v=13':TBL2.has(k)?'?v=12':SOFA2.has(k)?'?v=11':/^pf_\d+(_h)?$/.test(k)?'?v=9':/^(f2_56|f2_30|btp_0[56])$/.test(k)?'?v=8':/^w3_\d+$/.test(k)?'?v=7':GFX.has(k)?'?v=6':/^(w3_\d+b?|f2_\d+)$/.test(k)?'?v=5':/^w3_(22|23|33)$/.test(k)?'?v=4':/^w3_\d+b?$/.test(k)?'?v=3':k==='fr_09'?'?v=2':/^bt_0[1-4]$/.test(k)?'?v=5':'');if(isWfr(k)||isWcb(k))return `assets/${k}.webp`;if(isXt(k))return 'assets/xt_tree.webp';if(isCab(k))return showCabImg(cabId(k));if(isWsh(k))return `assets/wsh_${wshId(k)}.webp`;return itemSrc(k)}
 function ar(k){if(isCam(k))return 185/240;if(isXt(k))return 1/XT_AR;if(isNeon(k))return NEONAR;if(isWfr(k))return (WFR[k.slice(4)]||{}).a||.8;if(isWcb(k))return (WCB[k.slice(4)]||{}).a||1;if(isBowl(k)){const n=k.split('_')[1];return D.AR['bw_'+n+'e']||1}if(D.AR[k])return D.AR[k];if(isCab(k))return (SHOW_CABS[cabId(k)]||{}).a||.8;if(isWsh(k))return (WSH[wshId(k)]||{}).a||3.5;return NAT[k]||1}
 function nm(k){if(NAME[k])return NAME[k];if(isCab(k))return (SHOW_CABS[cabId(k)]||{}).n||'展示櫃';if(isWsh(k))return (WSH[wshId(k)]||{}).n||'層板';return (ITEMS[k]||{}).name||'東西'}
 function szOf(k){if(isXt(k)){const h=M&&houseRaw(M.hid);return 330*((h&&h.xt&&+h.xt.s)||1.15)}if(isNeon(k))return 260;if(isCam(k))return 120;if(isWfr(k))return 150;if(isWcb(k))return 240;if(SZ[k])return SZ[k]*(OLDT(k)?.72:1);if(isCab(k))return 175;if(isWsh(k))return 230;const it=ITEMS[k]||{};return 80*(+it.sz||1)}
@@ -385,7 +385,7 @@ function ceil3d(g,gt,im,k,x0,ww,vc,sa,sb){const c=ceilCol(k,im),S=(m,a)=>{const 
     g.lineWidth=1.5;g.strokeStyle=S(.62,.6);g.beginPath();g.moveTo(L1,y1);g.lineTo(R1,y1);g.moveTo(L0,y0);g.lineTo(R0,y0);g.stroke()}
   g.fillStyle=S(.74,.7);g.fillRect(x0,n-11,ww,2);gr=g.createLinearGradient(0,n-9,0,n);gr.addColorStop(0,S(1.3));gr.addColorStop(1,S(1.02));g.fillStyle=gr;g.fillRect(x0,n-9,ww,9);
   gr=gt.createLinearGradient(0,0,0,EXH);gr.addColorStop(0,S(.78));gr.addColorStop(1,S(.86));gt.fillStyle=gr;gt.fillRect(x0,0,ww,EXH)}
-async function paint(fi){const F=M.F[fi],cv=F.cv,g=cv.getContext('2d'),Wd=W(F),SPS=spaces(F),miss0=TEXMISS,pid=F.pid=(F.pid||0)+1;if(cv.width!==Wd)cv.width=Wd;if(cv.height!==H)cv.height=H;cv.style.width=Wd+'px';cv.style.height=H+'px';g.fillStyle='#e9d6bd';g.fillRect(0,0,Wd,H);   // v6.11：先鋪底色（圖沒載到也不會黑一片）
+async function paint(fi,preview){const F=preview||M.F[fi],cv=F.cv,g=cv.getContext('2d'),Wd=W(F),SPS=spaces(F),miss0=TEXMISS,pid=F.pid=(F.pid||0)+1;if(cv.width!==Wd)cv.width=Wd;if(cv.height!==H)cv.height=H;cv.style.width=Wd+'px';cv.style.height=H+'px';g.fillStyle='#e9d6bd';g.fillRect(0,0,Wd,H);   // v6.11：先鋪底色（圖沒載到也不會黑一片）
   const XT=document.createElement('canvas'),XB=document.createElement('canvas');XT.width=XB.width=Wd;XT.height=XB.height=EXH;const gt=XT.getContext('2d'),gb=XB.getContext('2d');   // 縮小時天花板往上、地板往下接著鋪（同一個花樣）
   for(let i=0;i<F.r.length;i++){const z=F.r[i],x0=i*RW,x1=x0+RW,ww=RW,sp=SPS.find(q=>i>=q.a&&i<=q.b),vc=(sp.a+sp.b+1)*RW/2,fk=fScale(F,sp,z.f||DEF.f);g.save();g.beginPath();g.rect(x0,0,ww,H);g.clip();
     const strip=(im,y0,y1,front,back,flip,kx,ks)=>{if(!im)return;const kk=.6*(ks||1),oh=Math.round(im.height*kk),KX=kx==null?.3:kx,kmin=1-KX,a1=vc+(x0-vc)/kmin,a2=vc+(x1-vc)/kmin,sL=Math.floor(Math.min(x0,a1,a2))-4,sR=Math.ceil(Math.max(x1,a1,a2))+4,off=document.createElement('canvas');off.width=sR-sL;off.height=oh;const og=off.getContext('2d'),pt=og.createPattern(im,'repeat'),tw=im.width*kk;pt.setTransform(new DOMMatrix([kk,0,0,kk,-(((sL%tw)+tw)%tw),0]));og.fillStyle=pt;og.fillRect(0,0,off.width,oh);
@@ -403,6 +403,7 @@ async function paint(fi){const F=M.F[fi],cv=F.cv,g=cv.getContext('2d'),Wd=W(F),S
       let gb2=g.createLinearGradient(0,FY,0,H);gb2.addColorStop(0,'rgba(80,40,10,.22)');gb2.addColorStop(.25,'rgba(80,40,10,0)');gb2.addColorStop(1,'rgba(255,240,220,.12)');g.fillStyle=gb2;g.fillRect(x0,FY,ww,H-FY);
       g.restore();continue}
     const wk=z.w||DEF.w,W3=wk.startsWith('w3_'),bk=wbOf(z),[tw,tf,tc,tb]=await Promise.all([tex(wk),tex(z.f||DEF.f),tex(z.c||DEF.c),bk?tex(bk):null]);
+    if(preview&&(!tw||!tf||!tc||(bk&&!tb)))throw Error('texture');
     // 壁紙、護牆板分開：護牆板照原尺寸貼在牆的最下面，壁紙從天花板往下鋪到護牆板（壁紙不夠高就整張等比放大，不上下重複）
     {const wz=spSz(F,sp,'wz'),bz=spSz(F,sp,'bz'),bH=tb?(D.WBH[dR(bk)]||tb.height)*WS*bz:0,bs=tb?bH/tb.height:1,yb=FY+2-Math.round(bH);if(tw){if(W3){const pw=g.createPattern(wpTile(wk,tw,wz),'repeat-x');pw.setTransform(new DOMMatrix([WS*wz,0,0,WS*wz,0,CH]));g.fillStyle=pw;g.fillRect(x0,CH,ww,yb-CH+1)}else{const k=.55*wz,pw=g.createPattern(tw,'repeat');pw.setTransform(new DOMMatrix([k,0,0,k,0,CH]));g.fillStyle=pw;g.fillRect(x0,CH,ww,yb-CH+1)}}
       if(tb){const pb=g.createPattern(tb,'repeat-x');pb.setTransform(new DOMMatrix([bs,0,0,bs,0,yb]));g.fillStyle=pb;g.fillRect(x0,yb,ww,FY+2-yb)}}
@@ -411,6 +412,7 @@ async function paint(fi){const F=M.F[fi],cv=F.cv,g=cv.getContext('2d'),Wd=W(F),S
     gr=g.createLinearGradient(0,0,0,CH);gr.addColorStop(0,'rgba(90,50,20,.18)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(x0,0,ww,CH);g.fillStyle='rgba(90,50,20,.18)';g.fillRect(x0,CH-2,ww,3);
     gr=g.createLinearGradient(0,FY,0,H);gr.addColorStop(0,'rgba(80,40,10,.22)');gr.addColorStop(.25,'rgba(80,40,10,0)');gr.addColorStop(1,'rgba(255,240,220,.12)');g.fillStyle=gr;g.fillRect(x0,FY,ww,H-FY);g.fillStyle='rgba(80,40,10,.25)';g.fillRect(x0,FY,ww,4);
     g.restore()}
+  if(preview){XT.width=XB.width=0;return}
   try{gt.fillStyle='rgba(90,50,20,.18)';gt.fillRect(0,0,Wd,EXH);gb.fillStyle='rgba(255,240,220,.12)';gb.fillRect(0,0,Wd,EXH);[['xt',XT],['xb',XB]].forEach(([c,X])=>{let d=F[c];if(!d){d=F[c]=document.createElement('div');d.style.cssText='position:absolute;left:0;pointer-events:none;background-repeat:no-repeat;background-position:left '+(c==='xb'?'top;top:'+H+'px':'bottom');F.div.insertBefore(d,F.div.firstChild)}d.style.width=Wd+'px';d.style.backgroundSize=Wd+'px '+EXH+'px';d.style.backgroundImage=`url(${X.toDataURL('image/jpeg',.88)})`;X.width=X.height=0});extH()}catch(e){}
   const showCv=()=>{if(!cv.parentNode){cv.style.cssText+=';position:absolute;left:0;top:0;pointer-events:none';F.div.insertBefore(cv,F.div.firstChild)}F.bg.style.display='none'};try{cv.toBlob(b=>{if(!b)return showCv();const u=URL.createObjectURL(b);if(F.bgUrl)URL.revokeObjectURL(F.bgUrl);F.bgUrl=u;F.bg.onerror=showCv;F.bg.onload=()=>{F.bg.style.display='';if(cv.parentNode)cv.remove();if(F.pid===pid){cv.width=cv.height=0}};F.bg.src=u;F.bg.style.width=Wd+'px';F.bg.style.height=H+'px'},'image/jpeg',.92)}catch(e){showCv()}   // 畫好的牆地板變成一張圖（比一直重畫大畫布省電）
   if(TEXMISS>miss0&&(F.rt=(F.rt||0)+1)<=3)setTimeout(()=>{if(M&&M.F[fi]===F)paint(fi)},4000);   // v6.11：有圖沒載到，等一下自動重畫
@@ -820,7 +822,7 @@ function roomSheet(fi,i,keep){if(!famM())return;if(M.edit)setEdit(false);if(M.ed
   else if(RTAB==='nm')h=`<div class="field"><input id="mhNm" maxlength="12" placeholder="${esc(TN[sp.u]||'')}" value="${esc(F.r[sp.a].n||'')}"></div><div class="mnote">空白＝用預設名字</div>`;
   else if(RTAB==='bg')h=`<div class="hs">${D.FBG.map(([k,n])=>`<button data-k="${k}" class="${(r.bg||DEF.bg)===k?'on':''}" style="background-image:url(${img(k)})"><span class="nm">${n}</span>${tag('bg',k)}</button>`).join('')}</div>`;
   else if(RTAB==='pl')h=`<div class="hs pl">${D.PLS.map(k=>`<button data-k="${k}" class="${(r.pl||DEF.pl)===k?'on':''}" style="background-image:url(${img(k)})">${tag('pl',k)}</button>`).join('')}</div>`;
-  else{const L=bal&&RTAB!=='f'?(RTAB==='w'?BVS:RTAB==='wb'?BRS:BTS):RTAB==='w'?D.WALLS:RTAB==='wb'?[''].concat(D.WALLS.map(k=>k+'b').filter(k=>!WBREP[k])):RTAB==='f'?D.FLOORS:CEIL,cur=RTAB==='wb'?wbOf(r):(r[RTAB]||DEF[RTAB]);h=ubar+fsr+`<div class="hs${RTAB==='wb'?' wbs':''}">${L.map(k=>`<button data-k="${k}" class="${(RTAB==='wb'?wbR(cur):cur)===k?'on':''}" style="${thumb(RTAB,k)}">${k==='btp_00'?'<span class="nm">不要（看得到天空）</span>':BVN[k]?`<span class="nm">${BVN[k]}</span>`:k?'':'<span class="nm">不要護牆板</span>'}${tag(RTAB,k)}</button>`).join('')}</div>`}
+  else{const L=bal&&RTAB!=='f'?(RTAB==='w'?BVS:RTAB==='wb'?BRS:BTS):RTAB==='w'?D.WALLS:RTAB==='wb'?[''].concat(panelKeys()):RTAB==='f'?D.FLOORS:CEIL,cur=RTAB==='wb'?wbOf(r):(r[RTAB]||DEF[RTAB]);h=ubar+fsr+`<div class="hs${RTAB==='wb'?' wbs':''}">${L.map(k=>`<button data-k="${k}" class="${(RTAB==='wb'?wbR(cur):cur)===k?'on':''}" style="${thumb(RTAB,k)}">${k==='btp_00'?'<span class="nm">不要（看得到天空）</span>':BVN[k]?`<span class="nm">${BVN[k]}</span>`:k?'':'<span class="nm">不要護牆板</span>'}${tag(RTAB,k)}</button>`).join('')}</div>`}
   const sx=keep&&$m('#mhSB .hs')?$m('#mhSB .hs').scrollLeft:0;$m('#mhSB').innerHTML=(ubar||RTAB==='rm'||RTAB==='plan'||RTAB==='ty'||RTAB==='nm'?'':'<div class="mnote" style="margin:0 0 6px">'+(bal?'也可以直接點風景、欄杆、地板、上面的頂部；':'也可以直接點房間的牆、地板、天花板；')+'換新款式要付錢的，按「完成」再一起結帳</div>')+h;if($m('#mhSB .hs'))$m('#mhSB .hs').scrollLeft=sx;
   $m('#mhSB').querySelectorAll('.hs button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;$m('#mhSB').querySelectorAll('.hs button').forEach(x=>x.classList.toggle('on',x===b));if(RTAB==='w'&&r.wb==null)r.wb=wbOf(r);r[RTAB]=k;if(RTAB==='pl'){farmPl().forEach((_,j)=>{const P=plPl();delete P[j]})}paint(fi);partHL();const ic=$m(`#mhTabs [data-t=${RTAB}] .ic`);if(ic)ic.style.backgroundImage=k?`url(${img(k)})`:''});
   $m('#mhSB').querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{const v=+b.dataset.fs,f=SZK[RTAB];for(let k=sp.a;k<=sp.b;k++){if(v===1)delete F.r[k][f];else F.r[k][f]=v}$m('#mhSB').querySelectorAll('[data-fs]').forEach(x=>x.classList.toggle('on',x===b));paint(fi)});   // v8.55：地板花紋大小（整個空間一起，打通的透視照樣接得起來）
@@ -1690,7 +1692,15 @@ function npcHome(slot,wk){wk=wk==null?npcWk():wk;const T=NPC_TH[(wk+slot*3)%NPC_
   return {th:T.n,mh:{st:0,rev:1,r,own:{},inn:{}},mi0:mi[0],mi1:mi[1]}}
 function npcLay(){M.F.forEach((F,fi)=>{try{tidyFloor(fi)}catch(e){console.warn('npcLay',e)}})}
 // v8.39：毛宅裝潢在外面也能買壁紙、護牆板、地板、天花板、樓梯（記進 mh.own，回家按「裝潢」才換得上；後端不用改）
-const SKD={w:()=>D.WALLS.filter(k=>decoPrice('w',k)),wb:()=>D.WALLS.map(k=>k+'b').filter(k=>!WBREP[k]&&decoPrice('wb',k)),f:()=>D.FLOORS.filter(k=>decoPrice('f',k)),c:()=>CEIL.filter(k=>decoPrice('c',k)),st:()=>D.STAIRS.filter(k=>decoPrice('st',k))};
+const panels=D.WALLS.map(k=>k+'b').filter(k=>!WBREP[k]);
+const panelKeys=()=>panels;
+for(let n=1;n<=20;n++){const k='wp20_'+String(n).padStart(2,'0');D.AR[k]=1;D.WALLS.push(k)}
+// 保留 w3_03b 的持有紀錄，新增的護牆板不與壁紙綁定。
+[[854,132],[895,132],[900,133],[844,133],[900,120],[900,120],[778,117],[843,117],[918,112],[920,112]].forEach(([w,h],i)=>{
+  const k=i?'panel_'+(i+1):'w3_03b';
+  D.AR[k]=w/h;D.WBH[k]=119;if(i)panels.push(k)
+});
+const SKD={w:()=>D.WALLS.filter(k=>decoPrice('w',k)),wb:()=>panelKeys().filter(k=>decoPrice('wb',k)),f:()=>D.FLOORS.filter(k=>decoPrice('f',k)),c:()=>CEIL.filter(k=>decoPrice('c',k)),st:()=>D.STAIRS.filter(k=>decoPrice('st',k))};
 function styleOwned(hid,kd,k){
   if(kd==='f')k=floorKey(k);
   if(M&&M.hid===hid)return ownHas(M.own,kd,k);
@@ -1709,7 +1719,139 @@ async function styleBuy(hid,kd,k){if(kd==='f'&&k===OLD_TILE)return 0;const g=DB.
   const src=PEND[hid]||h,mh=copyLayout(src.mh);mh.own=mh.own||{};(mh.own[kd]=mh.own[kd]||[]).push(k);
   try{const r=await call('mhSave',Object.assign(cred(),{houseId:hid,rev:mh.rev,mh,mi0:src.mi0||[],mi1:src.mi1||[],mi2:src.mi2||[]}));mh.rev=r.rev;delete PEND[hid];h.mh=mh;return 1}
   catch(e){g.coins+=p;save();toast('沒買成：'+e.message);return 0}}
-window.MH={cvBase,_M:()=>M,_chat:q=>gChatTry(q),_tap:t=>tapItem(t),LTS,styleList:kd=>(SKD[kd]||(()=>[]))(),styleThumb:sThumb,stylePrice:decoPrice,styleOwned,styleBuy,xtBg:()=>{if(!M)return null;for(const F of M.F){const t=F.it.find(q=>isXt(q.k));if(t&&F.bgUrl){const W=parseFloat(F.bg.style.width)||1;return {url:F.bgUrl,fx:t.x/W}}}return null},xmMenu:()=>{try{if(M)menu()}catch(e){}},npcEdit:()=>{if(!M||!M.npcR)return;M.npcEd=1;setEdit(true)},npcHome,npcWk,NPC_TH,SUB:MH_SUB,nbNotes,nbLay,nbBox,board:()=>{try{if(M&&M.F&&M.F[0])board()}catch(e){}},subKeys,add3,has3:h=>on(h)&&((PEND[h.id]||h).mh.r||[]).length>=3,F3C:MH_F3C,walkIn,pop:mhPop,snap,on,spName,sweepAnim,farmFx,open,close,refresh,keep,comfortN,innCount,upSheet,upMiss,downSheet,renewSheet,lookImg:mhLookImg,isLook:n=>+n>=MH_STYLE0&&+n<MH_STYLE0+MH_LOOK.length,LV:MH_LV,COST:MH_COST,get cur(){return M},price,nm,img,D,szOf,mountOf,ar};
+// 樣品屋只保留一份暫時選擇。使用獨立畫布，不切換玩家目前住宅 M。
+function sampleRoom(){
+  const v=$m('#centerv'),wrap=v?.querySelector('.cwrap');
+  if(!wrap||v.querySelector('#sampleRoom'))return;
+  const box=document.createElement('section');
+  box.id='sampleRoom';
+  box.innerHTML=`<style>
+    #centerv:has(#sampleRoom) #ctools,#centerv:has(#sampleRoom) .cstage{display:none!important}
+    #sampleRoom{width:var(--fw);display:flex;flex-direction:column;background:radial-gradient(ellipse,#c89a71,#6b4939);color:#643e29;isolation:isolate}
+    #sampleRoom .view{position:relative;flex:1;min-height:0;display:flex;justify-content:center}
+    #sampleRoom canvas{display:block;height:100%;width:auto;max-width:100%;object-fit:contain;box-shadow:0 0 16px #3216}
+    #sampleRoom button{font:inherit;font-size:13px;color:inherit;background:#fff7e8;border:1px solid #eed4b8;border-radius:16px;min-height:31px;padding:4px 8px;white-space:nowrap;box-shadow:0 2px 0 #a7623829}
+    #sampleRoom .fold{position:absolute;right:5px;bottom:8px}
+    #sampleRoom .exit{position:absolute;left:5px;top:8px}
+    #sampleRoom .tray{background:#fff4df;padding:7px 6px 6px;border-radius:17px 17px 0 0}
+    #sampleRoom nav,#sampleRoom .pay{display:flex;gap:3px;justify-content:center}
+    #sampleRoom nav button{flex:1;padding:2px;font-size:clamp(11px,3.25vw,14px)}
+    #sampleRoom .strip{display:flex;overflow-x:auto;gap:6px;padding:6px 1px;touch-action:pan-x;scrollbar-width:none}
+    #sampleRoom .strip button{flex:none;width:68px;font-size:11px;padding:3px;border-radius:12px}
+    #sampleRoom .strip span{display:block;height:clamp(32px,5dvh,56px);border-radius:9px}
+    #sampleRoom button[aria-pressed=true]{background:#ffd397;border-color:#d6863b;box-shadow:inset 0 0 0 1px #d6863b}
+    #sampleRoom .buy{background:#ffcc78;flex:1;font-weight:bold}
+    #sampleRoom button:disabled{opacity:.65}
+    #sampleRoom output{position:absolute;bottom:10px;background:#fff7e8;border-radius:14px;font-size:13px;padding:5px}
+    #sampleRoom output:empty{display:none}
+  </style><div class="view"><canvas width="576" height="1024"></canvas><button class="exit">‹ 回店</button><button class="fold">收起</button><output></output></div>
+  <div class="tray"><nav></nav><div class="strip"></div><div class="pay"><button class="reset">重設</button><button class="buy"></button></div></div>`;
+  wrap.appendChild(box);
+  const q=s=>box.querySelector(s),cv=q('canvas'),strip=q('.strip'),buy=q('.buy'),status=q('output');
+  const tabs={c:'天花板',w:'壁紙',wb:'護牆板',f:'地板',door:'門',win:'窗戶'};
+  const defaults={c:DEF.c,w:DEF.w,wb:'',f:DEF.f,door:'',win:''};
+  const options={c:CEIL,w:D.WALLS,wb:['',...panelKeys()],f:D.FLOORS,door:['',...uKeys('s','door')],win:['',...uKeys('s','win')]};
+  let pick={...defaults},tab='w',version=0,loading=true,paying=false;
+  const movable=d=>d==='door'||d==='win';
+  function cost(d,k){
+    if(!k)return 0;
+    const h=myHouse(),src=h&&(PEND[h.id]||houseRaw(h.id)||h);
+    if(movable(d)){
+      if((DB.game.bag?.[k]||0)>0||[src?.mi0,src?.mi1,src?.mi2].some(L=>L?.some(t=>t.k===k)))return 0;
+      return uPrice(k)
+    }
+    if(h&&on(h)&&styleOwned(h.id,d,k))return 0;
+    return decoPrice(d,k)
+  }
+  function bill(){
+    return Object.entries(pick).map(([d,k])=>({d,k,p:cost(d,k)})).filter(x=>x.p>0)
+  }
+  const total=L=>L.reduce((s,x)=>s+x.p,0);
+  function priceBar(){
+    const n=total(bill());
+    buy.disabled=loading||paying||!n;
+    buy.textContent=paying?'結帳中…':n?'購買整組 🪙 '+n:'已擁有這組搭配'
+  }
+  function menu(keep=false){
+    const x=keep?strip.scrollLeft:0;
+    q('nav').innerHTML=Object.entries(tabs).map(([d,n])=>`<button data-tab="${d}" aria-pressed="${d===tab}">${n}</button>`).join('');
+    strip.innerHTML=options[tab].map((k,i)=>{
+      const p=cost(tab,k),bg=!k?'':movable(tab)?'background:url('+img(k)+') center/contain no-repeat':sThumb(tab,k);
+      return `<button data-key="${k}" aria-label="${tabs[tab]} ${i+1}" aria-pressed="${pick[tab]===k}"><span style="${bg}">${k?'':'不放'}</span>${!k?'移除':p?'🪙 '+p:'已擁有'}</button>`
+    }).join('');
+    strip.scrollLeft=x;
+    if(!keep){const sel=strip.querySelector('[aria-pressed=true]');if(sel)strip.scrollLeft=sel.offsetLeft-strip.firstChild.offsetLeft-65}
+    priceBar()
+  }
+  async function render(){
+    const token=++version,z={...pick},F={r:[{...z,u:'room'}],cv:document.createElement('canvas')};
+    loading=true;status.textContent='試搭中…';priceBar();
+    try{
+      const framed=/^wn_/.test(z.win);
+      const [door,win,sky,mask]=await Promise.all([z.door?tex(z.door):null,z.win?tex(z.win):null,
+        framed?tex('v01d'):null,framed?loadImg(A+z.win+'_wm.png'):null]);
+      if(token!==version||!box.isConnected)return;
+      if(z.door&&!door||z.win&&!win)throw Error();
+      await paint(0,F);
+      if(token!==version||!box.isConnected)return;
+      const g=cv.getContext('2d');g.drawImage(F.cv,(RW-cv.width)/2,0,cv.width,H,0,0,cv.width,H);
+      for(const [d,im] of [['door',door],['win',win]]){
+        if(!im)continue;
+        const ratio=im.naturalWidth/im.naturalHeight;
+        const w=Math.min(szOf(z[d]),d==='door'?240:255,ratio*(d==='door'?420:268)),h=w/ratio;
+        const cx=z.win&&z.door?(d==='door'?145:427):288;
+        const x=cx-w/2,y=d==='door'?FY+5-h:CH+165-h/2;
+        if(d==='win'&&sky&&mask){
+          const layer=document.createElement('canvas');layer.width=im.width;layer.height=im.height;
+          const t=layer.getContext('2d'),scale=Math.max(im.width/sky.width,im.height/sky.height);
+          t.drawImage(sky,(im.width-sky.width*scale)/2,(im.height-sky.height*scale)/2,sky.width*scale,sky.height*scale);
+          t.globalCompositeOperation='destination-in';t.drawImage(mask,0,0,im.width,im.height);
+          g.drawImage(layer,x,y,w,h)
+        }
+        g.drawImage(im,x,y,w,h)
+      }
+      loading=false;status.textContent='';cv.dataset.ready='1'
+    }catch(e){if(token===version)status.textContent='圖片未載入，點此重試'}
+    finally{F.cv.width=F.cv.height=0;if(token===version)priceBar()}
+  }
+  function update(keep=true){delete cv.dataset.ready;render();menu(keep)}
+  status.onclick=()=>update();
+  q('.exit').onclick=()=>{if(!paying){version++;box.remove()}};
+  q('.fold').onclick=e=>{const tray=q('.tray');tray.hidden=!tray.hidden;e.target.textContent=tray.hidden?'試搭':'收起'};
+  q('nav').onclick=e=>{if(e.target.dataset.tab){tab=e.target.dataset.tab;menu()}};
+  strip.onclick=e=>{const b=e.target.closest('[data-key]');if(!b||paying)return;pick[tab]=b.dataset.key;update()};
+  q('.reset').onclick=()=>{if(!paying){pick={...defaults};update(false)}};
+  buy.onclick=()=>{
+    const h=myHouse(),list=bill(),n=total(list);
+    if(!on(h)||!isFamily(h.id))return toast('升級成豪宅後才能購買');
+    if(loading||paying||!n)return;
+    openModal(`<h3>購買樣品屋搭配</h3><p class="lead">已扣除擁有的款式，門窗放入背包。<br>回家後再套用，現有裝潢不會改變。</p>
+      <div class="flist">${list.map(({d,k,p})=>`<div class="frow"><span>${movable(d)?esc(ITEMS[k].name):tabs[d]}</span><span>🪙 ${p}</span></div>`).join('')}</div>
+      <p class="lead">合計 🪙 ${n} ・ 持有 ${DB.game.coins||0}</p><div class="row2"><button data-close>取消</button><button class="primary" id="samplePay" ${n>(DB.game.coins||0)?'disabled':''}>${n>(DB.game.coins||0)?'金幣不足':'確定購買'}</button></div>`);
+    $m('#samplePay').onclick=async()=>{
+      if(paying||!box.isConnected)return;
+      closeModal();
+      if(myHouse()?.id!==h.id||!isFamily(h.id)||JSON.stringify(bill())!==JSON.stringify(list)||n>(DB.game.coins||0))return menu(true);
+      const src=PEND[h.id]||houseRaw(h.id),mh=copyLayout(src.mh),items=list.filter(x=>movable(x.d));
+      mh.own=mh.own||{};
+      for(const {d,k} of list)if(!movable(d))(mh.own[d]||(mh.own[d]=[])).push(k);
+      paying=true;priceBar();busy(true);
+      const game=DB.game;game.coins-=n;
+      try{
+        if(items.length!==list.length){
+          const res=await call('mhSave',Object.assign(cred(),{houseId:h.id,rev:mh.rev,mh,mi0:src.mi0||[],mi1:src.mi1||[],mi2:src.mi2||[]}));
+          mh.rev=res.rev;delete PEND[h.id];houseRaw(h.id).mh=mh
+        }
+        const bag=game.bag||(game.bag={});for(const {k} of items)bag[k]=(bag[k]||0)+1
+      }catch(e){game.coins+=n;toast('沒買成：'+e.message);return}
+      finally{save();paying=false;busy(false);updHud();if(box.isConnected)menu(true)}
+      if(items.length)dmTick('buy');sfx('coin');toast('買好了！回家就能使用')
+    }
+  };
+  update(false)
+}
+
+window.MH={sampleRoom,cvBase,_M:()=>M,_chat:q=>gChatTry(q),_tap:t=>tapItem(t),LTS,styleList:kd=>(SKD[kd]||(()=>[]))(),styleThumb:sThumb,stylePrice:decoPrice,styleOwned,styleBuy,xtBg:()=>{if(!M)return null;for(const F of M.F){const t=F.it.find(q=>isXt(q.k));if(t&&F.bgUrl){const W=parseFloat(F.bg.style.width)||1;return {url:F.bgUrl,fx:t.x/W}}}return null},xmMenu:()=>{try{if(M)menu()}catch(e){}},npcEdit:()=>{if(!M||!M.npcR)return;M.npcEd=1;setEdit(true)},npcHome,npcWk,NPC_TH,SUB:MH_SUB,nbNotes,nbLay,nbBox,board:()=>{try{if(M&&M.F&&M.F[0])board()}catch(e){}},subKeys,add3,has3:h=>on(h)&&((PEND[h.id]||h).mh.r||[]).length>=3,F3C:MH_F3C,walkIn,pop:mhPop,snap,on,spName,sweepAnim,farmFx,open,close,refresh,keep,comfortN,innCount,upSheet,upMiss,downSheet,renewSheet,lookImg:mhLookImg,isLook:n=>+n>=MH_STYLE0&&+n<MH_STYLE0+MH_LOOK.length,LV:MH_LV,COST:MH_COST,get cur(){return M},price,nm,img,D,szOf,mountOf,ar};
 // 💰 v8.74 通膨改價（12/18 島主：直接改）：照東西在畫面上的大小（寬，100＝一格的 1/7.5）×分類算，平均約 4 倍、不會比原本便宜。
 // 小物 100～800、中型 150～4000、大型 600～15000；豪宅限定 ×1.3；鋼琴冰箱洗衣機爵士鼓 ≥2500、貓跳台 ≥3000、三角鋼琴 8000；遙控器梳子蠟燭馬克杯 ≤150。
 // 不改：零食種子肥料噴霧、聖誕掛飾、榮譽獎品、限定、配件、裝潢費、擴建、升級豪宅
