@@ -68,23 +68,21 @@ Object.assign(D.AR,{"br_01":2.6129,"br_02":2.9815,"br_03":2.9062,"br_04":3.4421,
 const FV9=new Set(["f_oak", "f2_49", "f_walnut", "f2_67", "f2_68", "f2_69", "f2_01", "f2_06", "f2_70", "f2_03", "f2_71", "f2_12", "f_pink", "f2_15", "f2_26", "f2_72", "f2_73", "f2_74", "f2_53", "f2_18", "f2_59", "f2_17", "f2_25", "f2_14", "f2_60", "f2_23", "f2_16", "f2_22", "f2_75", "f2_38", "f2_37", "f2_39", "f2_40", "f2_41", "f2_47", "f2_52", "f2_76", "f2_50", "f2_77", "f2_62", "f2_61", "f2_31", "f_marble", "f2_27", "f2_30", "f2_42", "f2_43", "f2_21"]);FV9.forEach(k=>D.AR[k]=1);
 // v8.57 島主：下架的直接刪圖。DELM＝刪掉的 → 畫的時候換成最像的那款（img() 一開始就換；護牆板沿用 WBREP，打叉的 19 款也在裡面）
 // v8.83 藍菱形八角磚合款。只合併這兩款的購買權，其他 FDEL 仍只替換圖片。
-const OLD_TILE='f2_30', BLUE_TILE='f2_17';
-const floorKey=k=>k===OLD_TILE?BLUE_TILE:k;
+const OLD_TILE='f2_30', BLUE_TILE='f2_17', OLD_PINK='f2_31', PINK_TILE='f_pink';
+const floorKey=k=>k===OLD_TILE?BLUE_TILE:k===OLD_PINK?PINK_TILE:k;
+const retiredFloors=new Set(['f2_52','f2_16']);
+const floorChoices=(atHome=false)=>D.FLOORS.filter(k=>!retiredFloors.has(k)||(atHome&&owned('f',k)));
 function mergeTileOwnership(own){
-  if(Array.isArray(own.f)&&own.f.includes(OLD_TILE)){
-    const rest=own.f.filter(k=>k!==OLD_TILE);
-    if(!rest.includes(BLUE_TILE))rest.push(BLUE_TILE);
-    own.f=rest;
-  }
+  if(Array.isArray(own.f))own.f=[...new Set(own.f.map(floorKey))];
   return own;
 }
 function copyLayout(src){
   const mh=JSON.parse(JSON.stringify(src));
   if(mh.own)mergeTileOwnership(mh.own);
-  for(const row of mh.r||[])for(const c of row)if(c.f===OLD_TILE)c.f=BLUE_TILE;
+  for(const row of mh.r||[])for(const c of row)if(c.f)c.f=floorKey(c.f);
   return mh;
 }
-const FDEL={[OLD_TILE]:BLUE_TILE,"f2_09":"f2_01","f2_32":"f2_28","f2_61":"f2_67","f2_54":"f2_50","f2_55":"f2_66","f2_57":"f2_62","f2_58":"f2_74","f2_63":"f2_21","f2_64":"f2_53","f2_65":"f2_26"},dR=k=>FDEL[k]||WBREP[k]||k;
+const FDEL={[OLD_PINK]:PINK_TILE,[OLD_TILE]:BLUE_TILE,"f2_09":"f2_01","f2_32":"f2_28","f2_61":"f2_67","f2_54":"f2_50","f2_55":"f2_66","f2_57":"f2_62","f2_58":"f2_74","f2_63":"f2_21","f2_64":"f2_53","f2_65":"f2_26"},dR=k=>FDEL[k]||WBREP[k]||k;
 // v8.57 護牆板變清楚（tools/wbhd/up.py：AI 放大 2 倍＋銳化；太矮的 tall.py 先加高到 124）：圖變 2 倍大，畫的時候照 D.WBH 原本高度；?v=11
 const WBHD=new Set(["w3_02b","w3_03b","w3_04b","w3_07b","w3_09b","w3_11b","w3_12b","w3_13b","w3_14b","w3_15b","w3_17b","w3_18b","w3_19b","w3_22b","w3_25b","w3_26b","w3_29b","w3_31b","w3_32b","w3_37b","w3_38b","w3_39b","w3_40b","w3_41b","w3_42b","w3_43b","w3_44b","w3_46b","w3_47b","w3_48b","w3_49b","w3_50b","w3_51b","w3_53b","w3_54b","w3_55b","w3_56b","w3_57b","w3_58b","w3_60b","w3_62b","w3_63b","w3_64b","w3_65b","w3_66b","w3_67b","w3_68b","w3_70b","w3_72b","w3_73b","w3_74b","w3_75b","w3_77b","w3_79b","w3_80b","w3_01b"]);Object.assign(D.WBH,{w3_01b:124,w3_02b:124,w3_04b:124,w3_07b:124,w3_17b:124,w3_18b:124,w3_22b:124,w3_25b:124,w3_29b:124});D.FLOORS=["f_oak", "f2_49", "f_walnut", "f2_67", "f2_68", "f2_69", "f2_01", "f2_06", "f2_70", "f2_03", "f2_71", "f2_12", "f2_61", "f2_56", "f2_02", "f2_05", "f2_08", "f2_10", "f2_24", "f2_07", "f2_11", "f_pink", "f2_31", "f2_15", "f2_26", "f2_72", "f2_73", "f2_74", "f2_53", "f2_18", "f2_59", "f2_17", "f2_30", "f2_25", "f2_21", "f2_28", "f2_32", "f_marble", "f2_14", "f2_60", "f2_23", "f2_16", "f2_27", "f2_22", "f2_29", "f2_75", "f2_38", "f2_42", "f2_37", "f2_39", "f2_40", "f2_41", "f2_47", "f2_43", "f2_33", "f2_34", "f2_35", "f2_36", "f2_44", "f2_45", "f2_46", "f2_48", "f2_52", "f2_76", "f2_50", "f2_66", "f2_77", "f2_51", "f2_62"].filter(k=>!FDEL[k]);
 // 花紋大小：存在每格的 ws（後端本來就收 0.5～1.2，原本沒在用），整個空間一起；FSZ0＝舊的大花紋地板預設縮小一點
@@ -165,7 +163,7 @@ function spName(h,kind,n){if(!on(h))return '';const R=M&&M.hid===h.id?M.F.map(F=
 function innCount(h){if(!on(h))return 0;let k=0;FIS(h).forEach(fi=>spaces({r:h.mh.r[fi]||[]}).forEach(sp=>{if(sp.u==='inn')k++}));return k}
 // ---------- 讀寫資料 ----------
 function load(h){const P=PEND[h.id],src=P?P:{mh:h.mh,mi0:h.mi0,mi1:h.mi1,mi2:h.mi2};['mi0','mi1','mi2'].forEach(f=>(src[f]||[]).forEach(t=>{if(t&&t.k)t.k=cvBase(t.k)}));const nF=Math.max(2,Math.min(3,(src.mh.r||[]).length));
-  return Array.from({length:nF},(_,fi)=>fi).map(fi=>{const cells=JSON.parse(JSON.stringify((src.mh.r||[])[fi]||[])).map(c=>{if(c.f===OLD_TILE)c.f=BLUE_TILE;if(isBalC(c)&&/^bt_0\d$/.test(c.c||''))c.c='btp_'+c.c.slice(3);if(c.u==='study'){c.u='other';if(!c.n)c.n='書房'}return c}),raw=(src['mi'+fi]||[]).map(o=>Object.assign({},o,{cf:Array.isArray(o.cf)?o.cf.slice():undefined})),byId={};
+  return Array.from({length:nF},(_,fi)=>fi).map(fi=>{const cells=JSON.parse(JSON.stringify((src.mh.r||[])[fi]||[])).map(c=>{if(c.f)c.f=floorKey(c.f);if(isBalC(c)&&/^bt_0\d$/.test(c.c||''))c.c='btp_'+c.c.slice(3);if(c.u==='study'){c.u='other';if(!c.n)c.n='書房'}return c}),raw=(src['mi'+fi]||[]).map(o=>Object.assign({},o,{cf:Array.isArray(o.cf)?o.cf.slice():undefined})),byId={};
     raw.forEach(t=>{t.fl=fi;byId[t.i]=t;if(/^(gym|pool)_/.test(t.k)&&+t.s>1.5)t.s=1});   // v8.14：健身器材以前小到看不見，被放到最大的先回到原本大小
     raw.forEach(t=>{if(t.o&&byId[t.o]&&byId[t.o]!==t)t.o=byId[t.o];else delete t.o});return {r:cells,it:raw}})}
 function ser(t){const o={i:t.i,k:t.k,x:Math.round(t.x),y:Math.round(t.y)};if(t.o)o.o=t.o.i;['dx','dy','tr','s','z','tp','fp','v','fd','wt','ld','ph','nt','nc'].forEach(k=>{if(t[k]!=null&&t[k]!==''&&t[k]!==false&&!(k==='s'&&t[k]===1))o[k]=typeof t[k]==='number'?Math.round(t[k]*10)/10:t[k]});if(t.cf)o.cf=t.cf.slice(0,20);return o}
@@ -822,7 +820,7 @@ function roomSheet(fi,i,keep){if(!famM())return;if(M.edit)setEdit(false);if(M.ed
   else if(RTAB==='nm')h=`<div class="field"><input id="mhNm" maxlength="12" placeholder="${esc(TN[sp.u]||'')}" value="${esc(F.r[sp.a].n||'')}"></div><div class="mnote">空白＝用預設名字</div>`;
   else if(RTAB==='bg')h=`<div class="hs">${D.FBG.map(([k,n])=>`<button data-k="${k}" class="${(r.bg||DEF.bg)===k?'on':''}" style="background-image:url(${img(k)})"><span class="nm">${n}</span>${tag('bg',k)}</button>`).join('')}</div>`;
   else if(RTAB==='pl')h=`<div class="hs pl">${D.PLS.map(k=>`<button data-k="${k}" class="${(r.pl||DEF.pl)===k?'on':''}" style="background-image:url(${img(k)})">${tag('pl',k)}</button>`).join('')}</div>`;
-  else{const L=bal&&RTAB!=='f'?(RTAB==='w'?BVS:RTAB==='wb'?BRS:BTS):RTAB==='w'?wallChoices(true):RTAB==='wb'?[''].concat(panelKeys()):RTAB==='f'?D.FLOORS:CEIL,cur=RTAB==='wb'?wbOf(r):(r[RTAB]||DEF[RTAB]);h=ubar+fsr+`<div class="hs${RTAB==='wb'?' wbs':''}">${L.map(k=>`<button data-k="${k}" class="${(RTAB==='wb'?wbR(cur):cur)===k?'on':''}" style="${thumb(RTAB,k)}">${k==='btp_00'?'<span class="nm">不要（看得到天空）</span>':BVN[k]?`<span class="nm">${BVN[k]}</span>`:k?'':'<span class="nm">不要護牆板</span>'}${tag(RTAB,k)}</button>`).join('')}</div>`}
+  else{const L=bal&&RTAB!=='f'?(RTAB==='w'?BVS:RTAB==='wb'?BRS:BTS):RTAB==='w'?wallChoices(true):RTAB==='wb'?[''].concat(panelKeys()):RTAB==='f'?floorChoices(true):CEIL,cur=RTAB==='wb'?wbOf(r):(r[RTAB]||DEF[RTAB]);h=ubar+fsr+`<div class="hs${RTAB==='wb'?' wbs':''}">${L.map(k=>`<button data-k="${k}" class="${(RTAB==='wb'?wbR(cur):cur)===k?'on':''}" style="${thumb(RTAB,k)}">${k==='btp_00'?'<span class="nm">不要（看得到天空）</span>':BVN[k]?`<span class="nm">${BVN[k]}</span>`:k?'':'<span class="nm">不要護牆板</span>'}${tag(RTAB,k)}</button>`).join('')}</div>`}
   const sx=keep&&$m('#mhSB .hs')?$m('#mhSB .hs').scrollLeft:0;$m('#mhSB').innerHTML=(ubar||RTAB==='rm'||RTAB==='plan'||RTAB==='ty'||RTAB==='nm'?'':'<div class="mnote" style="margin:0 0 6px">'+(bal?'也可以直接點風景、欄杆、地板、上面的頂部；':'也可以直接點房間的牆、地板、天花板；')+'換新款式要付錢的，按「完成」再一起結帳</div>')+h;if($m('#mhSB .hs'))$m('#mhSB .hs').scrollLeft=sx;
   $m('#mhSB').querySelectorAll('.hs button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;$m('#mhSB').querySelectorAll('.hs button').forEach(x=>x.classList.toggle('on',x===b));if(RTAB==='w'&&r.wb==null)r.wb=wbOf(r);r[RTAB]=k;if(RTAB==='pl'){farmPl().forEach((_,j)=>{const P=plPl();delete P[j]})}paint(fi);partHL();const ic=$m(`#mhTabs [data-t=${RTAB}] .ic`);if(ic)ic.style.backgroundImage=k?`url(${img(k)})`:''});
   $m('#mhSB').querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{const v=+b.dataset.fs,f=SZK[RTAB];for(let k=sp.a;k<=sp.b;k++){if(v===1)delete F.r[k][f];else F.r[k][f]=v}$m('#mhSB').querySelectorAll('[data-fs]').forEach(x=>x.classList.toggle('on',x===b));paint(fi)});   // v8.55：地板花紋大小（整個空間一起，打通的透視照樣接得起來）
@@ -1703,20 +1701,20 @@ for(let n=1;n<=20;n++){const k='wp20_'+String(n).padStart(2,'0');D.AR[k]=1;D.WAL
   const k=i?'panel_'+(i+1):'w3_03b';
   D.AR[k]=w/h;D.WBH[k]=119;if(i)panels.push(k)
 });
-const SKD={w:()=>wallChoices().filter(k=>decoPrice('w',k)),wb:()=>panelKeys().filter(k=>decoPrice('wb',k)),f:()=>D.FLOORS.filter(k=>decoPrice('f',k)),c:()=>CEIL.filter(k=>decoPrice('c',k)),st:()=>D.STAIRS.filter(k=>decoPrice('st',k))};
+const SKD={w:()=>wallChoices().filter(k=>decoPrice('w',k)),wb:()=>panelKeys().filter(k=>decoPrice('wb',k)),f:()=>floorChoices().filter(k=>decoPrice('f',k)),c:()=>CEIL.filter(k=>decoPrice('c',k)),st:()=>D.STAIRS.filter(k=>decoPrice('st',k))};
 function styleOwned(hid,kd,k){
   if(kd==='f')k=floorKey(k);
   if(M&&M.hid===hid)return ownHas(M.own,kd,k);
   const mh=(PEND[hid]||houseRaw(hid))?.mh;
   if(ownHas(mh?.own||{},kd,k))return true;
   // 早期存檔可能只有已鋪設的地板，沒有持有清單。與進屋的 ownUsed 一致。
-  return kd==='f'&&k===BLUE_TILE&&!!mh?.r?.some(row=>row.some(c=>floorKey(c.f)===BLUE_TILE));
+  return kd==='f'&&(k===BLUE_TILE||k===PINK_TILE||retiredFloors.has(k))&&!!mh?.r?.some(row=>row.some(c=>floorKey(c.f)===k));
 }
 const ownHas=(o,kd,k)=>(o[kd]||[]).includes(k)||
-  (kd==='f'&&k===BLUE_TILE&&(o.f||[]).includes(OLD_TILE))||
+  (kd==='f'&&(o.f||[]).some(id=>floorKey(id)===floorKey(k)))||
   (kd==='wb'&&[...(o.wb||[]),...(o.w||[]).map(x=>x+'b')].some(x=>wbR(x)===wbR(k)));
 const sThumb=(kd,k)=>kd==='st'?`background:#f6ecdf url(${img(k)}) center/contain no-repeat`:thumb(kd,k);
-async function styleBuy(hid,kd,k){if(kd==='w'&&retiredWalls.has(k))return 0;if(kd==='f'&&k===OLD_TILE)return 0;const g=DB.game,p=decoPrice(kd,k),h=houseRaw(hid);if(!on(h)||!isFamily(hid)){toast('升級成豪宅才能買');return 0}
+async function styleBuy(hid,kd,k){if(kd==='w'&&retiredWalls.has(k))return 0;if(kd==='f'&&(floorKey(k)!==k||retiredFloors.has(k)))return 0;const g=DB.game,p=decoPrice(kd,k),h=houseRaw(hid);if(!on(h)||!isFamily(hid)){toast('升級成豪宅才能買');return 0}
   if(styleOwned(hid,kd,k)){toast('你家已經有這款了');return 0}if((g.coins||0)<p){toast(`金幣不夠，要 🪙${p}`);return 0}g.coins-=p;save();
   if(M&&M.hid===hid){(M.own[kd]=M.own[kd]||[]).push(k);saveSoon(100);return 1}
   const src=PEND[hid]||h,mh=copyLayout(src.mh);mh.own=mh.own||{};(mh.own[kd]=mh.own[kd]||[]).push(k);
@@ -1753,7 +1751,7 @@ function sampleRoom(){
   const q=s=>box.querySelector(s),cv=q('canvas'),strip=q('.strip'),buy=q('.buy'),status=q('output');
   const tabs={c:'天花板',w:'壁紙',wb:'護牆板',f:'地板',door:'門',win:'窗戶'};
   const defaults={c:DEF.c,w:DEF.w,wb:'',f:DEF.f,door:'',win:''};
-  const options={c:CEIL,w:wallChoices(),wb:['',...panelKeys()],f:D.FLOORS,door:['',...uKeys('s','door')],win:['',...uKeys('s','win')]};
+  const options={c:CEIL,w:wallChoices(),wb:['',...panelKeys()],f:floorChoices(),door:['',...uKeys('s','door')],win:['',...uKeys('s','win')]};
   let pick={...defaults},tab='w',version=0,loading=true,paying=false;
   const movable=d=>d==='door'||d==='win';
   function cost(d,k){
