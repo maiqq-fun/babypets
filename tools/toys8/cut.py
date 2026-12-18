@@ -1,10 +1,14 @@
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from source_archive import sheet_source
 # 12/17 島主新素材：便盆 lt_19～24、貓砂盆 lt_25～32（豪宅 assets/mh/）、玩具娃娃 z8_00～24（assets/item_）。畫紅線的不要。python3 tools/toys8/cut.py
 import numpy as np,json
 from PIL import Image
 from scipy import ndimage as nd
 AR={}
 def sheet(path,rows,grid):
-  im=np.asarray(Image.open(path).convert('RGBA')).copy();H,W=im.shape[:2];R=len(grid);C=len(grid[0])
+  im=np.asarray(Image.open(sheet_source(path)).convert('RGBA')).copy();H,W=im.shape[:2];R=len(grid);C=len(grid[0])
   r,g,b,a=[im[...,i].astype(int) for i in range(4)]
   red=(r>130)&(g<90)&(b<90)&(r-g>70)&(a>100)
   cz=np.zeros((H,W),bool)

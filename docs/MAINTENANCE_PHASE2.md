@@ -53,3 +53,9 @@
 - floorfix 原始 JPG 兩張共 1,938,348 bytes，已由私人 Git tree 還原核對。python tools/source_archive.py floorfix 可取回。seam2.py 現在每張表只解碼一次。隔離輸出由 47 張變成 46 張，僅少 B45，其餘完全相同，A44 與現有正式圖相同。
 - node tools/mhtest/wall-cache.js fb4f6a0 實測 16 款壁紙各四種大小再重訪首款。WPT 只保留最近使用的畫布，上限 4,194,304 像素。快取峰值由 10,957,018 降到 4,191,051 像素，尾端 64 → 22 張。所有量測的畫布尺寸與像素雜湊一致。此為快取像素量，並非整機記憶體。超出快取時需重新繪製。
 - 豪宅 lifecycle.js 20 輪無殘留。crowd.js 12 隻毛孩及 130 件物品，5 秒兩次皆維持 677 個子節點且無頁面錯誤。與背景圖測試並行時 RAF P95 33.4 ms、長任務 3 次，單獨重測 P95 16.8 ms、長任務 0 次。未在真機或正式資料上測試。
+
+## v8.92 補充原稿分離
+
+bed6、toys8、rug2、wall2 共 13 張 sheet PNG（29,199,682 bytes）。已比對 fa54451 與私人 babypets-dev 的 archive/phase2-d33c630（baef5bc）四組完整 Git tree，從私人副本取回後逐檔比對。工具與 ar.json 留在原處。完整 Git 歷史可自動還原，淺層副本先執行 python3 tools/source_archive.py bed6 /path/to/babypets-dev，其他三組換組名。還原至各組 src/，若本機舊位置仍有同名檔則優先使用。既有 src/ 不覆寫。
+
+回歸時新舊工具各用一份相同的完整 assets/ 副本，從根目錄逐組執行 python3 tools/組名/cut.py。輸出的 assets/ 與四份 ar.json 逐位元相同。不可用空目錄比對，部分工具會根據已存在的 WebP 決定輸出位置與寬度。此處只減少目前檔案樹，Git 歷史仍保留原稿。

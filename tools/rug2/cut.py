@@ -1,3 +1,7 @@
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from source_archive import sheet_source
 # 地毯重新去背（島主 12/14，2 張透明 PNG，做法同 tools/tbl2/cut.py）：python3 tools/rug2/cut.py
 # 對應照整理商品分類「地毯」的順序（rug_01～36 都叫「地毯」，照圖案對）；綠棋盤格兩款很像（rug_04／rug_12），這次換的是 rug_12（邊比較寬那款）
 # 玻璃（透明泡泡桌、彩虹玻璃桌）alpha 只有 150～200：跟主體相連、alpha≥90 的都保留原本透明度；光暈 alpha<20 丟掉
@@ -9,7 +13,7 @@ A=['blanket','g_pawmat','m_pawmat','z4_61','z4_62','z4_63','z4_64','z4_65','z4_6
 B=['rug_29','rug_19','rug_02','rug_23','rug_05','rug_03','rug_11','rug_08','rug_06','rug_28','rug_35','rug_34','rug_30','rug_15','rug_12','rug_26','rug_21','rug_14','rug_17','rug_22']
 AR={}
 def sheet(path,names,th=200):
-  im=np.asarray(Image.open(path).convert('RGBA')).copy();a=im[...,3]
+  im=np.asarray(Image.open(sheet_source(path)).convert('RGBA')).copy();a=im[...,3]
   core=a>th;lab,n=nd.label(core);sz=np.bincount(lab.ravel());sz[0]=0
   big=[i for i in range(1,n+1) if sz[i]>8000];objs=nd.find_objects(lab)
   cen={i:((objs[i-1][0].start+objs[i-1][0].stop)/2,(objs[i-1][1].start+objs[i-1][1].stop)/2) for i in big}

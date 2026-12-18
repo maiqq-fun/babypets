@@ -1283,8 +1283,6 @@ body.xtdecon{overflow:hidden}
 .arcov .ah button{border:0;border-radius:14px;background:#ffe9c9;color:#3b2c22;padding:6px 12px;font-weight:800}
 .arcmach{position:relative;width:min(84vw,380px,calc(62vh * var(--a)));aspect-ratio:var(--a);margin-top:6px}
 .arcmach>img.bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.arcmach .prz{position:absolute;transform:translate(-50%,-100%);pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
-.arcmach .claw{position:absolute;transform:translateX(-50%);pointer-events:none;transition:none;z-index:5}
 .arcmach .hole{position:absolute;transform:translate(-50%,-50%);border:0;background:none;padding:0;overflow:visible}
 .arcmach .mole{position:absolute;left:50%;bottom:20%;transform:translate(-50%,0) scale(0);transform-origin:50% 100%;transition:transform .12s ease-out;pointer-events:none}
 .arcmach .hole.up .mole{transform:translate(-50%,0) scale(1)}
@@ -2164,7 +2162,9 @@ body:has(#admv.on) .modal{z-index:100000}body:has(#admv.on) .cfm{z-index:100001}
 <div id="toast" role="status"></div>
 <div id="busy" class="hidden" role="status"><div class="bbox">⏳<div>處理中…</div></div></div><div id="cap" class="hidden" role="status">⏳ 更新中…</div>
 
+<script src="js/daily.js?v=891"></script>
 <script src="js/visual-assets.js?v=880"></script>
+<script src="js/tidy.js?v=886"></script>
 <script>
 // v8.50 省電節拍（島主 12/17 手機很燙，治本）：手機只要畫面上有東西在動就每秒重畫整個畫面 60 次。
 // 一直重複的小動畫（呼吸、Zz、雪、燈串…）、走路的移動、家裡和豪宅的程式動畫，全部對齊同一個節拍＝每秒 20 格，
@@ -2492,8 +2492,9 @@ function morphKids(a,b){const A=a.childNodes,B=[...b.childNodes];if(A.length!==B
   for(let i=0;i<B.length;i++){const x=A[i],y=B[i];if(x.nodeType!==y.nodeType||x.nodeName!==y.nodeName||x.nodeName==='CANVAS'||x.nodeName==='INPUT'||x.nodeName==='TEXTAREA'||x.nodeName==='SELECT'){a.replaceChild(y,x);continue}
     if(x.nodeType===3){if(x.nodeValue!==y.nodeValue)x.nodeValue=y.nodeValue;continue}if(x.nodeType!==1)continue;if(x.outerHTML===y.outerHTML)continue;
     for(const at of [...x.attributes])if(!y.hasAttribute(at.name))x.removeAttribute(at.name);for(const at of y.attributes)if(x.getAttribute(at.name)!==at.value)x.setAttribute(at.name,at.value);morphKids(x,y)}}
-function openModal(html,locked,theme){if(typeof CDRAFT!=='undefined'&&CDRAFT&&!closetOpening)draftCancel();const sh=$('#sheet');sh.classList.toggle('themed',!!theme);if(theme)sh.style.setProperty('--cc',ccShow(theme));else sh.style.removeProperty('--cc');const HX={};sh.querySelectorAll('.tcats,.sibs,.itrack').forEach(e=>{if(e.scrollLeft>0&&e.className&&typeof e.className==='string'&&!HX[e.className])HX[e.className]=e.scrollLeft});const H2=(locked?'':'<button class="xclose" data-close aria-label="關閉">✕</button>')+html;if(CLMORPH&&sh.querySelector('.clstick')&&!$('#modal').classList.contains('hidden')){const t=document.createElement('div');t.innerHTML=H2;iconize(t);morphKids(sh,t);modalLocked=!!locked;return}sh.innerHTML=H2;for(const c in HX){try{const e=sh.getElementsByClassName(c.split(' ')[0])[0];if(e)e.scrollLeft=HX[c]}catch(_){}}$('#modal').classList.remove('hidden');modalLocked=!!locked;$('#sheet').scrollTop=0}
-function closeModal(){if(typeof CDRAFT!=='undefined'&&CDRAFT)draftCancel();$('#modal').classList.add('hidden');$('#sheet').innerHTML='';$('#sheet').classList.remove('themed');modalLocked=false}
+let stopShopPaging=null;
+function openModal(html,locked,theme){if(stopShopPaging)stopShopPaging();if(typeof CDRAFT!=='undefined'&&CDRAFT&&!closetOpening)draftCancel();const sh=$('#sheet');sh.classList.toggle('themed',!!theme);if(theme)sh.style.setProperty('--cc',ccShow(theme));else sh.style.removeProperty('--cc');const HX={};sh.querySelectorAll('.tcats,.sibs,.itrack').forEach(e=>{if(e.scrollLeft>0&&e.className&&typeof e.className==='string'&&!HX[e.className])HX[e.className]=e.scrollLeft});const H2=(locked?'':'<button class="xclose" data-close aria-label="關閉">✕</button>')+html;if(CLMORPH&&sh.querySelector('.clstick')&&!$('#modal').classList.contains('hidden')){const t=document.createElement('div');t.innerHTML=H2;iconize(t);morphKids(sh,t);modalLocked=!!locked;return}sh.innerHTML=H2;for(const c in HX){try{const e=sh.getElementsByClassName(c.split(' ')[0])[0];if(e)e.scrollLeft=HX[c]}catch(_){}}$('#modal').classList.remove('hidden');modalLocked=!!locked;$('#sheet').scrollTop=0}
+function closeModal(){if(stopShopPaging)stopShopPaging();if(typeof CDRAFT!=='undefined'&&CDRAFT)draftCancel();$('#modal').classList.add('hidden');$('#sheet').innerHTML='';$('#sheet').classList.remove('themed');modalLocked=false}
 $('#modal').addEventListener('click',e=>{if((e.target.id==='modal'&&!modalLocked)||e.target.closest('[data-close]')){if(typeof draftDirty==='function'&&draftDirty())return draftAsk();closeModal()}});
 const houseRaw=id=>DB.houses.find(h=>h.id===id)||(isNpcId(id)?npcHouse(+id.slice(3)):undefined);   // v6.35：NPC 豪宅不在 DB.houses 裡（不會被小偷、旅客、排行算進去）
 // v3.10：第二間民宿／展示間。ALTV＝現在開著的是哪個家的第二間；house() 在那個畫面裡回傳「換過欄位」的家（Proxy），原本的程式都不用改；送出的請求帶 slot，後端也照樣換
@@ -3628,6 +3629,11 @@ function openHome(hid,keep){
   setHname(h);useRoom(h);$('#roombg').src=roomImg(h.room);$('#hback').style.backgroundImage=`url(${roomImg(h.room)})`;if(!ONLINE)spawnPoops(h);
   const prev=home&&home.id===hid?home.pets:[];
   const plist=petsOf(hid).filter(p=>(!outAt(p.id)||outAt(p.id).id===hid)&&!up2(p)).concat(guestsOf(hid).map(g=>pet(g.petId)).filter(p=>p.houseId!==hid&&!jobNow(p.id))).concat(workersAt(hid).map(w=>pet(w.petId)).filter(p=>p&&p.houseId!==hid));
+  // Release only pets that leave. A same-house sync reuses active pets.
+  if(home){
+    const staying=home.id===hid?new Set(plist.map(p=>p.id)):null;
+    home.pets.forEach(r=>{if(!staying?.has(r.id))hTpEnd(r)});
+  }
   home={id:hid,pets:plist.map((p,i)=>{const o=prev.find(q=>q.id===p.id);
     return Object.assign(o?Object.assign(o,{el:null,tentEl:null}):{id:p.id,x:220+(i%3)*200,y:900+(i%2)*120,tx:0,ty:0,state:'idle',until:performance.now()+500+i*600,facing:1,hop:0,anim:null,welcome:!keep},{guest:p.houseId!==hid})}),bowl:null};
   if(!keep&&home.pets.length){home.pets.forEach((r,i)=>{r.tx=300+i*120;r.ty=1110;r.state='walk';r.goal='welcome'})}
@@ -5235,7 +5241,25 @@ function shopSheet(tab,one){
   const S=$('#sheet');
   S.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>shopSheet(b.dataset.tab));S.querySelectorAll('[data-tc]').forEach(b=>b.onclick=()=>{if(b.dataset.tc==='acc')return shopCloset(SHOP_ONE);SC[shopTab]=b.dataset.tc;shopSheet(shopTab,SHOP_ONE);S.scrollTop=0});
   {const o=S.querySelector('.shtop .tcats .on');if(o){const t=o.parentNode,r=o.getBoundingClientRect(),q=t.getBoundingClientRect();if(r.left<q.left||r.right>q.right)t.scrollLeft+=r.left-q.left-q.width/2+r.width/2}}
-  {const m=S.querySelector('.shmore');if(m){const chk=()=>{const mm=S.querySelector('.shmore');if(!mm){S.removeEventListener('scroll',chk);return}const r=mm.getBoundingClientRect();if(r.top<window.innerHeight+600)shopMore(S)};S.addEventListener('scroll',chk,{passive:true});m.onclick=()=>shopMore(S);setTimeout(chk,50)}}
+  const more=S.querySelector('.shmore');
+  if(more){
+    const load=()=>{
+      if(!more.isConnected)return;
+      shopMore(S);
+      if(!more.isConnected)stop();
+    };
+    const check=()=>{if(more.getBoundingClientRect().top<window.innerHeight+600)load()};
+    const timer=setTimeout(check,50);
+    const stop=()=>{
+      clearTimeout(timer);
+      S.removeEventListener('scroll',check);
+      more.onclick=null;
+      stopShopPaging=null;
+    };
+    stopShopPaging=stop;
+    S.addEventListener('scroll',check,{passive:true});
+    more.onclick=load;
+  }
   const G=S.querySelector('#shopg');if(G)G.onclick=e=>{const b=e.target.closest('[data-buy]');if(!b||b.disabled)return;const id=b.dataset.buy;if(!uBuy(id))return;const f=uInfo(id),sm=b.parentElement.querySelector('small');if(sm)sm.textContent=f.show?`展示間有 ${f.n}`:`背包裡有 ${bag()[id]||0}`;S.querySelectorAll('[data-buy]').forEach(x=>{x.disabled=!x.classList.contains('lk')&&(g.coins||0)<uPrice(x.dataset.buy)});const cv=S.querySelector('.coinv');if(cv){const t=[...cv.childNodes].reverse().find(n=>n.nodeType===3);if(t)t.textContent=' '+(g.coins||0)}};
   S.querySelectorAll('[data-bfold]').forEach(b=>b.onclick=()=>{let FD={};try{FD=JSON.parse(localStorage.getItem('mhd_bagfold')||'{}')}catch(e){}const k=b.dataset.bfold;FD[k]=!FD[k];try{localStorage.setItem('mhd_bagfold',JSON.stringify(FD))}catch(e){}
     b.classList.toggle('off',FD[k]);b.querySelector('i').lastChild.textContent=FD[k]?'展開':'收起';S.querySelector(`[data-bfb="${k}"]`).classList.toggle('off',FD[k])});
@@ -6309,7 +6333,7 @@ function openCenter(){sfx&&sfx('tap');try{if(DB.notice&&DB.notice.at)localStorag
 function staffFrameTick(){document.querySelectorAll('.centerv .staff[data-wk]').forEach(el=>{const im=el.querySelector(':scope>img'),sd=el.dataset.stand;if(!im||!sd||el.dataset.wave)return;
   if(el.classList.contains('walking')){el._wf=((el._wf||0)%4)+1;const wk=el.dataset.wk,u=wk.startsWith('strip:')?((stripFr(wk.slice(6))||[])[el._wf-1]||sd):`${wk}_walk${el._wf}.webp`;if(im.getAttribute('src')!==u)im.src=u}
   else if(im.getAttribute('src')!==sd)im.src=sd})}
-setInterval(()=>{if(!document.hidden)staffFrameTick()},166);
+
 // v6.78：毛毛商店、毛宅裝潢＝跟島民中心一樣的場景：點櫃檯開商店選單，店員會走動，右滑回小島
 const PSC={
   pet:{title:'毛毛商店',sub:'寵物玩具・用品',bg:'assets/shop_pet_bg.webp',counter:'assets/shop_pet_counter.webp',
@@ -6413,10 +6437,16 @@ let FACP=null,FDE=null,FACLAY_AT=0;   // FACP＝進公共區域前的地板範�
 function facV(pl){return [...document.querySelectorAll('.centerv.fac')].find(v=>v.dataset.fac===pl)}
 // 這個畫面現在看到的正中間（毛孩座標）
 function facMid(){const w=home&&home.fl&&home.fl.closest('.cwrap'),f=home&&home.fl;if(!w||!f||!f.clientWidth)return (FLOOR.x0+FLOOR.x1)/2;return clamp((w.scrollLeft+w.clientWidth/2)/f.clientWidth*HPW,FLOOR.x0+60,FLOOR.x1-60)}
-function facEnd(){if(!FACP)return;Object.assign(FLOOR,FACP.f);Object.assign(BOWL,FACP.b);FACP=null;HPW=RW;HKt=0;if(home&&home.fac){cancelAnimationFrame(raf);home=null}}
+function facEnd(){if(!FACP)return;clearInterval(FACP.staffTimer);Object.assign(FLOOR,FACP.f);Object.assign(BOWL,FACP.b);FACP=null;HPW=RW;HKt=0;if(home&&home.fac){
+    cancelAnimationFrame(raf);
+    home.pets.forEach(hTpEnd);
+    if(home.fac==='shop')releaseShopStaff();
+    home=null;
+  }}
 function facStart(v,pl){const c=FACS[pl],st=v.querySelector('.cstage');if(home&&home.fac===pl&&home.fl.isConnected&&st.contains(home.fl))return facSync();
   facEnd();FACP={f:Object.assign({},FLOOR),b:Object.assign({},BOWL)};Object.assign(FLOOR,{x0:c.fl[0],x1:c.fl[1],y0:c.fl[2],y1:c.fl[3]});HPW=Math.round(c.w*RH/c.h);HKt=0;
   const L=document.createElement('div');L.className='ffl';st.appendChild(L);home={id:facHid(pl),fac:pl,fl:L,pets:[],bowl:null,ps:c.ps,tl:[]};Object.assign(BOWL,{x:facMid(),y:c.fl[3]-25});
+  if(pl!=='arcade')FACP.staffTimer=setInterval(()=>{if(!document.hidden)staffFrameTick()},166);
   facLayDraw();facSync(1);cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(tick)}
 // 來玩的＋在這裡打工的毛孩；同步回來、有人遛來都呼叫（名單沒變就不重畫，毛孩不會跳回去）
 function facSync(first){if(!home||!home.fac||!home.fl.isConnected)return;const pl=home.fac,seen=new Set(),ids=guestsOf(home.id).map(g=>g.petId).filter(id=>!jobNow(id)).concat(workersAt(home.id).map(w=>w.petId),facNpc(pl)).filter(id=>pet(id)&&!seen.has(id)&&seen.add(id));
@@ -6591,7 +6621,11 @@ function openShop2(){const s=house(SHOP_ID);if(!s)return toast('毛二街還在�
   $('#cback').onclick=closeCenter;xcSync();setTimeout(consAsk,1200);setTimeout(shopRestockMaybe,500);setTimeout(wantRollMaybe,900);
   if(DB.me){const L=s.visits&&s.visits.day===todayTW()?s.visits.list:[];s.visits={day:todayTW(),list:L.filter(x=>x.id!==DB.me.id).concat({id:DB.me.id,nick:DB.me.nick,at:Date.now()})};call('visit',{playerId:DB.me.id,houseId:SHOP_ID},true).catch(()=>{});visitReward(SHOP_ID)}
   if(ONLINE){sync(true);pingWhere()}}
-function shopDraw(f,L,ed){shopEls=[];const N=npcList('shop');
+function releaseShopStaff(){
+  shopEls.forEach(el=>{clearTimeout(el._t);clearTimeout(el._walkTimer)});
+  shopEls=[];
+}
+function shopDraw(f,L,ed){releaseShopStaff();const N=npcList('shop');
   L.forEach(o=>{const st=SHOP_STF[o.k];if(!st&&(!SHOP_IMGS[o.k]||ITEMS[o.k]))return;const b=document.createElement('button');b.className='sv noic'+(st?' staff':'')+(ed&&FDE.sel===o.id?' sel':'');b.dataset.id=o.id;
     if(st){const s=N[st[1]];if(s.wk)b.dataset.wk=s.wk;b.dataset.stand=s.img;b.innerHTML=`<img src="${esc(s.img)}" alt=""><span class="snm">${esc(s.name)}</span>`;b.style.height=(st[0]*o.s/1024*100)+'%';b._o=o;shopEls[st[1]]=b}
     else{b.innerHTML=`<img src="${SHOP_IMGS[o.k]}" alt=""${o.f?' style="transform:scaleX(-1)"':''}>`;b.style.width=(SHOP_BASE[o.k]*o.s/1500*100)+'%';b.setAttribute('aria-label',SHOP_NAMEOF[o.k])}
@@ -6605,7 +6639,7 @@ function shopNpcTap(i){const s=npcList('shop')[i],el=shopEls[i];if(el&&s.img2){c
 setInterval(()=>{if(!home||home.fac!=='shop'||FDE||document.hidden)return;shopEls.forEach((el,i)=>{if(!el||!el.isConnected||el._busy||el.dataset.wave||Math.random()<.45)return;const P=el._o,cx=el._x==null?P.x:el._x,cy=el._y==null?P.y:el._y;let tx,ty;
   if(el._away&&Math.random()<.6){tx=P.x;ty=P.y;el._away=0}else if(i===0){tx=clamp(P.x+(Math.random()*2-1)*140,60,1440);ty=P.y;el._away=1}else{tx=120+Math.random()*1260;ty=Math.min(985,P.y+Math.random()*40);el._away=1}
   const d=Math.hypot(tx-cx,ty-cy);if(d<30)return;const dur=d/110;el._busy=1;el._x=tx;el._y=ty;el.classList.toggle('flip',tx<cx);el.classList.add('walking');el.style.transition=`left ${dur}s linear,top ${dur}s linear`;Object.assign(el.style,facPos('shop',tx,ty),{zIndex:Math.round(ty*facU('shop'))});
-  setTimeout(()=>{el._busy=0;el.classList.remove('walking');if(!el._away)el.classList.remove('flip')},dur*1000)})},4000);
+  el._walkTimer=setTimeout(()=>{el._busy=0;el.classList.remove('walking');if(!el._away)el.classList.remove('flip')},dur*1000)})},4000);
 setInterval(()=>{if(home&&home.fac==='shop'&&!FDE&&!document.hidden&&$('#modal').classList.contains('hidden')&&Math.random()<.35)shopNpcSay(Math.floor(Math.random()*3))},8000);
 // 🐾 毛孩圖鑑（島民中心）：每一家的家長名字＋每隻毛孩的全身照和名字
 function petBook(){const H=DB.houses.filter(h=>!isSpecialH(h)&&!isOutH(h)&&petsOf(h.id).length).sort((a,b)=>petsOf(b.id).length-petsOf(a.id).length||String(a.name).localeCompare(b.name,'zh-Hant'));
@@ -6638,10 +6672,20 @@ const comfortOf=h=>window.MH&&MH.on(h)?MH.comfortN(h,0):Math.min(TOY2_MAX,(h.toy
 const rentRate=h=>comfortOf(h)/2*(h&&h._alt==='f3'?.5:1);   // v3.10：民宿 2 房租一半   // 每小時的租金（v2.22：舒適度÷2，擺滿一小時 20、存滿 12 小時 240）
 function rentNow(h){const inn=h.inn&&typeof h.inn==='object'?h.inn:{at:Date.now()},hrs=Math.min(INN_CAP_H,Math.max(0,(Date.now()-(+inn.at||Date.now()))/HOUR));return Math.floor(hrs*rentRate(h))}
 const guestN=c=>c>=28?3:c>=14?2:c>=4?1:0;
-let F2=null,f2Tick=0;const F2K=()=>F2&&F2.b?':3':':2';
+// Room switches, direct home navigation and scene replacement all detach the root.
+function sceneInterval(root,fn,ms){
+  const timer=setInterval(fn,ms);
+  const observer=new MutationObserver(()=>{
+    if(root.isConnected)return;
+    clearInterval(timer);
+    observer.disconnect();
+  });
+  observer.observe(document.body,{childList:true});
+}
+let F2=null;const F2K=()=>F2&&F2.b?':3':':2';
 function openFloor2(hid,b){const h=houseRaw(hid);if(!hasF2(h)||(b&&!+h.inn2))return;sfx&&sfx('tap');ALTV=b?{hid,k:'f3'}:null;
   const v=sceneOpen('f2v',esc(h.name),'🛏️ '+esc(innName(h,b)),roomImg((b?h.room3:h.room2)||'basic1'),'<img class="mic" src="assets/icon_down.webp?v=622" alt="">一樓');F2={hid,placing:null,b:!!b};roomNav('f2v',hid,b?'f3':'f2');
-  const st=v.querySelector('.cstage');st.onclick=e=>f2Click(e);renderF2();clearInterval(f2Tick);let f2n=0;f2Tick=setInterval(()=>{if(!$('#f2v'))return clearInterval(f2Tick);if(!document.hidden)f2Wander($('#f2v .cstage'));if(++f2n%4==0)updRent()},900)}
+  const st=v.querySelector('.cstage');st.onclick=e=>f2Click(e);renderF2();let f2n=0;sceneInterval(v,()=>{if(!document.hidden)f2Wander(st);if(++f2n%4==0)updRent()},900)}
 // 民宿散步：跟公園同一套走法，但每隻休息時間到了就走（不會一開始定格）
 function f2Floor(){const h=F2&&house(F2.hid),G=roomGrid(h&&h.room2||'basic1');return {x0:Math.max(G.t[0],G.b[0])+45,x1:Math.min(G.t[1],G.b[1])-45,y0:G.y0+35,y1:1200}}
 function f2Wander(st){const FL=f2Floor();st.querySelectorAll('.gnpc').forEach(el=>{if(el._busy||Date.now()<(el._rest||0))return;
@@ -6791,7 +6835,7 @@ const ripeAt=c=>+c.at+(cropGrow(c)-Math.min(cropWMax(c),(c.w||[]).length)-Math.m
 const lastW=c=>{const w=c.w||[];if(!w.length)return 0;const x=w[w.length-1];return +(x&&x.t||x)||0};
 function farmOf(h){const f=h.farm&&typeof h.farm==='object'?h.farm:{n:FARM_N0,p:[]};f.n=+f.n||FARM_N0;f.p=Array.isArray(f.p)?f.p:[];while(f.p.length<FARM_MAX)f.p.push(null);h.farm=f;return f}
 const fmLeft=ms=>{const m=Math.max(0,Math.ceil(ms/60000)),h=Math.floor(m/60);return h?`${h} 小時 ${m%60} 分`:`${m} 分`};
-let FM=null,fmTick=0;
+let FM=null;
 // v3.21：同一個家的房間一鍵切換（一樓、農田、民宿、民宿2、展示間、展示間2，照右邊按鈕的順序）。左上＝上一間、右上＝下一間，名字用改過的
 function roomSeq(hid){const h=houseRaw(hid);if(!h)return [];const L=[{k:'home',n:'一樓'}];if(hasFarm(h))L.push({k:'farm',n:'農田'});
   if(hasF2(h))L.push({k:'f2',n:innName(h)});if(hasF2(h)&&+h.inn2)L.push({k:'f3',n:innName(h,1)});
@@ -6805,7 +6849,7 @@ function roomNav(id,hid,k){const v=$('#'+id);if(!v)return;const L=roomSeq(hid),i
   const pad=hd.querySelector('.cpad');if(nx){const r=document.createElement('button');r.className='pill rnav rnr';r.innerHTML=`<span class="rnt">${esc(nx.n)}</span><span class="noic">›</span>`;r.onclick=()=>{sfx&&sfx('tap');roomGo(hid,nx.k)};pad.replaceWith(r)}}
 function openFarm(hid){const h=house(hid);if(!hasFarm(h))return;sfx&&sfx('tap');
   const v=sceneOpen('farmv',esc(h.name),'🌱 農田・番茄 4 小時、其他 8 小時','assets/room_farm.webp','← 回家');FM={hid};renderFarm();roomNav('farmv',hid,'farm');
-  clearInterval(fmTick);fmTick=setInterval(()=>{if(!$('#farmv'))return clearInterval(fmTick);renderFarm()},30000)}
+  sceneInterval(v,renderFarm,30000)}
 function renderFarm(){const v=$('#farmv');if(!v||!FM)return;const h=house(FM.hid),f=farmOf(h),st=v.querySelector('.cstage'),fam=isFamily(h.id),now=sNow();
   st.querySelectorAll('.plot,.plab').forEach(x=>x.remove());
   const ns=plotShow(f);PLOTS=ns>6?PLOTS10:PLOTS6;st.classList.toggle('f10',ns>6);
@@ -7618,7 +7662,8 @@ function arcFloat(box,txt,big){const d=document.createElement('div');d.className
 const PSX={W:360,H:520,L:34,R:326,front:470,pt:60,pl:120,pmin:88,pmax:150,r:15};
 // v6.91：立體畫面。S＝[圖, 寬倍數, 錨點（圖由上往下幾成＝放在物理位置）]
 const PSX2={W:360,H:538,FB:[44.5,25.5,74.5],FF:[71,10.5,89.5],SLOT:41,SL:[28,72],RAIL:26,S:{c:['coin',1.25,.42],t:['token',1.25,.42],t5:['chip5',1.25,.42],t10:['chip10',1.25,.42],t20:['chip10',1.25,.42],stk:['stack',.85,.83],big:['stack',1.1,.83],bag:['bag',1.15,.86]}};
-const PSK={c:{img:'assets/icon_coin.webp?v=622',r:15},t:{img:'assets/token.webp?v=3',r:16},t5:{img:'assets/token5.webp',r:17},t10:{img:'assets/icon_chip10.webp?v=622',r:18,n:10},t20:{r:19,col:'#f2b51c',n:20},bag:{img:'assets/luckybag.webp',r:28},stk:{img:'assets/icon_stack50.webp?v=622',r:21},big:{img:'assets/icon_stack50.webp?v=622',r:24}};
+// 保留舊存檔的籌碼種類與半徑。顯示用圖統一由 PSX2.S 指定。
+const PSK={c:{r:15},t:{r:16},t5:{r:17},t10:{r:18},t20:{r:19},bag:{r:28},stk:{r:21},big:{r:24}};
 // v2.36：籌碼多了紅色 ×10、金色 ×20（拿藍綠籌碼的圖重新上色）；機率調過，平均回收還是約 9 成
 function pushKind(){const r=Math.random();return r<.0045?'big':r<.0165?'stk':'c'}   // v6.95：代幣取消：代幣→金幣 🪙10、藍籌碼(5 枚)→一疊 🪙50、紅籌碼(10 枚)→一大疊 🪙100，平均回收不變
 const PUSH_COST=10,PKOLD={t:'c',t5:'stk',t10:'big',t20:'big'};   // v2.64：一疊金幣 🪙50（從藍籌碼分出來，平均回收不變）   // v2.42：拿掉金色 ×20，紅色 ×10 變多一點，平均回收不變
@@ -7628,7 +7673,7 @@ function pusherGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/arcic_p
   const toP=e=>{const q=toXY(e),f=Math.max(0,Math.min(1,(q.y/PSX2.H*100-PSX2.FB[0])/(PSX2.FF[0]-PSX2.FB[0]))),l=PSX2.FB[1]+(PSX2.FF[1]-PSX2.FB[1])*f,r=PSX2.FB[2]+(PSX2.FF[2]-PSX2.FB[2])*f;return {x:X.L+(q.x/PSX2.W*100-l)/(r-l)*(X.R-X.L)}};
   const msg=document.createElement('div');msg.className='arcmsg';msg.className='arcmsg pshmsg';const PC=k=>'assets/psh/'+k+'.webp?v=691',PLG=ghG([[PC('coin'),'金幣','🪙10','o'],[PC('stack'),'一疊金幣','🪙50','o'],[PC('stack'),'一大疊金幣','🪙100','o'],[PC('bag'),'錢袋','🪙60～500','o']],2);msg.innerHTML=`點檯面投一枚 🪙${PUSH_COST}`+'<button class="pshlb">獎品說明</button><button class="pshlb pshend">結算</button>';ov.appendChild(msg);msg.querySelector('.pshlb').onclick=()=>ghOpen('推金幣・獎品說明',PLG);   // v6.93：獎品說明收進按鈕，機台放大
   const sum=document.createElement('div');sum.className='pshsum';ov.appendChild(sum);let got={c:0,t:0,n:0,s:0};const updSum=()=>{if(!got.n&&!got.c&&!got.t){sum.textContent='';return}const net=got.c-got.s;sum.innerHTML=`<span>這局花了<b>🪙${got.s}</b><small>投了 ${got.n} 枚</small></span><span>拿回<b>🪙${got.c}</b><small>推下來的</small></span><span class="${net>=0?'up':'dn'}">${net>=0?'賺了':'賠了'}<b>🪙${Math.abs(net)}</b><small>　</small></span>`};
-  Object.values(PSK).forEach(k=>arcLoad(k.img));['machine','pusher','coin','stack','token','chip5','chip10','bag','coin_up','spark'].forEach(k=>arcLoad('assets/psh/'+k+'.webp?v=691'));
+  arcLoad('assets/icon_coin.webp?v=622');['machine','pusher','coin','stack','token','chip5','chip10','bag','coin_up','spark'].forEach(k=>arcLoad('assets/psh/'+k+'.webp?v=691'));
   // 檯面上的東西會記住（下次打開還在，不會每次都是滿的）
   const a=arcG();let cs=Array.isArray(a.psh)&&a.psh.length?a.psh.map(o=>({x:+o.x,y:+o.y,k:PKOLD[o.k]||(PSK[o.k]?o.k:'c')})):[];
   if(!cs.length){for(let i=0;i<46;i++)cs.push({x:X.L+X.r+Math.random()*(X.R-X.L-2*X.r),y:X.pmax+30+Math.random()*(X.front-X.pmax-60),k:pushKind()});if(Math.random()<.5)cs.push({x:180,y:X.pmax+60,k:'bag'})}
@@ -7682,198 +7727,6 @@ function pusherGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/arcic_p
   function loop(t){if(!document.body.contains(ov)){persist();return}if(t-tLast<30){requestAnimationFrame(loop);return}   // v3.95：每秒最多畫 30 次（推板速度不變）
     const n=Math.min(6,Math.round((t-tLast)/16.7)||1);DT=Math.min(.1,(t-tLast)/1000);tLast=t;for(let i=0;i<n;i++)step();draw();requestAnimationFrame(loop)}
   requestAnimationFrame(loop)}
-// ================= 整理毛毛櫃（v6.92）：島主的櫃子 3 欄×10 層＝30 格，每格前面站 3 個、後面還疊好幾層貨（看得到淡淡影子） =================
-// 玩法（v7.18）：前面都是滿的，把商品拖到另一個商品上＝交換（拖到空位＝搬過去，只有最後一層會有空位）；同一格前面 3 個一樣就收掉，後面那層三個一起往前推；一格完全空了＝木板封起來；全部收完＝過關
-// 每種商品都是 3 的倍數（一定收得完）；前面沒有任何一種湊得到 3 個、也沒辦法把一格搬空＝自動重新整理一次；連續收掉（COMBO 毫秒內）＝連鎖，分數加倍
-// 兩種玩法：闖關（過關給金幣）、比賽（一局固定時間，分數＝收掉＋封板＋提早收完的秒數，每週排行，後端 danceScore mode 'tidy'）
-// 設定都在 TMG
-const TMG={LV_ON:0,   // v6.93：闖關練習先鎖起來（1＝打開；程式都還在）
-
-  K:['tuna','fishdoll','yarn','cookie','ball','n_catpillow','n_mouse','meat','scratch','fish','pudding','apple','n_spikyball','c_sushi','fishbowl','n_bonepillow'],   // 商品圖＝assets/item_<代號>.webp，關卡用前面幾種
-  CAB:{a:1024/1536,X:[[48,340],[364,658],[684,976]],Y0:266,DY:124,TOP:184,ROWS:10},   // 櫃子圖 assets/tidy/cab.webp：三欄左右、第一層板面高、每層間距、最上面格子頂（原圖 px）
-  BASE:[0,100,250,450,700,1000],   // 同時收掉 1～5 格的基本分
-  CH:4,            // 連鎖倍率最多 ×4
-  COMBO:3500,      // 上一次收掉後幾毫秒內又收掉＝連鎖
-  TB:10,           // 闖關：過關時剩下每 1 秒 +10 分
-  EMPTY:.12,       // v7.18：最後一層少一個的格子大約幾成（每次 3 格一起算，才會是 3 的倍數）
-  // 闖關：[商品種類, 用幾格（其他格一開始就封起來）, [每格最少, 最多幾層貨（含最前面）], 秒數]
-  L:[[4,6,[1,2],90],[4,9,[1,2],100],[5,9,[2,2],110],[5,12,[1,2],110],[6,12,[2,2],120],[6,15,[1,2],120],[7,15,[2,2],130],[7,18,[1,3],140],[8,18,[2,3],150],[8,21,[1,3],150],[9,24,[1,3],160],[10,27,[2,3],170]],
-  more(lv){const n=lv-12;return [Math.min(16,10+Math.ceil(n/2)),30,[2,3],Math.max(150,180-n*3)]},   // 第 13 關以後
-  QUICK:1/3,       // 過關時剩下的時間 ≥ 全部的 1/3 → 快手獎 ×1.5
-  rw(lv,sc,first,quick){let c=first?30+lv*10+Math.floor(sc/200):5+lv*2+Math.floor(sc/400);return quick?Math.round(c*1.5):c},   // 第一次過關／再過一次
-  COMP:{k:10,n:30,d:[2,3],t:180,SEAL:300,TB:20,mode:'tidy',cost:100,PZ:[4000,9000]},   // v6.99：一局 🪙100，PZ＝獎品門檻（總分到第 1、2 個數字＝獎品等級 1、2）
-    // 比賽：商品種類、格數、每格幾層、秒數、每塊封板加分、提早收完每秒加分、排行榜代號
-  T:{mv:150,back:200,pop:380,fwd:300,seal:420}
-};
-function tmLv(lv){const a=lv<=TMG.L.length?TMG.L[lv-1]:TMG.more(lv);return {lv,k:Math.min(a[0],TMG.K.length),n:Math.min(a[1],TMN()),d:a[2],t:a[3]}}
-const tmComp=()=>{const c=TMG.COMP;return {lv:0,comp:1,k:Math.min(c.k,TMG.K.length),n:Math.min(c.n,TMN()),d:c.d,t:c.t}};
-function tmD(){const g=DB.game;if(!g.tm||typeof g.tm!=='object')g.tm={};const d=g.tm;d.u=Math.max(1,+d.u||1);if(!d.b||typeof d.b!=='object')d.b={};if(!d.cl||typeof d.cl!=='object')d.cl={};
-  d.hi=+d.hi||0;d.n=+d.n||0;d.rows=+d.rows||0;d.ch=+d.ch||0;d.chi=+d.chi||0;d.cn=+d.cn||0;if(!Array.isArray(d.last))d.last=[];return d}
-const tmImg=k=>'assets/item_'+k+'.webp';
-const tmGoalTxt=L=>`${L.n} 格・${L.t} 秒`;
-const TMN=()=>TMG.CAB.ROWS*3;   // 幾格（每格前面 3 個）
-// ---- 核心邏輯（只動資料，不碰畫面）----
-const tmRnd=n=>Math.floor(Math.random()*n);
-function tmShuf(a){for(let i=a.length-1;i>0;i--){const j=tmRnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
-const tmTri=s=>!!(s&&s[0]&&s[0]===s[1]&&s[0]===s[2]);
-// v7.18 島主改玩法：每格前面三個都是滿的；拖到別的商品上＝兩個交換；同一格三個一樣收掉 → 後面那層三個一起往前推出來
-// 只有某些格子的最後一層會少一個（空一格）；一格完全空了才封木板
-// lay＝[{r,l,c}]（第 r 格第 l 層放 c 個）；開局任何一層都不會已經三個一樣，而且前面至少有一種 ≥3 個（一定有得收）
-const tmCan=Fs=>{const c={};Fs.forEach(s=>s&&s.forEach(x=>{if(x)c[x]=(c[x]||0)+1}));return Object.values(c).some(v=>v>=3)};
-function tmDeal(lay,items){const F=[],Q=[];for(let r=0;r<TMN();r++){F.push([null,null,null]);Q.push([])}if(!lay.length)return {F,Q};
-  lay.sort((a,b)=>a.r-b.r||a.l-b.l);let S;
-  for(let t=0;t<120;t++){const it=tmShuf(items.slice());let k=0;S=lay.map(x=>{const s=[null,null,null],js=tmShuf([0,1,2]).slice(0,x.c);js.forEach(j=>{s[j]=it[k++]});return s});
-    if(!S.some(tmTri)&&tmCan(S.filter((s,i)=>lay[i].l===0)))break}
-  lay.forEach((x,i)=>{if(x.l===0)F[x.r]=S[i];else Q[x.r].push(S[i])});return {F,Q}}
-function tmGen(L){const ks=TMG.K.slice(0,L.k),lay=[];let lt=0;
-  for(let r=0;r<L.n;r++){const d=L.d[0]+tmRnd(L.d[1]-L.d[0]+1);for(let l=0;l<d;l++)lay.push({r,l,c:3});lt+=d}
-  const deep=tmShuf(lay.filter(x=>x.l>0&&!lay.some(y=>y.r===x.r&&y.l>x.l)));   // 每格最後一層（有後面的才算）
-  const E=3*Math.min(Math.floor(deep.length/3),Math.max(1,Math.round(lt*TMG.EMPTY/3)));deep.slice(0,E).forEach(x=>x.c=2);
-  const T=lt-E/3,items=[],ko=tmShuf(ks.slice());for(let i=0;i<T;i++){const k=ko[i%ko.length];items.push(k,k,k)}
-  return Object.assign(tmDeal(lay,items),{T})}
-// 卡住時重新整理：剩下的商品重新排進還沒封的格子（一層一層排滿，不夠每格一層就平均分在最前面）
-function tmRedeal(F,Q,open){const items=[];open.forEach(r=>{F[r].forEach(x=>x&&items.push(x));Q[r].forEach(s=>s.forEach(x=>x&&items.push(x)))});
-  const I=items.length,o=tmShuf(open.slice()),lay=[];
-  if(I>=o.length*3){const n=Math.floor(I/3),dep={};for(let i=0;i<n;i++){const r=o[i%o.length];lay.push({r,l:dep[r]||0,c:3});dep[r]=(dep[r]||0)+1}}else{const n=Math.min(o.length,I);for(let i=0;i<n;i++)lay.push({r:o[i],l:0,c:Math.floor(I/n)+(i<I%n?1:0)})}
-  return tmDeal(lay,items)}
-const tmLeft=(F,Q)=>F.reduce((n,s,r)=>n+s.filter(Boolean).length+Q[r].reduce((m,l)=>m+l.filter(Boolean).length,0),0);
-// ---- 遊戲畫面 ----
-function tmGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/arcic_tidy.webp" alt="">整貨王');ov.classList.add('tmov');
-  TMG.K.forEach(k=>{const i=new Image();i.src=tmImg(k)});
-  ov.insertAdjacentHTML('beforeend',`<div class="tmhud"><div><small class="tlvk">關卡</small><b class="tlv">1</b></div><div><small>分數</small><b class="tsc">0</b></div><div class="ttw"><small>時間</small><b class="ttm">0:00</b></div><div class="tgo"><small class="tgt">目標</small><i><s></s></i><b class="tgv">0</b></div></div>
-    <div class="tmwrap"><div class="tmcab"><div class="tmfx"></div></div></div>
-    <div class="tmhint">拖到別的商品上就交換</div>
-    <div class="tmbtns"><button class="tmpa">暫停</button><button class="tmsn"></button><button class="tmmu"></button><button class="tmmn">主選單</button></div>
-<div class="tmpanel" hidden></div>`);
-  const q=s=>ov.querySelector(s),wrap=q('.tmwrap'),cab=q('.tmcab'),fxl=q('.tmfx'),hint=q('.tmhint'),_mv=wrap.appendChild(hint),pan=q('.tmpanel'),K=TMG.CAB,NC=TMN(),T=TMG.T;
-  // 每一格（3 欄×10 層）：.tmbx 格子亮光，3 個 .tmc 並排站在層板上（.bk＝後面那層的影子），.tmpk 木板；位置照原圖 px 換成 %
-  const C=[],BX=[],px=(v,w)=>v/(w?1024:1536)*100;for(let r=0;r<NC;r++){const col=r%3,row=Math.floor(r/3),[x0,x1]=K.X[col],yb=K.Y0+K.DY*row,yt=row?yb-K.DY+34:K.TOP,w=(x1-x0)/3;
-    const bx=document.createElement('div');bx.className='tmbx';const pk=document.createElement('div');pk.className='tmpk';pk.hidden=true;Object.assign(pk.style,{left:px(x0-10,1)+'%',top:px(yt-4)+'%',width:px(x1-x0+20,1)+'%',height:px(yb-yt+22)+'%'});Object.assign(bx.style,{left:px(x0,1)+'%',top:px(yt)+'%',width:px(x1-x0,1)+'%',height:px(yb-yt+14)+'%'});cab.appendChild(bx);BX.push({el:bx,pk,x:px((x0+x1)/2,1),y:px((yt+yb)/2)});
-    for(let j=0;j<3;j++){const i=r*3+j,el=document.createElement('button');el.className='tmc';el.dataset.i=i;el.setAttribute('aria-label','格子 '+(r+1));Object.assign(el.style,{left:px(x0+j*w,1)+'%',top:px(yt+8)+'%',width:px(w,1)+'%',height:px(yb+3-yt-8)+'%'});
-      const bk=document.createElement('img');bk.className='bk';bk.alt='';const im=document.createElement('img');im.alt='';el.appendChild(bk);el.appendChild(im);cab.appendChild(el);if(j===2)cab.appendChild(pk);C.push({el,im,bk,r})}}
-  const fit=()=>{const w=wrap.clientWidth,h=wrap.clientHeight,ar=K.a,W=Math.max(200,Math.min(w,h*ar,620));cab.style.width=W+'px';cab.style.height=(W/ar)+'px'};
-  const RO=window.ResizeObserver?new ResizeObserver(fit):null;if(RO)RO.observe(wrap);fit();
-  let L=tmLv(1),F=[],Q=[],sealed=[],lock=[],TT=0,sel=-1,drag=null,st='menu',score=0,rows=0,planks=0,chains=0,bestCh=0,combo=0,lastC=0,tLeft=0,last=0,TI=0,TKt={},done=false,won=false,wonT=0,run=0,pickLv=tmD().u,tab='comp',redeals=0;
-  const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-  const hud=()=>{q('.tlvk').textContent=L.comp?'玩法':'關卡';q('.tlv').textContent=L.comp?'比賽':L.lv;q('.tsc').textContent=score.toLocaleString();q('.ttm').textContent=fmt(tLeft);q('.ttw').classList.toggle('low',st==='play'&&tLeft<=10&&!won);
-    if(L.comp){q('.tgt').textContent='封板';q('.tgv').textContent=`${planks} / ${L.n} 格`;q('.tgo s').style.width=Math.min(100,planks/L.n*100)+'%'}
-    else{q('.tgt').textContent='目標：全部收完';q('.tgv').textContent=`${rows} / ${TT} 組`;q('.tgo s').style.width=Math.min(100,rows/Math.max(1,TT)*100)+'%'}
-    q('.tgo').classList.toggle('ok',won)};
-  const say=t=>{hint.textContent=t};
-  const idleHint=()=>say(tLeft<=10?`剩 ${Math.ceil(tLeft)} 秒！還有 ${TT-rows} 組`:'拖到別的商品上就交換，同一格三個一樣就收掉');
-  const snd=()=>{q('.tmsn').innerHTML=`<img src="assets/icon_${sndOn?'sound':'mute'}.webp?v=622" alt="">音效${sndOn?'開':'關'}`;q('.tmmu').innerHTML=`<img src="assets/icon_${musOn?'music':'music_off'}.webp?v=622" alt="">音樂${musOn?'開':'關'}`};snd();q('.tmsn')._r=q('.tmmu')._r=snd;
-  const rc=(r,cls)=>{for(let j=0;j<3;j++){const s=C[r*3+j],k=F[r]&&F[r][j],b=Q[r]&&Q[r][0]&&Q[r][0][j];s.im.className='';s.im.style.cssText='';
-      if(k){s.im.src=tmImg(k);if(cls){void s.im.offsetWidth;s.im.className=cls}}else{s.im.removeAttribute('src');s.im.style.visibility='hidden'}
-      if(b&&!sealed[r]){s.bk.src=tmImg(b);s.bk.style.visibility=''}else{s.bk.removeAttribute('src');s.bk.style.visibility='hidden'}}};
-  const seal=(r,anim)=>{sealed[r]=1;BX[r].pk.className='tmpk'+(anim?' in':'');BX[r].pk.hidden=false;rc(r)};
-  const unsel=()=>{if(sel>=0)C[sel].el.classList.remove('on');sel=-1};
-  const open=()=>{const o=[];for(let r=0;r<NC;r++)if(!sealed[r])o.push(r);return o};
-  const busyN=()=>lock.reduce((a,b)=>a+(b||0),0);
-  // ---- 拖曳／點選 ----
-  let HV=-1;const hov=r=>{if(r===HV)return;if(HV>=0)BX[HV].el.classList.remove('hov');HV=r;if(r>=0)BX[r].el.classList.add('hov')};
-  let RC=null;const rcB=r=>RC?RC.b[r]:BX[r].el.getBoundingClientRect(),rcC=k=>RC?RC.c[k]:C[k].el.getBoundingClientRect(),rcSnap=()=>{RC={b:BX.map(x=>x.el.getBoundingClientRect()),c:C.map(x=>x.el.getBoundingClientRect())}};
-  function target(x,y,i){const s=Math.floor(i/3);let best=null,bd=1e9;
-    for(const r of open()){if(lock[r])continue;const R=rcB(r),pad=R.height*.25,inn=x>=R.left-8&&x<=R.right+8&&y>=R.top-pad&&y<=R.bottom+pad;
-      const cx=(R.left+R.right)/2,cy=(R.top+R.bottom)/2,dd=Math.hypot((x-cx)/R.width,(y-cy)/R.height);if(!inn&&dd>.9)continue;
-      if(dd<bd){bd=dd;best=r}}
-    if(best==null)return null;let bj=-1,bx=1e9;for(let j=0;j<3;j++){if(best*3+j===i)continue;const R=rcC(best*3+j),d=Math.abs(x-(R.left+R.right)/2);if(d<bx){bx=d;bj=j}}
-    return bj<0?null:best*3+bj}
-  function ghost(i){const im=C[i].im,R=im.getBoundingClientRect(),g=document.createElement('img');g.className='tmgh';g.src=im.src;Object.assign(g.style,{left:R.left+'px',top:R.top+'px',width:R.width+'px',height:R.height+'px'});document.body.appendChild(g);im.style.visibility='hidden';return {g,R}}
-  // 從 i 搬到空位 t（資料馬上改，影子飛過去才畫出來）
-  function moveTo(i,t,G){const r0=run,s=Math.floor(i/3),r=Math.floor(t/3);unsel();if(!G)G=ghost(i);const TR=C[t].el.getBoundingClientRect(),R=G.R;
-    F[r][t%3]=F[s][i%3];F[s][i%3]=null;lock[r]=(lock[r]||0)+1;if(s!==r)rc(s);C[t].im.style.visibility='hidden';
-    G.g.style.transition=`transform ${T.mv}ms ease-out`;G.g.style.transform=`translate(${TR.left+TR.width/2-(R.left+R.width/2)}px,${TR.bottom-R.bottom-TR.height*.02}px)`;sfx('click');
-    setTimeout(()=>{G.g.remove();if(r0!==run)return;lock[r]--;rc(r);const im=C[t].im;im.className='land';after(s===r?[r]:[r,s])},T.mv+10)}
-  // v7.18：拖到別的商品上＝兩個交換（兩個影子交叉飛過去）
-  function swapTo(i,t,G){const r0=run,s=Math.floor(i/3),r=Math.floor(t/3);unsel();if(!G)G=ghost(i);const H=ghost(t),A=C[i].el.getBoundingClientRect(),B=C[t].el.getBoundingClientRect(),R=G.R;
-    const k=F[s][i%3];F[s][i%3]=F[r][t%3];F[r][t%3]=k;lock[r]=(lock[r]||0)+1;if(s!==r)lock[s]=(lock[s]||0)+1;
-    G.g.style.transition=H.g.style.transition=`transform ${T.mv}ms ease-out`;G.g.style.transform=`translate(${B.left+B.width/2-(R.left+R.width/2)}px,${B.bottom-R.bottom-B.height*.02}px)`;
-    H.g.style.transform=`translate(${A.left-B.left}px,${A.bottom-B.bottom}px)`;sfx('click');
-    setTimeout(()=>{G.g.remove();H.g.remove();if(r0!==run)return;lock[r]--;if(s!==r)lock[s]--;rc(r);if(s!==r)rc(s);C[t].im.className='land';C[i].im.className='land';after(s===r?[r]:[r,s])},T.mv+10)}
-  const place=(i,t,G)=>F[Math.floor(t/3)][t%3]?swapTo(i,t,G):moveTo(i,t,G);
-  function back(d){const g=d.G.g;g.style.transition=`transform ${T.back}ms ease-out`;g.style.transform='';setTimeout(()=>{g.remove();rc(Math.floor(d.i/3))},T.back+10)}
-  const canGrab=i=>{const r=Math.floor(i/3);return st==='play'&&!done&&!sealed[r]&&!lock[r]&&F[r]&&F[r][i%3]};
-  cab.addEventListener('pointerdown',e=>{const el=e.target.closest('.tmc');if(!el||st!=='play'||done)return;e.preventDefault();const i=+el.dataset.i,r=Math.floor(i/3);if(sealed[r]||lock[r])return;
-    if(!F[r][i%3]){if(sel>=0&&canGrab(sel))moveTo(sel,i);return}
-    if(sel>=0&&sel!==i&&canGrab(sel)){const a=sel;unsel();swapTo(a,i);return}
-    drag={i,x0:e.clientX,y0:e.clientY,on:false,id:e.pointerId,G:null};window.addEventListener('pointermove',dmv);window.addEventListener('pointerup',dup);window.addEventListener('pointercancel',dup)});
-  function dmv(e){const d=drag;if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x0,dy=e.clientY-d.y0;
-    if(!d.on){if(Math.hypot(dx,dy)<8)return;if(!canGrab(d.i)){drag=null;return}d.on=true;unsel();rcSnap();d.G=ghost(d.i);sfx('tap')}
-    e.preventDefault();d.mx=e.clientX;d.my=e.clientY;d.dx=dx;d.dy=dy;if(d.raf)return;d.raf=requestAnimationFrame(()=>{d.raf=0;if(drag!==d)return;d.G.g.style.transform=`translate3d(${d.dx}px,${d.dy-d.G.R.height*.15}px,0) scale(1.15)`;const t=target(d.mx,d.my,d.i);hov(t==null?-1:Math.floor(t/3))})}
-  function dup(e){const d=drag;if(d&&e.pointerId!==d.id)return;window.removeEventListener('pointermove',dmv);window.removeEventListener('pointerup',dup);window.removeEventListener('pointercancel',dup);drag=null;hov(-1);if(!d)return;if(d.raf)cancelAnimationFrame(d.raf);
-    if(!d.on){if(!canGrab(d.i))return;if(sel===d.i){unsel();idleHint();return}unsel();sel=d.i;C[d.i].el.classList.add('on');sfx('tap');say('再點另一個商品就交換，或直接拖過去');return}
-    const t=e.type==='pointerup'&&st==='play'&&!done?target(e.clientX,e.clientY,d.i):null;if(t==null||!canGrab(d.i)){back(d);RC=null;return}place(d.i,t,d.G);RC=null}
-  // ---- 收掉／往前補／封板 ----
-  const float=(txt,y,cls,x)=>{const f=document.createElement('span');f.className='tmfl '+(cls||'');f.innerHTML=popT(txt);f.style.top=y+'%';f.style.left=(x==null?50:Math.max(16,Math.min(84,x)))+'%';fxl.appendChild(f);setTimeout(()=>f.remove(),1100)};
-  function after(cells){if(done)return;cells=[...new Set(cells)].filter(r=>!sealed[r]&&!lock[r]);const M=cells.filter(r=>tmTri(F[r]));
-    let sl=0;cells.filter(r=>!M.includes(r)&&F[r].every(x=>!x)).forEach(r=>{if(Q[r].length)pull(r);else{seal(r,1);planks++;sl++}});if(sl){sfx('click');hud()}if(M.length)clear(M);else check()}
-  function pull(r){const r0=run;F[r]=Q[r].shift();lock[r]=(lock[r]||0)+1;rc(r,'fwd');setTimeout(()=>{if(r0!==run)return;lock[r]--;after([r])},T.fwd)}
-  function clear(M){const r0=run,now=performance.now();combo=now-lastC<TMG.COMBO?combo+1:1;lastC=now;if(combo>=2)chains++;bestCh=Math.max(bestCh,combo);
-    const pts=TMG.BASE[Math.min(M.length,5)]*Math.min(combo,TMG.CH);score+=pts;rows+=M.length;
-    M.forEach(r=>{lock[r]=(lock[r]||0)+1;BX[r].el.classList.add('clr');for(let c=0;c<3;c++){const s=document.createElement('i');s.className='tmsp';C[r*3+c].el.appendChild(s);setTimeout(()=>s.remove(),600);C[r*3+c].im.className='pop'}});
-    const each=Math.round(pts/M.length);M.forEach(r=>float('+'+each,BX[r].y,combo>1?'big':'',BX[r].x));if(combo>1)float(`COMBO ×${Math.min(combo,TMG.CH)}`,Math.max(8,BX[M[0]].y-8),'combo');if(M.length>1)say(`一次 ${M.length} 格！`);
-    sfx(combo>=4?'combo2':combo>1||M.length>1?'combo1':'pop');hud();
-    setTimeout(()=>{if(r0!==run)return;let sl=0;M.forEach(r=>{lock[r]--;BX[r].el.classList.remove('clr');F[r]=[null,null,null];if(Q[r].length)pull(r);else{seal(r,1);planks++;sl++}});if(sl)sfx('click');hud();check()},T.pop)}
-  function check(){if(done||won||busyN())return;
-    if(!tmLeft(F,Q)){won=true;wonT=tLeft;open().forEach(r=>seal(r,1));hud();setTimeout(()=>{if(!done)end(true)},T.seal);return}
-    const o=open();if(o.some(r=>tmTri(F[r])))return after(o);
-    if(tmCan(o.map(r=>F[r]))){if(sel<0&&!drag)idleHint();return}
-    const E=o.reduce((a,r)=>a+F[r].filter(x=>!x).length,0);if(o.some(r=>{const n=F[r].filter(Boolean).length;return n&&n<=E-(3-n)})){if(sel<0&&!drag)idleHint();return}   // 還能把一格搬空
-    redeals++;unsel();const D=tmRedeal(F,Q,o);o.forEach(r=>{F[r]=D.F[r];Q[r]=D.Q[r];rc(r,'drop')});say('前面沒有三個一樣的了，幫你重新整理一次');sfx('jump')}
-  function tick(){if(!document.body.contains(ov)){stop();return}if(st!=='play'||won||done)return;if(document.hidden){pause();return}
-    const now=performance.now();tLeft-=(now-last)/1000;last=now;arcTk(TKt,tLeft);if(tLeft<=0){tLeft=0;hud();sfx('over');end(false);return}hud();if(tLeft<=10&&sel<0&&!drag)idleHint()}
-  const stop=()=>{clearInterval(TI);TI=0;document.removeEventListener('visibilitychange',vis);if(RO)RO.disconnect();document.querySelectorAll('.tmgh').forEach(g=>g.remove())};
-  const vis=()=>{if(document.hidden&&st==='play')pause()};document.addEventListener('visibilitychange',vis);
-  function lay(Lx,cls){L=Lx;const G=tmGen(L);F=G.F;Q=G.Q;TT=G.T;sealed=[];lock=[];BX.forEach((x,r)=>{x.el.classList.remove('clr','hov');x.pk.hidden=true;x.pk.className='tmpk'});
-    for(let r=0;r<NC;r++){if(r>=L.n)seal(r);else rc(r,cls)}}
-  function start(lv){run++;clearInterval(TI);unsel();document.querySelectorAll('.tmgh').forEach(g=>g.remove());lay(lv==='comp'?tmComp():tmLv(lv),'drop');
-    score=rows=planks=chains=bestCh=combo=redeals=0;lastC=0;tLeft=L.t;won=done=false;wonT=0;cab.classList.remove('dim');pan.hidden=true;home(0);st='play';last=performance.now();TI=setInterval(tick,100);TKt={};hud();idleHint();sfx('tap')}
-  function pause(){if(st!=='play'||done||won)return;st='pause';unsel();cab.classList.add('dim');
-    panel(`<h3>暫停中</h3><p class="tmsub">時間停住了，櫃子先蓋起來</p><button class="arcbig tmgo">繼續</button><div class="tmrow2"><button class="tmrs">重新${L.comp?'開始':'挑戰'}</button><button class="tmhm">主選單</button></div>`);
-    pan.querySelector('.tmgo').onclick=()=>{st='play';last=performance.now();cab.classList.remove('dim');pan.hidden=true;sfx('tap')};
-    pan.querySelector('.tmrs').onclick=()=>start(L.comp?'comp':L.lv);pan.querySelector('.tmhm').onclick=menu}
-  function panel(h){pan.innerHTML=`<div class="tmcard">${h}</div>`;pan.hidden=false}
-  const line=(k,v)=>`<div class="tmln"><span>${k}</span><b>${v}</b></div>`;
-  function end(win){if(done&&st==='end')return;done=true;st='end';clearInterval(TI);TI=0;unsel();const d=tmD(),left=win?wonT:0;
-    document.querySelectorAll('.tmgh').forEach(g=>g.remove());if(L.comp)return endComp(win,d,left);const lv=L.lv;
-    const tbon=win?Math.ceil(left)*TMG.TB:0;score+=tbon;const first=win&&!d.cl[lv],quick=win&&left>=L.t*TMG.QUICK,c=win?TMG.rw(lv,score,first,quick):0;
-    if(c){grant(0,c)}if(win){d.cl[lv]=1;d.u=Math.max(d.u,lv+1)}
-    const nb=score>(+d.b[lv]||0);if(nb)d.b[lv]=score;d.hi=Math.max(d.hi,score);d.n++;d.rows+=rows;d.ch=Math.max(d.ch,bestCh);
-    d.last.unshift({lv,s:score,r:rows,w:win?1:0,at:Date.now()});d.last=d.last.slice(0,10);save();updTix&&updTix();upd();sfx(win?'levelup':'tap');hud();say(win?'過關了！':'時間到了');
-    panel(`<div class="tmres ${win?'win':'lose'}">${win?'過關！':'時間到'}</div><p class="tmsub">第 ${lv} 關・${tmGoalTxt(L)}</p>
-      ${line('本關得分',score.toLocaleString()+(nb&&score?' <em>新紀錄</em>':''))}${line('收好',rows+' / '+TT+' 組')}${line('封板',planks+' 格')}${line('連鎖次數',chains+' 次（最高 '+bestCh+' 連）')}${line('剩餘時間',win?fmt(left)+(tbon?'（+'+tbon+' 分）':''):'0:00')}
-      <div class="tmprz">${c?`拿到 <img src="assets/icon_coin.webp" alt=""><b>${c}</b>${first?'<small>第一次過關</small>':''}${quick?'<small>快手獎 ×1.5</small>':''}`:'這次沒有獎勵，再挑戰一次！'}</div>
-      ${win?`<button class="arcbig tmnx">下一關（第 ${lv+1} 關）</button>`:''}<div class="tmrow2"><button class="tmrs">重新挑戰</button><button class="tmhm">主選單</button><button class="tmout">回遊樂場</button></div>`);
-    if(win)pan.querySelector('.tmnx').onclick=()=>start(lv+1);pan.querySelector('.tmrs').onclick=()=>start(lv);pan.querySelector('.tmhm').onclick=menu;pan.querySelector('.tmout').onclick=()=>ov.querySelector('.x').click()}
-  // 比賽：時間到（或提早收完）結算 → 封板加分、提早收完的秒數加分 → 送到小島排行
-  function endComp(fin,d,left){const P=TMG.COMP,base=score,sb=planks*P.SEAL,tb=fin?Math.ceil(left)*P.TB:0,total=base+sb+tb;score=total;
-    const nb=total>d.chi;d.chi=Math.max(d.chi,total);d.cn++;d.ch=Math.max(d.ch,bestCh);d.rows+=rows;d.last.unshift({lv:0,s:total,r:rows,w:fin?1:0,at:Date.now()});d.last=d.last.slice(0,10);save();if(fin||nb)setTimeout(()=>sfx('fanfare'),fin?0:1100);hud();say(fin?'全部收完了！':'時間到！');
-    panel(`<div class="tmres win">${fin?'全部收完！':'時間到！'}</div><p class="tmsub">比賽・${P.t} 秒</p>
-      ${line('收掉商品',`${rows} 組・${base.toLocaleString()} 分`)}${line('封板加分',`${planks} 格 × ${P.SEAL}＝${sb.toLocaleString()}`)}${line('提早收完',fin?`剩 ${fmt(left)}＋${tb.toLocaleString()}`:'—')}${line('連鎖',`${chains} 次（最高 ${bestCh} 連）`)}
-      <div class="tmtot"><small>總分</small><b>${total.toLocaleString()}</b>${nb?'<em>個人新紀錄</em>':''}</div><div class="tmrk">分數送到小島中…</div>
-      <button class="arcbig tmag">再比一場（🪙${P.cost}）</button><div class="tmrow2"><button class="tmrkb">本週排行</button><button class="tmhm">主選單</button><button class="tmout">回遊樂場</button></div>`);
-    pan.querySelector('.tmag').onclick=()=>{goComp()};{const t=total>=P.PZ[1]?2:total>=P.PZ[0]?1:0;arcPrizeShow('整貨王',total.toLocaleString(),arcPrize(t),t<1?P.PZ[0].toLocaleString()+' 分以上可能拿到小玩具':t<2?P.PZ[1].toLocaleString()+' 分以上一定有小玩具':'')}pan.querySelector('.tmrkb').onclick=tmRank;pan.querySelector('.tmhm').onclick=menu;pan.querySelector('.tmout').onclick=()=>ov.querySelector('.x').click();
-    const r0=run,rk=pan.querySelector('.tmrk');call('danceScore',Object.assign(cred(),{mode:P.mode,score:total}),true).then(r=>{if(r0!==run||!rk.isConnected)return;
-      if(r.newBest&&!nb)sfx('fanfare');rk.innerHTML=`本週最高 <b>${(+r.best).toLocaleString()}</b> 分・目前第 <b>${r.rank}</b> 名${r.newBest?'<em>本週新紀錄</em>':''}`}).catch(e=>{if(r0!==run||!rk.isConnected)return;rk.classList.add('ng');rk.textContent='分數沒送到：'+(e.message||'網路有點慢')})}
-  const home=(on,ex)=>{if(on)IN.show(ex);else IN.hide();q('.tmbtns').hidden=!!on;ov.classList.toggle('tmplay',!on)};
-  const goComp=()=>{const c=TMG.COMP.cost;if(!arcCoin(c))return;upd();tab='comp';pan.hidden=true;home(0);arcCount(ov,()=>start('comp'),c)};
-  const ruleTxt=()=>{const P=TMG.COMP;return `<ul class="tmrule"><li>把商品<b>拖到另一個商品上，兩個就交換</b>（也可以點一個再點一個）</li><li><b>同一格三個一樣</b>就收掉，後面那層三個一起往前推出來</li><li>最後一層可能少一個，把那格<b>整個清空</b>才會封木板</li><li>一局 <b>${Math.round(P.t/60*10)/10} 分鐘</b>：收掉一組 100 分，<b>連鎖加倍</b></li><li>時間到每塊<b>封板 +${P.SEAL}</b>；提早全部收完，<b>每剩 1 秒 +${P.TB}</b></li><li>不限次數，<b>這週最高分</b>上排行榜</li><li>每週一結算：<b>第 1 名 1000、第 2 名 750、第 3 名 500</b> 金幣</li></ul>`};
-  function menu(){run++;clearInterval(TI);TI=0;st='menu';done=true;unsel();document.querySelectorAll('.tmgh').forEach(g=>g.remove());const d=tmD();pickLv=Math.min(pickLv,d.u);
-    if(tab==='comp'){pan.hidden=true;cab.classList.remove('dim');lay(tmComp());score=rows=planks=0;tLeft=L.t;won=false;hud();say('');home(1,d.cn?`我的最高 <b>${d.chi.toLocaleString()}</b> 分・玩過 ${d.cn} 場`:'');return}
-    home(0);cab.classList.add('dim');const N=Math.max(12,d.u+1);let g='';for(let lv=1;lv<=N;lv++){const Lx=tmLv(lv),lock=lv>d.u;g+=`<button class="tmlv${lock?' lock':''}${lv===pickLv?' on':''}${d.cl[lv]?' clr':''}" data-lv="${lv}" ${lock?'disabled':''}><b>${lv}</b><small>${lock?'未解鎖':tmGoalTxt(Lx)}</small>${d.b[lv]?`<em>最高 ${(+d.b[lv]).toLocaleString()}</em>`:''}</button>`}
-    panel(`<h3>闖關練習</h3><p class="tmsub">不算排行，過關有金幣</p><div class="tmst"><span>最高紀錄 <b>${d.hi.toLocaleString()}</b></span><span>已解鎖 <b>第 ${d.u} 關</b></span></div><div class="tmlvs">${g}</div><button class="arcbig tmgo">開始第 <span class="tmpl">${pickLv}</span> 關</button><div class="tmrow2"><button class="tmback">回到比賽</button></div>`);
-    pan.querySelectorAll('.tmlv:not(.lock)').forEach(x=>x.onclick=()=>{pickLv=+x.dataset.lv;pan.querySelectorAll('.tmlv').forEach(y=>y.classList.toggle('on',y===x));pan.querySelector('.tmpl').textContent=pickLv;sfx('tap')});
-    pan.querySelector('.tmgo').onclick=()=>start(pickLv);pan.querySelector('.tmback').onclick=()=>{tab='comp';sfx('tap');menu()};const on=pan.querySelector('.tmlv.on');if(on)setTimeout(()=>on.scrollIntoView({block:'nearest'}),0);
-    lay(tmLv(pickLv));score=rows=planks=0;tLeft=L.t;won=false;hud();say('選好關卡，按開始')}
-  const IN=arcIntro(ov,{name:'整貨王',ic:'assets/tidy_machine.webp',cost:`一局 🪙${TMG.COMP.cost}`,how:()=>{const P=TMG.COMP;return ['<b>拖到別的商品上</b>，兩個就交換','同一格<b>三個一樣</b>就收掉','連續收掉，分數<b class="g">連鎖加倍</b>',`清空一格封木板，每塊 <b class="g">+${P.SEAL}</b>`,`提早收完，每剩 1 秒 <b class="g">+${P.TB}</b>`,`一局 <b class="t">${Math.round(P.t/60*10)/10} 分鐘</b>，每局都有獎品`]},ac:'tidy',prize:'比這週最高的一局・前三名 🪙1000／750／500',
-    start:()=>goComp(),rank:tmRank,more:TMG.LV_ON?'闖關練習':'',moreFn:()=>{tab='lv';sfx('tap');menu()}});
-  q('.tmpa').onclick=()=>{if(st==='play')pause();else if(st==='pause')pan.querySelector('.tmgo').click()};
-  q('.tmsn').onclick=()=>{sndOn=!sndOn;avSave('snd',sndOn);updSndBtns&&updSndBtns();snd();if(sndOn)sfx('tap')};
-  q('.tmmu').onclick=()=>{musOn=!musOn;bgmUnlocked=true;avSave('mus',musOn);updMusBtns();snd()};
-  q('.tmmn').onclick=()=>{if(st==='play'&&!done){pause();return}menu()};
-  ov.querySelector('.x').addEventListener('click',()=>{run++;stop()});   // 中途離開：這局不算、沒有獎勵、不送排行
-  ov._tm={get F(){return F},get Q(){return Q},get st(){return st},get score(){return score},get rows(){return rows},get planks(){return planks},get TT(){return TT},get sealed(){return sealed},get lock(){return lock},get L(){return L},get redeals(){return redeals},get tLeft(){return tLeft},set tLeft(v){tLeft=v},moveTo:(i,t)=>moveTo(i,t),swapTo:(i,t)=>swapTo(i,t),place:(i,t)=>place(i,t),check:()=>check(),C};   // 給測試用
-  menu()}
 // 比賽本週排行（後端跟練舞室共用 danceTop，mode 'tidy'）
 // v6.94：每個遊戲的開頭都一樣＝遊戲畫面模糊＋中間一張卡（名字、玩法、開始遊戲、本週排行）。o={name,ic,how:[]或函式,prize,cost,start,rank,more,moreFn}
 // v7.02：開始前 3-2-1 倒數（sfx_go 的嗶聲在 0／1／2／3 秒）；倒數中離開遊戲＝退錢
@@ -7884,7 +7737,10 @@ function arcCount(ov,cb,refund){const c=document.createElement('div');c.classNam
   const el=()=>t0!=null?actx.currentTime-t0:(performance.now()-p0)/1000;
   const fr=()=>{if(!c.isConnected||!document.body.contains(ov)){if(!fired&&refund){grant(0,refund);save();updTix&&updTix()}return}
     if(t0==null&&!p0){if(sndOn&&performance.now()-w0<800&&!(actx&&SBUF.go&&actx.state==='running'))return requestAnimationFrame(fr);t0=sfxAt('go');if(t0==null)p0=performance.now()}
-    const e=el(),n=e<0?3:3-Math.floor(e);if(e>=3.6){c.remove();return}const k=n>0?n:0;
+    const e=el(),n=e<0?3:3-Math.floor(e);
+    // 卡頓跨過「開始」的 0.6 秒時仍須開局。已離場的退款由上方處理。
+    if(e>=3.6){c.remove();if(!fired){fired=true;cb()}return}
+    const k=n>0?n:0;
     if(k!==shown){shown=k;c.innerHTML=`<b class="${k?'':'gogo'}">${k||'開始！'}</b>`;if(!k&&!fired){fired=true;cb()}}requestAnimationFrame(fr)};
   c.innerHTML='<b>3</b>';shown=3;requestAnimationFrame(fr)}
 // 最後 5 秒每秒滴一聲
@@ -8140,7 +7996,7 @@ function catchGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/arcic_ca
     const e=take(k);e.style.width=size+'px';e.classList.toggle('gi',!!d.giant);const x=Math.random()*Math.max(1,W-size),y=-size,hs=H/800,base=(280+Math.min(el,90)*8)*hs;
     sp=base+(d.kind==='bad'?(Math.random()*90+65)*f*hs:d.kind==='sp'?(Math.random()*90+30)*hs:(Math.random()*100-20)*hs);if(d.giant)sp*=CT.GSLOW;else if(d.big)sp*=CT.BSLOW;
     objs.push({e,k,x,y,size,rot:Math.random()*70-35,spin:Math.random()*300-150,sp,pts:d.pts||0,bad:d.kind==='bad',kind:d.kind,giant:!!d.giant,pulse:d.giant||d.big?1:0,ph:Math.random()*6.28,off:(Math.random()-.5)*pw*.6})}
-  function loop(t){if(!run)return;if(paused){raf=requestAnimationFrame(loop);return}if(!W||!pw)metrics();
+  function loop(t){if(!run||paused)return;if(!W||!pw)metrics();
     const dt=Math.min((t-last)/1000,.045);last=t;el+=dt;tmE.textContent=fmt(el);
     X10=Math.max(0,X10-dt);RAIN=Math.max(0,RAIN-dt);PR=Math.max(0,PR-dt);MAG=Math.max(0,MAG-dt);if(MAG<=0)pl.classList.remove('mag');
     if(GRD>0){GRD=Math.max(0,GRD-dt);sh.classList.toggle('warn',GRD>0&&GRD<1.5);if(GRD<=0)guard(0)}
@@ -8171,7 +8027,13 @@ function catchGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/arcic_ca
   function start(){clean();pl.classList.remove('hit','hurt','mag');guard(0);score=0;el=0;combo=0;lives=0;inv=0;X10=RAIN=PR=MAG=GRD=0;spT=0;spS=8+Math.random()*5;gT=15+Math.random()*10;hT=18+Math.random()*10;lastSp='';calm=false;cm=1;
     nQ=[];ntE.classList.remove('on');scE.innerHTML=popT('0');lvs();cmb();metrics();setP(.5);paused=false;pzE.hidden=true;paB.hidden=false;run=true;over=false;last=performance.now();raf=requestAnimationFrame(loop)}
   const go=()=>{if(run)return;if(!arcCoin(CT.cost))return;IN.hide();upd();clean();metrics();setP(.5);arcCount(ov,start,CT.cost)};
-  const pause=on=>{if(!run)return;paused=on;pzE.hidden=!on;if(!on)last=performance.now()};
+  const pause=on=>{
+    if(!run||paused===on)return;
+    paused=on;
+    pzE.hidden=!on;
+    if(on)cancelAnimationFrame(raf);
+    else{last=performance.now();raf=requestAnimationFrame(loop)}
+  };
   paB.onclick=()=>pause(true);q('.ctgo').onclick=()=>pause(false);
   const vis=()=>{if(document.hidden&&run)pause(true)};document.addEventListener('visibilitychange',vis);
   const mv=e=>{if(!run||paused)return;if(!W)metrics();setP((e.clientX-SL)/W)};
@@ -10351,41 +10213,6 @@ function grant(x,c,from){const g=DB.game;c=Math.round(+c||0);x=Math.round(+x||0)
   save();updTix();if(x||c){if(c)sfx('coin');flyReward(x,c,from)}if(up)setTimeout(()=>{toast(`🎉 升到 Lv.${g.lv}！送你 ${up} 張抽卡券 🎟️＋🪙${up*LV_BONUS}`);sfx('levelup')},900)}
 function randItems(kind,n){const L=Object.entries(ITEMS).filter(([,i])=>i.kind===kind&&!i.limited&&!i.off&&!i.bday).map(([id])=>id);const out=[];for(let i=0;i<n;i++)out.push(L[Math.floor(Math.random()*L.length)]);return out}
 
-// ================= 📅 每日簽到（中斷就從第 1 天重來） =================
-// v2.22：連續登入金幣變多（30～210，一週 840），第 3、5、7 天另外有零食、經驗、抽卡券＋玩具
-const CI=[{t:'30 金幣',c:30},{t:'60 金幣',c:60},{t:'90 金幣＋零食',c:90,treats:2},{t:'120 金幣',c:120},{t:'150 金幣＋經驗',c:150,x:30},{t:'180 金幣',c:180},{t:'210 金幣＋抽卡券',c:210,tk:1,toy:1}];
-function ciState(){const g=DB.game,c=g.ci||{n:0,last:''},d=todayTW(),y=twDay(Date.now()-86400e3);
-  const signed=c.last===d,cont=c.last===y||signed,n=cont?(+c.n||0):0;return {signed,n,next:signed?n:(n%7)+1}}
-function checkinSheet(){if(!DB.me)return;const st=ciState(),shown=st.signed?st.n:(st.next===1?0:st.n);
-  const ic=r=>r.tk?'<img src="assets/gift_box.webp" alt="" onerror="this.replaceWith(\'🎁\')">':r.treats?'<img src="assets/item_cookie.webp" alt="" onerror="this.replaceWith(\'🍪\')">':r.x?'<img src="assets/icon_xp.webp?v=622" alt="" onerror="this.replaceWith(\'💗\')">':'<img src="assets/icon_coin.webp?v=622" alt="" onerror="this.replaceWith(\'🪙\')">';
-  openModal(`<h3>📅 每日簽到</h3><p class="lead">${st.signed?`今天簽好了！已連續 ${st.n} 天`:`今天是連續第 ${st.next} 天`}・中斷一天就從第 1 天重來</p>
-    <div class="ci7">${CI.map((r,i)=>{const day=i+1,done=day<=shown,today=!st.signed&&day===st.next;return `<div class="${done?'done':''} ${today?'today':''} ${day===7?'big':''}"><b>第 ${day} 天</b><span class="rw">${ic(r)}</span><small>${r.t}</small></div>`}).join('')}</div>
-    <div class="row2">${st.signed?'<button data-close class="primary">明天再來 👋</button>':'<button class="primary" id="cigo">今天簽到</button>'}</div>`);
-  if($('#cigo'))$('#cigo').onclick=()=>{const g=DB.game,d=todayTW(),s2=ciState();if(s2.signed)return;const day=s2.next,r=CI[day-1];
-    g.ci={n:day,last:d};const got=[];
-    if(r.treats){randItems('treat',r.treats).forEach(id=>{bagAdd(id,1);got.push(ITEMS[id].name)})}
-    if(r.toy){randItems('toy',1).forEach(id=>{bagAdd(id,1);got.push(ITEMS[id].name)})}
-    if(r.tk){g.tickets=(g.tickets||0)+r.tk;got.push(`${r.tk} 張抽卡券`)}
-    const b=$('#cigo').getBoundingClientRect();grant(r.x||0,r.c||0,{x:b.left+b.width/2,y:b.top});
-    if(got.length)setTimeout(()=>toast(`簽到獎勵：${got.join('、')} 🎁`),300);if(day===7)sfx('levelup');
-    setTimeout(checkinSheet,950)}}
-
-// ================= 📋 每日任務（每天 3 個，大家一樣） =================
-const DMP=[{k:'visit',n:2,t:'去 2 個不同的家串門子'},{k:'pat',n:5,t:'摸摸頭 5 次'},{k:'feed',n:3,t:'餵飯 3 次'},{k:'poop',n:2,t:'幫忙鏟屎 2 次'},
-  {k:'treat',n:1,t:'請毛孩吃 1 個零食'},{k:'gift',n:1,t:'送 1 份禮物'},{k:'note',n:1,t:'在別人家留言 1 次'},{k:'walk',n:1,t:'帶毛孩去遛遛 1 次'},
-  {k:'photo',n:1,t:'拍 1 張照片'},{k:'buy',n:1,t:'在商店買 1 樣東西'},{k:'wake',n:1,t:'叫醒或幫毛孩蓋被子 1 次'},{k:'open',n:1,t:'拆 1 份禮物'}];
-const DM_RW={x:10,c:15};
-function dmToday(){const d=todayTW();let h=0;for(const ch of d)h=(h*31+ch.charCodeAt(0))>>>0;const pool=DMP.slice(),out=[];
-  for(let i=0;i<3;i++){h=(h*1103515245+12345)>>>0;out.push(pool.splice(h%pool.length,1)[0])}return out}
-function dmState(){const g=DB.game,d=todayTW();if(!g.dm||g.dm.d!==d)g.dm={d,p:{},done:{},all:false};return g.dm}
-function dmTick(k){if(!DB.me)return;if(k==='treatFav')k='treat';const st=dmState();const L=dmToday();const m=L.find(x=>x.k===k);if(!m||st.done[k])return;
-  st.p[k]=(st.p[k]||0)+1;if(st.p[k]>=m.n){st.done[k]=true;setTimeout(()=>{const cc=capCoins(DM_RW.c);toast(`📋 任務完成：${m.t}！+${DM_RW.x} 💗${cc?` +${cc} 🪙`:''}`);grant(DM_RW.x,cc)},500);
-    if(!st.all&&L.every(x=>st.done[x.k])){st.all=true;DB.game.tickets=(DB.game.tickets||0)+1;setTimeout(()=>{toast('🎉 今日任務全部完成！送你 1 張抽卡券 🎟️');sfx('levelup');updTix()},2200)}}
-  save()}
-function dmHTML(){const st=dmState(),L=dmToday(),n=L.filter(x=>st.done[x.k]).length;
-  return `<div class="dm"><h4>📋 今日任務<small>${n} / 3・每個 +${DM_RW.c} 🪙</small></h4>${L.map(m=>{const p=Math.min(m.n,st.p[m.k]||0),ok=st.done[m.k];return `<div class="dmi ${ok?'done':''}"><span class="ok"><i class="cbx${ok?' on':''}"></i></span><span class="t">${m.t}<small>${p} / ${m.n}</small></span><span class="pb"><i style="width:${p/m.n*100}%"></i></span></div>`}).join('')}<div class="all">${st.all?'🎉 今天全部完成了，明天會有新任務':'3 個全部完成再送 1 張抽卡券 🎟️'}</div></div>`}
-
-
 // ================= 🏠 從別人家直接回自己家 =================
 $('#gohome').onclick=()=>{const mh=myHouse();if(!mh||!home)return;if(home.id===mh.id)return $('#back').click();const h=house(home.id),mine=petsOf(mh.id).map(p=>p.id);
   const here=guestsOf(h.id).filter(g=>mine.includes(g.petId));
@@ -10684,7 +10511,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v8.84';
+const APP_VER='v8.92';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -10707,7 +10534,7 @@ sx=t.clientX;sy=t.clientY;st=Date.now();on=true},{passive:true,capture:true});
     if($('#centerv')){if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900){const b=$('#cback');if(b)b.click()}return}
     if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900&&home&&$('#home')&&!$('#home').classList.contains('edit')){const b=$('#back');if(b)b.click()}},{passive:true,capture:true})})();
 </script>
-<script src="mansion.js?v=884">
+<script src="mansion.js?v=889">
 </script>
 </body>
 </html>

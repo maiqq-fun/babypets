@@ -1,3 +1,7 @@
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from source_archive import sheet_source
 # 掛牆家具重新去背（島主 12/14，4 張透明 PNG）：python3 tools/wall2/cut.py
 # b 的銀色沐浴乳機 wdx_39 原圖是三個瓶子分開（'&'＝併進前一個）
 # a＝wdx_17～36、b＝wdx_37～56、c＝wdx_57～76（65～76 跟 d 重複，用 d：一排 4 個比較大）、d＝wdx_65～83
@@ -10,7 +14,7 @@ C=['wdx_57', 'wdx_58', 'wdx_59', 'wdx_60', 'wdx_61', 'wdx_62', 'wdx_63', 'wdx_64
 D=['wdx_65', 'wdx_66', 'wdx_67', 'wdx_68', 'wdx_69', 'wdx_70', 'wdx_71', 'wdx_72', 'wdx_73', 'wdx_74', 'wdx_75', 'wdx_76', 'wdx_77', 'wdx_78', 'wdx_79', 'wdx_80', 'wdx_81', 'wdx_82', '&', '&', 'wdx_83']
 AR={}
 def sheet(path,names,th=200):
-  im=np.asarray(Image.open(path).convert('RGBA')).copy();a=im[...,3]
+  im=np.asarray(Image.open(sheet_source(path)).convert('RGBA')).copy();a=im[...,3]
   core=a>th;lab,n=nd.label(core);sz=np.bincount(lab.ravel());sz[0]=0
   big=[i for i in range(1,n+1) if sz[i]>8000];objs=nd.find_objects(lab)
   cen={i:((objs[i-1][0].start+objs[i-1][0].stop)/2,(objs[i-1][1].start+objs[i-1][1].stop)/2) for i in big}
