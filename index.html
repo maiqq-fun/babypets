@@ -6442,10 +6442,10 @@ function facIdle(r,p,now){const q=Math.random(),c=poseOf(p),bd=r.el.querySelecto
   return false}
 function facWake(r){if(!r.nap)return;r.nap=null;r.soc=0;if(r.el){r.el.classList.remove('fnap');const z=r.el.querySelector(':scope>.zz');if(z)z.remove()}r.pz={k:'stretch',u:performance.now()+1800};r.until=performance.now()+1800}
 // ---- 便便、錢袋：跟 NPC 家一樣每個玩家自己一份（DB.game.nps 的 c／d，不經過後端、不算排行榜）----
-const FPOOP=3*HOUR,FDROP=4*HOUR,facRx=id=>FLOOR.x0+50+hash01(id+'x')*(FLOOR.x1-FLOOR.x0-100),facRy=id=>FLOOR.y0+25+hash01(id+'y')*(FLOOR.y1-FLOOR.y0-25);
+const FPOOP=3*HOUR,FDROP=8*HOUR,facRx=id=>FLOOR.x0+50+hash01(id+'x')*(FLOOR.x1-FLOOR.x0-100),facRy=id=>FLOOR.y0+25+hash01(id+'y')*(FLOOR.y1-FLOOR.y0-25);
 const facAmt=id=>30+Math.floor(hash01(id+'a')*6)*10;   // 🪙30～80
 function facPoops(){const pl=home.fac;if(!FACS[pl].care||!DB.me)return [];const s=NPS(),P=Math.floor(Date.now()/FPOOP),L=[];for(let q=P-1;q<=P;q++)for(let i=0;i<2;i++){const id='fq'+pl+'_'+q+'_'+i;if(hash01(id)<.4||s.c.includes(id))continue;L.push({id,x:facRx(id),y:facRy(id)})}return L}
-function facDrops(){const pl=home.fac;if(!FACS[pl].care||!DB.me)return [];const s=NPS(),P=Math.floor(Date.now()/FDROP),L=[];for(let q=P-1;q<=P;q++){const id='fd'+pl+'_'+q;if(hash01(id)>=.4||s.d.includes(id)||PICKED.has(id))continue;L.push({id,houseId:home.id,fl:1,x:facRx(id),y:facRy(id),amt:facAmt(id),gold:false,_st:home.fl})}return L}
+function facDrops(){const pl=home.fac;if(!FACS[pl].care||!DB.me)return [];const s=NPS(),P=Math.floor(Date.now()/FDROP),L=[];for(let q=P;q<=P;q++){const id='fd'+pl+'_'+q;if(hash01(id)>=.25||s.d.includes(id)||PICKED.has(id))continue;L.push({id,houseId:home.id,fl:1,x:facRx(id),y:facRy(id),amt:facAmt(id),gold:false,_st:home.fl})}return L}
 function facPooped(ids){const s=NPS();s.c=s.c.concat(ids).slice(-160);save()}
 function facMess(){const f=home.fl;f.querySelectorAll(':scope>.poop,:scope>.gift').forEach(x=>x.remove());
   facPoops().forEach((p,i)=>{const lp=facLitPos(i);if(lp)Object.assign(p,lp);const el=document.createElement('button');el.className='poop';el.dataset.id=p.id;el.innerHTML='<img src="assets/poop.webp" alt="">';el.setAttribute('aria-label','清便便');Object.assign(el.style,hp(p.x,p.y),{zIndex:3000+(p.z||Math.round(p.y))},lp?{width:`calc(${(p.w/HPW*100).toFixed(2)}% + 20px)`,marginTop:'10px'}:{});
@@ -8476,8 +8476,8 @@ const npcAmt=id=>50+Math.floor(hash01(id+'a')*8)*10;
 function npcDrops(h){if(!h||!h.npc||!DB.me)return [];const s=NPS(),P=Math.floor(Date.now()/NDROP),L=[];for(let q=P-1;q<=P;q++){const id='nd'+h.npc.slot+'_'+q;if(hash01(id)>=.45||s.d.includes(id)||PICKED.has(id))continue;L.push({id,houseId:h.id,fl:1,x:Math.round(FLOOR.x0+80+hash01(id+'x')*(FLOOR.x1-FLOOR.x0-160)),y:Math.round(FLOOR.y0+70+hash01(id+'y')*(FLOOR.y1-FLOOR.y0-90)),amt:npcAmt(id),gold:false})}return L}
 const npcGuests=hid=>{const now=Date.now();return NPS().g.filter(g=>+g.until>now&&(!hid||g.hid===hid))};
 function npcCall(a,q){q=q||{};if(!DB.me)return;const s=NPS(),P=q.petId&&NPET[q.petId],H=isNpcId(q.houseId),now=Date.now();
-  if(a==='pickCoin'&&/^nd/.test(q.dropId||'')){s.d=s.d.concat(q.dropId).slice(-40);save();return {amt:npcAmt(q.dropId)}}
-  if(a==='pickCoin'&&/^fd/.test(q.dropId||'')){s.d=s.d.concat(q.dropId).slice(-40);save();return {amt:facAmt(q.dropId)}}
+  if(a==='pickCoin'&&/^nd/.test(q.dropId||'')){s.d=s.d.concat(q.dropId).slice(-300);save();return {amt:npcAmt(q.dropId)}}
+  if(a==='pickCoin'&&/^fd/.test(q.dropId||'')){s.d=s.d.concat(q.dropId).slice(-300);save();return {amt:facAmt(q.dropId)}}
   if(a==='cleanPoop'&&H){s.c=s.c.concat(q.poopId).slice(-160);save();return {gone:false}}
   if(a==='visit'&&H)return true;
   if(a==='feedPets'&&(H||(q.petIds||[]).some(id=>NPET[id]))){const fed=[];(q.petIds||[]).forEach(id=>{const p=NPET[id];if(p){npsPet(p);fed.push(p.name)}});return {fed}}
@@ -9805,6 +9805,7 @@ const JOB_TXT={shop:['徵！會賣萌的毛孩，會翻肚優先','毛二街徵�
   park:['垃圾多到海鷗都在抱怨，急徵撿垃圾小幫手','公園徵環保小尖兵！','徵：鼻子靈、會把瓶子叼回來的毛孩','落葉掃不完啦！徵撿垃圾毛孩','公園管理員腰痛，徵代班小幫手','旅客亂丟垃圾，徵巡邏毛孩']};
 const JOB_SAY={shop:{貪吃:['（偷看架上的零食）','這個……可以吃一口嗎？','店長沒在看吧？'],愛睡:['好睏……上班好累','（站著打瞌睡）','還有幾分鐘下班……'],活潑:['歡迎光臨～！','要不要買點什麼？','今天有特價喔！'],高冷:['……結帳嗎','（愛理不理）','要買就快點'],黏人:['你要走了嗎？再陪我一下','客人～摸摸我','不要走嘛～'],'':['歡迎光臨～','我在上班喔！','要買什麼呢？']},
   park:{貪吃:['這個垃圾聞起來好香……','有人掉了餅乾！','（偷偷舔了一下）'],愛睡:['撿完這個就休息……','（躺在落葉堆裡）','好想睡午覺'],活潑:['我撿到三個瓶子了！','垃圾別跑！','公園變乾淨了～'],高冷:['……不要亂丟垃圾','（瞪著亂丟垃圾的旅客）','哼，又是寶特瓶'],黏人:['你也來幫忙撿嘛～','陪我一起巡邏好不好','你看我撿得好不好？'],'':['我在撿垃圾喔！','公園要乾乾淨淨','不要亂丟垃圾喔']}};
+Object.assign(JOB_TXT,{pshop:['毛毛商店徵理貨小幫手，會排罐罐優先','貨架又被翻亂了！徵整理貨架的毛孩','徵：幫忙試吃零食的毛孩（只能聞不能吃）','週末補貨日，徵力氣大的毛孩','徵會幫客人挑玩具的可愛店員','誠徵看門小店長，會搖尾巴加分'],deco:['毛宅裝潢徵試躺專員！會睡午覺優先','新沙發到貨，徵毛孩幫忙試坐','徵：會在樣品床上打滾的毛孩','展示間缺模特兒，徵上鏡頭的毛孩','徵幫客人試抓貓抓板的毛孩','誠徵裝潢小幫手，會叼尺優先']});
 Object.assign(JOB_TXT,{arcade:['彈珠台的珠子又滾出來了，徵顧機台的毛孩','玩個毛徵小幫手！會喊加油優先','徵：盯著推金幣機台、不偷吃的毛孩','打地鼠機台缺人顧，急！','週末客人超多，徵帶位的毛孩','徵會幫客人加油的可愛店員'],
   center:['島民中心徵櫃台小幫手！','徵：會蓋章、會微笑的毛孩','信件好多拆不完，徵幫手','公告欄要整理，徵細心的毛孩','島民中心誠徵接待員，會打招呼優先','徵：幫忙送信到各家的毛孩']});
 Object.assign(JOB_SAY,{arcade:{貪吃:['毛起來吃的零食可以分我嗎？','推出來的金幣是巧克力嗎？','（盯著彈珠台的燈一直閃）'],愛睡:['整貨王的櫃子看起來好好睡……','（趴在推金幣上睡著）','叮叮咚咚好吵喔zzz'],活潑:['今天的挑戰玩了嗎？','差一點點！再一次！','打地鼠要不要比一場？'],高冷:['……排行榜在那邊','（看著客人沒打中）','輸了不關我的事'],黏人:['我陪你玩一局好不好～','你贏了要給我摸摸喔','不要走啦再玩一下'],'':['歡迎來玩個毛！','舞池尋寶今天也很熱鬧','祝你破紀錄！']},
@@ -10686,7 +10687,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v8.59';
+const APP_VER='v8.60';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
