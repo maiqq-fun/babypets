@@ -822,7 +822,7 @@ function roomSheet(fi,i,keep){if(!famM())return;if(M.edit)setEdit(false);if(M.ed
   else if(RTAB==='nm')h=`<div class="field"><input id="mhNm" maxlength="12" placeholder="${esc(TN[sp.u]||'')}" value="${esc(F.r[sp.a].n||'')}"></div><div class="mnote">空白＝用預設名字</div>`;
   else if(RTAB==='bg')h=`<div class="hs">${D.FBG.map(([k,n])=>`<button data-k="${k}" class="${(r.bg||DEF.bg)===k?'on':''}" style="background-image:url(${img(k)})"><span class="nm">${n}</span>${tag('bg',k)}</button>`).join('')}</div>`;
   else if(RTAB==='pl')h=`<div class="hs pl">${D.PLS.map(k=>`<button data-k="${k}" class="${(r.pl||DEF.pl)===k?'on':''}" style="background-image:url(${img(k)})">${tag('pl',k)}</button>`).join('')}</div>`;
-  else{const L=bal&&RTAB!=='f'?(RTAB==='w'?BVS:RTAB==='wb'?BRS:BTS):RTAB==='w'?D.WALLS:RTAB==='wb'?[''].concat(panelKeys()):RTAB==='f'?D.FLOORS:CEIL,cur=RTAB==='wb'?wbOf(r):(r[RTAB]||DEF[RTAB]);h=ubar+fsr+`<div class="hs${RTAB==='wb'?' wbs':''}">${L.map(k=>`<button data-k="${k}" class="${(RTAB==='wb'?wbR(cur):cur)===k?'on':''}" style="${thumb(RTAB,k)}">${k==='btp_00'?'<span class="nm">不要（看得到天空）</span>':BVN[k]?`<span class="nm">${BVN[k]}</span>`:k?'':'<span class="nm">不要護牆板</span>'}${tag(RTAB,k)}</button>`).join('')}</div>`}
+  else{const L=bal&&RTAB!=='f'?(RTAB==='w'?BVS:RTAB==='wb'?BRS:BTS):RTAB==='w'?wallChoices(true):RTAB==='wb'?[''].concat(panelKeys()):RTAB==='f'?D.FLOORS:CEIL,cur=RTAB==='wb'?wbOf(r):(r[RTAB]||DEF[RTAB]);h=ubar+fsr+`<div class="hs${RTAB==='wb'?' wbs':''}">${L.map(k=>`<button data-k="${k}" class="${(RTAB==='wb'?wbR(cur):cur)===k?'on':''}" style="${thumb(RTAB,k)}">${k==='btp_00'?'<span class="nm">不要（看得到天空）</span>':BVN[k]?`<span class="nm">${BVN[k]}</span>`:k?'':'<span class="nm">不要護牆板</span>'}${tag(RTAB,k)}</button>`).join('')}</div>`}
   const sx=keep&&$m('#mhSB .hs')?$m('#mhSB .hs').scrollLeft:0;$m('#mhSB').innerHTML=(ubar||RTAB==='rm'||RTAB==='plan'||RTAB==='ty'||RTAB==='nm'?'':'<div class="mnote" style="margin:0 0 6px">'+(bal?'也可以直接點風景、欄杆、地板、上面的頂部；':'也可以直接點房間的牆、地板、天花板；')+'換新款式要付錢的，按「完成」再一起結帳</div>')+h;if($m('#mhSB .hs'))$m('#mhSB .hs').scrollLeft=sx;
   $m('#mhSB').querySelectorAll('.hs button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;$m('#mhSB').querySelectorAll('.hs button').forEach(x=>x.classList.toggle('on',x===b));if(RTAB==='w'&&r.wb==null)r.wb=wbOf(r);r[RTAB]=k;if(RTAB==='pl'){farmPl().forEach((_,j)=>{const P=plPl();delete P[j]})}paint(fi);partHL();const ic=$m(`#mhTabs [data-t=${RTAB}] .ic`);if(ic)ic.style.backgroundImage=k?`url(${img(k)})`:''});
   $m('#mhSB').querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{const v=+b.dataset.fs,f=SZK[RTAB];for(let k=sp.a;k<=sp.b;k++){if(v===1)delete F.r[k][f];else F.r[k][f]=v}$m('#mhSB').querySelectorAll('[data-fs]').forEach(x=>x.classList.toggle('on',x===b));paint(fi)});   // v8.55：地板花紋大小（整個空間一起，打通的透視照樣接得起來）
@@ -1692,6 +1692,9 @@ function npcHome(slot,wk){wk=wk==null?npcWk():wk;const T=NPC_TH[(wk+slot*3)%NPC_
   return {th:T.n,mh:{st:0,rev:1,r,own:{},inn:{}},mi0:mi[0],mi1:mi[1]}}
 function npcLay(){M.F.forEach((F,fi)=>{try{tidyFloor(fi)}catch(e){console.warn('npcLay',e)}})}
 // v8.39：毛宅裝潢在外面也能買壁紙、護牆板、地板、天花板、樓梯（記進 mh.own，回家按「裝潢」才換得上；後端不用改）
+// v9.01 下架只影響壁紙選單，保留原圖、護牆板和既有住宅的使用權。
+const retiredWalls=new Set(['w3_16','w3_94','w3_96','w3_98','w3_99','w3_101','w3_102','w3_106','w3_109','w3_110']);
+const wallChoices=(atHome=false)=>D.WALLS.filter(k=>!retiredWalls.has(k)||(atHome&&owned('w',k)));
 const panels=D.WALLS.map(k=>k+'b').filter(k=>!WBREP[k]);
 const panelKeys=()=>panels;
 for(let n=1;n<=20;n++){const k='wp20_'+String(n).padStart(2,'0');D.AR[k]=1;D.WALLS.push(k)}
@@ -1700,7 +1703,7 @@ for(let n=1;n<=20;n++){const k='wp20_'+String(n).padStart(2,'0');D.AR[k]=1;D.WAL
   const k=i?'panel_'+(i+1):'w3_03b';
   D.AR[k]=w/h;D.WBH[k]=119;if(i)panels.push(k)
 });
-const SKD={w:()=>D.WALLS.filter(k=>decoPrice('w',k)),wb:()=>panelKeys().filter(k=>decoPrice('wb',k)),f:()=>D.FLOORS.filter(k=>decoPrice('f',k)),c:()=>CEIL.filter(k=>decoPrice('c',k)),st:()=>D.STAIRS.filter(k=>decoPrice('st',k))};
+const SKD={w:()=>wallChoices().filter(k=>decoPrice('w',k)),wb:()=>panelKeys().filter(k=>decoPrice('wb',k)),f:()=>D.FLOORS.filter(k=>decoPrice('f',k)),c:()=>CEIL.filter(k=>decoPrice('c',k)),st:()=>D.STAIRS.filter(k=>decoPrice('st',k))};
 function styleOwned(hid,kd,k){
   if(kd==='f')k=floorKey(k);
   if(M&&M.hid===hid)return ownHas(M.own,kd,k);
@@ -1713,7 +1716,7 @@ const ownHas=(o,kd,k)=>(o[kd]||[]).includes(k)||
   (kd==='f'&&k===BLUE_TILE&&(o.f||[]).includes(OLD_TILE))||
   (kd==='wb'&&[...(o.wb||[]),...(o.w||[]).map(x=>x+'b')].some(x=>wbR(x)===wbR(k)));
 const sThumb=(kd,k)=>kd==='st'?`background:#f6ecdf url(${img(k)}) center/contain no-repeat`:thumb(kd,k);
-async function styleBuy(hid,kd,k){if(kd==='f'&&k===OLD_TILE)return 0;const g=DB.game,p=decoPrice(kd,k),h=houseRaw(hid);if(!on(h)||!isFamily(hid)){toast('升級成豪宅才能買');return 0}
+async function styleBuy(hid,kd,k){if(kd==='w'&&retiredWalls.has(k))return 0;if(kd==='f'&&k===OLD_TILE)return 0;const g=DB.game,p=decoPrice(kd,k),h=houseRaw(hid);if(!on(h)||!isFamily(hid)){toast('升級成豪宅才能買');return 0}
   if(styleOwned(hid,kd,k)){toast('你家已經有這款了');return 0}if((g.coins||0)<p){toast(`金幣不夠，要 🪙${p}`);return 0}g.coins-=p;save();
   if(M&&M.hid===hid){(M.own[kd]=M.own[kd]||[]).push(k);saveSoon(100);return 1}
   const src=PEND[hid]||h,mh=copyLayout(src.mh);mh.own=mh.own||{};(mh.own[kd]=mh.own[kd]||[]).push(k);
@@ -1750,7 +1753,7 @@ function sampleRoom(){
   const q=s=>box.querySelector(s),cv=q('canvas'),strip=q('.strip'),buy=q('.buy'),status=q('output');
   const tabs={c:'天花板',w:'壁紙',wb:'護牆板',f:'地板',door:'門',win:'窗戶'};
   const defaults={c:DEF.c,w:DEF.w,wb:'',f:DEF.f,door:'',win:''};
-  const options={c:CEIL,w:D.WALLS,wb:['',...panelKeys()],f:D.FLOORS,door:['',...uKeys('s','door')],win:['',...uKeys('s','win')]};
+  const options={c:CEIL,w:wallChoices(),wb:['',...panelKeys()],f:D.FLOORS,door:['',...uKeys('s','door')],win:['',...uKeys('s','win')]};
   let pick={...defaults},tab='w',version=0,loading=true,paying=false;
   const movable=d=>d==='door'||d==='win';
   function cost(d,k){
