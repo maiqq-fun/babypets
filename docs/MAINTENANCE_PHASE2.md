@@ -14,5 +14,16 @@
 ## 已執行
 移除 tools/__pycache__/patch.cpython-313.pyc (951 bytes)，gitignore 加入 Python 快取規則。豪宅 close 清除 M.tk 及 M.fk 已於前批提交。沒有後端或美術修改。
 
-## 測試門檻（尚未執行）
-使用 mock 後端及 iPhone viewport，重複進出豪宅 20 次，確認 interval/RAF 數量回到基準；小島縮放、滑動、切換日夜及進出房屋，量測 frame time、長任務、圖片載入與記憶體。對照 main 同一裝置同一場景，確認視覺及互動一致。不得用正式玩家資料做寫入測試。
+## v8.80 交接
+
+- 基準 main c1086e6，維護分支 d33c630。私人 maiqq-fun/babypets-dev 的 archive/phase2-d33c630 分支 baef5bc 保留 tools、test 原路徑。另行 clone，git fsck --full 通過，git ls-tree -rlz 比對 778 檔、359842434 bytes、路徑、模式、blob SHA 全相符。inventory.tsv 依路徑、類型初分，historical-island 指 isle3 來源，含仍使用的測試。還原單檔可在私人倉庫執行 git show baef5bc:相對路徑，將輸出導至所需檔案。
+- 只移除 iconsheet、npcsrc、ui6 的三份 pyc（17172 bytes），保留對應 py。isle5/prep_test.py 動態取用各時段 src 圖，cut_sea.py 與 cut_park.py 工作目錄不同。移走原稿前須在乾淨副本重建並核對輸出。
+- 相同 blob 共 367 組，額外 374 檔。225 組僅 assets、137 組跨 assets/test、3 組僅 test、push 與 tools 各一組。保留所有路徑。下一步建舊存檔 fixture，涵蓋自訂房間、下架家具、NPC 動作及測試頁相對路徑。
+- 先看 AGENTS.md 索引。index.html 的 openHome/renderHome 管一般家，hTpBegin/hTpEnd 管玩具。mansion.js 的 open/close、tpBegin/tpEnd 管豪宅。isle5.js 的 bind/close 管手勢。sync 有並行鎖，45 秒輪詢限可見且無彈窗，另有操作觸發。未改同步或後端。
+
+## Playwright 回歸
+
+專案根目錄需可載入 Node playwright。可設 CHROMIUM_PATH=/usr/bin/chromium。h.js 使用記憶體 mock，其他外部請求封鎖。Chromium 模擬 iPhone 13 viewport、DPR 1。
+- node tools/mhtest/lifecycle.js c1086e6 從 Git 讀基準前端。20 次直接開關豪宅，關閉後的豪宅 interval 從 1 累積到 20。移除參數測工作區，原維護版與 v8.80 每次關閉後 interval、RAF、#mhv 都為 0。只統計 mansion.js 呼叫堆疊與豪宅根節點。
+- node tools/mhtest/island.js 在一般家啟動玩具後返回，模擬按鈕縮放、設定水平捲動與雙指移動後立即關閉。修改前玩具占用未清且出現 null.querySelector，修改後占用解除、無頁面例外，並檢查三種素材路徑。
+- 尚需真機 Safari 日夜切換、連續滑動、大量家具與毛孩、截圖比對、影格時間、長任務、記憶體、圖片快取及同步流量量測。未完整稽核事件、CSS 或舊版相容邏輯。
