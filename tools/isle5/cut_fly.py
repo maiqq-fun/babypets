@@ -29,5 +29,5 @@ def strip(name,cl,sc,left=0,off=None):
     out.save(f'assets/isle5/{name}.webp',quality=88);print(name,out.size,[p.size for p in P])
 strip('fx_gull',[(0,i) for i in range(4)],.6)
 strip('fx_blue',[(1,i) for i in range(4)],.5)
-strip('fx_plane',[(2,0),(2,1)],.7,1,[36,0])  # 第 2 格布條比較長、飛機比較右邊：第 1 格往右 36 對齊機身
+#strip('fx_plane',[(2,0),(2,1)],.7,1,[36,0])  # 第 2 格布條比較長、飛機比較右邊：第 1 格往右 36 對齊機身
 strip('fx_kite',[(2,2),(2,3)],.7)
