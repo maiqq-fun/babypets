@@ -732,7 +732,20 @@ html,body,button,.island,.imap,.logo{touch-action:manipulation}
 .plav{width:52px;height:52px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 2px 6px rgba(160,110,70,.25);background:#fdf1e4;flex:none}
 .plhs{display:inline-flex;gap:2px;align-items:center;flex:none}.plhs img{width:15px;height:15px;object-fit:contain;filter:grayscale(1) brightness(1.15) opacity(.3)}.plhs img.on{filter:none}.plti{width:26px;height:26px;object-fit:contain;vertical-align:-5px;margin-right:6px}h4 .plti{width:20px;height:20px;vertical-align:-4px}
 .pltab .pti{width:18px;height:18px;vertical-align:-4px;margin-right:4px}.pltab{display:flex;gap:6px;justify-content:center;margin:4px 0 10px}.pltab button{flex:1;max-width:160px;border-radius:999px;padding:7px 0;background:#fff;border:1.5px solid #f3e2cf;color:#8a5a3a;font-weight:700}.pltab button.on{background:#ffd9e2;border-color:#f7b6c6}
-.pfrow{display:flex;align-items:center;gap:6px;background:#fff;border:1.5px solid #f3e2cf;border-radius:18px;padding:9px 10px;box-shadow:0 2px 0 #f3e2cf}.pfrow .pfp{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0;text-align:center}.pfrow .pfp b{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pfrow .pfp small{font-size:11px;color:#b08a6a;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pfrow .pfm{flex:none;display:flex;flex-direction:column;align-items:center;width:84px}.pfrow .pfm img{width:44px}.pfrow .pfm em{font-style:normal;font-size:11px;color:#d0708a;font-weight:700}.pfrow .pfm small{font-size:10px;color:#b08a6a}.pfbar{width:70px;height:7px;border-radius:9px;background:#f6e6d6;overflow:hidden;margin:2px 0}.pfbar i{display:block;height:100%;background:linear-gradient(90deg,#ffb3c6,#ff7fa0)}.pfh4{font-size:14px;color:#8a5a3a;margin:6px 2px 2px}
+#bondNote{position:fixed;top:calc(env(safe-area-inset-top) + 56px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:5px;max-width:90vw;white-space:nowrap;pointer-events:none;z-index:999999;background:#fff9ee;color:#865437;font-size:14px;padding:7px 13px;border-radius:22px;box-shadow:0 3px 14px #54250033}
+#bondNote span{overflow:hidden;text-overflow:ellipsis}#bondNote>img{width:22px;height:22px}
+.friends{text-align:center}.friends #pfWho{width:100%;border:1px solid #eed9c6;padding:8px 12px;border-radius:14px;background:white;color:inherit;font:inherit}
+.friends small{font-size:12px;color:#97775d}.pfCounts{display:flex;gap:6px;margin:8px 0}.pfCounts button{flex:1;background:#f6ead9;color:#865437;border:1px solid transparent;border-radius:12px;font-size:13px;padding:6px 3px}
+.pfCounts button[aria-pressed=true]{background:#ffdee6;border-color:#f2a3b7;color:#a1385a}
+.pfPair progress{-webkit-appearance:none;appearance:none;border:none;border-radius:6px;overflow:hidden;background:#f9e6dc}
+.pfPair progress::-webkit-progress-bar{background:#f9e6dc}
+.pfPair progress::-webkit-progress-value{background:#f38fac;border-radius:6px}
+.pfPair{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:3px 9px;text-align:left;background:white;padding:8px 11px;border:1px solid #f3e2cf;border-radius:16px;margin-bottom:6px;font-size:14px}
+.pfFaces{display:flex;grid-row:span 2}.pfFaces .plav{width:34px;height:34px;object-fit:cover;border-radius:50%;border:2px solid white}.pfFaces img+img{margin-left:-10px}
+.pfNames>*{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pfScore{text-align:right;color:#bf4d70}.pfScore b{display:block}
+.pfPair progress,.pfPair .pfDate{grid-column:2/-1;width:100%}.pfPair progress{height:6px;accent-color:#ed86a2}
+.pfPages{display:flex;align-items:center;justify-content:center;gap:14px;font-size:13px;margin:8px}.pfPages button{background:#f9e7d5;padding:6px 12px;border-radius:20px;border:0}.pfPages button:disabled{opacity:.45}
 .plbd{display:flex;flex-direction:column;gap:10px;max-height:62vh;overflow:auto;padding:2px}.plrow{background:#fff;border:1.5px solid #f3e2cf;border-radius:18px;padding:10px 12px;box-shadow:0 2px 0 #f3e2cf}
 .plhd{display:flex;align-items:center;gap:10px;margin-bottom:6px}.plhd div{min-width:0;display:flex;flex-direction:column}.plhd b{font-size:15px;color:#6b4a2e}.plhd small{font-size:11.5px;color:#b08a68;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .plpp{display:flex;flex-direction:column;gap:4px}.plp{display:flex;align-items:center;gap:8px;background:#fff8ef;border-radius:10px;padding:5px 10px;font-size:13px;color:#6b4a2e}.plp.me{background:#ffeef3}.plp span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.plp em{font-style:normal;font-size:11px;color:#b08a68;min-width:52px;text-align:right}.plnone{font-size:12px;color:#b9a48f;padding:2px 2px}.plmore{font-size:11.5px;color:#b08a68;text-align:center;padding-top:2px}
@@ -2108,6 +2121,12 @@ body:has(#admv.on) .modal{z-index:100000}body:has(#admv.on) .cfm{z-index:100001}
 #homewrap .top.hbar .pill img,.centerv .chead .pill img,#mhv .mtop .mic{width:19px!important;height:19px!important}
 #homewrap .top.hbar .housename,.centerv .chead .ctitle,#mhv .mtop .ctitle{height:38px!important;padding:2px 12px!important;font-size:14px!important}
 :is(#homewrap .top.hbar .housename,.centerv .chead .ctitle,#mhv .mtop .ctitle) small{font-size:10px!important}
+
+#homewrap .top.hbar #back,#mhv .mtop #mhIsle,.arcov .ah>button.x{
+  box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;
+  width:70px!important;height:32px!important;padding:3px 8px!important;font-size:13px!important;gap:2px;border-radius:999px
+}
+.arcov .ah>button.x img{width:19px;height:19px;object-fit:contain}
 </style>
 </head>
 <body>
@@ -2162,6 +2181,7 @@ body:has(#admv.on) .modal{z-index:100000}body:has(#admv.on) .cfm{z-index:100001}
 <div id="toast" role="status"></div>
 <div id="busy" class="hidden" role="status"><div class="bbox">⏳<div>處理中…</div></div></div><div id="cap" class="hidden" role="status">⏳ 更新中…</div>
 
+<script src="js/friendships.js?v=896"></script>
 <script src="js/daily.js?v=891"></script>
 <script src="js/visual-assets.js?v=880"></script>
 <script src="js/tidy.js?v=886"></script>
@@ -3087,7 +3107,7 @@ function checkAdminGifts(){const L=myGiftsUnopened().filter(g=>g.admin);if(!L.le
   agPoll=setInterval(()=>{if(++tries>50){clearInterval(agPoll);agPoll=null;return}if(!$('#modal').classList.contains('hidden')||picking||document.querySelector('.gacha')||(home&&home.id===myHouse().id&&!$('#home').classList.contains('hidden')))return;
     clearInterval(agPoll);agPoll=null;try{localStorage.setItem('mhd_agseen',JSON.stringify(seen.concat(nw.map(g=>g.id)).slice(-50)))}catch(e){}
     const g=nw[nw.length-1];sfx&&sfx('gift');
-    openModal(`<div style="text-align:center"><div class="giftopen"><span class="ii huge"><img src="assets/gift_admin.webp" alt="" onerror="this.remove()"><b>🎁</b></span></div><h3>👑 島主送禮物來了！</h3>${g.msg?`<p class="lead">「${esc(g.msg)}」</p>`:''}<p class="lead">${nw.length>1?`你家收到 ${nw.length} 份島主禮物，`:''}禮物盒放在你家地上，回家點一下就能拆</p></div><div class="row2"><button data-close>等一下</button><button class="primary" id="aggo">🏠 回家拆禮物</button></div>`);
+    openModal(`<div style="text-align:center"><div class="giftopen"><span class="ii huge"><img src="assets/gift_admin.webp" alt="" onerror="this.onerror=null;this.src='assets/icon_gift.webp'"></span></div><h3>👑 島主送禮物來了！</h3>${g.msg?`<p class="lead">「${esc(g.msg)}」</p>`:''}<p class="lead">${nw.length>1?`你家收到 ${nw.length} 份島主禮物，`:''}禮物盒放在你家地上，回家點一下就能拆</p></div><div class="row2"><button data-close>等一下</button><button class="primary" id="aggo">🏠 回家拆禮物</button></div>`);
     $('#aggo').onclick=()=>{closeModal();openHome(myHouse().id)}},1000)}
 
 // ================= 小島 =================
@@ -3098,17 +3118,15 @@ const period=()=>mode==='auto'?autoPeriod():mode;
 const ipct=(x,y)=>ISLE!=='out'?{left:x/941*100+'%',top:y/1672*100+'%'}:{left:(x/1024*100)+'%',top:(y/1536*100)+'%'};   // v6.00：主島換成新圖（941×1672），外島照舊
 
 
-// v2.65：🏝️ 島主管理：照最後上線排，搬到外島／搬回主島
+// v2.65：🏝️ 島主管理：照最後上線排，換房及舊住戶搬回主島
 function adminIsleSec(d){const H=(d.houses||[]).filter(h=>!isSpecialH(h)),P=d.players||[],now=Date.now();
   const L=H.map(h=>{const M=P.filter(p=>p.houseId===h.id),s=Math.max(0,...M.map(p=>+p.seen||0));return {h,s,M}}).sort((a,b)=>a.s-b.s);
   const usedS=new Set(H.map(h=>+h.slot)),freeMain=H3.map((_,i)=>S3+i).filter(i=>!usedS.has(i)),nR3=H.filter(need3).length;
   const ago2=t=>!t?'很久以前':(()=>{const d2=Math.floor((now-t)/86400e3);return d2<1?'今天':d2+' 天前'})();
-  return `<div class="sec adm"><h4>🏝️ 島上的家<span>空房子 ${freeMain.length}・還沒自己選 ${nR3}・外島 ${H.filter(isOutH).length}</span></h4><p class="lead" style="font-size:12px">照「全家最後一次上線」排，最久沒來的在最上面。按「搬去外島」：那家搬到外島冬眠（毛孩不會餓、不長便便、小偷不去），空出來的房子會住進 NPC。他回來玩時可以自己選房子搬回小島。</p>
-    <div class="islelist">${L.map(({h,s,M})=>{const nd=need3(h),oi=isOutH(h),out=!is3(h.slot);return `<div class="frow"><span><b>${esc(h.name)}</b>${oi?' <i class="islet">在外島</i>':out?' <i class="islet">沒位置</i>':nd?' <i class="islet">還沒自己選</i>':''}<small style="display:block;color:var(--soft)">${M.length} 人・最後上線：${ago2(s)}</small></span><span style="display:flex;gap:4px;flex-shrink:0">${oi?'':`<button data-iout="${h.id}">搬去外島</button>`}<button data-imain="${h.id}">${oi?'搬回小島':nd?'幫他選':'換房子'}</button></span></div>`}).join('')}</div></div>`}
+  return `<div class="sec adm"><h4>🏝️ 島上的家<span>空房子 ${freeMain.length}・還沒自己選 ${nR3}・外島 ${H.filter(isOutH).length}</span></h4><p class="lead" style="font-size:12px">照「全家最後一次上線」排，最久沒來的在最上面。在外島的家仍可搬回小島。</p>
+    <div class="islelist">${L.map(({h,s,M})=>{const nd=need3(h),oi=isOutH(h),out=!is3(h.slot);return `<div class="frow"><span><b>${esc(h.name)}</b>${oi?' <i class="islet">在外島</i>':out?' <i class="islet">沒位置</i>':nd?' <i class="islet">還沒自己選</i>':''}<small style="display:block;color:var(--soft)">${M.length} 人・最後上線：${ago2(s)}</small></span><span style="display:flex;gap:4px;flex-shrink:0"><button data-imain="${h.id}">${oi?'搬回小島':nd?'幫他選':'換房子'}</button></span></div>`}).join('')}</div></div>`}
 function adminIsleBind(d){const S=$('#admsh'),H=(d.houses||[]).filter(h=>!isSpecialH(h)),used=()=>new Set(H.map(h=>+h.slot));
   const mv=async(id,slot,btn,msg)=>{btn.disabled=true;try{await adminCall('adminMoveHouse',{houseId:id,slot});const h=H.find(x=>x.id===id);if(h)h.slot=slot;const hh=house(id);if(hh)hh.slot=slot;toast(msg);sync(true);adminSheet();return true}catch(e){btn.disabled=false;toast(e.message)}};
-  S.querySelectorAll('[data-iout]').forEach(b=>b.onclick=async()=>{const h=H.find(x=>x.id===b.dataset.iout);if(!armBtn(b,'再按一次'))return;b.disabled=true;   // v6.35：搬去外島（後端 v114）
-    try{const r=await adminCall('adminMoveHouse',{houseId:h.id,out:1});h.slot=r.slot;const hh=house(h.id);if(hh){hh.slot=r.slot;hh.r3=0}toast(`「${h.name}」搬到外島了`);sync(true);adminSheet()}catch(e){b.disabled=false;toast(e.message)}});
   S.querySelectorAll('[data-imain]').forEach(b=>b.onclick=()=>{const h=H.find(x=>x.id===b.dataset.imain),F=H3.map((_,i)=>S3+i).filter(i=>{const o=H.find(x=>+x.slot===i);return i!==+h.slot&&(!o||need3(o)||is3(h.slot))});if(!F.length)return toast('沒有可以換的房子了');const oc=i=>H.find(x=>+x.slot===i);   // v6.07：住滿時也能跟選好的家互換（後端 v109）
     openModal(`<h3>🏡 幫「${esc(h.name)}」選房子</h3><p class="lead">點一間房子：空的直接搬；還沒自己選的家會被換到別間；已經選好的家會跟「${esc(h.name)}」互換位置</p><div class="xcpl" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center">${F.map(i=>{const o=oc(i);return `<button data-ito="${i}"><img src="${h3img(i-S3,isMH(h),'day')}" alt="" style="width:56px;display:block;margin:0 auto">第 ${i-S3+1} 棟<small style="display:block;font-size:10px;color:var(--soft);max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${o?(need3(o)?'':'互換・')+esc(o.name):'空房子'}</small></button>`}).join('')}</div><div class="row2"><button id="ibk">← 回去</button></div>`);
     $('#ibk').onclick=adminSheet;$('#sheet').querySelectorAll('[data-ito]').forEach(x=>x.onclick=()=>{const i=+x.dataset.ito,o=oc(i),sw=o&&!need3(o),h0slot=h.slot;if(sw&&!armBtn(x,`再按一次：跟「${o.name}」互換`))return;mv(h.id,i,x,sw?`「${h.name}」跟「${o.name}」互換房子了 🏡`:`「${h.name}」選好房子了 🏡`).then(ok=>{if(ok&&sw){o.slot=+h0slot;const oo=house(o.id);if(oo)oo.slot=o.slot}})})})}
@@ -3208,7 +3226,7 @@ const i5Adm=()=>{try{return !!localStorage.getItem('mhd_admin')}catch(e){return 
 try{localStorage.removeItem('mhd_i5ld');localStorage.removeItem('mhd_i5off')}catch(e){}
 function i5Want(){return i5Can()&&ISLE!=='out'}   /* v8.76 島主：不要再顯示舊小島（不看 mhd_i5off、不會因為當掉換回舊小島） */
 function i5Sync(){let on=i5Want();if(ISLE==='out'||picking||!on){if(window.I5)I5.close();return}if(window.I5&&I5.on())I5.redraw();else i5Open()}   // v8.59：新小島開著就一直開著（從家回來、換時段都在）
-let i5Ld=0;function i5Open(){if(window.I5)return I5.open();if(i5Ld)return;i5Ld=1;const sc=document.createElement('script');sc.src='isle5.js?v=882';sc.onload=()=>{if(i5Want()&&!picking)I5.open()};sc.onerror=()=>{i5Ld=0;sc.remove();$('#island').classList.remove('i5p');toast('新小島載不出來，再試一次')};document.body.appendChild(sc)}
+let i5Ld=0;function i5Open(){if(window.I5)return I5.open();if(i5Ld)return;i5Ld=1;const sc=document.createElement('script');sc.src='isle5.js?v=894';sc.onload=()=>{if(i5Want()&&!picking)I5.open()};sc.onerror=()=>{i5Ld=0;sc.remove();$('#island').classList.remove('i5p');toast('新小島載不出來，再試一次')};document.body.appendChild(sc)}
 function hungryOnIsland(){
   const th=taipeiHour(),quiet=th>=23||th<8,L=[];
   DB.houses.forEach(h=>{if(isSpecialH(h))return;const ps=petsOf(h.id).filter(isHungry);if(!ps.length)return;ps.sort((a,b)=>hungerH(b)-hungerH(a));L.push({h,p:ps[0],mine:isFamily(h.id)})});
@@ -3780,9 +3798,9 @@ function renderFloor(){if(home&&home.fac)return facMess();
     Object.assign(el.style,hp(t.x,t.y),{zIndex:it.flat?1:Math.round(t.y)-300});el.onclick=e=>{e.stopPropagation();if(placing){if(placing.toy===t){placing=null;if($('#gcancel'))$('#gcancel').remove();renderFloor();return toast('沒有移動')}toast('這格已經有家具了，換一格放吧');return}const kk=hTpKindT(t);if(kk){const sm=kk==='carry'||kk==='poke',go=canEdit(home.id)&&hTpCall(t,kk);if(sm||go){if(!/^(rug|fly|nap)$/.test(kk))tpTap(el.firstElementChild,t.item,kk==='poke');const sn=toySnd(t.item);if(sn)sfx(sn)}else if(!toyPlay(el,t.item)&&kk!=='rug'){tpTap(el.firstElementChild,t.item);const sn=toySnd(t.item);if(sn)sfx(sn)}}else{toyPlay(el,t.item);if(canEdit(home.id))hToyCall(t)}toyMenu(t)};f.appendChild(el)});
   xtDraw(f,houseRaw(h.id)||h,1);
   const GV=(h.gifts||[]).filter(g=>giftVisible(g,h));
-  (DB.drops||[]).filter(d=>d.houseId===h.id&&!PICKED.has(d.id)&&(+d.fl||1)!==2).forEach(d=>{const el=document.createElement('button');let dx=d.x,dz=Math.round(d.y)+4;GV.forEach(g=>{if(Math.abs(g.x-dx)<80&&Math.abs(g.y-d.y)<70){dx=g.x+(d.x>=g.x?90:-90);if(dx<FLOOR.x0+30||dx>FLOOR.x1-30)dx=g.x+(d.x>=g.x?-90:90);dz=Math.max(dz,Math.round(g.y)+4)}});el.className='gift coin'+(d.gold?' gold':'');el.innerHTML=`<span class="ii toyi"><img src="assets/money_bag.webp" alt="" onerror="this.remove()"><b>💰</b></span>`;el.setAttribute('aria-label',d.gold?'金色福袋':'錢袋');
+  (DB.drops||[]).filter(d=>d.houseId===h.id&&!PICKED.has(d.id)&&(+d.fl||1)!==2).forEach(d=>{const el=document.createElement('button');let dx=d.x,dz=Math.round(d.y)+4;GV.forEach(g=>{if(Math.abs(g.x-dx)<80&&Math.abs(g.y-d.y)<70){dx=g.x+(d.x>=g.x?90:-90);if(dx<FLOOR.x0+30||dx>FLOOR.x1-30)dx=g.x+(d.x>=g.x?-90:90);dz=Math.max(dz,Math.round(g.y)+4)}});el.className='gift coin'+(d.gold?' gold':'');el.innerHTML=`<span class="ii toyi"><img src="assets/money_bag.webp" alt="" onerror="this.onerror=null;this.src='assets/icon_coin.webp'"></span>`;el.setAttribute('aria-label',d.gold?'金色福袋':'錢袋');
     Object.assign(el.style,hp(dx,d.y),{zIndex:2560+Math.round(dz/10)});el.onclick=e=>{e.stopPropagation();pickCoin(d,el)};f.appendChild(el)});
-  (h.gifts||[]).filter(g=>giftVisible(g,h)).forEach(g=>{const el=document.createElement('button');el.className='gift'+(g.admin?' gadmin':'');el.innerHTML=`<span class="ii toyi"><img src="assets/${g.admin?'gift_admin':'gift_box'}.webp" alt="" onerror="this.remove()"><b>🎁</b></span>`;el.setAttribute('aria-label',g.admin?'島主的禮物':'禮物');
+  (h.gifts||[]).filter(g=>giftVisible(g,h)).forEach(g=>{const el=document.createElement('button');el.className='gift'+(g.admin?' gadmin':'');el.innerHTML=`<span class="ii toyi"><img src="assets/${g.admin?'gift_admin':'gift_box'}.webp" alt="" onerror="this.onerror=null;this.src='assets/icon_gift.webp'"></span>`;el.setAttribute('aria-label',g.admin?'島主的禮物':'禮物');
     Object.assign(el.style,hp(g.x,g.y),{zIndex:2440+Math.round(g.y/10)});el.onclick=e=>{e.stopPropagation();openGift(g.id)};f.appendChild(el)});
   (h.poops||[]).forEach(p=>{const el=document.createElement('button');el.className='poop';el.innerHTML='<img src="assets/poop.webp" alt="">';el.setAttribute('aria-label','清便便');
     Object.assign(el.style,hp(p.x,p.y),{zIndex:2600});
@@ -4780,7 +4798,7 @@ function idCard(pid){
     <div class="idbottom">${p.trait?`<span class="trt">${esc(p.trait)}</span> `:''}${greets(p).map(x=>'💬 '+esc(x)).join('<br>')}
       <div class="idstat">🍖 飽足 ${bar(fullness(p),'var(--cc)')}</div>${DB.me?`<div class="idstat">💗 ${plLine(p)}</div>`:''}
       ${(()=>{const fr=(Array.isArray(p.friends)?p.friends:[]).map(pet).filter(Boolean);return fr.length?`<div class="idstat">🐾 毛孩朋友：${fr.slice(0,6).map(f=>esc(f.name)).join('、')}</div>`:''})()}
-      ${(()=>{const pf=p.pf||{},L=Object.keys(pf).filter(k=>+pf[k]>=PF_FR).sort((a,b)=>pf[b]-pf[a]).map(pet).filter(Boolean);return L.length?`<div class="idstat">💞 好朋友：${L.slice(0,6).map(f=>esc(f.name)).join('、')}</div>`:''})()}
+      ${(()=>{const pf=p.pf||{},L=Object.keys(pf).filter(k=>+pf[k]>=PF_FR).sort((a,b)=>pf[b]-pf[a]).map(pet).filter(Boolean);return L.length?`<div class="idstat"><img class="plti" src="assets/mh/emo_hearts.webp" alt=""> 好朋友：${L.slice(0,6).map(f=>esc(f.name)).join('、')}</div>`:''})()}
       ${(()=>{const o=outAt(p.id);return o&&o.id!==p.houseId?`<div class="idstat">🐾 正在 ${esc(o.name)} 玩</div>`:''})()}
       ${(()=>{const s=sleepState(p);return s?`<div class="idstat">${s.icon} 現在${s.label==='賴床中'?'賴床中':'在睡'+(s.label==='晚安'?'覺':s.label)}</div>`:''})()}
       <img class="idsp" src="assets/ids_${idKey(p.card)}.webp" alt=""></div>
@@ -5158,7 +5176,7 @@ var CATRDY;function applyCatalog(){
 applyCatalog();
 let catLoading=false;
 async function loadCatalog(ver){if(catLoading||!ONLINE)return;catLoading=true;try{const c=await api('getCatalog',{});CAT={ver:+c.ver||+ver||0,styles:c.styles||[],items:c.items||[]};try{localStorage.setItem(OKEY+'_cat',JSON.stringify(CAT))}catch(e){}applyCatalog();rerender()}catch(e){}finally{catLoading=false}}
-function itemIcon(id,cls){const it=ITEMS[id]||{emo:'❓'};return `<span class="ii ${cls||''}"><img src="${it.img||`assets/item_${id}.webp`}" alt="" loading="lazy" decoding="async" onerror="this.remove()"><b>${it.emo||''}</b></span>`}
+function itemIcon(id,cls){const it=ITEMS[id]||{emo:'❓'};return `<span class="ii ${cls||''}"><img src="${it.img||`assets/item_${id}.webp`}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/icon_toy.webp'"><b>${it.emo||''}</b></span>`}
 const bag=()=>DB.game.bag||(DB.game.bag={});
 function bagAdd(id,n){const b=bag();b[id]=(b[id]||0)+n;if(b[id]<=0)delete b[id];save()}
 // v2.53／2.55：公仔、玩具格子右上角的星星記號（玩家自己用：重複、不能賣……），存在 DB.game.mk
@@ -5172,7 +5190,7 @@ function treatMine(p){const d=todayTW();p.treatN=(p.treatDay===d?(+p.treatN||0):
 // 摸摸 +1（30 秒算一次）、零食 +2（最愛 +3）、餵飯 +2、洗澡 +3；每隻每天最多 PL_DAY；升級送金幣 PL_RW
 const PL_LV=[5,15,35,60,100],PL_DAY=10,PL_RW=[100,200,300,500,1000],PL_NM=['剛認識','點頭之交','朋友','好朋友','好麻吉','最愛的人'];
 const plPts=id=>+((DB.game&&DB.game.pl||{})[id])||0,plLv=id=>PL_LV.filter(t=>plPts(id)>=t).length;
-function plHearts(id){const lv=plLv(id);return '<span class="plh">'+'♥'.repeat(lv)+'<i>'+'♡'.repeat(5-lv)+'</i></span>'}
+function plHearts(id){return plH(plPts(id))}
 function plLine(p){if(!DB.me||!p)return '';const lv=plLv(p.id),n=plPts(p.id);return `<span class="pll">你們的感情 ${plHearts(p.id)} <small>${PL_NM[lv]}${lv<5?`・${n}/${PL_LV[lv]}`:''}</small></span>`}
 // v7.38：💕 感情一覽（抽卡券頁＝我跟每隻毛孩；小島按鈕＝每隻毛孩跟每個人，別人的點數要後端 v127 的 players.pl）
 const plLvN=n=>PL_LV.filter(t=>n>=t).length,plH=n=>{const lv=plLvN(n);return '<span class="plhs">'+[0,1,2,3,4].map(i=>`<img class="${i<lv?'on':''}" src="assets/icon_heart.webp?v=622" alt="">`).join('')+'</span>'};
@@ -5192,11 +5210,6 @@ const PF_FR=10,PL_TABS=t=>`<div class="pltab"><button class="${t?'':'on'}" data-
 function plTabBind(){$('#sheet').querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{sfx&&sfx('tap');plBoard(b.dataset.pt)})}
 function pfPairs(){const L=[],seen=new Set();(DB.pets||[]).forEach(a=>{const pf=a.pf||{};Object.keys(pf).forEach(bid=>{const b=pet(bid),n=+pf[bid]||0;if(!b||n<=0)return;const k=[a.id,bid].sort().join('|');if(seen.has(k))return;seen.add(k);L.push({a,b,n,t:+((a.pfT||{})[bid])||0})})});return L.sort((x,y)=>y.n-x.n||y.t-x.t)}
 function pfAgo(t){if(!t)return '';const d=Math.floor((Date.now()-t)/864e5);return d<=0?'今天一起玩':d===1?'昨天一起玩':d+' 天前一起玩'}
-function pfBoard(){const L=pfPairs(),hn=id=>{const h=house(id);return h?h.name:''},F=L.filter(x=>x.n>=PF_FR),N=L.filter(x=>x.n<PF_FR&&x.n>=3);
-  const row=({a,b,n,t})=>`<div class="pfrow"><div class="pfp">${plImg(a)}<b>${esc(a.name)}</b><small>${esc(hn(a.houseId))}</small></div><div class="pfm"><img src="assets/mh/emo_${n>=PF_FR?'love':'shy'}.webp" alt=""><div class="pfbar"><i style="width:${Math.min(100,n/PF_FR*100)}%"></i></div><em>${n>=PF_FR?'好朋友':'還差 '+(PF_FR-n)+' 次'}</em><small>${pfAgo(t)}</small></div><div class="pfp">${plImg(b)}<b>${esc(b.name)}</b><small>${esc(hn(b.houseId))}</small></div></div>`;
-  openModal(`<div class="noic"><h3 style="text-align:center"><img class="plti" src="assets/mh/emo_hearts.webp" alt="">毛孩&amp;毛孩</h3>${PL_TABS('pf')}<p class="lead" style="text-align:center">毛孩在豪宅一起玩、去別人家遛遛，就會越來越要好<br><small>一起玩滿 ${PF_FR} 次變好朋友，每一對每天最多加 5 次</small></p>
-    <div class="plbd">${F.length?`<div class="pfh4">💞 好朋友</div>${F.map(row).join('')}`:''}${N.length?`<div class="pfh4">🌱 快變好朋友了</div>${N.slice(0,30).map(row).join('')}`:''}${!F.length&&!N.length?'<div class="hint" style="text-align:center">還沒有毛孩變好朋友<br>帶你的毛孩去別人家遛遛，或讓牠們在豪宅一起玩吧！</div>':''}</div>
-    <div class="row2" style="margin-top:12px"><button data-close>關閉</button></div></div>`);plTabBind()}
 // 主人上線：好朋友住別人家的毛孩會說「我想去找 XX 玩！」（一天最多一次），可以直接帶去遛遛
 function pfAsk(){if(!DB.me||!DB.game||home||!$('#modal').classList.contains('hidden'))return;const d=todayTW();if(DB.game.pfAsk===d)return;const mh=myHouse();if(!mh)return;
   let best=null;petsOf(mh.id).forEach(p=>{if(outAt(p.id)||(typeof jobNow==='function'&&jobNow(p.id)))return;const pf=p.pf||{};Object.keys(pf).forEach(fid=>{const f=pet(fid),n=+pf[fid]||0;if(!f||n<PF_FR||f.houseId===mh.id||!house(f.houseId))return;const sc=n+(Date.now()-(+((p.pfT||{})[fid])||0))/864e5;if(!best||sc>best.sc)best={p,f,n,sc}})});
@@ -5206,7 +5219,10 @@ function pfAsk(){if(!DB.me||!DB.game||home||!$('#modal').classList.contains('hid
 function plAdd(p,n){if(!DB.me||!DB.game||!p||!p.id)return;const g=DB.game,d=todayTW();g.pl=g.pl||{};if(!g.plD||g.plD.d!==d)g.plD={d,m:{}};const used=+g.plD.m[p.id]||0,add=Math.min(n,PL_DAY-used);if(add<=0)return;
   const lv0=plLv(p.id);g.plD.m[p.id]=used+add;g.pl[p.id]=plPts(p.id)+add;save();const lv=plLv(p.id);if(lv>lv0)setTimeout(()=>plUp(p,lv),1200)}
 function plUp(p,lv){const c=PL_RW[lv-1]||0;grant(0,c);save();try{updHud&&updHud()}catch(e){}sfx('plup');
-  openModal(`<div class="plup"><img class="plb" src="${petBody(p)}" alt="" onerror="this.onerror=null;this.src='${defBody(p.species)}'"><h3>你和 ${esc(p.name)} 的感情變好了！</h3><div class="plbig">${plHearts(p.id)}</div><p>現在是「<b>${PL_NM[lv]}</b>」</p><p>謝禮 🪙${c}</p><p class="plsm">常常摸摸、餵飯、給零食、洗澡，感情就會變好<br>每隻毛孩每天最多加 ${PL_DAY} 點，去別人家海巡也算喔</p></div><div class="row2"><button class="primary" data-close>好開心</button></div>`)}
+  let note=$('#bondNote');
+  if(!note){note=document.createElement('div');note.id='bondNote';note.setAttribute('role','status');document.body.appendChild(note)}
+  note.innerHTML=`<img src="assets/mh/emo_hearts.webp" alt=""><span>${esc(p.name)} · ${esc(PL_NM[lv])}</span><img src="assets/icon_coin.webp" alt="金幣">+${c}`;
+  clearTimeout(note.timer);note.timer=setTimeout(()=>note.remove(),2600)}
 // ---------- 商店 ----------
 // v8.33：大分類 p 毛孩專區（零食、服飾＋寵物類）｜h 生活百貨｜x 聖誕樹掛飾（有樹才有）｜bag 背包；SC＝每個大分類目前看哪一小類
 let shopTab='p';const SC={p:'treat',h:'new'};
@@ -5536,7 +5552,7 @@ async function openGift(gid){
     if(g.item&&ITEMS[g.item]&&+g.n){bagAdd(g.item,+g.n);got.push(`${ITEMS[g.item].name} ×${g.n}`)}
     if(g.room){const own=new Set(DB.owned[h.id]||[]);if(!own.has(g.room)){own.add(g.room);DB.owned[h.id]=[...own];got.push(`🏠 新房間「${rName(g.room)}」`)}else got.push(`🏠 房間「${rName(g.room)}」已經收進家裡了`)}save();updTix();
     fx('🎉',g.x,g.y-60);renderFloor();sfx('gift');sayAny('gift');if(ONLINE&&g.all)feedPush(`🎁 ${DB.me.nick} 幫 ${h.name} 拆開了島主的禮物！`);
-    openModal(`<div style="text-align:center"><div class="giftopen"><span class="ii huge"><img src="assets/gift_admin.webp" alt="" onerror="this.remove()"><b>🎁</b></span></div><h3>👑 島主送的禮物！</h3>${g.msg?`<p class="lead">「${esc(g.msg)}」</p>`:''}<p class="lead">${got.join('、')||'一份心意'}</p><p class="lead" style="font-size:12px">${g.room?'房間可以到「⚙️ 家」裡換上。':''}道具已經放進你的背包。這份禮物一個家只有一份，被你搶先拆到了！</p></div><div class="row2"><button data-close>謝謝島主 🎉</button></div>`);return}
+    openModal(`<div style="text-align:center"><div class="giftopen"><span class="ii huge"><img src="assets/gift_admin.webp" alt="" onerror="this.onerror=null;this.src='assets/icon_gift.webp'"></span></div><h3>👑 島主送的禮物！</h3>${g.msg?`<p class="lead">「${esc(g.msg)}」</p>`:''}<p class="lead">${got.join('、')||'一份心意'}</p><p class="lead" style="font-size:12px">${g.room?'房間可以到「⚙️ 家」裡換上。':''}道具已經放進你的背包。這份禮物一個家只有一份，被你搶先拆到了！</p></div><div class="row2"><button data-close>謝謝島主 🎉</button></div>`);return}
   // 一般禮物：先在畫面上拆開，雲端在背景處理
   const it=ITEMS[g.item]||{name:'神秘禮物',emo:'🎁',kind:'treat'},asToy=it.kind==='toy'&&(h.toys||[]).length<TOY_MAX;
   h.gifts=h.gifts.filter(x=>x.id!==gid);let tmp=null;
@@ -6705,7 +6721,7 @@ function renderF2(){const v=$('#f2v');if(!v||!F2)return;const h=house(F2.hid),st
   const f2w=(el,key)=>{el.classList.add('gnpc');el._key=key;el._rest=Date.now()+300+Math.random()*2500;return el};
   if(!F2.b){const FL=f2Floor();camHang(st,h,2);thiefDraw(st,h,2,FL);scamDraw(st,h,2,FL);questDraw(st,h,2,FL);
     (DB.drops||[]).filter(d=>d.houseId===h.id&&(+d.fl||1)===2&&!PICKED.has(d.id)).forEach(d=>{const x=FL.x0+(+d.x)*(FL.x1-FL.x0),y=FL.y0+(+d.y)*(FL.y1-FL.y0),el=document.createElement('button');   // v2.22：民宿的錢袋
-      el.className='gift coin f2x'+(d.gold?' gold':'');el.innerHTML=`<span class="ii toyi"><img src="assets/money_bag.webp" alt="" onerror="this.remove()"><b>💰</b></span>`;el.setAttribute('aria-label',d.gold?'金色福袋':'錢袋');
+      el.className='gift coin f2x'+(d.gold?' gold':'');el.innerHTML=`<span class="ii toyi"><img src="assets/money_bag.webp" alt="" onerror="this.onerror=null;this.src='assets/icon_coin.webp'"></span>`;el.setAttribute('aria-label',d.gold?'金色福袋':'錢袋');
       Object.assign(el.style,hp(x,y),{zIndex:2560+Math.round(y/10)});el.onclick=e=>{e.stopPropagation();pickCoin(Object.assign({},d,{x,y,_st:st}),el)};st.appendChild(el)})}
   (guestPlan().inn[F2.b?h.id+'#3':h.id]||[]).filter(g=>!scamHide(g)&&!qHideT(g)).forEach((g,i)=>{const key=(F2.b?'f3:':'f2:')+h.id+':'+g.i,P0=GPOS[key]||(GPOS[key]={x:200+i*220,y:1000+(i%2)*80});{const w=walker(st,g.img,P0.x,P0.y,250*(g.sc||1),'',el=>guestTalk(g,'inn',el));qMark(w,g.i);f2w(w,key)}});
   if(F2.placing)f2Grid(st,h);
@@ -7628,7 +7644,7 @@ const popT=t=>`<i class="pop" data-t="${t}">${t}</i>`,POPF='"MH Pop","Huninn",sa
 function popC(c,t,x,y,fs,col,fill){c.font=`700 ${fs}px ${POPF}`;c.lineJoin=c.lineCap='round';c.strokeStyle=col;c.lineWidth=fs*.36;c.strokeText(t,x,y);c.strokeStyle=c.fillStyle=fill||'#fff';c.lineWidth=fs*.06;c.strokeText(t,x,y);c.fillText(t,x,y)}
 let POPL=0;function popLoad(){if(POPL)return;POPL=1;try{document.fonts.load('700 30px "MH Pop"','0123456789,.:+−-×/COMBOMAO・！…分秒倍暫停中繼續開始準備彩虹星零食雨磁鐵金紅色愛心不怕便擋一次喘口氣加速囉錢袋寶箱數率剩下連擊每隻跑掉了好痛差點搖大獎洞珠子去左右發射地鼠冒出來就打會小刺蝟要說明結算檯面投枚這局花拿回賺賠音效樂關封板格玩法比賽時間').catch(()=>{POPL=0})}catch(e){}}
 function arcOv(title,a){const ov=document.createElement('div');ov.className='arcov';popLoad();{const m=/arcic_(\w+)/.exec(title);if(m)ov.dataset.bgm=m[1]}const A=arcG();
-  ov.innerHTML=`<div class="ah"><button class="x">← 離開</button><b>${title}</b><button class="aav sndb" aria-label="音效"></button><button class="aav musb" aria-label="音樂"></button><span class="apill">🪙 <b class="acn">${(DB.game.coins||0).toLocaleString()}</b>${a&&a.tok?`<img style="margin-left:6px" src="assets/token.webp?v=3" alt=""><b class="atk">${A.tok}</b><button class="abuy noic">＋ 買</button>`:''}</span></div>`;
+  ov.innerHTML=`<div class="ah"><button class="x"><img src="assets/icon_back.webp" alt="">離開</button><b>${title}</b><button class="aav sndb" aria-label="音效"></button><button class="aav musb" aria-label="音樂"></button><span class="apill">🪙 <b class="acn">${(DB.game.coins||0).toLocaleString()}</b>${a&&a.tok?`<img style="margin-left:6px" src="assets/token.webp?v=3" alt=""><b class="atk">${A.tok}</b><button class="abuy noic">＋ 買</button>`:''}</span></div>`;
   document.body.appendChild(ov);arcAV(ov);ov.querySelector('.x').onclick=()=>{ov.remove();renderArcade()};if(ov.querySelector('.abuy'))ov.querySelector('.abuy').onclick=arcBuy;const upd=()=>{ov.querySelector('.acn').textContent=(DB.game.coins||0).toLocaleString();const t=ov.querySelector('.atk');if(t)t.textContent=arcG().tok};return {ov,upd}}
 
 // v7.03：每個遊戲上面都有音效、音樂開關（.aav，跟小島上排同一組設定）
@@ -9777,9 +9793,106 @@ const ICMAP={'📺':'tv','☕':'assets/item_e_coffee.webp','🪴':'assets/item_z
   '✨':'assets/fx_star.webp','⭐':'assets/fx_star.webp','★':'assets/fx_star.webp','🎉':'assets/fx_firework.webp','💕':'assets/fx_heart.webp','💖':'assets/fx_heart.webp','❤':'assets/fx_heart.webp','💤':'assets/fx_z.webp','🎵':'assets/fx_notes.webp','💰':'assets/money_bag.webp','💩':'assets/poop.webp','🍤':'assets/item_cookie.webp','🍚':'bowl','🦴':'assets/item_bone.webp','🏡':'cottage','🙋':'family','👥':'family','🐾':'paws','🏠':'home','←':'back','＋':'add','🙂':'smile','📲':'install','🔗':'link','🔊':'sound','🔇':'mute','📅':'calendar','📋':'tasks','🔑':'key','👑':'crown','💬':'chat','💛':'mood','✏':'pencil','⚖':'scale','🩺':'medical','🧾':'wallet','🎂':'cake','🍖':'bowl','📝':'note','🎁':'gift','🦮':'leash','🧹':'broom','📒':'notebook','🧸':'toy','📷':'camera','🔔':'bell','🎟':'ticket','🪙':'coin','💗':'heart','🏪':'shop','⚙':'gear','🛍':'buy2','👔':'staff','🤚':'hand','🪪':'id',
   '✉':'letter','😊':'smile','📮':'mail','📢':'megaphone','📜':'note','🗓':'calendar','📆':'calendar','⏱':'alarm','🛠':'gear','🏗':'hammer','🚧':'hammer','👉':'next','👆':'hand','✋':'hand','👏':'hand','✌':'hand','❌':'no','🌏':'globe','🌍':'globe','👤':'me','🧭':'globe','📖':'book','🙈':'eye','⛄':'assets/xm_snowman.webp','🦌':'assets/acc_reindeer.webp','💪':'bolt','🎯':'pinball','🔵':'assets/token5.webp','🟣':'assets/token.webp','🏛':'home','🖼':'deco','🪄':'idea','🛒':'buy2','🎲':'renew','🗑':'broom',
   '🥫':'assets/item_meat.webp','🍗':'assets/item_chicken.webp','🧀':'assets/item_cheese.webp','🥕':'assets/item_carrot.webp','🌻':'assets/item_seeds.webp','💎':'assets/item_crystal.webp','😭':'cry','🥺':'cry','🏝':'island','❔':'question','❓':'question','🍬':'candy','🚪':'door','🏁':'flag','🔴':'chip10','✕':'close','✓':'tick','➜':'arrow_r','◀':'tri_l','▶':'tri_r','▼':'tri_d','⇄':'swap','↺':'undo','↔':'flip'};
+// Use existing item illustrations for toy symbols, including in older messages.
+Object.assign(ICMAP,{
+  "🪟":"window","🎫":"ticket","💾":"storage","⛵":"island","👮":"siren",
+  "⚽": "assets/item_ball.webp",
+  "🐠": "assets/item_fishdoll.webp",
+  "🦆": "assets/item_duck.webp",
+  "📦": "assets/item_box.webp",
+  "⛺": "assets/item_t_cattent.webp",
+  "🪢": "assets/item_t_swing.webp",
+  "🧊": "assets/item_t_fridge.webp",
+  "🕹": "assets/item_t_claw.webp",
+  "👾": "assets/item_t_arcade.webp",
+  "🧳": "assets/item_t_suitcase.webp",
+  "💿": "assets/item_t_record.webp",
+  "📀": "assets/item_t_vinyls.webp",
+  "🎧": "assets/item_t_dj.webp",
+  "💻": "assets/item_t_pc.webp",
+  "🔭": "assets/item_t_scope.webp",
+  "📸": "assets/item_t_polaroid.webp",
+  "🌀": "assets/item_t_fan.webp",
+  "🪐": "assets/item_t_globe.webp",
+  "📚": "assets/item_t_bookcat.webp",
+  "🛹": "assets/item_t_skate.webp",
+  "🐍": "assets/item_t_snake.webp",
+  "🦕": "assets/item_t_trike.webp",
+  "🦎": "assets/item_t_axolotl.webp",
+  "🦈": "assets/item_t_shark.webp",
+  "🐧": "assets/item_t_penguin.webp",
+  "👩‍🚀": "assets/item_t_astro.webp",
+  "🛸": "assets/item_t_ufo.webp",
+  "🌈": "assets/item_rainbow.webp",
+  "🏰": "assets/item_castle.webp",
+  "🤖": "assets/item_robot.webp",
+  "🫧": "assets/item_bubble.webp",
+  "🌬": "assets/item_purifier.webp",
+  "⛲": "assets/item_fountain.webp",
+  "🚂": "assets/item_train.webp",
+  "🐷": "assets/item_piggy.webp",
+  "🐱": "assets/item_tumbler.webp",
+  "⭕": "assets/item_rings.webp",
+  "🐔": "assets/item_squeaky.webp",
+  "🔮": "assets/item_crystal.webp",
+  "🥣": "assets/item_n_bowl.webp",
+  "🫙": "assets/item_n_treatjar.webp",
+  "🎀": "assets/item_n_diffuser.webp",
+  "🐭": "assets/item_n_mouse.webp",
+  "🎡": "assets/item_n_balltower.webp",
+  "🟤": "assets/item_n_feeder.webp",
+  "🕳": "assets/item_n_tunnel.webp",
+  "🐶": "assets/item_n_dogplush.webp",
+  "🥏": "assets/item_n_frisbee.webp",
+  "🌿": "assets/item_catgrass.webp",
+  "🥛": "assets/item_milk.webp",
+  "🍮": "assets/item_pudding.webp",
+  "🍓": "assets/item_strawberry.webp",
+  "🍄": "assets/item_mushlamp.webp",
+  "🎶": "assets/item_record.webp",
+  "🧣": "assets/item_coatrack.webp",
+  "🕰": "assets/item_clock.webp",
+  "🎹": "assets/item_piano.webp",
+  "🌼": "assets/item_plantshelf.webp",
+  "🛝": "assets/item_slide.webp",
+  "🎈": "assets/item_balloons.webp",
+  "🦄": "assets/item_unicorn.webp",
+  "🛴": "assets/item_lim_scooter.webp",
+  "🚲": "assets/item_lim_ebike.webp",
+  "👟": "assets/item_lim_shoes.webp",
+  "🍷": "assets/item_lim_wine.webp",
+  "🚗": "assets/item_car_w.webp",
+  "🪧": "notice",
+  "🌳": "bush",
+  "🍡": "sweets",
+  "😈": "assets/mh/emo_tease.webp",
+  "📄": "note",
+  "💞": "assets/mh/emo_hearts.webp",
+  "❗": "assets/mh/emo_excl.webp",
+  "🐒": "toy",
+  "⬆": "up",
+  "👩": "guest",
+  "🚀": "sparkle",
+  "🎰": "pusher",
+  "🔀": "swap",
+  "⬇": "down",
+  "🏢": "inn",
+  "🧑": "me",
+  "🤝": "family",
+  "😠": "assets/mh/emo_angry.webp",
+  "♥": "heart",
+  "♡": "heart",
+  "🪩": "music",
+  "🌧": "cloud",
+  "❄": "cloud",
+  "♨": "spa"
+});
 const ICRE=new RegExp('('+Object.keys(ICMAP).sort((a,b)=>b.length-a.length).join('|')+')️?','gu');
-function iconizeNode(t){const v=t.nodeValue;if(!v||!ICRE.test(v))return;ICRE.lastIndex=0;const pa=t.parentNode;if(!pa||pa.closest('.ii,textarea,script,style,.noic,option,title'))return;
-  const f=document.createDocumentFragment();let last=0;v.replace(ICRE,(m,k,i)=>{if(i>last)f.appendChild(document.createTextNode(v.slice(last,i)));const sp=document.createElement('span');sp.className='ii ic';const v0=ICMAP[k];sp.innerHTML=`<img src="${v0.includes('/')?v0:'assets/icon_'+v0+'.webp?v=622'}" alt="" onerror="this.remove()"><b>${m}</b>`;f.appendChild(sp);last=i+m.length;return m});
+function iconizeNode(t){const v=t.nodeValue;if(!v||!ICRE.test(v))return;ICRE.lastIndex=0;
+  const pa=t.parentElement;
+  if(!pa||pa.closest('.ii,textarea,script,style,option,title,[contenteditable=true]'))return;
+  if(pa.closest('.noic')&&!/\p{Extended_Pictographic}/u.test(v))return;
+  const f=document.createDocumentFragment();let last=0;v.replace(ICRE,(m,k,i)=>{if(i>last)f.appendChild(document.createTextNode(v.slice(last,i)));const sp=document.createElement('span');sp.className='ii ic';const v0=ICMAP[k];sp.innerHTML=`<img src="${v0.includes('/')?v0:'assets/icon_'+v0+'.webp?v=622'}" alt="" onerror="this.onerror=null;this.src='assets/icon_paws.webp'"><b aria-hidden="true">${m}</b>`;f.appendChild(sp);last=i+m.length;return m});
   if(last<v.length){let rest=v.slice(last);if(last>0&&pa.closest&&pa.closest('button,h3,h4,summary,label,.act,.pill'))rest=rest.replace(/^\s+/,'');f.appendChild(document.createTextNode(rest))}pa.replaceChild(f,t)}
 function iconize(root){if(root.nodeType===3)return iconizeNode(root);if(root.nodeType!==1)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const a=[];while(w.nextNode())a.push(w.currentNode);a.forEach(iconizeNode)}
 new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')iconizeNode(m.target);else m.addedNodes.forEach(iconize)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
@@ -10006,12 +10119,12 @@ function adminRender(d){
   <div class="sec adm"><h4>💰 撒錢</h4><p class="lead">島上現在有 ${d.drops} 個錢袋還沒被撿</p>
     <div class="row2"><select id="arh"><option value="">隨機幾家</option>${hs}</select><input id="arn" type="number" min="1" max="10" value="3" style="max-width:80px" aria-label="幾袋"></div>
     <div class="row2"><input id="ara" type="number" min="0" max="999" placeholder="每袋金額（空白＝隨機）"><button id="arb">撒下去</button></div></div>
-  <div class="sec adm"><h4>🎁 送禮到家</h4><p class="lead">禮物盒會出現在那個家的地上，一個家一份，第一個拆的家人拿走</p><div class="row2"><select id="agp">${hs}<option value="__all__">🌏 全島（每個家都送一份）</option></select></div>
+  <div class="sec adm"><h4>🎁 送禮到家</h4><p class="lead">禮物盒會出現在那個家的地上，一個家一份，第一個拆的家人拿走</p><div class="row2"><select id="agp">${hs}<option value="__all__">全島（每個家都送一份）</option></select></div>
     <div class="row2"><input id="agc" type="number" min="0" placeholder="金幣"><input id="agt" type="number" min="0" placeholder="抽卡券"></div>
     <div class="row2"><select id="agi"><option value="">（不送道具）</option>${its}</select><input id="agn" type="number" min="0" placeholder="數量" style="max-width:80px"></div>
     <div class="row2"><select id="agr"></select></div><p class="lead" id="agrh" style="margin:0"></p>
     <input id="agm" maxlength="40" placeholder="想說的話（可以不填）"><div class="row2"><button id="agb">送出</button></div></div>
-  <div class="sec adm"><h4>✉️ 寫信</h4><div class="row2"><select id="alto"><option value="*">📣 全部島民</option><optgroup label="🏠 寄給整個家（家人每人一封）">${DB.houses.filter(h=>d.players.some(p=>p.houseId===h.id)).map(h=>`<option value="h:${h.id}">🏠 ${esc(h.name)}（全家）</option>`).join('')}</optgroup><optgroup label="👤 寄給一個人">${d.players.map(p=>`<option value="${p.id}">${esc(p.nick)}${p.house?'（'+esc(p.house)+'）':''}</option>`).join('')}</optgroup></select></div>
+  <div class="sec adm"><h4>✉️ 寫信</h4><div class="row2"><select id="alto"><option value="*">全部島民</option><optgroup label="🏠 寄給整個家（家人每人一封）">${DB.houses.filter(h=>d.players.some(p=>p.houseId===h.id)).map(h=>`<option value="h:${h.id}">${esc(h.name)}（全家）</option>`).join('')}</optgroup><optgroup label="👤 寄給一個人">${d.players.map(p=>`<option value="${p.id}">${esc(p.nick)}${p.house?'（'+esc(p.house)+'）':''}</option>`).join('')}</optgroup></select></div>
     <input id="alt" maxlength="30" placeholder="標題（例如：週末活動開始囉）"><textarea id="alb" rows="4" maxlength="500" placeholder="想說的話"></textarea>
     <p class="lead" style="margin:6px 0 0">附上禮物（可以不填，收件人要按「領取」）</p>
     <div class="row2"><input id="alc" type="number" min="0" placeholder="金幣"><input id="alk" type="number" min="0" placeholder="抽卡券"></div>
@@ -10038,7 +10151,7 @@ function adminRender(d){
   $('#anb').onclick=async()=>{const t=$('#an').value.trim();if(!t)return toast('先寫公告內容');const days=+$('#andays').value;try{await adminCall('adminNotice',{text:t,days,push:!!($('#anp')&&$('#anp').checked)});const at=Date.now();DB.notice={t,at,until:days?at+days*864e5:0};fi=0;tickerShow();ok('公告貼上了 📣');adminSheet()}catch(e){toast(e.message)}};
   if($('#anx'))$('#anx').onclick=async e=>{if(!armBtn(e.currentTarget,'確定撤下？'))return;try{await adminCall('adminNotice',{text:''});DB.notice=null;fi=0;tickerShow();ok('公告撤下了');adminSheet()}catch(x){toast(x.message)}};
   $('#arb').onclick=async()=>{try{await adminCall('adminRain',{houseId:$('#arh').value,n:+$('#arn').value||1,amt:+$('#ara').value||0});ok('撒好了，等大家去撿 💰');adminSheet()}catch(e){toast(e.message)}};
-  const OWN=d.owned||DB.owned||{},roomOpts=()=>{const own=new Set(OWN[$('#agp').value]||[]),L=CARDS.filter(c=>!c.limitedOnly),A=L.filter(c=>!own.has(c.id));$('#agr').innerHTML=`<option value="">🏠（不送房間）</option>`+A.map(c=>`<option value="${c.id}">${esc(c.name)}${c.r==='H'?'（隱藏版）':''}</option>`).join('');$('#agrh').textContent=A.length?`這個家已經有 ${L.length-A.length} / ${L.length} 間，清單只列還沒有的`:'這個家所有房間都有了'};
+  const OWN=d.owned||DB.owned||{},roomOpts=()=>{const own=new Set(OWN[$('#agp').value]||[]),L=CARDS.filter(c=>!c.limitedOnly),A=L.filter(c=>!own.has(c.id));$('#agr').innerHTML=`<option value="">（不送房間）</option>`+A.map(c=>`<option value="${c.id}">${esc(c.name)}${c.r==='H'?'（隱藏版）':''}</option>`).join('');$('#agrh').textContent=A.length?`這個家已經有 ${L.length-A.length} / ${L.length} 間，清單只列還沒有的`:'這個家所有房間都有了'};
   const roomOpts0=roomOpts,roomOptsX=()=>{roomOpts0();if($('#agp').value==='__all__')$('#agrh').textContent='全島模式：已經有這間房間的家會自動跳過'};roomOptsX();$('#agp').onchange=roomOptsX;
   $('#agb').onclick=async e=>{const o={houseId:$('#agp').value,coins:+$('#agc').value||0,tickets:+$('#agt').value||0,item:$('#agi').value,n:+$('#agn').value||0,msg:$('#agm').value.trim(),room:$('#agr').value};if(o.room)o.roomName=cardById(o.room).name;
     if(!o.coins&&!o.tickets&&!(o.item&&o.n)&&!o.room)return toast('要送點什麼喔');
@@ -10062,7 +10175,7 @@ function adminRender(d){
   const letRooms=()=>{const to=$('#alto').value,L=CARDS.filter(c=>!c.limitedOnly);let A,tip;
     if(to==='*'){const any=new Set();Object.values(OWN).forEach(o=>(o||[]).forEach(x=>any.add(x)));A=L.filter(c=>!any.has(c.id));tip=A.length?'寄給全島：只列全島都還沒有的房間':'寄給全島：沒有全島都沒有的房間'}
     else{const hid=to.startsWith('h:')?to.slice(2):((d.players.find(p=>p.id===to)||{}).houseId||'');if(!hid){A=[];tip='這個人還沒有家，不能附房間'}else{const own=new Set(OWN[hid]||[]);A=L.filter(c=>!own.has(c.id));tip=A.length?`他們家已經有 ${L.length-A.length} / ${L.length} 間，清單只列還沒有的`:'他們家所有房間都有了'}}
-    $('#alr').innerHTML=`<option value="">🏠（不附房間）</option>`+A.map(c=>`<option value="${c.id}">${esc(c.name)}${c.r==='H'?'（隱藏版）':''}</option>`).join('');$('#alrh').textContent=tip};
+    $('#alr').innerHTML=`<option value="">（不附房間）</option>`+A.map(c=>`<option value="${c.id}">${esc(c.name)}${c.r==='H'?'（隱藏版）':''}</option>`).join('');$('#alrh').textContent=tip};
   letRooms();$('#alto').onchange=letRooms;
   $('#alsend').onclick=async()=>{const o={to:$('#alto').value,title:$('#alt').value.trim(),body:$('#alb').value.trim(),coins:+$('#alc').value||0,tickets:+$('#alk').value||0,item:$('#ali').value,n:+$('#aln').value||0,room:$('#alr').value};if(o.room)o.roomName=cardById(o.room).name;
     if(!o.title)return toast('信要有標題喔');try{await adminCall('adminLetter',o);toast(o.to==='*'?'信寄給全部島民了 ✉️':o.to.startsWith('h:')?'信寄給全家了 ✉️':'信寄出了 ✉️');['alt','alb','alc','alk','aln'].forEach(k=>$('#'+k).value='');$('#ali').value='';if(o.room){const hid=o.to==='*'?'':o.to.startsWith('h:')?o.to.slice(2):((d.players.find(p=>p.id===o.to)||{}).houseId||'');if(hid)OWN[hid]=(OWN[hid]||[]).concat(o.room)}letRooms();sync(true)}catch(e){toast(e.message)}};
@@ -10511,7 +10624,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v8.92';
+const APP_VER='v8.96';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -10534,7 +10647,7 @@ sx=t.clientX;sy=t.clientY;st=Date.now();on=true},{passive:true,capture:true});
     if($('#centerv')){if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900){const b=$('#cback');if(b)b.click()}return}
     if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900&&home&&$('#home')&&!$('#home').classList.contains('edit')){const b=$('#back');if(b)b.click()}},{passive:true,capture:true})})();
 </script>
-<script src="mansion.js?v=889">
+<script src="mansion.js?v=895">
 </script>
 </body>
 </html>

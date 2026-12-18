@@ -1,8 +1,10 @@
 # 毛很多｜AI 協作規範
 
-先讀本檔及 CLAUDE.md 的現行版本資訊；只讀任務相關區段，避免每次載入完整歷史與大型素材。修改前確認 main 最新 SHA，使用獨立分支，禁止未經島主核准合併或部署。
+先讀本檔及 CLAUDE.md 的現行版本資訊；只讀任務相關區段，避免每次載入完整歷史與大型素材。修改前確認 main 最新 SHA，使用獨立分支，島主已授權日後一般前端修正通過測試後直接合併 PR，追蹤 Pages 發布並核對正式站版本，不必逐次詢問。後端仍由島主自行部署。
 
 ## 專案索引
+- js/friendships.js：毛孩朋友圈 pfBoard，依賴 index.html 的 pfPairs、plImg、PL_TABS、PF_FR。感情升級 plUp、介面圖示 ICMAP 仍在 index.html。
+- 小島日夜切換看 isle5.js 的 changeSky、refreshMap。豪宅下緣拖放看 mansion.js 的 itemDown、selPos，避床看 bedBounds、aroundBeds、floorPetZ。
 - js/daily.js：簽到 CI、ciState、checkinSheet 和每日任務 dmToday、dmTick、dmHTML。主程式前同步載入，執行時使用 index.html 的 DB、台灣日期、獎勵和視窗函式。
 - index.html：農田與民宿用 sceneInterval，切換房間看 roomGo。商店分頁看 shopSheet、stopShopPaging，關閉或換頁時解除捲動監聽。測試索引見 docs/MAINTENANCE_PHASE3.md。
 - index.html：主遊戲 UI、狀態同步、一般住宅、商店與多個小遊戲。
