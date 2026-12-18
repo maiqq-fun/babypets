@@ -1,4 +1,4 @@
-"""Restore the original artwork PNGs from a local Git object store, without network access."""
+"""Restore the original artwork images from a local Git object store, without network access."""
 from pathlib import Path
 import hashlib
 import subprocess
@@ -7,6 +7,7 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 TREES = {
+    "floorfix": "070daa075ecf5af5a05dbd294710866e6eeceb9c",
     "isle5": "79a6e7927bc851f15b9344e3066f0dd7c4fca07f",
     "arcade": "b188af37ce68ac5ab9c9dc55db5ce8b9c61b0b7f",
     "catch": "062d4694ebaafdb78353c60cd96bafb4f77c0195",
@@ -39,7 +40,7 @@ def restore(group, repo):
         for entry in entries:
             meta, name = entry.split(b"\t", 1)
             mode, kind, sha = meta.split()
-            if mode != b"100644" or kind != b"blob" or not name.endswith(b".png") or b"/" in name:
+            if mode != b"100644" or kind != b"blob" or not name.endswith((b".png", b".jpg")) or b"/" in name:
                 raise ValueError(entry)
             data = git("cat-file", "blob", sha.decode())
             header = f"blob {len(data)}\0".encode()
