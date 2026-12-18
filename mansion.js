@@ -297,17 +297,32 @@ function build(){const old=$m('#mhv');if(old)old.remove();css();const v=document
   document.body.appendChild(v);return v}
 // ---------- 開／關 ----------
 function open(hid){const h=houseRaw(hid);if(!on(h))return;const same=M&&M.hid===hid&&$m('#mhv');
-  if(same)return refresh();if(M){M.pets?.forEach(tpEnd);glideStop()}const v=build(),F=load(h);M={hid,F,cur:0,edit:false,sel:null,Z:1,scale:1,rev:+h.mh.rev||0,st:+h.mh.st||+h.style||MH_STYLE0,own:(o=>{if(Array.isArray(o.c))o.c=o.c.map(k=>/^bt_0\d$/.test(k)?'btp_'+k.slice(3):k);return mergeTileOwnership(o)})(JSON.parse(JSON.stringify((PEND[hid]||h).mh.own||{}))),pi:-1,pets:[],guests:[]};ownUsed();if(isFamily(hid)&&capInn())setTimeout(()=>{if(M&&M.hid===hid){menu();saveSoon(100)}},800);
+  if(same)return refresh();if(M)releaseScene();const v=build(),F=load(h);M={hid,F,cur:0,edit:false,sel:null,Z:1,scale:1,rev:+h.mh.rev||0,st:+h.mh.st||+h.style||MH_STYLE0,own:(o=>{if(Array.isArray(o.c))o.c=o.c.map(k=>/^bt_0\d$/.test(k)?'btp_'+k.slice(3):k);return mergeTileOwnership(o)})(JSON.parse(JSON.stringify((PEND[hid]||h).mh.own||{}))),pi:-1,pets:[],guests:[]};ownUsed();if(isFamily(hid)&&capInn())setTimeout(()=>{if(M&&M.hid===hid){menu();saveSoon(100)}},800);
   const world=$m('#mhworld');M.F.forEach((Fl,fi)=>{Fl.div=document.createElement('div');Fl.div.className='flr'+(fi===0?' on':'');Fl.cv=document.createElement('canvas');Fl.cv.height=H;Fl.bg=new Image();Fl.bg.alt='';Fl.bg.style.cssText='position:absolute;left:0;top:0;pointer-events:none';Fl.div.appendChild(Fl.bg);
     const n=document.createElement('div');n.className='nt';Fl.div.appendChild(n);world.appendChild(Fl.div)});
   M.F.forEach((Fl,fi)=>{fixLanding(fi);paint(fi).catch(e=>console.warn('paint',e));Fl.it.forEach(drawItem)});{const M0=M;setTimeout(()=>{if(M!==M0)return;M.F.forEach((Fl,fi)=>{if(!(Fl.bg.naturalWidth>0)&&!Fl.cv.parentNode)paint(fi).catch(()=>{})})},5000)}
   if(h.npc){M.npcR=h.npc.r;NPC_A='assets/npc/'+h.npc.r+'_';NPC_N=h.npc.n;NPC_Q='.webp';NPC_SAY=NPC_SAY2;if(!h.npc.cus)npcLay()}
-  xtEnsure();try{camEnsure()}catch(e){console.warn(e)}bindUI();tapGuard();fit();try{if(window.ResizeObserver){let rh=0;const ro=new ResizeObserver(()=>{const v=$m('#mhview');if(!M||!v)return ro.disconnect();if(v.clientHeight!==rh&&!$m('#mhv.sh')){rh=v.clientHeight;fit(1)}});ro.observe($m('#mhview'))}}catch(e){}petsInit();live();go(0,0);$m('#mhview').scrollLeft=0;bar();menu();top();if(isFamily(hid))setTimeout(()=>recoverAsk(hid),1200);if(isFamily(hid)){let tf=0;try{tf=localStorage.getItem('mh_tidy_'+hid)}catch(e){}if(tf){try{localStorage.removeItem('mh_tidy_'+hid)}catch(e){}setTimeout(()=>{if(M&&M.hid===hid){tidyAll(true);toast('東西都幫你排整齊了；之後想重排可以按「佈置」→「一鍵整理」')}},500)}}nightSet();
+  xtEnsure();try{camEnsure()}catch(e){console.warn(e)}bindUI();tapGuard();fit();try{if(window.ResizeObserver){let rh=0;const ro=new ResizeObserver(()=>{const v=$m('#mhview');if(!M||!v)return ro.disconnect();if(v.clientHeight!==rh&&!$m('#mhv.sh')){rh=v.clientHeight;fit(1)}});M.resizeObserver=ro;ro.observe($m('#mhview'))}}catch(e){}petsInit();live();go(0,0);$m('#mhview').scrollLeft=0;bar();menu();top();if(isFamily(hid))setTimeout(()=>recoverAsk(hid),1200);if(isFamily(hid)){let tf=0;try{tf=localStorage.getItem('mh_tidy_'+hid)}catch(e){}if(tf){try{localStorage.removeItem('mh_tidy_'+hid)}catch(e){}setTimeout(()=>{if(M&&M.hid===hid){tidyAll(true);toast('東西都幫你排整齊了；之後想重排可以按「佈置」→「一鍵整理」')}},500)}}nightSet();
   clearInterval(M.fk);let fkT=0;M.fk=setInterval(()=>{if(!$m('#mhv')||!M)return clearInterval(M&&M.fk);if(document.hidden||M.edit)return;fkT++;if(fkT%60===0)nightSet();const fi=M.cur,F=M.F[fi];(F.it||[]).forEach((t,i)=>{const k=(ITEMS[t.k]||{}).fxk;if(!k||!t.el)return;const w=itemW(t),x=t.x,y=t.y-w*.8;if(k==='bubble'){if(fkT%2)return;for(let n=0;n<2;n++){const b=document.createElement('div');b.className='bub';const s=(10+Math.random()*14)*1.6;Object.assign(b.style,{left:(x+Math.random()*60-20)+'px',top:y+'px',width:s+'px',height:s+'px',zIndex:9400});b.style.setProperty('--dx',(Math.random()*80-40)+'px');F.div.appendChild(b);setTimeout(()=>b.remove(),3200)}}else if(k==='cloud'&&(fkT+i)%6===0)fx(fi,'☁️',x,y);else if(k==='heart'&&(fkT+i)%8===0)fx(fi,'💕',x,y);else if(k==='squawk'&&(fkT+i)%9===0)fx(fi,'嘎！',x,y);else if(k==='notes'&&(fkT+i)%5===0)fx(fi,'🎵',x+10,y);else if(k==='tick'&&(fkT+i)%10===0)fx(fi,'噹～',x,y-30)})},1000);
   clearInterval(M.tk);M.tk=setInterval(()=>{if(!$m('#mhv'))return clearInterval(M&&M.tk);live();bar();top()},20000);
   cancelAnimationFrame(LOOP);LAST=performance.now();LOOP=requestAnimationFrame(loop);stopHome()}
 function stopHome(){setTimeout(()=>{try{if(M)cancelAnimationFrame(raf)}catch(e){}},0)}   // 豪宅開著的時候，底下舊房間的動畫先停（省電）
-function close(){if(M&&M.np)dropUnpaid();const v=$m('#mhv');if(v)v.remove();cancelAnimationFrame(LOOP);glideStop();if(M){M.pets?.forEach(tpEnd);clearInterval(M.tk);clearInterval(M.fk)}M=null}
+// Both direct mansion switches and normal exits retire the previous scene.
+function releaseScene(){
+  cancelAnimationFrame(LOOP);
+  glideStop();
+  M.resizeObserver?.disconnect();
+  clearTimeout(M._ut);
+  clearInterval(M.tk);
+  clearInterval(M.fk);
+  M.pets?.forEach(tpEnd);
+}
+function close(){
+  if(M?.np)dropUnpaid();
+  if(M)releaseScene();
+  $m('#mhv')?.remove();
+  M=null;
+}
 // v8.48：手指滑動畫面時，放開那一下不算「點」（iPhone 滑動時手指跟著畫面停在同一隻毛孩上，會被當成摸摸頭一直拿金幣）
 function tapGuard(){const v=$m('#mhv');if(!v||v._tg)return;v._tg=1;let P=null;const sv=()=>{const w=$m('#mhview');return w?[w.scrollLeft,w.scrollTop]:[0,0]};
   v.addEventListener('pointerdown',e=>{const s=sv();P={x:e.clientX,y:e.clientY,l:s[0],t:s[1]}},true);
@@ -1026,7 +1041,7 @@ function board(){const F=M.F[0];F.div.querySelectorAll('.mboard').forEach(e=>e.r
 // ---------- 毛孩 ----------
 function petsInit(){M.pets=[];petsSync()}
 function petsSync(){if(!M)return;const own=petsOf(M.hid).filter(p=>!outAt(p.id)||outAt(p.id).id===M.hid).map(p=>p.id),vis=home&&home.id===M.hid?home.pets.filter(r=>!own.includes(r.id)).map(r=>r.id):[],ids=own.concat(vis),cur=M.pets.map(p=>p.id).join();if(ids.join()===cur){M.pets.forEach(petLook2);wApply();return}
-  M.pets.forEach(p=>p.el&&p.el.remove());M.pets=ids.map((id,i)=>{const q=pet(id);if(!q)return null;const fl=Math.floor(Math.random()*M.F.length),FF=M.F[fl];let x0=200+i*230;for(let k=0;k<10;k++){if(okX(FF,x0))break;x0=60+Math.random()*(W(FF)-120)}   // v6.34：一進家毛孩散在各層樓
+  M.pets.forEach(p=>{tpEnd(p);p.el?.remove()});M.pets=ids.map((id,i)=>{const q=pet(id);if(!q)return null;const fl=Math.floor(Math.random()*M.F.length),FF=M.F[fl];let x0=200+i*230;for(let k=0;k<10;k++){if(okX(FF,x0))break;x0=60+Math.random()*(W(FF)-120)}   // v6.34：一進家毛孩散在各層樓
     const p={id,fl,x:x0,y:Y0+80+(i%3)*90,path:[],st:'idle',wait:1+i,hun:Math.random(),thi:Math.random(),pot:Math.random(),dir:1,guest:q.houseId!==M.hid};if(M.F[fl]){const u=unhide(fl,p.x,p.y);p.x=u.x;p.y=u.y}
     p.el=document.createElement('div');p.el.className='mpet';p.el.innerHTML=`<div class="msay"></div><div class="b"><img src="${petBody(q)}" alt="" onerror="this.src='${defBody(q.species)}'">${typeof wearHTML==='function'?wearHTML(q):''}<img class="bk" src="${A}blk_0${1+[...String(id)].reduce((a,c)=>a+c.charCodeAt(0),0)%9}.webp" alt=""><img class="bd" src="assets/bed_${(Math.floor((typeof hash01==='function'?hash01(M.hid+'bed'):0)*6)+i)%6+1}.webp" alt=""></div><span class="zzz"><img src="${A}emo_zz.webp" alt=""></span><span class="nm">${p.guest?'🐾 ':''}${esc(q.name)}</span>`;
     p.el.onclick=e=>{e.stopPropagation();if(p.drag||Date.now()-(p.dragEnd||0)<600)return;petTap(p)};dragBind(p);M.F[p.fl].div.appendChild(p.el);return p}).filter(Boolean);M.pets.forEach(petLook2);M.pets.forEach(p=>{if(!p.sleep)return;p.snap=1;try{sleepThink(p,M.F[p.fl])}catch(e){}p.snap=0});menu();wApply()}
@@ -1404,7 +1419,12 @@ function bindUI(){
   $m('#mhFl').onclick=()=>takePhoto();$m('#mhT').onclick=()=>{if(famM())roomSheet(M.cur,viewRoom());else toast(house(M.hid).name)};
   $m('#mhHT').onclick=()=>{const f=$m('.lcol').classList.toggle('fold');if(typeof PH!=='undefined')PH.fold=f;$m('#mhHT').innerHTML=mhTri(f,'毛孩')};{const f=typeof PH!=='undefined'&&PH.fold;$m('.lcol').classList.toggle('fold',f);$m('#mhHT').innerHTML=mhTri(f,'毛孩')}
   $m('#mhZi').onclick=()=>{const z=M.Z;M.Z=Math.min(ZMAX,z*1.3);if(z<.999&&M.Z>1)M.Z=1;fit(1)};$m('#mhZo').onclick=()=>{const z=M.Z;M.Z=Math.max(zmin(),z/1.3);if(z>1.001&&M.Z<1)M.Z=1;fit(1)};$m('#mhPad').querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();padGo(b.dataset.d)});flBtn();pinch();
-  $m('#mhview').addEventListener('scroll',()=>{clearTimeout(M._ut);M._ut=setTimeout(()=>{const v=$m('#mhview');top();flBtn()},120)});
+  const scene=M;
+  $m('#mhview').addEventListener('scroll',()=>{
+    if(M!==scene)return;
+    clearTimeout(scene._ut);
+    scene._ut=setTimeout(()=>{if(M===scene){top();flBtn()}},120);
+  });
 // v6.45：一樓最左邊（自己家、別人家都算）、別人家房間滑到最右邊，左滑都回小島（原 v6.43）：（手指往左）＝回小島（每次只認一次快速的橫向滑動，上下滑不算）
 // v7.66：往右拖回小島時，豪宅後面露出小島（原本露出底下的舊家，看起來像卡住）
 function swBg(on){let d=document.getElementById('swbg');if(!on){if(d)d.remove();return}if(d)return;d=document.createElement('div');d.id='swbg';const pr=typeof period==='function'?period():'day';d.style.cssText=`position:fixed;inset:0;z-index:3999;background:#2b1d14 url(assets/isle3/base_${pr}.webp) center bottom/cover no-repeat;pointer-events:none`;document.body.appendChild(d)}

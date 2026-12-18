@@ -1,6 +1,6 @@
 const harness = require('./h.js');
 const assert = require('node:assert/strict');
-const ref = process.argv[2];
+const ref = process.argv.slice(2).find(a=>a!=='--swap');
 async function beforeLoad(pg) {
   if (ref) {
     for (const file of ['index.html','mansion.js','isle5.js']) {
@@ -27,25 +27,37 @@ async function beforeLoad(pg) {
   });
 }
 (async()=>{
-  const {pg,br}=await harness({beforeLoad});
+  const swap=process.argv.includes('--swap');
+  const errors=[];
+  const {pg,br}=await harness({beforeLoad,pre(store){
+    if(!swap)return;
+    const {mh,mi0,mi1,style}=store.houses.h1;
+    Object.assign(store.houses.h2,structuredClone({mh,mi0,mi1,style}));
+  }});
+  pg.on('pageerror',e=>errors.push(e.message));
   try {
     await harness.ready(pg);
-    const results=await pg.evaluate(async()=>{
+    const results=await pg.evaluate(async swap=>{
       const rows=[];
       for(let i=0;i<20;i++){
         if(i) MH.open('h1');
         if(!MH.cur||!document.querySelector('#mhv')) throw Error('missing mansion');
         await new Promise(requestAnimationFrame);
+        if(swap){
+          MH.open('h2');
+          if(MH.cur?.hid!=='h2')throw Error('switch failed');
+          await new Promise(requestAnimationFrame);
+        }
         const active=counts();
         MH.close();
         await new Promise(requestAnimationFrame);
         rows.push([active,counts()]);
       }
       return rows;
-    });
+    },swap);
     console.log(ref||'working tree',results[0],results.at(-1));
     if(!ref) for(const [active,idle] of results){
-      assert(active[0]>=2);
+      assert.equal(active[0],2);assert.deepEqual(errors,[]);
       assert.deepEqual(idle,[0,0,0]);
     }
   } finally {await br.close()}
