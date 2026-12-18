@@ -58,12 +58,15 @@ const CSS=`#isle5v{position:absolute;inset:0;z-index:2500;background:#7cc6f0;tou
 #isle5v .i5fx .fm{position:absolute;left:0;animation:i5fly var(--d) linear infinite;animation-delay:var(--dl)}
 #isle5v .i5fx .fs{background-repeat:no-repeat;background-size:var(--n) 100%;animation:i5flap var(--f) steps(var(--k)) infinite}
 #isle5v .i5fx .bob{animation:i5bob 2.6s ease-in-out infinite alternate}
+#isle5v .i5fx .fsh{opacity:.4}
 #isle5v .i5fx .kt{position:absolute;transform-origin:50% 90%;animation:i5kite 3.4s ease-in-out infinite alternate}
-#isle5v .i5fx .bn{position:absolute;left:4%;top:58%;width:42%;height:30%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:23px;line-height:1;color:#a8553c;white-space:nowrap;transform:rotate(-3deg)}
+@keyframes i5kite{from{rotate:-7deg;translate:-12px 0}to{rotate:8deg;translate:14px -16px}}
+#isle5v .i5fx .btl{position:absolute;transform:translate(-50%,-60%);animation:i5btl 3.2s ease-in-out infinite alternate}
+#isle5v .i5fx .crb{position:absolute;transform:translate(-50%,-100%)}
+@keyframes i5btl{from{rotate:-7deg;translate:0 -5px}to{rotate:6deg;translate:6px 5px}}
 @keyframes i5fly{from{transform:translate(var(--x0),0)}to{transform:translate(var(--x1),var(--dy))}}
 @keyframes i5flap{from{background-position:0 0}to{background-position:var(--e) 0}}
 @keyframes i5bob{from{translate:0 -10px}to{translate:0 10px}}
-@keyframes i5kite{from{rotate:-7deg;translate:-12px 0}to{rotate:8deg;translate:14px -16px}}
 #isle5v.p-night .i5fx .ngt{display:none}
 #isle5v.p-night .i5fx{filter:brightness(.6)}`;
 const AR2={"d108":0.653,"d109":0.763,"d110":0.598,"d111":0.583,"d112":0.535,"d115":2.576,"d116":0.662,"d119":1.084,"p_00":1.027,"p_01":1.186,"p_02":0.974,"p_03":0.996,"p_04":0.775,"p_05":0.743,"p_06":0.729,"p_07":0.628,"p_08":0.787,"p_09":0.785,"p_10":0.428,"p_11":1.143,"p_12":1.064,"p_13":0.882,"p_14":0.839,"p_15":0.564,"r_00":1.037,"r_01":1.149,"r_02":0.957,"r_03":0.966,"r_04":1.162,"r_05":1.279,"r_06":1.189,"r_07":0.845,"r_08":0.736,"r_09":0.277,"r_10":0.872,"r_11":0.354,"r_12":0.795,"r_13":0.546,"r_14":0.206,"r_15":0.56};Object.assign(AR,AR2,{"k_00":1.103,"k_01":0.917,"k_02":0.89,"k_03":3.083,"k_04":0.803,"k_05":0.66,"k_06":0.76,"k_07":0.787,"k_08":1.029,"k_09":0.79,"k_10":0.69,"k_11":0.496,"k_12":1.052,"k_13":1.27,"k_14":1.056,"k_15":1.128,"k_16":0.61,"k_17":0.93,"k_18":0.707,"k_19":0.772,"k_20":0.881,"k_21":0.418,"k_22":0.455,"k_23":0.66,"k_24":0.74,"k_25":0.757,"k_26":0.757,"k_27":0.973,"k_28":0.87,"k_29":0.69,"k_30":0.627,"k_31":0.957,"k_32":0.927,"k_33":0.857,"k_34":0.553,"k_35":0.703,"k_36":0.61,"k_37":0.529,"k_38":0.818,"k_39":0.529,"k_40":0.822,"k_41":0.577,"k_set":0.752});
@@ -124,15 +127,31 @@ function draw(){
     el.innerHTML=`<img src="${src}" alt="" draggable="false">${o.name&&!o.label&&!o.sg?`<b>${esc(o.name)}</b>`:''}${o.hn?sgTxt(o,W):''}`;el.style.cssText=`left:${tx(o.t)+o.x}px;top:${o.y}px;width:${W}px;z-index:${zi(o,o.y)}`;wd.appendChild(el);if(typeof a3Load==='function')a3Load(src)});
   fx(wd);bg(p)}
 // 天上飛的：海鷗、藍鳥、拉布條的飛機、風箏（12/18 島主素材 fly.png，tools/isle5/cut_fly.py）
-const FXS={gull:[185,139,4,.55],blue:[143,111,4,.45],plane:[253,133,2,.18]};
+const FXS={gull:[185,139,4,.3],blue:[143,111,4,.24],fishw:[128,74,4,.7],crabw:[118,76,4,.45]};
 function fxSp(k,sc){const [w,h,n,f]=FXS[k];return `<div class="fs" style="width:${w*sc}px;height:${h*sc}px;background-image:url(${A}fx_${k}.webp?v=2);--n:${n*100}%;--e:${n/(n-1)*100}%;--k:${n};--f:${f}s"></div>`}
+const FXI=(n,w,st)=>`<img src="${A}fx_${n}.webp" style="display:block;width:${w}px;${st||''}" alt="">`;
+// 雲、鳥（天上）、魚影子（海裡）、漂流瓶（海上漂）、螃蟹（C 的沙灘）。v8.67 飛機拿掉（島主）、鳥快一點
 function fx(wd){const TW=T.length*LW,d=document.createElement('div');d.className='i5fx';d.style.width=TW+'px';let h='';
-  const fly=(k,y,sc,sp,dl,dir,cls,inner)=>{const dur=(TW+800)/sp;h+=`<div class="fm ${cls||''}" style="top:${y}px;--x0:${dir>0?-400:TW+400}px;--x1:${dir>0?TW+400:-400}px;--dy:${(hh(k+y)%120)-60}px;--d:${dur.toFixed(0)}s;--dl:${(-dur*dl).toFixed(0)}s"><div class="bob" style="${dir<0?'transform:scaleX(-1)':''}">${inner||fxSp(k,sc)}</div></div>`};
-  fly('gull',420,.7,70,.1,1,'ngt');fly('gull',470,.56,62,.55,1,'ngt');fly('gull',380,.48,58,.8,-1,'ngt');
-  fly('blue',560,.55,48,.3,1,'ngt');fly('blue',590,.46,52,.35,1,'ngt');
-  fly('plane',330,1.15,55,.62,1,'',`<div style="position:relative">${fxSp('plane',1)}<i class="bn">毛很多島</i></div>`);
-  const ci=T.indexOf('C');if(ci>=0)h+=`<div class="kt ngt" style="left:${ci*LW+470}px;top:400px;width:200px;height:199px;"><div class="fs" style="width:200px;height:199px;background-image:url(${A}fx_kite.webp);--n:200%;--e:200%;--k:2;--f:.9s"></div></div>`;
-  d.innerHTML=h;wd.appendChild(d)}
+  const fly=(k,y,sp,dl,dir,cls,inner,bob)=>{const dur=(TW+800)/sp;h+=`<div class="fm ${cls||''}" style="top:${y}px;--x0:${dir>0?-400:TW+400}px;--x1:${dir>0?TW+400:-400}px;--dy:${bob===0?0:(hh(k+y)%120)-60}px;--d:${dur.toFixed(0)}s;--dl:${(-dur*dl).toFixed(0)}s"><div class="${bob===0?'':'bob'}" style="${dir<0?'transform:scaleX(-1)':''}">${inner}</div></div>`};
+  const nc=Math.max(4,Math.round(TW/650));for(let i=0;i<nc;i++){const r=hh('c'+i);fly('c'+i,260+r%300,9+r%7,i/nc+(r%10)/40,1,'cl',FXI('cloud_'+String(i%8).padStart(2,'0'),(.75+(r%40)/100)*240,'opacity:.93'),0)}
+  fly('gull',420,120,.1,1,'ngt',fxSp('gull',.7));fly('gull',470,105,.55,1,'ngt',fxSp('gull',.56));fly('gull',380,100,.8,-1,'ngt',fxSp('gull',.48));
+  fly('blue',560,90,.3,1,'ngt',fxSp('blue',.55));fly('blue',590,96,.35,1,'ngt',fxSp('blue',.46));
+  const nf=Math.max(3,Math.round(TW/900));for(let i=0;i<nf;i++){const r=hh('f'+i),k=r%5,y=1560+r%170;
+    fly('f'+i,y,k===4?14:22+r%14,i/nf+(r%10)/30,1,'fsh',k<3?fxSp('fishw',.9):FXI('fish_0'+(4+(r>>3)%4),k===4?180:120),0)}
+  const B=[['A',120,1260,'02',.75],['s',300,1690,'01',.62],['C',700,1640,'02',.62]];B.forEach(([t,x,y,n,sc],i)=>{const ti=T.indexOf(t);if(ti<0)return;h+=`<div class="btl" style="left:${ti*LW+x}px;top:${y}px;animation-delay:-${i*1.3}s">${FXI('bottle_'+n,(n==='02'?130:98)*sc)}</div>`});
+  const ci=T.indexOf('C');if(ci>=0)h+=`<div class="kt ngt" style="left:${ci*LW+470}px;top:400px;width:200px;height:199px"><div class="fs" style="width:200px;height:199px;background-image:url(${A}fx_kite.webp);--n:200%;--e:200%;--k:2;--f:.9s"></div></div>`;
+  d.innerHTML=h;wd.appendChild(d);if(ci>=0)[[230,0],[470,1]].forEach(([x,j])=>crab(d,ci*LW,x,j))}
+// 螃蟹：沙灘上左右橫著走，偶爾停下來舉鉗子／揮手／躲沙子／吐泡泡（3～6 秒換一次，畫面重畫就停）
+const sandY=x=>1458-(x-160)*.1;
+function crab(d,x0,x,j){const el=document.createElement('div');el.className='crb';d.appendChild(el);let cx=x;
+  const at=(x,ms)=>{el.style.transition=ms?`left ${ms}ms linear,top ${ms}ms linear`:'none';el.style.left=(x0+x)+'px';el.style.top=sandY(x)+'px'};
+  const walk=()=>{el.innerHTML=fxSp('crabw',.55)},pose=n=>{el.innerHTML=FXI('crab_0'+n,n===7?73:64)};
+  at(cx,0);pose(0);
+  const step=()=>{if(!el.isConnected)return;let ms;
+    if(Math.random()<.55){const nx=160+Math.random()*400,dx=nx-cx;ms=Math.round(Math.abs(dx)/22*1000)+300;walk();at(nx,ms);cx=nx}
+    else{pose([0,4,5,6,7][Math.floor(Math.random()*5)]);ms=2200+Math.random()*2500}
+    setTimeout(step,ms)};
+  setTimeout(step,800+j*1700)}
 const BGC={day:['#90d2fe','#3fc9d2'],night:['#0f1632','#1d5288'],dawn:['#8fb4d8','#5abcd6'],sunset:['#5a629d','#518fcc']};
 function sgTxt(o,W){const h=IT.find(q=>q.id===o.hn);if(!h)return '';let [x0,y0,x1,y1]=SGN[o.img];if(o.fl)[x0,x1]=[1-x1,1-x0];const H=W*AR[o.img],bw=W*(x1-x0),bh=H*(y1-y0),n=String(h.name||'');
   const cw=s=>[...s].reduce((a,c)=>a+(/[\x00-\xff]/.test(c)?.6:1),0);let t=n,fs=Math.min(bh*.62,bw/Math.max(1,cw(n))*.96);
