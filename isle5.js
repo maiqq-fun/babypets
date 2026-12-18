@@ -1,6 +1,6 @@
 // 🏝️ 隱藏版新小島（只有島主手機看得到，12/17）：土地 A｜豪宅區 B｜商店 B｜一般 B｜C，房子位置可以自己拖，存在這支手機（localStorage mhd_i5）
 (function(){
-const AR={"ha00":0.771,"ha01":1.092,"ha02":0.844,"ha03":0.883,"ha04":0.854,"ha05":0.945,"ha06":1.045,"ha07":0.913,"ha08":0.95,"ha09":0.971,"ha10":0.977,"ha11":0.911,"ha12":0.952,"ha13":0.928,"ha14":0.857,"ha15":0.945,"ha16":0.864,"ha17":0.882,"hb00":0.946,"hb01":0.861,"hb02":0.868,"hb03":1.007,"hb04":0.804,"hb05":0.854,"hb06":0.932,"hb07":0.825,"hb08":0.814,"ma00":1.912,"ma01":0.982,"ma02":0.935,"ma03":0.965,"ma04":1.85,"ma05":0.95,"ma06":1.012,"mb00":1.012,"mb01":1.071,"mb02":0.994,"mb03":1.947,"mb04":0.994,"mb05":0.924,"mb06":1.006,"mb07":0.929,"mc00":1.006,"mc01":1.991,"mc02":1.971,"mc03":0.938,"mc04":0.985,"mc05":0.962,"mc06":0.956,"md00":0.944,"md01":1.082,"md02":1.126,"md03":0.971,"md04":0.982,"md05":0.985,"md06":1.029,"md07":0.994,"md08":0.991,"me03":0.879,"me04":0.988,"me05":0.912,"me06":0.985,"me07":0.921,"me08":0.921,"sh00":1.661,"sh01":1.45,"sh02":1.55,"sh03":1.417,"sh04":1.381,"gate":0.75};
+const AR={"ha00":0.771,"ha01":1.092,"ha02":0.844,"ha03":0.883,"ha04":0.854,"ha05":0.945,"ha06":1.045,"ha07":0.913,"ha08":0.95,"ha09":0.971,"ha10":0.977,"ha11":0.911,"ha12":0.952,"ha13":0.928,"ha14":0.857,"ha15":0.945,"ha16":0.864,"ha17":0.882,"hb00":0.946,"hb01":0.861,"hb02":0.868,"hb03":1.007,"hb04":0.804,"hb05":0.854,"hb06":0.932,"hb07":0.825,"hb08":0.814,"ma00":0.976,"ma01":0.982,"ma02":0.935,"ma03":0.965,"ma04":0.924,"ma05":0.95,"ma06":1.012,"mb00":1.012,"mb01":1.071,"mb02":0.994,"mb03":0.932,"mb04":0.994,"mb05":0.924,"mb06":1.006,"mb07":0.929,"mc00":1.006,"mc01":1.026,"mc02":1.021,"mc03":0.938,"mc04":0.985,"mc05":0.962,"mc06":0.956,"md00":0.944,"md01":1.082,"md02":1.126,"md03":0.971,"md04":0.982,"md05":0.985,"md06":1.029,"md07":0.994,"md08":0.991,"me03":0.879,"me04":0.988,"me05":0.912,"me06":0.985,"me07":0.921,"me08":0.921,"sh00":1.661,"sh01":1.45,"sh02":1.55,"sh03":1.417,"sh04":1.381,"gate":0.75,"ma00b":0.976,"ma04b":0.953,"mb03b":1.103,"mc01b":1.009,"mc02b":0.968};
 const CSS=`#isle5v{position:absolute;inset:0;z-index:2500;background:#7cc6f0;touch-action:none;-webkit-user-select:none;user-select:none}
 #isle5v .i5w{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:none;scrollbar-width:none;touch-action:pan-x pan-y}
 #isle5v .i5w::-webkit-scrollbar{display:none}
@@ -45,9 +45,9 @@ const CSS=`#isle5v{position:absolute;inset:0;z-index:2500;background:#7cc6f0;tou
 #isle5v .i5pal .tb button{font-size:12px;padding:6px 10px;background:#fff;border:1.5px solid #e7cfae;box-shadow:none}
 #isle5v .i5pal .tb button.on{background:#ffd36b}
 #isle5v .i5pal .tb .cl{margin-left:auto}
-#isle5v .i5pal .gr{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:6px 8px 20px;align-content:start;touch-action:pan-y}
+#isle5v .i5pal .gr{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:6px 8px 20px;align-content:start;touch-action:pan-y}
 #isle5v .i5pal .gr div{aspect-ratio:1;background:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;border:1.5px solid #f0e0c8}
-#isle5v .i5pal .gr img{max-width:84%;max-height:84%}
+#isle5v .i5pal .gr img{max-width:84%;max-height:84%;object-fit:contain;min-width:0}
 #isle5v .i5pal .hint{font-size:11px;color:#a58a73;padding:0 10px}
 #isle5v.pal .i5zm,#isle5v.pal .i5sel,#isle5v.pal .i5tool{display:none}`;
 const AR2={"d108":0.653,"d109":0.763,"d110":0.598,"d111":0.583,"d112":0.535,"d115":2.576,"d116":0.662,"d119":1.084,"p_00":1.027,"p_01":1.186,"p_02":0.974,"p_03":0.996,"p_04":0.775,"p_05":0.743,"p_06":0.729,"p_07":0.628,"p_08":0.787,"p_09":0.785,"p_10":0.428,"p_11":1.143,"p_12":1.064,"p_13":0.882,"p_14":0.839,"p_15":0.564,"r_00":1.037,"r_01":1.149,"r_02":0.957,"r_03":0.966,"r_04":1.162,"r_05":1.279,"r_06":1.189,"r_07":0.845,"r_08":0.736,"r_09":0.277,"r_10":0.872,"r_11":0.354,"r_12":0.795,"r_13":0.546,"r_14":0.206,"r_15":0.56};Object.assign(AR,AR2,{"k_00":1.103,"k_01":0.917,"k_02":0.89,"k_03":3.083,"k_04":0.803,"k_05":0.66,"k_06":0.76,"k_07":0.787,"k_08":1.029,"k_09":0.79,"k_10":0.69,"k_11":0.496,"k_12":1.052,"k_13":1.27,"k_14":1.056,"k_15":1.128,"k_16":0.61,"k_17":0.93,"k_18":0.707,"k_19":0.772,"k_20":0.881,"k_21":0.418,"k_22":0.455,"k_23":0.66,"k_24":0.74,"k_25":0.757,"k_26":0.757,"k_27":0.973,"k_28":0.87,"k_29":0.69,"k_30":0.627,"k_31":0.957,"k_32":0.927,"k_33":0.857,"k_34":0.553,"k_35":0.703,"k_36":0.61,"k_37":0.529,"k_38":0.818,"k_39":0.529,"k_40":0.822,"k_41":0.577,"k_set":0.752});
@@ -102,7 +102,7 @@ function draw(){
     const ex=document.createElement('div');ex.className='i5ex';ex.style.cssText=`position:absolute;left:${i*LW}px;top:${LH}px;width:${LW}px;height:0;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)`;
     ex.innerHTML=`<img src="${im.src}" style="position:absolute;left:0;top:0;width:${LW}px;height:${LH}px;transform:scaleY(-1)${t==='C'?' scaleX(-1)':''}">`;wd.appendChild(ex)});
   const lit=p==='night'||p==='sunset';V.className='i5 p-'+p+(ED?' ed':'');
-  IT.forEach(o=>{const el=document.createElement("div"),W=o.w||HW[o.kind],src=A+o.img+(lit&&(o.kind==='h'||o.kind==='m')?'_l':'')+'.webp';o.el=el;o.src=src;el.className='i5i k'+o.kind+(o.mine?' mine':'')+(o.fl?' fl':'')+(SEL===o.id?' sel':'');
+  IT.forEach(o=>{const el=document.createElement("div"),W=o.w||HW[o.kind],src=A+o.img+(lit&&(o.kind==='h'||o.kind==='m')?'_l':'')+'.webp?v=2';o.el=el;o.src=src;el.className='i5i k'+o.kind+(o.mine?' mine':'')+(o.fl?' fl':'')+(SEL===o.id?' sel':'');
     el.innerHTML=`<img src="${src}" alt="" draggable="false">${o.name&&!o.label?`<b>${esc(o.name)}</b>`:''}`;el.style.cssText=`left:${tx(o.t)+o.x}px;top:${o.y}px;width:${W}px;z-index:${zi(o,o.y)}`;wd.appendChild(el);if(typeof a3Load==='function')a3Load(src)});
   bg(p)}
 const BGC={day:['#90d2fe','#3fc9d2'],night:['#0f1632','#1d5288'],dawn:['#8fb4d8','#5abcd6'],sunset:['#5a629d','#518fcc']};
@@ -140,7 +140,7 @@ function act(o,k){const W=o.w||HW[o.kind];
   rebuild()}
 function rebuild(){const w=V.querySelector('.i5w'),sl=w.scrollLeft,st=w.scrollTop;build();draw();w.scrollLeft=sl;w.scrollTop=st;selShow()}
 function housePick(o){const pool=o.kind==='m'?MP:NP,used=new Set(IT.filter(q=>q!==o&&q.kind===o.kind).map(q=>q.img));
-  palOpen(`<div class="tb"><b style="font-size:13px;color:#6b4a35">換「${esc(o.name||'')}」的房子</b><button class="cl">關掉</button></div><div class="hint">淡淡的＝別家在用（選了會跟他交換）</div><div class="gr">${pool.map(k=>`<div data-k="${k}" style="${k===o.img?'border-color:#ff5a7a;border-width:3px':used.has(k)?'opacity:.45':''}"><img src="${A+k}.webp" loading="lazy"></div>`).join('')}</div>`,k=>{
+  palOpen(`<div class="tb"><b style="font-size:13px;color:#6b4a35">換「${esc(o.name||'')}」的房子</b><button class="cl">關掉</button></div><div class="hint">淡淡的＝別家在用（選了會跟他交換）</div><div class="gr">${pool.map(k=>`<div data-k="${k}" style="${k===o.img?'border-color:#ff5a7a;border-width:3px':used.has(k)?'opacity:.45':''}"><img src="${A+k}.webp?v=2" loading="lazy"></div>`).join('')}</div>`,k=>{
     const other=IT.find(q=>q!==o&&q.kind===o.kind&&q.img===k);if(other){other.img=o.img;save(other)}o.img=k;save(o);palClose();rebuild()})}
 let PT=0;
 function palOpen(html,pick){const P=V.querySelector('.i5pal');P.innerHTML=html;P.classList.add('on');V.classList.add('pal');P.querySelector('.cl').onclick=palClose;
