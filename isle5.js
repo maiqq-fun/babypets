@@ -168,8 +168,8 @@ function mig(HS){try{localStorage.setItem('mhd_i5bak2',JSON.stringify(SV))}catch
     IT=IT.filter(o=>!us.has(o))}
   SV._sg=S;keep()}
 function dec(o,sv){if(!sv)return o;['x','y','w','zb'].forEach(k=>{if(sv[k]!=null)o[k]=sv[k]});if(sv.t&&T.includes(sv.t))o.t=sv.t;if(sv.fl!=null)o.fl=!!sv.fl;if(sv.flat!=null)o.flat=!!sv.flat;return o}
-const zmin=()=>Math.min(ZMIN,VW()*LH/(VH()*T.length*LW));
-function lay(){const s=sc(),wd=V.querySelector('.i5d');wd.style.transform=`scale(${s})`;const top=Math.max(0,(VH()-LH*s)/2);wd.style.top=top+'px';const eh=Math.min(30000,Math.max(0,Math.ceil(top/s)+4));wd.querySelectorAll('.i5ex').forEach(e=>{e.style.height=eh+'px';if(e.classList.contains('up'))e.style.top=-eh+'px'});V.querySelector('.i5z').style.cssText=`width:${T.length*LW*s}px;height:${LH*s}px`}
+const zmin=(width,height)=>Math.min(ZMIN,width*LH/(height*T.length*LW));
+function lay(height=VH(),s=height/LH*Z){const wd=V.querySelector('.i5d');wd.style.transform=`scale(${s})`;const top=Math.max(0,(height-LH*s)/2);wd.style.top=top+'px';const eh=Math.min(30000,Math.max(0,Math.ceil(top/s)+4));wd.querySelectorAll('.i5ex').forEach(e=>{e.style.height=eh+'px';if(e.classList.contains('up'))e.style.top=-eh+'px'});V.querySelector('.i5z').style.cssText=`width:${T.length*LW*s}px;height:${LH*s}px`}
 const VW=()=>V.clientWidth||innerWidth,VH=()=>V.clientHeight||innerHeight;
 const zi=(o,y)=>o.flat?Math.round(y/10+(o.zb||0)/10):Math.round(y+(o.zb||0)),tx=t=>T.indexOf(t)*LW,sc=()=>VH()/LH*Z;
 function draw(){
@@ -225,9 +225,22 @@ function hit(e){const wd=V.querySelector('.i5d'),r=wd.getBoundingClientRect(),s=
     if(m&&m.d){const px=Math.min(m.w-1,Math.floor((X-x0)/W*m.w)),py=Math.min(m.h-1,Math.floor((Y-(o.y-H))/H*m.h));v=m.d[(py*m.w+(o.fl?m.w-1-px:px))*4+3]>60?1:0}return {o,v}});
   const zz=o=>zi(o,o.y),s1=C.filter(c=>c.v>0&&(ED||c.o.go||c.o.kind==='h'||c.o.kind==='m')).sort((a,b)=>zz(b.o)-zz(a.o))[0];return s1?s1.o:null}
 function tap(o){if(!o)return;if(o.go)return o.go();openHome(o.id)}
-function setZ(z,cx,cy){const w=V.querySelector('.i5w'),s0=sc();const vr=V.getBoundingClientRect();cx=cx==null?VW()/2:cx-vr.left;cy=cy==null?VH()/2:cy-vr.top;const wx=(w.scrollLeft+cx)/s0,wy=(w.scrollTop+cy)/s0;
-  Z=Math.max(zmin(),Math.min(ZMAX,z));const s=sc();lay();V.classList.toggle('zin',Z>1.05);V.classList.toggle('zout',Z<.97);
-  w.scrollLeft=wx*s-cx;w.scrollTop=wy*s-cy;V.querySelector('.i5zo').disabled=Z<=zmin()+.001;V.querySelector('.i5zi').disabled=Z>=ZMAX-.001}
+function setZ(z,cx,cy){
+  const w=V.querySelector('.i5w'),width=VW(),height=VH(),min=zmin(width,height);
+  const vr=V.getBoundingClientRect(),s0=height/LH*Z;
+  cx=cx==null?width/2:cx-vr.left;
+  cy=cy==null?height/2:cy-vr.top;
+  const wx=(w.scrollLeft+cx)/s0,wy=(w.scrollTop+cy)/s0;
+  Z=Math.max(min,Math.min(ZMAX,z));
+  const s=height/LH*Z;
+  lay(height,s);
+  V.classList.toggle('zin',Z>1.05);
+  V.classList.toggle('zout',Z<.97);
+  w.scrollLeft=wx*s-cx;
+  w.scrollTop=wy*s-cy;
+  V.querySelector('.i5zo').disabled=Z<=min+.001;
+  V.querySelector('.i5zi').disabled=Z>=ZMAX-.001;
+}
 function save(o,f){SV[o.id]=Object.assign(SV[o.id]||{},{t:o.t,x:o.x,y:o.y,img:o.img},f||{});keep()}
 function selShow(){const b=V.querySelector('.i5sel'),o=IT.find(q=>q.id===SEL);V.querySelectorAll('.i5i.sel').forEach(e=>e.classList.remove('sel'));if(!o){b.classList.remove('on');return}
   o.el&&o.el.classList.add('sel');const B=[];const res=o.kind==='d'||o.kind==='g'||o.kind==='kt';
