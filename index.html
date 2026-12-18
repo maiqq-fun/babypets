@@ -3211,7 +3211,8 @@ async function shot3(x,W,H,FONT){const pr=period(),k=W/I3W,Y0=Math.max(0,Math.mi
     L.forEach((t,j)=>x.fillText(t,cx,cy+(j-(L.length-1)/2)*fs*1.12))})}
 // 🎨 毛宅裝潢（取代遊樂小舖）
 function decoStore(){openShopScene('deco')}
-function i5Open(){if(window.I5)return I5.open();const sc=document.createElement('script');sc.src='isle5.js?v=858';sc.onload=()=>I5.open();sc.onerror=()=>toast('新小島載不出來，再試一次');document.body.appendChild(sc)}
+function i5Sync(){let on=false;try{on=!!localStorage.getItem('mhd_admin')&&!!localStorage.getItem('mhd_i5on')}catch(e){}if(ISLE==='out'||picking||!on){if(window.I5)I5.close();return}if(window.I5&&I5.on())I5.redraw();else i5Open()}   // v8.59：新小島開著就一直開著（從家回來、換時段都在）
+function i5Open(){if(window.I5)return I5.open();const sc=document.createElement('script');sc.src='isle5.js?v=859';sc.onload=()=>I5.open();sc.onerror=()=>toast('新小島載不出來，再試一次');document.body.appendChild(sc)}
 function hungryOnIsland(){
   const th=taipeiHour(),quiet=th>=23||th<8,L=[];
   DB.houses.forEach(h=>{if(isSpecialH(h))return;const ps=petsOf(h.id).filter(isHungry);if(!ps.length)return;ps.sort((a,b)=>hungerH(b)-hungerH(a));L.push({h,p:ps[0],mine:isFamily(h.id)})});
@@ -3239,7 +3240,7 @@ function renderIsland(){
 
   $('#pickbar').classList.toggle('hidden',!picking);if(picking)$('#pickbar').firstChild.textContent=need3(myHouse())?'點一間「可認領」的房子搬進去':'點一間「可認領」的房子';$('#ticker').classList.toggle('hidden',picking);
   {const ib=$('#isleb');if(ib){ib.innerHTML=ISLE==='out'?'<img src="assets/icon_home.webp?v=622" alt="">':'<img src="assets/icon_island.webp?v=622" alt="">';ib.setAttribute('aria-label',ISLE==='out'?'回主島':'外島')}}
-  renderMe();updTix();if(typeof updBell==='function')updBell();updOnline();setTimeout(ask3,800);
+  renderMe();updTix();if(typeof updBell==='function')updBell();updOnline();setTimeout(ask3,800);i5Sync();
 }
 // 🪧 木頭名牌：插在房子前面，名字寫在牌子上（太長會自動縮小、最多兩行）
 const SIGN_W=122,SIGN_UP=22,SG3=.86;   // SG3：新島的名牌比例（房子比較小）
@@ -10685,7 +10686,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v8.58';
+const APP_VER='v8.59';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
