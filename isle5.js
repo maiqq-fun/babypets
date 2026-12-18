@@ -77,7 +77,6 @@ const CSS=`#isle5v{position:absolute;inset:0;z-index:2500;background:#7cc6f0;tou
 #isle5v .i5i .fs{background-repeat:no-repeat;background-size:var(--n) 100%;animation:i5flap var(--f) steps(var(--k)) infinite}
 #isle5v .i5i .kt2{transform-origin:50% 90%;animation:i5kite 3.4s ease-in-out infinite alternate}
 #isle5v.p-night .i5i.kkt{display:none}
-#isle5v.p-night .i5ex{filter:brightness(1.3) saturate(1.05)}
 #isle5v .spk{position:absolute;left:0;width:100%;pointer-events:none;animation:i5tw2 var(--d) ease-in-out infinite alternate;animation-delay:var(--dl)}
 @keyframes i5tw2{from{opacity:.08}to{opacity:.85}}
 #isle5v.p-night .spk{filter:brightness(.55)}
@@ -148,7 +147,7 @@ function mig(HS){try{localStorage.setItem('mhd_i5bak2',JSON.stringify(SV))}catch
   SV._sg=S;keep()}
 function dec(o,sv){if(!sv)return o;['x','y','w','zb'].forEach(k=>{if(sv[k]!=null)o[k]=sv[k]});if(sv.t&&T.includes(sv.t))o.t=sv.t;if(sv.fl!=null)o.fl=!!sv.fl;if(sv.flat!=null)o.flat=!!sv.flat;return o}
 const zmin=()=>Math.min(ZMIN,VW()*LH/(VH()*T.length*LW));
-function lay(){const s=sc(),wd=V.querySelector('.i5d');wd.style.transform=`scale(${s})`;const top=Math.max(0,(VH()-LH*s)/2);wd.style.top=top+'px';const eh=Math.max(0,Math.ceil(top/s)+4);wd.querySelectorAll('.i5ex,.i5sp').forEach(e=>e.style.height=eh+'px');V.querySelector('.i5z').style.cssText=`width:${T.length*LW*s}px;height:${LH*s}px`}
+function lay(){const s=sc(),wd=V.querySelector('.i5d');wd.style.transform=`scale(${s})`;const top=Math.max(0,(VH()-LH*s)/2);wd.style.top=top+'px';const eh=Math.min(1600,Math.max(0,Math.ceil(top/s)+4));wd.querySelectorAll('.i5ex').forEach(e=>e.style.height=eh+'px');V.querySelector('.i5z').style.cssText=`width:${T.length*LW*s}px;height:${LH*s}px`}
 const VW=()=>V.clientWidth||innerWidth,VH=()=>V.clientHeight||innerHeight;
 const zi=(o,y)=>o.flat?Math.round(y/10+(o.zb||0)/10):Math.round(y+(o.zb||0)),tx=t=>T.indexOf(t)*LW,sc=()=>VH()/LH*Z;
 function draw(){
@@ -156,7 +155,6 @@ function draw(){
   wd.style.width=T.length*LW+'px';wd.style.height=LH+'px';lay();
   T.forEach((t,i)=>{const im=document.createElement('img');im.className='i5l';const tk=t==='A'||t==='C'?t:'B';im.src=A+tk+'_'+p+'.webp'+(tk==='B'?'':'?v=2');im.style.left=i*LW+'px';im.draggable=false;wd.appendChild(im);
     const ex=document.createElement('div');ex.className='i5ex';ex.style.cssText=`position:absolute;left:${i*LW}px;top:${LH}px;width:${LW}px;height:0;overflow:hidden;pointer-events:none;background:url(${A}sea_${tk}_${p}.webp) 0 0/${LW+1}px auto repeat-y`;wd.appendChild(ex)});
-  {const sp=document.createElement('div');sp.className='i5sp';sp.style.cssText=`position:absolute;left:0;top:${LH}px;width:${T.length*LW}px;height:0;overflow:hidden;pointer-events:none`;sp.innerHTML=SPK();wd.appendChild(sp)}
   const lit=p==='night'||p==='sunset';V.className='i5 p-'+p+(ED?' ed':'');
   IT.forEach(o=>{const el=document.createElement("div"),W=o.w||HW[o.kind],src=A+o.img+(lit&&(o.kind==='h'||o.kind==='m')?'_l':'')+'.webp?v=2';o.el=el;o.src=src;el.className='i5i k'+o.kind+(o.kind==='kt'?' kkt':'')+(o.mine?' mine':'')+(o.fl?' fl':'')+(SEL===o.id?' sel':'');
     el.innerHTML=(o.kind==='kt'?`<div class="kt2" style="height:${W*AR.fx_kite}px"><div class="fs" style="width:100%;height:100%;background-image:url(${A}fx_kite.webp);--n:200%;--e:200%;--k:2;--f:.9s"></div></div>`:`<img src="${src}" alt="" draggable="false">`)+`${o.name&&!o.label&&!o.sg?`<b>${esc(o.name)}</b>`:''}${o.hn?sgTxt(o,W):''}`;el.style.cssText=`left:${tx(o.t)+o.x}px;top:${o.y}px;width:${W}px;z-index:${zi(o,o.y)}`;wd.appendChild(el);if(o.kind!=='kt'&&typeof a3Load==='function')a3Load(src)});
@@ -191,7 +189,7 @@ function crab(d,x0,x,j){const el=document.createElement('div');el.className='crb
     setTimeout(step,ms)};
   setTimeout(step,800+j*1700)}
 // 海上波光：很多小白線一閃一閃（三層錯開）；海的下面延伸那段也有
-function SPK(){let h='';[[620,260,2.2,0],[520,220,3.1,-1.2],[740,300,2.7,-2]].forEach(([w,ht,d,dl],li)=>{const g=[];for(let j=0;j<8;j++){const r=hh('sp'+li+j),x=r%w,y=(r>>>8)%ht,a=16+(r>>>4)%14;g.push(`radial-gradient(ellipse ${a}px 4.5px at ${x}px ${y}px,rgba(255,255,255,.95),rgba(255,255,255,.4) 55%,rgba(255,255,255,0))`)}
+function SPK(){let h='';[[620,260,2.2,0],[740,300,2.7,-2]].forEach(([w,ht,d,dl],li)=>{const g=[];for(let j=0;j<8;j++){const r=hh('sp'+li+j),x=r%w,y=(r>>>8)%ht,a=16+(r>>>4)%14;g.push(`radial-gradient(ellipse ${a}px 4.5px at ${x}px ${y}px,rgba(255,255,255,.95),rgba(255,255,255,.4) 55%,rgba(255,255,255,0))`)}
   h+=`<div class="spk" style="top:0;height:100%;background:${g.join(',')};background-size:${w}px ${ht}px;--d:${d}s;--dl:${dl}s"></div>`});return h}
 const BGC={day:['#90d2fe','#3fc9d2'],night:['#0f1632','#1d5288'],dawn:['#8fb4d8','#5abcd6'],sunset:['#5a629d','#518fcc']};
 function sgTxt(o,W){const h=o.link;if(!h)return '';let [x0,y0,x1,y1]=SGN[o.img];if(o.fl)[x0,x1]=[1-x1,1-x0];const H=W*AR[o.img],bw=W*(x1-x0),bh=H*(y1-y0),n=String(h.kind==='e'?((SV[h.id]||{}).st||''):(h.name||''));if(!n)return '';
