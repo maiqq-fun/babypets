@@ -284,9 +284,16 @@ function addPal(){const LD=PT===PAL.length,XL=SV._x||{};palOpen(`<div class="tb"
     let X=(vr.left+VW()/2-r.left)/s,Y=(vr.top+VH()*.4-r.top)/s;X=Math.max(20,Math.min(T.length*LW-20,X+(Math.random()*60-30)));Y=Math.max(760,Math.min(1400,Y+(Math.random()*40-20)));
     const i=Math.max(0,Math.min(T.length-1,Math.floor(X/LW))),id='u_'+Date.now().toString(36)+Math.floor(Math.random()*99);
     const eh=LD;if(eh)Y=Math.max(GY0+60,Math.min(GY1,Y+100));SV[eh?'e'+id:id]={add:1,img:k,t:T[i],x:Math.round(X-i*LW),y:Math.round(Y)};if(eh)SV['e'+id].eh=1;keep();SEL=eh?'e'+id:id;const w=V.querySelector('.i5w'),sl=w.scrollLeft,st=w.scrollTop;build();draw();w.scrollLeft=sl;w.scrollTop=st})}
+let releaseGesture;
 function bind(){const w=V.querySelector('.i5w');let drag=null,pts=new Map(),pin=null,down=null,pan=null;
+  let resetPin;
+  releaseGesture=()=>{
+    if(pin&&pin.r)cancelAnimationFrame(pin.r);
+    clearTimeout(resetPin);
+    pin=null;
+  };
   w.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    if(pts.size===2){const [a,b]=[...pts.values()];pin={d:Math.hypot(a.x-b.x,a.y-b.y),z:Z};drag=null;pan=null;V.classList.add('pz');return}
+    if(pts.size===2){const [a,b]=[...pts.values()];clearTimeout(resetPin);pin={d:Math.hypot(a.x-b.x,a.y-b.y),z:Z};drag=null;pan=null;V.classList.add('pz');return}
     down={x:e.clientX,y:e.clientY,t:Date.now()};
     if(ED){const o=hit(e);w.setPointerCapture(e.pointerId);e.preventDefault();
       if(o){const m=o.kind==='sn'?o.link:o;drag={o:m,sel:o,x:e.clientX,y:e.clientY,ox:tx(m.t)+m.x,oy:m.y}}else pan={x:e.clientX,y:e.clientY,sl:w.scrollLeft,st:w.scrollTop}}});
@@ -297,7 +304,7 @@ function bind(){const w=V.querySelector('.i5w');let drag=null,pts=new Map(),pin=
       o.el.style.left=X+'px';o.el.style.top=Y+'px';o.el.style.zIndex=zi(o,Y);o.X=X;o.Y=Y;
       const sg=o.sg&&IT.find(q=>q.id===o.sg);if(sg&&sg.el){const [sx,sy]=sgXY(sg,X,Y);sg.el.style.left=sx+'px';sg.el.style.top=sy+'px';sg.el.style.zIndex=zi(sg,sy)}
       const r=w.getBoundingClientRect();if(e.clientX<r.left+40)w.scrollLeft-=12;else if(e.clientX>r.right-40)w.scrollLeft+=12}});
-  const up=e=>{pts.delete(e.pointerId);if(pts.size<2&&pin){if(pin.r){cancelAnimationFrame(pin.r);setZ(...pin.q)}pin=null;setTimeout(()=>V&&V.classList.remove('pz'),250)}
+  const up=e=>{pts.delete(e.pointerId);if(pts.size<2&&pin){if(pin.r){cancelAnimationFrame(pin.r);setZ(...pin.q)}pin=null;resetPin=setTimeout(()=>V&&V.classList.remove('pz'),250)}
     const tapd=down&&e.type==='pointerup'&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<10&&Date.now()-down.t<500;
     if(pan){pan=null;if(tapd&&SEL){SEL=null;selShow()}down=null;return}
     if(drag){const o=drag.o;if(o.X!=null){const i=Math.max(0,Math.min(T.length-1,Math.floor(o.X/LW)));o.t=T[i];o.x=Math.round(o.X-i*LW);o.y=Math.round(o.Y);o.X=null;save(o);const sg=o.sg&&IT.find(q=>q.id===o.sg);if(sg)sgPut(sg)}else if(tapd){SEL=drag.sel.id;selShow()}drag=null;down=null;return}
@@ -311,13 +318,13 @@ function bind(){const w=V.querySelector('.i5w');let drag=null,pts=new Map(),pin=
   V.querySelector('.i5r').onclick=e=>{const b=e.currentTarget;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='再按一次確定（加的東西也會不見）';setTimeout(()=>{b.dataset.ok='';b.textContent='全部恢復'},2500);return}SV={};keep();SEL=null;build();draw();selShow();b.dataset.ok='';b.textContent='全部恢復';toast('恢復原本的樣子了')};
 }
 function untidy(){const b=localStorage.getItem('mhd_i5bak');if(!b)return toast('沒有整理前的紀錄');SV=JSON.parse(b)||{};keep();localStorage.removeItem('mhd_i5bak');rebuild();toast('回到整理前的樣子了')}
-function open(){document.querySelectorAll('#isle5v').forEach(e=>e!==V&&e.remove());load();if(!document.getElementById('i5css')){const st=document.createElement('style');st.id='i5css';st.textContent=CSS;document.head.appendChild(st)}V&&V.remove();V=document.createElement('div');V.id='isle5v';
+function open(){document.querySelectorAll('#isle5v').forEach(e=>e!==V&&e.remove());load();if(!document.getElementById('i5css')){const st=document.createElement('style');st.id='i5css';st.textContent=CSS;document.head.appendChild(st)}close();V=document.createElement('div');V.id='isle5v';
   V.innerHTML=`<div class="i5w"><div class="i5z"></div><div class="i5d"></div></div>
   <div class="i5zm"><button class="i5zi">＋</button><button class="i5zo">－</button></div>
   <div class="i5tool"><button class="i5e">佈置新小島</button><button class="i5a" style="display:none">＋加東西</button><button class="i5u" style="display:none">復原整理前</button><button class="i5r" style="display:none">全部恢復</button></div><div class="i5sel"></div><div class="i5pal"></div>`;
   (document.getElementById('island')||document.body).appendChild(V);try{localStorage.setItem('mhd_i5on','1')}catch(e){}ED=false;SEL=null;PER=null;Z=1;let TD=null;build();draw();bind();setZ(1);if(!ADM())V.querySelectorAll('.i5e').forEach(b=>b.style.display='none');if(UP)setTimeout(()=>upload(1),1200);
   const me=IT.find(o=>o.mine),w=V.querySelector('.i5w');w.scrollLeft=me?(tx(me.t)+me.x)*sc()-VW()/2:(tx('s')+LW/2)*sc()-VW()/2;if(TD)setTimeout(()=>toast(`新小島幫你整理好了（立牌門牌 ${TD.sg} 個、收起花草 ${TD.off} 個）；不喜歡：佈置新小島 →「復原整理前」`),800)}
-function close(){if(V){V.remove();V=null}}
+function close(){if(releaseGesture){releaseGesture();releaseGesture=null}if(V){V.remove();V=null}}
 function redraw(){if(!V||!V.isConnected)return;const w=V.querySelector('.i5w'),sl=w.scrollLeft,st=w.scrollTop;if(!ED){if(!UP)load();build();draw();lay()}w.scrollLeft=sl;w.scrollTop=st}
 window.I5={open,close,redraw,on:()=>!!(V&&V.isConnected),_z:z=>setZ(z),_s:()=>sc()};
 })();

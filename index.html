@@ -3218,7 +3218,7 @@ const i5Adm=()=>{try{return !!localStorage.getItem('mhd_admin')}catch(e){return 
 try{localStorage.removeItem('mhd_i5ld');localStorage.removeItem('mhd_i5off')}catch(e){}
 function i5Want(){return i5Can()&&ISLE!=='out'}   /* v8.76 島主：不要再顯示舊小島（不看 mhd_i5off、不會因為當掉換回舊小島） */
 function i5Sync(){let on=i5Want();if(ISLE==='out'||picking||!on){if(window.I5)I5.close();return}if(window.I5&&I5.on())I5.redraw();else i5Open()}   // v8.59：新小島開著就一直開著（從家回來、換時段都在）
-let i5Ld=0;function i5Open(){if(window.I5)return I5.open();if(i5Ld)return;i5Ld=1;const sc=document.createElement('script');sc.src='isle5.js?v=878';sc.onload=()=>{if(i5Want()&&!picking)I5.open()};sc.onerror=()=>{i5Ld=0;sc.remove();$('#island').classList.remove('i5p');toast('新小島載不出來，再試一次')};document.body.appendChild(sc)}
+let i5Ld=0;function i5Open(){if(window.I5)return I5.open();if(i5Ld)return;i5Ld=1;const sc=document.createElement('script');sc.src='isle5.js?v=879';sc.onload=()=>{if(i5Want()&&!picking)I5.open()};sc.onerror=()=>{i5Ld=0;sc.remove();$('#island').classList.remove('i5p');toast('新小島載不出來，再試一次')};document.body.appendChild(sc)}
 function hungryOnIsland(){
   const th=taipeiHour(),quiet=th>=23||th<8,L=[];
   DB.houses.forEach(h=>{if(isSpecialH(h))return;const ps=petsOf(h.id).filter(isHungry);if(!ps.length)return;ps.sort((a,b)=>hungerH(b)-hungerH(a));L.push({h,p:ps[0],mine:isFamily(h.id)})});
@@ -3691,7 +3691,7 @@ function renderHome(){
   if(h.npc){['#giftbtn','#addnote','#notebook'].forEach(s=>{const e=$(s);if(e)e.style.display='none'});$('#famtools').innerHTML='';$('#emptyhome').innerHTML=''}   // v6.38：NPC 的家可以餵飯、打掃、遛遛（不能送禮、留言）
   if(window.MH){if(MH.on(houseRaw(home.id)))MH.open(home.id);else MH.close()}   // v4.00：🏰 豪宅蓋在原本的家上面
 }
-$('#back').onclick=()=>{if(window.MH)MH.close();cancelAnimationFrame(raf);pkOff();xtTipOff();home=null;placing=null;$('#home').classList.remove('placing');if($('#gcancel'))$('#gcancel').remove();if(ONLINE){sync(true);pingWhere()}$('#home').classList.add('hidden');$('#island').classList.remove('hidden');renderIsland();renderFoot();window.scrollTo(0,0)};
+$('#back').onclick=()=>{if(window.MH)MH.close();cancelAnimationFrame(raf);pkOff();xtTipOff();home?.pets?.forEach(hTpEnd);home=null;placing=null;$('#home').classList.remove('placing');if($('#gcancel'))$('#gcancel').remove();if(ONLINE){sync(true);pingWhere()}$('#home').classList.add('hidden');$('#island').classList.remove('hidden');renderIsland();renderFoot();window.scrollTo(0,0)};
 // ---------- 留言板 ----------
 // v2.74：右邊那排按鈕上面加一個三角形，可以整排收起來看完整的便條（平常是開著的，換一個家就再打開）
 const FT={get fold(){try{return localStorage.getItem('mhd_ft')==='1'}catch(e){return false}},set fold(on){try{localStorage.setItem('mhd_ft',on?'1':'0')}catch(e){}},hid:null};   // v4.35：右邊選單收起來會記住（換家、豪宅都一樣）
@@ -10695,7 +10695,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v8.78';
+const APP_VER='v8.79';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -10718,7 +10718,7 @@ sx=t.clientX;sy=t.clientY;st=Date.now();on=true},{passive:true,capture:true});
     if($('#centerv')){if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900){const b=$('#cback');if(b)b.click()}return}
     if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900&&home&&$('#home')&&!$('#home').classList.contains('edit')){const b=$('#back');if(b)b.click()}},{passive:true,capture:true})})();
 </script>
-<script src="mansion.js?v=874">
+<script src="mansion.js?v=879">
 </script>
 </body>
 </html>

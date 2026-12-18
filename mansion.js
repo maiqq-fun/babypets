@@ -280,7 +280,7 @@ function build(){const old=$m('#mhv');if(old)old.remove();css();const v=document
   document.body.appendChild(v);return v}
 // ---------- 開／關 ----------
 function open(hid){const h=houseRaw(hid);if(!on(h))return;const same=M&&M.hid===hid&&$m('#mhv');
-  if(same)return refresh();const v=build(),F=load(h);M={hid,F,cur:0,edit:false,sel:null,Z:1,scale:1,rev:+h.mh.rev||0,st:+h.mh.st||+h.style||MH_STYLE0,own:(o=>{if(Array.isArray(o.c))o.c=o.c.map(k=>/^bt_0\d$/.test(k)?'btp_'+k.slice(3):k);return o})(JSON.parse(JSON.stringify(h.mh.own||{}))),pi:-1,pets:[],guests:[]};ownUsed();if(isFamily(hid)&&capInn())setTimeout(()=>{if(M&&M.hid===hid){menu();saveSoon(100)}},800);
+  if(same)return refresh();if(M){M.pets?.forEach(tpEnd);glideStop()}const v=build(),F=load(h);M={hid,F,cur:0,edit:false,sel:null,Z:1,scale:1,rev:+h.mh.rev||0,st:+h.mh.st||+h.style||MH_STYLE0,own:(o=>{if(Array.isArray(o.c))o.c=o.c.map(k=>/^bt_0\d$/.test(k)?'btp_'+k.slice(3):k);return o})(JSON.parse(JSON.stringify(h.mh.own||{}))),pi:-1,pets:[],guests:[]};ownUsed();if(isFamily(hid)&&capInn())setTimeout(()=>{if(M&&M.hid===hid){menu();saveSoon(100)}},800);
   const world=$m('#mhworld');M.F.forEach((Fl,fi)=>{Fl.div=document.createElement('div');Fl.div.className='flr'+(fi===0?' on':'');Fl.cv=document.createElement('canvas');Fl.cv.height=H;Fl.bg=new Image();Fl.bg.alt='';Fl.bg.style.cssText='position:absolute;left:0;top:0;pointer-events:none';Fl.div.appendChild(Fl.bg);
     const n=document.createElement('div');n.className='nt';Fl.div.appendChild(n);world.appendChild(Fl.div)});
   M.F.forEach((Fl,fi)=>{fixLanding(fi);paint(fi).catch(e=>console.warn('paint',e));Fl.it.forEach(drawItem)});{const M0=M;setTimeout(()=>{if(M!==M0)return;M.F.forEach((Fl,fi)=>{if(!(Fl.bg.naturalWidth>0)&&!Fl.cv.parentNode)paint(fi).catch(()=>{})})},5000)}
@@ -290,7 +290,7 @@ function open(hid){const h=houseRaw(hid);if(!on(h))return;const same=M&&M.hid===
   clearInterval(M.tk);M.tk=setInterval(()=>{if(!$m('#mhv'))return clearInterval(M&&M.tk);live();bar();top()},20000);
   cancelAnimationFrame(LOOP);LAST=performance.now();LOOP=requestAnimationFrame(loop);stopHome()}
 function stopHome(){setTimeout(()=>{try{if(M)cancelAnimationFrame(raf)}catch(e){}},0)}   // 豪宅開著的時候，底下舊房間的動畫先停（省電）
-function close(){if(M&&M.np)dropUnpaid();const v=$m('#mhv');if(v)v.remove();cancelAnimationFrame(LOOP);if(M){clearInterval(M.tk);clearInterval(M.fk)}M=null}
+function close(){if(M&&M.np)dropUnpaid();const v=$m('#mhv');if(v)v.remove();cancelAnimationFrame(LOOP);glideStop();if(M){M.pets?.forEach(tpEnd);clearInterval(M.tk);clearInterval(M.fk)}M=null}
 // v8.48：手指滑動畫面時，放開那一下不算「點」（iPhone 滑動時手指跟著畫面停在同一隻毛孩上，會被當成摸摸頭一直拿金幣）
 function tapGuard(){const v=$m('#mhv');if(!v||v._tg)return;v._tg=1;let P=null;const sv=()=>{const w=$m('#mhview');return w?[w.scrollLeft,w.scrollTop]:[0,0]};
   v.addEventListener('pointerdown',e=>{const s=sv();P={x:e.clientX,y:e.clientY,l:s[0],t:s[1]}},true);
