@@ -135,9 +135,15 @@ function build(){
   // 新搬來的家／剛升級豪宅：在自己那一區找一個沒有房子、店的空位（佈置過的小島才這樣，沒佈置過照原本排法）
   LATE.forEach(([o,pre])=>{const B=IT.filter(q=>q!==o&&/^[hmesg]$/.test(q.kind)&&!LATE.some(l=>l[0]===q&&!l[2])),n=T.filter(t=>t[0]===pre).length;
     for(let ti=0;ti<n;ti++)for(const s of SLOT){const t=pre+ti,X=tx(t)+s[0];if(B.every(q=>Math.hypot(tx(q.t)+q.x-X,(q.y-s[1])*1.6)>170)){Object.assign(o,{t,x:s[0],y:s[1]});LATE.find(l=>l[0]===o)[2]=1;return}}})
+  npcIn();
   const HS=IT.filter(q=>/^[hme]$/.test(q.kind));if(!SV._sg&&HS.some(q=>q.kind!=='e'))mig(HS);
   const S=SGS();HS.forEach(h=>{const v=SV[h.id]||{},k=v.sk===undefined?S.k:v.sk;if(!k||!SGN[k])return;
     const o={id:'sg_'+h.id,kind:'sn',img:k,w:S.w,fl:!!v.sf,link:h,hn:h.id,sd:v.sd||-1,name:'',go:h.go||(()=>openHome(h.id))};sgPut(o);h.sg=o.id;IT.push(o)})}
+// NPC 入住（12/18 島主）：綠色門牌（k_28）的空房子＝NPC 的家（跟舊小島一樣自動佈置）。SV[空房子].np＝NPC 編號（舊小島的房子號碼）；還沒有的照左到右，先給舊小島現在住著的 NPC（直接搬過來），不夠再找新的。島主手機會記下來傳到小島
+function npcIn(){if(typeof npcHouse!=='function'||typeof npcSlots!=='function')return;const S=SGS(),E=IT.filter(o=>o.kind==='e'&&(((SV[o.id]||{}).sk===undefined?S.k:SV[o.id].sk)==='k_28')).sort((a,b)=>tx(a.t)+a.x-tx(b.t)-b.x);if(!E.length)return;
+  const ok=s=>is3(s),tk=new Set(E.map(o=>+(SV[o.id]||{}).np).filter(ok)),used=new Map(DB.houses.filter(h=>!isSpecialH(h)).map(h=>[+h.slot,h])),old=[...npcSlots(used)].sort((a,b)=>a-b),all=old.concat(Array.from({length:S3N},(_,k)=>S3+k).filter(s=>!old.includes(s)));let ch=0;
+  E.forEach(o=>{const v=SV[o.id]||{};let s=+v.np;if(!ok(s)){s=all.find(q=>!tk.has(q));if(!s)return;tk.add(s);if(ADM()){SV[o.id]=Object.assign(v,{np:s});ch=1}}const h=npcHouse(s);if(!h)return;o.npc=s;o.name=h.name;o.go=()=>openHome(h.id)});
+  if(ch){keep();UP=true}}
 // 門牌（12/18 島主）：每間房子（有人住＋空房子）一個門牌，跟房子鎖在一起；距離、大小全部一樣（SV._sg＝{rx 離房子多遠（房子寬的幾倍）,dy 往下多少,w 寬,k 預設款式}）
 // 每間自己的：SV[房子].sk 款式（''＝不要門牌）、sd 在左 -1／右 1、sf 翻面、st 空房子門牌上的字
 const G=o=>tx(o.t)+o.x,Wd=o=>o.w||HW[o.kind];
@@ -204,7 +210,7 @@ function crab(d,x0,x,j){const el=document.createElement('div');el.className='crb
 function SPK(){let h='';[[620,260,2.2,0],[740,300,2.7,-2]].forEach(([w,ht,d,dl],li)=>{const g=[];for(let j=0;j<8;j++){const r=hh('sp'+li+j),x=r%w,y=(r>>>8)%ht,a=16+(r>>>4)%14;g.push(`radial-gradient(ellipse ${a}px 4.5px at ${x}px ${y}px,rgba(255,255,255,.95),rgba(255,255,255,.4) 55%,rgba(255,255,255,0))`)}
   h+=`<div class="spk" style="top:0;height:100%;background:${g.join(',')};background-size:${w}px ${ht}px;--d:${d}s;--dl:${dl}s"></div>`});return h}
 const BGC={day:['#90d2fe','#3fc9d2'],night:['#0f1632','#1d5288'],dawn:['#8fb4d8','#5abcd6'],sunset:['#5a629d','#518fcc']};
-function sgTxt(o,W){const h=o.link;if(!h)return '';let [x0,y0,x1,y1]=SGN[o.img];if(o.fl)[x0,x1]=[1-x1,1-x0];const H=W*AR[o.img],bw=W*(x1-x0),bh=H*(y1-y0),n=String(h.kind==='e'?((SV[h.id]||{}).st||''):(h.name||''));if(!n)return '';
+function sgTxt(o,W){const h=o.link;if(!h)return '';let [x0,y0,x1,y1]=SGN[o.img];if(o.fl)[x0,x1]=[1-x1,1-x0];const H=W*AR[o.img],bw=W*(x1-x0),bh=H*(y1-y0),n=String(h.kind==='e'&&!h.npc?((SV[h.id]||{}).st||''):(h.name||''));if(!n)return '';
   const cw=s=>[...s].reduce((a,c)=>a+(/[\x00-\xff]/.test(c)?.6:1),0);let t=n,fs=Math.min(bh*.62,bw/Math.max(1,cw(n))*.96);
   if(fs<bh*.48&&[...n].length>3){const a=[...n],m=Math.ceil(a.length/2),l1=a.slice(0,m).join(''),l2=a.slice(m).join('');t=l1+'\n'+l2;fs=Math.min(bh*.44,bw/Math.max(cw(l1),cw(l2))*.96)}
   return `<i class="i5sg" style="left:${x0*100}%;width:${(x1-x0)*100}%;top:${H*y0}px;height:${bh}px;font-size:${fs.toFixed(1)}px">${esc(t)}</i>`}
@@ -220,9 +226,10 @@ function setZ(z,cx,cy){const w=V.querySelector('.i5w'),s0=sc();const vr=V.getBou
 function save(o,f){SV[o.id]=Object.assign(SV[o.id]||{},{t:o.t,x:o.x,y:o.y,img:o.img},f||{});keep()}
 function selShow(){const b=V.querySelector('.i5sel'),o=IT.find(q=>q.id===SEL);V.querySelectorAll('.i5i.sel').forEach(e=>e.classList.remove('sel'));if(!o){b.classList.remove('on');return}
   o.el&&o.el.classList.add('sel');const B=[];const res=o.kind==='d'||o.kind==='g'||o.kind==='kt';
-  if(o.kind==='sn'){B.push(['換款式','sk'],['換到另一邊','sd'],['翻面','sf']);if(o.link.kind==='e')B.push(['寫字','st']);
+  if(o.kind==='sn'){B.push(['換款式','sk'],['換到另一邊','sd'],['翻面','sf']);if(o.link.kind==='e'&&!o.link.npc)B.push(['寫字','st']);
     B.push(['全部門牌大一點','gz1'],['全部門牌小一點','gz0'],['全部離房子遠一點','gd1'],['全部離房子近一點','gd0'],['拿掉這個門牌','srm'],['好了','ok']);
-    b.innerHTML=`<div class="t">「${esc(o.link.kind==='e'?'空房子':o.link.name||'')}」的門牌（拖它＝房子一起動）</div>`+B.map(([t,k])=>`<button data-k="${k}">${t}</button>`).join('');b.classList.add('on');b.querySelectorAll('button').forEach(x=>x.onclick=()=>act(o,x.dataset.k));return}
+    b.innerHTML=`<div class="t">「${esc(o.link.kind==='e'&&!o.link.npc?'空房子':o.link.name||'')}」的門牌（拖它＝房子一起動）</div>`+B.map(([t,k])=>`<button data-k="${k}">${t}</button>`).join('');b.classList.add('on');b.querySelectorAll('button').forEach(x=>x.onclick=()=>act(o,x.dataset.k));return}
+  if(o.npc)B.push(['換一位 NPC','nx']);
   if(/^[hme]$/.test(o.kind))B.push(['換房子','hs'],[o.sg?'選它的門牌':'加門牌','as']);
   if(o.kind==='g')B.push([o.img==='k_set'?'換回原本入口':'換成整組公園','gs']);
   if(res)B.push(['放大','zi'],['縮小','zo'],['翻面','fl']);
@@ -230,7 +237,7 @@ function selShow(){const b=V.querySelector('.i5sel'),o=IT.find(q=>q.id===SEL);V.
   if(o.kind==='d')B.push([o.pk?'點了進公園：開':'點了進公園：關','pk',o.pk]);
   if(/^[dgekt]$/.test(o.kind)||o.kind==='kt')B.push(['收起來','rm']);
   if(o.add)B.push(['複製一個','cp']);
-  b.innerHTML=`<div class="t">${esc(o.kind==='d'?'裝飾':o.kind==='e'?'空房子':o.kind==='kt'?'風箏':o.name||'')}</div>`+B.map(([t,k,on])=>`<button data-k="${k}"${on?' class="on"':''}>${t}</button>`).join('')+'<button data-k="ok">好了</button>';b.classList.add('on');
+  b.innerHTML=`<div class="t">${esc(o.kind==='d'?'裝飾':o.npc?o.name+'（NPC）':o.kind==='e'?'空房子':o.kind==='kt'?'風箏':o.name||'')}</div>`+B.map(([t,k,on])=>`<button data-k="${k}"${on?' class="on"':''}>${t}</button>`).join('')+'<button data-k="ok">好了</button>';b.classList.add('on');
   b.querySelectorAll('button').forEach(x=>x.onclick=()=>act(o,x.dataset.k))}
 function act(o,k){const W=o.w||HW[o.kind];
   if(k==='ok'){SEL=null;return selShow()}
@@ -248,7 +255,8 @@ function act(o,k){const W=o.w||HW[o.kind];
   if(k==='pk'){const v=!o.pk;save(o,{pk:v?1:0});toast(v?'點這個就會進毛毛公園':'取消了')}
   if(k==='gs'){o.img=o.img==='k_set'?'gate':'k_set';o.w=o.img==='k_set'?380:360;save(o,{w:o.w})}
   if(k==='rm'){save(o,{off:1});SEL=null;toast(o.kind==='g'?'公園入口收起來了（可以把零件設成「點了進公園」）':'收起來了')}
-  if(k==='cp'){const id=(o.kind==='e'?'e_':'u_')+Date.now().toString(36);SV[id]=o.kind==='e'?Object.assign({},SV[o.id],{t:o.t,x:Math.min(LW-10,o.x+120),y:o.y,st:''}):{add:1,img:o.img,t:o.t,x:Math.min(LW-10,o.x+60),y:o.y,w:o.w,fl:o.fl,flat:o.flat};keep();SEL=id}
+  if(k==='cp'){const id=(o.kind==='e'?'e_':'u_')+Date.now().toString(36);SV[id]=o.kind==='e'?Object.assign({},SV[o.id],{t:o.t,x:Math.min(LW-10,o.x+120),y:o.y,st:'',np:0}):{add:1,img:o.img,t:o.t,x:Math.min(LW-10,o.x+60),y:o.y,w:o.w,fl:o.fl,flat:o.flat};keep();SEL=id}
+  if(k==='nx'){const tk=new Set(IT.filter(q=>q.npc&&q!==o).map(q=>q.npc));let s=o.npc;for(let n=0;n<S3N;n++){s=S3+(s-S3+1)%S3N;if(!tk.has(s))break}SV[o.id]=Object.assign(SV[o.id]||{},{np:s});keep();SEL=o.id}
   if(k==='hs')return housePick(o);
   if(k==='as'){if(o.sg){SEL=o.sg;return selShow()}const v=SV[o.id]=SV[o.id]||{};delete v.sk;keep();SEL='sg_'+o.id}
   rebuild()}

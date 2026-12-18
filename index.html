@@ -3214,9 +3214,10 @@ async function shot3(x,W,H,FONT){const pr=period(),k=W/I3W,Y0=Math.max(0,Math.mi
 function decoStore(){openShopScene('deco')}
 // v8.74：新小島給大家用（島主佈置好存到小島之後）；島主手機沒按「看舊小島」就一直是新小島
 const i5Adm=()=>{try{return !!localStorage.getItem('mhd_admin')}catch(e){return false}},i5Can=()=>i5Adm()||!!(DB.isle5&&DB.isle5.v);
+let i5Boom=(()=>{try{const t=+localStorage.getItem('mhd_i5ld')||0;localStorage.removeItem('mhd_i5ld');return t}catch(e){return 0}})();addEventListener('pagehide',()=>{try{localStorage.removeItem('mhd_i5ld')}catch(e){}});   /* v8.75：只在剛打開遊戲時看「上次開新小島是不是當掉」（原本每次重畫小島都看，新小島還在載入、或 10 秒內進出家，就被誤會成當掉、一直跳回舊小島） */
 function i5Want(){if(!i5Can()||ISLE==='out')return false;try{return !localStorage.getItem('mhd_i5off')}catch(e){return true}}
-function i5Sync(){let on=i5Want();try{const t=+localStorage.getItem('mhd_i5ld')||0;if(on&&t&&!(window.I5&&I5.on())){localStorage.removeItem('mhd_i5ld');localStorage.setItem('mhd_i5off','1');on=false;toast('新小島上次讓手機當掉，先幫你換回舊小島（右下「看新小島」可以再試）')}}catch(e){}if(ISLE==='out'||picking||!on){if(window.I5)I5.close();return}if(window.I5&&I5.on())I5.redraw();else i5Open()}   // v8.59：新小島開著就一直開著（從家回來、換時段都在）
-function i5Open(){try{localStorage.removeItem('mhd_i5off');localStorage.setItem('mhd_i5ld',Date.now());setTimeout(()=>{try{localStorage.removeItem('mhd_i5ld')}catch(e){}},10000)}catch(e){}if(window.I5)return I5.open();const sc=document.createElement('script');sc.src='isle5.js?v=874';sc.onload=()=>I5.open();sc.onerror=()=>toast('新小島載不出來，再試一次');document.body.appendChild(sc)}
+function i5Sync(){let on=i5Want();try{if(on&&i5Boom){i5Boom=0;localStorage.setItem('mhd_i5off','1');on=false;toast('新小島上次讓手機當掉，先幫你換回舊小島（右下「看新小島」可以再試）')}}catch(e){}if(ISLE==='out'||picking||!on){if(window.I5)I5.close();return}if(window.I5&&I5.on())I5.redraw();else i5Open()}   // v8.59：新小島開著就一直開著（從家回來、換時段都在）
+function i5Open(){i5Boom=0;try{localStorage.removeItem('mhd_i5off');localStorage.setItem('mhd_i5ld',Date.now());setTimeout(()=>{try{localStorage.removeItem('mhd_i5ld')}catch(e){}},10000)}catch(e){}if(window.I5)return I5.open();const sc=document.createElement('script');sc.src='isle5.js?v=875';sc.onload=()=>I5.open();sc.onerror=()=>toast('新小島載不出來，再試一次');document.body.appendChild(sc)}
 function hungryOnIsland(){
   const th=taipeiHour(),quiet=th>=23||th<8,L=[];
   DB.houses.forEach(h=>{if(isSpecialH(h))return;const ps=petsOf(h.id).filter(isHungry);if(!ps.length)return;ps.sort((a,b)=>hungerH(b)-hungerH(a));L.push({h,p:ps[0],mine:isFamily(h.id)})});
@@ -10692,7 +10693,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v8.74';
+const APP_VER='v8.75';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
