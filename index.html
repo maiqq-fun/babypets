@@ -3178,6 +3178,7 @@ function renderMain3(box,p,used,hungry){
     {const s=signEl('毛毛公園',(F3.park[0]+F3.park[2])/2,1262,'center',null,'park');box.appendChild(s)}
     if(pk&&(guestsOf(PARK_ID).length||workersAt(PARK_ID).length))bub('🐾',sp.x-40,sp.y+40);if(pk&&jobOpen('park').length)bub('📋',sp.x+40,sp.y+40)}
   if(DB.houses.some(isOutH))box.appendChild(isleBtn('out','去外島',770,1466,()=>goIsle('out')));   // v6.35：右下角小船＝去外島
+  if((()=>{try{return !!localStorage.getItem('mhd_admin')}catch(e){return false}})()&&!picking){const bt=document.createElement('button');bt.className='islebtn mv3 i5btn';bt.textContent='新小島（島主）';Object.assign(bt.style,p3(150,1395),{zIndex:3000});bt.onclick=e=>{e.stopPropagation();i5Open()};box.appendChild(bt)}   // v8.58：隱藏版新小島，只有島主手機看得到（isle5.js）
   if(need3(myHouse())&&!picking){const bt=document.createElement('button');bt.className='islebtn mv3';bt.innerHTML='<img src="assets/icon_home.webp?v=622" alt="">選房子';Object.assign(bt.style,p3(470,1395),{zIndex:3000});bt.onclick=e=>{e.stopPropagation();pick3()};box.appendChild(bt)}
 }
 // 舊的家（slot 0～15）：小島改版後還沒選新房子 → 第一次進來問一次，可以先不選（小島上看不到，按「選新家」再選）
@@ -3210,6 +3211,7 @@ async function shot3(x,W,H,FONT){const pr=period(),k=W/I3W,Y0=Math.max(0,Math.mi
     L.forEach((t,j)=>x.fillText(t,cx,cy+(j-(L.length-1)/2)*fs*1.12))})}
 // 🎨 毛宅裝潢（取代遊樂小舖）
 function decoStore(){openShopScene('deco')}
+function i5Open(){if(window.I5)return I5.open();const sc=document.createElement('script');sc.src='isle5.js?v=858';sc.onload=()=>I5.open();sc.onerror=()=>toast('新小島載不出來，再試一次');document.body.appendChild(sc)}
 function hungryOnIsland(){
   const th=taipeiHour(),quiet=th>=23||th<8,L=[];
   DB.houses.forEach(h=>{if(isSpecialH(h))return;const ps=petsOf(h.id).filter(isHungry);if(!ps.length)return;ps.sort((a,b)=>hungerH(b)-hungerH(a));L.push({h,p:ps[0],mine:isFamily(h.id)})});
@@ -10683,7 +10685,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v8.57';
+const APP_VER='v8.58';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
