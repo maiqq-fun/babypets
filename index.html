@@ -7793,14 +7793,35 @@ function tmGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/arcic_tidy.
   const place=(i,t,G)=>F[Math.floor(t/3)][t%3]?swapTo(i,t,G):moveTo(i,t,G);
   function back(d){const g=d.G.g;g.style.transition=`transform ${T.back}ms ease-out`;g.style.transform='';setTimeout(()=>{g.remove();rc(Math.floor(d.i/3))},T.back+10)}
   const canGrab=i=>{const r=Math.floor(i/3);return st==='play'&&!done&&!sealed[r]&&!lock[r]&&F[r]&&F[r][i%3]};
-  cab.addEventListener('pointerdown',e=>{const el=e.target.closest('.tmc');if(!el||st!=='play'||done)return;e.preventDefault();const i=+el.dataset.i,r=Math.floor(i/3);if(sealed[r]||lock[r])return;
+  cab.addEventListener('pointerdown',e=>{const el=e.target.closest('.tmc');if(!el||drag||st!=='play'||done)return;e.preventDefault();const i=+el.dataset.i,r=Math.floor(i/3);if(sealed[r]||lock[r])return;
     if(!F[r][i%3]){if(sel>=0&&canGrab(sel))moveTo(sel,i);return}
     if(sel>=0&&sel!==i&&canGrab(sel)){const a=sel;unsel();swapTo(a,i);return}
     drag={i,x0:e.clientX,y0:e.clientY,on:false,id:e.pointerId,G:null};window.addEventListener('pointermove',dmv);window.addEventListener('pointerup',dup);window.addEventListener('pointercancel',dup)});
   function dmv(e){const d=drag;if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x0,dy=e.clientY-d.y0;
-    if(!d.on){if(Math.hypot(dx,dy)<8)return;if(!canGrab(d.i)){drag=null;return}d.on=true;unsel();rcSnap();d.G=ghost(d.i);sfx('tap')}
+    if(!d.on){if(Math.hypot(dx,dy)<8)return;if(!canGrab(d.i)){cancelDrag();return}d.on=true;unsel();rcSnap();d.G=ghost(d.i);sfx('tap')}
     e.preventDefault();d.mx=e.clientX;d.my=e.clientY;d.dx=dx;d.dy=dy;if(d.raf)return;d.raf=requestAnimationFrame(()=>{d.raf=0;if(drag!==d)return;d.G.g.style.transform=`translate3d(${d.dx}px,${d.dy-d.G.R.height*.15}px,0) scale(1.15)`;const t=target(d.mx,d.my,d.i);hov(t==null?-1:Math.floor(t/3))})}
-  function dup(e){const d=drag;if(d&&e.pointerId!==d.id)return;window.removeEventListener('pointermove',dmv);window.removeEventListener('pointerup',dup);window.removeEventListener('pointercancel',dup);drag=null;hov(-1);if(!d)return;if(d.raf)cancelAnimationFrame(d.raf);
+  function releaseDrag(){
+    const d=drag;
+    drag=null;
+    window.removeEventListener('pointermove',dmv);
+    window.removeEventListener('pointerup',dup);
+    window.removeEventListener('pointercancel',dup);
+    if(d?.raf)cancelAnimationFrame(d.raf);
+    hov(-1);
+    RC=null;
+    return d;
+  }
+  function cancelDrag(){
+    const d=releaseDrag();
+    if(d?.G){
+      d.G.g.remove();
+      C[d.i].im.style.visibility='';
+    }
+  }
+  function dup(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    if(e.type==='pointercancel')return cancelDrag();
+    const d=releaseDrag();
     if(!d.on){if(!canGrab(d.i))return;if(sel===d.i){unsel();idleHint();return}unsel();sel=d.i;C[d.i].el.classList.add('on');sfx('tap');say('再點另一個商品就交換，或直接拖過去');return}
     const t=e.type==='pointerup'&&st==='play'&&!done?target(e.clientX,e.clientY,d.i):null;if(t==null||!canGrab(d.i)){back(d);RC=null;return}place(d.i,t,d.G);RC=null}
   // ---- 收掉／往前補／封板 ----
@@ -7822,19 +7843,19 @@ function tmGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/arcic_tidy.
     redeals++;unsel();const D=tmRedeal(F,Q,o);o.forEach(r=>{F[r]=D.F[r];Q[r]=D.Q[r];rc(r,'drop')});say('前面沒有三個一樣的了，幫你重新整理一次');sfx('jump')}
   function tick(){if(!document.body.contains(ov)){stop();return}if(st!=='play'||won||done)return;if(document.hidden){pause();return}
     const now=performance.now();tLeft-=(now-last)/1000;last=now;arcTk(TKt,tLeft);if(tLeft<=0){tLeft=0;hud();sfx('over');end(false);return}hud();if(tLeft<=10&&sel<0&&!drag)idleHint()}
-  const stop=()=>{clearInterval(TI);TI=0;document.removeEventListener('visibilitychange',vis);if(RO)RO.disconnect();document.querySelectorAll('.tmgh').forEach(g=>g.remove())};
+  const stop=()=>{clearInterval(TI);cancelDrag();TI=0;document.removeEventListener('visibilitychange',vis);if(RO)RO.disconnect();document.querySelectorAll('.tmgh').forEach(g=>g.remove())};
   const vis=()=>{if(document.hidden&&st==='play')pause()};document.addEventListener('visibilitychange',vis);
   function lay(Lx,cls){L=Lx;const G=tmGen(L);F=G.F;Q=G.Q;TT=G.T;sealed=[];lock=[];BX.forEach((x,r)=>{x.el.classList.remove('clr','hov');x.pk.hidden=true;x.pk.className='tmpk'});
     for(let r=0;r<NC;r++){if(r>=L.n)seal(r);else rc(r,cls)}}
-  function start(lv){run++;clearInterval(TI);unsel();document.querySelectorAll('.tmgh').forEach(g=>g.remove());lay(lv==='comp'?tmComp():tmLv(lv),'drop');
+  function start(lv){run++;clearInterval(TI);cancelDrag();unsel();document.querySelectorAll('.tmgh').forEach(g=>g.remove());lay(lv==='comp'?tmComp():tmLv(lv),'drop');
     score=rows=planks=chains=bestCh=combo=redeals=0;lastC=0;tLeft=L.t;won=done=false;wonT=0;cab.classList.remove('dim');pan.hidden=true;home(0);st='play';last=performance.now();TI=setInterval(tick,100);TKt={};hud();idleHint();sfx('tap')}
-  function pause(){if(st!=='play'||done||won)return;st='pause';unsel();cab.classList.add('dim');
+  function pause(){if(st!=='play'||done||won)return;st='pause';cancelDrag();unsel();cab.classList.add('dim');
     panel(`<h3>暫停中</h3><p class="tmsub">時間停住了，櫃子先蓋起來</p><button class="arcbig tmgo">繼續</button><div class="tmrow2"><button class="tmrs">重新${L.comp?'開始':'挑戰'}</button><button class="tmhm">主選單</button></div>`);
     pan.querySelector('.tmgo').onclick=()=>{st='play';last=performance.now();cab.classList.remove('dim');pan.hidden=true;sfx('tap')};
     pan.querySelector('.tmrs').onclick=()=>start(L.comp?'comp':L.lv);pan.querySelector('.tmhm').onclick=menu}
   function panel(h){pan.innerHTML=`<div class="tmcard">${h}</div>`;pan.hidden=false}
   const line=(k,v)=>`<div class="tmln"><span>${k}</span><b>${v}</b></div>`;
-  function end(win){if(done&&st==='end')return;done=true;st='end';clearInterval(TI);TI=0;unsel();const d=tmD(),left=win?wonT:0;
+  function end(win){if(done&&st==='end')return;done=true;cancelDrag();st='end';clearInterval(TI);TI=0;unsel();const d=tmD(),left=win?wonT:0;
     document.querySelectorAll('.tmgh').forEach(g=>g.remove());if(L.comp)return endComp(win,d,left);const lv=L.lv;
     const tbon=win?Math.ceil(left)*TMG.TB:0;score+=tbon;const first=win&&!d.cl[lv],quick=win&&left>=L.t*TMG.QUICK,c=win?TMG.rw(lv,score,first,quick):0;
     if(c){grant(0,c)}if(win){d.cl[lv]=1;d.u=Math.max(d.u,lv+1)}
@@ -7858,7 +7879,7 @@ function tmGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/arcic_tidy.
   const home=(on,ex)=>{if(on)IN.show(ex);else IN.hide();q('.tmbtns').hidden=!!on;ov.classList.toggle('tmplay',!on)};
   const goComp=()=>{const c=TMG.COMP.cost;if(!arcCoin(c))return;upd();tab='comp';pan.hidden=true;home(0);arcCount(ov,()=>start('comp'),c)};
   const ruleTxt=()=>{const P=TMG.COMP;return `<ul class="tmrule"><li>把商品<b>拖到另一個商品上，兩個就交換</b>（也可以點一個再點一個）</li><li><b>同一格三個一樣</b>就收掉，後面那層三個一起往前推出來</li><li>最後一層可能少一個，把那格<b>整個清空</b>才會封木板</li><li>一局 <b>${Math.round(P.t/60*10)/10} 分鐘</b>：收掉一組 100 分，<b>連鎖加倍</b></li><li>時間到每塊<b>封板 +${P.SEAL}</b>；提早全部收完，<b>每剩 1 秒 +${P.TB}</b></li><li>不限次數，<b>這週最高分</b>上排行榜</li><li>每週一結算：<b>第 1 名 1000、第 2 名 750、第 3 名 500</b> 金幣</li></ul>`};
-  function menu(){run++;clearInterval(TI);TI=0;st='menu';done=true;unsel();document.querySelectorAll('.tmgh').forEach(g=>g.remove());const d=tmD();pickLv=Math.min(pickLv,d.u);
+  function menu(){run++;clearInterval(TI);cancelDrag();TI=0;st='menu';done=true;unsel();document.querySelectorAll('.tmgh').forEach(g=>g.remove());const d=tmD();pickLv=Math.min(pickLv,d.u);
     if(tab==='comp'){pan.hidden=true;cab.classList.remove('dim');lay(tmComp());score=rows=planks=0;tLeft=L.t;won=false;hud();say('');home(1,d.cn?`我的最高 <b>${d.chi.toLocaleString()}</b> 分・玩過 ${d.cn} 場`:'');return}
     home(0);cab.classList.add('dim');const N=Math.max(12,d.u+1);let g='';for(let lv=1;lv<=N;lv++){const Lx=tmLv(lv),lock=lv>d.u;g+=`<button class="tmlv${lock?' lock':''}${lv===pickLv?' on':''}${d.cl[lv]?' clr':''}" data-lv="${lv}" ${lock?'disabled':''}><b>${lv}</b><small>${lock?'未解鎖':tmGoalTxt(Lx)}</small>${d.b[lv]?`<em>最高 ${(+d.b[lv]).toLocaleString()}</em>`:''}</button>`}
     panel(`<h3>闖關練習</h3><p class="tmsub">不算排行，過關有金幣</p><div class="tmst"><span>最高紀錄 <b>${d.hi.toLocaleString()}</b></span><span>已解鎖 <b>第 ${d.u} 關</b></span></div><div class="tmlvs">${g}</div><button class="arcbig tmgo">開始第 <span class="tmpl">${pickLv}</span> 關</button><div class="tmrow2"><button class="tmback">回到比賽</button></div>`);
@@ -8140,7 +8161,7 @@ function catchGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/arcic_ca
     const e=take(k);e.style.width=size+'px';e.classList.toggle('gi',!!d.giant);const x=Math.random()*Math.max(1,W-size),y=-size,hs=H/800,base=(280+Math.min(el,90)*8)*hs;
     sp=base+(d.kind==='bad'?(Math.random()*90+65)*f*hs:d.kind==='sp'?(Math.random()*90+30)*hs:(Math.random()*100-20)*hs);if(d.giant)sp*=CT.GSLOW;else if(d.big)sp*=CT.BSLOW;
     objs.push({e,k,x,y,size,rot:Math.random()*70-35,spin:Math.random()*300-150,sp,pts:d.pts||0,bad:d.kind==='bad',kind:d.kind,giant:!!d.giant,pulse:d.giant||d.big?1:0,ph:Math.random()*6.28,off:(Math.random()-.5)*pw*.6})}
-  function loop(t){if(!run)return;if(paused){raf=requestAnimationFrame(loop);return}if(!W||!pw)metrics();
+  function loop(t){if(!run||paused)return;if(!W||!pw)metrics();
     const dt=Math.min((t-last)/1000,.045);last=t;el+=dt;tmE.textContent=fmt(el);
     X10=Math.max(0,X10-dt);RAIN=Math.max(0,RAIN-dt);PR=Math.max(0,PR-dt);MAG=Math.max(0,MAG-dt);if(MAG<=0)pl.classList.remove('mag');
     if(GRD>0){GRD=Math.max(0,GRD-dt);sh.classList.toggle('warn',GRD>0&&GRD<1.5);if(GRD<=0)guard(0)}
@@ -8171,7 +8192,13 @@ function catchGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/arcic_ca
   function start(){clean();pl.classList.remove('hit','hurt','mag');guard(0);score=0;el=0;combo=0;lives=0;inv=0;X10=RAIN=PR=MAG=GRD=0;spT=0;spS=8+Math.random()*5;gT=15+Math.random()*10;hT=18+Math.random()*10;lastSp='';calm=false;cm=1;
     nQ=[];ntE.classList.remove('on');scE.innerHTML=popT('0');lvs();cmb();metrics();setP(.5);paused=false;pzE.hidden=true;paB.hidden=false;run=true;over=false;last=performance.now();raf=requestAnimationFrame(loop)}
   const go=()=>{if(run)return;if(!arcCoin(CT.cost))return;IN.hide();upd();clean();metrics();setP(.5);arcCount(ov,start,CT.cost)};
-  const pause=on=>{if(!run)return;paused=on;pzE.hidden=!on;if(!on)last=performance.now()};
+  const pause=on=>{
+    if(!run||paused===on)return;
+    paused=on;
+    pzE.hidden=!on;
+    if(on)cancelAnimationFrame(raf);
+    else{last=performance.now();raf=requestAnimationFrame(loop)}
+  };
   paB.onclick=()=>pause(true);q('.ctgo').onclick=()=>pause(false);
   const vis=()=>{if(document.hidden&&run)pause(true)};document.addEventListener('visibilitychange',vis);
   const mv=e=>{if(!run||paused)return;if(!W)metrics();setP((e.clientX-SL)/W)};
@@ -10684,7 +10711,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v8.84';
+const APP_VER='v8.85';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
