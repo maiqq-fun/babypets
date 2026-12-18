@@ -62,14 +62,12 @@ const CSS=`#isle5v{position:absolute;inset:0;z-index:2500;background:#7cc6f0;tou
 #isle5v .i5fx .fsh{opacity:.4}
 #isle5v .i5fx .kt{position:absolute;transform-origin:50% 90%;animation:i5kite 3.4s ease-in-out infinite alternate}
 @keyframes i5kite{from{rotate:-7deg;translate:-12px 0}to{rotate:8deg;translate:14px -16px}}
-#isle5v .i5fx .btl{position:absolute;transform:translate(-50%,-60%);animation:i5btl 3.2s ease-in-out infinite alternate}
 #isle5v .i5fx .crb{position:absolute;transform:translate(-50%,-100%)}
-@keyframes i5btl{from{rotate:-7deg;translate:0 -5px}to{rotate:6deg;translate:6px 5px}}
 @keyframes i5fly{from{transform:translate(var(--x0),0)}to{transform:translate(var(--x1),var(--dy))}}
 @keyframes i5flap{from{background-position:0 0}to{background-position:var(--e) 0}}
 @keyframes i5bob{from{translate:0 -10px}to{translate:0 10px}}
 #isle5v.p-night .i5fx .ngt{display:none}
-#isle5v.p-night .i5fx .btl,#isle5v.p-night .i5fx .crb{filter:brightness(.85)}
+#isle5v.p-night .i5fx .crb{filter:brightness(.85)}
 #isle5v.p-night .i5fx .cl{filter:brightness(.55) saturate(.7);opacity:.75}
 #isle5v .i5fx .stl{position:absolute;left:0;top:0;width:100%;height:620px;display:none;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent);animation:i5tw var(--d) ease-in-out infinite alternate;animation-delay:var(--dl)}
 #isle5v.p-night .i5fx .stl{display:block}
@@ -172,7 +170,13 @@ const zmin=(width,height)=>Math.min(ZMIN,width*LH/(height*T.length*LW));
 function lay(height=VH(),s=height/LH*Z){const wd=V.querySelector('.i5d');wd.style.transform=`scale(${s})`;const top=Math.max(0,(height-LH*s)/2);wd.style.top=top+'px';const eh=Math.min(30000,Math.max(0,Math.ceil(top/s)+4));wd.querySelectorAll('.i5ex').forEach(e=>{e.style.height=eh+'px';if(e.classList.contains('up'))e.style.top=-eh+'px'});V.querySelector('.i5z').style.cssText=`width:${T.length*LW*s}px;height:${LH*s}px`}
 const VW=()=>V.clientWidth||innerWidth,VH=()=>V.clientHeight||innerHeight;
 const zi=(o,y)=>o.flat?Math.round(y/10+(o.zb||0)/10):Math.round(y+(o.zb||0)),tx=t=>T.indexOf(t)*LW,sc=()=>VH()/LH*Z;
+const crabTimers=new Map();
+function stopCrabs(){
+  crabTimers.forEach(id=>clearTimeout(id));
+  crabTimers.clear();
+}
 function draw(){
+  stopCrabs();
   const p=PER||period(),w=V.querySelector('.i5w'),wd=V.querySelector('.i5d');wd.innerHTML='';const s=sc();
   wd.style.width=T.length*LW+'px';wd.style.height=LH+'px';lay();
   T.forEach((t,i)=>{const im=document.createElement('img');im.className='i5l';const tk=t==='A'||t==='C'?t:'B';im.src=A+tk+'_'+p+'.webp'+(tk==='B'?'':'?v=2');im.style.left=i*LW+'px';im.draggable=false;wd.appendChild(im);
@@ -186,7 +190,7 @@ function draw(){
 const FXS={gull:[185,139,4,.3],blue:[143,111,4,.24],fishw:[128,74,4,.7],crabw:[118,76,4,.45]};
 function fxSp(k,sc){const [w,h,n,f]=FXS[k];return `<div class="fs" style="width:${w*sc}px;height:${h*sc}px;background-image:url(${A}fx_${k}.webp?v=2);--n:${n*100}%;--e:${n/(n-1)*100}%;--k:${n};--f:${f}s"></div>`}
 const FXI=(n,w,st)=>`<img src="${A}fx_${n}.webp" style="display:block;width:${w}px;${st||''}" alt="">`;
-// 雲、鳥（天上）、魚影子（海裡）、漂流瓶（海上漂）、螃蟹（C 的沙灘）。v8.67 飛機拿掉（島主）、鳥快一點
+// 雲、鳥（天上）、魚影子（海裡）、螃蟹（C 的沙灘）。v8.67 飛機拿掉（島主）、鳥快一點
 function fx(wd){const TW=T.length*LW,d=document.createElement('div');d.className='i5fx';d.style.width=TW+'px';let h='';
   const fly=(k,y,sp,dl,dir,cls,inner,bob)=>{const dur=(TW+800)/sp;h+=`<div class="fm ${cls||''}" style="top:${y}px;--x0:${dir>0?-400:TW+400}px;--x1:${dir>0?TW+400:-400}px;--dy:${bob===0?0:(hh(k+y)%120)-60}px;--d:${dur.toFixed(0)}s;--dl:${(-dur*dl).toFixed(0)}s"><div class="${bob===0?'':'bob'}" style="${dir<0?'transform:scaleX(-1)':''}">${inner}</div></div>`};
   [[420,300,0],[530,340,-2.6]].forEach(([w,hh2,dl],li)=>{let g=[];for(let j=0;j<3;j++){const r=hh('st'+li+j),x=r%w,y=(r>>>9)%hh2,s=1+(r>>>5)%3*.35;g.push(`radial-gradient(circle at ${x}px ${y}px,rgba(255,243,212,.9) 0 ${s}px,rgba(255,236,200,.25) ${s+.8}px,transparent ${s+1.8}px)`)}h+=`<div class="stl" style="background:${g.join(',')};background-size:${w}px ${hh2}px;--d:${3.6+li*1.3}s;--dl:${dl}s"></div>`});
@@ -197,7 +201,6 @@ function fx(wd){const TW=T.length*LW,d=document.createElement('div');d.className
   const nf=Math.max(4,Math.round(TW/800));for(let i=0;i<nf;i++){const r=hh('f'+i),k=i===1?5:r%6,y=1560+r%170,tt=(r>>3)%2;
     const [sp,inner]=k<3?[55+r%25,fxSp('fishw',.9)]:k===3?[45,FXI('fish_04',130)]:k===4?[62,FXI('fish_05',90)]:tt?[15,FXI('fish_06',150)]:[28,FXI('fish_07',170)];
     fly('f'+i,y,sp,i/nf+(r%10)/30,1,'fsh ngt',inner,0)}
-  const B=[];B.forEach(([t,x,y,n,sc],i)=>{const ti=T.indexOf(t);if(ti<0)return;h+=`<div class="btl" style="left:${ti*LW+x}px;top:${y}px;animation-delay:-${i*1.3}s">${FXI('bottle_'+n,(n==='02'?130:98)*sc)}</div>`});
   h+=`<div style="position:absolute;left:0;top:1490px;width:100%;height:284px">${SPK()}</div>`;const ci=T.indexOf('C');
   d.innerHTML=h;wd.appendChild(d);if(ci>=0)[[230,0],[470,1]].forEach(([x,j])=>crab(d,ci*LW,x,j))}
 // 螃蟹：沙灘上左右橫著走，偶爾停下來舉鉗子／揮手／躲沙子／吐泡泡（3～6 秒換一次，畫面重畫就停）
@@ -206,11 +209,11 @@ function crab(d,x0,x,j){const el=document.createElement('div');el.className='crb
   const at=(x,ms)=>{el.style.transition=ms?`left ${ms}ms linear,top ${ms}ms linear`:'none';el.style.left=(x0+x)+'px';el.style.top=sandY(x)+'px'};
   const walk=()=>{el.innerHTML=fxSp('crabw',.55)},pose=n=>{el.innerHTML=FXI('crab_0'+n,n===7?73:64)};
   at(cx,0);pose(0);
-  const step=()=>{if(!el.isConnected)return;let ms;
+  const step=()=>{if(!el.isConnected){crabTimers.delete(el);return}let ms;
     if(Math.random()<.55){const nx=160+Math.random()*400,dx=nx-cx;ms=Math.round(Math.abs(dx)/22*1000)+300;walk();at(nx,ms);cx=nx}
     else{pose([0,4,5,6,7][Math.floor(Math.random()*5)]);ms=2200+Math.random()*2500}
-    setTimeout(step,ms)};
-  setTimeout(step,800+j*1700)}
+    crabTimers.set(el,setTimeout(step,ms))};
+  crabTimers.set(el,setTimeout(step,800+j*1700))}
 // 海上波光：很多小白線一閃一閃（三層錯開）；海的下面延伸那段也有
 function SPK(){let h='';[[620,260,2.2,0],[740,300,2.7,-2]].forEach(([w,ht,d,dl],li)=>{const g=[];for(let j=0;j<8;j++){const r=hh('sp'+li+j),x=r%w,y=(r>>>8)%ht,a=16+(r>>>4)%14;g.push(`radial-gradient(ellipse ${a}px 4.5px at ${x}px ${y}px,rgba(255,255,255,.95),rgba(255,255,255,.4) 55%,rgba(255,255,255,0))`)}
   h+=`<div class="spk" style="top:0;height:100%;background:${g.join(',')};background-size:${w}px ${ht}px;--d:${d}s;--dl:${dl}s"></div>`});return h}
@@ -337,7 +340,15 @@ function open(){document.querySelectorAll('#isle5v').forEach(e=>e!==V&&e.remove(
   <div class="i5tool"><button class="i5e">佈置新小島</button><button class="i5a" style="display:none">＋加東西</button><button class="i5u" style="display:none">復原整理前</button><button class="i5r" style="display:none">全部恢復</button></div><div class="i5sel"></div><div class="i5pal"></div>`;
   (document.getElementById('island')||document.body).appendChild(V);try{localStorage.setItem('mhd_i5on','1')}catch(e){}ED=false;SEL=null;PER=null;Z=1;let TD=null;build();draw();bind();setZ(1);if(!ADM())V.querySelectorAll('.i5e').forEach(b=>b.style.display='none');if(UP)setTimeout(()=>upload(1),1200);
   const me=IT.find(o=>o.mine),w=V.querySelector('.i5w');w.scrollLeft=me?(tx(me.t)+me.x)*sc()-VW()/2:(tx('s')+LW/2)*sc()-VW()/2;if(TD)setTimeout(()=>toast(`新小島幫你整理好了（立牌門牌 ${TD.sg} 個、收起花草 ${TD.off} 個）；不喜歡：佈置新小島 →「復原整理前」`),800)}
-function close(){if(releaseGesture){releaseGesture();releaseGesture=null}if(V){V.remove();V=null}}
+function close(){
+  if(releaseGesture){releaseGesture();releaseGesture=null}
+  stopCrabs();
+  if(V){
+    IT.forEach(o=>{o.el=null});
+    V.remove();
+    V=null;
+  }
+}
 function redraw(){if(!V||!V.isConnected)return;const w=V.querySelector('.i5w'),sl=w.scrollLeft,st=w.scrollTop;if(!ED){if(!UP)load();build();draw();lay()}w.scrollLeft=sl;w.scrollTop=st}
 window.I5={open,close,redraw,on:()=>!!(V&&V.isConnected),_z:z=>setZ(z),_s:()=>sc()};
 })();
