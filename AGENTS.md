@@ -1,6 +1,6 @@
 # 毛很多｜AI 協作規範
 
-先讀本檔及 CLAUDE.md 的現行版本資訊；只讀任務相關區段，避免每次載入完整歷史與大型素材。修改前確認 main 最新 SHA，使用獨立分支，禁止未經島主核准合併或部署。
+先讀本檔及 CLAUDE.md 的現行版本資訊；只讀任務相關區段，避免每次載入完整歷史與大型素材。修改前確認 main 最新 SHA，使用獨立分支，島主已授權日後一般前端修正通過測試後直接合併 PR，追蹤 Pages 發布並核對正式站版本，不必逐次詢問。後端仍由島主自行部署。
 
 ## 專案索引
 - js/friendships.js：毛孩朋友圈 pfBoard，依賴 index.html 的 pfPairs、plImg、PL_TABS、PF_FR。感情升級 plUp、介面圖示 ICMAP 仍在 index.html。
