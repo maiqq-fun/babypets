@@ -103,7 +103,7 @@ const load=()=>{try{SV=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){
 function build(){
   const L=DB.houses.filter(h=>!isSpecialH(h)&&!isOutH(h)&&!h.npc),M=L.filter(isMH),N=L.filter(h=>!isMH(h)),O=DB.houses.filter(h=>isOutH(h)&&!h.npc);
   const nm=Math.max(1,Math.ceil(M.length/SLOT.length)),nn=Math.max(1,Math.ceil(N.length/SLOT.length));
-  T=['A'];for(let i=0;i<nm;i++)T.push('m'+i);T.push('s');for(let i=0;i<nn;i++)T.push('n'+i);for(let i=0;i<Math.ceil(O.length/SLOT.length);i++)T.push('o'+i);T.push('C');
+  T=['A','x0'];for(let i=0;i<nm;i++)T.push('m'+i);T.push('s');for(let i=0;i<nn;i++)T.push('n'+i);for(let i=0;i<Math.ceil(O.length/SLOT.length);i++)T.push('o'+i);T.push('C');
   IT=[];
   const used=new Set(),put=(list,pre,pool0,kind0)=>{list.slice().sort((a,b)=>hh(a.id)-hh(b.id)).forEach((h,i)=>{
       const pool=pool0||(isMH(h)?MP:NP),kind=kind0||(isMH(h)?'m':'h'),sv=SV[h.id];let img=sv&&sv.img;if(!img||!AR[img]){let j=hh(h.id+'i')%pool.length;for(let n=0;n<pool.length&&used.has(pool[j]);n++)j=(j+1)%pool.length;img=pool[j]}used.add(img);
@@ -141,7 +141,7 @@ const FXI=(n,w,st)=>`<img src="${A}fx_${n}.webp" style="display:block;width:${w}
 function fx(wd){const TW=T.length*LW,d=document.createElement('div');d.className='i5fx';d.style.width=TW+'px';let h='';
   const fly=(k,y,sp,dl,dir,cls,inner,bob)=>{const dur=(TW+800)/sp;h+=`<div class="fm ${cls||''}" style="top:${y}px;--x0:${dir>0?-400:TW+400}px;--x1:${dir>0?TW+400:-400}px;--dy:${bob===0?0:(hh(k+y)%120)-60}px;--d:${dur.toFixed(0)}s;--dl:${(-dur*dl).toFixed(0)}s"><div class="${bob===0?'':'bob'}" style="${dir<0?'transform:scaleX(-1)':''}">${inner}</div></div>`};
   [[230,190,0],[310,250,-2.3],[170,230,-4.1]].forEach(([w,hh2,dl],li)=>{let g=[];for(let j=0;j<4;j++){const r=hh('st'+li+j),x=r%w,y=(r>>9)%hh2,s=1.8+(r>>5)%3*.7;g.push(`radial-gradient(circle at ${x}px ${y}px,rgba(255,252,232,1) 0 ${s}px,rgba(255,240,200,.45) ${s+2}px,rgba(255,236,190,.12) ${s+6}px,transparent ${s+10}px)`)}h+=`<div class="stl" style="background:${g.join(',')};background-size:${w}px ${hh2}px;--d:${3.2+li*1.1}s;--dl:${dl}s"></div>`});
-  const nc=Math.max(4,Math.round(TW/650));for(let i=0;i<nc;i++){const r=hh('c'+i);fly('c'+i,260+r%300,9+r%7,i/nc+(r%10)/40,1,'cl',FXI('cloud_'+String(i%8).padStart(2,'0'),(.75+(r%40)/100)*240,'opacity:.93'),0)}
+  const nc=Math.max(4,Math.round(TW/650));for(let i=0;i<nc;i++){const r=hh('c'+i);fly('c'+i,110+r%260,9+r%7,i/nc+(r%10)/40,1,'cl',FXI('cloud_'+String(i%8).padStart(2,'0'),(.75+(r%40)/100)*240,'opacity:'+[.93,.6,.8,.5,.72][i%5]),0)}
   fly('gull',420,120,.1,1,'ngt',fxSp('gull',.7));fly('gull',470,105,.55,1,'ngt',fxSp('gull',.56));fly('gull',380,100,.8,-1,'ngt',fxSp('gull',.48));
   fly('blue',560,90,.3,1,'ngt',fxSp('blue',.55));fly('blue',590,96,.35,1,'ngt',fxSp('blue',.46));
   const nf=Math.max(3,Math.round(TW/900));for(let i=0;i<nf;i++){const r=hh('f'+i),k=r%5,y=1560+r%170;
