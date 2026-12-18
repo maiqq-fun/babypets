@@ -5,7 +5,7 @@
 ## 專案索引
 - index.html：主遊戲 UI、狀態同步、一般住宅、商店與多個小遊戲。
 - js/visual-assets.js：主程式前同步載入的共用素材路徑、物種及色票。roomImg、noteBg 呼叫時依賴 index.html 的 customRoom、CARDS、ncShow。
-- mansion.js：豪宅、家具與場景生命週期。
+- mansion.js：豪宅、家具與場景生命週期。地板合款見 floorKey、mergeTileOwnership、styleOwned。f2_30 已併入 f2_17，勿重新上架。
 - isle5.js：新版小島地圖。
 - dance/index.html：現行舞池尋寶 iframe；舊稱練舞室，仍使用 danceAPI，不可因名稱刪除。danceTop 亦有其他遊戲共用。
 - backend/backend.gs：Apps Script 後端；玩家存檔相容性優先。
