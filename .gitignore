@@ -8,3 +8,6 @@ tools/npcpet/out/
 # Generated Python caches
 __pycache__/
 *.py[cod]
+
+# Restored island source PNGs
+/tools/isle5/src/
