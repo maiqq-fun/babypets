@@ -6315,7 +6315,7 @@ function openCenter(){sfx&&sfx('tap');try{if(DB.notice&&DB.notice.at)localStorag
 function staffFrameTick(){document.querySelectorAll('.centerv .staff[data-wk]').forEach(el=>{const im=el.querySelector(':scope>img'),sd=el.dataset.stand;if(!im||!sd||el.dataset.wave)return;
   if(el.classList.contains('walking')){el._wf=((el._wf||0)%4)+1;const wk=el.dataset.wk,u=wk.startsWith('strip:')?((stripFr(wk.slice(6))||[])[el._wf-1]||sd):`${wk}_walk${el._wf}.webp`;if(im.getAttribute('src')!==u)im.src=u}
   else if(im.getAttribute('src')!==sd)im.src=sd})}
-setInterval(()=>{if(!document.hidden)staffFrameTick()},166);
+
 // v6.78：毛毛商店、毛宅裝潢＝跟島民中心一樣的場景：點櫃檯開商店選單，店員會走動，右滑回小島
 const PSC={
   pet:{title:'毛毛商店',sub:'寵物玩具・用品',bg:'assets/shop_pet_bg.webp',counter:'assets/shop_pet_counter.webp',
@@ -6419,7 +6419,7 @@ let FACP=null,FDE=null,FACLAY_AT=0;   // FACP＝進公共區域前的地板範�
 function facV(pl){return [...document.querySelectorAll('.centerv.fac')].find(v=>v.dataset.fac===pl)}
 // 這個畫面現在看到的正中間（毛孩座標）
 function facMid(){const w=home&&home.fl&&home.fl.closest('.cwrap'),f=home&&home.fl;if(!w||!f||!f.clientWidth)return (FLOOR.x0+FLOOR.x1)/2;return clamp((w.scrollLeft+w.clientWidth/2)/f.clientWidth*HPW,FLOOR.x0+60,FLOOR.x1-60)}
-function facEnd(){if(!FACP)return;Object.assign(FLOOR,FACP.f);Object.assign(BOWL,FACP.b);FACP=null;HPW=RW;HKt=0;if(home&&home.fac){
+function facEnd(){if(!FACP)return;clearInterval(FACP.staffTimer);Object.assign(FLOOR,FACP.f);Object.assign(BOWL,FACP.b);FACP=null;HPW=RW;HKt=0;if(home&&home.fac){
     cancelAnimationFrame(raf);
     home.pets.forEach(hTpEnd);
     if(home.fac==='shop')releaseShopStaff();
@@ -6428,6 +6428,7 @@ function facEnd(){if(!FACP)return;Object.assign(FLOOR,FACP.f);Object.assign(BOWL
 function facStart(v,pl){const c=FACS[pl],st=v.querySelector('.cstage');if(home&&home.fac===pl&&home.fl.isConnected&&st.contains(home.fl))return facSync();
   facEnd();FACP={f:Object.assign({},FLOOR),b:Object.assign({},BOWL)};Object.assign(FLOOR,{x0:c.fl[0],x1:c.fl[1],y0:c.fl[2],y1:c.fl[3]});HPW=Math.round(c.w*RH/c.h);HKt=0;
   const L=document.createElement('div');L.className='ffl';st.appendChild(L);home={id:facHid(pl),fac:pl,fl:L,pets:[],bowl:null,ps:c.ps,tl:[]};Object.assign(BOWL,{x:facMid(),y:c.fl[3]-25});
+  if(pl!=='arcade')FACP.staffTimer=setInterval(()=>{if(!document.hidden)staffFrameTick()},166);
   facLayDraw();facSync(1);cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(tick)}
 // 來玩的＋在這裡打工的毛孩；同步回來、有人遛來都呼叫（名單沒變就不重畫，毛孩不會跳回去）
 function facSync(first){if(!home||!home.fac||!home.fl.isConnected)return;const pl=home.fac,seen=new Set(),ids=guestsOf(home.id).map(g=>g.petId).filter(id=>!jobNow(id)).concat(workersAt(home.id).map(w=>w.petId),facNpc(pl)).filter(id=>pet(id)&&!seen.has(id)&&seen.add(id));
@@ -10517,7 +10518,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v8.89';
+const APP_VER='v8.90';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
