@@ -10,9 +10,18 @@ def out(im,name,w):
 info={}
 Image.open(S+'map/park-day.png').convert('RGB').save(O+'map.webp',quality=86,method=6)
 one={'bench':'park/bench','lamp':'park/lamp','trash':'park/trash','recycle':'park/recycle','sign':'park/sign','stump':'park/stump','lost':'park/lost',
- 'apple':'park/appleTree','orange':'park/orangeTree','tree0':'v2/parts/tree0','tree1':'v2/parts/tree1','cart':'main/cart','mush':'quest/mushroom'}
+ 'apple':'park/appleTree','orange':'park/orangeTree','tree0':'v2/parts/tree0','tree1':'v2/parts/tree1','mush':'quest/mushroom',
+ 'beetle':'pets/beetle','ladybug':'pets/ladybug','koi':'pets/koi','koi2':'pets/koi2','bottle':'quest/bottle','can':'quest/can','paper':'quest/paper','peel':'quest/peel',
+ 'patch0':'v2/parts/patch0','patch1':'v2/parts/patch1','patch2':'v2/parts/patch2','three':'v2/parts/three0','four':'v2/parts/four0'}
+SMALL=('beetle','ladybug','koi','koi2','bottle','can','paper','peel','patch0','patch1','patch2','three','four')
 for k,f in one.items():
-    im=Image.open(S+f+'.png').convert('RGBA');im=im.crop(box(im));info[k]=out(im,k,420 if k in('tree0','tree1','apple','orange') else 360)
+    im=Image.open(S+f+'.png').convert('RGBA');im=im.crop(box(im));info[k]=out(im,k,420 if k in('tree0','tree1','apple','orange') else 200 if k in SMALL else 360)
+# 會飛的昆蟲：3 格排成一橫條（每格 160×167，同一個框才不會抖）
+for k in ('butterfly','dragonfly','ladybug'):
+    fr=[Image.open(S+'v2/parts/%s%d.png'%(k,i)).convert('RGBA').resize((160,167),Image.LANCZOS) for i in range(3)]
+    sh=Image.new('RGBA',(480,167))
+    for i,f in enumerate(fr):sh.paste(f,(i*160,0))
+    sh.save(O+'fly_'+k+'.webp',quality=88,method=6)
 # 服務處＋櫃檯前景（同一個框切）；記下櫃檯中心在切好圖裡的比例位置（原圖 627 框的 (394,425)）
 o=Image.open(S+'main/office.png').convert('RGBA');b=box(o);fo=Image.open(S+'front/office.png').convert('RGBA')
 info['office']=out(o.crop(b),'office',640);out(fo.crop(b),'office_f',640)

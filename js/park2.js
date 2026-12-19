@@ -9,9 +9,13 @@ const W=1160,H=1355,A='assets/park2/',KEY='mhd_pk2';
 const P={
   office:{n:'公園服務處',w:285},tower:{n:'貓跳台',w:280},fountain:{n:'噴水池',w:150},
   bench:{n:'長椅',w:110},lamp:{n:'路燈',w:26},trash:{n:'垃圾桶',w:48},recycle:{n:'回收桶',w:44},
-  sign:{n:'公園立牌',w:44},lost:{n:'失物招領箱',w:70},cart:{n:'菜叔的車',w:85},veg:{n:'菜叔',w:46},
+  sign:{n:'公園立牌',w:44},lost:{n:'失物招領箱',w:70},cart:{n:'菜叔的車',w:100},veg:{n:'菜叔',w:46},
   apple:{n:'蘋果樹',w:100},orange:{n:'橘子樹',w:95},tree0:{n:'大樹 1',w:110},tree1:{n:'大樹 2',w:110},
   stump:{n:'樹樁',w:75},mush:{n:'蘑菇',w:45},
+  fly_butterfly:{n:'蝴蝶（會飛）',w:40,fly:1},fly_dragonfly:{n:'蜻蜓（會飛）',w:45,fly:1},fly_ladybug:{n:'瓢蟲（會飛）',w:32,fly:1},
+  beetle:{n:'鍬形蟲',w:20},ladybug:{n:'瓢蟲',w:16},koi:{n:'錦鯉',w:28,swim:1},koi2:{n:'白錦鯉',w:26,swim:1},
+  bottle:{n:'寶特瓶',w:16},can:{n:'鋁罐',w:18},paper:{n:'紙團',w:18},peel:{n:'香蕉皮',w:22},
+  patch0:{n:'草堆 1',w:60},patch1:{n:'草堆 2',w:50},patch2:{n:'草堆 3',w:50},three:{n:'三葉草',w:14},four:{n:'四葉草',w:14},
   z6_67:{n:'網球',w:22,it:1},z6_69:{n:'紅色飛盤',w:34,it:1},z6_70:{n:'繩結',w:40,it:1},z6_71:{n:'骨頭',w:38,it:1}
 };
 // 預設位置（照島主 12/19 示意圖）
@@ -20,7 +24,11 @@ const DEF=[['office',213,468],['sign',372,442],['lost',78,470,52],
   ['fountain',578,612],['bench',325,603,135],['bench',765,537,90],
   ['cart',810,632],['veg',866,624],['recycle',928,666],['trash',973,668],
   ['tower',240,978],['apple',810,165],['orange',930,218],['mush',140,188],['mush',228,166,30],['stump',270,170],
-  ['z6_67',345,1138]].map(([k,x,y,w])=>({k,x,y,w:w||P[k].w}));
+  ['z6_67',345,1138],
+  ['fly_butterfly',95,640],['fly_butterfly',1085,560,34],['fly_dragonfly',960,300],['fly_dragonfly',520,250,38],['fly_ladybug',700,880],
+  ['beetle',288,150],['ladybug',795,95],['koi',920,405],['koi2',1030,335],
+  ['bottle',640,800],['can',880,1010],['paper',470,1180],['peel',330,760],
+  ['patch0',990,722],['patch2',1028,742,45],['four',1010,745],['patch1',905,1185]].map(([k,x,y,w])=>({k,x,y,w:w||P[k].w}));
 const CSS=`#pk2{position:fixed;inset:0;z-index:9000;background:#9fd27a;-webkit-user-select:none;user-select:none}
 #pk2 .pk2v{position:absolute;inset:0;z-index:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #pk2 .pk2i{position:relative;margin:auto}#pk2 .pk2map{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -29,7 +37,11 @@ const CSS=`#pk2{position:fixed;inset:0;z-index:9000;background:#9fd27a;-webkit-u
 .pk2o img{display:block;width:100%;pointer-events:none;-webkit-user-drag:none}
 .pk2o .stf{position:absolute;width:auto;transform:translate(-50%,-100%)}.pk2o .ov{position:absolute;inset:0;height:100%}
 .pk2f{width:100%;aspect-ratio:1;background:url(${A}fountain.webp) 0 0/400% 100% no-repeat;animation:pk2f .48s steps(4) infinite}
-@keyframes pk2f{to{background-position:133.333% 0}}body.idle .pk2f{animation-play-state:paused}
+@keyframes pk2f{to{background-position:133.333% 0}}body.idle .pk2f,body.idle .pk2fly,body.idle .flt,body.idle .swm{animation-play-state:paused}
+.pk2fly{width:100%;aspect-ratio:160/167;background:0 0/300% 100% no-repeat;animation:pk2w .3s steps(2,jump-none) infinite alternate}@keyframes pk2w{to{background-position:100% 0}}
+.flt{animation:pk2flt 6s ease-in-out infinite}@keyframes pk2flt{0%,100%{transform:translate(0,0)}25%{transform:translate(18px,-10px)}50%{transform:translate(30px,4px)}75%{transform:translate(10px,12px)}}
+.swm{animation:pk2sw 9s ease-in-out infinite}@keyframes pk2sw{0%,100%{transform:translate(0,0) rotate(-8deg)}50%{transform:translate(0,-26px) rotate(8deg)}}
+#pk2.ed .flt,#pk2.ed .swm{animation:none}
 .pk2o.veg img{transition:none}.pk2o.veg .nm{position:absolute;left:50%;top:-14px;transform:translateX(-50%);font-size:11px;font-weight:700;color:#5a3d22;background:#fff9ef;border-radius:8px;padding:0 6px;white-space:nowrap}
 #pk2.ed .pk2o{touch-action:none;outline:1px dashed rgba(255,255,255,.7)}#pk2.ed .pk2o.sel{outline:2px solid #ff8fab;outline-offset:2px}
 #pk2 .pk2top{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);display:flex;gap:8px;z-index:2}
@@ -46,7 +58,10 @@ const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){}};
 const src=k=>P[k].it?'assets/item/'+k+'.webp':A+k+'.webp';
 function inner(o){
   if(o.k==='fountain')return '<div class="pk2f"></div>';
-  if(o.k==='office')return '<img src="'+A+'office.webp" alt=""><img class="stf" src="assets/shop2/npc_clerk_stand.webp" alt="" style="left:64.5%;top:76%;height:36%"><img class="ov" src="'+A+'office_f.webp" alt="">';
+  if(P[o.k].fly)return '<div class="flt"><div class="pk2fly" style="background-image:url('+A+o.k+'.webp)"></div></div>';
+  if(P[o.k].swim)return '<div class="swm"><img src="'+A+o.k+'.webp" alt=""></div>';
+  if(o.k==='cart')return '<img src="assets/shop2/shop_veg.webp" alt="">';
+  if(o.k==='office')return '<img src="'+A+'office.webp" alt=""><img class="stf" src="'+A+'staff_stand.webp" alt="" style="left:64.5%;top:76%;height:36%"><img class="ov" src="'+A+'office_f.webp" alt="">';
   if(o.k==='tower')return '<img src="'+A+'tower.webp" alt=""><img class="ov" src="'+A+'tower_f.webp" alt="">';
   if(o.k==='veg')return '<img src="assets/shop2/npc_veg_stand.webp" alt="">';
   return '<img src="'+src(o.k)+'" alt="">'}
@@ -60,7 +75,7 @@ function draw(){I.querySelectorAll('.pk2o').forEach(e=>e.remove());clearInterval
 function tap(o,el){if(typeof sfx==='function')sfx('tap');
   if(o.k==='cart')return vegSheet('crop');
   if(o.k==='veg')return vegMenu(el);
-  if(o.k==='office'||o.k==='lost')return sayOn(el,'公園服務處準備中，敬請期待');
+  if(o.k==='office'||o.k==='lost'){const s=I.querySelector('.pk2o.office .stf');if(s){s.src=A+'staff_wave.webp';clearTimeout(s._t);s._t=setTimeout(()=>s.src=A+'staff_stand.webp',2500)}return sayOn(el,'歡迎來到毛毛公園！服務處準備中')}
   if(o.k==='bench')return sayOn(el,'坐一下休息～')}
 function vegMenu(el){V.querySelector('.pk2m')&&V.querySelector('.pk2m').remove();const m=document.createElement('div');m.className='pk2m noic';
   m.innerHTML='<button data-t="seed">買種子</button><button data-t="crop">賣菜</button><button data-t="quest">今日任務</button>';
@@ -86,11 +101,11 @@ function act(a){const o=L[sel];
   if(a==='dup'){L.push({...o,x:o.x+30,y:o.y+10});sel=L.length-1}
   keep();draw()}
 function pal(){const old=V.querySelector('.pk2pal');if(old)return old.remove();const p=document.createElement('div');p.className='pk2pal noic';
-  p.innerHTML=Object.keys(P).map(k=>'<button data-k="'+k+'">'+(k==='fountain'?'<div class="pk2f" style="animation:none"></div>':'<img src="'+(k==='veg'?'assets/shop2/npc_veg_stand.webp':src(k))+'" alt="">')+P[k].n+'</button>').join('');
+  p.innerHTML=Object.keys(P).map(k=>'<button data-k="'+k+'">'+(k==='fountain'?'<div class="pk2f" style="animation:none"></div>':'<img src="'+(k==='veg'?'assets/shop2/npc_veg_stand.webp':k==='cart'?'assets/shop2/shop_veg.webp':P[k].fly?A+k+'.webp" style="object-fit:cover;object-position:0 0':src(k))+'" alt="">')+P[k].n+'</button>').join('');
   p.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,cx=(S.scrollLeft+S.clientWidth/2)/z,cy=(S.scrollTop+S.clientHeight/2)/z;L.push({k,x:Math.round(cx),y:Math.round(cy+40),w:P[k].w});sel=L.length-1;keep();p.remove();draw()});V.appendChild(p)}
-// 縮放：最小＝寬度剛好，最大 1.6
-function zmin(){return S.clientWidth/W}
-function zoom(nz,cx,cy){nz=Math.max(zmin(),Math.min(1.6,nz));const mx=(S.scrollLeft+cx)/z,my=(S.scrollTop+cy)/z;z=nz;size();S.scrollLeft=mx*z-cx;S.scrollTop=my*z-cy}
+// 縮放：最小＝剛好填滿畫面（不露出圖外面）；一進來＝跟舊公園一樣（地圖寬約 3.56 個螢幕），停在噴水池；最大 2
+function zmin(){return Math.max(S.clientWidth/W,S.clientHeight/H)}
+function zoom(nz,cx,cy){nz=Math.max(zmin(),Math.min(2,nz));const mx=(S.scrollLeft+cx)/z,my=(S.scrollTop+cy)/z;z=nz;size();S.scrollLeft=mx*z-cx;S.scrollTop=my*z-cy}
 function size(){Object.assign(I.style,{width:W*z+'px',height:H*z+'px'})}
 function pinch(){let p=null;const d=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
   S.addEventListener('touchstart',e=>{if(e.touches.length===2){const r=S.getBoundingClientRect();p={d:d(e.touches),z,cx:(e.touches[0].clientX+e.touches[1].clientX)/2-r.left,cy:(e.touches[0].clientY+e.touches[1].clientY)/2-r.top}}},{passive:true});
@@ -108,7 +123,7 @@ function open(){close();if(!document.getElementById('pk2css')){const st=document
   V.querySelectorAll('.pk2tool button').forEach(b=>b.onclick=e=>{e.stopPropagation();act(b.dataset.a)});
   V.querySelectorAll('.pk2zm button').forEach(b=>b.onclick=()=>zoom(z*+b.dataset.z,S.clientWidth/2,S.clientHeight/2));
   S.onclick=()=>{if(ed){sel=-1;I.querySelectorAll('.pk2o.sel').forEach(x=>x.classList.remove('sel'))}};
-  z=Math.max(S.clientWidth/W,S.clientHeight/H);size();S.scrollLeft=(W*z-S.clientWidth)/2;S.scrollTop=(H*z-S.clientHeight)/2;pinch();draw()}
+  z=Math.max(zmin(),Math.min(2,3.56*S.clientWidth/W));size();S.scrollLeft=578*z-S.clientWidth/2;S.scrollTop=560*z-S.clientHeight/2;pinch();draw()}
 function close(){clearInterval(tm);const v=document.getElementById('pk2');if(v)v.remove();V=null}
 window.PK2={open,close};
 })();
