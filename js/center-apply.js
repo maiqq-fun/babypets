@@ -51,7 +51,7 @@ const customRoom=id=>(typeof DB!=='undefined'&&Array.isArray(DB.rooms)?DB.rooms:
 function decoForm(){const h=myHouse();if(!h)return toast('要有家才能申請訂製裝潢');if(!ONLINE)return toast('試做版沒有訂製裝潢');const g=DB.game,last=+h.decoAt||0,wait=decoWait(h);let img='';
   // v6.12：不再一個月一次——上一件做好（或退回）之後隨時可以再訂；版面改可愛、字照句子換行
   openModal(`<div class="cute kp"><div class="cuhd"><img src="assets/icon/deco.webp?v=622" alt=""><h3>訂製裝潢</h3><span class="cucoin">🪙${(g.coins||0).toLocaleString()}</span></div>
-    <div class="cubub"><img src="assets/center_npc_wave.webp" alt=""><p>想要什麼樣的房間？<br>跟我說說看，島主會照著幫你做～</p></div>
+    <div class="cubub"><img src="assets/center/center_npc_wave.webp" alt=""><p>想要什麼樣的房間？<br>跟我說說看，島主會照著幫你做～</p></div>
     ${wait?`<div class="dclim">你家上一件訂製還在做，<br>做好之後就可以再訂囉 🛠️</div>`:''}
     <div class="cusec">① 要哪一種？</div><div class="dkinds" id="dfl">${DECO_KINDS.map(([k,n,d,ic])=>`<button type="button" data-f="${k}" class="${k==='b'?'on':''}" ${k!=='b'&&!hasF2(h)?'disabled':''}><span class="dki">${ic}</span><span><b>${n}</b><small>${k!=='b'&&!hasF2(h)?'要先有民宿<br>':''}${d}</small></span></button>`).join('')}</div>
     <div class="cusec">② 你希望打造什麼樣的房間呢？</div><p class="lead" style="font-size:13px;margin:0 0 6px">描述得越仔細越好！<br>風格、主色系、主題、氣氛⋯都可以寫</p>

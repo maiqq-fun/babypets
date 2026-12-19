@@ -35,22 +35,22 @@ function mqSpot(){if(!starCan())return null;const L=starHouses();if(!L.length)re
 const starSig=()=>{const a=starSpot(),b=mqSpot();return (a?a.hid+a.w.id:'')+'|'+(b?b.hid:'')+'|'+xmSig()};
 let lastStarSig='';
 function renderStar(f,h){lastStarSig=starSig();
-  const sp=starSpot();if(sp&&sp.hid===h.id){const el=document.createElement('button');el.className='sbstar noic';el.setAttribute('aria-label','星寶');el.innerHTML='<img src="assets/sb_wow.webp" alt="">';
+  const sp=starSpot();if(sp&&sp.hid===h.id){const el=document.createElement('button');el.className='sbstar noic';el.setAttribute('aria-label','星寶');el.innerHTML='<img src="assets/story/sb_wow.webp" alt="">';
     Object.assign(el.style,hp(sp.x,sp.y),{zIndex:2550});el.onclick=e=>{e.stopPropagation();if(!placing)starPick(sp,el)};f.appendChild(el)}
   const mq=mqSpot();if(mq&&mq.hid===h.id){const el=document.createElement('button');el.className='mqnpc noic';el.setAttribute('aria-label','毛球');
-    el.innerHTML=`<img src="assets/${starG().n>=STAR_GOAL?'mq_happy':'mq_worry'}.webp" alt=""><span class="snm">毛球</span>`;
+    el.innerHTML=`<img src="assets/story/${starG().n>=STAR_GOAL?'mq_happy':'mq_worry'}.webp" alt=""><span class="snm">毛球</span>`;
     Object.assign(el.style,hp(mq.x,mq.y),{zIndex:Math.round(mq.y)});el.onclick=e=>{e.stopPropagation();if(!placing)mqTalk()};f.appendChild(el)}}
 // 時段一換就重畫（例如星寶剛出現、毛球換家）
 setInterval(()=>{if(!home||$('#home').classList.contains('hidden')||!$('#modal').classList.contains('hidden')||document.querySelector('.gacha'))return;if(starSig()!==lastStarSig)renderFloor();updStarBtn()},30000);
-const sbIcons=n=>`<div class="sbprog">${Array.from({length:STAR_GOAL},(_,i)=>`<img src="assets/sb_happy.webp" alt="" class="${i<n?'on':''}">`).join('')}</div>`;
+const sbIcons=n=>`<div class="sbprog">${Array.from({length:STAR_GOAL},(_,i)=>`<img src="assets/story/sb_happy.webp" alt="" class="${i<n?'on':''}">`).join('')}</div>`;
 function starPick(sp,el){if(!needMe())return;const s=starToday();if(s.got.includes(sp.w.id))return;
   s.got=s.got.concat(sp.w.id).slice(-60);s.n=Math.min(STAR_GOAL,(+s.n||0)+1);s.dn=(+s.dn||0)+1;save();sfx('gift');
   el.classList.add('picked');fx('✨',sp.x,sp.y-60);if(s.n===5)call('starNote',Object.assign(cred(),{n:5}),true).catch(()=>{});setTimeout(()=>el.remove(),700);updStarBtn();
   const say=['被、被發現了！','嗚……你看到我了……','你、你是毛球的朋友嗎？'][Math.floor(Math.random()*3)];
-  setTimeout(()=>openModal(`<div style="text-align:center"><div class="giftopen"><img src="assets/sb_wow.webp" alt="" style="width:120px"></div><h3>⭐ 找到星寶了！</h3><p class="lead">「${say}」</p>${sbIcons(s.n)}
+  setTimeout(()=>openModal(`<div style="text-align:center"><div class="giftopen"><img src="assets/story/sb_wow.webp" alt="" style="width:120px"></div><h3>⭐ 找到星寶了！</h3><p class="lead">「${say}」</p>${sbIcons(s.n)}
     <p class="lead">${s.n} / ${STAR_GOAL}${s.n>=STAR_GOAL?'・集滿了！快去找毛球吧！他也躲在大家家裡':'・她一溜煙又躲到別的地方去了'}</p></div><div class="row2"><button data-close class="primary">好</button></div>`),500)}
 // ---------- 毛球的對話 ----------
-function mqSay(img,text,btns){openModal(`<div class="mqd"><img src="assets/${img}.webp" alt=""><div class="mqbub">${text}</div></div>${btns||'<div class="row2"><button data-close class="primary">好</button></div>'}`)}
+function mqSay(img,text,btns){openModal(`<div class="mqd"><img src="assets/story/${img}.webp" alt=""><div class="mqbub">${text}</div></div>${btns||'<div class="row2"><button data-close class="primary">好</button></div>'}`)}
 function mqSeq(lines,endBtn,onEnd){let i=0;const show=()=>{const L=lines[i],last=i===lines.length-1;
   mqSay(L[0],esc(L[1]),`<div class="row2">${last?`<button class="primary" id="mqend">${endBtn}</button>`:'<button class="primary" id="mqn"><img class="mic" src="assets/icon/next.webp?v=622" alt="">下一句</button>'}</div>`);
   if($('#mqn'))$('#mqn').onclick=()=>{i++;show()};if($('#mqend'))$('#mqend').onclick=()=>{closeModal();onEnd&&onEnd()}};show()}
@@ -70,7 +70,7 @@ function mqTalk(){if(!needMe())return;const s=starToday(),E=starEv();if(!E)retur
 function starLeft(){const E=starEv();if(!E)return '';const m=Math.max(0,Math.floor((E.end-Date.now())/60000)),d=Math.floor(m/1440),h=Math.floor(m%1440/60);return d?`${d} 天 ${h} 小時`:h?`${h} 小時 ${m%60} 分`:`${m%60} 分鐘`}
 // ---------- 重逢動畫 ----------
 function reunion(){if(document.querySelector('.reunion'))return;const s=starG(),ov=document.createElement('div');ov.className='gacha reunion';
-  ov.innerHTML=`<div class="rays" id="rays"></div><div class="ru-stage"><img class="ru-mq" src="assets/mq_worry.webp" alt=""><img class="ru-sb" src="assets/sb_happy.webp" alt=""><img class="ru-both" src="assets/mq_reunion.webp" alt=""></div>
+  ov.innerHTML=`<div class="rays" id="rays"></div><div class="ru-stage"><img class="ru-mq" src="assets/story/mq_worry.webp" alt=""><img class="ru-sb" src="assets/story/sb_happy.webp" alt=""><img class="ru-both" src="assets/story/mq_reunion.webp" alt=""></div>
     <div class="ru-bub" id="rub"></div><div class="gbtns on"><button class="primary" id="run"><img class="mic" src="assets/icon/next.webp?v=622" alt="">下一句</button></div>`;
   document.body.appendChild(ov);const bub=ov.querySelector('#rub'),btn=ov.querySelector('#run');let step=0,claimed=null;
   const say=t=>{bub.innerHTML=t;bub.classList.remove('in');void bub.offsetWidth;bub.classList.add('in')};
@@ -92,10 +92,10 @@ function reunion(){if(document.querySelector('.reunion'))return;const s=starG(),
   btn.onclick=()=>{step++;const f=S[step];if(f)f()};S[0]()}
 // ---------- 小島上的活動按鈕 ----------
 function updStarBtn(){updXmBtn();const r=$('#irow2');if(!r)return;let b=$('#sbbtn');
-  if(!b){b=document.createElement('button');b.id='sbbtn';b.className='circle sbbtn noic';b.setAttribute('aria-label','星寶活動');b.innerHTML='<img src="assets/sb_happy.webp" alt=""><span class="badge" id="sbn"></span>';b.onclick=starSheet;r.insertBefore(b,r.children[1]||null)}
+  if(!b){b=document.createElement('button');b.id='sbbtn';b.className='circle sbbtn noic';b.setAttribute('aria-label','星寶活動');b.innerHTML='<img src="assets/story/sb_happy.webp" alt=""><span class="badge" id="sbn"></span>';b.onclick=starSheet;r.insertBefore(b,r.children[1]||null)}
   const E=starEv(),show=!!(E&&E.on&&DB.me&&myHouse()&&!starDone());b.style.display=show?'':'none';if(show){const n=starG().n;$('#sbn').textContent=n>=STAR_GOAL?'!':n;$('#sbn').style.display='flex'}}
 function starSheet(){const E=starEv();if(!E)return;const s=starToday(),n=s.n;sfx('tap');
-  openModal(`<div style="text-align:center"><img src="assets/${n>=STAR_GOAL?'mq_happy':'mq_lost'}.webp" alt="" style="width:130px"><h3>⭐ 毛球的星寶</h3>
+  openModal(`<div style="text-align:center"><img src="assets/story/${n>=STAR_GOAL?'mq_happy':'mq_lost'}.webp" alt="" style="width:130px"><h3>⭐ 毛球的星寶</h3>
     <p class="lead">探險家毛球的好朋友「星寶」走丟了，她很怕生，躲進了島上大家的家裡。<br>星寶只會在某些時間出來，找到她輕輕點一下；<br>集滿 ${STAR_GOAL} 次，再去找毛球（他也躲在大家家裡）。</p>
     ${sbIcons(n)}<p class="lead"><b>${n} / ${STAR_GOAL}</b>${n>=STAR_GOAL?'・集滿了！快去大家家裡找毛球':''}</p><p class="lead" style="font-size:12px">活動還剩 ${starLeft()}・完成可以拿到 🪙${STAR_COINS}＋限定房「星星探險屋」</p></div>
     <div class="row2"><button data-close class="primary">去找找看</button></div>`)}

@@ -202,7 +202,7 @@ function feedNow(only){
   const g=DB.game;g.feedAt=g.feedAt||{};if(!g.feedAt[h.id]||Date.now()-g.feedAt[h.id]>2*HOUR){g.feedAt[h.id]=Date.now()}
 }
 // 睡著的毛孩：帳篷旁放一碗飯，不吵醒
-function napBowl(r){if(!r.tent)return;const el=document.createElement('div');el.className='bowl napb';el.innerHTML='<img src="assets/bowl_full.webp" alt="">';
+function napBowl(r){if(!r.tent)return;const el=document.createElement('div');el.className='bowl napb';el.innerHTML='<img src="assets/home/bowl_full.webp" alt="">';
   Object.assign(el.style,hp(r.tent.x+95,r.tent.y+12),{zIndex:Math.round(r.tent.y)+1});$('#floor').appendChild(el);
   if(r.tentEl){r.tentEl.querySelectorAll('.say').forEach(x=>x.remove());const b=document.createElement('div');b.className='say';b.textContent='💤 幫你留飯了';r.tentEl.appendChild(b);setTimeout(()=>{b.classList.add('out');setTimeout(()=>b.remove(),400)},3600)}
   setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),500)},6000)}

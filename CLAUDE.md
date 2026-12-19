@@ -85,7 +85,7 @@
     - [x]（v9.19）12/19 島主：①店員只生成用得到的動作 → tools/shopnpc/cut.py 改成 6 格（走 4、站、坐，跟後台 PROMPT_NPC6 同一份），npcsrc/cut.py 不再產 bed2/eat/pet ②玩家打字（便條、信）出現 emoji 沒關係，只在乎遊戲按鈕和標題 → 拿掉 12 個沒用到的 emoji 對照＋圖示 arrow_r、popper、redpacket
     - [x]（v9.19）6-2～6-4：物品 874 張 → assets/item/、盲盒 517 張 → assets/bb/（檔名 <系列>_<編號>）、配件 291 張 → assets/acc/（都去掉前綴）；舞池 691 個檔名、tools 切圖腳本輸出路徑一起改。mock：3438 個物品圖全找得到、舞池開局、盲盒店、衣櫃 0 缺圖
     - [x]（v9.20）6-5a：672 檔搬進 show/ room/ guest/ tro/ quest/ sfx/ bgm/ farm/ park/ xmas/ arcade/（檔名不變、只加資料夾，組字的地方少出錯）；舞池、切圖腳本一起改。mock 走 18 個畫面 0 缺圖
-    - [ ] 6-5b 最外層剩 100 檔（店面背景 center_/shop2_/shop_、寵物 pet_、豆豆 dd_、星寶 mq_/sb_、身分證 idf/ids、便條 note、小偷 thief、床 bed、特效 fx…；app 圖示、favicon、分享圖要留在最外層）
+    - [x]（v9.22）6-5b：剩下 96 檔搬進 center/ shop2/ shop/ pet/ story/（豆豆、毛球對話）idcard/ letter/ thief/ fx/ home/（床、碗、便便）ui/（禮物、標誌、徽章）；最外層只留 app 圖示、favicon、分享圖。補 v9.20 漏改的二手市場展示品圖、聖誕樹裝飾和相框選單。注意：搬素材上線那幾分鐘，手機開著舊版會缺圖，重開就好
     - [x] 12/19 島主：標題不要出現手機原本的 emoji，用自製圖示可以，維持現在這樣（v9.19 查過按鈕、標題沒有原本的 emoji）
     - [ ] 6-6 樣式按功能拆檔（島主：Claude 決定 → 做，排在 6-5 之後）：style.css 照時間順序寫的，按功能拆成小檔，一條一條確認層疊順序，畫面不能變（新舊版計算樣式比對）
   - [ ] 第 7 段＝後端（下面「12/19 島主想改的 6 件」能一起部署的放這次）（12/19 島主：前端都清完、**最後只部署一次**）：前端已沒在叫的 adminMoveHouse（外島搬家，連 isOut_、wake3_、OUT_BASE_、place3_ 舊主島）、pick3（舊島選房子）、mhRenew（豪宅都更）、camRent（要再確認）；之後各段查到的也記這裡；backend 第 3510 行註解的 assets/tro_ 改成 assets/tro/tro_（只是註解）

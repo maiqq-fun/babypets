@@ -17,7 +17,7 @@ const XT_FRN={xf_1:'原木冬青',xf_2:'原木雪人',xf_3:'紅色拐杖糖',xf_
 [['star','金色大星星',600],['cat','粉紅貓咪星',600],['flake','雪花大星星',600],['moon','月亮雲朵',600],['hat','聖誕帽',600],['deer','麋鹿角',600]]
   .forEach(([k,n,p])=>ITEMS['xs_'+k]={name:'樹頂・'+n,emo:'',kind:'xdeco',price:p,img:`assets/xmas/xs_${k}.webp`,xt:'s'});
 const xtIsFig=id=>{const it=ITEMS[id];return !!it&&(it.kind==='fig'||/^qfig_/.test(id))};
-const xtSrc=d=>d.t==='f'?itemSrc(d.k):`assets/${d.k}.webp`;
+const xtSrc=d=>d.t==='f'?itemSrc(d.k):`assets/xmas/${d.k}.webp`;
 function xtOn(h){return !!(h&&h.xt&&+h.xt.lv&&!h.xt.done&&xtNow()<XT_END)}
 function xtFl(h){return (h&&h.xt&&+h.xt.f)||1}
 function xtHere(h,fl){return xtOn(h)&&xtFl(h)===fl}
@@ -158,7 +158,7 @@ function xtCand(h){const L=petsOf(h.id).slice(),ids=new Set(L.map(p=>p.id));(h.g
 function xtShoot(h,final){const C=xtCand(h);let sel=new Set(petsOf(h.id).slice(0,8).map(p=>p.id)),fr='xf_1';
   const body=()=>`<h3>${final?'最後一張全家福・收樹':'拍聖誕寫真'}</h3><p class="lead" style="font-size:12px">選要入鏡的毛孩（最多 8 隻）${final?'，再選一個相框。拍完樹會收起來，照片變成可以擺在家裡的紀念擺飾':''}</p>
     <div class="xtpets">${C.map(p=>`<button data-xp="${p.id}" class="${sel.has(p.id)?'on':''}"><img src="${petHead(p)}" alt="" onerror="this.src='${defHead(p.species)}'"><span>${esc(p.name)}</span></button>`).join('')||'<div class="xtempty">家裡沒有毛孩</div>'}</div>
-    ${final?`<div class="xtfrs">${Object.keys(XT_FR).map(k=>`<button data-xfr="${k}" class="${k===fr?'on':''}" aria-label="${XT_FRN[k]}"><img src="assets/${k}.webp" alt=""></button>`).join('')}</div>`:''}
+    ${final?`<div class="xtfrs">${Object.keys(XT_FR).map(k=>`<button data-xfr="${k}" class="${k===fr?'on':''}" aria-label="${XT_FRN[k]}"><img src="assets/xmas/${k}.webp" alt=""></button>`).join('')}</div>`:''}
     <div class="row2"><button data-close>取消</button><button class="primary" id="xtgo">${final?'拍照・收樹':'拍照'}</button></div>`;
   const bind=()=>{document.querySelectorAll('[data-xp]').forEach(b=>b.onclick=()=>{const id=b.dataset.xp;if(sel.has(id))sel.delete(id);else{if(sel.size>=8)return toast('最多 8 隻');sel.add(id)}b.classList.toggle('on',sel.has(id))});
     document.querySelectorAll('[data-xfr]').forEach(b=>b.onclick=()=>{fr=b.dataset.xfr;document.querySelectorAll('[data-xfr]').forEach(q=>q.classList.toggle('on',q===b))});
@@ -181,7 +181,7 @@ async function xtMemoMake(id){if(XTMC[id]&&XTMC[id].busy)return;const it=ITEMS[i
   const fk='xf_'+(m.fr||1),f=XT_FR[fk],fi=await xtLd(`assets/xmas/${fk}.webp`),ph=await xtLd(url);if(!fi||!ph){XTMC[id]={url};return}
   const W=240,H=Math.round(W*f[4]),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),hx=(f[0]-.015)*W,hy=(f[1]-.012)*H,hw=(f[2]-f[0]+.03)*W,hh=(f[3]-f[1]+.024)*H,k=Math.max(hw/ph.width,hh/ph.height),sw=hw/k,sh=hh/k;
   x.drawImage(ph,(ph.width-sw)/2,(ph.height-sh)*.4,sw,sh,hx,hy,hw,hh);x.drawImage(fi,0,0,W,H);let th;try{th=c.toDataURL('image/png')}catch(e){}
-  XTMC[id]={url,th};if(th){it.img=th;document.querySelectorAll(`img[src="assets/${fk}.webp"]`).forEach(()=>{});xtRerender()}}
+  XTMC[id]={url,th};if(th){it.img=th;document.querySelectorAll(`img[src="assets/xmas/${fk}.webp"]`).forEach(()=>{});xtRerender()}}
 async function xtMemoView(id,more){const it=ITEMS[id];if(!it)return;if(!XTMC[id]||!XTMC[id].url){toast('照片沖洗中…');await xtMemoMake(id)}const c=XTMC[id];if(!c||!c.url)return toast('照片還沒好，等一下再看');xtPicView(c.url,`${it.name}.jpg`,more)}
 // ---------- 12/26～12/31 提醒收樹 ----------
 function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;const k='mhd_xtr_'+todayTW();try{if(localStorage.getItem(k))return;localStorage.setItem(k,1)}catch(e){}

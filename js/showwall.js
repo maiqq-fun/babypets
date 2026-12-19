@@ -4,7 +4,7 @@
 const WL={neonY:20,shY:[34.5,47.5],shW:40,wmX:[29,71],wmW:38,wmY2:[30.5,45.5],wmY3:[27,35.5,44],wmNeon:20,cbB:53,cbW:36,frX:[19.5,19.5,80.5,80.5],frY:[27.5,43.5,27.5,43.5],frW:21,bdX:[78.5,88.5],bdY:[27,36,45],bdW:9};   // v2.26：牆上的東西放大約 1.25 倍   // 手機上舞台左右會被裁掉約 7%，兩側的東西往內靠
 const stagePct=(w,a)=>w*(RW/RH)/a;   // 寬 w% 的圖，在舞台上是幾 % 高
 const HON_N=k=>{const m=/^set:(\d+)$/.exec(k);if(m){const S=bbSer(+m[1]);return `集滿「${S?S.n:'盲盒'}」全系列`}return {hid:'抽到過隱藏版',star:'幫毛球找回星寶',xmas:'幫豆豆送完聖誕禮物',lv20:'Lv.20 資深島民',lv40:'Lv.40 傳奇島民',trade:'完成過公仔交換'}[k]||k};
-const HON_IN=k=>{const m=/^set:(\d+)$/.exec(k);if(m)return `<img src="${bbBox(+m[1])}" alt="">`;return {hid:'<img src="assets/fx_star.webp" alt="">',star:'<img src="assets/sb_happy.webp" alt="">',xmas:'<img src="assets/xmas/xm_icon.webp" alt="">',lv20:'20',lv40:'40',trade:'🔄'}[k]||'🏅'};
+const HON_IN=k=>{const m=/^set:(\d+)$/.exec(k);if(m)return `<img src="${bbBox(+m[1])}" alt="">`;return {hid:'<img src="assets/fx/fx_star.webp" alt="">',star:'<img src="assets/story/sb_happy.webp" alt="">',xmas:'<img src="assets/xmas/xm_icon.webp" alt="">',lv20:'20',lv40:'40',trade:'🔄'}[k]||'🏅'};
 function wallItems(st,box,items,cls){items.forEach(o=>{const el=document.createElement('span');el.className='shwit';Object.assign(el.style,{left:o.x+'%',top:o.y+'%',width:o.w+'%',height:o.h+'%',zIndex:o.z||6});el.innerHTML=`<img src="${itemSrc(o.it)}" alt="">`;st.appendChild(el)})}
 function renderWall(st,s,fam){const add=(el,css,fn)=>{Object.assign(el.style,css);if(fn)el.onclick=e=>{e.stopPropagation();fn()};st.appendChild(el);return el};
   const ghost=(txt,x,y,w,h,fn)=>{if(!fam)return;const g=document.createElement('button');g.className='shwghost';g.innerHTML=txt;add(g,{left:x+'%',top:y+'%',width:w+'%',height:h+'%',zIndex:3},fn)};
@@ -42,7 +42,7 @@ function renderWall(st,s,fam){const add=(el,css,fn)=>{Object.assign(el.style,css
     add(el,{left:(fx-WL.frW/2)+'%',top:(cy-h/2)+'%',width:WL.frW+'%',zIndex:4},()=>frameMenu(r))});
   // 🏆 榮譽牆：v2.34 右半邊改成相框，徽章改看下方的「🏆 榮譽牆」按鈕
   const B=[].slice(0,6),bh=stagePct(WL.bdW,WBADGE.a),ho=WBADGE.h;
-  B.forEach((k,i)=>{const el=document.createElement('button');el.className='shbadge';el.innerHTML=`<span class="bin" style="left:${ho[0]}%;top:${ho[1]}%;width:${ho[2]-ho[0]}%;height:${ho[3]-ho[1]}%">${HON_IN(k)}</span><img src="assets/wbadge.webp" alt="">`;
+  B.forEach((k,i)=>{const el=document.createElement('button');el.className='shbadge';el.innerHTML=`<span class="bin" style="left:${ho[0]}%;top:${ho[1]}%;width:${ho[2]-ho[0]}%;height:${ho[3]-ho[1]}%">${HON_IN(k)}</span><img src="assets/ui/wbadge.webp" alt="">`;
     add(el,{left:(WL.bdX[i%2]-WL.bdW/2)+'%',top:(WL.bdY[Math.floor(i/2)]-bh/2)+'%',width:WL.bdW+'%',zIndex:4},()=>honorSheet(s))});
 }
 // v2.34：同一隻毛孩掛在好幾個相框 → 依序放第 1、2、3…張照片（沒有下一張就用最後一張）
