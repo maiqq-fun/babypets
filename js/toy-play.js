@@ -7,6 +7,7 @@ async function pickCoin(d,el){if(!needMe())return;
   const f=coinFloat(d,known?`+${d.amt}`:'…');sfx('bag');dmTick('coinbag');if(known){const rr=f.getBoundingClientRect();flyReward(0,+d.amt,{x:rr.left+rr.width/2,y:rr.top+rr.height/2})}if(known&&d.gold)bigCoin(d);
   // v1.80：只有小島明確說「被別人撿走」才把錢收回；網路慢、逾時就隔幾秒再問一次（後端 v39 會認得自己撿過的）
   let r,err;for(let i=0;i<4;i++){try{r=await call('pickCoin',{playerId:DB.me.id,dropId:d.id},true);err=null;break}catch(e){err=e;if(/慢了一步/.test(e.message))break;await new Promise(z=>setTimeout(z,2500+i*2500))}}
+  if(!err||!/慢了一步/.test(err.message)){const a=known?+d.amt:err?0:+r.amt;tdAdd('coin',a)}
   if(err&&/慢了一步/.test(err.message)){if(known){g.coins=Math.max(0,(g.coins||0)- +d.amt);save();updTix()}f.remove();coinFloat(d,'慢了一步 😆',true);return}
   if(err){if(!known){f.remove();coinFloat(d,'網路不穩，等一下再撿 🙏',true);PICKED.delete(d.id)}return}   // 撿到的錢先幫你收著
   if(!known){g.coins=(g.coins||0)+r.amt;save();updTix();f.remove();coinFloat(d,`+${r.amt}`);if(d.gold)bigCoin(d)}

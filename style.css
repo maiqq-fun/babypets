@@ -171,7 +171,7 @@ details summary{font-size:13px;color:var(--accent-d);cursor:pointer}
 
 .coinpop{position:fixed;right:18px;top:64px;z-index:9600;background:#fff3c4;color:#8a5a00;border:2px solid #f0c44c;border-radius:999px;padding:3px 10px;font-size:14px;animation:cp 1.5s ease-out forwards;pointer-events:none}
 @keyframes cp{0%{opacity:0;transform:translateY(8px)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
-details.earn{margin:-4px 0 12px}details.earn .frow{font-size:13px}
+details.earn{margin:-4px 0 12px}
 .jobcard{background:#fff8e6;border:2px dashed #e0b96a;border-radius:14px;padding:12px 14px;margin:10px 0;line-height:1.75;font-size:14px}.jobcard.rush{background:#ffece4;border-color:#ff8a65}.jobcard b{display:block;font-size:16px;margin-bottom:4px}.jobcard .row2{margin-top:8px}.jobmeta{color:#a07a3a;font-size:12.5px}.jdot{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:#ff6b6b;color:#fff;font-size:11px;font-style:normal;text-align:center;margin-left:4px;padding:0 4px}
 .frow{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px dashed var(--line);font-size:14px;line-height:1.4}
 .shfold{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:none;font:inherit;cursor:pointer;text-align:left}.shfold i{font-style:normal;font-size:12px;font-weight:700;color:#a0764e;display:flex;align-items:center;gap:3px;background:#fff3dc;border:1.5px solid #ecd2a0;border-radius:999px;padding:3px 10px}.shfold i img{width:14px;height:14px;transform:rotate(180deg)}.shfold.off i img{transform:none}.shfb.off{display:none}
@@ -254,7 +254,7 @@ b.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff
 .leftcol{position:absolute;left:12px;top:12px;z-index:2900;display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:62%;pointer-events:none}.leftcol>*{pointer-events:auto}
 .leftcol .visits>div{height:1.5em;line-height:1.5em;white-space:nowrap}.leftcol .visits img{height:1.2em!important;width:auto!important;max-height:1.2em;vertical-align:-.25em!important}
 .leftcol,.petheads{pointer-events:none}.leftcol .visits,.leftcol button,.petheads button{pointer-events:auto}.leftcol .visits{position:relative!important}.leftcol .petheads{position:static!important}.leftcol .visits,.leftcol .petheads{top:auto!important;left:auto!important;max-width:100%}
-.phtog{border:0;border-radius:12px;padding:3px 10px;background:rgba(255,250,238,.92);box-shadow:0 1px 0 rgba(0,0,0,.1);display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--ink)}.phtog img{width:16px;height:16px;transform:rotate(180deg);transition:transform .2s}.petheads.fold .phtog img{transform:none}
+.phtog.fold img{transform:none}
 .ph1{position:relative;border-radius:50%;padding:0;border:2.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.25);background:#fff1dc;overflow:visible}
 .ph1 img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .ph1 i{position:absolute;bottom:-4px;font-style:normal}
@@ -524,7 +524,7 @@ html,body,button,.island,.imap,.logo{touch-action:manipulation}
 
 .imap{overflow:hidden;touch-action:none}
 
-.earn .aft{display:block;font-size:11px;color:#b0a090;text-align:right}
+.rewsh .aft{display:block;font-size:11px;color:#b0a090;text-align:right}
 .dm{border:2px solid #f0dcc0;border-radius:16px;padding:10px 12px;margin:6px 0 12px;background:#fffaf0}
 .dm h4{margin:0 0 6px;display:flex;align-items:center;font-weight:normal;font-size:15px}.dm h4 small{color:var(--soft);font-size:12px}
 .dmi{display:flex;align-items:center;gap:8px;padding:6px 0}.dmi:first-of-type{border-top:0}
@@ -670,7 +670,7 @@ html,body,button,.island,.imap,.logo{touch-action:manipulation}
 .irow2{position:absolute;left:14px;display:flex;align-items:center;z-index:3001}
 .irow2.hidden{display:none}
 .xchave{display:block;margin-top:3px;font-size:11px;font-weight:800;color:#3d9a5b}.xchave.none{color:#c0506e}
-.rankb img{object-fit:contain}.plbtn{font-size:22px;line-height:1}
+.rankb img{object-fit:contain}
 .plgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}.plc{background:#fff;border:1.5px solid #f3e2cf;border-radius:16px;padding:10px 4px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}.plc b{font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#6b4a2e}.plc small{font-size:11px;color:#b08a68}.plc.z{opacity:.5}
 .plav{width:52px;height:52px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 2px 6px rgba(160,110,70,.25);background:#fdf1e4;flex:none}
 .plhs{display:inline-flex;gap:2px;align-items:center;flex:none}.plhs img{width:15px;height:15px;object-fit:contain;filter:grayscale(1) brightness(1.15) opacity(.3)}.plhs img.on{filter:none}.plti{width:26px;height:26px;object-fit:contain;vertical-align:-5px;margin-right:6px}h4 .plti{width:20px;height:20px;vertical-align:-4px}
@@ -989,8 +989,6 @@ img{-webkit-user-drag:none}
 .seg button.on,.tiers button.on{border-color:#f08a5d;background:#fff3ea}.tiers small{font-size:11px;font-weight:500;color:var(--soft)}
 .chk{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin:8px 0;line-height:1.5}.chk input{margin-top:3px}
 /* v1.83 抽卡頁說明 */
-.howto{padding:10px 12px;margin:0 0 12px;font-size:14px;line-height:1.65}
-.howto p{margin:3px 0}.howto b{color:#c9662f}
 /* v1.83 民宿的毛孩也穿衣服（身體和衣服包在一起動） */
 .walker .wbody{position:relative;display:block;height:100%;transform-origin:50% 100%;animation:sbreathe 3.4s ease-in-out infinite;filter:drop-shadow(0 4px 3px rgba(60,35,15,.25));pointer-events:none}
 .walker .wbody>img{display:block;height:100%;width:auto}
@@ -1405,10 +1403,9 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
 @keyframes bfup{0%{transform:translateY(0) scale(.6);opacity:0}20%{opacity:1}100%{transform:translateY(-90%) scale(1);opacity:0}}
 @keyframes bfspl{0%{transform:scale(.5);opacity:0}30%{opacity:1}100%{transform:translateY(-30%) scale(1.1);opacity:0}}
 @keyframes bfout{to{opacity:0;transform:scale(1.1)}}
-#dirtpop{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:10px;background:#fffaf0;border:3px solid #e8b97a;border-radius:20px;padding:8px 14px 8px 8px;box-shadow:0 6px 18px rgba(80,50,20,.3);width:min(330px,88vw);animation:dpin .35s ease-out}
-#dirtpop img{width:72px;height:auto;flex:none}
-#dirtpop b{display:block;color:#6b3f1d;font-size:16px}#dirtpop small{color:#9a7350;font-size:12px}
-#dirtpop .dpgo{display:block;font-style:normal;color:#c27a3a;font-size:12px;font-weight:700;margin-top:2px}
+#dirtpop{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:8px;background:#fffaf0;border:2px solid #e8b97a;border-radius:16px;padding:6px 12px 6px 6px;box-shadow:0 4px 12px rgba(80,50,20,.25);width:min(270px,80vw);animation:dpin .35s ease-out}
+#dirtpop img{width:50px;height:auto;flex:none}
+#dirtpop b{display:block;color:#6b3f1d;font-size:14px}#dirtpop small{color:#9a7350;font-size:11px}
 #dirtpop{cursor:pointer}
 #dirtpop.out{animation:dpout .3s ease-in forwards}
 @keyframes dpin{from{transform:translate(-50%,-30px);opacity:0}}
@@ -1694,7 +1691,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .lvbox .lvt b{color:var(--d-berry)}
 .xpbar{background:var(--t-berry)}.xpbar i{background:var(--c-berry)}
 .dmi{border-top:1px solid var(--c-bg2)}
-.howto{background:var(--t-honey);border:0;border-radius:var(--r-m);color:var(--c-ink)}
 /* 每日簽到 */
 .ci7 div{border:0;background:var(--c-card);box-shadow:var(--sh-1);color:var(--c-soft)}
 .ci7 div small{color:var(--c-soft)}
@@ -1720,7 +1716,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 #sheet .si.pick.on{background:var(--t-apricot,#fff0e8);box-shadow:0 0 0 3px var(--c-apricot,#f4a582),var(--sh-1);transform:translateY(-2px)}
 #sheet .si.pick.on::after{content:'✓';position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:var(--c-apricot,#f4a582);color:#fff;font:700 14px/22px sans-serif;text-align:center}
 #sheet .npcpl{display:flex;flex-direction:column;gap:8px;margin:10px 0}#sheet .npcpr{display:flex;align-items:center;gap:6px}#sheet .npcpr img{width:44px;height:44px;border-radius:12px;background:var(--t-honey,#fff3d6);flex:none}#sheet .npcpr select{flex:1.3;min-width:0}#sheet .npcpr input{flex:1;min-width:0}#sheet .npcpr .act{flex:none;padding:6px 10px}#sheet .npcpr select,#sheet .npcpr input{height:44px;box-sizing:border-box;border:1.5px solid var(--c-line,#e6dcc6);border-radius:14px;background:#fffdf8;font-size:15px;padding:0 10px;margin:0}
-.irows .bar{align-self:flex-start}
+.irows .bar{align-self:center}   /* v9.30 島主：時間條置中、短一點、半透明 */
+.irows .bar{gap:2px;background:linear-gradient(rgba(255,250,241,.62),rgba(248,236,214,.62))!important}.irows .bar button{padding:4px 7px!important;font-size:12px!important;letter-spacing:.02em}
 .irows{pointer-events:none!important}.irows>*{pointer-events:auto}   /* v6.43：天色列是整排透明的框，會擋住船和字牌；空白處讓點擊穿過去 */
 /* v6.50：排行榜分類按鈕改成立體圓鈕（每顆一個顏色，下面一層深色；按下去往下沉） */
 .sheet .rtabs button{background:linear-gradient(var(--t),var(--m))!important;border:0!important;border-radius:999px!important;box-shadow:0 4px 0 var(--e),0 6px 10px rgba(80,55,20,.18)!important;color:#6b4a35!important;font-weight:700!important;padding:9px 14px!important;transform:none!important;transition:transform .08s,box-shadow .08s}
@@ -2009,12 +2006,11 @@ body:has(#admv.on) .modal{z-index:100000}body:has(#admv.on) .cfm{z-index:100001}
 :is(.famtools,.ctools,#mhv .rmenu) .act:not(.ftog){font-size:12px!important;padding:3px 9px 4px 5px!important;min-height:0!important;line-height:1.25!important}
 :is(.famtools,.ctools,#mhv .rmenu) .act:not(.ftog)>:is(.ii.ic,.mic,img):first-child{width:19px!important;height:19px!important}
 :is(.famtools,.ctools,#mhv .rmenu) .act small{font-size:10px!important}
-:is(.famtools,.ctools,#mhv .rmenu) .ftog{padding:2px 8px!important;font-size:11px!important}
-:is(.famtools,.ctools,#mhv .rmenu) .ftog img{width:13px!important;height:13px!important}
-.ph1{width:26px!important;height:26px!important;border-width:2px!important}
+:is(.famtools,.ctools,#mhv .rmenu,#mhv .lcol,.leftcol) .ftog{padding:2px 8px!important;font-size:11px!important}
+:is(.famtools,.ctools,#mhv .rmenu,#mhv .lcol,.leftcol) .ftog img{width:13px!important;height:13px!important}
+.ph1{width:23px!important;height:23px!important;border-width:2px!important}
 .ph1 i{font-size:10px;right:-5px}
 .visits{font-size:11px!important;padding:2px 18px 2px 8px!important}
-.phtog{transform:scale(.85);transform-origin:left top}
 /* v8.54 家裡／豪宅／店裡上排（小島鈕、名字、相機）縮小（島主 12/17） */
 #homewrap .top.hbar,.centerv .chead,#mhv .mtop{height:50px!important;min-height:50px!important}
 #homewrap .top.hbar>.pill:not(.housename),.centerv .chead>.pill,#mhv .mtop>.pill{height:32px!important;padding:3px 10px!important;font-size:13px!important}
@@ -2065,3 +2061,22 @@ body:has(#admv.on) .modal{z-index:100000}body:has(#admv.on) .cfm{z-index:100001}
 #island:has(#isle5v.pal) #isHome{display:none}
 /* v9.29 閒置省電：1 分鐘沒碰畫面，小島、公園的裝飾動畫先停（js/core.js IDLE） */
 body.idle #isle5v *,body.idle #wx,body.idle #wx *,body.idle #pkv *,body.idle #pksnow,body.idle #pksnow *{animation-play-state:paused!important}
+/* v9.30 個人頁：簽到｜菜叔蔬果任務｜玩個毛挑戰 三格、今天的紀錄 */
+.mday{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 0}
+.mday button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px 8px;font-size:13px;line-height:1.25;background:var(--c-card,#fff);border:1.5px solid var(--c-line);border-radius:var(--r-s,10px);color:var(--c-ink);font-weight:700}
+.mday button>img:first-child{width:30px;height:30px;object-fit:contain}
+.mday .mok{position:absolute;top:5px;right:6px;width:20px;height:20px}
+.mday button.ok span{color:var(--soft)}
+.tdrec{display:flex;justify-content:space-around;gap:6px;background:var(--c-card,#fff);box-shadow:var(--sh-1);border-radius:var(--r-m,16px);padding:10px 8px;margin:0 0 10px;font-size:13px;color:var(--soft)}
+.tdrec span{display:flex;align-items:center;gap:4px;white-space:nowrap}.tdrec img{width:22px;height:22px;object-fit:contain}.tdrec b{color:var(--c-ink,#5a4030);font-size:16px}
+
+/* v9.30 升級與獎勵、看毛孩感情總表 */
+.rewc{display:flex;flex-direction:column;gap:8px;margin:4px 0 12px}
+.rewc .rw{display:flex;gap:10px;align-items:flex-start;background:var(--t-honey);border-radius:var(--r-m);padding:10px 12px}
+.rewc .rw>img{width:40px;height:40px;object-fit:contain;flex:none}
+.rewc b{color:#c9662f;font-size:15px}.rewc p{margin:2px 0 0;font-size:13px;line-height:1.55;color:var(--c-ink)}
+.rewsh .frow{font-size:13px}
+.rwpk>div{display:grid;grid-template-columns:1fr 90px 38px;align-items:center;gap:6px;font-size:13px;padding:4px 0}
+.rwpk i{display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,#ffc0a8,#e88b6c);justify-self:start}
+.rwpk em{font-style:normal;text-align:right;font-weight:700;color:#c9662f}
+.plall{float:right;font-size:12px;padding:3px 9px;margin:-2px 0 0;border-radius:999px;font-weight:600}

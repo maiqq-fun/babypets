@@ -97,19 +97,28 @@ Object.assign(ITEMS,{
 });
 // ================= 🎟️ 抽卡與等級 =================
 // v9.23：抽卡和「我的設定」合成一顆按鈕（#me）；上面不用滑就看得到：今日任務、等級、金幣、抽卡券
+// v9.30：升級與獎勵說明（從個人頁搬到島民中心右側）
+function rewSheet(){
+  openModal(`<div class="rewsh"><h3 style="text-align:center">升級與獎勵</h3>
+  <div class="rewc"><div class="rw"><img src="assets/icon/up.webp?v=622" alt=""><div><b>怎麼升級</b><p>在島上做任何事都會加愛心，集滿就升一級，送 1 張抽卡券和 🪙${LV_BONUS}</p></div></div>
+    <div class="rw"><img src="assets/icon/coin.webp?v=622" alt=""><div><b>怎麼賺錢</b><p>照顧毛孩、去別人家串門子、跟旅客聊天、做每日任務都會給金幣；路上的錢袋要快點撿！等級到了還可以蓋民宿、種菜賺更多</p></div></div></div>
+  <div class="sec"><h4>每件事的獎勵</h4><div class="frow"><span>每日簽到</span><span>見簽到卡・連續 7 天送抽卡券</span></div>${Object.values(REW).map(e=>`<div class="frow"><span>${e.n}</span><span>${e.x?`+${e.x} 💗`:''}${e.c?` +${e.c} 🪙`:''}${e.cap?`・前 ${e.cap} 次`:''}${e.cap&&e.after&&(e.after.x||e.after.c)?`<small class="aft">之後 ${e.after.x?`+${e.after.x} 💗`:''}${e.after.c?` +${e.after.c} 🪙`:''}</small>`:e.cap?'<small class="aft">之後沒有</small>':''}</span></div>`).join('')}</div>
+  <div class="sec"><h4>卡包裡有什麼</h4><div class="rwpk">${[['零食包（隨機 3 個）',35],['玩具',23],['金幣 🪙100～2000',15],['房間（不會重複）',12],['配件',10]].map(([t,n])=>`<div><span>${t}</span><i style="width:${n*2.6}%"></i><em>${n}%</em></div>`).join('')}</div></div>
+  <div class="row2" style="margin-top:12px"><button data-close>關閉</button></div></div>`)}
 function missionsSheet(){
   if(!DB.me)return onboarding();
   const h=myHouse(),own=h?owned(h.id):new Set(),g=DB.game,xp=g.xp||0,lv=g.lv||1,isMH=!!(h&&window.MH&&MH.on(h));
   openModal(`<h3>👤 ${esc(DB.me.nick)}</h3><p class="lead" style="margin-bottom:8px">${h?`你是「${esc(h.name)}」的家人`:'你還沒有家，正在島上逛逛'}</p>
   ${dmHTML()}
+  ${tdHTML()}
   <div class="mystat">
     <div class="mt lv"><small>等級</small><b>Lv.${lv}</b><div class="xpbar"><i style="width:${Math.min(100,xp/xpNeed(lv)*100)}%"></i></div><em>${xp} / ${xpNeed(lv)} 💗</em></div>
     <div class="mt coin"><small>金幣</small><b>🪙 ${g.coins||0}</b><button id="toshop">去商店</button></div>
     <div class="mt tix"><small>抽卡券</small><b>${g.tickets} 張</b><button id="draw" ${g.tickets&&h?'':'disabled'}>開卡包</button></div>
   </div>
   ${h?'':'<div class="hint" style="text-align:center;margin:-4px 0 10px">有家之後才能開卡包，券會先幫你存著</div>'}
-  <div class="row2"><button id="mci">${((g.ci||{}).last)===todayTW()?'📅 簽到 ✅':'📅 每日簽到'}</button>${h?`<button id="mhome">🏠 回我家</button>`:`<button id="mbuild">🏠 蓋我的家</button>`}</div>
-  ${h?'':'<div class="row2"><button id="mjoin">🔑 加入家人的家</button></div>'}
+  <div class="mday">${[['mci','calendar','簽到',((g.ci||{}).last)===todayTW()],['mveg','vegsell','菜叔蔬果任務',!!vqGet().done],['marc','claw','玩個毛挑戰',!!acGet().done]].map(([id,ic,t,ok])=>`<button id="${id}" class="noic${ok?' ok':''}"><img src="assets/icon/${ic}.webp?v=622" alt=""><span>${t}</span>${ok?'<img class="mok" src="assets/icon/check.webp?v=622" alt="">':''}</button>`).join('')}</div>
+  ${h?'':'<div class="row2"><button id="mbuild">🏠 蓋我的家</button><button id="mjoin">🔑 加入家人的家</button></div>'}
   ${adminPw()?'<div class="row2"><button id="madmin">👑 島主後台'+(DB.amail?' <b class="mbadge">📮 '+DB.amail+'</b>':'')+'</button></div>':''}
   <div class="sec"><h4>⚙️ 設定</h4>
     ${fld('mn','暱稱',`<input id="mn" maxlength="12" value="${esc(DB.me.nick)}">`)}
@@ -120,14 +129,7 @@ function missionsSheet(){
     ${ONLINE&&h?`<div class="codebox"><div><small>我的家庭鑰匙碼（6 碼，新家人加入、舊家人回家時用）</small><b>${esc(h.key||'同步後就會出現')}</b></div><span class="cbtns"><button id="mkey">複製</button> <button id="mkeye">✏️ 改</button></span></div>`:''}
     ${ONLINE?'<p class="lead" style="font-size:12px;text-align:center;margin:4px 0">兩組都可以隨時改，忘記的話問島主</p><div class="row2" style="margin-top:4px"><button id="mrec">🔑 登入其他帳號</button></div>':''}
     <p class="lead" style="font-size:11px;opacity:.6;margin:8px 0 0">App 版本 ${typeof APP_VER!=='undefined'?APP_VER:''}</p></div>
-  <div class="howto"><p>💗 <b>怎麼升級</b>：在島上做任何事都會加愛心，集滿就升一級，送 1 張抽卡券＋🪙${LV_BONUS}</p>
-    <p>🪙 <b>怎麼賺錢</b>：照顧毛孩、去別人家串門子、跟旅客聊天、做每日任務都會給金幣；路上的錢袋要快點撿！等級到了還可以蓋民宿、種菜賺更多</p>
-    <p>🎴 <b>卡包裡有</b>：零食、玩具、金幣、房間、配件</p></div>
-  <details class="earn"><summary>看詳細獎勵</summary><div class="frow"><span>每日簽到</span><span>見簽到卡・連續 7 天送抽卡券</span></div>${Object.values(REW).map(e=>`<div class="frow"><span>${e.n}</span><span>${e.x?`+${e.x} 💗`:''}${e.c?` +${e.c} 🪙`:''}${e.cap?`・前 ${e.cap} 次`:''}${e.cap&&e.after&&(e.after.x||e.after.c)?`<small class="aft">之後 ${e.after.x?`+${e.after.x} 💗`:''}${e.after.c?` +${e.after.c} 🪙`:''}</small>`:e.cap?'<small class="aft">之後沒有</small>':''}</span></div>`).join('')}</details>
-  <div class="sec"><h4>🎴 卡包裡有什麼</h4>
-    <div class="frow"><span>🍤 零食包（隨機 3 個）</span><span>35%</span></div><div class="frow"><span>🧸 玩具</span><span>23%</span></div><div class="frow"><span>💰 金幣（🪙100～2000）</span><span>15%</span></div>
-    <div class="frow"><span>🏠 房間（不會重複）</span><span>12%</span></div><div class="frow"><span>👗 配件</span><span>10%</span></div>
-    </div>
+  ${DB.me?plMineHTML():''}
   ${h&&isMH?`<div class="sec"><h4>🏰 ${esc(h.name)}・豪宅</h4><details class="earn"><summary>🏠 房間收藏（${CARDS.filter(c=>c.r!=='H'&&own.has(c.id)).length} / ${CARDS.filter(c=>c.r!=='H'&&!c.off).length}）・換回一般房子可使用</summary>`:''}
   ${h?`<div class="sec"${isMH?' style="margin:0;border:0;padding:0;background:none;box-shadow:none"':''}>${isMH?'':`<h4>🏠 ${esc(h.name)}・房間收藏<span>${CARDS.filter(c=>c.r!=='H'&&own.has(c.id)).length} / ${CARDS.filter(c=>c.r!=='H'&&!c.off).length}</span></h4>`}
   <div class="coll">${ROOMS.map(([k,n])=>`<div class="mini" style="--rc:#d8c8b4" title="${n}（初始）"><div class="art"><img src="${roomImg(k)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></div><em>初始</em></div>`).join('')}
@@ -135,7 +137,6 @@ function missionsSheet(){
   <div class="hint">外框：<span style="color:${RAR.N.color}">■ 普通</span>　<span style="color:${RAR.R.color}">■ 稀有</span>　<span style="color:${RAR.SSR.color}">■ 超稀有</span>${CARDS.some(c=>c.r==='H'&&own.has(c.id))?`　<span style="color:${RAR.H.color}">■ 限定款</span>`:''}・${isMH?'豪宅不能用這些房間，換回一般房子就能在「⚙️ 家」換':'在「⚙️ 家」可以換房間'}</div></div>
   ${isMH?`</details>${isFamily(h.id)?'<div class="row2" style="margin-top:8px"><button id="mhdown">🏠 變回一般房子</button></div><div class="hint">豪宅限定的家具將無法使用，且下次要升級成豪宅要重新付費</div>':''}</div>`:''}
 `:''}
-  ${DB.me?plMineHTML():''}
   <div class="row2" style="margin-top:14px"><button data-close>關閉</button></div>`);
   $('#draw').onclick=()=>{closeModal();openPack()};
   $('#toshop').onclick=()=>shopSheet();if($('#mhdown'))$('#mhdown').onclick=()=>MH.downSheet();
@@ -144,7 +145,7 @@ function missionsSheet(){
   $('#minv').onclick=async()=>{const u=inviteUrl();try{await navigator.clipboard.writeText(u);toast('邀請連結已複製，貼到 LINE 給朋友吧 🔗')}catch(e){toast(u)}};
   $('#msave').onclick=async()=>{const n=$('#mn').value.trim();if(!n)return toast('暱稱不能空白');
     try{await call('savePlayer',{player:{id:DB.me.id,nick:n,game:DB.game}})}catch(e){toast(e.message);return}DB.me.nick=n;save();closeModal();toast('暱稱改好了')};
-  if($('#mhome'))$('#mhome').onclick=()=>{closeModal();openHome(h.id)};
+  $('#mveg').onclick=()=>vegSheet('quest');$('#marc').onclick=acSheet;
   if($('#mbuild'))$('#mbuild').onclick=()=>{closeModal();autoHome()};
   if($('#mjoin'))$('#mjoin').onclick=()=>ONLINE?keyJoinFlow():joinFlow();
 }
