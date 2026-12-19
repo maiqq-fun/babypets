@@ -6,7 +6,7 @@ function ciState(){const g=DB.game,c=g.ci||{n:0,last:''},d=todayTW(),y=twDay(Dat
 function checkinSheet(){if(!DB.me)return;const st=ciState(),shown=st.signed?st.n:(st.next===1?0:st.n);
   const ic=r=>r.tk?'<img src="assets/ui/gift_box.webp" alt="" onerror="this.replaceWith(\'🎁\')">':r.treats?'<img src="assets/item/cookie.webp" alt="" onerror="this.replaceWith(\'🍪\')">':r.x?'<img src="assets/icon/xp.webp?v=622" alt="" onerror="this.replaceWith(\'💗\')">':'<img src="assets/icon/coin.webp?v=622" alt="" onerror="this.replaceWith(\'🪙\')">';
   openModal(`<h3>📅 每日簽到</h3><p class="lead">${st.signed?`今天簽好了！已連續 ${st.n} 天`:`今天是連續第 ${st.next} 天`}・中斷一天就從第 1 天重來</p>
-    <div class="ci7">${CI.map((r,i)=>{const day=i+1,done=day<=shown,today=!st.signed&&day===st.next;return `<div class="${done?'done':''} ${today?'today':''} ${day===7?'big':''}"><b>第 ${day} 天</b><span class="rw">${ic(r)}</span><small>${r.t}</small></div>`}).join('')}</div>
+    <div class="ci7">${CI.map((r,i)=>{const day=i+1,done=day<=shown,today=!st.signed&&day===st.next;return `<div class="${done?'done':''} ${today?'today':''} ${day===7?'big':''}"><b>第 ${day} 天</b><span class="rw">${ic(r)}</span><span class="amt">${r.c}<i>金幣</i></span><span class="bon noic">${(r.t.split('＋')[1]||'')?'＋'+r.t.split('＋')[1]:''}</span></div>`}).join('')}</div>
     <div class="row2">${st.signed?'<button data-close class="primary">明天再來 👋</button>':'<button class="primary" id="cigo">今天簽到</button>'}</div>`);
   if($('#cigo'))$('#cigo').onclick=()=>{const g=DB.game,d=todayTW(),s2=ciState();if(s2.signed)return;const day=s2.next,r=CI[day-1];
     g.ci={n:day,last:d};const got=[];

@@ -499,7 +499,7 @@ html,body,button,.island,.imap,.logo{touch-action:manipulation}
 .say::before{content:'';position:absolute;left:50%;top:calc(100% - 2px);transform:translateX(-50%);border:6px solid transparent;border-top-color:#fffaf0;z-index:1}
 .say.out{opacity:0;transition:opacity .4s}
 @keyframes sayin{from{transform:translateX(-50%) scale(.4);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
-.wx{position:absolute;inset:0;pointer-events:none;z-index:2500;overflow:hidden}
+.wx{position:absolute;inset:0;pointer-events:none;z-index:2600;overflow:hidden}
 .wx.rain{background:linear-gradient(rgba(60,80,110,.18),rgba(60,80,110,.08))}
 .wx.rain i{position:absolute;top:-10%;width:1.5px;height:18px;background:linear-gradient(rgba(255,255,255,0),rgba(220,235,255,.75));transform:rotate(12deg);animation:rainf linear infinite}
 @keyframes rainf{to{transform:translate(-90px,115vh) rotate(12deg)}}
@@ -2049,3 +2049,14 @@ body:has(#admv.on) .modal{z-index:100000}body:has(#admv.on) .cfm{z-index:100001}
 .bbcat .bbc.h{box-shadow:inset 0 0 0 2px #f5c542,var(--sh-1)}
 .bbcat .bbc.h em{color:#c99a10;font-weight:700}
 .bbcat .bbc.x{opacity:.55}
+
+/* v9.25 每日簽到 7 格：每格同樣的格式（天數／圖／金額／加送），上下對齊 */
+.ci7 div{justify-content:flex-start;gap:4px;min-height:0;padding:7px 1px 8px}
+.ci7 div b{font-size:10.5px;white-space:nowrap;letter-spacing:0}
+.ci7 div .rw{height:26px;display:flex;align-items:center;justify-content:center}
+.ci7 div .rw img{width:26px;height:26px}
+.ci7 .amt{font-size:14px;font-weight:800;line-height:1.05;color:var(--c-ink,#5a4030);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ci7 .amt i{display:block;font-style:normal;font-size:10px;font-weight:400;color:var(--c-soft)}
+.ci7 .bon{font-size:10px;line-height:1.2;min-height:12px;white-space:nowrap;color:var(--d-berry,#c0587a);font-weight:700;letter-spacing:-.3px}
+/* v9.25 新小島也看得到雪（.wx 蓋在新小島上面、按鈕下面）；島主佈置小島開清單時先不下 */
+#island:has(#isle5v.pal) .wx{display:none}
