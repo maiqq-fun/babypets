@@ -2,7 +2,8 @@
 // 舊公園畫面裡島主才有「新公園」鈕 → 用到才載入這個檔（js/park-map.js pk2Open）。
 // 底圖 assets/park2/map.webp（高清 2320×2710，座標照 1160×1355 算），物件座標＝底圖像素：x＝底部中間、y＝底部、w＝寬。
 // 佈置存在這支手機（localStorage mhd_pk2）；「複製位置」把目前位置複製起來，貼給 Claude 就能改成預設。
-// 素材：tools/park2/prep.py 從 PARK_ASSETS 切；貓位 tools/park2/info.json tower_seats（還沒放貓）。
+// 素材：tools/park2/prep.py 從 PARK_ASSETS 切；幸運草大圖 tools/park2/bake_clover.py；狗能跑的草地、魚能游的水 tools/park2/grid.py（GRID／WATER）。
+// 測試毛孩：島主選自己家的毛孩放進來（localStorage mhd_pk2p）；貓上貓跳台（SEATS）、其他在草地走；點玩具：球滾、飛盤飛、骨頭繩結，最近的狗會跑過去。
 (function(){
 const W=1160,H=1355,A='assets/park2/',KEY='mhd_pk2';
 // 素材表：名字、圖、預設寬
@@ -15,16 +16,21 @@ const P={
   fly_butterfly:{n:'蝴蝶（會飛）',w:40,fly:1},fly_dragonfly:{n:'蜻蜓（會飛）',w:45,fly:1},fly_ladybug:{n:'瓢蟲（會飛）',w:32,fly:1},
   beetle:{n:'鍬形蟲',w:20},ladybug:{n:'瓢蟲',w:16},koi:{n:'錦鯉',w:28,swim:1},koi2:{n:'白錦鯉',w:26,swim:1},
   bottle:{n:'寶特瓶',w:16},can:{n:'鋁罐',w:18},paper:{n:'紙團',w:18},peel:{n:'香蕉皮',w:22},
+  clover_tl:{n:'幸運草（左上大片）',w:206,flat:1},clover_tr:{n:'幸運草（右上大片）',w:436,flat:1},
   patch0:{n:'草堆 1',w:60},patch1:{n:'草堆 2',w:50},patch2:{n:'草堆 3',w:50},three:{n:'三葉草',w:14},four:{n:'四葉草',w:14},
   z6_67:{n:'網球',w:22,it:1},z6_69:{n:'紅色飛盤',w:34,it:1},z6_70:{n:'繩結',w:40,it:1},z6_71:{n:'骨頭',w:38,it:1}
 };
 // 預設位置（照島主 12/19 示意圖）
 // 預設位置：[名字, x, y, 寬, 翻面]（12/19 島主擺好、按「複製位置」給的）
-const DEF1=[['office',270,396,314],['sign',447,333,44],['lost',310,401,52],['lamp',689,397,26],['lamp',207,551,26],['lamp',463,540,26],['lamp',697,540,26],['lamp',463,676,26],['lamp',700,676,26],['fountain',578,612,150],['bench',322,557,135],['bench',831,564,109],['cart',544,480,136],['veg',655,470,62],['recycle',928,666,44],['trash',973,668,48],['tower',233,996,410],['apple',810,165,100],['orange',930,218,95],['mush',293,144,23],['mush',266,151,25],['stump',247,1210,75],['z6_67',286,1078,22],['tree1',965,134,110],['tree1',128,458,110,1],['tree0',713,1289,110],['tree0',1038,1060,110],['tree1',974,1183,110],['apple',857,1254,133],['z6_69',148,1102,34],['fly_butterfly',95,640,40,1],['fly_butterfly',1085,560,34],['fly_dragonfly',964,349,37,1],['fly_dragonfly',520,250,35],['fly_ladybug',700,880,32,1],['beetle',164,244,10],['ladybug',795,95,16],['koi',934,384,28],['koi2',1000,396,26],['bottle',640,800,16],['can',880,1010,18],['paper',470,1180,18],['peel',451,855,22],['koi',886,379,24],['koi',1066,415,28],['koi2',978,416,24],['koi2',554,229,20],['fly_butterfly',255,462,30],['fly_butterfly',600,590,30,1],['fly_butterfly',60,470,36],['fly_butterfly',1110,850,40,1],['fly_butterfly',120,1240,40],['fly_butterfly',980,1290,32,1],['fly_butterfly',870,150,30],['patch2',103,180,31],['patch0',104,196,37],['patch1',131,177,28],['three',119,176,14],['four',129,190,14],['patch0',92,155,37],['patch1',116,148,28],['patch1',143,153,28,1],['patch2',154,177,31],['four',120,161,14],['patch0',84,195,37],['patch2',54,208,31],['patch2',67,223,31],['patch0',88,214,37],['patch0',86,235,37],['patch1',111,214,28,1],['patch2',138,209,31],['patch2',165,208,31],['patch0',149,190,37],['patch0',143,123,37],['patch1',168,160,28],['mush',270,122,21],['mush',304,156,14],['patch1',176,183,28],['patch0',199,150,37,1],['patch2',200,178,31],['patch2',229,160,31],['patch0',197,197,37,1],['patch1',225,193,28,1],['patch2',197,220,31],['mush',284,172,19],['mush',297,115,23],['mush',314,129,14],['mush',323,152,21],['mush',323,111,14],['ladybug',802,222,11],['fly_ladybug',856,207,22,1],['mush',340,96,10],['mush',335,122,10]];
-// 第 4 版（12/19 島主：右上水果樹那邊地上都是幸運草；照草地算位置，避開樹叢、石頭、步道、水）
-const DEF4=[['patch0',747,74,34],['patch0',837,87,38,1],['patch0',946,85,40,1],['patch2',763,103,32],['patch2',788,99,30],['patch1',813,103,25],['patch2',829,100,33,1],['patch2',850,102,33],['patch0',937,99,38,1],['patch1',951,98,26],['patch1',978,100,25,1],['patch2',752,114,29,1],['patch1',773,112,29,1],['patch0',803,113,39],['patch2',824,116,33,1],['patch2',846,117,31,1],['patch1',863,111,30],['patch0',946,115,34,1],['patch0',964,115,36],['patch2',764,125,30],['patch2',790,131,29],['patch1',807,129,26],['patch2',825,131,30],['patch1',847,130,29,1],['patch0',869,127,38],['patch2',896,127,29],['patch0',912,131,40],['patch2',933,126,31,1],['patch1',951,125,28,1],['patch2',741,141,28],['patch2',753,142,34,1],['patch2',775,142,30,1],['patch1',800,142,30],['patch0',817,140,34,1],['patch2',843,145,29],['patch2',866,142,30,1],['patch0',886,140,34],['patch2',909,139,33],['patch0',926,145,40],['patch0',941,141,36],['patch1',971,141,29],['patch0',743,157,40],['patch1',764,154,29],['patch1',791,153,30],['patch0',812,156,38,1],['patch0',828,155,40,1],['patch0',853,157,40],['patch1',868,156,29],['patch0',897,157,39,1],['patch1',917,157,29],['patch2',938,155,29],['patch0',953,156,37],['patch0',973,158,37,1],['patch0',741,173,35],['patch1',760,170,28,1],['patch2',778,167,30,1],['patch1',802,170,30,1],['patch2',820,171,30],['patch0',837,167,34,1],['patch0',861,167,36],['patch2',884,173,34],['patch2',905,168,32],['patch1',925,167,25],['patch0',943,170,36],['patch1',972,167,25],['patch1',986,167,31,1],['patch2',744,183,30],['patch1',765,183,29],['patch0',804,183,34,1],['patch0',833,185,38],['patch2',853,181,34],['patch2',877,184,34],['patch2',896,183,29],['patch2',914,182,33],['patch0',936,183,40,1],['patch2',952,186,30],['patch2',972,181,34,1],['patch1',1001,186,29,1],['patch1',1018,181,26,1],['patch0',1103,182,36,1],['patch1',1121,181,28,1],['patch2',1144,185,29,1],['patch1',753,196,29,1],['patch2',818,195,32],['patch2',838,200,34],['patch1',863,201,30],['patch2',880,197,32],['patch2',899,201,32],['patch2',928,196,34],['patch2',941,201,32],['patch2',972,200,29,1],['patch2',983,196,30],['patch1',1010,201,29,1],['patch0',1116,201,39],['patch2',1138,195,32,1],['patch1',832,215,25],['patch0',856,211,38],['patch2',870,209,29,1],['patch2',898,214,30],['patch1',911,209,25],['patch2',940,209,29],['patch2',955,214,30],['patch0',979,215,38,1],['patch0',994,212,36],['patch2',1099,210,32,1],['patch2',1124,210,34],['patch2',1144,209,30,1],['patch1',841,226,25],['patch1',857,225,31,1],['patch0',881,228,39,1],['patch1',904,223,28],['patch1',929,223,28],['patch0',941,225,34],['patch0',966,228,35],['patch1',989,227,26],['patch2',1010,223,31],['patch0',1049,228,34],['patch1',870,239,29],['patch2',889,238,29,1],['patch1',1057,238,29,1],['four',932,227,14],['four',976,162,14],['four',920,161,14],['four',835,219,14]];
-const DEF=[[DEF1,1],[DEF4,4]].flatMap(([L,v])=>L.map(([k,x,y,w,f])=>({k,x,y,w:w||P[k].w,v,...(f?{f:1}:{})})));
-const DV=4;  // 預設位置的版本：島主手機存的是舊版時，新加的東西自動補進去
+const DEF1=[['office',270,396,314],['sign',447,333,44],['lost',310,401,52],['lamp',689,397,26],['lamp',207,551,26],['lamp',463,540,26],['lamp',697,540,26],['lamp',463,676,26],['lamp',700,676,26],['fountain',578,612,150],['bench',322,557,135],['bench',831,564,109],['cart',544,480,136],['veg',655,470,62],['recycle',928,666,44],['trash',973,668,48],['tower',233,996,410],['apple',810,165,100],['orange',930,218,95],['mush',293,144,23],['mush',266,151,25],['stump',247,1210,75],['z6_67',286,1078,22],['tree1',965,134,110],['tree1',128,458,110,1],['tree0',713,1289,110],['tree0',1038,1060,110],['tree1',974,1183,110],['apple',857,1254,133],['z6_69',148,1102,34],['fly_butterfly',95,640,40,1],['fly_butterfly',1085,560,34],['fly_dragonfly',964,349,37,1],['fly_dragonfly',520,250,35],['fly_ladybug',700,880,32,1],['beetle',164,244,10],['ladybug',795,95,16],['koi',934,384,28],['koi2',1000,396,26],['bottle',640,800,16],['can',880,1010,18],['paper',470,1180,18],['peel',451,855,22],['koi',886,379,24],['koi',1066,415,28],['koi2',978,416,24],['koi2',554,229,20],['fly_butterfly',255,462,30],['fly_butterfly',600,590,30,1],['fly_butterfly',60,470,36],['fly_butterfly',1110,850,40,1],['fly_butterfly',120,1240,40],['fly_butterfly',980,1290,32,1],['fly_butterfly',870,150,30],['mush',270,122,21],['mush',304,156,14],['mush',284,172,19],['mush',297,115,23],['mush',314,129,14],['mush',323,152,21],['mush',323,111,14],['ladybug',802,222,11],['fly_ladybug',856,207,22,1],['mush',340,96,10],['mush',335,122,10]];
+// 第 5 版（12/19 島主：幸運草位置可以 → 合成兩張大圖當地面，tools/park2/bake_clover.py；之後點了換頁面玩）
+const DEF5=[['clover_tl',142,235,206],['clover_tr',941,239,436]];
+const DEF=[[DEF1,1],[DEF5,5]].flatMap(([L,v])=>L.map(([k,x,y,w,f])=>({k,x,y,w:w||P[k].w,v,...(f?{f:1}:{})})));
+const DV=5;  // 預設位置的版本：島主手機存的是舊版時，新加的東西自動補進去
+const DROP={5:k=>/^(patch|three|four)/.test(k)};  // 那一版拿掉的東西（第 5 版：一叢一叢的幸運草換成大圖）
+const GRID={"G":16,"cols":73,"g":["0","0000000000000000002","0000000000000000028","0000000000000000002","0e00000300000000000","0480100000000000000","00201f0000003f87000","003c3f0000003f86000","00fe3f0000003ffe000","00fffe0000007fff000","007ffc0000007fff802","00fffc00000067ffe1e","01e3fc00000001ffc0e","0181fe00000001ffc08","00008000000000e0000","0000002000000000000","0","00087f0000000000000","0008ffc000000000000","0010fff800000000000","0031fff800000000000","0021fff804000000000","0083fff004000000000","000ffff000800000000","061ffff8081c2000000","083ffffc1c184000000","007ffffe1c784000000","01ffffff1ff86000000","00ffe07e1ffc0000000","007e00001ff00000000","0078000030000000000","00601f800000fc00000","0040fff00000ffc0000","0083fff800007fe0000","0087fff000003fe0000","0007fff000003fe0000","0007fff000001ff0400","0003fff000001ffff00","0001ff3000003ffff06","0000701800007ffff86","0000006000003ffff84","0000000000000ffff00","00000003c00e00ffc00","0003c00fffff0000000","0007ffffffffc000000","000ffffffffffc000c0","003ffffffffffffe040","007fffffffffffff830","007fffffffffffffe10","007ffffffffffffff00","0c7ffffffffffffff80","087ffffffffffffff80","00fffffffffffffffc0","00fffffffffffffffe0","01fffffffffffffffe0","03fffffffffffffffe0","03ffffffffffffffff0","07ffffffffffffffff0","07ffffffffffffffff0","07ffffffffffffffff0","07ffffffffffffffff0","03ffffffffffffffff0","03ffffffffffffffff0","03fffffffffffffffe0","01fffffffffffffffe0","00fffffffffffffffe0","007ffffffffffffffc0","003ffffffffffffffc0","087ffffffffffffff80","0d3ffffffffffffff80","003ffffffffffffff00","007fffffffffffffe00","003fffffffffffffe00","001fffffffffffffc00","001fffffffffffff818","0001fffffffffffe000","0000fffffffffffc000","00007fffffffffe0000","00001fffffffff80000","000003fffffff000000","0000007ffffe0000000","0","0000000000000020000","00000e0000003c2000a","0"]},WATER=[[640,50],[650,50],[640,60],[630,70],[640,70],[620,80],[630,80],[640,80],[620,90],[630,90],[640,90],[590,140],[600,140],[610,140],[580,150],[590,150],[600,150],[610,150],[580,160],[590,160],[600,160],[610,160],[580,170],[590,170],[600,170],[610,170],[540,210],[530,220],[520,230],[930,330],[940,330],[950,330],[960,330],[970,330],[880,340],[890,340],[900,340],[910,340],[920,340],[930,340],[940,340],[950,340],[960,340],[970,340],[870,350],[880,350],[890,350],[900,350],[910,350],[920,350],[930,350],[940,350],[950,350],[960,350],[970,350],[980,350],[720,360],[860,360],[870,360],[880,360],[890,360],[900,360],[910,360],[920,360],[930,360],[940,360],[950,360],[960,360],[970,360],[980,360],[990,360],[1000,360],[1010,360],[860,370],[870,370],[900,370],[910,370],[920,370],[930,370],[940,370],[950,370],[960,370],[970,370],[980,370],[990,370],[1000,370],[1010,370],[1020,370],[850,380],[860,380],[920,380],[930,380],[940,380],[950,380],[960,380],[970,380],[980,380],[990,380],[1000,380],[1010,380],[1020,380],[1030,380],[1040,380],[1050,380],[1060,380],[1070,380],[1080,380],[1090,380],[930,390],[940,390],[950,390],[960,390],[970,390],[980,390],[990,390],[1000,390],[1010,390],[1020,390],[1030,390],[1040,390],[1050,390],[1060,390],[1070,390],[1080,390],[1090,390],[940,400],[950,400],[960,400],[970,400],[980,400],[990,400],[1000,400],[1010,400],[1020,400],[1030,400],[1040,400],[1050,400],[1060,400],[1070,400],[1080,400],[1090,400],[950,410],[960,410],[970,410],[980,410],[990,410],[1000,410],[1010,410],[1020,410],[1030,410],[1040,410],[1050,410],[1060,410],[1070,410],[1080,410],[950,420],[960,420],[990,420],[1000,420],[1010,420],[1020,420],[1030,420],[1040,420],[1050,420],[1060,420],[1070,420],[940,430],[950,430],[1000,430],[1010,430],[1040,430],[1050,430],[1060,430],[1050,440],[1050,450],[1050,470]];
+// 貓跳台九個貓位：[中心 x, 底 y, 寬]（佔貓跳台圖的比例；tools/park2/info.json tower_seats），第 2、6 個是睡覺位
+const SEATS=[[0.2895,0.3497,0.0805],[0.6201,0.294,0.1186],[0.1271,0.5331,0.0855],[0.4548,0.5,0.0975],[0.7415,0.5009,0.084],[0.435,0.7051,0.1017],[0.8722,0.7439,0.0953],[0.2549,0.9036,0.1172],[0.6617,0.7892,0.0777]],SEAT_SLEEP=[1,5];
 const CSS=`#pk2{position:fixed;inset:0;z-index:9000;background:#9fd27a;-webkit-user-select:none;user-select:none}
 #pk2 .pk2v{position:absolute;inset:0;z-index:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #pk2 .pk2i{position:relative;margin:auto}#pk2 .pk2map{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -36,8 +42,13 @@ const CSS=`#pk2{position:fixed;inset:0;z-index:9000;background:#9fd27a;-webkit-u
 @keyframes pk2f{to{background-position:133.333% 0}}body.idle .pk2f,body.idle .pk2fly,body.idle .flt,body.idle .swm{animation-play-state:paused}
 .pk2fly{width:100%;aspect-ratio:160/167;background:0 0/300% 100% no-repeat;animation:pk2w .3s steps(2,jump-none) infinite alternate}@keyframes pk2w{to{background-position:100% 0}}
 .flt{animation:pk2flt 6s ease-in-out infinite}@keyframes pk2flt{0%,100%{transform:translate(0,0)}25%{transform:translate(18px,-10px)}50%{transform:translate(30px,4px)}75%{transform:translate(10px,12px)}}
-.swm{animation:pk2sw 9s ease-in-out infinite}@keyframes pk2sw{0%,100%{transform:translate(0,0) rotate(-8deg)}50%{transform:translate(0,-26px) rotate(8deg)}}
-#pk2.ed .flt,#pk2.ed .swm{animation:none}
+.swm{transform-origin:50% 50%}#pk2.ed .flt{animation:none}
+.pk2pet{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;border:0;padding:0;background:none}.pk2pet img,.pk2o .cat img{display:block;width:100%}.pk2pet.fl img{transform:scaleX(-1)}
+.pk2o .cat{position:absolute;transform:translate(-50%,-100%);pointer-events:none}
+.pk2arc{animation:pk2arc 1.4s ease-in-out}@keyframes pk2arc{50%{transform:translateY(-70px) rotate(200deg) scale(1.15)}100%{transform:rotate(400deg)}}
+.pk2roll{transition:transform 1.3s ease-out}
+#pk2 .pk2pp{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 60px);max-height:50%;overflow:auto;background:#fff9ef;border-radius:16px;padding:10px;z-index:3;box-shadow:0 4px 14px rgba(0,0,0,.25);display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#pk2 .pk2pp button{border:2px solid transparent;background:#f3e6d3;border-radius:10px;padding:4px;font-size:11px;color:#5a3d22}#pk2 .pk2pp button.on{border-color:#ff8fab;background:#ffe3ea}#pk2 .pk2pp img{width:100%;aspect-ratio:1;object-fit:contain}
 .pk2o.veg img{transition:none}.pk2o.veg .nm{position:absolute;left:50%;top:-14px;transform:translateX(-50%);font-size:11px;font-weight:700;color:#5a3d22;background:#fff9ef;border-radius:8px;padding:0 6px;white-space:nowrap}
 #pk2.ed .pk2o{touch-action:none;outline:1px dashed rgba(255,255,255,.7)}#pk2.ed .pk2o.sel{outline:2px solid #ff8fab;outline-offset:2px}
 #pk2 .pk2top{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);display:flex;gap:8px;z-index:2}
@@ -48,9 +59,10 @@ const CSS=`#pk2{position:fixed;inset:0;z-index:9000;background:#9fd27a;-webkit-u
 #pk2 .pk2pal{position:absolute;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 100px);max-height:45%;overflow:auto;background:#fff9ef;border-radius:16px;padding:8px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;z-index:3;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 #pk2 .pk2pal button{border:0;background:#f3e6d3;border-radius:10px;padding:4px;font-size:11px;color:#5a3d22}#pk2 .pk2pal img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
 #pk2 .pk2m{position:absolute;display:flex;gap:4px;transform:translate(-50%,-110%);z-index:99999}#pk2 .pk2m button{border:0;border-radius:12px;background:#fff9ef;font-size:12px;font-weight:700;color:#5a3d22;padding:6px 8px;box-shadow:0 2px 6px rgba(0,0,0,.2)}`;
-let V,S,I,L=[],z=0,ed=false,sel=-1,tm=0;
+let V,S,I,L=[],z=0,ed=false,sel=-1,tm=0,tm2=0;
 const load=()=>{let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!s)return DEF.map(o=>({...o}));
   let a=Array.isArray(s)?s:s.L,ver=Array.isArray(s)?(a.some(o=>o&&/^fly_|^koi/.test(o.k))?2:1):+s.v||1;a=(a||[]).filter(o=>o&&P[o.k]);
+  for(const v in DROP)if(ver<+v)a=a.filter(o=>!DROP[v](o.k));
   return a.concat(DEF.filter(o=>o.v>ver).map(o=>({...o})))};
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({v:DV,L}))}catch(e){}};
 const src=k=>P[k].it?'assets/item/'+k+'.webp':A+k+'.webp';
@@ -63,18 +75,21 @@ function inner(o){
   if(o.k==='tower')return '<img src="'+A+'tower.webp" alt=""><img class="ov" src="'+A+'tower_f.webp" alt="">';
   if(o.k==='veg')return '<img src="assets/shop2/npc_veg_stand.webp" alt="">';
   return '<img src="'+src(o.k)+'" alt="">'}
-function place(el,o){Object.assign(el.style,{left:o.x/W*100+'%',top:o.y/H*100+'%',width:o.w/W*100+'%',zIndex:Math.round(o.y)})}
+function place(el,o){Object.assign(el.style,{left:o.x/W*100+'%',top:o.y/H*100+'%',width:o.w/W*100+'%',zIndex:P[o.k].flat?1:Math.round(o.y)})}
 function draw(){I.querySelectorAll('.pk2o').forEach(e=>e.remove());clearInterval(tm);
   L.forEach((o,i)=>{const el=document.createElement('button');el.className='pk2o noic '+o.k+(o.f?' f':'')+(ed&&i===sel?' sel':'');el.dataset.i=i;el.setAttribute('aria-label',P[o.k].n);
     el.innerHTML='<div class="pk2in">'+inner(o)+'</div>'+(o.k==='veg'?'<span class="nm">菜叔</span>':'');place(el,o);I.appendChild(el);
     el.onpointerdown=e=>{if(ed)drag(e,el,i)};el.onclick=e=>{e.stopPropagation();if(!ed)tap(o,el)}});
-  if(!ed)tm=setInterval(wander,4000)}
+  pets();if(!ed){tm=setInterval(wander,4000);clearInterval(tm2);tm2=setInterval(tick,1000)}}
 // 平常模式：點東西
 function tap(o,el){if(typeof sfx==='function')sfx('tap');
   if(o.k==='cart')return vegSheet('crop');
   if(o.k==='veg')return vegMenu(el);
   if(o.k==='office'||o.k==='lost'){const s=I.querySelector('.pk2o.office .stf');if(s){s.src=A+'staff_wave.webp';clearTimeout(s._t);s._t=setTimeout(()=>s.src=A+'staff_stand.webp',2500)}return sayOn(el,'歡迎來到毛毛公園！服務處準備中')}
-  if(o.k==='bench')return sayOn(el,'坐一下休息～')}
+  if(o.k==='bench')return sayOn(el,'坐一下休息～');
+  if(/^clover_/.test(o.k))return sayOn(el,'找幸運草小遊戲準備中');
+  if(o.k==='mush')return sayOn(el,'採菇小遊戲準備中');
+  if(o.k==='z6_67')return toyGo(o,el,'roll');if(o.k==='z6_69')return toyGo(o,el,'fly');if(o.k==='z6_70'||o.k==='z6_71')return toyGo(o,el,'chew')}
 function vegMenu(el){V.querySelector('.pk2m')&&V.querySelector('.pk2m').remove();const m=document.createElement('div');m.className='pk2m noic';
   m.innerHTML='<button data-t="seed">買種子</button><button data-t="crop">賣菜</button><button data-t="quest">今日任務</button>';
   const r=el.getBoundingClientRect(),R=V.getBoundingClientRect();Object.assign(m.style,{left:(r.left+r.width/2-R.left)+'px',top:(r.top-R.top)+'px'});
@@ -85,6 +100,43 @@ function wander(){if(ed||document.body.classList.contains('idle'))return;const e
   el._busy=1;el.classList.toggle('f',tx<(el._x||o.x));el.style.transition='left '+dur+'s linear,top '+dur+'s linear';Object.assign(el.style,{left:tx/W*100+'%',top:ty/H*100+'%',zIndex:Math.round(ty)});
   let f=0;const t=setInterval(()=>{f=f%4+1;im.src='assets/shop2/npc_veg_walk'+f+'.webp'},166);
   setTimeout(()=>{clearInterval(t);im.src='assets/shop2/npc_veg_stand.webp';el._x=tx;el._y=ty;el._busy=0},dur*1000)}
+// ---------- 草地、水 ----------
+const onGrass=(x,y)=>{const r=GRID.g[Math.floor(y/GRID.G)],c=Math.floor(x/GRID.G);if(!r||r==='0')return false;const n=GRID.cols,i=c+((r.length*4)-n);const h=parseInt(r[Math.floor(i/4)],16);return c>=0&&c<n&&!!((h>>(3-i%4))&1)};
+function grassNear(x,y,R,tries){for(let t=0;t<(tries||40);t++){const a=Math.random()*Math.PI*2,d=R*(.3+Math.random()*.7),px=x+Math.cos(a)*d,py=y+Math.sin(a)*d;if(onGrass(px,py))return [Math.round(px),Math.round(py)]}return null}
+// ---------- 魚：在水裡往各個方向游（斜的也會），頭朝游的方向 ----------
+function fishTick(now){I.querySelectorAll('.pk2o.koi,.pk2o.koi2').forEach(el=>{if(now<(el._rest||0))return;const o=L[+el.dataset.i];el._dx=el._dx||0;el._dy=el._dy||0;
+  const cx=o.x+el._dx,cy=o.y+el._dy,C=WATER.filter(([x,y])=>{const d=Math.hypot(x-cx,y-cy+15);return d>25&&d<110});if(!C.length){el._rest=now+5000;return}
+  const [tx,ty]=C[Math.floor(Math.random()*C.length)],nx=tx-o.x,ny=ty+15-o.y,mx=nx-el._dx,my=ny-el._dy,d=Math.hypot(mx,my),dur=d/14;
+  let a=Math.atan2(my,mx)*180/Math.PI-90,pa=el._a||0;while(a-pa>180)a-=360;while(a-pa<-180)a+=360;el._a=a;el._dx=nx;el._dy=ny;
+  const s=el.querySelector('.swm');s.style.transition='transform 1.2s ease-in-out';s.style.transform='rotate('+a+'deg)';el.style.transition='left '+dur+'s ease-in-out,top '+dur+'s ease-in-out';Object.assign(el.style,{left:(o.x+nx)/W*100+'%',top:(o.y+ny)/H*100+'%'});el._rest=now+dur*1000+800+Math.random()*3000})}
+// ---------- 測試毛孩（島主選自己家的） ----------
+const PKEY='mhd_pk2p',myPets=()=>{const h=typeof myHouse==='function'&&myHouse();return h?(DB.pets||[]).filter(p=>p.houseId===h.id):[]};
+const pick=()=>{try{return JSON.parse(localStorage.getItem(PKEY))||[]}catch(e){return []}};
+function pimg(p,k){const c=typeof poseOf==='function'&&poseOf(p);return c&&c.u&&(c.u[k]||c.u.stand)||petBody(p)}
+let PETS=[];
+function pets(){I.querySelectorAll('.pk2pet,.pk2o .cat').forEach(e=>e.remove());PETS=[];if(ed)return;const ids=pick(),L2=myPets().filter(p=>ids.includes(p.id)),tw=I.querySelector('.pk2o.tower .pk2in');
+  const free=SEATS.map((s,i)=>i).sort(()=>Math.random()-.5);
+  L2.forEach(p=>{if(/^(貓|cat)$/.test(p.species)&&tw&&free.length){const i=free.shift(),s=SEATS[i],k=SEAT_SLEEP.includes(i)?'sleep':'sit',im=document.createElement('div');im.className='cat';
+      Object.assign(im.style,{left:s[0]*100+'%',top:s[1]*100+'%',width:s[2]*100+'%'});im.innerHTML='<img alt="" src="'+pimg(p,k)+'">';im._p=p;im._k=k;tw.insertBefore(im,tw.querySelector('.ov'));PETS.push({p,el:im,cat:1});return}
+    const t=I.querySelector('.pk2o.tower'),o=t?L[+t.dataset.i]:{x:580,y:1000},st=grassNear(o.x+150,o.y,200,80)||[600,1000],el=document.createElement('button');el.className='pk2pet noic';
+    el.innerHTML='<img alt="" src="'+pimg(p,'stand')+'">';const q={p,el,x:st[0],y:st[1],k:'stand'};petPos(q);el.style.width=(/^(狗|dog)$/.test(p.species)?52:40)/W*100+'%';
+    el.onclick=e=>{e.stopPropagation();if(typeof sfx==='function')sfx('pat');sayOn(el,p.name+'：來玩！')};I.appendChild(el);PETS.push(q)})}
+function petPos(q){Object.assign(q.el.style,{left:q.x/W*100+'%',top:q.y/H*100+'%',zIndex:Math.round(q.y)})}
+function petGo(q,x,y,sp,then){const d=Math.hypot(x-q.x,y-q.y),dur=Math.max(.4,d/sp),im=q.el.querySelector('img');q.busy=1;q.el.classList.toggle('fl',x>q.x);im.src=pimg(q.p,'walk');
+  q.el.style.transition='left '+dur+'s linear,top '+dur+'s linear';q.x=x;q.y=y;petPos(q);clearTimeout(q.t);q.t=setTimeout(()=>{q.busy=0;q.rest=Date.now()+3000+Math.random()*5000;im.src=pimg(q.p,'stand');then&&then()},dur*1000)}
+function petTick(now){PETS.forEach(q=>{if(q.cat){const im=q.el.querySelector('img'),u=pimg(q.p,q.el._k);if(im.getAttribute('src')!==u)im.src=u;return}
+  if(q.busy||now<(q.rest||0))return;if(Math.random()<.5){q.rest=now+2000;return}const t=grassNear(q.x,q.y,160);if(t)petGo(q,t[0],t[1],30)})}
+// ---------- 玩具：球會滾、飛盤會飛、骨頭繩結；最近的狗會跑過去 ----------
+function toyGo(o,el,how){if(el._busy)return;const cx=el._x??o.x,cy=el._y??o.y,dogs=PETS.filter(q=>!q.cat),R=how==='fly'?260:how==='roll'?130:0;let t=R?grassNear(cx,cy,R,60):[cx,cy];if(!t)return sayOn(el,'這裡沒地方丟');
+  const near=dogs.sort((a,b)=>Math.hypot(a.x-t[0],a.y-t[1])-Math.hypot(b.x-t[0],b.y-t[1]))[0];
+  if(R){el._busy=1;const dur=how==='fly'?1.4:1.3,inn=el.querySelector('.pk2in');el.style.transition='left '+dur+'s '+(how==='fly'?'linear':'ease-out')+',top '+dur+'s '+(how==='fly'?'linear':'ease-out');
+    if(how==='fly'){inn.classList.remove('pk2arc');void inn.offsetWidth;inn.classList.add('pk2arc')}else{inn.classList.add('pk2roll');el._rot=(el._rot||0)+(t[0]>cx?1:-1)*Math.hypot(t[0]-cx,t[1]-cy)/(o.w*3.14)*360;inn.style.transform='rotate('+el._rot+'deg)'}
+    el._x=t[0];el._y=t[1];Object.assign(el.style,{left:t[0]/W*100+'%',top:t[1]/H*100+'%',zIndex:Math.round(t[1])});setTimeout(()=>{el._busy=0;inn.classList.remove('pk2arc')},dur*1000)}
+  if(!near)return;setTimeout(()=>petGo(near,t[0]+(near.x<t[0]?-18:18),t[1]+4,90,()=>{const im=near.el.querySelector('img');im.src=pimg(near.p,how==='chew'?'play':'happy');near.rest=Date.now()+3500;sayOn(near.el,how==='fly'?'接到了！':how==='roll'?'追到球了！':'好好咬～')}),how==='fly'?300:150)}
+function tick(){if(ed||!V||document.body.classList.contains('idle'))return;const now=Date.now();fishTick(now);petTick(now)}
+function petPick(){const old=V.querySelector('.pk2pp');if(old){old.remove();return draw()}const L2=myPets();if(!L2.length)return toast('你家還沒有毛孩');let ids=pick();
+  const p=document.createElement('div');p.className='pk2pp noic';p.innerHTML=L2.map(q=>'<button data-id="'+q.id+'" class="'+(ids.includes(q.id)?'on':'')+'"><img src="'+petHead(q)+'" alt="">'+q.name+'</button>').join('')+'<button data-ok="1">好了</button>';
+  p.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();if(b.dataset.ok){p.remove();return draw()}const id=b.dataset.id;ids=ids.includes(id)?ids.filter(x=>x!==id):ids.concat(id);try{localStorage.setItem(PKEY,JSON.stringify(ids))}catch(x){}b.classList.toggle('on')});V.appendChild(p)}
 // 佈置模式：拖拉
 function drag(e,el,i){e.preventDefault();e.stopPropagation();sel=i;I.querySelectorAll('.pk2o.sel').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');
   const o=L[i],sx=e.clientX,sy=e.clientY,ox=o.x,oy=o.y;el.setPointerCapture&&el.setPointerCapture(e.pointerId);
@@ -112,16 +164,16 @@ function pinch(){let p=null;const d=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0]
 function open(){close();if(!document.getElementById('pk2css')){const st=document.createElement('style');st.id='pk2css';st.textContent=CSS;document.head.appendChild(st)}
   L=load();ed=false;sel=-1;V=document.createElement('div');V.id='pk2';V.className='noic';
   V.innerHTML='<div class="pk2v"><div class="pk2i"><img class="pk2map" src="'+A+'map.webp" alt="" draggable="false"></div></div>'+
-   '<div class="pk2top"><button class="pb" data-a="close">回舊公園</button><button class="pb" data-a="ed">佈置</button></div>'+
+   '<div class="pk2top"><button class="pb" data-a="close">回舊公園</button><button class="pb" data-a="ed">佈置</button><button class="pb" data-a="pets">放毛孩</button></div>'+
    '<div class="pk2zm"><button class="pb" data-z="1.25" aria-label="放大">＋</button><button class="pb" data-z="0.8" aria-label="縮小">－</button></div>'+
    '<div class="pk2tool">'+[['add','＋素材'],['big','放大'],['small','縮小'],['flip','翻面'],['dup','複製一個'],['del','刪除'],['reset','全部恢復'],['copy','複製位置']].map(([a,t])=>'<button class="pb" data-a="'+a+'">'+t+'</button>').join('')+'</div>';
   document.body.appendChild(V);S=V.querySelector('.pk2v');I=V.querySelector('.pk2i');
-  V.querySelector('[data-a="close"]').onclick=close;
+  V.querySelector('[data-a="close"]').onclick=close;V.querySelector('[data-a="pets"]').onclick=e=>{e.stopPropagation();petPick()};
   V.querySelector('[data-a="ed"]').onclick=e=>{ed=!ed;sel=-1;V.classList.toggle('ed',ed);e.target.textContent=ed?'佈置好了':'佈置';const p=V.querySelector('.pk2pal');p&&p.remove();draw()};
   V.querySelectorAll('.pk2tool button').forEach(b=>b.onclick=e=>{e.stopPropagation();act(b.dataset.a)});
   V.querySelectorAll('.pk2zm button').forEach(b=>b.onclick=()=>zoom(z*+b.dataset.z,S.clientWidth/2,S.clientHeight/2));
   S.onclick=()=>{if(ed){sel=-1;I.querySelectorAll('.pk2o.sel').forEach(x=>x.classList.remove('sel'))}};
   z=Math.max(zmin(),Math.min(2,3.56*S.clientWidth/W));size();S.scrollLeft=578*z-S.clientWidth/2;S.scrollTop=560*z-S.clientHeight/2;pinch();draw()}
-function close(){clearInterval(tm);const v=document.getElementById('pk2');if(v)v.remove();V=null}
+function close(){clearInterval(tm);clearInterval(tm2);PETS.forEach(q=>clearTimeout(q.t));PETS=[];const v=document.getElementById('pk2');if(v)v.remove();V=null}
 window.PK2={open,close};
 })();

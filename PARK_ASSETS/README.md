@@ -14,3 +14,7 @@
 - v2/parts、v2/sheets：無果樹 tree0/1（已用）、三葉草 three0～2／四葉草 four0～2／草堆 patch0～2（幸運草玩法用）、會飛的昆蟲 butterfly／dragonfly／ladybug 0～2（朝右飛，0→1→2→1 每格 100ms；合在一張的是 sheets/flight）
 - fx/shadow：影子（之後毛孩、物件跟著走用）。島主 12/19：公園不做晚上版，夜色、燈光拿掉了
 - v3/：最新貓跳台 tree＋front＋九個貓位 seats.json、最新噴泉 sheet（4 格）
+
+## fountain/（12/19 噴水池重做）
+- `噴水池重畫指令.md`：給 GPT 的指令；`plaza_ref.png`：廣場那一塊的參考圖
+- GPT 會上傳 `fountain_sheet.png`（透明、橫排 4 格、每格 640×640），到了再換進 assets/park2/fountain.webp
