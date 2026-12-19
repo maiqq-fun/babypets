@@ -91,7 +91,7 @@ const SHOW_CABS={
 const hasShow=h=>!!(h&&h.show&&typeof h.show==='object');
 const shCustom=()=>(DB.rooms||[]).filter(r=>r.r==='SH');
 function showRoomDef(id){if(SHOW_ROOMS[id])return SHOW_ROOMS[id];const r=shCustom().find(x=>x.id===id);return r?{n:r.name,p:+r.p||0,f:Math.round((r.floor&&+r.floor.y0||800)*1536/1264),img:r.img,off:!!r.off}:SHOW_ROOMS.basic}
-const showRoomImg=id=>SHOW_ROOMS[id]?`assets/show_room_${id}.webp`:(shCustom().find(x=>x.id===id)||{}).img||'assets/show_room_basic.webp',showCabImg=id=>`assets/show_cab_${id}.webp`+((SHOW_CABS[id]||{}).v?'?v='+SHOW_CABS[id].v:'');
+const showRoomImg=id=>SHOW_ROOMS[id]?`assets/show/show_room_${id}.webp`:(shCustom().find(x=>x.id===id)||{}).img||'assets/show/show_room_basic.webp',showCabImg=id=>`assets/show/show_cab_${id}.webp`+((SHOW_CABS[id]||{}).v?'?v='+SHOW_CABS[id].v:'');
 const clone=o=>JSON.parse(JSON.stringify(o==null?null:o));
 function showNorm(s){s=s&&typeof s==='object'?s:{};const okR=r=>!!(SHOW_ROOMS[r]||shCustom().some(x=>x.id===r));if(!okR(s.room))s.room='basic';s.rooms=Array.isArray(s.rooms)?s.rooms.filter(okR):[];if(s.rooms.indexOf('basic')<0)s.rooms.unshift('basic');
   s.cabs=s.cabs&&typeof s.cabs==='object'&&!Array.isArray(s.cabs)?s.cabs:{};s.pos=Array.isArray(s.pos)?s.pos.slice(0,SHOW_POS):[];while(s.pos.length<SHOW_POS)s.pos.push('');s.pos=s.pos.map(c=>SHOW_CABS[c]?c:'');
@@ -165,7 +165,7 @@ function cabHTML(cid,items,big,can,sel){const C=SHOW_CABS[cid];if(!C)return '';l
   for(let r=0;r<SHOW_ROWS;r++){const [x0,x1]=C.xr?C.xr[r]:C.x,cw=(x1-x0)/SHOW_COLS,yb=C.y[r],top=C.t?C.t[r]:r?C.y[r-1]:Math.max(5,yb-(C.y[1]-C.y[0])),hh=(yb-top)*(C.t?.92:.86);
     for(let c=0;c<SHOW_COLS;c++){const i=r*SHOW_COLS+c,it=items[i];if(!big&&!it)continue;
       h+=`<${big?'button':'span'} class="shs${it?'':' empty'}${can?' can':''}${sel===i?' sel':''}" data-i="${i}" style="left:${x0+cw*c}%;width:${cw}%;top:${yb-hh}%;height:${hh}%">${it?`<img src="${itemSrc(it)}" alt="" onerror="this.outerHTML='<b>${(ITEMS[it]||{}).emo||'❓'}</b>'">`:''}</${big?'button':'span'}>`}}
-  return `<div class="cabv${big?' cabbig':''}" style="--a:${C.a}"><img class="cabimg" src="${showCabImg(cid)}" alt="">${h}<img class="cabfg" src="assets/show_cabfg_${cid}.webp?v=${C.v||1}" alt="" onerror="this.remove()"></div>`}
+  return `<div class="cabv${big?' cabbig':''}" style="--a:${C.a}"><img class="cabimg" src="${showCabImg(cid)}" alt="">${h}<img class="cabfg" src="assets/show/show_cabfg_${cid}.webp?v=${C.v||1}" alt="" onerror="this.remove()"></div>`}
 let SHV=null;
 function openShow(hid,b){b=+b||0;const h=houseRaw(hid);if(!hasShow(h))return;h.show=showNorm(h.show);if((b===1&&!h.show.b)||(b===2&&!h.show.c))return;sfx&&sfx('tap');ALTV=b?{hid,k:b===2?'sh3':'sh2'}:null;
   sceneOpen('shv',esc(h.name),'🗄️ '+esc(showName(h,b)),showRoomImg((b===2?h.show.c:b?h.show.b:h.show).room),'<img class="mic" src="assets/icon/down.webp?v=622" alt="">一樓');SHV={hid,edit:false,b};renderShow();roomNav('shv',hid,b===2?'sh3':b?'sh2':'sh')}   // v2.26：先用客人的角度欣賞，按「佈置」才編輯

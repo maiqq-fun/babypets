@@ -10,7 +10,7 @@ const CT={cost:100,mode:'catch',PZ:[2000,5000],   // PZ＝獎品等級 1、2 的
 function catchHelp(){const c=k=>'assets/catch/'+k+'.webp',N={bone:'骨頭',fish:'小魚',stick:'肉條',can_b:'藍罐頭',can_y:'黃罐頭',bag:'零食包'};
   ghOpen('毛起來吃・遊戲說明','<div class="ght">零食</div>'+ghG(CT.S.map(([k,v])=>[c(k),N[k],`+${v} 分`]))+'<div class="ght">寶物</div>'+ghR([[c('coins'),'錢袋','<b>+500 分</b>'],[c('chest'),'寶箱','<b>+1000 分</b>'],[c('star'),'彩虹星星','<b>5 秒</b>內分數變 <b>10 倍</b>'],[c('rain'),'零食雨','<b>5 秒</b>內只掉零食'],[c('magnet'),'磁鐵','<b>5 秒</b>內零食自己飛來'],[c('gheart'),'金色愛心','<b>5 秒</b>內不怕便便'],[c('heart'),'紅色愛心','擋一次便便，最多 3 個']])
     +'<div class="ght">小心</div>'+ghR([[c('poo1'),'便便','<b class="r">碰到就結束</b>'],[c('poorain'),'便便雨','<b class="r">5 秒內全是便便</b>']])+'<p class="lead" style="font-size:12px;margin-top:12px">掉下來特別大顆的，時間加倍變 10 秒</p>')}
-function catchGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/arcic_catch.webp" alt="">毛起來吃');ov.classList.add('ctov');
+function catchGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/arcade/arcic_catch.webp" alt="">毛起來吃');ov.classList.add('ctov');
   const ci=k=>'assets/catch/'+k+'.webp',pick=L=>L[Math.floor(Math.random()*L.length)];
   CT.S.map(x=>x[0]).concat(CT.SP,CT.P.map(x=>x[0]),['heart','shield']).forEach(k=>{const i=new Image();i.src=ci(k)});
   ov.insertAdjacentHTML('beforeend',`<div class="ctst"><div class="ctit"></div><div class="ctpl"><img class="ctpb" alt=""><img class="ctsh" src="${ci('shield')}" alt="" hidden></div>
@@ -31,7 +31,7 @@ function catchGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/arcic_ca
     lay();if(n<2)return;box.querySelector('.ctar.l').onclick=()=>step(-1);box.querySelector('.ctar.r').onclick=()=>step(1);
     box.querySelectorAll('.ctpc').forEach(e=>e.onclick=()=>{const d=+e.style.getPropertyValue('--d');if(d)step(d)});
     let sx=null;box.addEventListener('pointerdown',e=>{sx=e.clientX});box.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>30)step(dx<0?1:-1)})};
-  const IN=arcIntro(ov,{name:'毛起來吃',ic:'assets/arc_catch.webp',cost:`一局 🪙${CT.cost}`,how:['手指<b class="t">左右拖</b>，接住掉下來的零食','碰到<b class="r">便便</b>就結束，快躲開','<b class="r">紅色愛心</b>可以擋一次便便','撿到<b class="o">寶物</b>會有特殊效果','掉得越來越快，每局都有獎品'],ac:'catch',
+  const IN=arcIntro(ov,{name:'毛起來吃',ic:'assets/arcade/arc_catch.webp',cost:`一局 🪙${CT.cost}`,how:['手指<b class="t">左右拖</b>，接住掉下來的零食','碰到<b class="r">便便</b>就結束，快躲開','<b class="r">紅色愛心</b>可以擋一次便便','撿到<b class="o">寶物</b>會有特殊效果','掉得越來越快，每局都有獎品'],ac:'catch',
     prize:'比這週最高分・前三名 🪙1000／750／500',start:()=>go(),rank:()=>gRank(CT.mode,'毛起來吃','分'),more:'遊戲說明',moreFn:catchHelp});const inShow=r=>{IN.show((r?`<div class="ctres">${r}</div>`:'')+exTxt());selBind()};inShow();
   let objs=[],pool={},run=false,over=false,paused=false,raf=0,last=0,el=0,score=0,combo=0,lives=0,inv=0,X10=0,RAIN=0,PR=0,MAG=0,GRD=0,spT=0,spS=8,gT=20,hT=18,lastSp='',calm=false,cm=1,px=.5,dir=1,W=0,H=0,SL=0,pw=0,ptop=0,pbot=0,N=60,ttT=0;
   const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');

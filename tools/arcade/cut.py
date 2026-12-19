@@ -3,14 +3,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from source_archive import ensure_sources
 ensure_sources("arcade")
-# 玩個毛大廳新素材（12/14 再加 src/dance.png 舞池尋寶機台 → assets/arc_dance.webp）；12/14 src/catch.png 毛起來吃機台 → assets/arc_catch.webp
-#（島主 12/14 GPT）：src/room.png → assets/arcade_room2.webp（848×1264）；src/machines.png（洋紅底 4 台）→ assets/arc_<pinball|pusher|cab|mole>.webp
+# 玩個毛大廳新素材（12/14 再加 src/dance.png 舞池尋寶機台 → assets/arcade/arc_dance.webp）；12/14 src/catch.png 毛起來吃機台 → assets/arcade/arc_catch.webp
+#（島主 12/14 GPT）：src/room.png → assets/arcade/arcade_room2.webp（848×1264）；src/machines.png（洋紅底 4 台）→ assets/arcade/arc_<pinball|pusher|cab|mole>.webp
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 im=Image.open('tools/arcade/src/room.png').convert('RGB')
 W,H=848,1264;s=H/im.height;r=im.resize((round(im.width*s),H),Image.LANCZOS);x0=(r.width-W)//2
-r.crop((x0,0,x0+W,H)).save('assets/arcade_room2.webp',quality=86);print('room',s,x0)
+r.crop((x0,0,x0+W,H)).save('assets/arcade/arcade_room2.webp',quality=86);print('room',s,x0)
 def cut(im,comps,lab,n,sz,a,G,names):
  for nm,i in zip(names,comps):
   m=nd.binary_fill_holes(lab==i)
@@ -23,7 +23,7 @@ def cut(im,comps,lab,n,sz,a,G,names):
   ys,xs=np.where(aa>.05);im2=im.copy();sp=(aa<1)&(aa>0)
   im2[sp,0]=np.minimum(im[sp,0],np.maximum(G[sp]*1.6,im[sp,1]+60));im2[sp,2]=np.minimum(im[sp,2],G[sp]*1.2)
   out=Image.fromarray(np.dstack([im2,aa*255]).astype(np.uint8),'RGBA').crop((xs.min(),ys.min(),xs.max()+1,ys.max()+1))
-  out=out.resize((360,round(360*out.height/out.width)),Image.LANCZOS);out.save(f'assets/arc_{nm}.webp',quality=88);print(nm,out.size)
+  out=out.resize((360,round(360*out.height/out.width)),Image.LANCZOS);out.save(f'assets/arcade/arc_{nm}.webp',quality=88);print(nm,out.size)
 
 def run(path,names):
   im=np.asarray(Image.open(path).convert('RGB')).astype(float)

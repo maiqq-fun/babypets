@@ -171,12 +171,12 @@ function wshApply(P){const A={};Object.keys(P||{}).forEach(id=>{const m=/^wsh_(.
 function wshJ(k){const a=WADJ[k];return a?{s:a.s,x:a.x,g:a.g}:{s:1,x:0,g:.76}}
 function wshPick(){const P=DB.roompos||{};
   openModal(`<h3>🪵 調整層板上的東西</h3><p class="lead" style="font-size:12px">點一款層板，調整東西放的高度、大小、間距、左右。民宿和展示間都會一起改。</p>
-    <div class="upgrid">${WSHK().map(k=>`<button class="upit" data-wk="${k}"><img src="assets/wsh_${k}.webp" alt="" loading="lazy" style="object-fit:contain"><b>${esc(WSH[k].n)}</b><small>${P['wsh_'+k]?'調過':''}</small></button>`).join('')}</div><div class="row2"><button id="wkback">← 背景列表</button></div>`);
+    <div class="upgrid">${WSHK().map(k=>`<button class="upit" data-wk="${k}"><img src="assets/show/wsh_${k}.webp" alt="" loading="lazy" style="object-fit:contain"><b>${esc(WSH[k].n)}</b><small>${P['wsh_'+k]?'調過':''}</small></button>`).join('')}</div><div class="row2"><button id="wkback">← 背景列表</button></div>`);
   $('#wkback').onclick=roomPosPick;$('#sheet').querySelectorAll('[data-wk]').forEach(b=>b.onclick=()=>wshEdit(b.dataset.wk))}
 function wshEdit(k){const S=WSH[k],j=wshJ(k),V={y:S.y,s:j.s,x:j.x,g:j.g},has=!!(DB.roompos||{})['wsh_'+k];
   const toys=['ball','yarn','globe','fishbowl','balloons'].filter(id=>ITEMS[id]);while(toys.length<5)toys.push(toys[0]||'ball');
   const sl=(id,lab,min,max,step)=>`<label class="wsl" style="display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px"><span style="width:44px">${lab}</span><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" style="flex:1"><b id="${id}v" style="width:40px;text-align:right"></b></label>`;
-  openModal(`<h3>🪵 ${esc(S.n)}</h3><div id="wkpv" style="position:relative;width:100%;margin:40px 0 8px;background:#eee4d6;border-radius:12px;overflow:visible"><img src="assets/wsh_${k}.webp" alt="" style="display:block;width:100%"></div>
+  openModal(`<h3>🪵 ${esc(S.n)}</h3><div id="wkpv" style="position:relative;width:100%;margin:40px 0 8px;background:#eee4d6;border-radius:12px;overflow:visible"><img src="assets/show/wsh_${k}.webp" alt="" style="display:block;width:100%"></div>
     ${sl('wky','高度',0,100,.5)}${sl('wks','大小',.5,1.8,.05)}${sl('wkg','間距',.4,.95,.01)}${sl('wkx','左右',-.2,.2,.005)}
     <p class="lead" style="font-size:11px">高度：東西站的那條線（往右＝往下）</p><div class="err" id="wkerr"></div>
     <div class="row2"><button id="wkcan">← 層板列表</button><button class="primary" id="wkok">儲存</button></div>${has?'<div class="row2"><button id="wkreset">恢復原本的位置</button></div>':''}`);

@@ -3,7 +3,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from source_archive import ensure_sources
 ensure_sources("arcade")
-# 玩個毛遊戲名稱小圖示（島主 12/14 GPT，洋紅底 3×3）：python3 tools/arcade/icons.py → assets/arcic_<名字>.webp（寬 128）
+# 玩個毛遊戲名稱小圖示（島主 12/14 GPT，洋紅底 3×3）：python3 tools/arcade/icons.py → assets/arcade/arcic_<名字>.webp（寬 128）
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
@@ -21,4 +21,4 @@ for k,nm in enumerate(names):
   sa[~nd.binary_dilation(lab2,iterations=2)]=0;ys,xs=np.where(sa>.04)
   out=np.dstack([col[y0:y1,x0:x1],sa*255]).astype(np.uint8)[ys.min():ys.max()+1,xs.min():xs.max()+1]
   o=Image.fromarray(out,'RGBA');s=128/max(o.size);o=o.resize((round(o.width*s),round(o.height*s)),Image.LANCZOS)
-  o.save(f'assets/arcic_{nm}.webp',quality=90);print(nm,o.size)
+  o.save(f'assets/arcade/arcic_{nm}.webp',quality=90);print(nm,o.size)

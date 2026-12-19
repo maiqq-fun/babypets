@@ -1,7 +1,7 @@
 // 毛很多｜民宿、民宿牆面、農田
 // 從 index.html 拆出來（大掃除第 5 段）；跟其他 js/ 檔共用全域變數，載入順序看 index.html
 // ================= 🛏️ 民宿 =================
-const GUESTS=[{img:'assets/guest_bunny.webp',n:'珍奶學長'},{img:'assets/guest_cat.webp',n:'珍珠美鳳'},{img:'assets/guest_duck.webp',n:'泳圈仔阿彬'},{img:'assets/guest_bear.webp',n:'秀英阿嬤'}];   // v2.22：素材換過了，名字跟著換
+const GUESTS=[{img:'assets/guest/guest_bunny.webp',n:'珍奶學長'},{img:'assets/guest/guest_cat.webp',n:'珍珠美鳳'},{img:'assets/guest/guest_duck.webp',n:'泳圈仔阿彬'},{img:'assets/guest/guest_bear.webp',n:'秀英阿嬤'}];   // v2.22：素材換過了，名字跟著換
 const GUEST_SAY=['這裡好舒服～','玩具好多喔！','我還想再住一晚','老闆，早餐幾點？','這間民宿五顆星 ⭐','帶了紀念品給你～','窗外的風景好棒'];
 const comfortOf=h=>window.MH&&MH.on(h)?MH.comfortN(h,0):Math.min(TOY2_MAX,(h.toys2||[]).length)*2;
 const rentRate=h=>comfortOf(h)/2*(h&&h._alt==='f3'?.5:1);   // v3.10：民宿 2 房租一半   // 每小時的租金（v2.22：舒適度÷2，擺滿一小時 20、存滿 12 小時 240）
@@ -93,13 +93,13 @@ function f2Wall(st,h,fam){const sp=f2Spots(h.room2||'basic1');if(!sp.length)retu
   if(!hasShow(h)){sp.forEach(R=>ghost(R,'＋ 層板',()=>toast('層板跟展示間共用，要先蓋展示間才買得到喔')));return}
   const s=showNorm(h.show);
   sp.forEach((R,i)=>{const v=s.f2.w[i],id=v.split(':')[1];if(!v)return ghost(R,'＋ 層板',()=>f2WallPick(i));
-    const g=f2ShelfGeo(R,id),el=document.createElement('button');el.className='shw';el.innerHTML=`<img class="wimg" src="assets/wsh_${id}.webp" alt="">`;add(el,[g.x0,g.top,g.w],5,()=>fam?f2ShelfMenu(i):toast(WSH[id].n));
+    const g=f2ShelfGeo(R,id),el=document.createElement('button');el.className='shw';el.innerHTML=`<img class="wimg" src="assets/show/wsh_${id}.webp" alt="">`;add(el,[g.x0,g.top,g.w],5,()=>fam?f2ShelfMenu(i):toast(WSH[id].n));
     const J=wshJ(id),sp=g.w*J.g/5,st0=g.x0+g.w*((1-J.g)/2+J.x);(h.toys2||[]).filter(t=>t.w===i).forEach(t=>{const c=Math.max(0,Math.min(4,+t.c||0)),tw=g.cw*J.s,th=tw*1.2,el2=document.createElement('span');el2.className='shwit';el2.innerHTML=`<img src="${itemSrc(t.item)}" alt="">`;add(el2,[st0+sp*c+sp/2-tw/2,g.line-th+2,tw,th],6)})})}
 const f2ShBusy=(h,i)=>(h.toys2||[]).some(t=>t.w===i);
 // 選要掛哪一款層板（跟展示間共用倉庫）
 function f2WallPick(i){const h=house(F2.hid);if(!h||!hasShow(h))return;const s=showNorm(h.show),cur=s.f2.w[i];
   const shRow=id=>[0,1,2,3,4,5].find(r=>r<shN(s)&&s.wsh[r]===id&&!s.it[shIt(r)].some(Boolean));   // v2.80：掛在展示間、上面沒東西的層板可以直接拿過來
-  const a=Object.keys(WSH).filter(id=>(+s.wo['sh:'+id]||0)>0).map(id=>{const f=wFree(s,'sh',id,-1,i),on=cur==='sh:'+id,mv=f<=0&&!on&&shRow(id)!=null;return `<button class="si${on?' on':''}" data-w="${id}" ${f<=0&&!on&&!mv?'disabled':''}><img class="pv" src="assets/wsh_${id}.webp" alt="" style="aspect-ratio:1"><div class="sn">${esc(WSH[id].n)}</div><div class="sf">${on?'掛著':f>0?'倉庫 '+f:mv?'在展示間，點了搬過來':'都掛出去了'}</div></button>`}).join('');
+  const a=Object.keys(WSH).filter(id=>(+s.wo['sh:'+id]||0)>0).map(id=>{const f=wFree(s,'sh',id,-1,i),on=cur==='sh:'+id,mv=f<=0&&!on&&shRow(id)!=null;return `<button class="si${on?' on':''}" data-w="${id}" ${f<=0&&!on&&!mv?'disabled':''}><img class="pv" src="assets/show/wsh_${id}.webp" alt="" style="aspect-ratio:1"><div class="sn">${esc(WSH[id].n)}</div><div class="sf">${on?'掛著':f>0?'倉庫 '+f:mv?'在展示間，點了搬過來':'都掛出去了'}</div></button>`}).join('');
   openModal(`<h3>${cur?'換成哪一款層板？':'掛哪一款層板？'}</h3><p class="lead" style="font-size:12px">每個層板可以放 5 個玩具（算在民宿 ${TOY2_MAX} 個裡）・跟展示間共用倉庫</p>
     <div class="shgrid">${a||'<div class="locked" style="grid-column:1/-1">倉庫裡沒有層板，去裝潢目錄買一個吧</div>'}</div>
     <div class="row2">${cur?'<button id="f2wput">收起來</button>':''}<button id="f2wbuy">🛒 買層板</button><button data-close>關閉</button></div>`);
@@ -110,11 +110,11 @@ function f2WallPick(i){const h=house(F2.hid);if(!h||!hasShow(h))return;const s=s
 // v2.76：民宿自己的層板商店（只有層板）。買了直接掛到點的那一排（展示間的「買了先掛空位」會先收回來）
 function f2ShelfShop(i){const h=house(F2.hid);if(!h||!hasShow(h))return toast('層板跟展示間共用，要先蓋展示間才買得到喔');const s=showNorm(h.show),g=DB.game;
   openModal(`<h3>🛒 買層板</h3><p class="lead" style="font-size:12px">你有 🪙${g.coins||0}・民宿只能掛層板，買了直接掛到這一排；也可以掛在展示間（倉庫共用）</p>
-    <div class="shgrid">${WSHK().map(id=>{const n=+s.wo['sh:'+id]||0,f=wFree(s,'sh',id,-1,i);return `<button class="si" data-sb="${id}"><img class="pv" src="assets/wsh_${id}.webp" alt="" style="aspect-ratio:1">${n?`<span class="tag">有 ${n}</span>`:WSH[id].nw?'<span class="tag">新</span>':''}<div class="sn">${esc(WSH[id].n)}</div><div class="sf">${f>0?'倉庫 '+f:'🪙'+WSH[id].p}</div></button>`}).join('')}</div>
+    <div class="shgrid">${WSHK().map(id=>{const n=+s.wo['sh:'+id]||0,f=wFree(s,'sh',id,-1,i);return `<button class="si" data-sb="${id}"><img class="pv" src="assets/show/wsh_${id}.webp" alt="" style="aspect-ratio:1">${n?`<span class="tag">有 ${n}</span>`:WSH[id].nw?'<span class="tag">新</span>':''}<div class="sn">${esc(WSH[id].n)}</div><div class="sf">${f>0?'倉庫 '+f:'🪙'+WSH[id].p}</div></button>`}).join('')}</div>
     <div class="row2"><button id="f2sbk">← 回去</button><button data-close>關閉</button></div>`);
   $('#f2sbk').onclick=()=>f2WallPick(i);
   $('#sheet').querySelectorAll('[data-sb]').forEach(b=>b.onclick=()=>{const id=b.dataset.sb,it=WSH[id],f=wFree(showNorm(h.show),'sh',id,-1,i);
-    openModal(`<div style="text-align:center"><img src="assets/wsh_${id}.webp" alt="" style="width:170px"><h3>${esc(it.n)}</h3><p class="lead">${f>0?`倉庫裡有 ${f} 個・`:''}🪙${it.p}</p></div>${f>0?'<div class="row2"><button class="primary" id="sbuse">拿出來掛上去</button></div>':''}<div class="row2"><button id="sbno">← 回去</button><button class="${f>0?'':'primary'}" id="sbyes" ${(g.coins||0)>=it.p?'':'disabled'}>${f>0?'再買一個':'買！'}（🪙${it.p}）</button></div>`);
+    openModal(`<div style="text-align:center"><img src="assets/show/wsh_${id}.webp" alt="" style="width:170px"><h3>${esc(it.n)}</h3><p class="lead">${f>0?`倉庫裡有 ${f} 個・`:''}🪙${it.p}</p></div>${f>0?'<div class="row2"><button class="primary" id="sbuse">拿出來掛上去</button></div>':''}<div class="row2"><button id="sbno">← 回去</button><button class="${f>0?'':'primary'}" id="sbyes" ${(g.coins||0)>=it.p?'':'disabled'}>${f>0?'再買一個':'買！'}（🪙${it.p}）</button></div>`);
     $('#sbno').onclick=()=>f2ShelfShop(i);if($('#sbuse'))$('#sbuse').onclick=()=>{if(showDo(h.id,{op:'f2W',kind:'sh',row:i,id}))closeModal()};
     $('#sbyes').onclick=async e=>{const bt=e.currentTarget;if((g.coins||0)<it.p)return toast('金幣不夠');bt.disabled=true;g.coins-=it.p;save();updTix&&updTix();
       const ed=req=>call('showEdit',Object.assign(cred(),{houseId:h.id},req),true);
@@ -183,7 +183,7 @@ function roomNav(id,hid,k){const v=$('#'+id);if(!v)return;const L=roomSeq(hid),i
   const b=hd.querySelector('[data-back]');b.classList.add('rnav');b.innerHTML=`<span class="noic">‹</span><span class="rnt">${esc(pv.n)}</span>`;b.onclick=()=>{sfx&&sfx('tap');roomGo(hid,pv.k)};
   const pad=hd.querySelector('.cpad');if(nx){const r=document.createElement('button');r.className='pill rnav rnr';r.innerHTML=`<span class="rnt">${esc(nx.n)}</span><span class="noic">›</span>`;r.onclick=()=>{sfx&&sfx('tap');roomGo(hid,nx.k)};pad.replaceWith(r)}}
 function openFarm(hid){const h=house(hid);if(!hasFarm(h))return;sfx&&sfx('tap');
-  const v=sceneOpen('farmv',esc(h.name),'🌱 農田・番茄 4 小時、其他 8 小時','assets/room_farm.webp','← 回家');FM={hid};renderFarm();roomNav('farmv',hid,'farm');
+  const v=sceneOpen('farmv',esc(h.name),'🌱 農田・番茄 4 小時、其他 8 小時','assets/room/room_farm.webp','← 回家');FM={hid};renderFarm();roomNav('farmv',hid,'farm');
   sceneInterval(v,renderFarm,30000)}
 function renderFarm(){const v=$('#farmv');if(!v||!FM)return;const h=house(FM.hid),f=farmOf(h),st=v.querySelector('.cstage'),fam=isFamily(h.id),now=sNow();
   st.querySelectorAll('.plot,.plab').forEach(x=>x.remove());
@@ -191,10 +191,10 @@ function renderFarm(){const v=$('#farmv');if(!v||!FM)return;const h=house(FM.hid
   PLOTS.slice(0,ns).forEach(([x,y],i)=>{const el=document.createElement('button');el.className='plot noic';const c=f.p[i],lock=i>=f.n;let crop='',lab='';
     if(lock)lab=fam&&i===f.n?`🔒 加開 <img class="pcoin" src="assets/icon/coin.webp?v=622" alt="">${plotCost(f.n)}`:'🔒';
     else if(!c)lab=fam?'＋ 種東西':'空地';
-    else{const ra=ripeAt(c),ripe=now>=ra,prog=1-(ra-now)/(cropGrow(c)*HOUR),stg=ripe?3:prog<.35?1:2;crop=`<img class="crop c${stg}" src="assets/crop_${c.c}_${stg}.webp" alt="">`;
+    else{const ra=ripeAt(c),ripe=now>=ra,prog=1-(ra-now)/(cropGrow(c)*HOUR),stg=ripe?3:prog<.35?1:2;crop=`<img class="crop c${stg}" src="assets/farm/crop_${c.c}_${stg}.webp" alt="">`;
       const wn=(c.w||[]).length,can=!ripe&&wn<cropWMax(c)&&now-lastW(c)>=HOUR;lab=ripe?(fam?'✨ 可以收成！':'✨ 成熟了'):`${fmLeft(ra-now)}${can?(wn?`<small>💧可再澆 ${wn}/${cropWMax(c)}</small>`:'<small>💧可澆水</small>'):wn>=cropWMax(c)?'<small>💧滿了</small>':''}`}
     const wet=c&&now-lastW(c)<HOUR;
-    el.innerHTML=`<img class="soil" src="assets/plot_${lock?'lock':wet?'wet':'dry'}.webp" alt="">${crop}`;
+    el.innerHTML=`<img class="soil" src="assets/farm/plot_${lock?'lock':wet?'wet':'dry'}.webp" alt="">${crop}`;
     Object.assign(el.style,hp(x,y),{zIndex:y});el.onclick=e=>{e.stopPropagation();plotTap(i)};st.appendChild(el);
     const lb=document.createElement('span');lb.className='plab'+(c&&now>=ripeAt(c)?' ripe':'');lb.innerHTML=lab;Object.assign(lb.style,hp(x,y-64),{zIndex:3000});lb.onclick=e=>{e.stopPropagation();plotTap(i)};st.appendChild(lb)});
   const wq=farmWaterable(f,now).length,rq=farmRipe(f,now).length,bd=n=>n?`<b class="fmn">${n}</b>`:'',wb=`<button class="act fm3${wq?'':' dim'}" id="fmall"><img class="mic" src="assets/icon/water.webp?v=622" alt="">一鍵澆水${bd(wq)}</button>`;
@@ -213,16 +213,16 @@ function farmHelp(){openModal(`<h3>🌱 農田怎麼玩</h3><p class="lead">種�
   <div class="row2"><button data-close class="primary">好</button></div>`)}
 // v3.31：🌱 施肥（背包有肥料時，點長大中的作物會問要澆水還是施肥）
 function fertAsk(i){const h=house(FM.hid),f=farmOf(h),c=f.p[i];if(!c)return;const n=bag().fert||0,fn=(c.f||[]).length,wn=(c.w||[]).length;
-  openModal(`<div style="text-align:center"><img src="assets/q_fert_pour.webp" alt="" style="width:120px"><h3>要做什麼？</h3><p class="lead">${CROP[c.c].n}・還要 ${fmLeft(ripeAt(c)-sNow())}<br>這批已經施肥 ${fn}/${FERT_MAX} 次・背包有肥料 ${n} 包</p></div>
+  openModal(`<div style="text-align:center"><img src="assets/quest/q_fert_pour.webp" alt="" style="width:120px"><h3>要做什麼？</h3><p class="lead">${CROP[c.c].n}・還要 ${fmLeft(ripeAt(c)-sNow())}<br>這批已經施肥 ${fn}/${FERT_MAX} 次・背包有肥料 ${n} 包</p></div>
     <div class="row2"><button id="fwa" ${wn>=cropWMax(c)?'disabled':''}>💧 澆水</button><button class="primary" id="ffe">🌱 施肥（快 1 小時）</button></div><div class="row2"><button data-close>取消</button></div>`);
   $('#fwa').onclick=()=>{closeModal();plotTap.water=1;plotTap(i)};
   $('#ffe').onclick=async()=>{closeModal();const old=JSON.parse(JSON.stringify(c)),P=PLOTS[i]||PLOTS10[i]||[0,0],fk=h.id+':'+i,my=farmSeq(fk);c.f=(c.f||[]).concat({t:sNow(),by:DB.me.id});bagAdd('fert',-1);farmPend(h.id,i,c);sfx('sweep');renderFarm();farmFx('fert',i);
-    scenePop($('#farmv .cstage'),'<img src="assets/q_fert_sprout.webp" alt="" style="width:64px"> 快 1 小時！',P[0],P[1]-200);
+    scenePop($('#farmv .cstage'),'<img src="assets/quest/q_fert_sprout.webp" alt="" style="width:64px"> 快 1 小時！',P[0],P[1]-200);
     try{const r=await farmQ(fk,()=>call('farmFert',Object.assign(cred(),{houseId:h.id,i}),true));if(FSEQ[fk]===my)farmDone(h.id,i,r)}
     catch(e){if(FARM_NET(e)){const c2=await farmTruth(h.id,i);if(!c2||(c2.f||[]).length<=(old.f||[]).length)bagAdd('fert',1);return}farmDone(h.id,i,old);farmOf(house(h.id)).p[i]=old;bagAdd('fert',1);renderFarm();toast(e.message)}}}
 async function plotTap(i){if(!needMe())return;window.FXI=i;const h=house(FM.hid),f=farmOf(h),fam=isFamily(h.id),c=f.p[i],now=sNow();
   if(i>=f.n){if(!fam)return toast('這格還沒開放');if(i>f.n)return toast('先開前面那一格');const g=DB.game,cost=plotCost(f.n);
-    return openModal(`<div style="text-align:center"><img src="assets/plot_lock.webp" alt="" style="width:110px"><h3>加開一格田？</h3><p class="lead">花 🪙${plotCost(f.n)} 多開一格（最多 ${FARM_MAX} 格）<br>我的金幣：🪙${g.coins||0}</p></div><div class="row2"><button data-close>取消</button><button class="primary" id="pbuy" ${(g.coins||0)>=cost?'':'disabled'}>🪙 ${cost} 開墾</button></div>`)||($('#pbuy').onclick=async()=>{
+    return openModal(`<div style="text-align:center"><img src="assets/farm/plot_lock.webp" alt="" style="width:110px"><h3>加開一格田？</h3><p class="lead">花 🪙${plotCost(f.n)} 多開一格（最多 ${FARM_MAX} 格）<br>我的金幣：🪙${g.coins||0}</p></div><div class="row2"><button data-close>取消</button><button class="primary" id="pbuy" ${(g.coins||0)>=cost?'':'disabled'}>🪙 ${cost} 開墾</button></div>`)||($('#pbuy').onclick=async()=>{
       try{const r=await call('farmBuyPlot',Object.assign(cred(),{houseId:h.id}));g.coins-=cost;save();sfx('coin');updTix&&updTix();f.n=r.n;closeModal();renderFarm();toast('開墾好了 🌱')}catch(e){toast(e.message)}})}
   if(!c){if(!fam)return toast('這格還沒種東西');return seedPick(i)}
   if(now>=ripeAt(c)){if(!fam)return toast('成熟了！等主人來收成');

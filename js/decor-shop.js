@@ -4,7 +4,7 @@
 const F2SHOP=[{id:'f2shop_loftblack',n:'黑貓工業閣樓',p:2000},{id:'f2shop_loftgreen',n:'森林綠閣樓',p:2000},{id:'f2shop_daisy',n:'奶油小雛菊',p:1500},{id:'f2shop_creampaw',n:'奶油貓掌房',p:1500},{id:'f2shop_spacewhite',n:'白色太空艙',p:2000},{id:'f2shop_spacemint',n:'薄荷太空站',p:2000},{id:'f2shop_princess2',n:'粉紅愛心城堡',p:2000},{id:'f2shop_crystal2',n:'水晶月光房',p:2000},{id:'f2shop_mine',n:'寶石礦坑',p:2000},{id:'f2shop_fairyforest',n:'蘑菇森林小徑',p:2000},{id:'f2shop_pig',n:'粉紅小豬房',p:1500},{id:'f2shop_xmas',n:'聖誕小屋',p:2000},{id:'f2shop_ghost',n:'萬聖節幽靈屋',p:2000},{id:'f2shop_space',n:'星空太空房',p:2000}];
 const shHid=()=>(SHV&&$('#shv'))?SHV.hid:((myHouse()||{}).id);
 // v3.13：民宿背景＝內建的 F2SHOP＋島主上傳的「民宿裝潢」（rooms 類別 F2，新的排前面）
-const f2All=()=>(DB.rooms||[]).filter(r=>r.r==='F2'&&!r.off).slice().reverse().map(r=>({id:r.id,n:r.name,p:+r.p||0,img:r.img})).concat(F2SHOP.map(r=>Object.assign({},r,{img:`assets/room_${r.id}.webp?v=2`}))),f2List=()=>f2All().filter(r=>!bgOff(r.id));
+const f2All=()=>(DB.rooms||[]).filter(r=>r.r==='F2'&&!r.off).slice().reverse().map(r=>({id:r.id,n:r.name,p:+r.p||0,img:r.img})).concat(F2SHOP.map(r=>Object.assign({},r,{img:`assets/room/room_${r.id}.webp?v=2`}))),f2List=()=>f2All().filter(r=>!bgOff(r.id));
 function decoShop(tab){if(!needMe())return;const h=myHouse();if(!h)return toast('要有家才能買裝潢');tab=tab||'scene';const g=DB.game;
   if(isMH(h)||tab==='mh')return mhDeco(tab);   // v8.33：豪宅的家＝門、窗戶直接買；展示櫃、層板、相框都搬去毛毛商店「生活百貨」
   const tabs=`<div class="dctab">${[['scene','場景'],['f2','民宿'],['room','展示間'],['mh','豪宅裝潢']].map(([k,n])=>`<button data-dt="${k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</div>`;

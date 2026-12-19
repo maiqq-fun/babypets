@@ -54,7 +54,7 @@ function tmRedeal(F,Q,open){const items=[];open.forEach(r=>{F[r].forEach(x=>x&&i
   return tmDeal(lay,items)}
 const tmLeft=(F,Q)=>F.reduce((n,s,r)=>n+s.filter(Boolean).length+Q[r].reduce((m,l)=>m+l.filter(Boolean).length,0),0);
 // ---- 遊戲畫面 ----
-function tmGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/arcic_tidy.webp" alt="">整貨王');ov.classList.add('tmov');
+function tmGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/arcade/arcic_tidy.webp" alt="">整貨王');ov.classList.add('tmov');
   TMG.K.forEach(k=>{const i=new Image();i.src=tmImg(k)});
   ov.insertAdjacentHTML('beforeend',`<div class="tmhud"><div><small class="tlvk">關卡</small><b class="tlv">1</b></div><div><small>分數</small><b class="tsc">0</b></div><div class="ttw"><small>時間</small><b class="ttm">0:00</b></div><div class="tgo"><small class="tgt">目標</small><i><s></s></i><b class="tgv">0</b></div></div>
     <div class="tmwrap"><div class="tmcab"><div class="tmfx"></div></div></div>
@@ -202,7 +202,7 @@ function tmGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/arcic_tidy.
     pan.querySelectorAll('.tmlv:not(.lock)').forEach(x=>x.onclick=()=>{pickLv=+x.dataset.lv;pan.querySelectorAll('.tmlv').forEach(y=>y.classList.toggle('on',y===x));pan.querySelector('.tmpl').textContent=pickLv;sfx('tap')});
     pan.querySelector('.tmgo').onclick=()=>start(pickLv);pan.querySelector('.tmback').onclick=()=>{tab='comp';sfx('tap');menu()};const on=pan.querySelector('.tmlv.on');if(on)setTimeout(()=>on.scrollIntoView({block:'nearest'}),0);
     lay(tmLv(pickLv));score=rows=planks=0;tLeft=L.t;won=false;hud();say('選好關卡，按開始')}
-  const IN=arcIntro(ov,{name:'整貨王',ic:'assets/tidy_machine.webp',cost:`一局 🪙${TMG.COMP.cost}`,how:()=>{const P=TMG.COMP;return ['<b>拖到別的商品上</b>，兩個就交換','同一格<b>三個一樣</b>就收掉','連續收掉，分數<b class="g">連鎖加倍</b>',`清空一格封木板，每塊 <b class="g">+${P.SEAL}</b>`,`提早收完，每剩 1 秒 <b class="g">+${P.TB}</b>`,`一局 <b class="t">${Math.round(P.t/60*10)/10} 分鐘</b>，每局都有獎品`]},ac:'tidy',prize:'比這週最高的一局・前三名 🪙1000／750／500',
+  const IN=arcIntro(ov,{name:'整貨王',ic:'assets/arcade/tidy_machine.webp',cost:`一局 🪙${TMG.COMP.cost}`,how:()=>{const P=TMG.COMP;return ['<b>拖到別的商品上</b>，兩個就交換','同一格<b>三個一樣</b>就收掉','連續收掉，分數<b class="g">連鎖加倍</b>',`清空一格封木板，每塊 <b class="g">+${P.SEAL}</b>`,`提早收完，每剩 1 秒 <b class="g">+${P.TB}</b>`,`一局 <b class="t">${Math.round(P.t/60*10)/10} 分鐘</b>，每局都有獎品`]},ac:'tidy',prize:'比這週最高的一局・前三名 🪙1000／750／500',
     start:()=>goComp(),rank:tmRank,more:TMG.LV_ON?'闖關練習':'',moreFn:()=>{tab='lv';sfx('tap');menu()}});
   q('.tmpa').onclick=()=>{if(st==='play')pause();else if(st==='pause')pan.querySelector('.tmgo').click()};
   q('.tmsn').onclick=()=>{sndOn=!sndOn;avSave('snd',sndOn);updSndBtns&&updSndBtns();snd();if(sndOn)sfx('tap')};

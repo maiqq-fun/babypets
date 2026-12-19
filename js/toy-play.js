@@ -93,7 +93,7 @@ function carryPos(box,q,k){const im=box&&box._car;if(!im)return;const m=mouthAt(
 // 躲在紙箱裡：毛孩排在箱子後面，再把超出箱子左右、下面的部分剪掉；tail＝只留屁股那一半（keepLeft＝留左半邊）
 function bxClip(pe,be,tail,keepLeft){if(!pe||!be)return;const P=pe.getBoundingClientRect(),B=be.getBoundingClientRect();if(!P.width||!B.width)return;const k=pe.offsetWidth/P.width;let L=Math.max(0,B.left+B.width*.1-P.left),R=Math.max(0,P.right-(B.right-B.width*.1)),Bo=Math.max(0,P.bottom-(B.bottom-B.height*.15));if(tail){if(keepLeft)R=Math.max(R,P.width*.5);else L=Math.max(L,P.width*.5)}const v=`inset(0px ${(R*k).toFixed(1)}px ${(Bo*k).toFixed(1)}px ${(L*k).toFixed(1)}px)`;if(pe._cp!==v){pe._cp=v;pe.style.clipPath=v}}
 function bxOff(pe){if(pe&&pe._cp){pe._cp='';pe.style.clipPath=''}}
-// 玩具音效：島主還沒給的先用現有的（給了以後加進 SVOL＋assets/sfx_<名字>.mp3 就會自動換）
+// 玩具音效：島主還沒給的先用現有的（給了以後加進 SVOL＋assets/sfx/sfx_<名字>.mp3 就會自動換）
 const TP_SFX={fly:'flip',drop:'tap',roll:'sqz',pounce:'jump',pick:'pop',squeak:'pop',chew:'click',box:'click',robot:'tap',shake:'click',rug:'tap',doll:'sqz'};
 function tsfx(n){try{if(SVOL[n])sfx(n);else if(TP_SFX[n])sfx(TP_SFX[n])}catch(e){}}
 // 洗手台／流理台的水龍頭出水口 [左右,上下,水柱長]（圖的比例；kc_ 流理台都在 [.805,.12,.14]）

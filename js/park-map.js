@@ -3,7 +3,7 @@
 // ================= 🌳 毛毛公園大地圖・找東西（v3.48） =================
 // 地圖 2135×2472（6 塊拼起來），3 欄 × 2 排 6 區，照 ord 的順序解鎖。原本的家畫面（#floor，848×1264）當成一個框，放在地圖左上（fx,fy），毛孩、打工、委託失物照舊在裡面。
 // 旅客、小動物、大家的毛孩、要找的東西畫在 .pkl（地圖座標）。進度存在 DB.game.pk（不用改後端）。
-const PKM={W:2135,H:2472,C:24,img:'assets/park_map.webp?v=2',cols:[0,1050,1600,2135],rows:[0,1420,2472],ord:[[0,0],[1,0],[0,1],[1,1],[2,0],[2,1]],fx:345,fy:548,k:.5,TH:[30,20,10,40,60],CAP:12,MAXON:6,SLOT:3*3600e3};
+const PKM={W:2135,H:2472,C:24,img:'assets/park/park_map.webp?v=2',cols:[0,1050,1600,2135],rows:[0,1420,2472],ord:[[0,0],[1,0],[0,1],[1,1],[2,0],[2,1]],fx:345,fy:548,k:.5,TH:[30,20,10,40,60],CAP:12,MAXON:6,SLOT:3*3600e3};
 const PKG_HEX=['0000000000000000000000','0000000000000000000000','0000000000000000000000','0000000000000000000000','0000000000000000000000','0000000000000000000000','0000000000000000000000','0000000000000000000000','0000000000000000000000','0000000000000000000000','0000000000000000000000','0003000000000000000000','0006000000000000000000','0006000000000000000000','0002000000000000000000','0003001000000000000000','0083001c00000000000000','03a1001c00000000000000','03e1800c00000000000000','00f3000bd8000000000000','007f000ff8000000002000','003e000df800000000e000','001e000660000bf000c000','000e000cc0007fc003e000','03ce001c80003f0003c000','007e100c00007e00010000','01f9f3e700007c00000000','00f9ffe700003800000000','0049bf3700001c00020000','000c3f0700080000060000','000c1f0480080000020000','00080e04c018000003e780','00080207e03e0000038f00','00006183003c00000303f0','0001e1c3003c0000030180','000b8063003c0000070300','001f0033003c00001c0600','001f001a003e00001c0400','00370018007e0100080000','00630011804407d8000000','00e38039e00007b0000000','0027c0f9dd000330000000','0031ffe3ffc003f0020000','0020ffc1ff0003f0020000','00203f01ff0003f8070000','00403f00fa0003bc03c000','1fe17f81f800079c00f000','0ff9f3c3c0000700007000','077fc09f00000000007800','0379000300000800003a00','00f0000300000c00003e00','0012000000000400203f00','00023f000000c700207400','000e7f800000c78060f800','00067f800001ffc0e0f000','00067f8000001ff3e78000','0002168000000fff3f8000','00007f80000007f81e8000','00003f80000003f00e0000','00003fc0000003f18e0000','0000f9e0000001fde70000','00fffbc000000040ff8000','0033e1f0000000c0028000','0030f7b800000080078000','00111ec0000000000c0000','00071cf000000000380000','0001fbc000000000180000','00007fd80000000f100000','00001df00000003b800000','00001cc00000003f800000','0000388000000020000000','0000078000000000000000','00000c0000000000000000','0000300000000000000000','00003e0000000030010000','00002e0000000073818000','00003c000000003fff8000','0000fc000000001fdf0000','000070000000000b9fc1e0','000078000000000fb800f0','000f700000000007b803e0','000790000000000ff80780','0007f00000000003f80300','0006500000000001a00000','0007c00000000f80200000','0007e00000001f80660000','0027e00000381f002b0000','016730000078bc001d8000','01fdfc000018f80007c000','03881e000009b000030000','03801f000019f000000000','00073f000039bc00000000','00013fe000381800000000','00011ff0001007ff800000','00030ff800001ffe000000','00071ff000000ffe000000','001f3e1000000878000000','0004360c00001030000000','000073be0003700000a000','00001e7c0003e00002e000','00003e780007c0001fc000','00003ee0000f00000fc000','0000ff80000700000f8000'];
 let PKGRID=null,PKCELL=null;
 function pkGrid(){if(PKGRID)return PKGRID;PKGRID=PKG_HEX.map(r=>{const a=[];for(const ch of r){const v=parseInt(ch,16);for(let b=3;b>=0;b--)a.push((v>>b)&1)}return a});
@@ -17,7 +17,7 @@ const pkCells=(u,edge)=>{pkGrid();return PKCELL.filter(c=>c.z>=0&&c.z<u&&(!edge|
 // 可以找的東西：委託失物＋小玩具
 let PKPOOL=null;
 function pkPool(){if(PKPOOL)return PKPOOL;PKPOOL=Object.keys(Q_LOST).map(k=>'q:'+k).concat(Object.keys(ITEMS).filter(id=>{const it=ITEMS[id];return it.kind==='toy'&&(['toy','food','hobby','daily','cup'].includes(it.cat)||it.fd0)&&!it.limited&&!it.honor&&!/^(xm_|qfig|qcert|qpc|tw)/.test(id)}).map(id=>'t:'+id));return PKPOOL}
-function pkInfo(k){if(/^g:/.test(k)){const g=GUESTS[+k.slice(2)]||{};return {img:g.img,name:g.n||'旅客',g:1}}if(/^q:/.test(k)){const q=k.slice(2);return {img:'assets/q_'+q+'.webp',name:Q_LOST[q]||'失物',sz:1}}
+function pkInfo(k){if(/^g:/.test(k)){const g=GUESTS[+k.slice(2)]||{};return {img:g.img,name:g.n||'旅客',g:1}}if(/^q:/.test(k)){const q=k.slice(2);return {img:'assets/quest/q_'+q+'.webp',name:Q_LOST[q]||'失物',sz:1}}
   const id=k.slice(2),it=ITEMS[id]||{};return {img:it.img||'assets/item/'+id+'.webp',name:it.name||'玩具',sz:it.sz||1}}
 // 現在公園裡的旅客（每人一個，人數跟著解鎖的區域變多）
 function pkGuests(){const P=guestPlan(),u=pkS().u,n=Math.min(7+(u-1)*3,24);return questParkExtra().concat(qGiverFirst(P.park)).filter(g=>!scamHide(g)&&!qHideT(g)).slice(0,n)}
@@ -45,7 +45,7 @@ function pkTick(){if(!DB.me||!DB.game)return false;const s=pkS(),d=todayTW();let
 // ---- 畫面 ----
 const PKV={z:0,sig:''};
 function pkOn(h){const home_=$('#home');pkTick();
-  if(!$('#pkv')){home_.classList.add('pkmode');const v=document.createElement('div');v.id='pkv';v.className='pkv';v.innerHTML='<div class="pkw"><div class="pki"><img class="pkmap" src="'+(XMS()?'assets/park_map_snow.webp?v=2':PKM.img)+'" alt="" draggable="false"><div class="pkl"></div></div></div>';
+  if(!$('#pkv')){home_.classList.add('pkmode');const v=document.createElement('div');v.id='pkv';v.className='pkv';v.innerHTML='<div class="pkw"><div class="pki"><img class="pkmap" src="'+(XMS()?'assets/park/park_map_snow.webp?v=2':PKM.img)+'" alt="" draggable="false"><div class="pkl"></div></div></div>';
     $('#roombg').after(v);const f=$('#floor');v.querySelector('.pki').appendChild(f);
     Object.assign(f.style,{left:(PKM.fx/PKM.W*100)+'%',top:(PKM.fy/PKM.H*100)+'%',width:(RW*PKM.k/PKM.W*100)+'%',height:(RH*PKM.k/PKM.H*100)+'%'});
     const ui=document.createElement('div');ui.id='pkui';ui.className='pkui noic';home_.appendChild(ui);
@@ -80,7 +80,7 @@ function pkPeople(){const L=$('#pkv .pkl');if(!L)return;L.querySelectorAll('.pkg
   pkGuests().forEach(g=>{const p=spot(),el=pkWalker(g.img,p.x,p.y,120*(g.sc||1),'pkg pkgu',e=>{if(pkFindG(g,e))return;guestTalk(g,'park',e)});el._gi=g.i;qMark(el,g.i);el._rest=Date.now()+Math.random()*3000});
   const sp=Object.keys(PK_ANI),na=Math.min(20,6+(s.u-1)*3);
   for(let i=0;i<na;){const k=sp[Math.floor(R()*sp.length)],p=spot(),grp=/dove|spar/.test(k)?2+Math.floor(R()*2):1;
-    for(let j=0;j<grp&&i<na;j++,i++){const q={x:p.x+(j?(R()-.5)*90:0),y:p.y+(j?(R()-.5)*40:0)},el=pkWalker('assets/an_'+k+'_'+(R()<.5?'idle':'eat')+'.webp',q.x,q.y,PK_ANI[k]*(.9+R()*.2),'pkg pkan',e=>{sfx('tap');e.classList.add('hop');setTimeout(()=>e.classList.remove('hop'),500)});el._an=k;el._rest=Date.now()+Math.random()*5000;if(R()<.5)el.classList.add('flip')}}
+    for(let j=0;j<grp&&i<na;j++,i++){const q={x:p.x+(j?(R()-.5)*90:0),y:p.y+(j?(R()-.5)*40:0)},el=pkWalker('assets/park/an_'+k+'_'+(R()<.5?'idle':'eat')+'.webp',q.x,q.y,PK_ANI[k]*(.9+R()*.2),'pkg pkan',e=>{sfx('tap');e.classList.add('hop');setTimeout(()=>e.classList.remove('hop'),500)});el._an=k;el._rest=Date.now()+Math.random()*5000;if(R()<.5)el.classList.add('flip')}}
   const mine=new Set(home?home.pets.map(r=>r.id):[]),hr=Math.floor(Date.now()/HOUR),ps=(DB.pets||[]).filter(p=>!mine.has(p.id)&&!jobNow(p.id)&&!outAt(p.id)).sort((a,b)=>hash01(hr+'pp'+a.id)-hash01(hr+'pp'+b.id)).slice(0,Math.min(8,2+s.u));
   ps.forEach(p=>{const q=spot(),hh=house(p.houseId),el=pkWalker(petBody(p),q.x,q.y,90,'pkg pkpet',e=>{sfx('pat');sayOn(e,(hh?hh.name+'的 ':'')+p.name+'：出來散步～')});el._rest=Date.now()+Math.random()*4000});
   PKV.gsig=guestPlan().sig}
@@ -126,9 +126,9 @@ function pkWander(){const v=$('#pkv');if(!v)return;const s=pkS(),cells=pkCells(s
     for(let t=0;t<24;t++){const q=cells[Math.floor(Math.random()*cells.length)];if(Math.hypot(q.x-el._x,q.y-el._y)<rad){c=q;break}}
     if(!c){el._rest=now+1500;return}const tx=c.x+(Math.random()-.5)*20,ty=c.y+(Math.random()-.5)*16;
     const d=Math.hypot(tx-el._x,ty-el._y);if(d<25){el._rest=now+1500;return}const dur=d/(an?(an==='spar'||/dove/.test(an)?40:30):55);el._busy=1;
-    const im=el.querySelector('img');if(an){im.src='assets/an_'+an+'_walk.webp';el.classList.toggle('flip',tx>el._x)}else el.classList.toggle('flip',tx<el._x);
+    const im=el.querySelector('img');if(an){im.src='assets/park/an_'+an+'_walk.webp';el.classList.toggle('flip',tx>el._x)}else el.classList.toggle('flip',tx<el._x);
     el.classList.add('walking');el.style.zIndex=Math.round(Math.max(el._y,ty));el.style.transition='left '+dur+'s linear,top '+dur+'s linear';Object.assign(el.style,pkPct(tx,ty));el._x=tx;el._y=ty;
-    setTimeout(()=>{el._busy=0;el.classList.remove('walking');el.style.zIndex=Math.round(ty);if(an){im.src='assets/an_'+an+'_'+(Math.random()<.55?'eat':'idle')+'.webp';el._rest=Date.now()+3000+Math.random()*7000}else el._rest=Date.now()+2000+Math.random()*4000},dur*1000)})}
+    setTimeout(()=>{el._busy=0;el.classList.remove('walking');el.style.zIndex=Math.round(ty);if(an){im.src='assets/park/an_'+an+'_'+(Math.random()<.55?'eat':'idle')+'.webp';el._rest=Date.now()+3000+Math.random()*7000}else el._rest=Date.now()+2000+Math.random()*4000},dur*1000)})}
 // v4.96：新島民走路時換 4 張走路圖（每秒 6 張；公園、一樓、民宿都一樣），停下來換回站姿
 const RWPRE=new Set();
 function resWalkTick(){document.querySelectorAll('.walker').forEach(el=>{const g=el._gi!=null?GUESTS[el._gi]:null;if(!g||!g.r)return;const im=el.querySelector(':scope>img');if(!im)return;

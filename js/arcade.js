@@ -8,10 +8,10 @@ function arcCoin(n){const g=DB.game;if((g.coins||0)<n){toast(`金幣不夠，要
 function arcG(){const g=DB.game;if(!g.arc||typeof g.arc!=='object')g.arc={tok:0,tkt:0};const a=g.arc;a.tok=+a.tok||0;a.tkt=+a.tkt||0;a.paid=a.paid==null?a.tok*10:Math.max(0,+a.paid||0);if(!a.tok)a.paid=0;delete a.pn;return a}
 // v2.68：代幣記著實際花了多少金幣買的（30 枚包一枚只要 🪙9；推金幣推出來的代幣是免費的），推金幣的「賺」照實際花的錢算
 
-const tokIcon='<img class="mic" src="assets/token.webp?v=3" alt="" style="width:1.3em;height:1.3em;vertical-align:-.3em">';
+const tokIcon='<img class="mic" src="assets/arcade/token.webp?v=3" alt="" style="width:1.3em;height:1.3em;vertical-align:-.3em">';
 // 娃娃機裡的公仔：上架系列的普通款
 
-function openArcade(){if(!needMe())return;sfx&&sfx('tap');{const a=arcG();if(a.tkt>0){const n=a.tkt;a.tkt=0;grant(0,n);save();updTix&&updTix();setTimeout(()=>toast(`🎟️ 票券取消了，你的 ${n} 張票券換成 🪙${n}`),500)}arcTokBack()}const v=sceneOpen('arcv','玩個毛','🎪 遊樂場','assets/arcade_room2.webp','<img class="mic" src="assets/icon/island.webp?v=622" alt="">小島');ARCED=null;renderArcade()}
+function openArcade(){if(!needMe())return;sfx&&sfx('tap');{const a=arcG();if(a.tkt>0){const n=a.tkt;a.tkt=0;grant(0,n);save();updTix&&updTix();setTimeout(()=>toast(`🎟️ 票券取消了，你的 ${n} 張票券換成 🪙${n}`),500)}arcTokBack()}const v=sceneOpen('arcv','玩個毛','🎪 遊樂場','assets/arcade/arcade_room2.webp','<img class="mic" src="assets/icon/island.webp?v=622" alt="">小島');ARCED=null;renderArcade()}
 // v8.15：玩個毛機台（島主可以「佈置」：拖曳移動、放大縮小，存 roompos arcm_<代號>＝[x,y,寬,0]，不用改後端）
 const ARCM=[['catch','arc_catch',424,876,148,'毛起來吃',()=>catchGame()],['pinball','arc_pinball',198,876,148,'彈珠台',()=>pinballGame()],['dance','arc_dance',650,876,158,'舞池尋寶',()=>danceOpen()],['tidy','tidy_machine',158,1196,156,'整貨王',()=>tmGame()],['mole','arc_mole',424,1199,166,'打地鼠',()=>moleGame()],['pusher','arc_pusher',690,1196,138,'推金幣',()=>pusherGame()]];
 let ARCED=null;
@@ -36,11 +36,11 @@ function acBody(){const a=acGet(),c=ACH[a.i],f=ITEMS[a.f]||{};
   <div class="acgl"><b class="t">${c[1]}</b>　${acGoal(c)}</div>
   ${a.done?'<p class="lead">✅ 挑戰成功，明天換新公仔</p>':`<p class="lead">${a.b!=null?`今天最好 ${(+a.b).toLocaleString()} ${c[4]}，再試一次`:'挑戰次數不限，一天送一隻'}</p><div class="row2"><button class="primary" id="acgo">開始挑戰</button></div>`}</div>`}
 function renderArcade(){const v=$('#arcv');if(!v)return;const st=v.querySelector('.cstage'),a=arcG();st.querySelectorAll('.arcm,.arcdoor').forEach(x=>x.remove());
-  const put=(img,x,y,w,lbl,fn)=>{const el=document.createElement('button');el.className='arcm';el.innerHTML=`<img src="assets/${img}.webp" alt="">${lbl?`<span class="lbl">${lbl}</span>`:''}`;Object.assign(el.style,hp(x,y),{width:(w/RW*100)+'%',zIndex:Math.round(y)});el.onclick=e=>{e.stopPropagation();fn()};st.appendChild(el)};
+  const put=(img,x,y,w,lbl,fn)=>{const el=document.createElement('button');el.className='arcm';el.innerHTML=`<img src="assets/arcade/${img}.webp" alt="">${lbl?`<span class="lbl">${lbl}</span>`:''}`;Object.assign(el.style,hp(x,y),{width:(w/RW*100)+'%',zIndex:Math.round(y)});el.onclick=e=>{e.stopPropagation();fn()};st.appendChild(el)};
   // v6.96：島主新大廳 arcade_room2＋新機台 arc_*（tools/arcade/cut.py）；練舞室的門撤掉，後排右邊先放「捕魚機」（準備中）
-  ARCM.forEach(m=>{const p=arcmPos(m);put(m[1],p.x,p.y,p.w,`<img class="mic" src="assets/arcic_${m[0]}.webp" alt="">${m[5]}`,m[6]);const el=st.lastElementChild;el.dataset.k=m[0];if(ARCED){el.classList.add('ed');el.classList.toggle('sel',ARCED.sel===m[0]);el.onclick=e=>e.stopPropagation();arcEdDrag(el,m[0],st)}});
+  ARCM.forEach(m=>{const p=arcmPos(m);put(m[1],p.x,p.y,p.w,`<img class="mic" src="assets/arcade/arcic_${m[0]}.webp" alt="">${m[5]}`,m[6]);const el=st.lastElementChild;el.dataset.k=m[0];if(ARCED){el.classList.add('ed');el.classList.toggle('sel',ARCED.sel===m[0]);el.onclick=e=>e.stopPropagation();arcEdDrag(el,m[0],st)}});
   // v8.16：右側 排行榜（A）、今日挑戰（C）、徵才（D）；下面 遛遛、佈置（只有島主）＋等級金幣
-  const ct=facUI(v,'arcade',[['kA','arcrk','<img class="mic" src="assets/arcic_rank.webp" alt="">排行榜',()=>arcRankSheet()],['kC','arcch','📜 今日挑戰',acSheet]]);
+  const ct=facUI(v,'arcade',[['kA','arcrk','<img class="mic" src="assets/arcade/arcic_rank.webp" alt="">排行榜',()=>arcRankSheet()],['kC','arcch','📜 今日挑戰',acSheet]]);
   {const jb=ct.querySelector('.jobbtn');if(jb)jb.innerHTML=jb.innerHTML.replace('📇','<img class="mic noic" src="assets/icon/me.webp?v=622" alt="">')}}
 function arcBuy(){const g=DB.game,a=arcG();openModal(`<h3>${tokIcon} 買代幣</h3><p class="lead">你有 🪙${g.coins||0}・代幣 ${a.tok} 枚<br>代幣只有<b>推金幣</b>用（1 枚 = 🪙10）<br>打地鼠、彈珠台直接付金幣</p>
   <div class="xcpl">${TOK_P.map(([n,c],i)=>`<button data-tk="${i}">${tokIcon} 代幣 ×${n}<small style="color:var(--soft)">　🪙${c}${n*10>c?`（省 ${n*10-c}）`:''}</small></button>`).join('')}</div><div class="row2"><button data-close>關閉</button></div>`);
@@ -53,7 +53,7 @@ const popT=t=>`<i class="pop" data-t="${t}">${t}</i>`,POPF='"MH Pop","Huninn",sa
 function popC(c,t,x,y,fs,col,fill){c.font=`700 ${fs}px ${POPF}`;c.lineJoin=c.lineCap='round';c.strokeStyle=col;c.lineWidth=fs*.36;c.strokeText(t,x,y);c.strokeStyle=c.fillStyle=fill||'#fff';c.lineWidth=fs*.06;c.strokeText(t,x,y);c.fillText(t,x,y)}
 let POPL=0;function popLoad(){if(POPL)return;POPL=1;try{document.fonts.load('700 30px "MH Pop"','0123456789,.:+−-×/COMBOMAO・！…分秒倍暫停中繼續開始準備彩虹星零食雨磁鐵金紅色愛心不怕便擋一次喘口氣加速囉錢袋寶箱數率剩下連擊每隻跑掉了好痛差點搖大獎洞珠子去左右發射地鼠冒出來就打會小刺蝟要說明結算檯面投枚這局花拿回賺賠音效樂關封板格玩法比賽時間').catch(()=>{POPL=0})}catch(e){}}
 function arcOv(title,a){const ov=document.createElement('div');ov.className='arcov';popLoad();{const m=/arcic_(\w+)/.exec(title);if(m)ov.dataset.bgm=m[1]}const A=arcG();
-  ov.innerHTML=`<div class="ah"><button class="x"><img src="assets/icon/back.webp" alt="">離開</button><b>${title}</b><button class="aav sndb" aria-label="音效"></button><button class="aav musb" aria-label="音樂"></button><span class="apill">🪙 <b class="acn">${(DB.game.coins||0).toLocaleString()}</b>${a&&a.tok?`<img style="margin-left:6px" src="assets/token.webp?v=3" alt=""><b class="atk">${A.tok}</b><button class="abuy noic">＋ 買</button>`:''}</span></div>`;
+  ov.innerHTML=`<div class="ah"><button class="x"><img src="assets/icon/back.webp" alt="">離開</button><b>${title}</b><button class="aav sndb" aria-label="音效"></button><button class="aav musb" aria-label="音樂"></button><span class="apill">🪙 <b class="acn">${(DB.game.coins||0).toLocaleString()}</b>${a&&a.tok?`<img style="margin-left:6px" src="assets/arcade/token.webp?v=3" alt=""><b class="atk">${A.tok}</b><button class="abuy noic">＋ 買</button>`:''}</span></div>`;
   document.body.appendChild(ov);arcAV(ov);ov.querySelector('.x').onclick=()=>{ov.remove();renderArcade()};if(ov.querySelector('.abuy'))ov.querySelector('.abuy').onclick=arcBuy;const upd=()=>{ov.querySelector('.acn').textContent=(DB.game.coins||0).toLocaleString();const t=ov.querySelector('.atk');if(t)t.textContent=arcG().tok};return {ov,upd}}
 
 // v7.03：每個遊戲上面都有音效、音樂開關（.aav，跟小島上排同一組設定）
@@ -94,7 +94,7 @@ function pushKind(){const r=Math.random();return r<.0045?'big':r<.0165?'stk':'c'
 const PUSH_COST=10,PKOLD={t:'c',t5:'stk',t10:'big',t20:'big'};   // v2.64：一疊金幣 🪙50（從藍籌碼分出來，平均回收不變）   // v2.42：拿掉金色 ×20，紅色 ×10 變多一點，平均回收不變
 // 紅色 ×10、金色 ×20 籌碼：用畫的（賭場籌碼的樣子：邊緣白色色塊、中間圓圈寫數字）
 
-function pusherGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/arcic_pusher.webp" alt="">推金幣');arcTokBack();const {box,cv,ctx,toXY}=arcCanvas(ov,PSX2.W,PSX2.H,'psh psh2');const X=PSX;
+function pusherGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/arcade/arcic_pusher.webp" alt="">推金幣');arcTokBack();const {box,cv,ctx,toXY}=arcCanvas(ov,PSX2.W,PSX2.H,'psh psh2');const X=PSX;
   const toP=e=>{const q=toXY(e),f=Math.max(0,Math.min(1,(q.y/PSX2.H*100-PSX2.FB[0])/(PSX2.FF[0]-PSX2.FB[0]))),l=PSX2.FB[1]+(PSX2.FF[1]-PSX2.FB[1])*f,r=PSX2.FB[2]+(PSX2.FF[2]-PSX2.FB[2])*f;return {x:X.L+(q.x/PSX2.W*100-l)/(r-l)*(X.R-X.L)}};
   const msg=document.createElement('div');msg.className='arcmsg';msg.className='arcmsg pshmsg';const PC=k=>'assets/psh/'+k+'.webp?v=691',PLG=ghG([[PC('coin'),'金幣','🪙10','o'],[PC('stack'),'一疊金幣','🪙50','o'],[PC('stack'),'一大疊金幣','🪙100','o'],[PC('bag'),'錢袋','🪙60～500','o']],2);msg.innerHTML=`點檯面投一枚 🪙${PUSH_COST}`+'<button class="pshlb">獎品說明</button><button class="pshlb pshend">結算</button>';ov.appendChild(msg);msg.querySelector('.pshlb').onclick=()=>ghOpen('推金幣・獎品說明',PLG);   // v6.93：獎品說明收進按鈕，機台放大
   const sum=document.createElement('div');sum.className='pshsum';ov.appendChild(sum);let got={c:0,t:0,n:0,s:0};const updSum=()=>{if(!got.n&&!got.c&&!got.t){sum.textContent='';return}const net=got.c-got.s;sum.innerHTML=`<span>這局花了<b>🪙${got.s}</b><small>投了 ${got.n} 枚</small></span><span>拿回<b>🪙${got.c}</b><small>推下來的</small></span><span class="${net>=0?'up':'dn'}">${net>=0?'賺了':'賠了'}<b>🪙${Math.abs(net)}</b><small>　</small></span>`};
@@ -187,7 +187,7 @@ let gRkBusy=0;async function gRank(mode,name,unit,lbl){if(gRkBusy)return;gRkBusy
 const tmRank=()=>gRank('tidy','整貨王','分');
 /* v6.99：玩個毛下排「排行榜」總覽（後端 arcRanks）：本週／全部 × 總排行＋每個遊戲前 10 名。總排行＝每個遊戲名次換點數（1 名 10、2 名 8、3 名 6、4 名起每名少 1、最少 1）加起來 */
 const ARK={w:'wk',k:'tot',d:null,at:0};
-async function arcRankSheet(){const T='玩個毛排行榜',HD=`<div style="text-align:center"><img src="assets/arc_dance.webp" alt="" style="width:96px"><h3>${T}</h3></div>`,tb=()=>document.querySelectorAll('#sheet [data-at]').forEach(b=>b.onclick=()=>{ARK.tab=b.dataset.at;arcRankSheet()});
+async function arcRankSheet(){const T='玩個毛排行榜',HD=`<div style="text-align:center"><img src="assets/arcade/arc_dance.webp" alt="" style="width:96px"><h3>${T}</h3></div>`,tb=()=>document.querySelectorAll('#sheet [data-at]').forEach(b=>b.onclick=()=>{ARK.tab=b.dataset.at;arcRankSheet()});
   if(0){openModal(HD+acBody()+'<div class="row2" style="margin-top:12px"><button data-close>關閉</button></div>');tb();const g=$('#acgo');if(g)g.onclick=()=>{closeModal();const c=ACH[acGet().i],m=ARCM.find(x=>x[0]===c[2]);if(m)m[6]()};return}
   if(!ARK.d||Date.now()-ARK.at>30000){openModal(HD+`<div class="locked">排行榜讀取中…</div><div class="row2"><button data-close>關閉</button></div>`);
     try{ARK.d=await call('arcRanks',cred(),true);ARK.at=Date.now()}catch(e){return openModal(`<h3>${T}</h3><div class="locked">讀不到排行榜：${esc(e.message||'網路有點慢')}<br>等一下再試試</div><div class="row2"><button data-close>關閉</button><button class="primary" id="rkre">再試一次</button></div>`),$('#rkre').onclick=arcRankSheet}}
@@ -204,11 +204,11 @@ async function arcRankSheet(){const T='玩個毛排行榜',HD=`<div style="text-
 // ---------- 🎯 彈珠台（v2.42）：一局 🪙30、90 秒，珠子掉了會補但倍率歸零；100 分 = 🪙1，大獎洞 +1000 ----------
 const PB={cost:100,mode:'pin',max:600,PZ:[1500,4000],sec:90,W:360,H:600,R:6,G:.16,SUB:6,MAXV:15,LANE:324,
   spr:{bg:[720,1200],bump:[197,200],bumpon:[200,197],ball:[197,197],flipL:[426,118],flipR:[426,118],lamp:[163,165],lampon:[176,172],tgt:[91,200],tgton:[104,200],plunger:[132,200],star:[173,165]}};
-function pinballGame(){const g=DB.game;const {ov,upd}=arcOv('<img class="mic" src="assets/arcic_pinball.webp" alt="">彈珠台');ov.classList.add('pbov');const P=PB,W=P.W,H=P.H,R=P.R,SUB=P.SUB,LANE=P.LANE;
-  const IM={};Object.keys(P.spr).forEach(k=>IM[k]=arcLoad(`assets/pb_${k}.webp`));
+function pinballGame(){const g=DB.game;const {ov,upd}=arcOv('<img class="mic" src="assets/arcade/arcic_pinball.webp" alt="">彈珠台');ov.classList.add('pbov');const P=PB,W=P.W,H=P.H,R=P.R,SUB=P.SUB,LANE=P.LANE;
+  const IM={};Object.keys(P.spr).forEach(k=>IM[k]=arcLoad(`assets/arcade/pb_${k}.webp`));
   ov.insertAdjacentHTML('beforeend',`<div class="pbhud"><span>分數 <b class="pbsc">0</b></span><span>倍率 <b class="pbmu">×1</b></span></div>`);
   const {box,cv,ctx}=arcCanvas(ov,W,H,'pbcab');
-  box.insertAdjacentHTML('beforeend',`<div class="pbover"><img class="pbsign" src="assets/pb_sign.webp" alt=""><ul class="pbrules"><li>按住<b>發射</b>拉彈簧，放開射出</li><li>按<b>左、右</b>拍擋板</li><li>打亮 <b>M・A・O</b>，倍率 +1（最多 ×3）</li><li>掉進<b>大獎洞</b> +1000 分</li><li>每局 <b>90 秒</b>，珠子掉了會補，倍率歸零</li></ul></div>`);
+  box.insertAdjacentHTML('beforeend',`<div class="pbover"><img class="pbsign" src="assets/arcade/pb_sign.webp" alt=""><ul class="pbrules"><li>按住<b>發射</b>拉彈簧，放開射出</li><li>按<b>左、右</b>拍擋板</li><li>打亮 <b>M・A・O</b>，倍率 +1（最多 ×3）</li><li>掉進<b>大獎洞</b> +1000 分</li><li>每局 <b>90 秒</b>，珠子掉了會補，倍率歸零</li></ul></div>`);
   ov.insertAdjacentHTML('beforeend',`<div class="pbbtns"><button class="pbl" aria-label="左擋板">◀ 左</button><button class="pbr" aria-label="右擋板">右 ▶</button><button class="pbp" aria-label="發射">發射</button></div>`);
   const q=s=>ov.querySelector(s),over=q('.pbover'),bl=q('.pbl'),br=q('.pbr'),bp=q('.pbp');
   // 台面
@@ -229,7 +229,7 @@ function pinballGame(){const g=DB.game;const {ov,upd}=arcOv('<img class="mic" sr
   const add=(n,x,y,t)=>{score+=n*mult;hud();msgs.push({x,y,t:t||('+'+n*mult),k:0})};
   const newBall=()=>{ball={x:330.5,y:528,vx:0,vy:0,lane:true}};
   over.hidden=true;
-  const IN=arcIntro(ov,{name:'彈珠台',ic:'assets/arc_pinball.webp',cost:`一局 🪙${P.cost}`,how:['按住<b>發射</b>拉彈簧，放開射出','按<b class="t">左、右</b>拍擋板，別讓珠子掉','打亮 <b class="o">M・A・O</b>，分數最多 <b class="g">×3</b>','掉進<b class="o">大獎洞</b>，直接 <b class="g">+1000 分</b>','只有<b class="r">一顆珠子</b>，掉下去就結束','<b class="g">分數越高</b>，獎品越多'],ac:'pin',prize:'比這週最高分・前三名 🪙1000／750／500',start,rank:()=>gRank(P.mode,'彈珠台','分')});IN.show();
+  const IN=arcIntro(ov,{name:'彈珠台',ic:'assets/arcade/arc_pinball.webp',cost:`一局 🪙${P.cost}`,how:['按住<b>發射</b>拉彈簧，放開射出','按<b class="t">左、右</b>拍擋板，別讓珠子掉','打亮 <b class="o">M・A・O</b>，分數最多 <b class="g">×3</b>','掉進<b class="o">大獎洞</b>，直接 <b class="g">+1000 分</b>','只有<b class="r">一顆珠子</b>，掉下去就結束','<b class="g">分數越高</b>，獎品越多'],ac:'pin',prize:'比這週最高分・前三名 🪙1000／750／500',start,rank:()=>gRank(P.mode,'彈珠台','分')});IN.show();
   function start(){if(!arcCoin(P.cost))return;upd();IN.hide();score=0;mult=1;tLeft=P.sec;lit.fill(0);hud();arcCount(ov,()=>{paid=true;TKp={};
     score=0;mult=1;tLeft=P.max;tLast=performance.now();lit.fill(0);hud();newBall();running=true},P.cost)}
   function finish(){if(!paid)return;paid=false;running=false;ball=null;upd();
@@ -305,7 +305,7 @@ function arcPrizeShow(name,sc,pz,hint){setTimeout(()=>openModal(`<div class="mlp
 function pbPrize(t){const one=L=>L[Math.floor(Math.random()*L.length)][0],S=()=>one(qBuyable('treat')),D=()=>one(qBuyable('seed')),R=[S,D,()=>DRY_ID];
   const out=t>=2?[DRY_ID,S(),D()]:t>=1?[S(),Math.random()<.5?DRY_ID:D()]:[(Math.random()<.6?S:D)()];out.forEach(id=>bagAdd(id,1));save();return out}
 function molePrize(sc){return arcPrize(sc>=30?2:sc>=15?1:0)}
-function moleGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/arcic_mole.webp" alt="">打地鼠');const M=document.createElement('div');M.className='arcmach mlm ml2';M.style.setProperty('--a',MOLE.a);M.innerHTML=`<img class="bg" src="${mlImg('machine')}" alt="">`;ov.appendChild(M);
+function moleGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/arcade/arcic_mole.webp" alt="">打地鼠');const M=document.createElement('div');M.className='arcmach mlm ml2';M.style.setProperty('--a',MOLE.a);M.innerHTML=`<img class="bg" src="${mlImg('machine')}" alt="">`;ov.appendChild(M);
   ['m1_up','m1_hit','m1_laugh','m2_up','m3_up','gold_up','hog_up','hog_hit','hog_mad','ham_swing','ham_hit','pow','dizzy','dust'].forEach(k=>{const i=new Image();i.src=mlImg(k)});
   const [dx,dy,dw,dh]=MOLE.disp,disp=document.createElement('div');disp.className='disp';Object.assign(disp.style,{left:dx+'%',top:dy+'%',width:dw+'%',height:dh+'%'});disp.textContent='0';M.appendChild(disp);
   const bar=document.createElement('div');bar.className='mlbar';bar.innerHTML='<i></i>';ov.appendChild(bar);

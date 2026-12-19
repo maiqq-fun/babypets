@@ -6,7 +6,7 @@ function avPref(k){try{const v=localStorage.getItem(k==='snd'?'mhd_snd':'mhd_mus
 function avSave(k,on){try{localStorage.setItem(k==='snd'?'mhd_snd':'mhd_mus',on?'1':'0')}catch(e){}if(DB&&DB.game){DB.game.av=Object.assign({},DB.game.av,{[k]:on?1:0});save()}}
 let sndOn=avPref('snd'),actx=null;const SBUF={},SRAW={},SVOL={tap:.35,coin:.6,bag:.8,levelup:.7,eat:.6,pat:.6,gift:.6,flip:.7,ssr:.8,sweep:.7,pop:.7,poo:.75,click:.45,jump:.55,purr:.5,scratch:.65,go:.7,tick:.55,over:.7,fanfare:.75,plup:.75,power:.65,bonus:.65,ui:.5,combo1:.65,combo2:.65,gameh:.55,arcade:.55,squeak:.6,sqz:.65,phone:.55};   // v7.02：島主找的遊戲音效（go 倒數、tick 最後 5 秒、over 時間到、fanfare 破紀錄、power 加時間／倍率、bonus 大獎、ui 按鈕、combo1／2 連鎖）   // v7.00：pop／poo／click／jump 是 airybrie 的音效
 // 一打開就先把音效檔下載好（只下載，不需要使用者點擊）
-Object.keys(SVOL).forEach(n=>fetch(`assets/sfx_${n}.mp3${n==='purr'||n==='scratch'?'?v=802':''}`).then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b){SRAW[n]=b;decodeOne(n)}}).catch(()=>{}));
+Object.keys(SVOL).forEach(n=>fetch(`assets/sfx/sfx_${n}.mp3${n==='purr'||n==='scratch'?'?v=802':''}`).then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b){SRAW[n]=b;decodeOne(n)}}).catch(()=>{}));
 const SQ={};// 還沒準備好的音效先排隊（0.8 秒內準備好就補播）
 function decodeOne(n){if(!actx||SBUF[n]||!SRAW[n])return;const b=SRAW[n];delete SRAW[n];try{actx.decodeAudioData(b,d=>{SBUF[n]=d;if(SQ[n]&&Date.now()-SQ[n]<800){delete SQ[n];sfx(n)}},()=>{})}catch(e){}}
 function sndUnlock(){
@@ -34,8 +34,8 @@ updSndBtns();
 // 整個 App 只有一個 <audio>，在小島、各家之間切換不會重新播放；活動開始才放活動音樂
 // 瀏覽器規定要使用者先點一下畫面才能出聲，所以第一次點擊時才開始播
 // 平常：三首隨機輪播（播完換下一首，不會連續同一首）；聖誕活動期間：聖誕歌一直重複
-const BGM={normal:['assets/bgm_n1.mp3','assets/bgm_n2.mp3','assets/bgm_n3.mp3'],xmas:['assets/bgm_xmas.mp3'],
-  arcade:['assets/bgm_ga1.mp3','assets/bgm_ga2.mp3','assets/bgm_ga3.mp3'],g_mole:['assets/bgm_gm.mp3'],g_tidy:['assets/bgm_gt.mp3'],g_pusher:['assets/bgm_gp.mp3'],g_pinball:['assets/bgm_gb.mp3'],g_catch:['assets/bgm_gc.mp3']};
+const BGM={normal:['assets/bgm/bgm_n1.mp3','assets/bgm/bgm_n2.mp3','assets/bgm/bgm_n3.mp3'],xmas:['assets/bgm/bgm_xmas.mp3'],
+  arcade:['assets/bgm/bgm_ga1.mp3','assets/bgm/bgm_ga2.mp3','assets/bgm/bgm_ga3.mp3'],g_mole:['assets/bgm/bgm_gm.mp3'],g_tidy:['assets/bgm/bgm_gt.mp3'],g_pusher:['assets/bgm/bgm_gp.mp3'],g_pinball:['assets/bgm/bgm_gb.mp3'],g_catch:['assets/bgm/bgm_gc.mp3']};
 // v7.01：玩個毛大廳、各遊戲有自己的音樂（arcBgm 看畫面上開著哪個遊戲 .arcov[data-bgm]／#arcv）
 function arcBgm(){const o=[...document.querySelectorAll('.arcov[data-bgm]')].pop();if(o&&BGM['g_'+o.dataset.bgm])return 'g_'+o.dataset.bgm;return document.getElementById('arcv')?'arcade':''}let bgmList='',bgmCur='';
 let musOn=avPref('mus');

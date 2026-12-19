@@ -356,7 +356,7 @@ b.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff
 .card .in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,1.3,.5,1)}
 .card.flip .in{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
-.back{background:url(assets/card_back.webp) center/cover;border:4px solid #fff;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.back{background:url(assets/arcade/card_back.webp) center/cover;border:4px solid #fff;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .front{transform:rotateY(180deg);background:#fff;border:6px solid var(--rc);box-shadow:0 0 0 2px rgba(255,255,255,.5),0 0 40px var(--glow);display:flex;flex-direction:column}
 .front .art{flex:1;position:relative;font-size:clamp(70px,24vw,104px)}
 .front .cap{background:var(--rc);color:#fff;text-align:center;padding:8px 6px 10px}
@@ -403,8 +403,8 @@ b.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff
 .plist .frow small{display:block;color:var(--soft);font-size:11px}.mini{border:1.5px solid var(--wood);background:#fff;border-radius:10px;padding:4px 8px;font-size:12px;letter-spacing:1px;flex:none}
 .sheet select,.sheet input[type=number]{border:1.5px solid #e6d3bd;border-radius:12px;padding:8px;font-size:16px;background:#fff;min-width:0;flex:1}
 button.danger{color:#d0453a!important;border-color:#f0b8b0!important}
-.card .back{background-size:100% 100%;background-color:transparent;border-color:transparent}.card.mhc .back{background-image:url(assets/card_back_mh.webp)}
-.card.gold .back{background-image:url(assets/card_back_gold.webp);border-color:#ffe9a8;box-shadow:0 0 0 3px #f5c542,0 0 40px rgba(255,210,80,.9);animation:gpulse 1.4s steps(6) infinite}
+.card .back{background-size:100% 100%;background-color:transparent;border-color:transparent}.card.mhc .back{background-image:url(assets/arcade/card_back_mh.webp)}
+.card.gold .back{background-image:url(assets/arcade/card_back_gold.webp);border-color:#ffe9a8;box-shadow:0 0 0 3px #f5c542,0 0 40px rgba(255,210,80,.9);animation:gpulse 1.4s steps(6) infinite}
 .card.gold .back::after,.card.gold .front::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.75) 45%,rgba(255,255,255,0) 60%);background-size:250% 100%;animation:gshine 1.8s steps(18) infinite;pointer-events:none}
 .card.gold .front{box-shadow:0 0 0 2px #fff,0 0 50px rgba(255,215,90,1),0 0 90px rgba(255,180,220,.8)}
 @keyframes gshine{from{background-position:150% 0}to{background-position:-100% 0}}
