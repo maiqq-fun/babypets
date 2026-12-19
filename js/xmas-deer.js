@@ -5,7 +5,7 @@
 // 每 30 分鐘換一家；撿到時看標籤上的謎語，送到對的家；猜錯 3 次被風吹走；有時候會撿到搗蛋小雪人，偷走手上一個禮物
 const XM_GOAL={r:4,g:4,y:2},XM_DAY_MAX=3,XM_HAND=3,XM_TRIES=3,XM_COINS=5000,XM_ALL=100,XM_SEGS=[[8,11],[11,14],[14,17],[17,20]],XM_MOVE=30*60000;
 const XM_CN={r:'紅色',g:'綠色',y:'金色'},XM_IMG={r:'xm_gift_r',g:'xm_gift_g',y:'xm_gift_y'};
-ITEMS.xm_fig={name:'聖誕豆豆（限定）',emo:'🦌',kind:'fig',price:0,img:'assets/xm_fig.webp',limited:1};
+ITEMS.xm_fig={name:'聖誕豆豆（限定）',emo:'🦌',kind:'fig',price:0,img:'assets/xmas/xm_fig.webp',limited:1};
 function xmEv(){const s=DB.xmas;if(!s||!+s.start)return null;const now=Date.now();return {start:+s.start,end:+s.end,total:+s.total||0,on:now>=+s.start&&now<+s.end}}
 function xmG(){const g=DB.game;if(!g.xmas||typeof g.xmas!=='object')g.xmas={day:'',dn:0,got:[],hand:[],d:{r:0,g:0,y:0},met:false,done:false};const x=g.xmas;
   if(!Array.isArray(x.got))x.got=[];if(!Array.isArray(x.hand))x.hand=[];x.d=Object.assign({r:0,g:0,y:0},x.d||{});return x}
@@ -27,7 +27,7 @@ function ddSpot(){if(!xmCan())return null;const L=xmHouses();if(!L.length)return
   return {hid:L[i],x:Math.round(FLOOR.x0+90+hash01(k+'x')*120),y:Math.round(FLOOR.y0+40+hash01(k+'y')*60)}}
 function xmSig(){const a=xmSpot(),b=ddSpot();return (a?a.hid+a.w.id:'')+'|'+(b?b.hid:'')}
 function renderXmas(f,h){const sp=xmSpot();
-  if(sp&&sp.hid===h.id){const el=document.createElement('button');el.className='xmgift noic'+(sp.c==='y'?' y':'');el.setAttribute('aria-label','聖誕禮物');el.innerHTML=`<img src="assets/${XM_IMG[sp.c]}.webp" alt="">`;
+  if(sp&&sp.hid===h.id){const el=document.createElement('button');el.className='xmgift noic'+(sp.c==='y'?' y':'');el.setAttribute('aria-label','聖誕禮物');el.innerHTML=`<img src="assets/xmas/${XM_IMG[sp.c]}.webp" alt="">`;
     Object.assign(el.style,hp(sp.x,sp.y),{zIndex:2550});el.onclick=e=>{e.stopPropagation();if(!placing)xmPick(sp,el)};f.appendChild(el)}
   const dd=ddSpot();if(dd&&dd.hid===h.id){const el=document.createElement('button');el.className='ddnpc noic';el.setAttribute('aria-label','豆豆');
     el.innerHTML=`<img src="assets/${xmFull(xmG())?'dd_happy':'dd_worry'}.webp" alt=""><span class="snm">豆豆</span>`;
@@ -49,20 +49,20 @@ function xmRiddle(c){const T=xmHouses().map(house).filter(Boolean),ALL=DB.houses
 // ---------- 撿禮物 ----------
 function xmPick(sp,el){if(!needMe())return;const x=xmToday();if(x.got.includes(sp.w.id))return;
   if(sp.snow){x.got=x.got.concat(sp.w.id).slice(-80);let stolen=null;if(x.hand.length){stolen=x.hand.splice(Math.floor(Math.random()*x.hand.length),1)[0]}save();
-    el.innerHTML='<img src="assets/xm_snowman.webp" alt="">';el.classList.add('picked');sfx&&sfx('tap');setTimeout(()=>el.remove(),700);updXmBtn();
-    return setTimeout(()=>openModal(`<div style="text-align:center"><img src="assets/xm_snowman.webp" alt="" style="width:130px"><h3>⛄ 是搗蛋小雪人！</h3>
+    el.innerHTML='<img src="assets/xmas/xm_snowman.webp" alt="">';el.classList.add('picked');sfx&&sfx('tap');setTimeout(()=>el.remove(),700);updXmBtn();
+    return setTimeout(()=>openModal(`<div style="text-align:center"><img src="assets/xmas/xm_snowman.webp" alt="" style="width:130px"><h3>⛄ 是搗蛋小雪人！</h3>
       <p class="lead">${stolen?`它搶走了你手上的${XM_CN[stolen.c]}禮物，一溜煙跑掉了……<br>禮物被它藏起來了，要重新找`:'它對你做了個鬼臉，咻一下跑掉了……還好你手上沒有禮物'}</p>
       <p class="lead" style="font-size:12px">撿到禮物要趕快送出去，不然會被小雪人偷走喔</p></div><div class="row2"><button data-close class="primary">可惡！</button></div>`),400)}
   if(x.hand.length>=XM_HAND)return toast(`手上已經有 ${XM_HAND} 個禮物了，先送出去再來撿`);
   const q=xmRiddle(sp.c);if(!q)return toast('島上還沒有別的家可以送禮');
   x.got=x.got.concat(sp.w.id).slice(-80);x.dn=(+x.dn||0)+1;const g={id:uid(),c:sp.c,t:q.t,to:q.to,hint:q.hint,tries:0,at:Date.now()};x.hand.push(g);save();
   sfx('gift');el.classList.add('picked');fx('✨',sp.x,sp.y-60);setTimeout(()=>el.remove(),700);updXmBtn();
-  setTimeout(()=>openModal(`<div style="text-align:center"><div class="giftopen"><img src="assets/${XM_IMG[g.c]}.webp" alt="" style="width:110px"></div><h3>🎁 撿到${XM_CN[g.c]}禮物！</h3>
+  setTimeout(()=>openModal(`<div style="text-align:center"><div class="giftopen"><img src="assets/xmas/${XM_IMG[g.c]}.webp" alt="" style="width:110px"></div><h3>🎁 撿到${XM_CN[g.c]}禮物！</h3>
     <div class="xmtag">🏷️ 標籤上寫著：<br><b>${esc(g.t)}</b><small>猜到是哪一家，就去那一家按「🎁 送禮」。猜錯 ${XM_TRIES} 次禮物會被風吹走</small></div></div>
     <div class="row2"><button data-close class="primary">好，去送！</button></div>`),500)}
 // ---------- 送禮（在別人家）----------
 function xmGiveSheet(hid){const x=xmG(),h=house(hid);if(!h)return;sfx('tap');
-  openModal(`<h3>🎁 要送哪一份給「${esc(h.name)}」？</h3><div class="xmhand">${x.hand.map(g=>`<button data-xg="${g.id}"><img src="assets/${XM_IMG[g.c]}.webp" alt=""><span><b>${esc(g.t)}</b><br><small>還可以猜 ${XM_TRIES-g.tries} 次</small></span></button>`).join('')}</div>
+  openModal(`<h3>🎁 要送哪一份給「${esc(h.name)}」？</h3><div class="xmhand">${x.hand.map(g=>`<button data-xg="${g.id}"><img src="assets/xmas/${XM_IMG[g.c]}.webp" alt=""><span><b>${esc(g.t)}</b><br><small>還可以猜 ${XM_TRIES-g.tries} 次</small></span></button>`).join('')}</div>
     <div class="row2"><button data-close>先不要</button></div>`);
   $('#sheet').querySelectorAll('[data-xg]').forEach(b=>b.onclick=()=>xmGive(hid,b.dataset.xg))}
 function xmGive(hid,gid){const x=xmG(),g=x.hand.find(y=>y.id===gid),h=house(hid);if(!g||!h)return;
@@ -75,7 +75,7 @@ function xmGive(hid,gid){const x=xmG(),g=x.hand.find(y=>y.id===gid),h=house(hid)
   if(n===5)call('xmasNote',Object.assign(cred(),{n}),true).catch(()=>{});
   if(ONLINE)feedPush(`🎁 ${DB.me.nick} 幫豆豆把禮物送到了「${h.name}」`);
   mqSay(full?'dd_happy':'dd_wave',`送到了！「${esc(h.name)}」收到禮物了 🎉<br>${xmProg(x)}${full?'<b>全部的禮物都送完了！快去找豆豆！</b>':`還差：${['r','g','y'].filter(k=>x.d[k]<XM_GOAL[k]).map(k=>`${XM_CN[k]} ${XM_GOAL[k]-x.d[k]} 個`).join('、')}`}`)}
-const xmProg=x=>`<div class="xmprog">${['r','g','y'].map(k=>`<span><img src="assets/${XM_IMG[k]}.webp" alt="">${Math.min(x.d[k],XM_GOAL[k])}/${XM_GOAL[k]}</span>`).join('')}</div>`;
+const xmProg=x=>`<div class="xmprog">${['r','g','y'].map(k=>`<span><img src="assets/xmas/${XM_IMG[k]}.webp" alt="">${Math.min(x.d[k],XM_GOAL[k])}/${XM_GOAL[k]}</span>`).join('')}</div>`;
 // ---------- 豆豆的對話 ----------
 function ddTalk(){if(!needMe())return;const x=xmToday(),E=xmEv();if(!E)return;sfx('tap');
   if(xmFull(x))return xmEnding();
@@ -91,7 +91,7 @@ function ddTalk(){if(!needMe())return;const x=xmToday(),E=xmEv();if(!E)return;sf
   $('#ddh').onclick=()=>ddHint();
   $('#ddp').onclick=()=>{mqSay('dd_wave',`你已經送出 <b>${xmSent(x)}</b> 份禮物！${xmProg(x)}手上還有 ${x.hand.length} 份還沒送${E?`<small class="mqleft">活動還剩 ${xmLeft()}・全島一起送了 ${E.total} / ${XM_ALL} 份</small>`:''}`,'<div class="row2"><button id="mqb">← 回去</button><button data-close class="primary">好</button></div>');$('#mqb').onclick=ddTalk}}
 function ddHint(){const x=xmG(),back='<div class="row2"><button id="mqb">← 回去</button><button data-close class="primary">好</button></div>';
-  if(x.hand.length){mqSay('dd_search',`你想問哪一份禮物？<div class="xmhand">${x.hand.map(g=>`<button data-xh="${g.id}"><img src="assets/${XM_IMG[g.c]}.webp" alt=""><span>${esc(g.t)}</span></button>`).join('')}</div>`,back);
+  if(x.hand.length){mqSay('dd_search',`你想問哪一份禮物？<div class="xmhand">${x.hand.map(g=>`<button data-xh="${g.id}"><img src="assets/xmas/${XM_IMG[g.c]}.webp" alt=""><span>${esc(g.t)}</span></button>`).join('')}</div>`,back);
     $('#mqb').onclick=ddTalk;$('#sheet').querySelectorAll('[data-xh]').forEach(b=>b.onclick=()=>{const g=x.hand.find(y=>y.id===b.dataset.xh);mqSay('dd_search',esc(g.hint),back);$('#mqb').onclick=ddHint});return}
   const sp=xmSpot();let t;if(!sp)t='現在島上沒有掉在外面的禮物耶……晚點再來吧！';
   else{const p=starPos(house(sp.hid));t=p?`我覺得禮物掉在小島的${xmRegion(house(sp.hid))}那一帶……只知道這麼多了！`:'禮物掉在某一家裡，再找找看！'}
@@ -101,21 +101,21 @@ function xmLeft(){const E=xmEv();if(!E)return '';const m=Math.max(0,Math.floor((
 function xmEnding(){if(document.querySelector('.xmend'))return;const x=xmG(),ov=document.createElement('div');ov.className='bbov xmend';
   ov.innerHTML=`<div class="rays"></div><div class="ot">🎄 豆豆的聖誕禮物</div><div class="stg"><img class="who" src="assets/dd_wow.webp" alt=""></div><div class="ru-bub in" id="xmb" style="max-width:320px;margin:10px 16px;background:#fffaf0;color:#5a4030;border-radius:16px;padding:12px 14px;line-height:1.6"></div><div class="bts on"><button class="p" id="xmnext">下一句</button></div>`;
   document.body.appendChild(ov);const B=ov.querySelector('#xmb'),btn=ov.querySelector('#xmnext'),who=ov.querySelector('.who');let step=0;const say=t=>{B.innerHTML=t};
-  const rain=n=>{for(let k=0;k<n;k++){const im=document.createElement('img');im.className='xmrain';im.src=`assets/${XM_IMG[['r','g','y'][k%3]]}.webp`;im.style.left=Math.random()*95+'vw';im.style.animationDuration=(2.2+Math.random()*2)+'s';im.style.animationDelay=(Math.random()*1.5)+'s';document.body.appendChild(im);setTimeout(()=>im.remove(),5000)}};
+  const rain=n=>{for(let k=0;k<n;k++){const im=document.createElement('img');im.className='xmrain';im.src=`assets/xmas/${XM_IMG[['r','g','y'][k%3]]}.webp`;im.style.left=Math.random()*95+'vw';im.style.animationDuration=(2.2+Math.random()*2)+'s';im.style.animationDelay=(Math.random()*1.5)+'s';document.body.appendChild(im);setTimeout(()=>im.remove(),5000)}};
   const S=[()=>say('豆豆：「哇……你真的把禮物全部送完了！？」'),
     ()=>{who.src='assets/dd_happy.webp';ov.classList.add('reveal');sfx('levelup');say('豆豆：「大家都收到禮物了！聖誕老公公一定會誇獎我的！」')},
-    ()=>{who.src='assets/xm_fig.webp';say('豆豆：「這是我的聖誕小公仔，全世界只有幫我送完禮物的人才拿得到喔！」')},
+    ()=>{who.src='assets/xmas/xm_fig.webp';say('豆豆：「這是我的聖誕小公仔，全世界只有幫我送完禮物的人才拿得到喔！」')},
     async()=>{btn.disabled=true;btn.textContent='打開禮物中…';let r;
       try{r=await call('xmasClaim',Object.assign(cred(),{d:x.d}),true)}catch(e){if(/領過/.test(e.message)){x.done=true;save();ov.remove();return toast('你已經領過豆豆的禮物了 🎄')}btn.disabled=false;btn.textContent='再試一次';step--;return toast('禮物沒拿到：'+e.message)}
       const c=+r.coins||XM_COINS;x.done=true;DB.xmasDone=Date.now();bagAdd('xm_fig',1);save();const b=btn.getBoundingClientRect();grant(0,c,{x:b.left+b.width/2,y:b.top});sfx('ssr');ov.classList.add('gold');bbSpark(who,24,['✨','🎁','🌟']);
-      say(`<div style="display:flex;gap:10px;align-items:center"><img src="assets/xm_fig.webp" alt="" style="width:70px"><div><b>限定公仔「聖誕豆豆」</b><br>🪙 ${c.toLocaleString()} 金幣</div></div><small>公仔在背包裡，可以放進展示間的櫃子</small>`);
+      say(`<div style="display:flex;gap:10px;align-items:center"><img src="assets/xmas/xm_fig.webp" alt="" style="width:70px"><div><b>限定公仔「聖誕豆豆」</b><br>🪙 ${c.toLocaleString()} 金幣</div></div><small>公仔在背包裡，可以放進展示間的櫃子</small>`);
       btn.disabled=false;btn.textContent='下一句';if(ONLINE)feedPush(`🎄 ${DB.me.nick} 幫小麋鹿豆豆送完了所有聖誕禮物！`)},
-    ()=>{who.style.display='none';const sl=document.createElement('img');sl.className='sl';sl.src='assets/xm_sleigh.webp';ov.querySelector('.stg').appendChild(sl);rain(30);say('豆豆：「我要回去找聖誕老公公了！聖誕快樂～掰掰！」');btn.textContent='聖誕快樂 🎄'},
+    ()=>{who.style.display='none';const sl=document.createElement('img');sl.className='sl';sl.src='assets/xmas/xm_sleigh.webp';ov.querySelector('.stg').appendChild(sl);rain(30);say('豆豆：「我要回去找聖誕老公公了！聖誕快樂～掰掰！」');btn.textContent='聖誕快樂 🎄'},
     ()=>{btn.disabled=true;ov.style.transition='opacity .8s';ov.style.opacity=0;setTimeout(()=>{ov.remove();updXmBtn();if(home&&!$('#home').classList.contains('hidden'))renderFloor()},850)}];
   btn.onclick=()=>{step++;const f=S[step];if(f)f()};S[0]()}
 // ---------- 首頁按鈕 ----------
 function updXmBtn(){try{window.MH&&MH.xmMenu&&MH.xmMenu()}catch(e){}const r=$('#irow2');if(!r)return;let b=$('#xmbtn');
-  if(!b){b=document.createElement('button');b.id='xmbtn';b.className='circle sbbtn noic';b.setAttribute('aria-label','聖誕活動');b.innerHTML='<img src="assets/xm_icon.webp" alt=""><span class="badge" id="xmn"></span>';b.onclick=xmSheet;r.insertBefore(b,r.children[1]||null)}
+  if(!b){b=document.createElement('button');b.id='xmbtn';b.className='circle sbbtn noic';b.setAttribute('aria-label','聖誕活動');b.innerHTML='<img src="assets/xmas/xm_icon.webp" alt=""><span class="badge" id="xmn"></span>';b.onclick=xmSheet;r.insertBefore(b,r.children[1]||null)}
   const show=xmCan();b.style.display=show?'':'none';if(show){const x=xmG();$('#xmn').textContent=xmFull(x)?'!':x.hand.length?'🎁':xmSent(x);$('#xmn').style.display='flex'}}
 function xmSheet(){const E=xmEv();if(!E)return;const x=xmToday();sfx('tap');
   openModal(`<div style="text-align:center"><img src="assets/${xmFull(x)?'dd_happy':'dd_lost'}.webp" alt="" style="width:120px"><h3>🎄 豆豆的聖誕禮物</h3>
@@ -124,7 +124,7 @@ function xmSheet(){const E=xmEv();if(!E)return;const x=xmToday();sfx('tap');
     <div style="text-align:left;font-size:12px;margin:6px 4px">🎄 全島一起送了 ${E.total} / ${XM_ALL} 份（達成後每個人 🪙300）<div class="xmbar"><i style="width:${Math.min(100,E.total/XM_ALL*100)}%"></i></div></div>
     <p class="lead" style="font-size:12px">活動還剩 ${xmLeft()}・全部送完拿 🪙${XM_COINS.toLocaleString()}＋限定公仔「聖誕豆豆」</p></div>
     <div class="row2">${x.hand.length?'<button id="xmhand">🏷️ 手上的標籤</button>':''}<button data-close class="primary">去找禮物</button></div>`);
-  if($('#xmhand'))$('#xmhand').onclick=()=>openModal(`<h3>🏷️ 手上的禮物</h3><div class="xmhand">${x.hand.map(g=>`<button disabled><img src="assets/${XM_IMG[g.c]}.webp" alt=""><span><b>${esc(g.t)}</b><br><small>還可以猜 ${XM_TRIES-g.tries} 次</small></span></button>`).join('')}</div><div class="row2"><button data-close class="primary">好</button></div>`)}
+  if($('#xmhand'))$('#xmhand').onclick=()=>openModal(`<h3>🏷️ 手上的禮物</h3><div class="xmhand">${x.hand.map(g=>`<button disabled><img src="assets/xmas/${XM_IMG[g.c]}.webp" alt=""><span><b>${esc(g.t)}</b><br><small>還可以猜 ${XM_TRIES-g.tries} 次</small></span></button>`).join('')}</div><div class="row2"><button data-close class="primary">好</button></div>`)}
 // ---------- 👑 島主：開始／結束 ----------
 function adminXmasSec(d){const S=d.xmas||DB.xmas,on=S&&+S.start&&Date.now()<+S.end;
   return `<div class="sec adm"><h4>🎄 豆豆的聖誕禮物<span>${!S||!+S.start?'還沒開始':on?`進行中・還剩 ${xmLeft()}・全島送了 ${+S.total||0} 份`:'已經結束'}</span></h4><p class="lead">按「開始」後到 12/25 晚上結束（已經過了就從現在算兩週）</p>

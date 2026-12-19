@@ -11,7 +11,7 @@ let cEls=[];
 function openCenter(){sfx&&sfx('tap');try{if(DB.notice&&DB.notice.at)localStorage.setItem('mhd_pinseen',String(DB.notice.at))}catch(e){}let v=$('#centerv');if(v)v.remove();v=document.createElement('div');v.id='centerv';v.className='centerv';
   const n=DB.notice&&DB.notice.t?DB.notice:null;
   v.innerHTML=`<div class="chead"><button class="pill" id="cback"><img class="mic" src="assets/icon/island.webp?v=622" alt="">小島</button><div class="ctitle">島民中心<small>大家的服務處</small></div><span class="cpad"></span></div>
-    <div class="cwrap"><div class="cstage" id="cstage"><img class="cbg" src="assets/room_center.webp" alt="">
+    <div class="cwrap"><div class="cstage" id="cstage"><img class="cbg" src="assets/room/room_center.webp" alt="">
       <button class="cboard noic" id="cboard" style="left:${CBOARD[0]/RW*100}%;top:${CBOARD[1]/RH*100}%;width:${(CBOARD[2]-CBOARD[0])/RW*100}%;height:${(CBOARD[3]-CBOARD[1])/RH*100}%">
         ${n?`<span class="cnote"><b><img class="mic" style="width:1.4em;height:1.4em" src="assets/icon/notice.webp?v=622" alt="">島主公告</b>${esc(n.t)}</span>`:'<span class="cnote empty">目前沒有公告</span>'}</button></div></div>
 `;
@@ -89,14 +89,14 @@ Object.assign(ITEMS,{
   seed_tomato:{name:'小番茄種子',emo:'🌱',kind:'seed',price:30,crop:'tomato'},     // v2.22：利潤 +50（長得快）
   seed_pumpkin:{name:'南瓜種子',emo:'🌱',kind:'seed',price:50,crop:'pumpkin'},    // +70
   seed_apple:{name:'金蘋果種子',emo:'🌱',kind:'seed',price:90,crop:'apple'},      // +60，有機會多一個錢袋
-  c_tomato:{name:'小番茄',emo:'🍅',kind:'crop',price:80,img:'assets/crop_tomato_3.webp'},
+  c_tomato:{name:'小番茄',emo:'🍅',kind:'crop',price:80,img:'assets/farm/crop_tomato_3.webp'},
   c_pumpkin:{name:'南瓜',emo:'🎃',kind:'crop',price:120},
-  c_apple:{name:'金蘋果',emo:'🍎',kind:'crop',price:150,img:'assets/crop_apple_3.webp'},
-  seed_blueberry:{name:'藍莓種子',emo:'🌱',kind:'seed',price:60,crop:'blueberry',img:'assets/seed_blueberry.webp',nw:1,nd:'20261213'},   // v6.84：6 小時，澆 2 次
-  seed_corn:{name:'玉米種子',emo:'🌱',kind:'seed',price:70,crop:'corn',img:'assets/seed_corn.webp',nw:1,nd:'20261213'},             // 6 小時，澆 2 次
-  seed_swpot:{name:'地瓜種子',emo:'🌱',kind:'seed',price:40,crop:'swpot',img:'assets/seed_swpot.webp',nw:1,nd:'20261213'},          // 5 小時，澆 2 次（最快）
-  seed_watermelon:{name:'西瓜種子',emo:'🌱',kind:'seed',price:110,crop:'watermelon',img:'assets/seed_watermelon.webp',nw:1,nd:'20261213'}, // 8 小時，澆 3 次
-  seed_banana:{name:'香蕉種子',emo:'🌱',kind:'seed',price:150,crop:'banana',img:'assets/seed_banana.webp',nw:1,nd:'20261213'},           // 10 小時，澆 3 次（最久）
+  c_apple:{name:'金蘋果',emo:'🍎',kind:'crop',price:150,img:'assets/farm/crop_apple_3.webp'},
+  seed_blueberry:{name:'藍莓種子',emo:'🌱',kind:'seed',price:60,crop:'blueberry',img:'assets/farm/seed_blueberry.webp',nw:1,nd:'20261213'},   // v6.84：6 小時，澆 2 次
+  seed_corn:{name:'玉米種子',emo:'🌱',kind:'seed',price:70,crop:'corn',img:'assets/farm/seed_corn.webp',nw:1,nd:'20261213'},             // 6 小時，澆 2 次
+  seed_swpot:{name:'地瓜種子',emo:'🌱',kind:'seed',price:40,crop:'swpot',img:'assets/farm/seed_swpot.webp',nw:1,nd:'20261213'},          // 5 小時，澆 2 次（最快）
+  seed_watermelon:{name:'西瓜種子',emo:'🌱',kind:'seed',price:110,crop:'watermelon',img:'assets/farm/seed_watermelon.webp',nw:1,nd:'20261213'}, // 8 小時，澆 3 次
+  seed_banana:{name:'香蕉種子',emo:'🌱',kind:'seed',price:150,crop:'banana',img:'assets/farm/seed_banana.webp',nw:1,nd:'20261213'},           // 10 小時，澆 3 次（最久）
   c_blueberry:{name:'藍莓',emo:'🫐',kind:'crop',price:130,nw:1,nd:'20261213'},
   c_corn:{name:'玉米',emo:'🌽',kind:'crop',price:130,nw:1,nd:'20261213'},
   c_swpot:{name:'地瓜',emo:'🍠',kind:'crop',price:100,nw:1,nd:'20261213'},

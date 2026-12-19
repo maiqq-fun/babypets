@@ -15,9 +15,9 @@ window.danceAPI={coins:()=>(DB.game&&DB.game.coins)||0,sfx:n=>{try{sfx(n)}catch(
   close(){danceClose()}};
 let DCEX='';
 function danceOpen(){if(!needMe())return;if($('#dancev'))return;DANCE_ON=true;try{if(window.I5&&I5.on())I5.close()}catch(e){}document.body.classList.add('dcon');DCEX='';try{bgm.pause()}catch(e){}sfx&&sfx('tap');
-  const {ov:v,upd}=arcOv('<img class="mic" src="assets/arcic_dance.webp" alt="">舞池尋寶');v.id='dancev';v._upd=upd;v.insertAdjacentHTML('afterbegin',`<iframe src="dance/index.html?v=${APP_VER}" title="舞池尋寶" allow="autoplay"></iframe>`);
+  const {ov:v,upd}=arcOv('<img class="mic" src="assets/arcade/arcic_dance.webp" alt="">舞池尋寶');v.id='dancev';v._upd=upd;v.insertAdjacentHTML('afterbegin',`<iframe src="dance/index.html?v=${APP_VER}" title="舞池尋寶" allow="autoplay"></iframe>`);
   const L=()=>{try{return v.querySelector('iframe').contentWindow.__L}catch(e){return null}};v.querySelector('.x').onclick=danceClose;v.querySelector('.ah .musb').addEventListener('click',()=>{const g=L();if(g)g.mus(musOn)});
-  v._in=arcIntro(v,{name:'舞池尋寶',ic:'assets/arc_dance.webp',cost:`一局 🪙${DANCE_TIX}`,ac:'king',how:['上面一次 <b>5 個</b>，找到就換下一個','<b class="t">3 分鐘</b>裡面，找到<b class="g">越多越好</b>','找到<b class="o">時鐘、鬧鐘</b>，時間 <b class="g">+10 秒</b>','<b class="r">點錯</b>的話，要等一下才能再點','時間到，沒找到的會亮出來'],prize:'比這週找到最多・前三名 🪙1000／750／500',
+  v._in=arcIntro(v,{name:'舞池尋寶',ic:'assets/arcade/arc_dance.webp',cost:`一局 🪙${DANCE_TIX}`,ac:'king',how:['上面一次 <b>5 個</b>，找到就換下一個','<b class="t">3 分鐘</b>裡面，找到<b class="g">越多越好</b>','找到<b class="o">時鐘、鬧鐘</b>，時間 <b class="g">+10 秒</b>','<b class="r">點錯</b>的話，要等一下才能再點','時間到，沒找到的會亮出來'],prize:'比這週找到最多・前三名 🪙1000／750／500',
     start:()=>{const g=L();if(!g)return toast('舞池還在準備，等一下喔');if((DB.game.coins||0)<DANCE_TIX)return toast(`金幣不夠，要 🪙${DANCE_TIX}`);g.start()},rank:()=>gRank('king','舞池尋寶','個')});v._in.show()}
 function danceClose(){const v=$('#dancev');if(v)v.remove();DANCE_ON=false;document.body.classList.remove('dcon');setTimeout(()=>{try{i5Sync()}catch(e){}},400);try{renderArcade()}catch(e){}try{updHud&&updHud()}catch(e){}bgmSync()}
 

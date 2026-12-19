@@ -46,7 +46,7 @@ const CARDS=[
   {id:'spacecat',name:'星際貓咪太空站',r:'SSR'},{id:'crystalstar',name:'水晶占星密室',r:'SSR'},
   {id:'magicattic',name:'魔法閣樓',r:'R'},{id:'clouddream',name:'雲朵星夢房',r:'R'},{id:'catbakery',name:'甜甜貓咪烘焙坊',r:'R'},{id:'monsterroom',name:'小怪獸遊戲間',r:'R'},{id:'starcircus',name:'星光馬戲團',r:'R'},
   {id:'mushroomstudy',name:'蘑菇燈小書房',r:'N'},{id:'sunnypet',name:'毛孩陽光客廳',r:'N'},{id:'cattreehouse',name:'貓咪樹屋閣樓',r:'N'},
-].map(c=>Object.assign(c,{img:`assets/room_card_${c.id}.webp`}));
+].map(c=>Object.assign(c,{img:`assets/room/room_card_${c.id}.webp`}));
 const owned=hid=>new Set((DB.owned[hid]||[]).filter(id=>/^f2shop_/.test(id)||CARDS.some(c=>c.id===id)||(typeof customRoom==='function'&&customRoom(id))));
 function cardArt(c){return `<img src="${c.img}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`}
 function updTix(){const n=DB.game.tickets;$('#tixn').textContent=n;$('#tixn').style.display=n?'flex':'none'}

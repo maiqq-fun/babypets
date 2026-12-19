@@ -52,7 +52,7 @@ function rmAll(){const L=[],seen=new Set(),add=o=>{if(seen.has(o.t+o.id))return;
   ['basic1','basic2','basic3'].forEach(id=>{const r=ROOMS.find(x=>x[0]===id);if(r)add({id,n:r[1],img:roomImg(id),t:'scene',base:1})});
   CARDS.filter(c=>c.id!=='starhouse'&&(!c.off||c.custom)).forEach(c=>add({id:c.id,n:c.name,img:c.img||roomImg(c.id),t:'scene',tag:c.r==='H'?'限定款':ROOM_TN[c.r]||'',up:rmUp(c.id)}));
   (DB.rooms||[]).filter(r=>r.r==='F2').slice().reverse().forEach(r=>add({id:r.id,n:r.name,img:r.img,t:'f2',f2:1,up:r}));
-  F2SHOP.forEach(r=>add({id:r.id,n:r.n,img:`assets/room_${r.id}.webp?v=2`,t:'f2',f2:1}));
+  F2SHOP.forEach(r=>add({id:r.id,n:r.n,img:`assets/room/room_${r.id}.webp?v=2`,t:'f2',f2:1}));
   (DB.rooms||[]).filter(r=>r.r==='SH').slice().reverse().forEach(r=>add({id:r.id,n:r.name,img:r.img,t:'show',up:r}));
   Object.entries(SHOW_ROOMS).forEach(([id,R])=>add({id,n:R.n,img:showRoomImg(id),t:'show'}));
   (DB.rooms||[]).filter(r=>(r.r||'CU')==='CU').slice().reverse().forEach(r=>add({id:r.id,n:r.name,img:r.img,t:'cu',up:r}));

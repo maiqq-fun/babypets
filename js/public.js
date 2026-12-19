@@ -228,7 +228,7 @@ function petBook(){const H=DB.houses.filter(h=>!isSpecialH(h)&&!isOutH(h)&&petsO
     <div class="row2"><button data-close class="primary">好</button></div>`);
   $('#sheet').querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>idCard(b.dataset.pid))}
 // 🎯 今日挑戰（玩個毛右邊）
-const acMach=c=>c[2]==='tidy'?'assets/tidy_machine.webp':`assets/arc_${c[2]}.webp`;   // v8.38：上面大圖＝今天挑戰的那台機台
+const acMach=c=>c[2]==='tidy'?'assets/arcade/tidy_machine.webp':`assets/arcade/arc_${c[2]}.webp`;   // v8.38：上面大圖＝今天挑戰的那台機台
 function acSheet(){openModal(`<div style="text-align:center"><img src="${acMach(ACH[acGet().i]||ACH[0])}" alt="" style="width:100px;max-height:120px;object-fit:contain"><h3>今日挑戰</h3></div>${acBody()}<div class="row2" style="margin-top:12px"><button data-close>關閉</button></div>`);
   const g=$('#acgo');if(g)g.onclick=()=>{const a=acGet(),c=ACH[a.i],m=ARCM.find(x=>x[0]===c[2]);if(!m)return;closeModal();m[6]()}}
 

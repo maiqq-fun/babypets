@@ -11,11 +11,11 @@ const XT_FRN={xf_1:'原木冬青',xf_2:'原木雪人',xf_3:'紅色拐杖糖',xf_
 // 掛飾（商店「聖誕樹」分頁）
 [['red','紅色彩球',80],['gold','金色彩球',80],['pink','粉紅彩球',80],['mint','薄荷彩球',80],['blue','天藍彩球',80],['bell','金色鈴鐺',120],['bow','紅色蝴蝶結',120],['cane','拐杖糖',120],
  ['ginger','薑餅人',150],['snow','白雪花',120],['pine','松果',120],['gift','小禮物盒',150],['paw','貓掌掛飾',150],['fish','小魚掛飾',150],['bone','骨頭掛飾',150],['heart','愛心掛飾',120]]
-  .forEach(([k,n,p])=>ITEMS['xo_'+k]={name:n,emo:'',kind:'xdeco',price:p,img:`assets/xo_${k}.webp`,xt:'o'});
+  .forEach(([k,n,p])=>ITEMS['xo_'+k]={name:n,emo:'',kind:'xdeco',price:p,img:`assets/xmas/xo_${k}.webp`,xt:'o'});
 [['warm','暖黃燈串',300],['color','彩色燈串',300],['sequin','金色亮片彩帶',300],['velvet','紅絨布彩帶',300],['pearl','珍珠串',300],['pom','白雪球串',300]]
-  .forEach(([k,n,p])=>ITEMS['xg_'+k]={name:n,emo:'',kind:'xdeco',price:p,img:`assets/xg_${k}.webp`,xt:'g'});
+  .forEach(([k,n,p])=>ITEMS['xg_'+k]={name:n,emo:'',kind:'xdeco',price:p,img:`assets/xmas/xg_${k}.webp`,xt:'g'});
 [['star','金色大星星',600],['cat','粉紅貓咪星',600],['flake','雪花大星星',600],['moon','月亮雲朵',600],['hat','聖誕帽',600],['deer','麋鹿角',600]]
-  .forEach(([k,n,p])=>ITEMS['xs_'+k]={name:'樹頂・'+n,emo:'',kind:'xdeco',price:p,img:`assets/xs_${k}.webp`,xt:'s'});
+  .forEach(([k,n,p])=>ITEMS['xs_'+k]={name:'樹頂・'+n,emo:'',kind:'xdeco',price:p,img:`assets/xmas/xs_${k}.webp`,xt:'s'});
 const xtIsFig=id=>{const it=ITEMS[id];return !!it&&(it.kind==='fig'||/^qfig_/.test(id))};
 const xtSrc=d=>d.t==='f'?itemSrc(d.k):`assets/${d.k}.webp`;
 function xtOn(h){return !!(h&&h.xt&&+h.xt.lv&&!h.xt.done&&xtNow()<XT_END)}
@@ -26,7 +26,7 @@ function xtGeo(h){const x=h.xt,r0=+x.r0||0,c0=+x.c0||0,yb=gRowY(r0+2),ym=gRowY(r
 const xtTf=d=>`translate(-50%,-50%) rotate(${d.r||0}deg) scaleX(${d.f?-1:1})`;
 function xtDecoHTML(L,sel){return (L||[]).map((d,i)=>`<div class="xtd${i===sel?' sel':''}" data-i="${i}" style="left:${d.x}%;top:${d.y}%;width:${XT_BASE[d.t]*d.s}%;transform:${xtTf(d)}"><img src="${xtSrc(d)}" alt="" draggable="false">${i===sel?'<i class="xth rt" data-h="rt"></i><i class="xth sz" data-h="sz"></i>':''}</div>`).join('')}
 function xtDraw(par,h,fl){if(!xtHere(h,fl))return;const g=xtG(h,fl,()=>xtGeo(h)),e=document.createElement('div');e.className='xtree';
-  e.innerHTML=`<img class="xtt" src="assets/xt_tree.webp" alt="大聖誕樹" draggable="false"><div class="xtdl">${xtDecoHTML(h.xt.d)}</div><i class="xthit"></i>`;
+  e.innerHTML=`<img class="xtt" src="assets/xmas/xt_tree.webp" alt="大聖誕樹" draggable="false"><div class="xtdl">${xtDecoHTML(h.xt.d)}</div><i class="xthit"></i>`;
   Object.assign(e.style,{left:(g.cx-g.w/2)/RW*100+'%',top:(g.yb-g.h+4)/RH*100+'%',width:g.w/RW*100+'%',zIndex:Math.round(g.yb)-40});
   e.onclick=ev=>{ev.stopPropagation();if(placing||(typeof F2!=='undefined'&&F2&&F2.placing)||XTMV)return;if(isFamily(h.id)&&xtPot(e.querySelector('.xtt'),ev))xtMenu(h,fl);else xtView(h)};par.appendChild(e);
   if(XTMV&&XTMV.hid===h.id&&XTMV.fl===fl)xtGrid(par,h,fl)}
@@ -68,7 +68,7 @@ let XTSZT=0;
 function xtMenu(h,fl){const fam=isFamily(h.id),x=h.xt,lv=+x.lv||0,fin=xtNow()>=XT_FIN;
   if(!fam)return xtView(h);
   const fls=[[1,'一樓']].concat(+h.floor2?[[2,innName(h,0)]]:[]).concat(h.inn2?[[3,innName(h,1)]]:[]);
-  openModal(`<h3><img class="xtmi" src="assets/xs_star.webp" alt=""> 大聖誕樹</h3>
+  openModal(`<h3><img class="xtmi" src="assets/xmas/xs_star.webp" alt=""> 大聖誕樹</h3>
     <div class="xtlv">${[1,2,3].map(i=>`<span class="${lv>=i?'on':''}">${['','有一棵樹','可以掛掛飾','可以掛公仔'][i]}</span>`).join('')}</div>
     <p class="lead" style="font-size:12px">${lv<3?`公園再解鎖 ${3-lv} 區，樹就能完整佈置`:'樹已經可以完整佈置了！'}${fin?'<br><b>聖誕節過完囉，12/31 前記得拍最後一張全家福收樹</b>':''}</p>
     <div class="row2"><button class="primary" id="xtdeco" ${lv<2?'disabled':''}>${lv<2?'解鎖公園第 2 區才能佈置':'佈置聖誕樹'}</button></div>
@@ -88,13 +88,13 @@ function xtPot(im,ev){if(!im||!ev||ev.clientX==null)return false;const r=im.getB
 function xtFit(){const g=document.querySelector('#sheet .xtbig')||document.querySelector('.xtbig'),b=g&&g.querySelector('.xtbox');if(!b)return;b.style.width='';b.style.left='';g.style.paddingTop='10px';g.style.paddingBottom='';
   const r=b.getBoundingClientRect();if(!r.height)return;let T=r.top,B=r.bottom,L=r.left,Rr=r.right;b.querySelectorAll('.xtd').forEach(e=>{const q=e.getBoundingClientRect();if(!q.height)return;T=Math.min(T,q.top);B=Math.max(B,q.bottom);L=Math.min(L,q.left);Rr=Math.max(Rr,q.right)});
   const gw=g.clientWidth-8,k=Math.min(1,r.height/(B-T),gw/(Rr-L));b.style.width=(r.width*k)+'px';b.style.position='relative';b.style.left=(((r.left+r.right)/2-(L+Rr)/2)*k)+'px';g.style.paddingTop=(10+(r.top-T)*k)+'px';g.style.paddingBottom=((B-r.bottom)*k)+'px'}
-function xtView(h){openModal(`<h3>${esc(h.name)}的聖誕樹</h3><div class="xtbig" style="overflow:hidden;max-height:58vh;padding-top:10px"><div class="xtbox" style="width:min(62vw,300px,calc(58vh * 0.6272));height:auto;max-width:none;aspect-ratio:700/1116"><img class="xtt" src="assets/xt_tree.webp" alt=""><div class="xtdl">${xtDecoHTML(h.xt.d)}</div></div></div><div class="row2"><button data-close class="primary">好漂亮</button></div>`);const ims=[...document.querySelectorAll('.xtbig img')];Promise.all(ims.map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r}))).then(()=>requestAnimationFrame(xtFit))}
+function xtView(h){openModal(`<h3>${esc(h.name)}的聖誕樹</h3><div class="xtbig" style="overflow:hidden;max-height:58vh;padding-top:10px"><div class="xtbox" style="width:min(62vw,300px,calc(58vh * 0.6272));height:auto;max-width:none;aspect-ratio:700/1116"><img class="xtt" src="assets/xmas/xt_tree.webp" alt=""><div class="xtdl">${xtDecoHTML(h.xt.d)}</div></div></div><div class="row2"><button data-close class="primary">好漂亮</button></div>`);const ims=[...document.querySelectorAll('.xtbig img')];Promise.all(ims.map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r}))).then(()=>requestAnimationFrame(xtFit))}
 // ---------- 佈置（像換裝：拖、縮放、旋轉） ----------
 function xtDecorate(h){if(!isFamily(h.id))return;const me=DB.me.id,lv=+h.xt.lv||0,orig=JSON.parse(JSON.stringify(h.xt.d||[]));let D=JSON.parse(JSON.stringify(orig)),SEL=-1,TAB='o';
   const cnt=(L,k,mine)=>L.filter(d=>d.k===k&&(!mine||d.p===me)).length;
   const avail=k=>{const f=xtIsFig(k);return (bag()[k]||0)+cnt(orig,k,f)-cnt(D,k,f)};
   const ov=document.createElement('div');ov.id='xtdec';ov.innerHTML=`<div class="xttop"><b>佈置聖誕樹</b><span id="xtcnt"></span></div>
-    <div class="xtwrap"><div class="xtbox" id="xtbx"><img class="xtt" src="assets/xt_tree.webp" alt="" draggable="false"><div class="xtdl" id="xtdl"></div></div></div>
+    <div class="xtwrap"><div class="xtbox" id="xtbx"><img class="xtt" src="assets/xmas/xt_tree.webp" alt="" draggable="false"><div class="xtdl" id="xtdl"></div></div></div>
     <div class="xtpal"><div class="xttabs">${[['o','掛飾'],['g','燈串彩帶'],['s','樹頂'],['f','公仔']].map(([k,n])=>`<button data-xtab="${k}">${n}</button>`).join('')}</div>
     <div class="xtitems" id="xtit"></div>
     <div class="xtbar" id="xtbar"><button id="xtfl">翻轉</button><button id="xtfw">往前</button><button id="xtbk">往後</button><button id="xtrm">拿下來</button></div>
@@ -141,7 +141,7 @@ async function xtPhoto(o){const c=document.createElement('canvas');c.width=600;c
   const room=await xtLd(o.bg?o.bg.url:roomImg(o.room||'basic1'));if(room&&o.bg){const sh=room.height,sw=Math.min(room.width,sh*iw/ih),sx=Math.max(0,Math.min(room.width-sw,room.width*o.bg.fx-sw/2));x.drawImage(room,sx,0,sw,sh,F,F,iw,ih)}else if(room){const s=iw/room.width*1.35,rw=room.width*s,rh=room.height*s;x.drawImage(room,F+(iw-rw)/2,F+ih-rh*0.93,rw,rh)}else{x.fillStyle='#f3dcc0';x.fillRect(F,F,iw,ih)}
   x.fillStyle='rgba(255,200,120,.12)';x.fillRect(F,F,iw,ih);
   const DI=[];let mt=0;for(const d of o.d||[]){const im=await xtLd(xtSrc(d));if(!im)continue;DI.push([d,im]);const w=XT_BASE[d.t]*d.s/100/XT_AR,h=w*im.height/im.width;mt=Math.min(mt,d.y/100-Math.max(w,h)/2)}
-  const th=Math.min(ih*0.86,ih*0.93/(1-mt)),tr=await xtLd('assets/xt_tree.webp'),tw=th/XT_AR,tx=F+(iw-tw)/2,ty=F+ih-th-ih*0.04;if(tr)x.drawImage(tr,tx,ty,tw,th);
+  const th=Math.min(ih*0.86,ih*0.93/(1-mt)),tr=await xtLd('assets/xmas/xt_tree.webp'),tw=th/XT_AR,tx=F+(iw-tw)/2,ty=F+ih-th-ih*0.04;if(tr)x.drawImage(tr,tx,ty,tw,th);
   for(const [d,im] of DI){const w=tw*XT_BASE[d.t]*d.s/100,h=w*im.height/im.width;x.save();x.translate(tx+tw*d.x/100,ty+th*d.y/100);x.rotate((d.r||0)*Math.PI/180);x.scale(d.f?-1:1,1);x.drawImage(im,-w/2,-h/2,w,h);x.restore()}
   const P=(o.pets||[]).slice(0,8),nf=Math.min(4,P.length),nb=P.length-nf,fs=nf>=4?.24:nf===3?.28:.34,FR={1:[.5],2:[.2,.8],3:[.17,.5,.83],4:[.13,.38,.62,.87]},BK={1:[.14],2:[.13,.87],3:[.1,.27,.9],4:[.1,.27,.73,.9]};
   const put=async(p,px,py,pw)=>{let im=await xtLd(petBody(p));if(!im)im=await xtLd(defBody(p.species));if(!im)return;const w=iw*pw*Math.sqrt(1.1/Math.min(1.8,Math.max(.6,im.height/im.width))),h=w*im.height/im.width;x.drawImage(im,F+iw*px-w/2,F+ih*py-h,w,h)};
@@ -175,10 +175,10 @@ function xtPicView(url,name,more){openModal(`<div class="xtpic"><img src="${url}
 // ---------- 紀念照擺飾 xtm<yy>_<家> ----------
 const XTMC={};
 function xtMemoDefs(){(DB.houses||[]).forEach(h=>{const M=h.xtm&&typeof h.xtm==='object'?h.xtm:{};for(const yy in M){const m=M[yy],id='xtm'+yy+'_'+h.id;if(ITEMS[id])continue;
-  ITEMS[id]={name:`${m.yr||2000+ +yy} 聖誕全家福`,emo:'',kind:'toy',price:0,limited:1,honor:1,cat:'deco',sz:.9,img:`assets/xf_${m.fr||1}.webp`,xtm:[h.id,yy]};setTimeout(()=>xtMemoMake(id),400+Math.random()*1500)}})}
+  ITEMS[id]={name:`${m.yr||2000+ +yy} 聖誕全家福`,emo:'',kind:'toy',price:0,limited:1,honor:1,cat:'deco',sz:.9,img:`assets/xmas/xf_${m.fr||1}.webp`,xtm:[h.id,yy]};setTimeout(()=>xtMemoMake(id),400+Math.random()*1500)}})}
 async function xtMemoMake(id){if(XTMC[id]&&XTMC[id].busy)return;const it=ITEMS[id];if(!it||!it.xtm)return;const h=house(it.xtm[0]),m=h&&h.xtm&&h.xtm[it.xtm[1]];if(!m)return;XTMC[id]={busy:1};
   const P=(m.pets||[]).map(i=>pet(i)).filter(Boolean),url=await xtPhoto({room:m.room,d:m.d,pets:P,title:`${m.yr} 聖誕快樂`,sub:`${m.name||h.name}・${P.map(p=>p.name).join('、')}`});if(!url){delete XTMC[id];return}
-  const fk='xf_'+(m.fr||1),f=XT_FR[fk],fi=await xtLd(`assets/${fk}.webp`),ph=await xtLd(url);if(!fi||!ph){XTMC[id]={url};return}
+  const fk='xf_'+(m.fr||1),f=XT_FR[fk],fi=await xtLd(`assets/xmas/${fk}.webp`),ph=await xtLd(url);if(!fi||!ph){XTMC[id]={url};return}
   const W=240,H=Math.round(W*f[4]),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),hx=(f[0]-.015)*W,hy=(f[1]-.012)*H,hw=(f[2]-f[0]+.03)*W,hh=(f[3]-f[1]+.024)*H,k=Math.max(hw/ph.width,hh/ph.height),sw=hw/k,sh=hh/k;
   x.drawImage(ph,(ph.width-sw)/2,(ph.height-sh)*.4,sw,sh,hx,hy,hw,hh);x.drawImage(fi,0,0,W,H);let th;try{th=c.toDataURL('image/png')}catch(e){}
   XTMC[id]={url,th};if(th){it.img=th;document.querySelectorAll(`img[src="assets/${fk}.webp"]`).forEach(()=>{});xtRerender()}}

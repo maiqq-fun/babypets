@@ -145,7 +145,7 @@ function rollPack(h){
   if(left.length===0&&g.pity>=10)g.pity=0;
   return {type:'limited',items:[pick(i=>i.limited)]};
 }
-const PACK_IMGS=['assets/pack.webp','assets/card_back.webp','assets/card_back_mh.webp','assets/logo.webp'];let packReady=null;
+const PACK_IMGS=['assets/pack.webp','assets/arcade/card_back.webp','assets/arcade/card_back_mh.webp','assets/logo.webp'];let packReady=null;
 function preloadPack(){if(!packReady)packReady=Promise.all(PACK_IMGS.map(src=>new Promise(res=>{const i=new Image();i.onload=()=>{(i.decode?i.decode().catch(()=>{}):Promise.resolve()).then(res)};i.onerror=res;i.src=src})));return packReady}
 setTimeout(preloadPack,2500);
 function packNotice(go){openModal(`<div style="text-align:center"><div style="font-size:44px">🎉</div><h3>房間都收集完了！</h3><p class="lead">這次卡包會抽到零食、玩具或配件喔</p></div><div class="row2"><button data-close>先不要</button><button class="primary" id="pkgo">好，開卡包</button></div>`);$('#pkgo').onclick=()=>{closeModal();go()}}
