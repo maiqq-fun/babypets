@@ -61,3 +61,13 @@ async function bbDraw(sid){const S=bbSer(sid),g=DB.game;if(!S||S.off||bbBusy)ret
   bt.querySelector('.s').onclick=()=>{ov.remove();bbShopRender()};bt.querySelector('.p').onclick=()=>{ov.remove();bbShopRender();bbDraw(sid)}}
 function bbSpark(el,n,emo){const r=el.getBoundingClientRect();for(let k=0;k<n;k++){const s=document.createElement('div');s.className='bbspark';s.textContent=emo[k%emo.length];
   s.style.left=(r.left+r.width/2)+'px';s.style.top=(r.top+r.height/2)+'px';const a=Math.random()*6.28,d=60+Math.random()*120;s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),1200)}}
+
+// v9.23：島主後台看全部盲盒公仔（含下架、島主上傳的系列）；sid＝只看那一個系列
+function bbCatalog(sid){const L=bbAll().slice().sort((a,b)=>b.id-a.id),S=sid?bbSer(sid):null;
+  if(S){openModal(`<h3>🎁 ${esc(S.n)}</h3><p class="lead">第 ${S.id} 系列・${S.f.length} 隻${S.off?'・已下架':''}${(S.h||[]).length?'・金框＝隱藏版':''}</p>
+    <div class="bbcat">${S.f.map((n,i)=>`<div class="bbc${(S.h||[]).includes(i)?' h':''}${(S.x||[]).includes(i)?' x':''}"><img src="${bbImg(S.id,i)}" alt="" loading="lazy" onerror="imgRetry(this)"><span>${esc(n)}</span>${(S.h||[]).includes(i)?'<em>隱藏版</em>':(S.x||[]).includes(i)?'<em>沒放進盒子</em>':''}</div>`).join('')}</div>
+    <div class="row2"><button id="bbcb">← 全部系列</button><button data-close>關閉</button></div>`);$('#bbcb').onclick=()=>bbCatalog();return}
+  openModal(`<h3>🎁 盲盒公仔型錄</h3><p class="lead">全部 ${L.length} 個系列（含已下架），點進去看每一隻</p>
+    <div class="bbcat ser">${L.map(S=>`<button class="bbc" data-sid="${S.id}"><img src="${bbBox(S.id)}" alt="" loading="lazy" onerror="imgRetry(this)"><span>${esc(S.n)}</span><em>${S.f.length} 隻${S.off?'・下架':''}</em></button>`).join('')}</div>
+    <div class="row2"><button data-close>關閉</button></div>`);
+  document.querySelectorAll('.bbcat [data-sid]').forEach(b=>b.onclick=()=>bbCatalog(+b.dataset.sid))}
