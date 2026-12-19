@@ -6,10 +6,10 @@
 以 main 的 APP_VER 為準。先讀 AGENTS.md 索引及 docs/MAINTENANCE_PHASE5.md 與 MAINTENANCE_PHASE4.md 的待辦，依需要再查歷史紀錄。
 
 ## 架構
-- **前端**：`index.html` 搭配 js/、mansion.js、isle5.js 與 dance/index.html，GitHub Pages 上線。圖片在 `assets/`。
+- **前端**：`index.html`（只剩畫面骨架和版本號）＋`style.css`（樣式）＋`js/`（主程式依功能拆成小檔，哪個功能在哪個檔看 AGENTS.md）、mansion.js、isle5.js 與 dance/index.html，GitHub Pages 上線。圖片在 `assets/`。
 - **後端**：`backend/backend.gs`（Google Apps Script）。**島主自己貼到 Apps Script 並部署**，Claude 不能直接部署。
 - **資料**：Google 試算表（players、houses、pets、meta…），不在 GitHub。
-- 版本號：前端 `const APP_VER='v2.xx'`（每次改前端都 +1）；後端檔案開頭註解 `整理版 vXX`（改後端就 +1，並寫一行變更說明）。
+- 版本號：前端 `const APP_VER='v2.xx'`（在 index.html 裡，每次改前端都 +1；自動更新靠它）；改到的 js/、style.css 在 index.html 的 `?v=` 也要改成新版號；後端檔案開頭註解 `整理版 vXX`（改後端就 +1，並寫一行變更說明）。
 
 ## 工作流程
 1. 每次開工從最新的 main 開一個新分支（`claude/<主題>-<時間>`），改、commit、push。（舊的 `claude/pensive-cori-8irdtv` 已用過，不要再用）
@@ -24,8 +24,8 @@
 6. 測試環境（每次工作環境都是新的，暫存區的東西不會留下來）：Playwright＋`tools/mockback.js` 的寫法放在 `tools/mhtest/`（h.js 開一個有豪宅的家、iPhone 13 大小）。
 
 ## 檢查與測試
-- 語法：把 `<script>` 抽出來 `node --check`：
-  `sed -n '/<script>/,/<\/script>/p' index.html | sed '1d;$d' > /tmp/all.js && node --check /tmp/all.js`
+- 語法：`for f in js/*.js mansion.js isle5.js; do node --check $f || echo 壞了 $f; done`
+- js/ 的檔照 index.html 的順序一個一個載入、共用全域變數：載入當下就會跑的程式（不是包在函式裡的）只能用到前面檔案或同一個檔已經定義的東西。新增檔案要加進 index.html 和 AGENTS.md 目錄
 - 後端語法：`node -e "new Function(require('fs').readFileSync('backend/backend.gs','utf8'))"`
 - `tools/mockback.js`：在 Node 裡跑 backend.gs（記憶體假試算表，島主密碼是 `x`）；`tools/seed.js` 放測試資料。
   Playwright 測試時把 `script.google.com` 的請求導到 `B.__api(body)`。
@@ -78,8 +78,9 @@
   - [x] 12/19 島主：新小島漂流瓶、紙（fx_bottle_00～02、fx_paper_00）之後要用，放回來不能刪；飛機 v8.67 已刪
   - [x]（v9.15）第 3 段：index.html 沒用的程式（KG 一番賞徽章表＋badge_*.webp 5 張）、沒用的 CSS 規則 46 條（class 全倉找不到，含 dbump 動畫）、被同選擇器後面蓋掉的寫法 228 個（dvh／clamp 等舊手機備案不動）。用 acorn＋postcss 解析，新舊版 mock 比對計算樣式一致（只差動畫時間點）。封存 archive/cleanup3-code-20261219。注意：an-*、a-neck、d3、kA～kF 是程式組字，有用
   - [x] 第 4 段（只動開發檔，不用換版號）：拔掉新小島試做頁 test/（連 preview.py、isle5/prep_test.py、publish_preview.py）、示意圖腳本 candy.js、example_palette.js、原稿裡的舊版圖 *_old.webp 4 張、根目錄舊截圖 g2.png；petsay.js、player-ui.js 拿掉測舊小島的段落（player-ui 實跑通過）。跟正式素材重複的原稿查過 0 個。docs/ASSET_INVENTORY.md 留給 GPT 整理素材用。封存 archive/cleanup4-tools-20261219
-  - [ ] 第 5 段：把 index.html 按功能拆檔（規範 6），更新 AGENTS.md 目錄
-  - [ ] 第 6 段＝後端（12/19 島主：前端都清完、**最後只部署一次**）：前端已沒在叫的 adminMoveHouse（外島搬家，連 isOut_、wake3_、OUT_BASE_、place3_ 舊主島）、pick3（舊島選房子）、mhRenew（豪宅都更）、camRent（要再確認）；之後各段查到的也記這裡
+  - [x]（v9.16）第 5 段：index.html 從 1.48MB 拆成畫面骨架（約 7KB）＋style.css＋js/ 46 個功能檔，AGENTS.md 有目錄。程式內容沒改，只有兩處為了拆檔挪位置（任務按鈕綁定搬到 gacha.js、unLimit 定義搬到 shop.js）和啟動放到最後（boot.js）。新舊版 mock 比對：載入錯誤、物品表、小島畫面、彈窗順序一樣。樣式先整份搬到 style.css（照時間順序寫的，按功能拆要一條一條確認，還沒做）
+  - [ ] 素材分類（12/19 島主：最後也交給 Claude，原本給 GPT；docs/ASSET_INVENTORY.md 是起點）→ 建議排在第 6 段，後端改成第 7 段，**等島主確認**
+  - [ ] 第 6 段（或 7）＝後端（12/19 島主：前端都清完、**最後只部署一次**）：前端已沒在叫的 adminMoveHouse（外島搬家，連 isOut_、wake3_、OUT_BASE_、place3_ 舊主島）、pick3（舊島選房子）、mhRenew（豪宅都更）、camRent（要再確認）；之後各段查到的也記這裡
 - 12/18 島主定（不用再提）：委託謝禮不減半；公園維持現在這樣（不重畫、不換素材）；新小島不用新的裝飾
 - 做完的、舊的清單都在 docs/歷史紀錄.md
 - 📖 島主的空間叫法（12/16 定，以後照這樣叫）：**公共區域**＝島民中心、毛二街、毛毛商店、毛宅裝潢、毛毛公園；**店／店家／店面**＝前四個（不含公園）；**舊店裝（一般房子版）**＝島民中心、毛毛商店、毛宅裝潢；**新店裝（豪宅版）**＝毛二街；公園是另外的特殊場地。員工全部是 NPC（像菜叔）。公共區域都由島主一個人佈置。

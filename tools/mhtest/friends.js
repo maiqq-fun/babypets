@@ -16,7 +16,7 @@ const assert=require('node:assert/strict'),h=require('./h'),fs=require('node:fs'
    pfBoard();return ICMAP;
  });
  for(const v of Object.values(icons))assert(fs.existsSync(v.includes('/')?v.split('?')[0]:'assets/icon_'+v+'.webp'),v);
- const ui=['index.html','mansion.js','isle5.js','js/daily.js','js/tidy.js','dance/index.html','backend/backend.gs','js/visual-assets.js'].map(f=>fs.readFileSync(f,'utf8')).join('');
+ const ui=['index.html','mansion.js','isle5.js','dance/index.html','backend/backend.gs',...fs.readdirSync('js').filter(f=>f.endsWith('.js')).map(f=>'js/'+f)].map(f=>fs.readFileSync(f,'utf8')).join('');
  for(const mark of new Set(ui.match(/\p{Extended_Pictographic}/gu)))assert(icons[mark],mark);
  await pg.waitForTimeout(350);
  const cards=pg.locator('.pfPair');
