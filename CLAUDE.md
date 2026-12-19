@@ -74,7 +74,7 @@
 - [x] 12/19 島主：建立大掃除規範 → 寫在上面「大掃除規範」和 AGENTS.md
 - [ ] 12/19 島主（共 6 段，12/19 定）：大掃除交給 Claude 接 GPT 的進度做（GPT 做到 docs/MAINTENANCE_PHASE5.md，下批見 MAINTENANCE_PHASE4.md「下批」），省額度、分批做
   - [x] 第 1 段（12/19，只動開發檔，遊戲沒變、不用換版號）：拔掉舊小島原稿 tools/isle3、isle4、舊島測試頁 test/isle、舊招牌工具 tools/signcolor、ui6/signbox.py；豪宅地板檢查搬到 tools/mhtest/floor-shot.js。封存 archive/cleanup1-tools-20261219
-  - [x]（v9.14）第 2 段：拔掉遊戲完全沒用到的素材 46 檔約 6MB（從沒載到的源泉圓體 mhround.css＋m*.woff2 59 檔、漂流瓶／紙 fx、盲盒 bb*_display、empty_lot、彩色帳篷 tent_*、stc_、claw_grab、kuji_booth、mallet、thief_sneak、cons_shelf、xm_wreath_b/s）；程式裡 "MH Round" 字體名拿掉。封存 archive/cleanup2-assets-20261219。注意：窗景 mh/v10 有用（VIEWN 10 款），盲盒、NPC 表情、新小島 _l 夜燈都是程式組字，掃描要看組字
+  - [x]（v9.14）第 2 段：拔掉遊戲完全沒用到的素材 93 檔約 6.3MB（從沒載到的源泉圓體 mhround.css＋m*.woff2 59 檔、漂流瓶／紙 fx、盲盒 bb*_display、empty_lot、彩色帳篷 tent_*、stc_、claw_grab、kuji_booth、mallet、thief_sneak、cons_shelf、xm_wreath_b/s）；程式裡 "MH Round" 字體名拿掉。封存 archive/cleanup2-assets-20261219。注意：窗景 mh/v10 有用（VIEWN 10 款），盲盒、NPC 表情、新小島 _l 夜燈都是程式組字，掃描要看組字
   - [ ] 第 3 段：index.html 沒用的程式和被蓋掉的 CSS（一條一條查）
   - [ ] 第 4 段：tools/、test/ 過時的測試腳本和重複原稿
   - [ ] 第 5 段：把 index.html 按功能拆檔（規範 6），更新 AGENTS.md 目錄
