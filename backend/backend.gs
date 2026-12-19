@@ -1,5 +1,5 @@
 /*
- * 毛很多 babypets 後端・整理版 v137
+ * 毛很多 babypets 後端・整理版 v138
  * v138：🏝️ 外島拿掉：音家、樂樂家、溜刀、徐家不再冬眠（會肚子餓、長便便、掉金幣、小偷／旅客／任務會來、能升級豪宅），自動換成小島的正式地號、計時歸零；玩家的家地號從 200～216 擴大到 200～299（新玩家不會因為住滿蓋不了家，豪宅外觀照地號輪流）；拿掉舊房子款式（STYLE_COUNT_、styleOk_、catalog styles、adminCatSave kind style）、一般家都更（renew、RENEW_*、renewStyleOk_）
  * v137：🧹 大掃除第 7 段：拿掉前端已經沒在叫的 pick3（舊島選房子）、adminMoveHouse（外島搬家／換房子）、camRent（監視器 7 天租用）、mhRenew（豪宅都更）；camOn_ 只看永久監視器
  * v136：🏝️ 新小島佈置存在小島（isle5Save，要島主密碼，meta 'isle5'），getState 帶 isle5（手機上已經是最新的只回時間）；擴建、都更不用等級（EXP_LV_、RENEW_LV_ 0）
