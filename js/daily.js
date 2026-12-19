@@ -4,7 +4,7 @@ const CI=[{t:'30 金幣',c:30},{t:'60 金幣',c:60},{t:'90 金幣＋零食',c:90
 function ciState(){const g=DB.game,c=g.ci||{n:0,last:''},d=todayTW(),y=twDay(Date.now()-86400e3);
   const signed=c.last===d,cont=c.last===y||signed,n=cont?(+c.n||0):0;return {signed,n,next:signed?n:(n%7)+1}}
 function checkinSheet(){if(!DB.me)return;const st=ciState(),shown=st.signed?st.n:(st.next===1?0:st.n);
-  const ic=r=>r.tk?'<img src="assets/gift_box.webp" alt="" onerror="this.replaceWith(\'🎁\')">':r.treats?'<img src="assets/item_cookie.webp" alt="" onerror="this.replaceWith(\'🍪\')">':r.x?'<img src="assets/icon/xp.webp?v=622" alt="" onerror="this.replaceWith(\'💗\')">':'<img src="assets/icon/coin.webp?v=622" alt="" onerror="this.replaceWith(\'🪙\')">';
+  const ic=r=>r.tk?'<img src="assets/gift_box.webp" alt="" onerror="this.replaceWith(\'🎁\')">':r.treats?'<img src="assets/item/cookie.webp" alt="" onerror="this.replaceWith(\'🍪\')">':r.x?'<img src="assets/icon/xp.webp?v=622" alt="" onerror="this.replaceWith(\'💗\')">':'<img src="assets/icon/coin.webp?v=622" alt="" onerror="this.replaceWith(\'🪙\')">';
   openModal(`<h3>📅 每日簽到</h3><p class="lead">${st.signed?`今天簽好了！已連續 ${st.n} 天`:`今天是連續第 ${st.next} 天`}・中斷一天就從第 1 天重來</p>
     <div class="ci7">${CI.map((r,i)=>{const day=i+1,done=day<=shown,today=!st.signed&&day===st.next;return `<div class="${done?'done':''} ${today?'today':''} ${day===7?'big':''}"><b>第 ${day} 天</b><span class="rw">${ic(r)}</span><small>${r.t}</small></div>`}).join('')}</div>
     <div class="row2">${st.signed?'<button data-close class="primary">明天再來 👋</button>':'<button class="primary" id="cigo">今天簽到</button>'}</div>`);

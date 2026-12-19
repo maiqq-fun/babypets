@@ -9,8 +9,8 @@ const bbSer=sid=>bbAll().find(x=>x.id===+sid);
 const bbId=(sid,i)=>`bb${sid}_${String(i+1).padStart(2,'0')}`;
 // v2.86：圖片偶爾沒載到（網路斷一下）會變成破圖：自動重抓兩次，還是不行就先藏起來，不顯示破圖
 function imgRetry(im){const n=+(im.dataset.rt||0);if(n>=2){im.style.visibility='hidden';return}im.dataset.rt=n+1;const u=im.src.replace(/([?&])rt=\d+/,'').replace(/[?&]$/,'');setTimeout(()=>{im.src=u+(u.includes('?')?'&':'?')+'rt='+(n+1)},600*(n+1))}
-const bbImg=(sid,i)=>{const S=bbSer(sid);return S&&Array.isArray(S.img)&&S.img[i]?S.img[i]:`assets/${bbId(sid,i)}.webp${(sid===46&&(i===3||i===4))||(sid===45&&i>=1&&i<=3)?'?v=3':sid>=29&&sid<=48?'?v=2':''}`};   // v3.20：29～48 重切過（被切到的耳朵、邊邊補回來），讓手機重抓
-const bbBox=sid=>{const S=bbSer(sid);return S&&S.box?S.box:`assets/bb${sid}_box.webp?v=8`};   // v6.46：3、4、5、7、9 盒子重做，?v=7 讓手機重抓
+const bbImg=(sid,i)=>{const S=bbSer(sid);return S&&Array.isArray(S.img)&&S.img[i]?S.img[i]:`assets/bb/${bbId(sid,i).slice(2)}.webp${(sid===46&&(i===3||i===4))||(sid===45&&i>=1&&i<=3)?'?v=3':sid>=29&&sid<=48?'?v=2':''}`};   // v3.20：29～48 重切過（被切到的耳朵、邊邊補回來），讓手機重抓
+const bbBox=sid=>{const S=bbSer(sid);return S&&S.box?S.box:`assets/bb/${sid}_box.webp?v=8`};   // v6.46：3、4、5、7、9 盒子重做，?v=7 讓手機重抓
 function bbRegister(){bbAll().filter(S=>!S.off).forEach(S=>S.f.forEach((n,i)=>{if((S.x||[]).includes(i))return;ITEMS[bbId(S.id,i)]={name:n,emo:'🎁',kind:'fig',price:0,img:bbImg(S.id,i),bb:S.id}}))}
 bbRegister();
 const bbOn=()=>bbAll().filter(S=>!S.off).sort((a,b)=>b.id-a.id);   // v2.33：新的系列排前面

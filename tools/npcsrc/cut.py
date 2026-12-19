@@ -1,5 +1,5 @@
 # 新居民 12 格素材表切圖（3 排×4：走1～4／站／坐／蹲摸／睡頭／哭／生氣／擔心／困擾）。用法：python3 tools/npcsrc/cut.py [r11 ...]（不給＝全部）
-# 站姿縮成 360 高，其他照同一比例；走路 4 張照頭中心對齊；f_* 頭像＝全身圖上面 60%（高 220）；eat＝stand、pet＝pet2、bed2＝bed1
+# 站姿縮成 360 高，其他照同一比例；走路 4 張照頭中心對齊；f_* 頭像＝全身圖上面 60%（高 220）；睡覺只有 bed1、吃東西用 stand（遊戲裡 npcSrc 處理），不另存 bed2／eat／pet
 import sys,json,numpy as np
 from PIL import Image
 sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__))+'/')
@@ -50,11 +50,10 @@ for key,src in sys.argv[1:] and [r for r in R if r[0] in sys.argv[1:]] or R:
   for n,c in im.items():
     pi=Image.fromarray(c);h=round(c.shape[0]*s);w=round(c.shape[1]*s);pi=pi.resize((w,h),Image.LANCZOS);out[n]=pi
     hs[n]=round(c.shape[0]/st,3)
-  out['bed2']=out['bed1'];out['eat']=out['stand'];out['pet']=out['pet2']
   for f,b in [('f_happy','stand'),('f_angry','angry'),('f_sad','cry'),('f_worry','worry'),('f_wow','trouble')]:
     p=out[b];cr=p.crop((0,0,p.width,int(p.height*.6)));cr=cr.resize((round(cr.width*220/cr.height),220),Image.LANCZOS);out[f]=cr
   b=np.array(out['bed1']).astype(int);h=b.shape[0];t=b[int(h*.8):];k=t[...,1]-np.maximum(t[...,0],t[...,2]);t[...,3][k>6]=0;b[int(h*.8):]=t
-  out['bed1']=out['bed2']=Image.fromarray(b.astype(np.uint8))   # 睡頭最下緣的綠邊
+  out['bed1']=Image.fromarray(b.astype(np.uint8))   # 睡頭最下緣的綠邊
   for n in list(out):out[n]=despark(out[n])
   for n,p in out.items():p.save(O+key+'_'+n+'.webp',quality=82,method=6)
   META[key]={k:hs[k] for k in ['walk1','sitc','pet2','cry','angry','worry','trouble']}

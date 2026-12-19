@@ -159,7 +159,7 @@ async function showPump(hid){const Q=SHQ[hid];if(!Q||Q.run||!Q.q.length)return;Q
   finally{Q.run=false}}
 // v2.22：毛二街買到（d=1）或退回（d=-1）的展示櫃、牆面裝飾，直接放進展示間倉庫
 function showStore(hid,x,d){const h=house(hid);if(!h||!hasShow(h))return;const s=showNorm(clone(h.show)),o=x.t==='cab'?s.cabs:s.wo;o[x.item]=Math.max(0,(+o[x.item]||0)+d);if(!o[x.item])delete o[x.item];h.show=s;SHOWP[hid]={t:Date.now(),s:clone(houseRaw(hid).show)};renderShow()}
-const itemSrc=id=>{const it=ITEMS[id]||{};return it.img||`assets/item_${id}.webp`};
+const itemSrc=id=>{const it=ITEMS[id]||{};return it.img||`assets/item/${id}.webp`};
 // 一個櫃子（房間裡的小櫃子和近看的大櫃子共用）
 function cabHTML(cid,items,big,can,sel){const C=SHOW_CABS[cid];if(!C)return '';let h='';
   for(let r=0;r<SHOW_ROWS;r++){const [x0,x1]=C.xr?C.xr[r]:C.x,cw=(x1-x0)/SHOW_COLS,yb=C.y[r],top=C.t?C.t[r]:r?C.y[r-1]:Math.max(5,yb-(C.y[1]-C.y[0])),hh=(yb-top)*(C.t?.92:.86);

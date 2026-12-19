@@ -64,7 +64,7 @@ async function bathCall(p,dry){if(!DB.me)return;const live=()=>(DB.pets||[]).fin
   if(x&&x.coin>0){give(x.coin);rewardPop(0,x.coin);toast(`${p.name} 洗得香香的！拿到 🪙${x.coin}`)}else toast(`${p.name} 洗得香香的！`)}
 // v4.83：🧴 乾洗：這裡沒有浴缸 → 用一罐乾洗噴霧（背包沒有就當場買，可以選數量），乾洗完賺錢（後端 bathPet dry＝🪙200）
 const DRY_ID='drysp';
-function dryWash(p,go){const g=DB.game,n=bag()[DRY_ID]||0,pr=ITEMS[DRY_ID].price,ic=`<img src="assets/item_${DRY_ID}.webp" alt="" style="width:auto;height:72px;display:block;margin:0 auto 6px">`;
+function dryWash(p,go){const g=DB.game,n=bag()[DRY_ID]||0,pr=ITEMS[DRY_ID].price,ic=`<img src="assets/item/${DRY_ID}.webp" alt="" style="width:auto;height:72px;display:block;margin:0 auto 6px">`;
   const use=()=>{if(!(bag()[DRY_ID]>0))return;bagAdd(DRY_ID,-1);closeModal();go()};
   if(n>0){openModal(`${ic}<h3 style="text-align:center">幫 ${esc(p.name)} 乾洗？</h3><p class="lead" style="text-align:center">這裡沒有浴缸，可以用乾洗噴霧噴一噴、擦乾淨<br>用 1 罐（背包還有 ${n} 罐）・乾洗完賺 🪙200</p><div class="row2"><button data-close>先不要</button><button class="primary" id="dwgo">乾洗</button></div>`);$('#dwgo').onclick=use;return}
   let q=1;const draw=()=>{$('#dwq').textContent=q;$('#dwt').textContent=q*pr;$('#dwbuy').disabled=(g.coins||0)<q*pr};
@@ -174,7 +174,7 @@ function renderHome(){
   if($('#ft2'))$('#ft2').onclick=()=>houseSettings(h.id);
   if($('#ft3'))$('#ft3').onclick=()=>joinFlow(h.id);
   $('#walkbtn').style.display=isFamily(h.id)?'none':'';$('#walkbtn').onclick=walkForm;
-  $('#giftbtn').innerHTML=isFamily(h.id)?'<span class="ii ic"><img src="assets/item_z4_01.webp" alt=""></span>佈置':'🎁 送禮';$('#giftbtn').onclick=()=>isFamily(h.id)?toyPlacer():giftForm();
+  $('#giftbtn').innerHTML=isFamily(h.id)?'<span class="ii ic"><img src="assets/item/z4_01.webp" alt=""></span>佈置':'🎁 送禮';$('#giftbtn').onclick=()=>isFamily(h.id)?toyPlacer():giftForm();
   const ps=petsOf(h.id);
   $('#emptyhome').innerHTML=ps.length?'':`<div class="empty-home">${isFamily(h.id)?'家裡還沒有毛孩<br><button id="eh">＋ 新增第一隻毛孩</button>':'這個家還在準備中'}</div>`;
   if($('#eh'))$('#eh').onclick=()=>petForm(h.id);

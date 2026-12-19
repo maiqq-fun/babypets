@@ -5,13 +5,14 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1] / 'assets' / 'npc'
-SLOTS = ('angry trouble bed1 bed2 walk1 walk2 walk3 walk4 pet pet2 f_angry '
-         'f_wow stand f_worry f_sad cry sitc eat worry f_happy').split()
+SLOTS = ('angry trouble bed1 walk1 walk2 walk3 walk4 pet2 f_angry '
+         'f_wow stand f_worry f_sad cry sitc worry f_happy').split()
+SAME = {'r31_pet2.webp'}   # 跟坐姿一樣，遊戲用 NPC_SAME 指過去（js/visual-assets.js）
 
 
 def audit():
     groups = defaultdict(list)
-    expected = {f'r{i:02}_{slot}.webp' for i in range(1, 76) for slot in SLOTS}
+    expected = {f'r{i:02}_{slot}.webp' for i in range(1, 76) for slot in SLOTS} - SAME
     missing = expected - {p.name for p in ROOT.glob('*.webp')}
     if missing:
         raise FileNotFoundError(sorted(missing))

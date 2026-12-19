@@ -1,4 +1,4 @@
-# 分類圖示 20 個（島主 12/17 透明底 4×5）→ assets/icon_<名>.webp。用法：python3 tools/caticon/cut.py
+# 分類圖示 20 個（島主 12/17 透明底 4×5）→ assets/icon/<名>.webp。用法：python3 tools/caticon/cut.py
 from PIL import Image;import numpy as np
 from scipy import ndimage as nd
 N='snack litter cattree scratch table drawer rug mirror art mug sink fridge tv fan spa gym xmas folder ruler unlock'.split()
@@ -15,4 +15,4 @@ for i in range(n):
 for nm,i in zip(N,O):
     m=nd.binary_dilation(np.isin(lb,[k+1 for k in own[i]]),iterations=2);b=a.copy();b[~m]=0
     y,x=np.where(b[...,3]>8);c=Image.fromarray(b[y.min():y.max()+1,x.min():x.max()+1]);c.thumbnail((160,160),Image.LANCZOS)
-    c.save(f'assets/icon_{nm}.webp',quality=92,method=6);print(nm,c.size,len(own[i]))
+    c.save(f'assets/icon/{nm}.webp',quality=92,method=6);print(nm,c.size,len(own[i]))

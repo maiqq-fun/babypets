@@ -2,7 +2,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from source_archive import sheet_source
-# 12/17 島主新素材：便盆 lt_19～24、貓砂盆 lt_25～32（豪宅 assets/mh/）、玩具娃娃 z8_00～24（assets/item_）。畫紅線的不要。python3 tools/toys8/cut.py
+# 12/17 島主新素材：便盆 lt_19～24、貓砂盆 lt_25～32（豪宅 assets/mh/）、玩具娃娃 z8_00～24（assets/item/）。畫紅線的不要。python3 tools/toys8/cut.py
 import numpy as np,json
 from PIL import Image
 from scipy import ndimage as nd
@@ -27,7 +27,7 @@ def sheet(path,rows,grid):
       al=np.where(m,np.maximum(a2,250),np.where(keep,a2,0)).astype(np.uint8)
       l3,n3=nd.label(al>8);s3=np.bincount(l3.ravel());s3[0]=0;al[np.isin(l3,np.where(s3<s3.max()*.02)[0])&(l3>0)]=0   # 小碎點（別格的紅線）不要
       ys,xs=np.where(al>8);out=im[ys.min():ys.max()+1,xs.min():xs.max()+1].copy();out[...,3]=al[ys.min():ys.max()+1,xs.min():xs.max()+1]
-      mh=nm.startswith('lt_');p=f'assets/mh/{nm}.webp' if mh else f'assets/item_{nm}.webp';w=400 if mh else 320
+      mh=nm.startswith('lt_');p=f'assets/mh/{nm}.webp' if mh else f'assets/item/{nm}.webp';w=400 if mh else 320
       o=Image.fromarray(out,'RGBA');o=o.resize((w,round(w*o.height/o.width)),Image.LANCZOS);o.save(p,quality=90)
       if mh:AR[nm]=round(o.width/o.height,4)
       print(nm,o.size,len(ids))
