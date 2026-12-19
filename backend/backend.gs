@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v136
+ * 毛很多 babypets 後端・整理版 v137
+ * v137：🧹 大掃除第 7 段：拿掉前端已經沒在叫的 pick3（舊島選房子）、adminMoveHouse（外島搬家／換房子）、camRent（監視器 7 天租用）、mhRenew（豪宅都更）；camOn_ 只看永久監視器
  * v136：🏝️ 新小島佈置存在小島（isle5Save，要島主密碼，meta 'isle5'），getState 帶 isle5（手機上已經是最新的只回時間）；擴建、都更不用等級（EXP_LV_、RENEW_LV_ 0）
  * v135：🧱 豪宅每格多存 wz（壁紙花紋大小）、bz（護牆板高度）、cz（天花板花紋大小），0.5～1.5（島主 12/17：牆壁、天花板也要能放大縮小）
  * v134：🧹 整理（島主 12/17）：刪掉沒人用的功能（餓魔、一番賞、雙倍日、星寶活動、擴建審核、設定代碼）和用不到的設定，遊戲不受影響
@@ -1767,54 +1768,6 @@ const ACTIONS = {
     feed_(`👑 島主把「${h.name}」收回成空地了`);
     return true;
   },
-  // v67：🏝️ 搬家到外島／搬回主島（只有島主能搬）
-  pick3(req) {   // v107：系統先排的家（r3）自己選一棟（只能一次，先搶先贏）
-    const h = mustFam_(req), to = Number(req.slot);
-    if (!r3_(h) && is3_(h.slot)) throw new Error('你家已經選好房子了');
-    if (!is3_(to)) throw new Error('位置不對');
-    const houses = all_('houses'), from = Number(h.slot);
-    const o = houses.find(x => x.id !== h.id && Number(x.slot) === to);
-    if (o && !r3_(o)) throw new Error('這間房子剛剛被別人選走了，換一間吧');
-    if (o) {   // 原本住的是還沒選的家：把他隨機排到別的空房子
-      const free = free3_(houses, to);
-      o.slot = free.length ? free.pop() : from; mhSt3_(o);
-      put_('houses', o);
-    }
-    const wasOut = isOut_(h);
-    h.slot = to; h.r3 = 0; mhSt3_(h);
-    if (wasOut) wake3_(h, Date.now());   // v114：從外島回來
-    put_('houses', h);
-    feed_(wasOut ? `⛵ 「${h.name}」從外島搬回小島了！` : `🏡 「${h.name}」選好新小島的房子了！`);
-    return { slot: to, style: h.style };
-  },
-  adminMoveHouse(req) {
-    isAdmin_(req);
-    noShop_(req.houseId);
-    const h = get_('houses', req.houseId);
-    if (!h || isSpecialId_(h.id)) throw new Error('找不到這個家');
-    const now = Date.now();
-    if (Number(req.out) === 1) {   // v114：搬去外島（冬眠）
-      if (isOut_(h)) throw new Error('這家已經在外島了');
-      const used = {}; all_('houses').forEach(x => { if (isOut_(x)) used[Number(x.slot)] = 1; });
-      let s = OUT_BASE_; while (used[s] && s < 199) s++;
-      if (used[s]) throw new Error('外島住滿了');
-      h.outFrom = is3_(h.slot) ? Number(h.slot) : ''; h.slot = s; h.r3 = 0; h.outAt = now; put_('houses', h);
-      return { slot: s };
-    }
-    const to = Number(req.slot);
-    if (!is3_(to)) throw new Error('位置不對');   // v107
-    const houses = all_('houses'), from = Number(h.slot);
-    const o = houses.find(x => x.id !== h.id && Number(x.slot) === to);
-    if (o && !r3_(o)) {   // v109：兩家互換
-      if (!is3_(from)) throw new Error('這家現在沒位置，不能跟別人互換（先選空房子或還沒自己選的家）');
-      o.slot = from; mhSt3_(o); put_('houses', o);
-    } else if (o) { const free = free3_(houses, to); o.slot = free.length ? free.pop() : from; mhSt3_(o); put_('houses', o); }
-    const wasOut = isOut_(h);
-    h.slot = to; h.r3 = 0; mhSt3_(h);
-    if (wasOut) wake3_(h, now);
-    put_('houses', h);
-    return { slot: to };
-  },
   adminDeletePlayer(req) {
     isAdmin_(req);
     const p = get_('players', req.id);
@@ -3335,9 +3288,9 @@ Object.assign(ACTIONS, {
 // 監視器：一樓、民宿分開租，🪙500 七天（金幣由 App 扣）；有小偷、有掉錢就推播（每人每天最多 5 則，不佔一般推播的 10 則）
 const THIEF_STAY_ = 15 * 60000, THIEF_STAY_CAM_ = 30 * 60000, THIEF_BARK_ = 5 * 60000, THIEF_HOPS_ = 2, THIEF_HERO_ = 200;
 const THIEF_SAFE_ = /^(t_teepee|t_astro|t_ufo|crown|starlamp|rainbow|castle|xmastree|crystal|unicorn|balloonair|gacha|bb\d.*|xm_.*)$/;   // 限定、生日、公仔不偷
-const CAM_DAYS_ = 7, CAM_PUSH_MAX_ = 5, THIEF_GAP_ = 3 * 86400000, THIEF_BOUNTY_ = 300;
+const CAM_PUSH_MAX_ = 5, THIEF_GAP_ = 3 * 86400000, THIEF_BOUNTY_ = 300;
 const flName_ = fl => Number(fl) === 2 ? '民宿' : '一樓';
-function camOn_(h, fl) { const c = h && h.cam && typeof h.cam === 'object' ? h.cam : null; if (!c) return false; if (Number(c.p)) return true; const now = Date.now(); return Number(c.f1) > now || Number(c.f2) > now; }
+function camOn_(h, fl) { const c = h && h.cam && typeof h.cam === 'object' ? h.cam : null; return !!(c && Number(c.p)); }   // v137：只剩永久監視器（舊的 7 天租用早就到期）
 function camNotify_(h, fl, kind) {
   if (!camOn_(h, fl) || isQuiet_()) return 0;   // 半夜 11 點～早上 8 點不吵人
   const now = Date.now(), day = twDay_(), send = [];
@@ -3459,13 +3412,6 @@ Object.assign(ACTIONS, {
     cam.p = Date.now(); h.cam = cam; put_('houses', h);
     return { cam: cam };
   },
-  camRent(req) {
-    const h = mustFam_(req), fl = Number(req.fl) === 2 ? 2 : 1;
-    if (fl === 2 && !Number(h.floor2)) throw new Error('這個家還沒有民宿');
-    const cam = h.cam && typeof h.cam === 'object' ? h.cam : {}, k = 'f' + fl, now = Date.now();
-    cam[k] = Math.max(now, Number(cam[k]) || 0) + CAM_DAYS_ * DAY_; h.cam = cam; put_('houses', h);
-    return { cam: cam };
-  }
 });
 
 
@@ -3507,7 +3453,7 @@ function honMeta_() {
 // ================= 🤝 熱心好厝邊（v80，v81 改名） =================
 // 旅客委託是前端算的（每人每天不同），完成數存在玩家的 game：help＝累積，hw＝{wk,n,pwk,pn}＝本週／上週
 // 排行：累積不歸零；每週一結算本週前三名，寄熱心助人獎盃（金銀銅，造型每週換一款，TRO_N_ 款輪流）
-const TRO_N_ = 13, TRO_BASE_ = '2026-11-23';   // 獎盃造型數（前端 assets/tro_tNN{g,s,b}.webp，00～12）；新增造型要兩邊一起改
+const TRO_N_ = 13, TRO_BASE_ = '2026-11-23';   // 獎盃造型數（前端 assets/tro/tro_tNN{g,s,b}.webp，00～12）；新增造型要兩邊一起改
 function helpWk_(g, wk) { const h = g && g.hw && typeof g.hw === 'object' ? g.hw : null; if (!h) return 0; return h.wk === wk ? (Number(h.n) || 0) : h.pwk === wk ? (Number(h.pn) || 0) : 0; }
 function helpView_(wk, P0) {
   const P = (P0 || all_('players')).filter(p => p.houseId), all = [], w = [];
@@ -3826,17 +3772,5 @@ Object.assign(ACTIONS, {
     if (coins <= 0) { if (!inn[key]) { inn[key] = { at: now }; put_('houses', h); } return { coins: 0, comfort: c.comfort }; }
     inn[key] = { at: now, last: coins, by: req.playerId }; put_('houses', h);
     return { coins: coins, comfort: c.comfort };
-  },
-  mhRenew(req) {   // 豪宅都更：只能換豪宅外觀、30 天一次（錢前端扣）
-    const h = mustFam_(req);
-    if (!h.mh) throw new Error('你家還不是豪宅');
-    const st = Math.floor(Number(req.st));
-    if (!mhStyleOk_(st)) throw new Error('豪宅只能換成豪宅外觀');
-    if (st === Number(h.style)) throw new Error('這就是你家現在的樣子喔');
-    if (Number(h.renewAt) && Date.now() - Number(h.renewAt) < RENEW_DAYS_ * DAY_) throw new Error(`你家這個月已經都更過了，${Math.ceil((Number(h.renewAt) + RENEW_DAYS_ * DAY_ - Date.now()) / DAY_)} 天後可以再換`);
-    if (all_('houses').some(x => x.id !== h.id && Number(x.style) === st)) throw new Error('這款豪宅島上已經有人用了，換一款吧');
-    h.style = st; h.renewAt = Date.now(); h.mh.st = st; put_('houses', h);
-    feed_(`🏰 「${h.name}」的豪宅換了新外觀！`);
-    return { style: st, renewAt: h.renewAt };
   },
 });
