@@ -19,7 +19,7 @@ function sceneInterval(root,fn,ms){
 }
 let F2=null;const F2K=()=>F2&&F2.b?':3':':2';
 function openFloor2(hid,b){const h=houseRaw(hid);if(!hasF2(h)||(b&&!+h.inn2))return;sfx&&sfx('tap');ALTV=b?{hid,k:'f3'}:null;
-  const v=sceneOpen('f2v',esc(h.name),'🛏️ '+esc(innName(h,b)),roomImg((b?h.room3:h.room2)||'basic1'),'<img class="mic" src="assets/icon_down.webp?v=622" alt="">一樓');F2={hid,placing:null,b:!!b};roomNav('f2v',hid,b?'f3':'f2');
+  const v=sceneOpen('f2v',esc(h.name),'🛏️ '+esc(innName(h,b)),roomImg((b?h.room3:h.room2)||'basic1'),'<img class="mic" src="assets/icon/down.webp?v=622" alt="">一樓');F2={hid,placing:null,b:!!b};roomNav('f2v',hid,b?'f3':'f2');
   const st=v.querySelector('.cstage');st.onclick=e=>f2Click(e);renderF2();let f2n=0;sceneInterval(v,()=>{if(!document.hidden)f2Wander(st);if(++f2n%4==0)updRent()},900)}
 // 民宿散步：跟公園同一套走法，但每隻休息時間到了就走（不會一開始定格）
 function f2Floor(){const h=F2&&house(F2.hid),G=roomGrid(h&&h.room2||'basic1');return {x0:Math.max(G.t[0],G.b[0])+45,x1:Math.min(G.t[1],G.b[1])-45,y0:G.y0+35,y1:1200}}
@@ -40,7 +40,7 @@ function renderF2(){const v=$('#f2v');if(!v||!F2)return;const h=house(F2.hid),st
   const f2w=(el,key)=>{el.classList.add('gnpc');el._key=key;el._rest=Date.now()+300+Math.random()*2500;return el};
   if(!F2.b){const FL=f2Floor();camHang(st,h,2);thiefDraw(st,h,2,FL);scamDraw(st,h,2,FL);questDraw(st,h,2,FL);
     (DB.drops||[]).filter(d=>d.houseId===h.id&&(+d.fl||1)===2&&!PICKED.has(d.id)).forEach(d=>{const x=FL.x0+(+d.x)*(FL.x1-FL.x0),y=FL.y0+(+d.y)*(FL.y1-FL.y0),el=document.createElement('button');   // v2.22：民宿的錢袋
-      el.className='gift coin f2x'+(d.gold?' gold':'');el.innerHTML=`<span class="ii toyi"><img src="assets/money_bag.webp" alt="" onerror="this.onerror=null;this.src='assets/icon_coin.webp'"></span>`;el.setAttribute('aria-label',d.gold?'金色福袋':'錢袋');
+      el.className='gift coin f2x'+(d.gold?' gold':'');el.innerHTML=`<span class="ii toyi"><img src="assets/money_bag.webp" alt="" onerror="this.onerror=null;this.src='assets/icon/coin.webp'"></span>`;el.setAttribute('aria-label',d.gold?'金色福袋':'錢袋');
       Object.assign(el.style,hp(x,y),{zIndex:2560+Math.round(y/10)});el.onclick=e=>{e.stopPropagation();pickCoin(Object.assign({},d,{x,y,_st:st}),el)};st.appendChild(el)})}
   (guestPlan().inn[F2.b?h.id+'#3':h.id]||[]).filter(g=>!scamHide(g)&&!qHideT(g)).forEach((g,i)=>{const key=(F2.b?'f3:':'f2:')+h.id+':'+g.i,P0=GPOS[key]||(GPOS[key]={x:200+i*220,y:1000+(i%2)*80});{const w=walker(st,g.img,P0.x,P0.y,250*(g.sc||1),'',el=>guestTalk(g,'inn',el));qMark(w,g.i);f2w(w,key)}});
   if(F2.placing)f2Grid(st,h);
@@ -48,12 +48,12 @@ function renderF2(){const v=$('#f2v');if(!v||!F2)return;const h=house(F2.hid),st
   if(!gn&&!(h.toys2||[]).length){const tip=document.createElement('div');tip.className='f2hint';tip.textContent=fam?'民宿空空的，擺些玩具家具，旅客就會來住了':'民宿還在佈置中';st.appendChild(tip)}
   const j=document.createElement('button');j.className='rentjar noic';j.id='rentjar';st.appendChild(j);j.onclick=e=>{e.stopPropagation();fam?collectRent():innInfo()};updRent();
   const f2cb=v.querySelector('.cbtns');if(F2.placing){if(!f2cb.style.minHeight)f2cb.style.minHeight=f2cb.offsetHeight+'px';f2cb.innerHTML='<button class="act" id="f2x">✕ 取消擺放</button>';$('#f2x').onclick=()=>{F2.placing=null;renderF2()};return}
-  f2cb.style.minHeight='';v.querySelector('.cbtns').innerHTML=fam?`<button class="act" id="f2toy"><span class="ii ic"><img src="assets/item_z4_01.webp" alt=""></span>佈置</button><button class="act" id="f2bg">🎨 背景</button><button class="act" id="f2rent"><img class="mic" src="assets/icon_rent.webp?v=622" alt="">收租</button><div class="cbpair"><button class="act" id="f2info"><img class="mic" src="assets/icon_comfort.webp?v=622" alt="">${c}</button><button class="act cbrn" id="f2rn" aria-label="改名字">✏️</button></div>`
-    :`<button class="act" id="f2info"><img class="mic" src="assets/icon_comfort.webp?v=622" alt="">舒適度 ${c}</button>`;
+  f2cb.style.minHeight='';v.querySelector('.cbtns').innerHTML=fam?`<button class="act" id="f2toy"><span class="ii ic"><img src="assets/item_z4_01.webp" alt=""></span>佈置</button><button class="act" id="f2bg">🎨 背景</button><button class="act" id="f2rent"><img class="mic" src="assets/icon/rent.webp?v=622" alt="">收租</button><div class="cbpair"><button class="act" id="f2info"><img class="mic" src="assets/icon/comfort.webp?v=622" alt="">${c}</button><button class="act cbrn" id="f2rn" aria-label="改名字">✏️</button></div>`
+    :`<button class="act" id="f2info"><img class="mic" src="assets/icon/comfort.webp?v=622" alt="">舒適度 ${c}</button>`;
   if($('#f2toy'))$('#f2toy').onclick=f2Placer;if($('#f2bg'))$('#f2bg').onclick=f2Bg;if($('#f2rent'))$('#f2rent').onclick=collectRent;if($('#f2rn'))$('#f2rn').onclick=()=>roomRename(h.id,F2.b?'f3':'f2');$('#f2info').onclick=innInfo}
 function updRent(){const j=$('#rentjar');if(!j||!F2)return;const h=house(F2.hid),n=rentNow(h),full=n>=Math.floor(INN_CAP_H*rentRate(h))&&n>0;
-  j.innerHTML=`<img src="assets/icon_rent.webp?v=622" alt=""><b><img class="rjc" src="assets/icon_coin.webp?v=622" alt="">${n}</b>${full?'<small>存滿了！</small>':''}`;j.classList.toggle('full',full)}
-function innInfo(){const h=house(F2.hid),c=comfortOf(h);openModal(`<div style="text-align:center"><img src="assets/icon_inn.webp?v=622" alt="" style="width:90px"><h3>🛏️ ${esc(h.name)}・${esc(innName(h,F2.b))}</h3>
+  j.innerHTML=`<img src="assets/icon/rent.webp?v=622" alt=""><b><img class="rjc" src="assets/icon/coin.webp?v=622" alt="">${n}</b>${full?'<small>存滿了！</small>':''}`;j.classList.toggle('full',full)}
+function innInfo(){const h=house(F2.hid),c=comfortOf(h);openModal(`<div style="text-align:center"><img src="assets/icon/inn.webp?v=622" alt="" style="width:90px"><h3>🛏️ ${esc(h.name)}・${esc(innName(h,F2.b))}</h3>
   <p class="lead">舒適度 <b>${c}</b>（民宿每擺一個玩具 +2，層板上的也算，最多 ${TOY2_MAX*2}）<br>現在有 ${guestN(c)} 位旅客・每小時租金 🪙${rentRate(h).toFixed(1)}</p>
   <p class="lead" style="font-size:13px">租金會存在存錢筒，最多存 ${INN_CAP_H} 小時，家人回來按「收租」就能拿到<br>舒適度 4 以上有 1 位旅客、14 以上 2 位、28 以上 3 位${F2.b?'<br>第二間民宿的房租是第一間的一半':''}</p></div><div class="row2">${isFamily(h.id)?'<button id="innrn">✏️ 改名字</button>':''}<button data-close class="primary">好</button></div>`);if($('#innrn'))$('#innrn').onclick=()=>roomRename(h.id,F2.b?'f3':'f2')}
 // v3.10：民宿、展示間改名字（存在 h.rn，空白＝預設名字）
@@ -179,7 +179,7 @@ function roomGo(hid,k){xtTipOff();document.querySelectorAll('.centerv.scene').fo
   if(k==='home'){if(home&&!$('#home').classList.contains('hidden'))openHome(home.id,true);else openHome(hid);return}
   if(k==='farm')openFarm(hid);else if(k==='f2')openFloor2(hid);else if(k==='f3')openFloor2(hid,1);else if(k==='sh')openShow(hid);else if(k==='sh2')openShow(hid,1);else if(k==='sh3')openShow(hid,2)}
 function roomNav(id,hid,k){const v=$('#'+id);if(!v)return;const L=roomSeq(hid),i=L.findIndex(x=>x.k===k);if(i<0)return;const pv=L[i-1],nx=L[i+1],hd=v.querySelector('.chead');
-  if(pv.k!=='home'){const hb=document.createElement('button');hb.className='pill rhome';hb.setAttribute('aria-label','回一樓');hb.innerHTML='<img src="assets/icon_home.webp?v=622" alt="">';hb.onclick=()=>{sfx&&sfx('tap');roomGo(hid,'home')};hd.insertBefore(hb,hd.firstChild)}   // v3.22：一鍵回一樓
+  if(pv.k!=='home'){const hb=document.createElement('button');hb.className='pill rhome';hb.setAttribute('aria-label','回一樓');hb.innerHTML='<img src="assets/icon/home.webp?v=622" alt="">';hb.onclick=()=>{sfx&&sfx('tap');roomGo(hid,'home')};hd.insertBefore(hb,hd.firstChild)}   // v3.22：一鍵回一樓
   const b=hd.querySelector('[data-back]');b.classList.add('rnav');b.innerHTML=`<span class="noic">‹</span><span class="rnt">${esc(pv.n)}</span>`;b.onclick=()=>{sfx&&sfx('tap');roomGo(hid,pv.k)};
   const pad=hd.querySelector('.cpad');if(nx){const r=document.createElement('button');r.className='pill rnav rnr';r.innerHTML=`<span class="rnt">${esc(nx.n)}</span><span class="noic">›</span>`;r.onclick=()=>{sfx&&sfx('tap');roomGo(hid,nx.k)};pad.replaceWith(r)}}
 function openFarm(hid){const h=house(hid);if(!hasFarm(h))return;sfx&&sfx('tap');
@@ -189,7 +189,7 @@ function renderFarm(){const v=$('#farmv');if(!v||!FM)return;const h=house(FM.hid
   st.querySelectorAll('.plot,.plab').forEach(x=>x.remove());
   const ns=plotShow(f);PLOTS=ns>6?PLOTS10:PLOTS6;st.classList.toggle('f10',ns>6);
   PLOTS.slice(0,ns).forEach(([x,y],i)=>{const el=document.createElement('button');el.className='plot noic';const c=f.p[i],lock=i>=f.n;let crop='',lab='';
-    if(lock)lab=fam&&i===f.n?`🔒 加開 <img class="pcoin" src="assets/icon_coin.webp?v=622" alt="">${plotCost(f.n)}`:'🔒';
+    if(lock)lab=fam&&i===f.n?`🔒 加開 <img class="pcoin" src="assets/icon/coin.webp?v=622" alt="">${plotCost(f.n)}`:'🔒';
     else if(!c)lab=fam?'＋ 種東西':'空地';
     else{const ra=ripeAt(c),ripe=now>=ra,prog=1-(ra-now)/(cropGrow(c)*HOUR),stg=ripe?3:prog<.35?1:2;crop=`<img class="crop c${stg}" src="assets/crop_${c.c}_${stg}.webp" alt="">`;
       const wn=(c.w||[]).length,can=!ripe&&wn<cropWMax(c)&&now-lastW(c)>=HOUR;lab=ripe?(fam?'✨ 可以收成！':'✨ 成熟了'):`${fmLeft(ra-now)}${can?(wn?`<small>💧可再澆 ${wn}/${cropWMax(c)}</small>`:'<small>💧可澆水</small>'):wn>=cropWMax(c)?'<small>💧滿了</small>':''}`}
@@ -197,10 +197,10 @@ function renderFarm(){const v=$('#farmv');if(!v||!FM)return;const h=house(FM.hid
     el.innerHTML=`<img class="soil" src="assets/plot_${lock?'lock':wet?'wet':'dry'}.webp" alt="">${crop}`;
     Object.assign(el.style,hp(x,y),{zIndex:y});el.onclick=e=>{e.stopPropagation();plotTap(i)};st.appendChild(el);
     const lb=document.createElement('span');lb.className='plab'+(c&&now>=ripeAt(c)?' ripe':'');lb.innerHTML=lab;Object.assign(lb.style,hp(x,y-64),{zIndex:3000});lb.onclick=e=>{e.stopPropagation();plotTap(i)};st.appendChild(lb)});
-  const wq=farmWaterable(f,now).length,rq=farmRipe(f,now).length,bd=n=>n?`<b class="fmn">${n}</b>`:'',wb=`<button class="act fm3${wq?'':' dim'}" id="fmall"><img class="mic" src="assets/icon_water.webp?v=622" alt="">一鍵澆水${bd(wq)}</button>`;
+  const wq=farmWaterable(f,now).length,rq=farmRipe(f,now).length,bd=n=>n?`<b class="fmn">${n}</b>`:'',wb=`<button class="act fm3${wq?'':' dim'}" id="fmall"><img class="mic" src="assets/icon/water.webp?v=622" alt="">一鍵澆水${bd(wq)}</button>`;
   const cb=v.querySelector('.cbtns');cb.classList.toggle('fm6',fam);
-  cb.innerHTML=fam?`<button class="act" id="fmseed">🌱 買種子</button><button class="act" id="fmsell"><img class="mic" src="assets/icon_harvest.webp?v=622" alt="">作物拿去賣</button>${wb}<button class="act fm3${rq?'':' dim'}" id="fmrip"><img class="mic" src="assets/icon_harvest.webp?v=622" alt="">一鍵收成${bd(rq)}</button><button class="act fm3" id="fmlog"><img class="mic" src="assets/icon_book.webp?v=622" alt="">農田紀錄</button>`
-    :`${wb}<button class="act" id="fmsell"><img class="mic" src="assets/icon_harvest.webp?v=622" alt="">怎麼玩</button>`;
+  cb.innerHTML=fam?`<button class="act" id="fmseed">🌱 買種子</button><button class="act" id="fmsell"><img class="mic" src="assets/icon/harvest.webp?v=622" alt="">作物拿去賣</button>${wb}<button class="act fm3${rq?'':' dim'}" id="fmrip"><img class="mic" src="assets/icon/harvest.webp?v=622" alt="">一鍵收成${bd(rq)}</button><button class="act fm3" id="fmlog"><img class="mic" src="assets/icon/book.webp?v=622" alt="">農田紀錄</button>`
+    :`${wb}<button class="act" id="fmsell"><img class="mic" src="assets/icon/harvest.webp?v=622" alt="">怎麼玩</button>`;
   if(fam){$('#fmseed').onclick=()=>vegSheet('seed');$('#fmlog').onclick=()=>farmLog(h);$('#fmrip').onclick=()=>farmHarvestAll()}
   $('#fmall').onclick=()=>farmWaterAll();
   $('#fmsell').onclick=()=>fam?(house(SHOP_ID)?tradeSheet('sell','crop'):toast('毛二街還沒開')):farmHelp()}
@@ -229,7 +229,7 @@ async function plotTap(i){if(!needMe())return;window.FXI=i;const h=house(FM.hid)
     // v1.82：先在畫面上收成（不用等小島），小島回來再補錢袋；失敗就放回去
     const old=c,P=PLOTS[i]||PLOTS10[i]||[0,0],st=$('#farmv .cstage'),fk=h.id+':'+i,my=farmSeq(fk);f.p[i]=null;farmPend(h.id,i,null);bagAdd(CROP[old.c].item,1);sfx('gift');renderFarm();farmFx('harvest',i);scenePop(st,`${itemIcon(CROP[old.c].item)} +1`,P[0],P[1]-200);
     try{const r=await farmQ(fk,()=>call('farmHarvest',Object.assign(cred(),{houseId:h.id,i}),true));if(FSEQ[fk]===my)farmDone(h.id,i,null);
-      if(r.bag){grant(0,r.bag);setTimeout(()=>{scenePop(st,`<img src="assets/icon_moneyburst.webp?v=622" alt="" style="width:60px"> +${r.bag}`,P[0],P[1]-280);toast(`💰 金蘋果樹上還掛著一個錢袋：${r.bag} 金幣！`)},300)}
+      if(r.bag){grant(0,r.bag);setTimeout(()=>{scenePop(st,`<img src="assets/icon/moneyburst.webp?v=622" alt="" style="width:60px"> +${r.bag}`,P[0],P[1]-280);toast(`💰 金蘋果樹上還掛著一個錢袋：${r.bag} 金幣！`)},300)}
       else toast(`收成了 ${CROP[old.c].n}！放進背包了`)}catch(e){const BZ=x=>FARM_NET(x)||/很忙/.test(String(x&&x.message||''));if(BZ(e)){
         // v3.44：小島很忙／太慢時，第一次的收成可能還在小島排隊 → 不要馬上把作物放回去，等一下再送一次（已經收掉的話小島會說「空的」＝成功）
         for(let k=0;k<3;k++){await new Promise(r=>setTimeout(r,2500+k*2500));try{const r2=await call('farmHarvest',Object.assign(cred(),{houseId:h.id,i}),true);farmDone(h.id,i,null);if(r2&&r2.bag)grant(0,r2.bag);toast(`收成了 ${CROP[old.c].n}！放進背包了`);return}catch(e2){if(/空的/.test(e2.message)){farmDone(h.id,i,null);toast(`收成了 ${CROP[old.c].n}！放進背包了`);return}if(!BZ(e2)){e=e2;break}}}
@@ -239,7 +239,7 @@ async function plotTap(i){if(!needMe())return;window.FXI=i;const h=house(FM.hid)
   const wn=(c.w||[]).length;if(wn>=cropWMax(c))return toast(`這格已經澆滿 ${cropWMax(c)} 次了，還要 ${fmLeft(ripeAt(c)-now)}`);
   if(now-lastW(c)<HOUR)return toast(`剛剛才澆過，${fmLeft(HOUR-(now-lastW(c)))}後可以再澆`);
   // v1.82：先在畫面上澆水，小島在背後確認；失敗才退回
-  const old=JSON.parse(JSON.stringify(c)),P=PLOTS[i]||PLOTS10[i]||[0,0],fk=h.id+':'+i,my=farmSeq(fk);c.w=(c.w||[]).concat({t:now,by:DB.me.id});farmPend(h.id,i,c);sfx('sweep');renderFarm();farmFx('water',i);scenePop($('#farmv .cstage'),'<img src="assets/icon_water.webp?v=622" alt="" style="width:56px"> 快 1 小時！',P[0],P[1]-200);
+  const old=JSON.parse(JSON.stringify(c)),P=PLOTS[i]||PLOTS10[i]||[0,0],fk=h.id+':'+i,my=farmSeq(fk);c.w=(c.w||[]).concat({t:now,by:DB.me.id});farmPend(h.id,i,c);sfx('sweep');renderFarm();farmFx('water',i);scenePop($('#farmv .cstage'),'<img src="assets/icon/water.webp?v=622" alt="" style="width:56px"> 快 1 小時！',P[0],P[1]-200);
   try{const r=await farmQ(fk,()=>call('farmWater',{playerId:DB.me.id,houseId:h.id,i},true));if(FSEQ[fk]===my){farmDone(h.id,i,r);farmOf(house(h.id)).p[i]=r}if(!fam)earn('water');renderFarm();
     if(!fam&&ONLINE&&Date.now()-FWA>30000)feedPush(`${DB.me.nick} 幫「${h.name}」的田澆水 💧`)}catch(e){
     if(/很忙/.test(String(e&&e.message||''))){for(let k=0;k<3;k++){await new Promise(r=>setTimeout(r,2500+k*2500));if(FSEQ[fk]!==my)return;try{const r2=await farmQ(fk,()=>call('farmWater',{playerId:DB.me.id,houseId:h.id,i},true));farmDone(h.id,i,r2);farmOf(house(h.id)).p[i]=r2;renderFarm();return}catch(e2){if(/剛剛才澆過|澆滿/.test(e2.message)){const o=FARMP[h.id];if(o)delete o[i];sync(true);return}e=e2;if(!/很忙/.test(e2.message))break}}}
@@ -281,7 +281,7 @@ let vegTab='seed';
 // v6.60：菜叔的蔬果車（點菜叔的小選單或攤位進來）：兩個分類「買種子（含肥料）」「賣菜」；種子跟肥料同時也在毛毛商店
 function vegSheet(tab){if(!needMe())return;if(tab)vegTab=tab;const coins=(DB.game&&DB.game.coins)||0;
   const body=vegTab==='seed'?`<div class="shopgrid" id="shopg">${Object.entries(ITEMS).filter(([id,it])=>it.kind==='seed'&&!it.limited&&!it.off&&!it.mho&&!it.wdeco&&!it.bday).map(([id,it])=>shopCard(id,it,coins)).join('')}</div>`:vegTab==='quest'?vqBody():cropSellBody();
-  openModal(`<div style="text-align:center"><img src="assets/shop2/shop_veg.webp" alt="" style="width:100px"><h3>菜叔的蔬果車</h3><p class="lead">我的金幣：<b class="coinv">🪙 ${coins}</b>・收購的菜是原價的一半</p></div><div class="tabs3"><button data-vt="seed" class="${vegTab==='seed'?'on':''}">🌱 買種子</button><button data-vt="crop" class="${vegTab==='crop'?'on':''}"><img class="vsi" src="assets/icon_vegsell.webp" alt="">賣菜</button><button data-vt="quest" class="${vegTab==='quest'?'on':''}">📜 今日任務</button></div>${body}<div class="row2" style="margin-top:12px"><button data-close>關閉</button></div>`);
+  openModal(`<div style="text-align:center"><img src="assets/shop2/shop_veg.webp" alt="" style="width:100px"><h3>菜叔的蔬果車</h3><p class="lead">我的金幣：<b class="coinv">🪙 ${coins}</b>・收購的菜是原價的一半</p></div><div class="tabs3"><button data-vt="seed" class="${vegTab==='seed'?'on':''}">🌱 買種子</button><button data-vt="crop" class="${vegTab==='crop'?'on':''}"><img class="vsi" src="assets/icon/vegsell.webp" alt="">賣菜</button><button data-vt="quest" class="${vegTab==='quest'?'on':''}">📜 今日任務</button></div>${body}<div class="row2" style="margin-top:12px"><button data-close>關閉</button></div>`);
   const S=$('#sheet');S.querySelectorAll('[data-vt]').forEach(x=>x.onclick=()=>vegSheet(x.dataset.vt));
   if(vegTab==='crop')cropBind(S);
   if(vegTab==='quest'){const qb=S.querySelector('[data-vq]');if(qb)qb.onclick=vqDo}

@@ -536,7 +536,7 @@ html,body,button,.island,.imap,.logo{touch-action:manipulation}
 .ci7 div{border-radius:12px;padding:6px 2px 5px;text-align:center;font-size:11px;position:relative;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
 .ci7 div b{font-weight:normal;font-size:11px}.ci7 div .rw{font-size:18px;line-height:1}.ci7 div .rw img{width:24px;height:24px;object-fit:contain;display:block}
 .ci7 div small{font-size:10px}
-.ci7 .done{border-color:#ffd36e}.ci7 .done::after{content:'';position:absolute;inset:18%;background:url(assets/icon_tick.webp?v=622) center/contain no-repeat;opacity:.85;background:rgba(255,243,214,.55);border-radius:10px}
+.ci7 .done{border-color:#ffd36e}.ci7 .done::after{content:'';position:absolute;inset:18%;background:url(assets/icon/tick.webp?v=622) center/contain no-repeat;opacity:.85;background:rgba(255,243,214,.55);border-radius:10px}
 .ci7 .today{border-color:#ff9a6b;animation:hbump 1.6s ease-in-out infinite}
 #homewrap .top.hbar .gohome{margin-left:-4px;padding:6px 10px}
 #homewrap .top.hbar{gap:6px;justify-content:flex-start}
@@ -1252,7 +1252,7 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
 .arccv.pbcab{width:min(94vw,420px,calc((100dvh - 220px) * .6));padding:6px}
 .pbover{position:absolute;inset:6px;border-radius:18px;background:rgba(42,26,51,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:14px}.pbover[hidden]{display:none}
 .pbsign{width:72%;max-width:240px;margin-bottom:-4px}.pbover h2{margin:0;color:#ffd23f}.pbover p{margin:0}.pbover .arcbig{margin-top:6px}
-.pbrules{list-style:none;margin:0;padding:0;display:grid;gap:5px;text-align:left;font-size:14px;line-height:1.4}.pbrules li{white-space:nowrap}.pbrules li::before{content:'';display:inline-block;width:1.1em;height:1.1em;margin-right:4px;vertical-align:-.15em;background:url(assets/icon_paws.webp?v=622) center/contain no-repeat}.pbrules b{color:#ffd23f}
+.pbrules{list-style:none;margin:0;padding:0;display:grid;gap:5px;text-align:left;font-size:14px;line-height:1.4}.pbrules li{white-space:nowrap}.pbrules li::before{content:'';display:inline-block;width:1.1em;height:1.1em;margin-right:4px;vertical-align:-.15em;background:url(assets/icon/paws.webp?v=622) center/contain no-repeat}.pbrules b{color:#ffd23f}
 .pbbtns{display:flex;gap:8px;margin-top:10px;width:min(94vw,420px,calc((100dvh - 220px) * .6));box-sizing:border-box}.pbbtns button{flex:1;height:56px;border-radius:18px;font-size:18px;touch-action:none;user-select:none;-webkit-user-select:none}.pbbtns .pbp{flex:none;width:16%;margin-left:6px;padding:0;background:#ffd23f;box-shadow:0 5px 0 #b8860b}.pbbtns .pbr{background:#d4b5ef;box-shadow:0 5px 0 #9a7bbf}.pbbtns button.on{transform:translateY(3px);box-shadow:none}
 .arcrank{display:flex;flex-direction:column;gap:6px;margin:8px 0}.arcrank div{display:flex;gap:8px;align-items:center;background:#fffaf0;border:2px solid var(--wood);border-radius:12px;padding:6px 10px}
 .arks{display:flex;gap:6px;margin:4px 0 8px}.arks button,.arkg button{flex:1;border:0;border-radius:999px;padding:7px 0;background:#f6ece2;color:var(--ink);font:inherit;font-weight:700}.arks button.on{background:#ffd98a;box-shadow:0 2px 0 #e0b25c}

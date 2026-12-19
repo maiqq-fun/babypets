@@ -31,7 +31,7 @@ let MDT='door';
 // v8.39：訂購裝潢多 壁紙、護牆板、地板、天花板、樓梯（在外面買、回家才換得上；MH.styleBuy 記進 mh.own）；一般家多「豪宅裝潢」分頁，看得到但上鎖（跟毛毛商店一樣）
 const MDT_L=[['door','門'],['win','窗戶'],['w','壁紙'],['wb','護牆板'],['f','地板'],['c','天花板'],['st','樓梯']];
 function mdStyleCard(k,mh,hid,coins){const p=MH.stylePrice(MDT,k),own=mh&&MH.styleOwned(hid,MDT,k),lk=!mh;
-  return `<div class="si${lk?' lkd':''}"><div class="mdth" style="${MH.styleThumb(MDT,k)}"></div>${lk?'<div class="sf"><i class="lkt">豪宅限定</i></div>':''}<button data-sb="${k}" class="${lk?'lk':''}" ${!own&&(lk||coins>=p)?'':'disabled'}>${own?'已經有了':(lk?'<img class="lki" src="assets/icon_lock.webp?v=622" alt="">':'🪙 ')+p}</button></div>`}
+  return `<div class="si${lk?' lkd':''}"><div class="mdth" style="${MH.styleThumb(MDT,k)}"></div>${lk?'<div class="sf"><i class="lkt">豪宅限定</i></div>':''}<button data-sb="${k}" class="${lk?'lk':''}" ${!own&&(lk||coins>=p)?'':'disabled'}>${own?'已經有了':(lk?'<img class="lki" src="assets/icon/lock.webp?v=622" alt="">':'🪙 ')+p}</button></div>`}
 function mhDeco(tab){if(MDT_L.some(x=>x[0]===tab))MDT=tab;const g=DB.game,h=myHouse(),mh=isMH(h),sty=!/^(door|win)$/.test(MDT),c=g.coins||0;
   const top=mh?'':`<div class="dctab">${[['scene','場景'],['f2','民宿'],['room','展示間'],['mh','豪宅裝潢']].map(([k,n])=>`<button data-dt="${k}" class="${k==='mh'?'on':''}">${n}</button>`).join('')}</div>`;
   const sub=`<div class="dctab mdsub">${MDT_L.map(([k,n])=>`<button data-md="${k}" class="${MDT===k?'on':''}">${n}</button>`).join('')}</div>`;

@@ -55,7 +55,7 @@ async function openGift(gid){
     if(g.item&&ITEMS[g.item]&&+g.n){bagAdd(g.item,+g.n);got.push(`${ITEMS[g.item].name} ×${g.n}`)}
     if(g.room){const own=new Set(DB.owned[h.id]||[]);if(!own.has(g.room)){own.add(g.room);DB.owned[h.id]=[...own];got.push(`🏠 新房間「${rName(g.room)}」`)}else got.push(`🏠 房間「${rName(g.room)}」已經收進家裡了`)}save();updTix();
     fx('🎉',g.x,g.y-60);renderFloor();sfx('gift');sayAny('gift');if(ONLINE&&g.all)feedPush(`🎁 ${DB.me.nick} 幫 ${h.name} 拆開了島主的禮物！`);
-    openModal(`<div style="text-align:center"><div class="giftopen"><span class="ii huge"><img src="assets/gift_admin.webp" alt="" onerror="this.onerror=null;this.src='assets/icon_gift.webp'"></span></div><h3>👑 島主送的禮物！</h3>${g.msg?`<p class="lead">「${esc(g.msg)}」</p>`:''}<p class="lead">${got.join('、')||'一份心意'}</p><p class="lead" style="font-size:12px">${g.room?'房間可以到「⚙️ 家」裡換上。':''}道具已經放進你的背包。這份禮物一個家只有一份，被你搶先拆到了！</p></div><div class="row2"><button data-close>謝謝島主 🎉</button></div>`);return}
+    openModal(`<div style="text-align:center"><div class="giftopen"><span class="ii huge"><img src="assets/gift_admin.webp" alt="" onerror="this.onerror=null;this.src='assets/icon/gift.webp'"></span></div><h3>👑 島主送的禮物！</h3>${g.msg?`<p class="lead">「${esc(g.msg)}」</p>`:''}<p class="lead">${got.join('、')||'一份心意'}</p><p class="lead" style="font-size:12px">${g.room?'房間可以到「⚙️ 家」裡換上。':''}道具已經放進你的背包。這份禮物一個家只有一份，被你搶先拆到了！</p></div><div class="row2"><button data-close>謝謝島主 🎉</button></div>`);return}
   // 一般禮物：先在畫面上拆開，雲端在背景處理
   const it=ITEMS[g.item]||{name:'神秘禮物',emo:'🎁',kind:'treat'},asToy=it.kind==='toy'&&(h.toys||[]).length<TOY_MAX;
   h.gifts=h.gifts.filter(x=>x.id!==gid);let tmp=null;

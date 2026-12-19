@@ -10,7 +10,7 @@ $('#me').onclick=()=>{
     <div class="big3" style="margin-top:14px">
       ${h?`<button id="mhome"><span class="e">🏠</span><span>回我家<small>${esc(h.name)}</small></span></button>`:`<button id="mbuild"><span class="e">🏠</span><span>蓋我的家<small>選一塊空地</small></span></button><button id="mjoin"><span class="e">🔑</span><span>加入家人的家<small>需要家庭鑰匙碼</small></span></button>`}
     </div>
-    <div class="row2" style="margin-top:10px"><button id="mguide">📲 加到主畫面</button><button id="minv">🔗 複製邀請連結</button></div>${ONLINE&&myHouse()?'<div class="row2"><button id="mmail" class="mbtn"><img class="mic" src="assets/icon_mail.webp?v=622" alt="">島主信箱</button></div>':''}
+    <div class="row2" style="margin-top:10px"><button id="mguide">📲 加到主畫面</button><button id="minv">🔗 複製邀請連結</button></div>${ONLINE&&myHouse()?'<div class="row2"><button id="mmail" class="mbtn"><img class="mic" src="assets/icon/mail.webp?v=622" alt="">島主信箱</button></div>':''}
     <div class="row2" style="margin-top:8px"><button id="msnd">${sndOn?'🔊 音效：開':'🔇 音效：關'}</button>${ONLINE?`<button id="mpush">🔔 通知…</button>`:''}</div>
     <p class="lead" style="font-size:11px;opacity:.6;margin:8px 0 0">App 版本 ${typeof APP_VER!=='undefined'?APP_VER:''}</p>
     <div class="row2" style="margin-top:8px"><button id="mci">${((DB.game.ci||{}).last)===todayTW()?'📅 簽到 ✅':'📅 每日簽到'}</button><button id="mdm">📋 今日任務</button></div>
@@ -107,7 +107,7 @@ setInterval(()=>{if(feedView().length>1||(DB.notice&&DB.notice.t)){fi++;tickerSh
 function noticePop(){const n=DB.notice;if(!n||!n.t||!n.at)return;let seen=0;try{seen=+(localStorage.getItem('mhd_noticeseen')||0)}catch(e){}if(+n.at<=seen)return;
   let tries=0;const t=setInterval(()=>{if(++tries>40)return clearInterval(t);try{if(+(localStorage.getItem('mhd_noticeseen')||0)>=+n.at)return clearInterval(t)}catch(e){}if(!$('#modal').classList.contains('hidden')||document.querySelector('.gacha'))return;clearInterval(t);
     try{localStorage.setItem('mhd_noticeseen',String(n.at))}catch(e){}
-    openModal(`<div class="ncard"><div class="ncrown"><img src="assets/icon_notice.webp?v=622" alt=""></div><h3>島主公告</h3><p>${esc(n.t)}</p><small>${ago(+n.at)}</small></div><div class="row2"><button data-close class="primary">知道了</button></div>`)},1500)}
+    openModal(`<div class="ncard"><div class="ncrown"><img src="assets/icon/notice.webp?v=622" alt=""></div><h3>島主公告</h3><p>${esc(n.t)}</p><small>${ago(+n.at)}</small></div><div class="row2"><button data-close class="primary">知道了</button></div>`)},1500)}
 $('#ticker').onclick=()=>{
   try{localStorage.setItem('mhd_feedseen',Date.now())}catch(e){}
   const G=feedGroups(),v=G.main,dl=G.daily,old=DB.feed.filter(f=>Date.now()-f.at>=24*HOUR).slice(0,20);
@@ -153,11 +153,11 @@ $('#bell').onclick=()=>{
   const st=notices(),it=bellItems();
   try{localStorage.setItem('mhd_bellseen',Date.now());localStorage.setItem('mhd_bellsig',noticeSig())}catch(e){}setTimeout(updBell,0);
   openModal(`<h3>🔔 通知</h3>
-    ${DB.notice&&DB.notice.t?`<div class="ncard" style="margin:0 0 12px;padding:10px 12px"><b><img class="mic" src="assets/icon_notice.webp?v=622" alt="">島主公告</b><p style="font-size:15px;margin:6px 0 2px">${esc(DB.notice.t)}</p>${DB.notice.at?`<small>${ago(+DB.notice.at)}</small>`:''}</div>`:''}
+    ${DB.notice&&DB.notice.t?`<div class="ncard" style="margin:0 0 12px;padding:10px 12px"><b><img class="mic" src="assets/icon/notice.webp?v=622" alt="">島主公告</b><p style="font-size:15px;margin:6px 0 2px">${esc(DB.notice.t)}</p>${DB.notice.at?`<small>${ago(+DB.notice.at)}</small>`:''}</div>`:''}
     ${myHouse()?'':'<p class="lead">有家之後，這裡會通知你家的大小事</p>'}
     ${st.length?`<div class="sec" style="margin-top:0"><h4>📌 現在</h4>${st.map(x=>`<div class="frow"><span>${x.ic} ${esc(x.t)}</span></div>`).join('')}</div>`:''}
     ${lettersSec()}
-    ${myHouse()&&ONLINE?'<div class="row2" style="margin-top:8px"><button id="bmail" class="mbtn"><img class="mic" src="assets/icon_mail.webp?v=622" alt="">寫信給島主（建議、回報、許願）</button></div>':''}
+    ${myHouse()&&ONLINE?'<div class="row2" style="margin-top:8px"><button id="bmail" class="mbtn"><img class="mic" src="assets/icon/mail.webp?v=622" alt="">寫信給島主（建議、回報、許願）</button></div>':''}
     <div class="sec"><h4>🏠 你家的新鮮事<span>最近 3 天</span></h4>${it.length?it.map(f=>`<div class="frow${f.isNew?' mine':''}"${f.hid?` data-bh="${f.hid}" style="cursor:pointer"`:''}><span>${f.isNew?'<b class="dot"></b>':''}${esc(f.t)}</span><span class="ago">${ago(f.at)}</span></div>`).join(''):'<div class="locked">還沒有新鮮事</div>'}</div>
     <div class="row2" style="margin-top:14px">${myHouse()?'<button id="bhome">🏠 回我家</button>':''}<button data-close>關閉</button></div>`);
   if($('#bhome'))$('#bhome').onclick=()=>{closeModal();openHome(myHouse().id)};if($('#bmail'))$('#bmail').onclick=()=>mailAdminSheet();$('#sheet').querySelectorAll('[data-bh]').forEach(r=>r.onclick=()=>{const hid=r.dataset.bh;closeModal();openHome(hid);setTimeout(()=>{if(typeof noteBook==='function')noteBook()},700)});
@@ -168,7 +168,7 @@ $('#bell').onclick=()=>{
 const MAILT={bug:'🐞 回報問題',idea:'💡 建議',wish:'🌠 遊戲許願',talk:'💬 想說的話'};
 const MAILN={bug:'回報問題',idea:'建議',wish:'遊戲許願',talk:'想說的話'};
 const MAILP=[['bug','例如：在衣櫃按完成之後，帽子不見了！'],['wish','例如：想要一個飛機造型的小窩！'],['talk','想跟島主說什麼？想邀請朋友一起加入毛很多，或是其他建議都可以跟我說！']];   // v8.16：島主信箱分類
-const mic=(k,s)=>`<img class="mic" src="assets/icon_${k}.webp?v=622" alt="" style="width:${s||22}px;height:${s||22}px">`;
+const mic=(k,s)=>`<img class="mic" src="assets/icon/${k}.webp?v=622" alt="" style="width:${s||22}px;height:${s||22}px">`;
 const mtag=k=>MAILN[k]?mic(k)+MAILN[k]:'💬';
 function shrinkImg(file){return new Promise((ok,no)=>{const fr=new FileReader();fr.onerror=no;fr.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{
   for(const [W,q] of [[520,.6],[420,.5],[340,.45],[280,.4]]){const s=Math.min(1,W/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',q);if(d.length<=44000)return ok(d)}no(new Error('截圖太大了'))};im.src=fr.result};fr.readAsDataURL(file)})}
@@ -177,7 +177,7 @@ function mailAdminSheet(type){if(!DB.me)return onboarding();if(!ONLINE)return to
     <div class="mtypes mtl">${MAILP.map(([k,ex])=>`<button data-mt="${k}" class="${k===t?'on':''}"><b>${mtag(k)}</b><small>（${ex}）</small></button>`).join('')}</div>
     <textarea id="mtx" maxlength="200" rows="5" placeholder="${t==='wish'?'想要什麼新東西？':t==='bug'?'在哪裡、做了什麼、發生什麼事？':'想跟島主說什麼？'}"></textarea><div class="mcnt"><span id="mcn">0</span> / 200</div>
     <div class="row2"><label class="mimg"><input type="file" accept="image/*" id="mfile" hidden><span id="mimgl">📷 附一張截圖（可以不附）</span></label></div><div id="mprev"></div>
-    <label class="chk"><input type="checkbox" id="manon"> <img class="mic" src="assets/icon_anon.webp?v=622" alt="">匿名寄出（島主不會知道是誰）</label><div class="err" id="merr"></div>
+    <label class="chk"><input type="checkbox" id="manon"> <img class="mic" src="assets/icon/anon.webp?v=622" alt="">匿名寄出（島主不會知道是誰）</label><div class="err" id="merr"></div>
     <div class="row2"><button data-close>取消</button><button class="primary" id="msend">寄出</button></div>`);
     const tx=$('#mtx');tx.oninput=()=>{$('#mcn').textContent=tx.value.length;$('#merr').textContent=''};
     $('#sheet').querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{const v=tx.value,a=$('#manon').checked;t=b.dataset.mt;draw();$('#mtx').value=v;$('#mcn').textContent=v.length;$('#manon').checked=a;showPrev()});
@@ -191,13 +191,13 @@ function mailAdminSheet(type){if(!DB.me)return onboarding();if(!ONLINE)return to
 async function adminMailSheet(){let L;try{L=await adminCall('adminMailList')}catch(e){return toast(e.message)}
   const un=L.filter(m=>!m.read).length;
   openModal(`<h3 class="mh3">${mic('mail',34)}島民來信</h3><p class="lead">${L.length?`共 ${L.length} 封${un?`，<b>${un} 封未讀</b>`:''}`:'還沒有人寫信來'}</p>
-    <div class="mlist">${L.map(m=>`<button class="mrow${m.read?'':' unread'}" data-mid="${m.id}"><span class="mt">${mic(m.type in MAILN?m.type:'talk',30)}</span><span class="mn">${m.anon?'<img class="mic" src="assets/icon_anon.webp?v=622" alt="">匿名':esc(m.nick)}${m.replied?' <small>✅ 已回</small>':''}<small>${esc(m.text.slice(0,24))}${m.text.length>24?'…':''}${m.img?' 📷':''}</small></span><span class="ago">${ago(m.at)}</span></button>`).join('')}</div>
+    <div class="mlist">${L.map(m=>`<button class="mrow${m.read?'':' unread'}" data-mid="${m.id}"><span class="mt">${mic(m.type in MAILN?m.type:'talk',30)}</span><span class="mn">${m.anon?'<img class="mic" src="assets/icon/anon.webp?v=622" alt="">匿名':esc(m.nick)}${m.replied?' <small>✅ 已回</small>':''}<small>${esc(m.text.slice(0,24))}${m.text.length>24?'…':''}${m.img?' 📷':''}</small></span><span class="ago">${ago(m.at)}</span></button>`).join('')}</div>
     <div class="row2"><button id="amback">← 島主後台</button></div>`);
   $('#amback').onclick=adminSheet;
   $('#sheet').querySelectorAll('[data-mid]').forEach(b=>b.onclick=()=>adminMailOne(L.find(m=>m.id===b.dataset.mid)))}
 function adminMailOne(m){if(!m.read){m.read=true;DB.amail=Math.max(0,(+DB.amail||0)-1);updAdminBadge();adminCall('adminMailMark',{id:m.id,read:1}).catch(()=>{})}
   if(m.type==='deco')return adminDecoOne(m);
-  openModal(`<h3 class="mh3">${mtag(m.type)}</h3><p class="lead">${m.anon?'<img class="mic" src="assets/icon_anon.webp?v=622" alt="">匿名島民':`${esc(m.nick)}${m.house?'・'+esc(m.house):''}`}・${ago(m.at)}</p>
+  openModal(`<h3 class="mh3">${mtag(m.type)}</h3><p class="lead">${m.anon?'<img class="mic" src="assets/icon/anon.webp?v=622" alt="">匿名島民':`${esc(m.nick)}${m.house?'・'+esc(m.house):''}`}・${ago(m.at)}</p>
     <div class="mbody">${esc(m.text)}</div>${m.img?`<img class="mshot" src="${m.img}" alt="截圖">`:''}
     <div class="sec adm"><h4>${mic('letter',20)} 回信${m.replied?'<span>已經回過了</span>':''}</h4><textarea id="arb" maxlength="500" rows="3" placeholder="想回什麼？"></textarea>
       <div class="row2"><input id="arc" type="number" min="0" placeholder="附金幣"><input id="art" type="number" min="0" placeholder="附抽卡券"></div>

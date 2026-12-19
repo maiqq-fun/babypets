@@ -77,7 +77,7 @@ function tmGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/arcic_tidy.
     q('.tgo').classList.toggle('ok',won)};
   const say=t=>{hint.textContent=t};
   const idleHint=()=>say(tLeft<=10?`剩 ${Math.ceil(tLeft)} 秒！還有 ${TT-rows} 組`:'拖到別的商品上就交換，同一格三個一樣就收掉');
-  const snd=()=>{q('.tmsn').innerHTML=`<img src="assets/icon_${sndOn?'sound':'mute'}.webp?v=622" alt="">音效${sndOn?'開':'關'}`;q('.tmmu').innerHTML=`<img src="assets/icon_${musOn?'music':'music_off'}.webp?v=622" alt="">音樂${musOn?'開':'關'}`};snd();q('.tmsn')._r=q('.tmmu')._r=snd;
+  const snd=()=>{q('.tmsn').innerHTML=`<img src="assets/icon/${sndOn?'sound':'mute'}.webp?v=622" alt="">音效${sndOn?'開':'關'}`;q('.tmmu').innerHTML=`<img src="assets/icon/${musOn?'music':'music_off'}.webp?v=622" alt="">音樂${musOn?'開':'關'}`};snd();q('.tmsn')._r=q('.tmmu')._r=snd;
   const rc=(r,cls)=>{for(let j=0;j<3;j++){const s=C[r*3+j],k=F[r]&&F[r][j],b=Q[r]&&Q[r][0]&&Q[r][0][j];s.im.className='';s.im.style.cssText='';
       if(k){s.im.src=tmImg(k);if(cls){void s.im.offsetWidth;s.im.className=cls}}else{s.im.removeAttribute('src');s.im.style.visibility='hidden'}
       if(b&&!sealed[r]){s.bk.src=tmImg(b);s.bk.style.visibility=''}else{s.bk.removeAttribute('src');s.bk.style.visibility='hidden'}}};
@@ -179,7 +179,7 @@ function tmGame(){const {ov,upd}=arcOv('<img class="mic" src="assets/arcic_tidy.
     d.last.unshift({lv,s:score,r:rows,w:win?1:0,at:Date.now()});d.last=d.last.slice(0,10);save();updTix&&updTix();upd();sfx(win?'levelup':'tap');hud();say(win?'過關了！':'時間到了');
     panel(`<div class="tmres ${win?'win':'lose'}">${win?'過關！':'時間到'}</div><p class="tmsub">第 ${lv} 關・${tmGoalTxt(L)}</p>
       ${line('本關得分',score.toLocaleString()+(nb&&score?' <em>新紀錄</em>':''))}${line('收好',rows+' / '+TT+' 組')}${line('封板',planks+' 格')}${line('連鎖次數',chains+' 次（最高 '+bestCh+' 連）')}${line('剩餘時間',win?fmt(left)+(tbon?'（+'+tbon+' 分）':''):'0:00')}
-      <div class="tmprz">${c?`拿到 <img src="assets/icon_coin.webp" alt=""><b>${c}</b>${first?'<small>第一次過關</small>':''}${quick?'<small>快手獎 ×1.5</small>':''}`:'這次沒有獎勵，再挑戰一次！'}</div>
+      <div class="tmprz">${c?`拿到 <img src="assets/icon/coin.webp" alt=""><b>${c}</b>${first?'<small>第一次過關</small>':''}${quick?'<small>快手獎 ×1.5</small>':''}`:'這次沒有獎勵，再挑戰一次！'}</div>
       ${win?`<button class="arcbig tmnx">下一關（第 ${lv+1} 關）</button>`:''}<div class="tmrow2"><button class="tmrs">重新挑戰</button><button class="tmhm">主選單</button><button class="tmout">回遊樂場</button></div>`);
     if(win)pan.querySelector('.tmnx').onclick=()=>start(lv+1);pan.querySelector('.tmrs').onclick=()=>start(lv);pan.querySelector('.tmhm').onclick=menu;pan.querySelector('.tmout').onclick=()=>ov.querySelector('.x').click()}
   // 比賽：時間到（或提早收完）結算 → 封板加分、提早收完的秒數加分 → 送到小島排行

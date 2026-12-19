@@ -1,7 +1,7 @@
 // 毛很多｜島主後台、轉移碼、防止雙擊縮放
 // 從 index.html 拆出來（大掃除第 5 段）；跟其他 js/ 檔共用全域變數，載入順序看 index.html
 // ================= 👑 島主 =================
-function setHname(h){const mh=myHouse(),gb=$('#gohome'),own=!!(mh&&h&&mh.id===h.id),k=own?'island':'home';gb.style.visibility=mh&&h?'':'hidden';if(gb.dataset.k!==k){gb.dataset.k=k;gb.innerHTML=`<img src="assets/icon_${k}.webp?v=622" alt="">`;gb.setAttribute('aria-label',own?'去小島':'回我家')}   // v6.23：自己家時這格變「去小島」   // v5.03：自己家時隱形但佔位，委託鈕位置不跳
+function setHname(h){const mh=myHouse(),gb=$('#gohome'),own=!!(mh&&h&&mh.id===h.id),k=own?'island':'home';gb.style.visibility=mh&&h?'':'hidden';if(gb.dataset.k!==k){gb.dataset.k=k;gb.innerHTML=`<img src="assets/icon/${k}.webp?v=622" alt="">`;gb.setAttribute('aria-label',own?'去小島':'回我家')}   // v6.23：自己家時這格變「去小島」   // v5.03：自己家時隱形但佔位，委託鈕位置不跳
 $('#hname').innerHTML=`<b>${esc(h.name)}</b>${h.motto?`<small>${esc(h.motto)}</small>`:''}`}
 let logoTaps=0,logoT=0;
 (function(){const lg=document.querySelector('#island .logo');lg.style.setProperty('pointer-events','auto','important');
@@ -38,7 +38,7 @@ function adminRender(d){
   DB.adminId=DB.me.id;
   const hs=d.houses.map(h=>`<option value="${h.id}">${esc(h.name)}</option>`).join(''),its=Object.entries(ITEMS).map(([id,i])=>`<option value="${id}">${i.emo} ${esc(i.name)}</option>`).join('');
   admShow(`<button class="xclose" data-close aria-label="關閉">✕</button><h3>👑 島主後台</h3>
-  <div class="row2" style="margin-bottom:8px"><button class="primary mbtn" id="amail"><img class="mic" src="assets/icon_mail.webp?v=622" alt="">島民來信</button></div><div class="mlist" id="amprev"></div>
+  <div class="row2" style="margin-bottom:8px"><button class="primary mbtn" id="amail"><img class="mic" src="assets/icon/mail.webp?v=622" alt="">島民來信</button></div><div class="mlist" id="amprev"></div>
   <div class="sec adm"><h4>🔑 邀請碼<span>${(d.invites||[]).filter(x=>!x.usedBy&&!x.void).length} 組可用</span></h4><p class="lead">每組只能用一次，給要蓋房子的朋友</p>
     <div class="row2"><input id="ainn" maxlength="20" placeholder="備註（例如：給小明）"><button id="ainb">產生 1 組</button></div>
     <div class="invl">${(d.invites||[]).slice(0,30).map(x=>`<div class="frow"><span><b class="code">${esc(x.code)}</b><small>${x.usedBy?`已被 ${esc(x.usedNick||'')} 使用`:x.void?'已作廢':'未使用'}${x.note?'・'+esc(x.note):''}</small></span>${!x.usedBy&&!x.void?`<span><button class="mini" data-icp="${esc(x.code)}">複製</button> <button class="mini" data-ivd="${esc(x.code)}">作廢</button></span>`:''}</div>`).join('')||'<div class="locked">還沒有邀請碼</div>'}</div></div>
@@ -73,7 +73,7 @@ function adminRender(d){
   call('adminMailList',{adminPw:adminPw(),playerId:DB.me&&DB.me.id},true).then(L=>{if(!Array.isArray(L)||!$('#amail'))return;const un=L.filter(m=>!m.read);if(!un.length)return;
     const bd=document.createElement('span');bd.className='ubadge';bd.textContent=un.length>99?'99+':un.length;$('#amail').appendChild(bd);
     const box=$('#amprev');if(!box)return;
-    box.innerHTML=un.slice(0,3).map(m=>`<button class="mrow unread" data-pmid="${m.id}"><span class="mt">${mic(m.type in MAILN?m.type:'talk',30)}</span><span class="mn">${m.anon?'<img class="mic" src="assets/icon_anon.webp?v=622" alt="">匿名':esc(m.nick)}<small>${esc(m.text.slice(0,24))}${m.text.length>24?'…':''}${m.img?' 📷':''}</small></span><span class="ago">${ago(m.at)}</span></button>`).join('')+(un.length>3?`<div class="lead" style="text-align:center;margin:0">還有 ${un.length-3} 封未讀，點上面「島民來信」看全部</div>`:'');
+    box.innerHTML=un.slice(0,3).map(m=>`<button class="mrow unread" data-pmid="${m.id}"><span class="mt">${mic(m.type in MAILN?m.type:'talk',30)}</span><span class="mn">${m.anon?'<img class="mic" src="assets/icon/anon.webp?v=622" alt="">匿名':esc(m.nick)}<small>${esc(m.text.slice(0,24))}${m.text.length>24?'…':''}${m.img?' 📷':''}</small></span><span class="ago">${ago(m.at)}</span></button>`).join('')+(un.length>3?`<div class="lead" style="text-align:center;margin:0">還有 ${un.length-3} 封未讀，點上面「島民來信」看全部</div>`:'');
     box.querySelectorAll('[data-pmid]').forEach(b=>b.onclick=()=>adminMailOne(L.find(m=>m.id===b.dataset.pmid)))}).catch(()=>{});
   $('#anb').onclick=async()=>{const t=$('#an').value.trim();if(!t)return toast('先寫公告內容');const days=+$('#andays').value;try{await adminCall('adminNotice',{text:t,days,push:!!($('#anp')&&$('#anp').checked)});const at=Date.now();DB.notice={t,at,until:days?at+days*864e5:0};fi=0;tickerShow();ok('公告貼上了 📣');adminSheet()}catch(e){toast(e.message)}};
   if($('#anx'))$('#anx').onclick=async e=>{if(!armBtn(e.currentTarget,'確定撤下？'))return;try{await adminCall('adminNotice',{text:''});DB.notice=null;fi=0;tickerShow();ok('公告撤下了');adminSheet()}catch(x){toast(x.message)}};

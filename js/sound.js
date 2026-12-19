@@ -25,7 +25,7 @@ let PURRT=0;function sfxPet(p){if(!p||!/^(貓|cat)$/.test(p.species))return;cons
 let lastTapS=0;document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,.thing,[role=button]');if(!b)return;const n=Date.now();if(n-lastTapS<60)return;lastTapS=n;sfx('tap')},true);
 
 // ================= 🔊 音效開關（首頁、房間） =================
-function updSndBtns(){document.querySelectorAll('.sndb').forEach(b=>{b.innerHTML=`<img src="assets/icon_${sndOn?'sound':'mute'}.webp?v=622" alt="" onerror="this.replaceWith('${sndOn?'🔊':'🔇'}')">`;b.classList.toggle('off',!sndOn);b.setAttribute('aria-label',sndOn?'音效：開（點一下關掉）':'音效：關（點一下打開）')})}
+function updSndBtns(){document.querySelectorAll('.sndb').forEach(b=>{b.innerHTML=`<img src="assets/icon/${sndOn?'sound':'mute'}.webp?v=622" alt="" onerror="this.replaceWith('${sndOn?'🔊':'🔇'}')">`;b.classList.toggle('off',!sndOn);b.setAttribute('aria-label',sndOn?'音效：開（點一下關掉）':'音效：關（點一下打開）')})}
 document.querySelectorAll('.sndb').forEach(b=>b.onclick=e=>{e.stopPropagation();sndOn=!sndOn;avSave('snd',sndOn);updSndBtns();toast(sndOn?'音效打開了 🔊':'音效關掉了 🔇');if(sndOn)sfx('tap')});
 updSndBtns();
 
@@ -47,7 +47,7 @@ function bgmSync(){const want=bgmWant();document.querySelectorAll('.musb').forEa
   if(!want||!musOn||!bgmUnlocked||document.hidden){if(!bgm.paused)bgm.pause();return}
   if(bgmList!==want){bgmList=want;bgmCur=bgmNext();bgm.src=bgmCur}
   if(bgm.paused){bgm.volume=0;bgm.play().then(()=>{clearInterval(bgmFade);bgmFade=setInterval(()=>{bgm.volume=Math.min(.45,bgm.volume+.03);if(bgm.volume>=.45)clearInterval(bgmFade)},80)}).catch(()=>{})}}
-function updMusBtns(){document.querySelectorAll('.musb').forEach(b=>{b.innerHTML=`<img src="assets/icon_${musOn?'music':'music_off'}.webp?v=622" alt="" onerror="this.replaceWith('${musOn?'🎵':'🔕'}')">`;b.classList.toggle('off',!musOn);b.setAttribute('aria-label',musOn?'音樂：開（點一下關掉）':'音樂：關（點一下打開）')});bgmSync()}
+function updMusBtns(){document.querySelectorAll('.musb').forEach(b=>{b.innerHTML=`<img src="assets/icon/${musOn?'music':'music_off'}.webp?v=622" alt="" onerror="this.replaceWith('${musOn?'🎵':'🔕'}')">`;b.classList.toggle('off',!musOn);b.setAttribute('aria-label',musOn?'音樂：開（點一下關掉）':'音樂：關（點一下打開）')});bgmSync()}
 document.querySelectorAll('.musb').forEach(b=>b.onclick=e=>{e.stopPropagation();musOn=!musOn;bgmUnlocked=true;avSave('mus',musOn);updMusBtns();toast(musOn?'音樂打開了 🎵':'音樂關掉了 🔕')});
 ['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{if(bgmUnlocked)return;bgmUnlocked=true;bgmSync()},{once:true,capture:true,passive:true}));
 document.addEventListener('visibilitychange',bgmSync);

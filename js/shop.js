@@ -50,7 +50,7 @@ var CATRDY;function applyCatalog(){
 applyCatalog();
 let catLoading=false;
 async function loadCatalog(ver){if(catLoading||!ONLINE)return;catLoading=true;try{const c=await api('getCatalog',{});CAT={ver:+c.ver||+ver||0,styles:c.styles||[],items:c.items||[]};try{localStorage.setItem(OKEY+'_cat',JSON.stringify(CAT))}catch(e){}applyCatalog();rerender()}catch(e){}finally{catLoading=false}}
-function itemIcon(id,cls){const it=ITEMS[id]||{emo:'❓'};return `<span class="ii ${cls||''}"><img src="${it.img||`assets/item_${id}.webp`}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/icon_toy.webp'"><b>${it.emo||''}</b></span>`}
+function itemIcon(id,cls){const it=ITEMS[id]||{emo:'❓'};return `<span class="ii ${cls||''}"><img src="${it.img||`assets/item_${id}.webp`}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/icon/toy.webp'"><b>${it.emo||''}</b></span>`}
 const bag=()=>DB.game.bag||(DB.game.bag={});
 function bagAdd(id,n){const b=bag();b[id]=(b[id]||0)+n;if(b[id]<=0)delete b[id];save()}
 // v2.53／2.55：公仔、玩具格子右上角的星星記號（玩家自己用：重複、不能賣……），存在 DB.game.mk
@@ -67,20 +67,20 @@ const plPts=id=>+((DB.game&&DB.game.pl||{})[id])||0,plLv=id=>PL_LV.filter(t=>plP
 function plHearts(id){return plH(plPts(id))}
 function plLine(p){if(!DB.me||!p)return '';const lv=plLv(p.id),n=plPts(p.id);return `<span class="pll">你們的感情 ${plHearts(p.id)} <small>${PL_NM[lv]}${lv<5?`・${n}/${PL_LV[lv]}`:''}</small></span>`}
 // v7.38：💕 感情一覽（抽卡券頁＝我跟每隻毛孩；小島按鈕＝每隻毛孩跟每個人，別人的點數要後端 v127 的 players.pl）
-const plLvN=n=>PL_LV.filter(t=>n>=t).length,plH=n=>{const lv=plLvN(n);return '<span class="plhs">'+[0,1,2,3,4].map(i=>`<img class="${i<lv?'on':''}" src="assets/icon_heart.webp?v=622" alt="">`).join('')+'</span>'};
+const plLvN=n=>PL_LV.filter(t=>n>=t).length,plH=n=>{const lv=plLvN(n);return '<span class="plhs">'+[0,1,2,3,4].map(i=>`<img class="${i<lv?'on':''}" src="assets/icon/heart.webp?v=622" alt="">`).join('')+'</span>'};
 const plPets=()=>(DB.pets||[]).filter(p=>p&&p.id&&p.name&&!p.gone);
 const plImg=p=>`<img class="plav" src="${petHead(p)}" alt="" onerror="this.onerror=null;this.src='${defHead(p.species)}'">`;
 function plMineHTML(){const L=plPets().map(p=>[p,plPts(p.id)]).sort((a,b)=>b[1]-a[1]||String(a[0].name).localeCompare(b[0].name));if(!L.length)return '';
-  return `<div class="sec noic"><h4><img class="plti" src="assets/icon_heart.webp?v=622" alt="">我跟毛孩的感情</h4><div class="plgrid">${L.map(([p,n])=>`<div class="plc${n?'':' z'}">${plImg(p)}<b>${esc(p.name)}</b>${plH(n)}<small>${PL_NM[plLvN(n)]}</small></div>`).join('')}</div><div class="hint">摸摸、餵飯、給零食、洗澡都會加感情，每隻每天最多 +${PL_DAY}</div></div>`}
+  return `<div class="sec noic"><h4><img class="plti" src="assets/icon/heart.webp?v=622" alt="">我跟毛孩的感情</h4><div class="plgrid">${L.map(([p,n])=>`<div class="plc${n?'':' z'}">${plImg(p)}<b>${esc(p.name)}</b>${plH(n)}<small>${PL_NM[plLvN(n)]}</small></div>`).join('')}</div><div class="hint">摸摸、餵飯、給零食、洗澡都會加感情，每隻每天最多 +${PL_DAY}</div></div>`}
 function plBoard(tab){if(!needMe())return;if(tab==='pf')return pfBoard();const P=(DB.players||[]).filter(x=>x&&x.nick),me=DB.me.id,hn=id=>{const h=house(id);return h?h.name:''};
   const ptsOf=(x,pid)=>x.id===me?plPts(pid):+((x.pl||{})[pid])||0;
   const L=plPets().map(p=>{const R=P.map(x=>[x,ptsOf(x,p.id)]).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]);return {p,R,t:R.reduce((a,r)=>a+r[1],0)}}).sort((a,b)=>b.t-a.t||String(a.p.name).localeCompare(b.p.name));
   const noData=!P.some(x=>x.id!==me&&x.pl&&Object.keys(x.pl).length),MAX=6;
-  openModal(`<div class="noic"><h3 style="text-align:center"><img class="plti" src="assets/icon_heart.webp?v=622" alt="">毛孩感情總表</h3>${PL_TABS('')}<p class="lead" style="text-align:center">每隻毛孩跟島上每個人的感情，感情好的排前面</p>${noData?'<div class="hint" style="text-align:center">其他人的感情還在讀取，等一下再打開看看</div>':''}
+  openModal(`<div class="noic"><h3 style="text-align:center"><img class="plti" src="assets/icon/heart.webp?v=622" alt="">毛孩感情總表</h3>${PL_TABS('')}<p class="lead" style="text-align:center">每隻毛孩跟島上每個人的感情，感情好的排前面</p>${noData?'<div class="hint" style="text-align:center">其他人的感情還在讀取，等一下再打開看看</div>':''}
     <div class="plbd">${L.map(({p,R})=>`<div class="plrow"><div class="plhd">${plImg(p)}<div><b>${esc(p.name)}</b><small>${esc(hn(p.houseId))}</small></div></div><div class="plpp">${R.length?R.slice(0,MAX).map(([x,n])=>`<div class="plp${x.id===me?' me':''}"><span>${esc(x.nick)}${x.id===me?'（我）':''}</span>${plH(n)}<em>${PL_NM[plLvN(n)]}</em></div>`).join('')+(R.length>MAX?`<div class="plmore">還有 ${R.length-MAX} 個人</div>`:''):'<div class="plnone">還沒有人跟牠培養感情</div>'}</div></div>`).join('')}</div>
     <div class="row2" style="margin-top:12px"><button data-close>關閉</button></div></div>`);plTabBind()}
 // v7.68：💞 毛孩好朋友（記在毛孩身上 pet.pf，後端 v129，全島看到一樣）：感情總表的第二頁＝毛孩關係圖
-const PF_FR=10,PL_TABS=t=>`<div class="pltab"><button class="${t?'':'on'}" data-pt=""><img class="pti" src="assets/icon_heart.webp" alt="">島民&amp;毛孩</button><button class="${t?'on':''}" data-pt="pf"><img class="pti" src="assets/icon_paws.webp" alt="">毛孩&amp;毛孩</button></div>`;
+const PF_FR=10,PL_TABS=t=>`<div class="pltab"><button class="${t?'':'on'}" data-pt=""><img class="pti" src="assets/icon/heart.webp" alt="">島民&amp;毛孩</button><button class="${t?'on':''}" data-pt="pf"><img class="pti" src="assets/icon/paws.webp" alt="">毛孩&amp;毛孩</button></div>`;
 function plTabBind(){$('#sheet').querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{sfx&&sfx('tap');plBoard(b.dataset.pt)})}
 function pfPairs(){const L=[],seen=new Set();(DB.pets||[]).forEach(a=>{const pf=a.pf||{};Object.keys(pf).forEach(bid=>{const b=pet(bid),n=+pf[bid]||0;if(!b||n<=0)return;const k=[a.id,bid].sort().join('|');if(seen.has(k))return;seen.add(k);L.push({a,b,n,t:+((a.pfT||{})[bid])||0})})});return L.sort((x,y)=>y.n-x.n||y.t-x.t)}
 function pfAgo(t){if(!t)return '';const d=Math.floor((Date.now()-t)/864e5);return d<=0?'今天一起玩':d===1?'昨天一起玩':d+' 天前一起玩'}
@@ -95,7 +95,7 @@ function plAdd(p,n){if(!DB.me||!DB.game||!p||!p.id)return;const g=DB.game,d=toda
 function plUp(p,lv){const c=PL_RW[lv-1]||0;grant(0,c);save();try{updHud&&updHud()}catch(e){}sfx('plup');
   let note=$('#bondNote');
   if(!note){note=document.createElement('div');note.id='bondNote';note.setAttribute('role','status');document.body.appendChild(note)}
-  note.innerHTML=`<img src="assets/mh/emo_hearts.webp" alt=""><span>${esc(p.name)} · ${esc(PL_NM[lv])}</span><img src="assets/icon_coin.webp" alt="金幣">+${c}`;
+  note.innerHTML=`<img src="assets/mh/emo_hearts.webp" alt=""><span>${esc(p.name)} · ${esc(PL_NM[lv])}</span><img src="assets/icon/coin.webp" alt="金幣">+${c}`;
   clearTimeout(note.timer);note.timer=setTimeout(()=>note.remove(),2600)}
 // ---------- 商店 ----------
 // v8.33：大分類 p 毛孩專區（零食、服飾＋寵物類）｜h 生活百貨｜x 聖誕樹掛飾（有樹才有）｜bag 背包；SC＝每個大分類目前看哪一小類
@@ -104,7 +104,7 @@ let shopTab='p';const SC={p:'treat',h:'new'};
 const SHOP_PG=45;let SHOPL=[];
 function shopCard(id,it,coins){const p=uPrice(id),f=it.mho?uInfo(id):{},n=f.show?f.n:bag()[id];return `<div class="si${f.lock?' lkd':''}">${itemIcon(id,'big')}<div class="sn">${SHOWF.test(id)?String(it.name).replace(/^(展示櫃|層板|相框|壁櫃)・/,''):it.name}</div>
       ${it.mho?`<div class="sf"><i class="lkt">${SHOWF.test(id)?'展示間・豪宅':'豪宅限定'}</i></div>`:it.fav&&it.fav.length?`<div class="sf">${it.fav.join('、')}最愛</div>`:it.bday?'<div class="sf">今天有毛孩生日限定</div>':'<div class="sf">&nbsp;</div>'}
-      <button data-buy="${id}" class="${f.lock?'lk':''}" ${f.lock||coins>=p?'':'disabled'}>${f.lock?'<img class="lki" src="assets/icon_lock.webp?v=622" alt="">':'🪙 '}${p}</button><small>${n?`${f.show?'展示間':'背包裡'}有 ${n}`:''}</small></div>`}
+      <button data-buy="${id}" class="${f.lock?'lk':''}" ${f.lock||coins>=p?'':'disabled'}>${f.lock?'<img class="lki" src="assets/icon/lock.webp?v=622" alt="">':'🪙 '}${p}</button><small>${n?`${f.show?'展示間':'背包裡'}有 ${n}`:''}</small></div>`}
 function shopMore(S){const m=S.querySelector('.shmore'),G=S.querySelector('#shopg');if(!m||!G)return;const n=+m.dataset.n,c=(DB.game&&DB.game.coins)||0;
   G.insertAdjacentHTML('beforeend',SHOPL.slice(n,n+SHOP_PG).map(([id,it])=>shopCard(id,it,c)).join(''));m.dataset.n=n+SHOP_PG;if(n+SHOP_PG>=SHOPL.length)m.remove()}
 let SHOP_ONE=false,SHCB='';
@@ -116,15 +116,15 @@ function shopSheet(tab,one){
   if(tab==='treat'||tab==='pet'){shopTab='p';if(tab==='treat'||!SC.p)SC.p='treat'}else if(tab==='toy')shopTab='h';else if(tab==='xdeco')shopTab='x';else if(tab)shopTab=tab;SHOP_ONE=!!one;SHCB='';
   const g=DB.game,coins=g.coins||0;
   if(!/^(p|h|x|bag)$/.test(shopTab)||shopTab==='x'&&!xtShopOn())shopTab='h';
-  const ic=n=>`<img class="tabic" src="assets/icon_${n}.webp?v=622" alt="">`,tabs=[['p',ic('dog'),'毛孩專區'],['h',ic('shop'),'生活百貨']].concat(xtShopOn()?[['x','<img class="tabic" src="assets/icon_xmas.webp?v=622" alt="">','聖誕樹掛飾']]:[],[['bag',ic('bag'),'背包']]);
+  const ic=n=>`<img class="tabic" src="assets/icon/${n}.webp?v=622" alt="">`,tabs=[['p',ic('dog'),'毛孩專區'],['h',ic('shop'),'生活百貨']].concat(xtShopOn()?[['x','<img class="tabic" src="assets/icon/xmas.webp?v=622" alt="">','聖誕樹掛飾']]:[],[['bag',ic('bag'),'背包']]);
   let body='';
   if(shopTab!=='bag'){const sec=shopTab;if(sec!=='x'&&SC[sec]!=='treat'&&!/^(all|new)$/.test(SC[sec])&&!uChips(sec).some(x=>x.k===SC[sec]))SC[sec]=sec==='p'?'treat':'new';const c=SC[sec]||'all';
     const list=shopList(sec,c);SHOPL=list;
     SHCB=sec==='x'?'':toyCatBar(c,'data-tc',sec,sec==='p'?[['treat','零食','snack'],['acc','服飾','closet']]:[]);body=`<div class="shopgrid" id="shopg">${list.slice(0,SHOP_PG).map(([id,it])=>shopCard(id,it,coins)).join('')}</div>${list.length?'':'<div class="locked">這一類目前沒有東西</div>'}${list.length>SHOP_PG?`<div class="shmore" data-n="${SHOP_PG}">往下滑看更多（共 ${list.length} 樣）</div>`:''}
       <div class="hint">${sec==='x'?'聖誕樹的掛飾、燈串彩帶、樹頂，買了到一樓點聖誕樹「佈置聖誕樹」掛上去。收樹的時候掛飾會換成一個隨機盲盒公仔':c==='treat'?`零食可以去任何人家餵毛孩，每隻毛孩一天最多吃 ${TREAT_MAX} 個；也可以包成禮物送人`:isMH(myHouse())?'買了放進背包，到豪宅按「佈置」→「加東西」→「背包」拿出來擺':'買了放進背包，在家按「佈置」擺出來，也可以送給朋友。有鎖頭的要升級成豪宅才能用'}</div>`}
-  if(shopTab==='bag'){const L=bagList(),SB=starEv()&&starG().n&&!starDone()?`<div class="sbbag"><img src="assets/sb_happy.webp" alt=""><div><b>⭐ 星寶 × ${starG().n}</b><small>毛球的好朋友，不能送也不能賣・集滿 ${STAR_GOAL} 次去找毛球</small></div></div>`:'';let FD={};try{FD=JSON.parse(localStorage.getItem('mhd_bagfold')||'{}')}catch(e){}const grid=A=>`<div class="shopgrid">${A.map(([id,n])=>`<div class="si">${mkBtn(id)}${itemIcon(id,'big')}<div class="sn">${ITEMS[id].name}</div><div class="sf">× ${n}</div></div>`).join('')}</div>`,FG=L.filter(([id])=>ITEMS[id].kind==='fig'),IT=L.filter(([id])=>ITEMS[id].kind!=='fig'),cn=A=>A.reduce((a,[,n])=>a+n,0),sec=(k,t,A)=>A.length?`<button class="dcsec shfold bgsec${FD[k]?' off':''}" data-bfold="${k}"><span>${t}<em>${A.length} 款・${cn(A)} 個</em></span><i><img src="assets/icon_tri_d.webp?v=622" alt="">${FD[k]?'展開':'收起'}</i></button><div class="shfb${FD[k]?' off':''}" data-bfb="${k}">${grid(A)}</div>`:'';body=SB+(L.length?`${sec('item','🛍 商品',IT)}${sec('fig','公仔',FG)}<div class="hint">零食：在別人家點毛孩 →「🍤 零食」。玩具：自己家點「佈置」擺出來，或在朋友家點「🎁 送禮」</div>`:(SB?'':'<div class="locked">背包是空的，買點東西吧</div>'))}
+  if(shopTab==='bag'){const L=bagList(),SB=starEv()&&starG().n&&!starDone()?`<div class="sbbag"><img src="assets/sb_happy.webp" alt=""><div><b>⭐ 星寶 × ${starG().n}</b><small>毛球的好朋友，不能送也不能賣・集滿 ${STAR_GOAL} 次去找毛球</small></div></div>`:'';let FD={};try{FD=JSON.parse(localStorage.getItem('mhd_bagfold')||'{}')}catch(e){}const grid=A=>`<div class="shopgrid">${A.map(([id,n])=>`<div class="si">${mkBtn(id)}${itemIcon(id,'big')}<div class="sn">${ITEMS[id].name}</div><div class="sf">× ${n}</div></div>`).join('')}</div>`,FG=L.filter(([id])=>ITEMS[id].kind==='fig'),IT=L.filter(([id])=>ITEMS[id].kind!=='fig'),cn=A=>A.reduce((a,[,n])=>a+n,0),sec=(k,t,A)=>A.length?`<button class="dcsec shfold bgsec${FD[k]?' off':''}" data-bfold="${k}"><span>${t}<em>${A.length} 款・${cn(A)} 個</em></span><i><img src="assets/icon/tri_d.webp?v=622" alt="">${FD[k]?'展開':'收起'}</i></button><div class="shfb${FD[k]?' off':''}" data-bfb="${k}">${grid(A)}</div>`:'';body=SB+(L.length?`${sec('item','🛍 商品',IT)}${sec('fig','公仔',FG)}<div class="hint">零食：在別人家點毛孩 →「🍤 零食」。玩具：自己家點「佈置」擺出來，或在朋友家點「🎁 送禮」</div>`:(SB?'':'<div class="locked">背包是空的，買點東西吧</div>'))}
   // v8.16：毛毛商店右邊的分類按鈕＝只開那一類（上面一張大圖，跟菜叔一樣的格式），家裡的「商店」照舊有分頁
-  const hero=shopTab==='x'?'assets/icon_xmas.webp?v=622':`assets/icon_${{p:'dog',h:'shop',bag:'bag'}[shopTab]}.webp?v=622`,T1={p:'毛孩專區',h:'生活百貨',x:'聖誕樹掛飾',bag:'背包'};
+  const hero=shopTab==='x'?'assets/icon/xmas.webp?v=622':`assets/icon/${{p:'dog',h:'shop',bag:'bag'}[shopTab]}.webp?v=622`,T1={p:'毛孩專區',h:'生活百貨',x:'聖誕樹掛飾',bag:'背包'};
   openModal(`${SHOP_ONE?`<div style="text-align:center"><img src="${hero}" alt="" style="width:72px;max-height:80px;object-fit:contain"><h3>${T1[shopTab]}</h3><p class="lead">我的金幣：<b class="coinv">🪙 ${coins}</b></p></div>${SHCB?`<div class="shtop">${SHCB}</div>`:''}`:`<h3>🏪 毛毛商店</h3><p class="lead">我的金幣：<b class="coinv">🪙 ${coins}</b></p>
     <div class="shtop"><div class="tabs3 tabs6">${tabs.map(([k,ic,n])=>`<button data-tab="${k}" class="${k===shopTab?'on':''}${k==='bag'?' bagtab':''}"><span class="tbi">${ic}</span><span class="tbn">${n}</span></button>`).join('')}</div>${SHCB}</div>`}${body}
     <div class="row2" style="margin-top:12px"><button data-close>關閉</button></div>`);

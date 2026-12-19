@@ -3,7 +3,7 @@
 // ================= ✉️ 島主信箱（在通知裡） =================
 const LGONE={},LSTATE={};
 function unreadLetters(){return (DB.letters||[]).filter(l=>!l.read).length}
-function lgIcon(l){return `<img class="lgi" src="assets/${l.read?'icon_mail_open':'icon_letter'}.webp?v=622" alt="" onerror="this.replaceWith('✉️')">`}
+function lgIcon(l){return `<img class="lgi" src="assets/icon/${l.read?'mail_open':'letter'}.webp?v=622" alt="" onerror="this.replaceWith('✉️')">`}
 function lgGift(l){const a=[];if(l.room)a.push(`🏠 ${esc(l.roomName||rName(l.room))}`);if(+l.coins)a.push(`🪙 ${l.coins}`);if(+l.tickets)a.push(`🎟️ ${l.tickets}`);if(l.item&&ITEMS[l.item]&&+l.n)a.push(`${ITEMS[l.item].name} ×${l.n}`);return a}
 function lettersSec(){const L=DB.letters||[];if(!L.length)return '';const u=unreadLetters();
   return `<div class="sec lgsec"><h4>✉️ 信箱${u?`<b class="lgu">${u} 封未讀</b>`:''}<span>${L.length} 封</span></h4>
@@ -18,7 +18,7 @@ function openLetter(id,back){const l=(DB.letters||[]).find(x=>x.id===id);if(!l)r
   if(!l.read){l.read=true;LSTATE[id]=Object.assign(LSTATE[id]||{},{read:true});updBell();if(ONLINE)call('readLetter',{playerId:DB.me.id,letterId:id},true).catch(()=>{})}
   const g=lgGift(l);
   const lt=Array.isArray(l.loot)&&l.loot.length?l.loot:null;
-  openModal(`<div class="letter"><div class="lghead"><img src="assets/icon_${lt?'siren':'mail_admin'}.webp?v=622" alt="" onerror="this.remove()"><div><b>${esc(l.title)}</b><small>${lt?'毛很多警察局':'島主'}・${new Date(l.at).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}${l.all?'・寄給全部島民':l.fam?'・寄給全家':''}</small></div></div>
+  openModal(`<div class="letter"><div class="lghead"><img src="assets/icon/${lt?'siren':'mail_admin'}.webp?v=622" alt="" onerror="this.remove()"><div><b>${esc(l.title)}</b><small>${lt?'毛很多警察局':'島主'}・${new Date(l.at).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}${l.all?'・寄給全部島民':l.fam?'・寄給全家':''}</small></div></div>
     <div class="lgbody">${esc(l.body||'').replace(/\n/g,'<br>')}</div>
     ${lt?`<div class="lgloot">${lt.map(x=>`<div class="lgl${x.s?' sold':''}">${itemIcon(x.k,'big')}<span>${esc((ITEMS[x.k]||{}).name||'')}</span>${x.s?'<em>在毛二街</em>':''}</div>`).join('')}</div>${lt.some(x=>x.s)?'<button class="primary lgshop" id="lgshop">去毛二街買回來</button>':''}`:''}
     ${g.length?`<div class="lgatt"><div>🎁 附上的禮物：${g.join('、')}</div>${l.claimed?'<button disabled>已經領過了</button>':'<button class="primary" id="lgclaim">領取禮物</button>'}</div>`:''}</div>
@@ -34,9 +34,9 @@ function announceLetters(){if(!DB.me)return;let seen=[];try{seen=JSON.parse(loca
   const nw=(DB.letters||[]).filter(l=>!l.read&&!seen.includes(l.id));if(!nw.length)return;
   const go=()=>{if(!$('#modal').classList.contains('hidden'))return setTimeout(go,2500);try{localStorage.setItem('mhd_lgseen',JSON.stringify(seen.concat(nw.map(l=>l.id)).slice(-100)))}catch(e){}
     const th=nw.find(l=>Array.isArray(l.loot)&&l.loot.length);
-    if(th){openModal(`<div style="text-align:center"><div class="lgpop"><img src="assets/icon_siren.webp?v=622" alt=""></div><h3>你不在的時候，家裡遭小偷了！</h3><p class="lead">小偷偷走了這 ${th.loot.length} 個東西 😭</p><div class="lgloot">${th.loot.map(x=>`<div class="lgl${x.s?' sold':''}">${itemIcon(x.k,'big')}<span>${esc((ITEMS[x.k]||{}).name||'')}</span>${x.s?'<em>在毛二街</em>':''}</div>`).join('')}</div></div>
+    if(th){openModal(`<div style="text-align:center"><div class="lgpop"><img src="assets/icon/siren.webp?v=622" alt=""></div><h3>你不在的時候，家裡遭小偷了！</h3><p class="lead">小偷偷走了這 ${th.loot.length} 個東西 😭</p><div class="lgloot">${th.loot.map(x=>`<div class="lgl${x.s?' sold':''}">${itemIcon(x.k,'big')}<span>${esc((ITEMS[x.k]||{}).name||'')}</span>${x.s?'<em>在毛二街</em>':''}</div>`).join('')}</div></div>
       <div class="row2"><button data-close>知道了</button><button class="primary" id="lgopen">看警察局的信</button></div>`);sfx('gift');$('#lgopen').onclick=()=>openLetter(th.id,()=>$('#bell').click());return}
-    openModal(`<div style="text-align:center"><div class="lgpop"><img src="assets/icon_mail_admin.webp?v=622" alt="" onerror="this.replaceWith('✉️')"></div><h3>你有 ${nw.length>1?nw.length+' 封':'一封'}島主的信 ✉️</h3><p class="lead">${esc(nw[0].title)}</p></div>
+    openModal(`<div style="text-align:center"><div class="lgpop"><img src="assets/icon/mail_admin.webp?v=622" alt="" onerror="this.replaceWith('✉️')"></div><h3>你有 ${nw.length>1?nw.length+' 封':'一封'}島主的信 ✉️</h3><p class="lead">${esc(nw[0].title)}</p></div>
       <div class="row2"><button data-close>等等再看</button><button class="primary" id="lgopen">打開看看</button></div>`);
     sfx('gift');$('#lgopen').onclick=()=>openLetter(nw[0].id,()=>$('#bell').click())};
   setTimeout(go,1800)}

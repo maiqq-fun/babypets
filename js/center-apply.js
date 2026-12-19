@@ -4,13 +4,13 @@
 function expBuilt(h,k){if(k==='floor2'){h.floor2=1;h.room2=h.room2||'basic1';h.toys2=Array.isArray(h.toys2)?h.toys2:[];h.inn={at:Date.now()}}else if(k==='farm')h.farm={n:FARM_N0,p:[]};else if(k==='show')h.show=showNorm(null);else if(k==='inn2')Object.assign(h,{inn2:1,room3:h.room3||'basic1',toys3:h.toys3||[],innb:{at:Date.now()}});else if(k==='show2'){const s=showNorm(h.show);s.b={room:'basic'};h.show=showNorm(s)}else if(k==='show3'){const s=showNorm(h.show);s.c={room:'basic'};h.show=showNorm(s)}}
 function expStatus(h,k){if(k==='floor2'&&hasF2(h))return 'done';if(k==='farm'&&hasFarm(h))return 'done';if(k==='show'&&hasShow(h))return 'done';if(k==='inn2'&&+h.inn2)return 'done';if(k==='show2'&&hasShow(h)&&h.show.b)return 'done';if(k==='show3'&&hasShow(h)&&h.show.c)return 'done';const a=(DB.applies||[]).find(x=>x.houseId===h.id&&x.kind===k&&x.st==='wait');return a?'wait':''}
 function centerExpand(){const h=myHouse();if(!h)return toast('要有家才能擴建');const g=DB.game,lv=g.lv||1,wait=false;
-  if(window.MH&&MH.on(h)){const f3=MH.has3&&!MH.has3(h);openModal(`<div class="cute kp"><div class="cuhd"><img src="assets/icon_expand.webp?v=622" alt=""><h3>擴建</h3><span class="cucoin">🪙${(g.coins||0).toLocaleString()}</span></div>
+  if(window.MH&&MH.on(h)){const f3=MH.has3&&!MH.has3(h);openModal(`<div class="cute kp"><div class="cuhd"><img src="assets/icon/expand.webp?v=622" alt=""><h3>擴建</h3><span class="cucoin">🪙${(g.coins||0).toLocaleString()}</span></div>
       <div class="cubub"><img src="assets/shop2/npc_dclerk_sitc.webp" alt=""><p>你家已經是<b>豪宅</b>了！<br>想多一格房間，回家自己蓋就好～</p></div>
       <div class="custeps"><div><i>1</i>回到豪宅</div><div><i>2</i>按下面的「擴建」</div><div><i>3</i>在那一層，<br>往旁邊加一格</div></div><div class="cuprice">每加一格 <b>🪙5000</b></div>
-      ${MH.has3?(f3?`<div class="cucard"><img src="assets/icon_expand.webp?v=622" alt=""><div><b>加蓋三樓</b><small>送一座樓梯，<br>放在二樓有樓梯口的空間。</small><small>三樓先蓋 1 格，<br>之後一樣按「擴建」往右加。</small></div><button class="primary" id="mhF3c" ${(g.coins||0)<MH.F3C?'disabled':''}>加蓋<small>🪙${MH.F3C.toLocaleString()}</small></button></div>`:'<div class="cucard"><img src="assets/icon_expand.webp?v=622" alt=""><div><b>三樓</b><small>你家已經有三樓了</small></div><span class="ok">已擴建</span></div>'):''}</div><div class="row2"><button data-close class="primary">好</button></div>`);
+      ${MH.has3?(f3?`<div class="cucard"><img src="assets/icon/expand.webp?v=622" alt=""><div><b>加蓋三樓</b><small>送一座樓梯，<br>放在二樓有樓梯口的空間。</small><small>三樓先蓋 1 格，<br>之後一樣按「擴建」往右加。</small></div><button class="primary" id="mhF3c" ${(g.coins||0)<MH.F3C?'disabled':''}>加蓋<small>🪙${MH.F3C.toLocaleString()}</small></button></div>`:'<div class="cucard"><img src="assets/icon/expand.webp?v=622" alt=""><div><b>三樓</b><small>你家已經有三樓了</small></div><span class="ok">已擴建</span></div>'):''}</div><div class="row2"><button data-close class="primary">好</button></div>`);
     if($('#mhF3c'))$('#mhF3c').onclick=async e=>{const b=e.currentTarget;if(!armBtn(b,'確定加蓋？'))return;b.disabled=true;const ok=await MH.add3(h.id);if(ok){closeModal();toast('三樓蓋好了！回家按上下鍵的「上」就看得到');try{if(window.MH&&MH.cur&&MH.cur.hid===h.id)MH.refresh()}catch(x){}}else b.disabled=false};return}
-  const card=(k,ic,desc)=>{const s=expStatus(h,k);return `<div class="expc"><img src="assets/icon_${ic}.webp?v=622" alt=""><div><b>${EXPN[k]}</b><small>${desc}</small>${s==='done'?'':`<em>🪙${expCostOf(k,h)}</em>`}</div>${s==='done'?'<span class="ok">已擴建</span>':s==='wait'?'<span>審核中</span>':`<button data-ap="${k}" ${wait?'disabled':''}>擴建</button>`}</div>`};
-  openModal(`<h3 class="mh3"><img class="mic" src="assets/icon_expand.webp?v=622" alt="" style="width:34px;height:34px">申請擴建</h3>
+  const card=(k,ic,desc)=>{const s=expStatus(h,k);return `<div class="expc"><img src="assets/icon/${ic}.webp?v=622" alt=""><div><b>${EXPN[k]}</b><small>${desc}</small>${s==='done'?'':`<em>🪙${expCostOf(k,h)}</em>`}</div>${s==='done'?'<span class="ok">已擴建</span>':s==='wait'?'<span>審核中</span>':`<button data-ap="${k}" ${wait?'disabled':''}>擴建</button>`}</div>`};
+  openModal(`<h3 class="mh3"><img class="mic" src="assets/icon/expand.webp?v=622" alt="" style="width:34px;height:34px">申請擴建</h3>
     <div class="cute kp"><div class="cubub"><img src="assets/shop2/npc_dclerk_sitc.webp" alt=""><p>付錢馬上蓋好！<br>你現在的金幣 ${g.coins||0}</p></div></div>
     ${card('floor2','inn','佈置一間房，旅客來住會付租金')}
     ${card('farm','farm','種番茄、南瓜，收成拿去賣')}
@@ -18,7 +18,7 @@ function centerExpand(){const h=myHouse();if(!h)return toast('要有家才能擴
     ${card('show','expand','擺展示櫃、相框和公仔')}
     ${hasShow(h)?card('show2','expand','再多一間，櫃子倉庫共用'):''}
     ${hasShow(h)&&h.show.b?card('show3','expand','再多一間，最多三間'):''}
-    ${window.MH?`<div class="expc"><img src="assets/icon_expand.webp?v=622" alt=""><div><b>升級成豪宅</b><small>兩層樓、房間可以打通</small><small>展示間有幾間就蓋幾間</small>${MH.upMiss(h).length?`<small class="ms">還差：${MH.upMiss(h).join('、')}</small>`:''}<em>🪙${MH.COST}</em></div><button id="mhUp" ${MH.upMiss(h).length?'disabled':''}>${MH.upMiss(h).length?'還不行':'升級'}</button></div>`:''}
+    ${window.MH?`<div class="expc"><img src="assets/icon/expand.webp?v=622" alt=""><div><b>升級成豪宅</b><small>兩層樓、房間可以打通</small><small>展示間有幾間就蓋幾間</small>${MH.upMiss(h).length?`<small class="ms">還差：${MH.upMiss(h).join('、')}</small>`:''}<em>🪙${MH.COST}</em></div><button id="mhUp" ${MH.upMiss(h).length?'disabled':''}>${MH.upMiss(h).length?'還不行':'升級'}</button></div>`:''}
     <div class="row2"><button id="myap">📋 我的申請</button><button data-close>關閉</button></div>`);
   $('#myap').onclick=myApplies;if($('#mhUp'))$('#mhUp').onclick=()=>MH.upSheet();
   $('#sheet').querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>applyForm(b.dataset.ap))}
@@ -30,11 +30,11 @@ function applyForm(k){const h=myHouse(),g=DB.game;if((g.lv||1)<EXP_LV)return toa
   $('#apok').onclick=async e=>{const btn=e.currentTarget;btn.disabled=true;
     try{const a=await call('applyExpand',Object.assign(cred(),{houseId:h.id,kind:k,note:$('#apn').value.trim(),lv:g.lv||1}));g.coins=(g.coins||0)-COST;save();updTix&&updTix();sfx('coin');(DB.applies=DB.applies||[]).unshift(a);
       if(a.st==='ok'){expBuilt(h,k);sfx('levelup');renderIsland&&renderIsland();
-        openModal(`<div style="text-align:center"><img src="assets/icon_${k==='farm'?'farm':/^show/.test(k)?'expand':'inn'}.webp?v=622" alt="" style="width:90px"><h3>${EXPN[k]}蓋好了！</h3><p class="lead">${k==='farm'?'門口多了一塊田，快去種點什麼吧 🌱':k==='show'?'家裡多了展示間，快去買櫃子吧 🗄️':k==='show2'?'家裡多了第二間展示間，可以幫它取名字喔 🗄️':k==='show3'?'家裡多了第三間展示間，可以幫它取名字喔 🗄️':k==='inn2'?'家裡多了第二間民宿，快去佈置、取名字吧 🛏️':'家裡多了民宿，快去佈置吧 🛏️'}</p></div><div class="row2"><button data-close class="primary">好耶</button></div>`);if(ONLINE)sync(true)}
-      else openModal(`<div style="text-align:center"><img src="assets/icon_renew.webp?v=622" alt="" style="width:90px"><h3>申請送出了！</h3><p class="lead">島主看過之後會寄信通知你 🐾</p></div><div class="row2"><button data-close class="primary">好</button></div>`)}
+        openModal(`<div style="text-align:center"><img src="assets/icon/${k==='farm'?'farm':/^show/.test(k)?'expand':'inn'}.webp?v=622" alt="" style="width:90px"><h3>${EXPN[k]}蓋好了！</h3><p class="lead">${k==='farm'?'門口多了一塊田，快去種點什麼吧 🌱':k==='show'?'家裡多了展示間，快去買櫃子吧 🗄️':k==='show2'?'家裡多了第二間展示間，可以幫它取名字喔 🗄️':k==='show3'?'家裡多了第三間展示間，可以幫它取名字喔 🗄️':k==='inn2'?'家裡多了第二間民宿，快去佈置、取名字吧 🛏️':'家裡多了民宿，快去佈置吧 🛏️'}</p></div><div class="row2"><button data-close class="primary">好耶</button></div>`);if(ONLINE)sync(true)}
+      else openModal(`<div style="text-align:center"><img src="assets/icon/renew.webp?v=622" alt="" style="width:90px"><h3>申請送出了！</h3><p class="lead">島主看過之後會寄信通知你 🐾</p></div><div class="row2"><button data-close class="primary">好</button></div>`)}
     catch(x){$('#aperr').textContent=x.message;btn.disabled=false}}}
 function myApplies(){const L=(DB.applies||[]).filter(a=>myHouse()&&a.houseId===myHouse().id);
-  openModal(`<h3>📋 我家的申請</h3>${L.length?L.map(a=>`<div class="frow"><span><b>${EXPN[a.kind]||a.kind}</b><small>${esc(a.nick||'')}・${ago(+a.at)}${a.reply?`<br>島主：${esc(a.reply)}`:''}</small></span><span>${a.st==='ok'?'<img class="mic" src="assets/icon_ok.webp?v=622" alt="">核准':a.st==='no'?'<img class="mic" src="assets/icon_no.webp?v=622" alt="">沒通過':'⏳ 審核中'}</span></div>`).join(''):'<div class="locked">還沒有申請過</div>'}
+  openModal(`<h3>📋 我家的申請</h3>${L.length?L.map(a=>`<div class="frow"><span><b>${EXPN[a.kind]||a.kind}</b><small>${esc(a.nick||'')}・${ago(+a.at)}${a.reply?`<br>島主：${esc(a.reply)}`:''}</small></span><span>${a.st==='ok'?'<img class="mic" src="assets/icon/ok.webp?v=622" alt="">核准':a.st==='no'?'<img class="mic" src="assets/icon/no.webp?v=622" alt="">沒通過':'⏳ 審核中'}</span></div>`).join(''):'<div class="locked">還沒有申請過</div>'}
     <div class="row2"><button id="myb">← 回去</button></div>`);$('#myb').onclick=centerExpand}
 // ================= 🏗️ 島民中心：都更・外牆整修（v1.77） =================
 // 家人申請、Lv7、🪙300（送出先扣，駁回全額退）、一個家 30 天一次、只能選島上沒人用的款式；島主審核（跟擴建同一套）
@@ -50,7 +50,7 @@ MAILN.deco='訂製裝潢';MAILT.deco='🎨 訂製裝潢';
 const customRoom=id=>(typeof DB!=='undefined'&&Array.isArray(DB.rooms)?DB.rooms:[]).find(r=>r.id===id);
 function decoForm(){const h=myHouse();if(!h)return toast('要有家才能申請訂製裝潢');if(!ONLINE)return toast('試做版沒有訂製裝潢');const g=DB.game,last=+h.decoAt||0,wait=decoWait(h);let img='';
   // v6.12：不再一個月一次——上一件做好（或退回）之後隨時可以再訂；版面改可愛、字照句子換行
-  openModal(`<div class="cute kp"><div class="cuhd"><img src="assets/icon_deco.webp?v=622" alt=""><h3>訂製裝潢</h3><span class="cucoin">🪙${(g.coins||0).toLocaleString()}</span></div>
+  openModal(`<div class="cute kp"><div class="cuhd"><img src="assets/icon/deco.webp?v=622" alt=""><h3>訂製裝潢</h3><span class="cucoin">🪙${(g.coins||0).toLocaleString()}</span></div>
     <div class="cubub"><img src="assets/center_npc_wave.webp" alt=""><p>想要什麼樣的房間？<br>跟我說說看，島主會照著幫你做～</p></div>
     ${wait?`<div class="dclim">你家上一件訂製還在做，<br>做好之後就可以再訂囉 🛠️</div>`:''}
     <div class="cusec">① 要哪一種？</div><div class="dkinds" id="dfl">${DECO_KINDS.map(([k,n,d,ic])=>`<button type="button" data-f="${k}" class="${k==='b'?'on':''}" ${k!=='b'&&!hasF2(h)?'disabled':''}><span class="dki">${ic}</span><span><b>${n}</b><small>${k!=='b'&&!hasF2(h)?'要先有民宿<br>':''}${d}</small></span></button>`).join('')}</div>
@@ -70,7 +70,7 @@ function decoForm(){const h=myHouse();if(!h)return toast('要有家才能申請�
       catch(x){if(!/太慢|連不上|忙/.test(x.message))throw x;   // v1.83：逾時不一定是失敗 → 先同步看看是不是已經送出了
         await sync(true);const hh=house(h.id);if(!(hh&&+hh.decoAt&&Date.now()-hh.decoAt<10*60000))throw x;r={free:hh.decoFree?1:0}}
       const cost=r&&r.free?0:DECO_COST;g.coins=(g.coins||0)-cost;save();updTix&&updTix();h.decoAt=Date.now();sfx('coin');
-      openModal(`<div style="text-align:center"><img src="assets/icon_deco.webp?v=622" alt="" style="width:96px"><h3>申請送出了！</h3><p class="lead">島主會照你的描述幫你裝潢<br>完成後會寄信給你，請留意信箱 💌</p></div><div class="row2"><button data-close class="primary">好</button></div>`)}
+      openModal(`<div style="text-align:center"><img src="assets/icon/deco.webp?v=622" alt="" style="width:96px"><h3>申請送出了！</h3><p class="lead">島主會照你的描述幫你裝潢<br>完成後會寄信給你，請留意信箱 💌</p></div><div class="row2"><button data-close class="primary">好</button></div>`)}
     catch(x){$('#derr').textContent=x.message;b.disabled=false;b.textContent=$('#dcode').value.trim()?'用折扣碼送出':`送出（🪙${DECO_COST}）`}}}
 // ---------- 👑 島主：處理訂製申請 ----------
 // v2.99：上傳訂製房時直接拉位置：黃色框＝佈告欄（一樓）／層板位置（民宿），藍線＝地板最上緣
@@ -98,15 +98,15 @@ const decoPrompt=(t,k)=>{k=k===true?'w':k===false||!k?'b':k;const mid=k==='w'?'�
   :k==='d'?'上半部是牆面，整面牆可以盡情裝潢：窗戶、掛畫、層架、燈飾、植物都可以，不用留佈告欄或空牆。':'上半部是牆面和窗戶等裝飾，右上方的牆留一塊可以貼便利貼的軟木佈告欄（四四方方、看得清楚）。';
   return `${DECO_HEAD}${mid}${DECO_TAIL}\n\n房間主人的需求：「${t}」`};
 function adminDecoOne(m){const st=m.st||'wait',done=st==='done',no=st==='no';let img='';
-  openModal(`<h3 class="mh3"><img class="mic" src="assets/icon_deco.webp?v=622" alt="" style="width:34px;height:34px">訂製裝潢</h3><p class="lead">${esc(m.nick)}${m.house?'・'+esc(m.house):''}・${ago(m.at)}・${m.free?'折扣碼（免費）':'已付 🪙'+(m.cost||DECO_COST)}<br><b>${(DECO_KINDS.find(x=>x[0]===decoKind(m))||DECO_KINDS[0])[1]}</b><br>${done?'<img class="mic" src="assets/icon_ok.webp?v=622" alt="">已經完成、寄出了':no?'<img class="mic" src="assets/icon_no.webp?v=622" alt="">已經退回、退款了':'⏳ 等你處理'}</p>
+  openModal(`<h3 class="mh3"><img class="mic" src="assets/icon/deco.webp?v=622" alt="" style="width:34px;height:34px">訂製裝潢</h3><p class="lead">${esc(m.nick)}${m.house?'・'+esc(m.house):''}・${ago(m.at)}・${m.free?'折扣碼（免費）':'已付 🪙'+(m.cost||DECO_COST)}<br><b>${(DECO_KINDS.find(x=>x[0]===decoKind(m))||DECO_KINDS[0])[1]}</b><br>${done?'<img class="mic" src="assets/icon/ok.webp?v=622" alt="">已經完成、寄出了':no?'<img class="mic" src="assets/icon/no.webp?v=622" alt="">已經退回、退款了':'⏳ 等你處理'}</p>
     <div class="mbody">${esc(m.text)}</div>${m.img?`<img class="mshot" src="${m.img}" alt="參考圖">`:''}
     <div class="sec adm"><h4>🪄 生圖指令<span>貼給 AI 就好</span></h4><div class="prompt" id="dpr">${esc(decoPrompt(m.text,decoKind(m)))}</div><div class="row2"><button id="dcp">📋 複製指令</button></div></div>
-    ${!done&&!no?`<div class="sec adm"><h4><img class="mic" src="assets/icon_custom.webp?v=622" alt="">上傳做好的房間</h4>
+    ${!done&&!no?`<div class="sec adm"><h4><img class="mic" src="assets/icon/custom.webp?v=622" alt="">上傳做好的房間</h4>
       <input id="drn" maxlength="12" placeholder="房間名字（例如：小橘的星空房）">
       <div class="photo" style="margin-top:8px"><div class="pv" id="drp" style="aspect-ratio:848/1264;width:90px">🖼️</div><div class="info" id="dri">直的房間圖（會自動裁成 2:3）<div class="btns"><label>⬆️ 選圖<input type="file" accept="image/*" id="drf" hidden></label></div></div></div><div id="drpos"></div>
       <textarea id="drr" rows="2" maxlength="300" style="display:block;width:100%;box-sizing:border-box" placeholder="想跟他說的話（選填）"></textarea><div class="err" id="drerr"></div>
-      <div class="row2"><button class="primary" id="drok"><img class="mic" src="assets/icon_ok.webp?v=622" alt="">完成並寄給他</button></div>
-      <div class="row2"><button id="drno"><img class="mic" src="assets/icon_no.webp?v=622" alt="">做不出來，退回並退款</button></div></div>`:''}
+      <div class="row2"><button class="primary" id="drok"><img class="mic" src="assets/icon/ok.webp?v=622" alt="">完成並寄給他</button></div>
+      <div class="row2"><button id="drno"><img class="mic" src="assets/icon/no.webp?v=622" alt="">做不出來，退回並退款</button></div></div>`:''}
     <div class="row2"><button id="amb2">← 島民來信</button></div>`);
   $('#amb2').onclick=adminMailSheet;
   $('#dcp').onclick=async()=>{try{await navigator.clipboard.writeText(decoPrompt(m.text,decoKind(m)));toast('指令已複製 📋')}catch(e){const r=document.createRange();r.selectNodeContents($('#dpr'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('已幫你選取，長按複製')}};
@@ -116,7 +116,7 @@ function adminDecoOne(m){const st=m.st||'wait',done=st==='done',no=st==='no';let
   $('#drok').onclick=async e=>{const name=$('#drn').value.trim();if(!name)return $('#drerr').textContent='幫房間取個名字';if(!img)return $('#drerr').textContent='先選房間的圖';const b=e.currentTarget;b.disabled=true;
     try{b.textContent='上傳圖片中…';const up=await call('upload',Object.assign(cred(),{dataUrl:img}),true);b.textContent='寄信中…';
       const r=await adminCall('adminDecoFinish',{id:m.id,name,img:up.url,reply:$('#drr').value.trim(),board:POS.board||undefined,floor:POS.floor});const nr={id:r.roomId,name,img:up.url,houseId:m.houseId,r:'CU',f2:m.f2?1:'',floor:Object.assign({b:[0,848]},POS.floor)};if(POS.board)nr.board=POS.board;(DB.rooms=DB.rooms||[]).push(nr);applyRooms();m.st='done';toast('完成了！已經寄信給他 🎨');adminDecoOne(m)}
-    catch(x){$('#drerr').textContent=x.message;b.disabled=false;b.innerHTML='<img class="mic" src="assets/icon_ok.webp?v=622" alt="">完成並寄給他'}};
+    catch(x){$('#drerr').textContent=x.message;b.disabled=false;b.innerHTML='<img class="mic" src="assets/icon/ok.webp?v=622" alt="">完成並寄給他'}};
   $('#drno').onclick=async e=>{if(!armBtn(e.currentTarget,'確定退回並退款？'))return;try{await adminCall('adminDecoRefund',{id:m.id,reply:$('#drr').value.trim()});m.st='no';toast('退回了，已經寄信退款');adminDecoOne(m)}catch(x){$('#drerr').textContent=x.message}}}
 // 房間圖：裁成 848×1264、壓成 jpg（上傳雲端用）
 function roomCrop(file){return new Promise((ok,no)=>{const fr=new FileReader();fr.onerror=no;fr.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{const W=848,H=1264,c=document.createElement('canvas');c.width=W;c.height=H;
