@@ -1,6 +1,9 @@
 const H=require('./h'),assert=require('node:assert/strict');
 (async()=>{
-  const {br,pg}=await H();
+  const {br,pg}=await H({beforeLoad:async page=>{
+    if(process.argv[2])await page.route("http://t/index.html",rt=>rt.fulfill({contentType:"text/html",
+      body:require("node:child_process").execFileSync("git",["show",process.argv[2]+":index.html"],{maxBuffer:6e6})}));
+  }});
   try{
     await H.ready(pg);
     const results=await pg.evaluate(async()=>{

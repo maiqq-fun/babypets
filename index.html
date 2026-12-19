@@ -6292,11 +6292,11 @@ function centerTap(i){const s=centerStaff()[i]||CENTER_STAFF0[0],el=cEls[i];sfx&
   centerSay(i,i===0&&!centerTap.n++?`嗨～我是 ${s.name||'Debby'}！🐾`:'')}   // v6.12：點 Amy 只會笑＋打招呼（不跳選單），新手說明移到右邊選單
 centerTap.n=0;
 // 工讀生在島民中心走來走去（跟毛二街店員一樣）
-setInterval(()=>{if(!$('#centerv')||FDE||document.hidden)return;cEls.forEach((el,i)=>{if(!el||!el.isConnected||el._busy||Math.random()<(el._home?.15:.45))return;const P=el._home||CSTAFF_POS[i]||CSTAFF_POS[0],cx=el._x==null?P.x:el._x,cy=el._y==null?P.y:el._y;let tx,ty;
+function staffWalk(){if(!$('#centerv')||FDE||document.hidden)return;cEls.forEach((el,i)=>{if(!el||!el.isConnected||el._busy||Math.random()<(el._home?.15:.45))return;const P=el._home||CSTAFF_POS[i]||CSTAFF_POS[0],cx=el._x==null?P.x:el._x,cy=el._y==null?P.y:el._y;let tx,ty;
   if(el._away&&Math.random()<.6){tx=P.x;ty=P.y;el._away=0}else if(i===0){tx=250+Math.random()*350;ty=P.y;el._away=1}else{tx=140+Math.random()*560;ty=1060+Math.random()*130;el._away=1}
   const d=Math.hypot(tx-cx,ty-cy);if(d<30)return;const dur=d/110;el._busy=1;el._x=tx;el._y=ty;el.classList.toggle('flip',tx<cx);el.classList.add('walking');
   el.style.transition=`left ${dur}s linear,top ${dur}s linear`;el.style.zIndex=Math.round(Math.max(cy,ty));Object.assign(el.style,hp(tx,ty));
-  setTimeout(()=>{el._busy=0;el.classList.remove('walking');if(!el._away)el.classList.remove('flip');el.style.zIndex=Math.round(ty)},dur*1000)})},4000);
+  setTimeout(()=>{el._busy=0;el.classList.remove('walking');if(!el._away)el.classList.remove('flip');el.style.zIndex=Math.round(ty)},dur*1000)})}
 // 公告到期就自動拿掉（每分鐘檢查）
 setInterval(()=>{const n=DB.notice;if(n&&+n.until&&Date.now()>+n.until){DB.notice=null;try{tickerShow();updBell()}catch(e){}}},60000);
 
@@ -6353,7 +6353,7 @@ let FACP=null,FDE=null,FACLAY_AT=0;   // FACP＝進公共區域前的地板範�
 function facV(pl){return [...document.querySelectorAll('.centerv.fac')].find(v=>v.dataset.fac===pl)}
 // 這個畫面現在看到的正中間（毛孩座標）
 function facMid(){const w=home&&home.fl&&home.fl.closest('.cwrap'),f=home&&home.fl;if(!w||!f||!f.clientWidth)return (FLOOR.x0+FLOOR.x1)/2;return clamp((w.scrollLeft+w.clientWidth/2)/f.clientWidth*HPW,FLOOR.x0+60,FLOOR.x1-60)}
-function facEnd(){if(!FACP)return;clearInterval(FACP.staffTimer);Object.assign(FLOOR,FACP.f);Object.assign(BOWL,FACP.b);FACP=null;HPW=RW;HKt=0;if(home&&home.fac){
+function facEnd(){if(!FACP)return;clearInterval(FACP.staffTimer);clearInterval(FACP.walkTimer);Object.assign(FLOOR,FACP.f);Object.assign(BOWL,FACP.b);FACP=null;HPW=RW;HKt=0;if(home&&home.fac){
     cancelAnimationFrame(raf);
     home.pets.forEach(hTpEnd);
     if(home.fac==='shop')releaseShopStaff();
@@ -6363,6 +6363,8 @@ function facStart(v,pl){const c=FACS[pl],st=v.querySelector('.cstage');if(home&&
   facEnd();FACP={f:Object.assign({},FLOOR),b:Object.assign({},BOWL)};Object.assign(FLOOR,{x0:c.fl[0],x1:c.fl[1],y0:c.fl[2],y1:c.fl[3]});HPW=Math.round(c.w*RH/c.h);HKt=0;
   const L=document.createElement('div');L.className='ffl';st.appendChild(L);home={id:facHid(pl),fac:pl,fl:L,pets:[],bowl:null,ps:c.ps,tl:[]};Object.assign(BOWL,{x:facMid(),y:c.fl[3]-25});
   if(pl!=='arcade')FACP.staffTimer=setInterval(()=>{if(!document.hidden)staffFrameTick()},166);
+  if(['center','pshop','deco'].includes(pl))FACP.walkTimer=setInterval(staffWalk,4000);
+  if(pl==='shop')FACP.walkTimer=setInterval(shopStaffWalk,4000);
   facLayDraw();facSync(1);cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(tick)}
 // 來玩的＋在這裡打工的毛孩；同步回來、有人遛來都呼叫（名單沒變就不重畫，毛孩不會跳回去）
 function facSync(first){if(!home||!home.fac||!home.fl.isConnected)return;const pl=home.fac,seen=new Set(),ids=guestsOf(home.id).map(g=>g.petId).filter(id=>!jobNow(id)).concat(workersAt(home.id).map(w=>w.petId),facNpc(pl)).filter(id=>pet(id)&&!seen.has(id)&&seen.add(id));
@@ -6552,10 +6554,10 @@ function shopFresh(){const b=$('#shopwant'),s=house(SHOP_ID);if(!b||!s)return;co
 function shopNpcSay(i,t){const el=shopEls[i];if(el&&el.isConnected)psBub(el,t||npcLines(npcList('shop')[i],i===2?VEG_SAY:SHOP_SAY))}
 function shopNpcTap(i){const s=npcList('shop')[i],el=shopEls[i];if(el&&s.img2){const im=el.querySelector('img');el.dataset.wave='1';im.src=s.img2;clearTimeout(el._t);el._t=setTimeout(()=>{delete el.dataset.wave;if(im.isConnected)im.src=s.img},2600)}shopNpcSay(i);if(i===2)vegSheet('crop')}
 // 員工在店裡走來走去、偶爾講話（第 1 位在櫃檯附近來回）
-setInterval(()=>{if(!home||home.fac!=='shop'||FDE||document.hidden)return;shopEls.forEach((el,i)=>{if(!el||!el.isConnected||el._busy||el.dataset.wave||Math.random()<.45)return;const P=el._o,cx=el._x==null?P.x:el._x,cy=el._y==null?P.y:el._y;let tx,ty;
+function shopStaffWalk(){if(!home||home.fac!=='shop'||FDE||document.hidden)return;shopEls.forEach((el,i)=>{if(!el||!el.isConnected||el._busy||el.dataset.wave||Math.random()<.45)return;const P=el._o,cx=el._x==null?P.x:el._x,cy=el._y==null?P.y:el._y;let tx,ty;
   if(el._away&&Math.random()<.6){tx=P.x;ty=P.y;el._away=0}else if(i===0){tx=clamp(P.x+(Math.random()*2-1)*140,60,1440);ty=P.y;el._away=1}else{tx=120+Math.random()*1260;ty=Math.min(985,P.y+Math.random()*40);el._away=1}
   const d=Math.hypot(tx-cx,ty-cy);if(d<30)return;const dur=d/110;el._busy=1;el._x=tx;el._y=ty;el.classList.toggle('flip',tx<cx);el.classList.add('walking');el.style.transition=`left ${dur}s linear,top ${dur}s linear`;Object.assign(el.style,facPos('shop',tx,ty),{zIndex:Math.round(ty*facU('shop'))});
-  el._walkTimer=setTimeout(()=>{el._busy=0;el.classList.remove('walking');if(!el._away)el.classList.remove('flip')},dur*1000)})},4000);
+  el._walkTimer=setTimeout(()=>{el._busy=0;el.classList.remove('walking');if(!el._away)el.classList.remove('flip')},dur*1000)})}
 setInterval(()=>{if(home&&home.fac==='shop'&&!FDE&&!document.hidden&&$('#modal').classList.contains('hidden')&&Math.random()<.35)shopNpcSay(Math.floor(Math.random()*3))},8000);
 // 🐾 毛孩圖鑑（島民中心）：每一家的家長名字＋每隻毛孩的全身照和名字
 function petBook(){const H=DB.houses.filter(h=>!isSpecialH(h)&&!isOutH(h)&&petsOf(h.id).length).sort((a,b)=>petsOf(b.id).length-petsOf(a.id).length||String(a.name).localeCompare(b.name,'zh-Hant'));
