@@ -2171,7 +2171,7 @@ body:has(#admv.on) .modal{z-index:100000}body:has(#admv.on) .cfm{z-index:100001}
   <div class="visits" id="visits"></div>
   <div class="petheads" id="petheads"></div>
 </div>
-  <div class="top hbar"><button class="pill" id="back">← 小島</button><div class="pill housename" id="hname"></div><button class="pill cam" id="camh" aria-label="拍照">📷</button></div>
+  <div class="top hbar"><button class="pill" id="back"><img class="mic" src="assets/icon_island.webp?v=622" alt="">小島</button><div class="pill housename" id="hname"></div><button class="pill cam" id="camh" aria-label="拍照">📷</button></div>
   <div class="actions hbar"><button class="act" id="feed">🍖 餵飯</button><button class="act" id="addnote">📝 留言</button><button class="act" id="giftbtn">🎁 送禮</button><button class="act" id="walkbtn">🦮 遛遛</button><button class="act" id="sweep">🧹 打掃</button><button class="act" id="notebook">📒</button><button class="act" id="bagA">🏪 商店</button></div>
   <div class="hrow hbar" id="hrow"><button class="circle sndb noic" id="sndH" aria-label="音效開關"></button><button class="circle musb noic" id="musH" aria-label="音樂開關"></button><span id="hudslot"></span><button class="circle qquick noic" id="bagH" aria-label="背包"><img src="assets/icon_bag.webp?v=622" alt="" style="width:26px;height:26px"></button><button class="circle qquick noic" id="qbH" aria-label="委託板"><img src="assets/icon_tasks.webp?v=622" alt="" style="width:26px;height:26px"><span class="badge" id="qbHn"></span></button><button class="circle gohome noic" id="gohome" aria-label="回我家"><img src="assets/icon_home.webp?v=622" alt=""></button></div>
 </div>
@@ -3213,7 +3213,7 @@ const i5Adm=()=>{try{return !!localStorage.getItem('mhd_admin')}catch(e){return 
 try{localStorage.removeItem('mhd_i5ld');localStorage.removeItem('mhd_i5off')}catch(e){}
 function i5Want(){return i5Can()&&ISLE!=='out'}   /* v8.76 島主：不要再顯示舊小島（不看 mhd_i5off、不會因為當掉換回舊小島） */
 function i5Sync(){let on=i5Want();if(ISLE==='out'||picking||!on){if(window.I5)I5.close();return}if(window.I5&&I5.on())I5.redraw();else i5Open()}   // v8.59：新小島開著就一直開著（從家回來、換時段都在）
-let i5Ld=0;function i5Open(){if(window.I5)return I5.open();if(i5Ld)return;i5Ld=1;const sc=document.createElement('script');sc.src='isle5.js?v=894';sc.onload=()=>{if(i5Want()&&!picking)I5.open()};sc.onerror=()=>{i5Ld=0;sc.remove();$('#island').classList.remove('i5p');toast('新小島載不出來，再試一次')};document.body.appendChild(sc)}
+let i5Ld=0;function i5Open(){if(window.I5)return I5.open();if(i5Ld)return;i5Ld=1;const sc=document.createElement('script');sc.src='isle5.js?v=903';sc.onload=()=>{if(i5Want()&&!picking)I5.open()};sc.onerror=()=>{i5Ld=0;sc.remove();$('#island').classList.remove('i5p');toast('新小島載不出來，再試一次')};document.body.appendChild(sc)}
 function hungryOnIsland(){
   const th=taipeiHour(),quiet=th>=23||th<8,L=[];
   DB.houses.forEach(h=>{if(isSpecialH(h))return;const ps=petsOf(h.id).filter(isHungry);if(!ps.length)return;ps.sort((a,b)=>hungerH(b)-hungerH(a));L.push({h,p:ps[0],mine:isFamily(h.id)})});
@@ -6047,7 +6047,7 @@ async function snapshot(){
   if(scene.id==="mhview"&&scene.querySelector("#mhworld"))return mansionPhoto(scene);
   const rect=scene.getBoundingClientRect(), W=rect.width,H=rect.height;
   if(!W||!H)return null;
-  const ui='#pkui,#pkzm,.petmenu,#icol,#cami,#izreset,.irows,.irow2,.i5zm,.i5tool,.i5sel,.i5pal,#island:has(#isle5v) #imap,.famtools,.visits,.petheads,#emptyhome,.hud,.cam,.ftog,.chead,.cbtns';
+  const ui='#pkui,#pkzm,.petmenu,#icol,#cami,#izreset,.irows,.irow2,.i5job,.i5zm,.i5tool,.i5sel,.i5pal,#island:has(#isle5v) #imap,.famtools,.visits,.petheads,#emptyhome,.hud,.cam,.ftog,.chead,.cbtns';
   const props=('display position top left width height box-sizing margin padding border border-radius background-color background-image background-position background-repeat background-size '+
     'overflow-x overflow-y z-index opacity visibility transform transform-origin translate rotate scale perspective transform-style backface-visibility '+
     'clip-path mask-image mask-size mask-position mask-repeat filter mix-blend-mode isolation box-shadow object-fit object-position image-rendering '+
@@ -6453,7 +6453,7 @@ const noticeLeft=n=>{if(!n||!+n.until)return '';const m=Math.max(0,Math.floor((+
 let cEls=[];
 function openCenter(){sfx&&sfx('tap');try{if(DB.notice&&DB.notice.at)localStorage.setItem('mhd_pinseen',String(DB.notice.at))}catch(e){}let v=$('#centerv');if(v)v.remove();v=document.createElement('div');v.id='centerv';v.className='centerv';
   const n=DB.notice&&DB.notice.t?DB.notice:null;
-  v.innerHTML=`<div class="chead"><button class="pill" id="cback">← 小島</button><div class="ctitle">島民中心<small>大家的服務處</small></div><span class="cpad"></span></div>
+  v.innerHTML=`<div class="chead"><button class="pill" id="cback"><img class="mic" src="assets/icon_island.webp?v=622" alt="">小島</button><div class="ctitle">島民中心<small>大家的服務處</small></div><span class="cpad"></span></div>
     <div class="cwrap"><div class="cstage" id="cstage"><img class="cbg" src="assets/room_center.webp" alt="">
       <button class="cboard noic" id="cboard" style="left:${CBOARD[0]/RW*100}%;top:${CBOARD[1]/RH*100}%;width:${(CBOARD[2]-CBOARD[0])/RW*100}%;height:${(CBOARD[3]-CBOARD[1])/RH*100}%">
         ${n?`<span class="cnote"><b><img class="mic" style="width:1.4em;height:1.4em" src="assets/icon_notice.webp?v=622" alt="">島主公告</b>${esc(n.t)}</span>`:'<span class="cnote empty">目前沒有公告</span>'}</button></div></div>
@@ -6481,7 +6481,7 @@ const PSC={
     open:()=>decoShop()}};
 function openShopScene(k){const c=PSC[k];if(!c)return;sfx&&sfx('tap');let v=$('#centerv');if(v)v.remove();
   v=document.createElement('div');v.id='centerv';v.className='centerv';
-  v.innerHTML=`<div class="chead"><button class="pill" id="cback">← 小島</button><div class="ctitle">${c.title}<small>${c.sub}</small></div><span class="cpad"></span></div>
+  v.innerHTML=`<div class="chead"><button class="pill" id="cback"><img class="mic" src="assets/icon_island.webp?v=622" alt="">小島</button><div class="ctitle">${c.title}<small>${c.sub}</small></div><span class="cpad"></span></div>
     <div class="cwrap"><div class="cstage" id="cstage"><img class="cbg" src="${c.bg}" alt=""></div></div>`;
   document.body.appendChild(v);const st=$('#cstage');
   const P={x:424,y:800,h:300},el=document.createElement('button');el._home=P;el.className='staff noic';const me=()=>npcList(c.pl)[0],s0=me();el.setAttribute('aria-label','店員 '+s0.name);if(s0.wk)el.dataset.wk=s0.wk;el.dataset.stand=s0.img;
@@ -6748,7 +6748,7 @@ let SHOPLAY_AT=0,shopEls=[];   // SHOPLAY_AT：島主剛存好的佈置，之後
 function shopLayList(){return (Array.isArray(DB.shopLay)&&DB.shopLay.length?DB.shopLay:SHOP_DEF).map(o=>Object.assign({},o))}
 const SHOP_SAY=['歡迎光臨毛二街！','今天有新貨喔～','用不到的玩具可以拿來賣','撿便宜要趁早！','這件超划算的啦','收購、賣出都是半價喔'],VEG_SAY=['新鮮蔬菜剛到喔！','要買種子跟肥料找我～','菜收來是半價的，記得喔','早上澆水，中午就長大！','今天的番茄超甜的！'];
 function openShop2(){const s=house(SHOP_ID);if(!s)return toast('毛二街還在裝潢中');if(home&&!home.fac)$('#back').click();sfx&&sfx('tap');facEnd();let v=$('#centerv');if(v)v.remove();v=document.createElement('div');v.id='centerv';v.className='centerv wide';
-  v.innerHTML=`<div class="chead"><button class="pill" id="cback">← 小島</button><div class="ctitle">毛二街<small>${esc(s.motto||'二手好物・撿便宜')}</small></div><span class="cpad"></span></div>
+  v.innerHTML=`<div class="chead"><button class="pill" id="cback"><img class="mic" src="assets/icon_island.webp?v=622" alt="">小島</button><div class="ctitle">毛二街<small>${esc(s.motto||'二手好物・撿便宜')}</small></div><span class="cpad"></span></div>
     <div class="cwrap"><div class="cstage" id="cstage"><img class="cbg" src="assets/shop2_bg.webp" alt=""></div></div>`;
   document.body.appendChild(v);cEls=[];
   const im=(u,t)=>`<img class="mic" src="${u}" alt="">${t}`;
@@ -7721,7 +7721,7 @@ function arcG(){const g=DB.game;if(!g.arc||typeof g.arc!=='object')g.arc={tok:0,
 const tokIcon='<img class="mic" src="assets/token.webp?v=3" alt="" style="width:1.3em;height:1.3em;vertical-align:-.3em">';
 // 娃娃機裡的公仔：上架系列的普通款
 
-function openArcade(){if(!needMe())return;sfx&&sfx('tap');{const a=arcG();if(a.tkt>0){const n=a.tkt;a.tkt=0;grant(0,n);save();updTix&&updTix();setTimeout(()=>toast(`🎟️ 票券取消了，你的 ${n} 張票券換成 🪙${n}`),500)}arcTokBack()}const v=sceneOpen('arcv','玩個毛','🎪 遊樂場','assets/arcade_room2.webp','← 小島');ARCED=null;renderArcade()}
+function openArcade(){if(!needMe())return;sfx&&sfx('tap');{const a=arcG();if(a.tkt>0){const n=a.tkt;a.tkt=0;grant(0,n);save();updTix&&updTix();setTimeout(()=>toast(`🎟️ 票券取消了，你的 ${n} 張票券換成 🪙${n}`),500)}arcTokBack()}const v=sceneOpen('arcv','玩個毛','🎪 遊樂場','assets/arcade_room2.webp','<img class="mic" src="assets/icon_island.webp?v=622" alt="">小島');ARCED=null;renderArcade()}
 // v8.15：玩個毛機台（島主可以「佈置」：拖曳移動、放大縮小，存 roompos arcm_<代號>＝[x,y,寬,0]，不用改後端）
 const ARCM=[['catch','arc_catch',424,876,148,'毛起來吃',()=>catchGame()],['pinball','arc_pinball',198,876,148,'彈珠台',()=>pinballGame()],['dance','arc_dance',650,876,158,'舞池尋寶',()=>danceOpen()],['tidy','tidy_machine',158,1196,156,'整貨王',()=>tmGame()],['mole','arc_mole',424,1199,166,'打地鼠',()=>moleGame()],['pusher','arc_pusher',690,1196,138,'推金幣',()=>pusherGame()]];
 let ARCED=null;
@@ -10743,7 +10743,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v9.02';
+const APP_VER='v9.03';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -10766,7 +10766,7 @@ sx=t.clientX;sy=t.clientY;st=Date.now();on=true},{passive:true,capture:true});
     if($('#centerv')){if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900){const b=$('#cback');if(b)b.click()}return}
     if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900&&home&&$('#home')&&!$('#home').classList.contains('edit')){const b=$('#back');if(b)b.click()}},{passive:true,capture:true})})();
 </script>
-<script src="mansion.js?v=902">
+<script src="mansion.js?v=903">
 </script>
 </body>
 </html>

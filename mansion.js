@@ -238,6 +238,7 @@ function css(){if($m('#mhcss'))return;const s=document.createElement('style');s.
 #mhv .mpoop{position:absolute;transform:translate(-50%,-100%);border:0;background:none;padding:6px}#mhv .mpoop img{width:100%;display:block}
 #mhv .stub{position:absolute;pointer-events:none;border-radius:6px 6px 4px 4px;background:linear-gradient(90deg,#dcc3a0,#f7ead6 30%,#f3e2c8 70%,#cfb38c);box-shadow:4px 0 8px rgba(90,50,20,.18),-4px 0 8px rgba(90,50,20,.12)}
 #mhv .stub::after{content:'';position:absolute;left:0;right:0;bottom:0;height:14px;background:linear-gradient(90deg,#efdcc2,#fbefdf 35%,#f6e6cf);border-top:3px solid rgba(120,80,40,.28);border-radius:0 0 4px 4px}
+#mhv:not(.edit) #mhPad [data-d=u],#mhv:not(.edit) #mhPad [data-d=d]{display:none}
 #mhv .landlb{position:absolute;z-index:9;cursor:pointer;transform:translateX(-50%);background:#fff;border-radius:14px;padding:3px 12px;font-size:22px;color:#8a5a3a;white-space:nowrap}
 #mhv .plot{position:absolute;transform:translate(-50%,-100%);cursor:pointer;border:0;background:none;padding:0}#mhv .plot>img{width:100%;display:block}#mhv .plot .cr{position:absolute;left:50%;bottom:58%;transform:translateX(-50%);width:56%}#mhv .plot.dry>img:first-child{filter:saturate(.8) brightness(1.04)}#mhv .plot.wet>img:first-child{filter:brightness(.93) saturate(1.1)}#mhv .plot.lock{opacity:.55}
 #mhv .plab{position:absolute;left:50%;bottom:2%;transform:translate(-50%,0);background:rgba(255,250,238,.95);border:2px solid #b98d62;border-radius:14px;padding:1px 9px;font-size:calc(10px / var(--k,.5));color:#5a3e2b;white-space:nowrap;line-height:1.25;text-align:center}#mhv .plab small{display:block;font-size:.8em;color:#8a7a60}
@@ -417,8 +418,8 @@ async function paint(fi,preview){const F=preview||M.F[fi],cv=F.cv,g=cv.getContex
   deco(fi)}
 function deco(fi){const F=M.F[fi];F.bedBounds=null;F.div.querySelectorAll('.stub,.landlb,.plot,.mjar').forEach(e=>e.remove());F.stubX=[];
   F.r.forEach((r,i)=>{const x=(i+1)*RW;if(i<F.r.length-1&&(r.wl||F.r[i+1].u==='farm')){const d=document.createElement('div');d.className='stub';Object.assign(d.style,{left:x-9+'px',top:'0px',width:'18px',height:FY+26+'px',zIndex:FY+26});F.div.appendChild(d);F.stubX.push(x)}});
-  if(fi>0){const L=F.it.find(t=>t.ld);if(L){const lb=document.createElement('div');lb.className='landlb dn';const hh=itemW(L)/ar(L.k);Object.assign(lb.style,{left:L.x+'px',top:L.y-hh-44+'px',zIndex:L.y+5});lb.textContent='下樓';lb.onclick=()=>{if(!M.edit)go(fi-1,stCell(fi-1))};F.div.appendChild(lb);F.landing={x:L.x-15,y:L.y-10}}}else F.landing=null;
-  {const su=fi<M.F.length-1&&stairOf(fi);if(su){const lb=document.createElement('div');lb.className='landlb up';const hh=itemW(su)/ar(su.k);Object.assign(lb.style,{left:su.x+'px',top:su.y-hh-44+'px',zIndex:su.y+5});lb.textContent='上樓';lb.onclick=()=>{if(!M.edit)go(fi+1,ldCell(fi+1))};F.div.appendChild(lb)}}
+  if(fi>0){const L=F.it.find(t=>t.ld);if(L){const lb=document.createElement('div');lb.className='landlb dn';const hh=itemW(L)/ar(L.k);Object.assign(lb.style,{left:L.x+'px',top:L.y-hh-44+'px',zIndex:L.y+5});lb.textContent='下樓';lb.style.pointerEvents='none';F.div.appendChild(lb);F.landing={x:L.x-15,y:L.y-10}}}else F.landing=null;
+  {const su=fi<M.F.length-1&&stairOf(fi);if(su){const lb=document.createElement('div');lb.className='landlb up';const hh=itemW(su)/ar(su.k);Object.assign(lb.style,{left:su.x+'px',top:su.y-hh-44+'px',zIndex:su.y+5});lb.textContent='上樓';lb.style.pointerEvents='none';F.div.appendChild(lb)}}
   if(fi===farmFl())plots();jars(fi);if(fi===M.cur)top()}
 function fixLanding(fi){if(fi<1||!M.F[fi])return;const F=M.F[fi],st=stairOf(fi-1),k2=st?st.k.replace(/1$/,'2'):'st_cream2';let L=F.it.find(t=>t.ld);if(!L){L={i:nid(),k:k2,fl:fi,x:230,y:FY+70,ld:1};F.it.push(L)}L.k=k2}
 // v5.19 三層樓：上一層「樓梯口那格」對齊下一層「樓梯那格」，每層長度可以不一樣（錯開）；oxs()＝每層第 0 格在一樓第幾格的位置（從樓梯、樓梯口算出來，不用另外存）
@@ -602,7 +603,36 @@ function payAsk(then){const L=tried(),g=DB.game,G={};L.forEach(t=>{const r=G[t.k
   $m('#mhPB').onclick=function(){if(this.disabled)return;this.disabled=true;const L2=tried(),n2=L2.reduce((s,t)=>s+t.np,0);if((g.coins||0)<n2)return toast('金幣不夠');g.coins-=n2;save();sfx&&sfx('coin');typeof updTix==='function'&&updTix();
     L2.forEach(t=>{if(isStair(t.k)){(M.own.st=M.own.st||[]).includes(t.k)||M.own.st.push(t.k)}else if(t.pk)bagAddM(t.pk,1);delete t.pk;delete t.np;drawItem(t)});M.np=0;uReset();closeModal();pay();saveSoon(100);toast(`買好了！花了 🪙${n2}`);if(then)then()}}
 // ---------- 佈置：拖、疊 ----------
-function itemDown(e,t){if(!M.edit||!famM()){tapItem(t,e);return}
+// 只接受樓梯圖內的輕點。捲動、雙指縮放、透明邊緣都不換層。
+function stairPixel(t,e){
+  const im=t.el?.querySelector('img');
+  if(!im?.naturalWidth)return false;
+  const b=im.getBoundingClientRect(),u=(e.clientX-b.left)/b.width,v=(e.clientY-b.top)/b.height;
+  if(!(u>=0&&u<1&&v>=0&&v<1))return false;
+  const c=document.createElement('canvas');c.width=c.height=1;
+  const ctx=c.getContext('2d');
+  ctx.drawImage(im,Math.min(im.naturalWidth-1,Math.floor((t.fp?1-u:u)*im.naturalWidth)),Math.floor(v*im.naturalHeight),1,1,0,0,1,1);
+  return ctx.getImageData(0,0,1,1).data[3]>60
+}
+function stairTap(e,t){
+  if(e.isPrimary===false||e.button!==0||!stairPixel(t,e))return;
+  const scene=M,view=$m('#mhview'),x=view.scrollLeft,y=view.scrollTop,start=performance.now();
+  const done=u=>{
+    document.removeEventListener('pointermove',track,true);
+    for(const type of ['pointerup','pointercancel','pointerdown'])document.removeEventListener(type,done,true);
+    clearTimeout(timer);
+    if(u?.type!=='pointerup'||u.pointerId!==e.pointerId||scene!==M||M.edit||M.cur!==t.fl||!t.el.isConnected)return;
+    if(performance.now()-start>450||Math.hypot(u.clientX-e.clientX,u.clientY-e.clientY)>8||
+       Math.abs(view.scrollLeft-x)>3||Math.abs(view.scrollTop-y)>3||!stairPixel(t,u))return;
+    const fi=t.fl+(t.ld?-1:1);
+    if(M.F[fi])go(fi,t.ld?stCell(fi):ldCell(fi))
+  };
+  const track=u=>{if(u.pointerId===e.pointerId&&Math.hypot(u.clientX-e.clientX,u.clientY-e.clientY)>8)done()};
+  const timer=setTimeout(()=>done(),480);
+  document.addEventListener('pointermove',track,true);
+  for(const type of ['pointerup','pointercancel','pointerdown'])document.addEventListener(type,done,true)
+}
+function itemDown(e,t){if(!M.edit||!famM()){if(t.ld||isStair(t.k))return stairTap(e,t);tapItem(t,e);return}
   if(flatOf(t.k)){const o=nearItem(t,e.clientX,e.clientY);if(o)return itemDown(e,o);if(M.sel!==t){e.preventDefault();e.stopPropagation();select(t);toast('選到地毯了；要移動地毯就再按住拖');return}}
   const u0=usnap();e.preventDefault();e.stopPropagation();select(t);const F=M.F[t.fl],sx=e.clientX,sy=e.clientY,ox=t.x,oy=t.y,mt=mountOf(t.k),wasOn=t.o;let raf=0,lx=sx,ly=sy,moved=false;
   const apply=()=>{raf=0;const dx=(lx-sx)/M.scale,dy=(ly-sy)/M.scale;if(!moved&&Math.hypot(dx,dy)<4)return;if(!moved){moved=true;t.o=null;t.tr=null}
@@ -645,7 +675,7 @@ function removeItem(s){if(s.np){unTry(s);toast('拿掉了');select(null);deco(s.
 function tapItem(t,ev){if(M.edit)return;const fam=isFamily(M.hid);
   if(isBowl(t.k)){if(!needMe())return;const m=[];if(isFood(t.k)&&!t.fd){t.fd=1;m.push('倒好飼料')}if(isWat(t.k)&&!t.wt){t.wt=1;m.push('加好水')}drawItem(t);const pl=window.toyPlay&&toyPlay(t.el,t.k,1/M.scale);toast(m.length?m.join('、')+'了':pl?(isFood(t.k)?'喀啦喀啦～飼料滿滿的':'嘩啦～水滿滿的'):'碗還是滿的');if(m.length){sfx&&sfx('tap');if(fam)saveSoon();else earn&&earn('feed')}return}
   if(isCam(t.k))return toast('寵物監視器錄影中，小偷來了會當場被抓');
-  if(t.ld)return go(0);if(isStair(t.k))return go(1);if(isXt(t.k)){const h=houseRaw(M.hid);if(isFamily(M.hid)&&xtPot(t.el&&(t.el.querySelector('img')||t.el),ev))return xtMenu2();if(h&&h.xt)return xtView(h);return}
+  if(t.ld||isStair(t.k))return;if(isXt(t.k)){const h=houseRaw(M.hid);if(isFamily(M.hid)&&xtPot(t.el&&(t.el.querySelector('img')||t.el),ev))return xtMenu2();if(h&&h.xt)return xtView(h);return}
   if(isCab(t.k))return cabView(t);
   if(/^nb_/.test(t.k))return noteBook();
   if((isPh(t.k)||isWfr(t.k))&&t.ph)return phView(t);
@@ -1268,7 +1298,7 @@ function dragBind(p){let T=null,S=null;const el=p.el,can=()=>M&&!M.edit&&!p.slee
 function dragGo(p,cx,cy){if(!M||M.drag)return;tpEnd(p);document.querySelectorAll('.mpmenu').forEach(m=>m.remove());M.drag=p;p.drag=1;p.path=[];p.then=null;p.after=null;p.jp=null;p.perch=null;p.tree=null;p.spd=0;p.ask=0;p.st='do';p.wait=999;p.soc=0;
   p.scr=null;{const sb=p.el.querySelector('.b');if(sb)sb.classList.remove('scr')}p.el.classList.add('drag');emo(p,'wow');fz(p,'shy');say(p,pick(['哇～','要去哪裡？','飛起來了！']),1.4);try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}dragMove(cx,cy)}
 function dragMove(cx,cy){const p=M.drag,F=M.F[p.fl],L=loc(cx,cy),ph=p.el.offsetHeight||90;p.x=Math.max(40,Math.min(W(F)-40,L.x));p.dragY=Math.max(ph+10,Math.min(H-10,L.y+ph*.45))}
-function dropSpot(p,t,by){if(t.o||t.np||!okX(M.F[p.fl],t.x))return null;const w=itemW(t),h=hOf(t),R=treeOf(t.k);
+function dropSpot(p,t,by){if(pillow(t.k)||t.o||t.np||!okX(M.F[p.fl],t.x))return null;const w=itemW(t),h=hOf(t),R=treeOf(t.k);
   if(R){let best=null;R.forEach(([xf,yf])=>{const y=t.y-h*yf,x=t.x+(xf-.5)*w*(t.fp?-1:1);if(!best||Math.abs(y-by)<Math.abs(best.y-by))best={x,y}});return best&&Math.abs(best.y-by)<h*.35?{...best,tree:1}:null}
   let y=null;if(PERCH[t.k]!=null)y=t.y-h*PERCH[t.k];else if(isPbed(t.k))y=bedY(t)+6;else if(isBedK(t.k))y=t.y-h*(BDL[t.k]||.52);else if(isSeatK(t.k))y=t.y-h*seatH(t.k);else if(isWsh(t.k))y=shelfTop(t)+4;else if(SURF[t.k]!=null&&SURF[t.k]<=.6)y=topOf(t)+Math.min(14,h*.05);
   return y==null?null:{x:Math.max(t.x-w*.3,Math.min(t.x+w*.3,p.x)),y}}
@@ -1287,9 +1317,15 @@ function bathGo2(p,q){if(typeof needMe==='function'&&!needMe())return;if(p.bathi
   goTo(p,t.x,FLY(t.y+8),()=>{p.el.style.visibility='hidden';bathFoam(t.el,1);bathCall(q);p.st='do';p.wait=3.8;p.after=()=>{bathFoam(t.el,0);p.el.style.visibility='';p.bathing=0;p.y=FLY(t.y+30);say(p,'香香的～',2);fx(p.fl,'✨',p.x,p.y-120);petLook2(p)}})}
 const FLY=y=>Math.max(Y0,Math.min(Y1,y));   // v8.03：地板範圍。掛在牆上的東西（冷氣、壁燈…）y 在牆上，毛孩要停在它下面的地板，不能走到牆上
 // v8.46：毛孩不要停在床、沙發、櫃子這些大家具「後面」（會被整個蓋住，看起來像鑽到床底下，島主 12/17 截圖）：目的地在家具後面就改停到家具前面，路上經過也從前面繞
-// Cache only the bed footprints, not per-frame furniture scans.
+// 只改毛孩的地面路徑，家具仍可自由擺放。沿用床的前緣繞行與圖層保護。
+function blocksWalk(t){
+  const k=t.k,it=ITEMS[k]||{};
+  if(t.o||t.np||t.ld||flatOf(k)||mountOf(k)||isStair(k)||pillow(k))return false;
+  return isBedK(k)||isPbed(k)||isSeatK(k)||isCab(k)||it.cat==='sofa'||it.cat==='store'||
+    /沙發|櫃|衣櫥|書架|置物架|冰箱|電腦桌|餐桌/.test(it.name||D.NAME[k]||'')
+}
 function bedBounds(F){
-  if(!F.bedBounds)F.bedBounds=F.it.filter(t=>!t.o&&!t.np&&(isBedK(t.k)||isPbed(t.k))).map(t=>{
+  if(!F.bedBounds)F.bedBounds=F.it.filter(blocksWalk).map(t=>{
     const r=itemW(t)/2+38;
     return {t,left:t.x-r,right:t.x+r,front:FLY(t.y+22)};
   });
@@ -1340,7 +1376,8 @@ const BDL={bd_19:.5,bd_20:.5,bd_21:.5,bd_22:.5,bd_23:.5,bd_24:.5,bd_25:.5,bd_26:
 // 貓跳台的平台（[左右位置 0～1, 從底往上的高度 0～1]，照爬的順序）
 const TREES={ct_07:[[.6,.3],[.25,.6],[.7,.7],[.45,.95]],ct_08:[[.15,.55],[.45,.62],[.7,.78],[.25,.92]],ct_09:[[.25,.32],[.7,.62],[.2,.65],[.7,.82]],ct_10:[[.2,.55],[.65,.6],[.68,.82],[.35,.95]],ct_11:[[.15,.42],[.72,.62],[.7,.85],[.3,.97]],ct_01:[[.25,.52],[.75,.65],[.45,.92]],ct_02:[[.7,.6],[.2,.68],[.38,.9]],ct_03:[[.2,.5],[.75,.7],[.4,.9]],ct_04:[[.25,.55],[.75,.73],[.4,.88]],ct_05:[[.15,.55],[.3,.72],[.4,.93]],ct_06:[[.78,.55],[.2,.7],[.55,.9]],bf_05:[[.78,.5],[.18,.68],[.28,.92]],bp_05:[[.78,.4],[.8,.76],[.2,.62],[.3,.92]],cattree:[[.25,.58],[.6,.9]],t_cattower:[[.62,.5],[.2,.62],[.55,.92]],n_cattree:[[.72,.7],[.35,.93]],z4_20:[[.24,.45],[.68,.74],[.36,.95]],z4_21:[[.8,.45],[.4,.92]],z4_23:[[.5,.22],[.73,.46]],z4_24:[[.82,.21],[.15,.47],[.5,.57]],z4_25:[[.7,.45],[.28,.68],[.56,.95]],z4_26:[[.83,.3],[.5,.5],[.84,.65]],xm_a34:[[.8,.42],[.2,.67],[.5,.97]]};
 const treeOf=k=>TREES[k]||(/貓跳台|貓爬架|貓樹|貓塔/.test((ITEMS[k]||{}).name||'')?[[.3,.5],[.55,.9]]:null);
-const isPbed=k=>(ITEMS[k]||{}).cat==='pbed',PBY={pbd_01:.4,pbd_02:.4,pbd_03:.35,pbd_04:.18,pbd_05:.35,pbd_06:.35,pbd_07:.3,pbd_08:.2,pbd_09:.35},bedY=t=>t.y-hOf(t)*(PBY[t.k]!=null?PBY[t.k]:.25);
+const pillow=k=>k==='n_catpillow'||/抱枕/.test(ITEMS[k]?.name||D.NAME[k]||'');
+const isPbed=k=>!pillow(k)&&(ITEMS[k]||{}).cat==='pbed',PBY={pbd_01:.4,pbd_02:.4,pbd_03:.35,pbd_04:.18,pbd_05:.35,pbd_06:.35,pbd_07:.3,pbd_08:.2,pbd_09:.35},bedY=t=>t.y-hOf(t)*(PBY[t.k]!=null?PBY[t.k]:.25);
 // v4.52：有洞的睡窩、帳篷、狗屋：毛孩鑽進去睡，只露出被子一角＋Zz（[洞口地板中心 左右 0～1, 從底往上 0～1, 被子寬／床寬]）
 // v7.64：貓跳台的洞也能睡：TCAVE[款]＝每個洞 [左右, 洞的地板（從底往上）, 被子寬]；地板高於 .25 的只有貓、鳥進得去
 const TCAVE={z4_24:[[.48,.57,.154],[.48,.14,.193]],ct_07:[[.28,.31,.138]],ct_08:[[.48,.47,.11]],ct_09:[[.72,.4,.11]],ct_10:[[.58,.37,.11],[.6,.08,.11]],ct_11:[[.635,.445,.138],[.47,.1,.125]],ct_01:[[.7,.49,.121]],ct_02:[[.33,.14,.138]],ct_03:[[.33,.39,.121]],ct_05:[[.7,.115,.138]],ct_06:[[.3,.15,.138]],bf_05:[[.35,.12,.121]],bp_05:[[.27,.1,.121]],cattree:[[.5,.12,.11]],t_cattower:[[.58,.15,.138]],n_cattree:[[.6,.29,.154]],z4_20:[[.68,.15,.138]],z4_21:[[.46,.405,.138],[.435,.135,.138]],z4_26:[[.45,.62,.121],[.5,.21,.138]],xm_a34:[[.47,.2,.1]]};
@@ -1348,8 +1385,8 @@ function tcHole(p,t){const L=TCAVE[t.k];if(!L)return null;const q=pet(p.id),hi=q
 const CAVE={t_cattent:[.4,.17,.35],t_fishbed:[.31,.22,.32],t_teepee:[.5,.14,.34],n_cavebed:[.5,.24,.37],teepee:[.5,.14,.34],p_bearbed:[.5,.2,.37],g_dhouse:[.46,.08,.23],r_catbed:[.48,.25,.42],z4_10:[.5,.17,.36],z4_12:[.5,.2,.40],z4_13:[.5,.27,.38],z4_15:[.5,.25,.40],z4_16:[.5,.22,.42],pbd_04:[.5,.18,.37],pbd_08:[.5,.2,.40],ba_17:[.5,.22,.42],ba_18:[.57,.115,.24]};
 function caveOn(p,t,cv){const c=cv||CAVE[t.k],bk=p.el.querySelector('img.bk');if(!c||!bk)return;const w=itemW(t)*c[2]*(TCAVE[t.k]?1.8:1.55);p.hb='';bk.classList.remove('hb');if(bk.dataset.o){bk.src=bk.dataset.o;delete bk.dataset.o}Object.assign(bk.style,{width:w+'px',left:`calc(50% - ${w/2}px)`,height:'',bottom:'',top:'',scale:'',rotate:''});p.el.classList.add('cv')}
 function caveOff(p){p.el.classList.remove('cv');const bk=p.el.querySelector('img.bk');if(bk){bk.style.width='';bk.style.left=''}}
-const isBedK=k=>{if(/^(bd_|bf_0[34]|bp_0[34])/.test(k)&&PERCH[k]!=null)return true;if(isPbed(k)||treeOf(k))return false;const it=ITEMS[k]||{},n=it.name||'';return (it.cat==='bed'||/床/.test(n))&&!/床頭|床邊|櫃|吊床|燈$/.test(n)},   // v7.65：名字有「床」的（一般商店、套組的床）毛孩也會去睡
-  isSeatK=k=>{if(isPbed(k)||isBedK(k)||treeOf(k))return false;const n=(ITEMS[k]||{}).name||'';return /沙發|椅|懶骨頭|坐墊|坐墩|抱枕/.test(n)&&!/桌椅|鞦韆|鞋櫃/.test(n)},seatH=k=>PERCH[k]!=null?PERCH[k]:/坐墊|抱枕/.test((ITEMS[k]||{}).name||'')?.55:/椅子|單人椅/.test((ITEMS[k]||{}).name||'')?.45:.5;   // v4.64 毛孩也會睡沙發、椅子、懶骨頭、坐墊（蓋被被）
+const isBedK=k=>{if(pillow(k))return false;if(/^(bd_|bf_0[34]|bp_0[34])/.test(k)&&PERCH[k]!=null)return true;if(isPbed(k)||treeOf(k))return false;const it=ITEMS[k]||{},n=it.name||'';return (it.cat==='bed'||/床/.test(n))&&!/床頭|床邊|櫃|吊床|燈$/.test(n)},   // v7.65：名字有「床」的（一般商店、套組的床）毛孩也會去睡
+  isSeatK=k=>{if(pillow(k)||isPbed(k)||isBedK(k)||treeOf(k))return false;const n=(ITEMS[k]||{}).name||'';return /沙發|椅|懶骨頭|坐墊|坐墩|抱枕/.test(n)&&!/桌椅|鞦韆|鞋櫃/.test(n)},seatH=k=>PERCH[k]!=null?PERCH[k]:/坐墊|抱枕/.test((ITEMS[k]||{}).name||'')?.55:/椅子|單人椅/.test((ITEMS[k]||{}).name||'')?.45:.5;   // v4.64 毛孩也會睡沙發、椅子、懶骨頭、坐墊（蓋被被）
 function sleepThink(p,F){
   if(p.sleep){if(p.slp&&p.slp.pc){p.perch=p.slp.pc;p.st='do';p.wait=6;return true}if(p.slpTry||p.slp){p.wait=6;return true}
     const occ=t=>M.pets.filter(o=>o!==p&&o.slp&&o.slp.t===t),ok=t=>!t.o&&!t.np&&okX(F,t.x)&&(!occ(t).length||(duoOk(t)&&occ(t).length===1)),d=t=>Math.abs(t.x-p.x);
@@ -1376,7 +1413,7 @@ function scrThink(p,F){const q=pet(p.id),n=Date.now();if(!q||!/^(貓|cat)$/.test
   L.sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x));const t=Math.random()<.7?L[0]:L[Math.floor(Math.random()*L.length)];
   return scrGo(p,t)}
 // v8.45：點沙發、椅子、床、懶骨頭＝附近的毛孩跑過來跳上去坐一下（島主 12/17）
-function seatCall(t){const fi=t.fl;if(window.__dbg)console.log("seat",fi,!!M.F[fi],M.F[fi]&&okX(M.F[fi],t.x),petOn(t),npcHas(t),M.pets.map(p=>[p.fl,sFree(p),p.st,p.sleep,p.ask,p.soc]).join(";"));if(fi==null||!M.F[fi]||!okX(M.F[fi],t.x)||petOn(t)||npcHas(t))return;const h=hOf(t),py=PERCH[t.k]!=null?t.y-h*PERCH[t.k]:isBedK(t.k)?t.y-h*(BDL[t.k]||.52):isSeatK(t.k)?t.y-h*seatH(t.k):null;if(py==null)return;
+function seatCall(t){if(pillow(t.k))return;const fi=t.fl;if(window.__dbg)console.log("seat",fi,!!M.F[fi],M.F[fi]&&okX(M.F[fi],t.x),petOn(t),npcHas(t),M.pets.map(p=>[p.fl,sFree(p),p.st,p.sleep,p.ask,p.soc]).join(";"));if(fi==null||!M.F[fi]||!okX(M.F[fi],t.x)||petOn(t)||npcHas(t))return;const h=hOf(t),py=PERCH[t.k]!=null?t.y-h*PERCH[t.k]:isBedK(t.k)?t.y-h*(BDL[t.k]||.52):isSeatK(t.k)?t.y-h*seatH(t.k):null;if(py==null)return;
   const n=Date.now(),p=M.pets.filter(p=>p.fl===fi&&sFree(p)&&n-(p.toyT||0)>12000).sort((a,b)=>Math.abs(a.x-t.x)-Math.abs(b.x-t.x))[0];if(!p)return;
   p.toyT=n;p.soc=n+20000;p.after=null;fx(fi,'❗',p.x,p.y-140);emo(p,'wow');const dx=(Math.random()-.5)*itemW(t)*.35,X=t.x+dx,fy=FLY(t.y+18);p.spd=1.5;
   goTo(p,X,fy,()=>{p.spd=0;if(petOn(t)||npcHas(t))return;jump(p,X,py,.55,()=>{p.st='do';p.perch={y:py,t,x:X};p.wait=5+Math.random()*5;emo(p,'joy',0,1);say(p,pick(['好軟～','我來坐坐！','這是我的位子','嘿咻！','一起坐嘛']),2.4);const q=pet(p.id);if(q&&typeof plAdd==='function')plAdd(q,1);p.after=()=>{p.perch=null;jump(p,X+(Math.random()<.5?-1:1)*50,fy,.5,null,py)}})})}
@@ -1400,7 +1437,7 @@ function think(p){const F=M.F[p.fl];p.spd=0;if(sleepThink(p,F))return;moodTick(p
     if(trees.length&&Math.random()<.5)return treeGo(p,trees[Math.floor(Math.random()*trees.length)])}
   if(liveAct(p,F))return;
   // 跳上沙發、床、桌子、櫃子、牆上的層板（活潑一點）
-  const spot=t=>{if(PERCH[t.k])return t.y-hOf(t)*PERCH[t.k];if(isWsh(t.k))return shelfTop(t)+4;if(SURF[t.k]!=null&&SURF[t.k]<=.6)return topOf(t)+Math.min(14,hOf(t)*.05);return null};
+  const spot=t=>{if(pillow(t.k))return null;if(PERCH[t.k])return t.y-hOf(t)*PERCH[t.k];if(isWsh(t.k))return shelfTop(t)+4;if(SURF[t.k]!=null&&SURF[t.k]<=.6)return topOf(t)+Math.min(14,hOf(t)*.05);return null};
   const qq=pet(p.id),hi=qq&&/^(貓|cat|鳥|bird)$/.test(qq.species);   // v5.15：貓跳台、牆上層板只有貓（鳥會飛也可以）上得去，狗兔倉鼠只跳沙發床這些矮的
   const per=F.it.filter(t=>!t.o&&!t.np&&okX(F,t.x)&&spot(t)!=null&&(hi||!(treeOf(t.k)||isWsh(t.k)))&&!npcHas(t)&&!(treeOf(t.k)&&M.pets.some(o=>o!==p&&(o.tree===t||(o.perch&&o.perch.t===t))))&&!F.it.some(q=>q.o===t&&!PERCH[t.k]&&Math.abs(q.x-t.x)<itemW(t)*.3));
   if(per.length&&Math.random()<.45){const t=per[Math.floor(Math.random()*per.length)],w=isWsh(t.k)?szOf(t.k)*(t.s||1):itemW(t),dx=(Math.random()-.5)*w*(PERCH[t.k]?.4:.5),fx=t.x+dx,fy=isWsh(t.k)||mountOf(t.k)?Y0+25:FLY(t.y+18);
@@ -1437,7 +1474,7 @@ const npcXin=sp=>sp.a*RW+90+Math.random()*Math.max(1,(sp.b-sp.a+1)*RW-180),npcOk
 function npcGo(n,x,y,then){n.st='walk';n.tx=x;n.ty=Math.max(Y0,Math.min(Y1,y));n.then=then||null}
 function npcThink(n){const pick=a=>a[Math.floor(Math.random()*a.length)],r=Math.random();if(M.cur!=null&&M.F[M.cur]&&n.fl!==M.cur){npcFloor(n,M.cur);n.x=npcX(M.F[n.fl],n.fl);n.y=Y0+80}const F=M.F[n.fl];
   n.on=null;n.tgt=null;n.el.classList.remove('zz');
-  const beds=[],seats=[];[F].forEach((G)=>{const fi=n.fl;G.it.forEach(t=>{if(t.o||t.np||!npcOk(G,fi,t.x))return;if(petOn(t))return;if(BDL[t.k])beds.push([fi,t]);else if(PERCH[t.k]&&!BDL[t.k]&&!isPbed(t.k)&&!treeOf(t.k))seats.push([fi,t])})});
+  const beds=[],seats=[];[F].forEach((G)=>{const fi=n.fl;G.it.forEach(t=>{if(t.o||t.np||!npcOk(G,fi,t.x))return;if(petOn(t))return;if(pillow(t.k))return;if(BDL[t.k])beds.push([fi,t]);else if(PERCH[t.k]&&!BDL[t.k]&&!isPbed(t.k)&&!treeOf(t.k))seats.push([fi,t])})});
   if(r<.2&&beds.length){const [fi,t]=pick(beds);npcFloor(n,fi);n.tgt=t;return npcGo(n,t.x+itemW(t)*.45,FLY(t.y+16),()=>{n.tgt=null;if(petOn(t))return;n.st='sleep';n.on=t;n.slv=Math.random()<.5?'bed1':'bed2';n.wait=14+Math.random()*10;n.el.classList.add('zz')})}
   if(r<.45&&seats.length){const [fi,t]=pick(seats);npcFloor(n,fi);n.tgt=t;return npcGo(n,t.x+(n.x<t.x?-1:1)*itemW(t)*.3,FLY(t.y+16),()=>{n.tgt=null;if(petOn(t))return;n.st='sit';n.on=t;n.sx=(Math.random()-.5)*.3;n.wait=7+Math.random()*7;if(Math.random()<.5)npcSay(n,'f_happy',pick(['坐一下～','好舒服','休息一下']),2)})}
   const ps=M.pets.filter(p=>p.fl===n.fl&&npcOk(F,n.fl,p.x)&&!p.sleep&&!p.perch&&!p.jp&&!p.onSt&&!p.tree&&p.st!=='do');
@@ -1448,7 +1485,7 @@ function npcThink(n){const pick=a=>a[Math.floor(Math.random()*a.length)],r=Math.
 const petOn=t=>M.pets.some(p=>(p.slp&&p.slp.t===t)||(p.perch&&p.perch.t===t)||p.tree===t),npcHas=t=>(!!M.npc&&(M.npc.on===t||M.npc.tgt===t))||gSeatUsed(t);
 // v7.63：居民（民宿客人、來晃的島民）也會去坐沙發椅子：同一個空間裡空著的座位（毛孩、別的居民沒佔），坐 18～48 秒再起來
 const SITR={};function gSeatUsed(t,me){return (M.guests||[]).some(q=>q!==me&&(q.on===t||q.tgt===t))}
-function gSeat(q){const F=M.F[q.fl],a=q.sp.a*RW,b=(q.sp.b+1)*RW;const L=F.it.filter(t=>!t.o&&!t.np&&PERCH[t.k]&&!BDL[t.k]&&!isPbed(t.k)&&!treeOf(t.k)&&t.x>a&&t.x<b&&!petOn(t)&&!npcHas(t));return L[Math.floor(Math.random()*L.length)]||null}
+function gSeat(q){const F=M.F[q.fl],a=q.sp.a*RW,b=(q.sp.b+1)*RW;const L=F.it.filter(t=>!t.o&&!t.np&&!pillow(t.k)&&PERCH[t.k]&&!BDL[t.k]&&!isPbed(t.k)&&!treeOf(t.k)&&t.x>a&&t.x<b&&!petOn(t)&&!npcHas(t));return L[Math.floor(Math.random()*L.length)]||null}
 function npcTick(Dd){const n=M.npc;if(!n)return;
   if(n.st==='walk'){const dx=n.tx-n.x,dy=n.ty-n.y,d=Math.hypot(dx,dy),sp=95*Dd;if(Math.abs(dx)>1)n.dir=dx>0?1:-1;if(d<=sp){n.x=n.tx;n.y=n.ty;n.st='idle';n.wait=1.5+Math.random()*2.5;if(n.then){const f=n.then;n.then=null;f()}}else{n.x+=dx/d*sp;n.y+=dy/d*sp}n.ft+=Dd}
   else{n.wait-=Dd;if(n.wait<=0){if(n.st==='sleep')npcSay(n,'f_happy','睡飽了～',1.8);n.st='idle';npcThink(n)}}
@@ -1512,7 +1549,7 @@ function f3Ask(k){if(!M||M.F.length>=3)return;if(!isFamily(M.hid))return;const g
   $m('#mhF3').onclick=()=>{if((g.coins||0)<n||!M||M.F.length>=3)return;g.coins-=n;save();sfx&&sfx('coin');typeof updTix==='function'&&updTix();closeModal();if(!(M.own.st||[]).includes(k))(M.own.st=M.own.st||[]).push(k);build3(k)}}
 function build3(k){if(!M||M.F.length>=3)return;if(M.edit){M.es=null;uReset();M.edit=false;$m('#mhv').classList.remove('edit');select(null);bar();pay()}
   const F1=M.F[1],s1=stairOf(0),st=f3Stair(F1,k,s1?s1.y:602);F1.it.push(st);drawItem(st);M.F.push({r:[NEWC()],it:[]});ownUsed();mkFloor(2);deco(1);deco(2);fit(1);menu();flBtn();saveSoon(100);go(1,cellX(F1,st));
-  toast('三樓蓋好了！按「上樓」或上下鍵上去看看，之後可以按「擴建」往右加格子');setTimeout(()=>{if(M&&M.F[2])go(2,0)},2200)}
+  toast('三樓蓋好了！輕點樓梯上去看看，之後可以按「擴建」往右加格子');setTimeout(()=>{if(M&&M.F[2])go(2,0)},2200)}
 // 島民中心：🪙7000 加蓋三樓（送預設樓梯）；豪宅沒開著的時候直接改資料存檔
 async function add3(hid){const h=houseRaw(hid),g=DB.game;if(!on(h)||!isFamily(hid))return;const src=PEND[hid]||h;if((src.mh.r||[]).length>=3||(M&&M.hid===hid&&M.F.length>=3))return toast('你家已經有三樓了');
   if((g.coins||0)<MH_F3C)return toast(`金幣不夠，加蓋三樓要 🪙${MH_F3C}`);
@@ -1739,14 +1776,22 @@ function sampleRoom(){
     #sampleRoom nav button{flex:1;padding:2px;font-size:clamp(11px,3.25vw,14px)}
     #sampleRoom .strip{display:flex;overflow-x:auto;gap:6px;padding:6px 1px;touch-action:pan-x;scrollbar-width:none}
     #sampleRoom .strip button{flex:none;width:68px;font-size:11px;padding:3px;border-radius:12px}
-    #sampleRoom .strip span{display:block;height:clamp(32px,5dvh,56px);border-radius:9px}
+    #sampleRoom .strip button{display:grid;grid-template-rows:clamp(34px,5dvh,52px) 20px;gap:2px;align-items:stretch;box-sizing:border-box;overflow:hidden}
+    #sampleRoom .swatch{display:grid;place-items:center;border-radius:8px;overflow:hidden}
+    #sampleRoom .amount,#sampleRoom .buy{display:flex;align-items:center;justify-content:center;gap:3px;line-height:1;font-variant-numeric:tabular-nums}
+    #sampleRoom .amount{font-size:12px;font-weight:700}
+    #sampleRoom .coinIcon{width:14px;height:14px;object-fit:contain;flex:none}
+    #sampleRoom .sizes:not(:empty){display:flex;align-items:center;justify-content:center;gap:4px;margin-top:6px;font-size:12px}
+    #sampleRoom .sizes button{min-height:26px;font-size:12px;padding:2px 8px}
+    #sampleRoom .sizes b{margin-right:5px}
+    #sampleRoom .strip{position:relative}
     #sampleRoom button[aria-pressed=true]{background:#ffd397;border-color:#d6863b;box-shadow:inset 0 0 0 1px #d6863b}
     #sampleRoom .buy{background:#ffcc78;flex:1;font-weight:bold}
     #sampleRoom button:disabled{opacity:.65}
     #sampleRoom output{position:absolute;bottom:10px;background:#fff7e8;border-radius:14px;font-size:13px;padding:5px}
     #sampleRoom output:empty{display:none}
   </style><div class="view"><canvas width="576" height="1024"></canvas><button class="exit">‹ 回店</button><button class="fold">收起</button><output></output></div>
-  <div class="tray"><nav></nav><div class="strip"></div><div class="pay"><button class="reset">重設</button><button class="buy"></button></div></div>`;
+  <div class="tray"><nav></nav><div class="sizes"></div><div class="strip"></div><div class="pay"><button class="reset">重設</button><button class="buy"></button></div></div>`;
   wrap.appendChild(box);
   const q=s=>box.querySelector(s),cv=q('canvas'),strip=q('.strip'),buy=q('.buy'),status=q('output');
   const tabs={c:'天花板',w:'壁紙',wb:'護牆板',f:'地板',door:'門',win:'窗戶'};
@@ -1768,24 +1813,30 @@ function sampleRoom(){
     return Object.entries(pick).map(([d,k])=>({d,k,p:cost(d,k)})).filter(x=>x.p>0)
   }
   const total=L=>L.reduce((s,x)=>s+x.p,0);
+  const coinIcon='<img class="coinIcon" src="assets/icon_coin.webp?v=622" alt="金幣">';
+  const scales={};
   function priceBar(){
     const n=total(bill());
     buy.disabled=loading||paying||!n;
-    buy.textContent=paying?'結帳中…':n?'購買整組 🪙 '+n:'已擁有這組搭配'
+    buy.innerHTML=paying?'結帳中…':n?'購買整組 '+coinIcon+n:'已擁有這組搭配'
   }
   function menu(keep=false){
     const x=keep?strip.scrollLeft:0;
     q('nav').innerHTML=Object.entries(tabs).map(([d,n])=>`<button data-tab="${d}" aria-pressed="${d===tab}">${n}</button>`).join('');
+    const sizeKey=SZK[tab]||tab;
+    const fixedCeiling=tab==='c'&&/^c_(gl|sg)_/.test(pick.c);
+    q('.sizes').innerHTML=!pick[tab]||fixedCeiling?'':'<b>'+(tab==='wb'?'高度':movable(tab)?'尺寸':'花紋大小')+'</b>'+FSZL.map(([v,n])=>
+      '<button data-scale="'+v+'" aria-pressed="'+(fsV(scales[sizeKey])===v)+'">'+(tab==='wb'?({小:'矮',中小:'矮一點',大:'高'}[n]||n):n)+'</button>').join('');
     strip.innerHTML=options[tab].map((k,i)=>{
       const p=cost(tab,k),bg=!k?'':movable(tab)?'background:url('+img(k)+') center/contain no-repeat':sThumb(tab,k);
-      return `<button data-key="${k}" aria-label="${tabs[tab]} ${i+1}" aria-pressed="${pick[tab]===k}"><span style="${bg}">${k?'':'不放'}</span>${!k?'移除':p?'🪙 '+p:'已擁有'}</button>`
+      return `<button data-key="${k}" aria-label="${tabs[tab]} ${i+1}" aria-pressed="${pick[tab]===k}"><span class="swatch" style="${bg}">${k?'':'不放'}</span><span class="amount">${!k?'移除':p?coinIcon+p:'已擁有'}</span></button>`
     }).join('');
     strip.scrollLeft=x;
     if(!keep){const sel=strip.querySelector('[aria-pressed=true]');if(sel)strip.scrollLeft=sel.offsetLeft-strip.firstChild.offsetLeft-65}
     priceBar()
   }
   async function render(){
-    const token=++version,z={...pick},F={r:[{...z,u:'room'}],cv:document.createElement('canvas')};
+    const token=++version,z={...pick},F={r:[{...z,...scales,u:'room',door:z.door,win:z.win}],cv:document.createElement('canvas')};
     loading=true;status.textContent='試搭中…';priceBar();
     try{
       const framed=/^wn_/.test(z.win);
@@ -1799,7 +1850,7 @@ function sampleRoom(){
       for(const [d,im] of [['door',door],['win',win]]){
         if(!im)continue;
         const ratio=im.naturalWidth/im.naturalHeight;
-        const w=Math.min(szOf(z[d]),d==='door'?240:255,ratio*(d==='door'?420:268)),h=w/ratio;
+        const w=Math.min(szOf(z[d]),(d==='door'?266:276)/1.2,ratio*(d==='door'?420:306)/1.2)*fsV(scales[d]),h=w/ratio;
         const cx=z.win&&z.door?(d==='door'?145:427):288;
         const x=cx-w/2,y=d==='door'?FY+5-h:CH+165-h/2;
         if(d==='win'&&sky&&mask){
@@ -1821,7 +1872,8 @@ function sampleRoom(){
   q('.fold').onclick=e=>{const tray=q('.tray');tray.hidden=!tray.hidden;e.target.textContent=tray.hidden?'試搭':'收起'};
   q('nav').onclick=e=>{if(e.target.dataset.tab){tab=e.target.dataset.tab;menu()}};
   strip.onclick=e=>{const b=e.target.closest('[data-key]');if(!b||paying)return;pick[tab]=b.dataset.key;update()};
-  q('.reset').onclick=()=>{if(!paying){pick={...defaults};update(false)}};
+  q('.sizes').onclick=e=>{if(!paying&&e.target.dataset.scale){scales[SZK[tab]||tab]=+e.target.dataset.scale;update()}};
+  q('.reset').onclick=()=>{if(!paying){for(const key in scales)delete scales[key];pick={...defaults};update(false)}};
   buy.onclick=()=>{
     const h=myHouse(),list=bill(),n=total(list);
     if(!on(h)||!isFamily(h.id))return toast('升級成豪宅後才能購買');
