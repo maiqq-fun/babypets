@@ -50,7 +50,7 @@ function npcCall(a,q){q=q||{};if(!DB.me)return;const s=NPS(),P=q.petId&&NPET[q.p
   if(a==='walkPet'||a==='walkHome'){const had=s.g.some(g=>g.petId===q.petId);s.g=s.g.filter(g=>g.petId!==q.petId&&+g.until>now);
     if(a==='walkPet'&&H){const g={hid:q.houseId,petId:q.petId,ownerId:DB.me.id,ownerNick:DB.me.nick,until:now+WALK_MIN*60000};s.g.push(g);save();if(ONLINE)apiRetry('walkHome',{playerId:DB.me.id,petId:q.petId}).catch(()=>{});return Object.assign({},g)}
     if(had)save()}}
-// v6.36：NPC 豪宅數量＝搬去外島的家數：每家放在它原本的房子（outFrom），被選走了就放第一個空房子
+// NPC 的家：島主改佈置、毛孩（後端 adminNpc）
 async function npcSaveDeco(slot,d){const r=await adminCall('adminNpc',{slot,d});DB.npc=r.npc||DB.npc;return r}
 async function npcSavePets(slot,p){const r=await adminCall('adminNpc',{slot,p});DB.npc=r.npc||DB.npc;return r}
 function npcAdmin(hid){const fh=house(hid),fp=isFacH(fh)&&Object.keys(NPC0).find(k=>facHid(k)===hid)||'',h=fp?{name:FACN[fp]}:houseRaw(hid);if(!h||!fp&&!h.npc)return;const slot=fp||h.npc.slot,c=npcCfg(slot);let L=npcPetL(slot).map(x=>x.slice());

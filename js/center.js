@@ -17,7 +17,7 @@ function openCenter(){sfx&&sfx('tap');try{if(DB.notice&&DB.notice.at)localStorag
 `;
   // v8.16：右側 旅客委託、旅客圖鑑（A）、毛孩圖鑑（B）、島民指南、島主信箱（C）、徵才（D）；擴建、監視器搬到毛宅裝潢
   document.body.appendChild(v);renderCenterStaff();
-  facUI(v,'center',[['kA','cquest','<img class="mic" src="assets/icon/tasks.webp?v=622" alt="">旅客委託',questBoard],['kA','cbook','<img class="mic" src="assets/npc/r16_f_happy.webp" alt="">旅客圖鑑',guestBook],['kB','cpbook','<img class="mic" src="assets/icon/paws.webp?v=622" alt="">毛孩圖鑑',petBook],['kC','chelp','<img class="mic" src="assets/icon/book.webp?v=622" alt="">島民指南',()=>introCards('help')],['kC','cmail',mic('mail',20)+'島主信箱',()=>mailAdminSheet()]]);
+  facUI(v,'center',[['kA','cquest','<img class="mic" src="assets/icon/tasks.webp?v=622" alt="">旅客委託',questBoard],['kA','cbook','<img class="mic" src="assets/npc/r16_f_happy.webp" alt="">旅客圖鑑',guestBook],['kB','cpbook','<img class="mic" src="assets/icon/paws.webp?v=622" alt="">毛孩圖鑑',petBook],['kC','chelp','<img class="mic" src="assets/icon/book.webp?v=622" alt="">島民指南',()=>introCards()],['kC','cmail',mic('mail',20)+'島主信箱',()=>mailAdminSheet()]]);
   $('#cback').onclick=closeCenter;
   $('#cboard').onclick=()=>{const n=DB.notice&&DB.notice.t?DB.notice:null;openModal(n?`<div class="ncard"><div class="ncrown"><img src="assets/icon/notice.webp?v=622" alt=""></div><h3>島主公告</h3><p>${esc(n.t)}</p><small>${n.at?ago(+n.at):''}${noticeLeft(n)?`・還會貼 ${noticeLeft(n)}`:''}</small></div><div class="row2"><button data-close class="primary">知道了</button></div>`:`<h3>📌 公告欄</h3><p class="lead" style="text-align:center">目前沒有公告，島主貼新公告時會出現在這裡</p><div class="row2"><button data-close class="primary">好</button></div>`)};
   try{call('ping',{playerId:DB.me&&DB.me.id,where:'center'},true).catch(()=>{})}catch(e){}}

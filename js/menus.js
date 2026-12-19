@@ -202,11 +202,12 @@ let installEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventD
 if(ONLINE&&inLine&&!/openExternalBrowser=1/.test(location.search)){try{const u=new URL(location.href);u.searchParams.set('openExternalBrowser','1');location.replace(u.toString())}catch(e){}}
 const inviteUrl=()=>{try{const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('openExternalBrowser','1');return u.toString()}catch(e){return location.href}};
 const SHARE_SVG='<svg width="18" height="20" viewBox="0 0 18 20" style="vertical-align:-3px"><path d="M9 1v12M5 5l4-4 4 4" fill="none" stroke="#2d7ff9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 8H3v11h12V8h-2" fill="none" stroke="#2d7ff9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-let hgShown=false;
+let hgShown=false,hgOpen=false,hgNext=null;
 function hgDue(){if(isStandalone()||hgShown)return false;if(isIOS&&!inApp)return true;let s={};try{s=JSON.parse(localStorage.getItem('mhd_hg')||'{}')}catch(e){}return !((+s.n||0)>=3||(s.n&&Date.now()-(+s.at||0)<3*864e5))}
-function hgThen(then){if(hgDue())homeGuide(true,then);else then()}
+// v9.28：加到主畫面那頁正開著（自動跳的比同步完早），等玩家按完再接下一步，不要直接蓋掉
+function hgThen(then){if(hgOpen){hgNext=then;return}if(hgDue())homeGuide(true,then);else then()}
 function homeGuide(auto,then){
-  if(auto&&isStandalone())return then&&then();if(auto)hgShown=true;
+  if(auto&&isStandalone())return then&&then();if(auto){hgShown=true;hgOpen=true;hgNext=then||null}
   const lead=`<p class="lead hglead"><b>把毛很多加入主畫面，遊戲版面更完整</b><br>像 App 一樣一鍵打開，還能收到毛孩的通知 🐾</p>`;
   let ic='📲',ttl='加到主畫面',body;
   if(inApp){ic='🧭';ttl='先換到瀏覽器打開';body=`<p class="lead hglead"><b>在 LINE／IG 裡沒辦法加到主畫面</b><br>換到瀏覽器打開，遊戲版面更完整，資料也比較不會不見</p><ol class="steps2"><li>點右上或右下角的「⋯」</li><li>選「用預設瀏覽器開啟」或「在 Safari 中開啟」</li><li>打開後會再教你加到主畫面</li></ol><div class="row2"><button id="hgcopy">🔗 複製網址，自己貼到 Safari</button></div>`}
@@ -220,8 +221,8 @@ function homeGuide(auto,then){
   else body=lead+`<ol class="steps2"><li>點瀏覽器右上角的「⋮」</li><li>選「<b>加到主畫面</b>」或「安裝應用程式」</li></ol>`;
   openModal(`<div style="text-align:center"><div class="giftopen">${ic}</div><h3>${ttl}</h3></div>${isStandalone()?'<p class="lead">你已經是從主畫面打開的了 ✅</p>':body}
     <div class="row2" style="margin-top:12px">${auto?'<button id="hglater">之後再說</button><button class="primary" id="hgok">知道了</button>':'<button data-close>關閉</button>'}</div>`,!!auto);
-  ['hglater','hgok'].forEach(k=>{if($('#'+k))$('#'+k).onclick=()=>{closeModal();if(then)then()}});
-  if($('#doinstall'))$('#doinstall').onclick=async()=>{try{installEvt.prompt();await installEvt.userChoice}catch(e){}installEvt=null;closeModal()};
+  ['hglater','hgok'].forEach(k=>{if($('#'+k))$('#'+k).onclick=()=>{const n=hgNext;hgOpen=false;hgNext=null;closeModal();if(n)n()}});
+  if($('#doinstall'))$('#doinstall').onclick=async()=>{try{installEvt.prompt();await installEvt.userChoice}catch(e){}installEvt=null;const n=hgNext;hgOpen=false;hgNext=null;closeModal();if(n)n()};
   if($('#hgcopy'))$('#hgcopy').onclick=async()=>{try{await navigator.clipboard.writeText(inviteUrl());toast('網址複製好了，打開 Safari 貼上就好')}catch(e){toast(inviteUrl())}};
   if(auto){try{const s=JSON.parse(localStorage.getItem('mhd_hg')||'{}');s.n=(+s.n||0)+1;s.at=Date.now();localStorage.setItem('mhd_hg',JSON.stringify(s))}catch(e){}}
 }

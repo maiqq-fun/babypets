@@ -17,6 +17,20 @@ $('#gohome').onclick=()=>{const mh=myHouse();if(!mh||!home)return;if(home.id===m
   $('#ghb').onclick=()=>{here.forEach(g=>{PEND.home[g.petId]={t:Date.now()};delete PEND.walk[g.petId];call('walkHome',{playerId:DB.me.id,petId:g.petId},true).catch(()=>{})});
     h.guests=(h.guests||[]).filter(g=>!here.includes(g));toast(`帶 ${names} 回家了 🏠`);go()}};
 
+// v9.28 小島右下角的回家鈕：大小、位置跟家裡那排的「回我家」鈕一樣。在家時記下那顆鈕的位置（看螢幕大小），
+// 小島照用；沒記過（還沒進過家、換了螢幕大小）就複製一份那排、貼在畫面最下面量（不顯示、量完馬上拿掉）
+function isHomeUpd(){const mh=DB.me&&myHouse(),isl=$('#island'),gh=$('#gohome');let b=$('#isHome');
+  const gr=gh&&gh.getBoundingClientRect(),gi=gh&&gh.querySelector('img'),key=innerWidth+'x'+innerHeight;
+  if(gr&&gr.width){const v={k:key,l:gr.left,t:gr.top,w:gr.width,h:gr.height,iw:gi?gi.getBoundingClientRect().width:0};try{localStorage.setItem('mhd_ghr',JSON.stringify(v))}catch(e){}}
+  if(!mh||!isl){if(b)b.remove();return}
+  if(!b){b=document.createElement('button');b.id='isHome';b.className='circle gohome noic';b.setAttribute('aria-label','回我家');b.innerHTML='<img src="assets/icon/home.webp?v=622" alt="">';b.onclick=()=>{const h=myHouse();if(h)openHome(h.id)};isl.appendChild(b)}
+  if(isl.classList.contains('hidden'))return;let v=null;try{v=JSON.parse(localStorage.getItem('mhd_ghr')||'null')}catch(e){}
+  if(!v||v.k!==key){const box=document.createElement('div');box.className='fbot';box.style.cssText='position:fixed;left:0;right:0;bottom:0;visibility:hidden;pointer-events:none';
+    box.appendChild($('#hrow').cloneNode(true));document.body.appendChild(box);const g=box.querySelector('.gohome');g.style.visibility='visible';
+    const r=g.getBoundingClientRect(),im=g.querySelector('img');v={l:r.left,t:r.top,w:r.width,h:r.height,iw:im?im.getBoundingClientRect().width:0};box.remove()}
+  if(!v.w)return;Object.assign(b.style,{left:v.l+'px',top:v.t+'px',width:v.w+'px',height:v.h+'px'});const bi=b.querySelector('img');if(bi&&v.iw)Object.assign(bi.style,{width:v.iw+'px',height:v.iw+'px'})}
+addEventListener('resize',()=>setTimeout(isHomeUpd,200));
+
 // ================= 👥 家人與訪客（等級） =================
 function lvOf(id){const p=(DB.players||[]).find(x=>x.id===id);return p&&+p.lv?+p.lv:0}
 function lvTag(id){const n=lvOf(id);return (n?`<b class="lvtag">Lv${n}</b>`:'')+titleTag(id)}

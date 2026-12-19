@@ -65,7 +65,7 @@ function treatMine(p){const d=todayTW();p.treatN=(p.treatDay===d?(+p.treatN||0):
 const PL_LV=[5,15,35,60,100],PL_DAY=10,PL_RW=[100,200,300,500,1000],PL_NM=['剛認識','點頭之交','朋友','好朋友','好麻吉','最愛的人'];
 const plPts=id=>+((DB.game&&DB.game.pl||{})[id])||0,plLv=id=>PL_LV.filter(t=>plPts(id)>=t).length;
 function plHearts(id){return plH(plPts(id))}
-function plLine(p){if(!DB.me||!p)return '';const lv=plLv(p.id),n=plPts(p.id);return `<span class="pll">你們的感情 ${plHearts(p.id)} <small>${PL_NM[lv]}${lv<5?`・${n}/${PL_LV[lv]}`:''}</small></span>`}
+function plLine(p){if(!DB.me||!p)return '';const lv=plLv(p.id),n=plPts(p.id);return `<span class="pll">好感度 ${plHearts(p.id)} <small>${PL_NM[lv]}${lv<5?`・${n}/${PL_LV[lv]}`:''}</small></span>`}
 // v7.38：💕 感情一覽（抽卡券頁＝我跟每隻毛孩；小島按鈕＝每隻毛孩跟每個人，別人的點數要後端 v127 的 players.pl）
 const plLvN=n=>PL_LV.filter(t=>n>=t).length,plH=n=>{const lv=plLvN(n);return '<span class="plhs">'+[0,1,2,3,4].map(i=>`<img class="${i<lv?'on':''}" src="assets/icon/heart.webp?v=622" alt="">`).join('')+'</span>'};
 const plPets=()=>(DB.pets||[]).filter(p=>p&&p.id&&p.name&&!p.gone);

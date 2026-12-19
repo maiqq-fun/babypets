@@ -4,7 +4,7 @@
 let PENDING_INVITE='';
 const isGuest=()=>{try{return localStorage.getItem('mhd_guest')==='1'}catch(e){return false}};
 function setGuest(on){try{on?localStorage.setItem('mhd_guest','1'):localStorage.removeItem('mhd_guest')}catch(e){}updGuestBar()}
-function onboarding(){if(ONLINE)return introCards('start',(()=>{try{return !!localStorage.getItem('mhd_intro')}catch(e){return false}})());onboardingOld()}
+function onboarding(){if(ONLINE)return welcomeSheet();onboardingOld()}
 // ================= v1.83 新手圖卡、加入現有家庭（點自己＋換機碼）、iPhone 加入主畫面 =================
 const INTRO_SL=[   // v8.16：島民指南重做（島主：講細一點、不要像廣告、說明每個公共空間、不要怪怪斷行 → 一行一件事）
   {art:`<img src="assets/isle5/B_day.webp" alt="" style="width:66%;height:92%;object-fit:cover;object-position:center 45%;border-radius:26px;top:0"><img src="assets/ui/logo.webp" alt="" style="width:56%;bottom:-2%">`,h:'歡迎來到毛很多島',L:[['這是哪裡','大家一起養毛孩的小島，每一間房子都住著真的島民和他們的毛孩。'],['怎麼開始','認領一間空房子，把家裡的毛孩搬上島，就能照顧牠、佈置家。'],['島上有什麼','你的家、別人的家，還有六個公共空間：毛二街、毛毛商店、島民中心、玩個毛、毛宅裝潢、毛毛公園。'],['想再看一次','到島民中心按「島民指南」。']]},
@@ -19,52 +19,28 @@ const INTRO_SL=[   // v8.16：島民指南重做（島主：講細一點、不�
   {art:`<img src="assets/npcpet/s1_3.webp" alt="" style="width:40%;left:8%;bottom:4%"><img src="assets/icon/leash.webp?v=622" alt="" style="width:22%;right:14%;top:10%">`,h:'遛遛和打工',L:[['遛遛','在別人家或公共空間按「遛遛」，帶自己的毛孩過去玩 30 分鐘，大家都看得到。'],['打工','在「徵才」投履歷，錄取後時間到毛孩會自己去上班，下班把薪水帶回家。'],['打工地點','毛二街、毛毛公園、玩個毛、島民中心、毛毛商店、毛宅裝潢。']]},
   {art:`<img src="assets/thief/thief_w1.webp" alt="" style="width:44%;left:4%;bottom:4%"><img src="assets/pet/pet_cam.webp" alt="" style="width:22%;right:14%;top:2%"><img src="assets/npc/r19_stand.webp" alt="" style="width:26%;right:6%;bottom:4%">`,h:'小偷和扒手',L:[['玩具小偷','看到小偷就點牠報警，幫別人抓到有獎金。'],['監視器','裝了監視器，小偷來偷會當場被抓。'],['扒手、詐騙','有些島民其實是扒手，錢被拿走的話，10 分鐘內找到他就能拿回來。']]},
   {art:`<img src="assets/ui/money_bag.webp" alt="" style="width:30%;left:10%;top:10%"><img src="assets/farm/crop_pumpkin_3.webp" alt="" style="width:28%;right:10%;top:12%"><img src="assets/icon/rent.webp?v=622" alt="" style="width:26%;left:37%;bottom:2%">`,h:'賺金幣的方法',L:[['每天簽到','連續簽到有獎勵。'],['民宿房租','旅客住民宿會付租金。'],['種菜','收成賣給菜叔。'],['打工','毛孩上班領薪水。'],['委託','幫島民的忙有謝禮。'],['錢袋','各家常常掉錢袋，看到就點一下。']]}];
-function introCards(mode,startLast){const start=mode==='start';try{localStorage.setItem('mhd_intro','1')}catch(e){}
-  const last=start?`<div class="islide"><div class="amy"><img src="assets/center/debby_sitc.webp" alt=""><div class="obub">準備好了嗎？<br>你想怎麼開始呢～</div></div>
+// v9.28 新玩家第一頁：員工歡迎＋四個選擇（關於毛很多＝新手指南，看完回到這頁）
+function welcomeSheet(){openModal(`<div class="intro"><div class="itrack" style="overflow:hidden"><div class="islide"><div class="amy"><img src="assets/center/debby_sitc.webp" alt=""><div class="obub">歡迎光臨毛很多！<br>你想怎麼開始呢～</div></div>
       <div class="ichoices"><button class="ibtn pri" id="ojoin"><img src="assets/icon/mail.webp?v=622" alt=""><span>加入毛很多<small>我是新玩家：有島主推薦碼，或家庭鑰匙碼</small></span></button>
         <button class="ibtn" id="obuild"><img src="assets/icon/deco.webp?v=622" alt=""><span>登入毛很多<small>我已經有帳號：選家庭、打 PIN 碼</small></span></button>
-        <button class="ibtn" id="oguest"><img src="assets/npc/r62_stand.webp" alt=""><span>我是遊客（先逛逛）<small>先看看大家的毛孩，之後再決定</small></span></button></div>
-      </div>`:'';
-  openModal(`<div class="intro"><button class="iskip" id="iskip">略過</button><div class="itrack" id="itrack">${INTRO_SL.map(x=>`<div class="islide${x.L?' il':''}"><div class="iart"><div class="iblob"></div>${x.art}</div><h2>${x.h}</h2>${x.L?`<ul class="ilist">${x.L.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul>`:`<p>${x.p}</p>`}</div>`).join('')}${last}</div>
-    <div class="idots" id="idots"></div><button class="ibtn pri" id="inext">下一頁</button></div>`,true);
+        <button class="ibtn" id="oguest"><img src="assets/npc/r62_stand.webp" alt=""><span>我是遊客（先逛逛）<small>先看看大家的毛孩，之後再決定</small></span></button>
+        <button class="ibtn" id="oabout"><img src="assets/icon/book.webp?v=622" alt=""><span>關於毛很多<small>新手指南，之後在島民中心也能隨時看</small></span></button></div>
+      </div></div></div>`,true);
+  $('#ojoin').onclick=joinStart;$('#obuild').onclick=()=>loginFlow();$('#oabout').onclick=()=>introCards(welcomeSheet);
+  $('#oguest').onclick=()=>{setGuest(true);closeModal();renderIsland();toast('參觀中，想加入隨時點上面的「🔒 參觀中」')}}
+// 新手指南圖卡；back＝看完或略過後回去的地方（沒給就關掉）
+function introCards(back){const done=()=>back?back():closeModal();
+  openModal(`<div class="intro"><button class="iskip" id="iskip">略過</button><div class="itrack" id="itrack">${INTRO_SL.map(x=>`<div class="islide${x.L?' il':''}"><div class="iart"><div class="iblob"></div>${x.art}</div><h2>${x.h}</h2>${x.L?`<ul class="ilist">${x.L.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul>`:`<p>${x.p}</p>`}</div>`).join('')}</div>
+    <div class="idots" id="idots"></div><button class="ibtn pri" id="inext">下一頁</button></div>`,!!back);
   const T=$('#itrack'),N=T.children.length,cur=()=>Math.round(T.scrollLeft/T.clientWidth),D=$('#idots');D.innerHTML='<i></i>'.repeat(N);
-  const upd=()=>{const i=cur(),end=i===N-1;[...D.children].forEach((d,k)=>d.classList.toggle('on',k===i));$('#inext').textContent=end?(start?'':'知道了！'):i===N-2&&start?'開始吧！':'下一頁';$('#inext').style.display=end&&start?'none':'';$('#iskip').style.visibility=end?'hidden':'visible'};
+  const upd=()=>{const i=cur(),end=i===N-1;[...D.children].forEach((d,k)=>d.classList.toggle('on',k===i));$('#inext').textContent=end?(back?'看完了，回去':'知道了！'):'下一頁';$('#iskip').style.visibility=end?'hidden':'visible'};
   T.addEventListener('scroll',()=>requestAnimationFrame(upd));upd();
-  $('#inext').onclick=()=>{if(cur()===N-1)return closeModal();T.scrollTo({left:(cur()+1)*T.clientWidth,behavior:'smooth'})};
-  $('#iskip').onclick=()=>{if(!start)return closeModal();T.scrollTo({left:(N-1)*T.clientWidth,behavior:'smooth'})};
-  if(startLast)setTimeout(()=>{T.scrollLeft=(N-1)*T.clientWidth;upd()},30);
-  if(start){$('#ojoin').onclick=joinStart;$('#obuild').onclick=()=>loginFlow();
-    $('#oguest').onclick=()=>{setGuest(true);closeModal();renderIsland();toast('參觀中，想加入隨時點上面的「🔒 參觀中」')}}}
+  $('#inext').onclick=()=>{if(cur()===N-1)return done();T.scrollTo({left:(cur()+1)*T.clientWidth,behavior:'smooth'})};
+  $('#iskip').onclick=done}
 
-// ================= v2.35 登入毛很多（家庭＋PIN 碼）・加入毛很多（島主推薦碼／家庭鑰匙碼） =================
-const KEY_CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-function randKey(){let k='';do{k='';for(let i=0;i<6;i++)k+=KEY_CH[Math.floor(Math.random()*KEY_CH.length)]}while(!(/[A-Z]/.test(k)&&/[0-9]/.test(k)));return k}
-const randPin=()=>String(1000+Math.floor(Math.random()*9000));
-const normKey=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-const keyValid=k=>/^[A-Z0-9]{6}$/.test(k)&&/[A-Z]/.test(k)&&/[0-9]/.test(k);
-const famSel=(id,hid)=>`<select id="${id}">${DB.houses.filter(h=>!isSpecialH(h)).sort((a,b)=>a.name.localeCompare(b.name,'zh-Hant')).map(h=>`<option value="${h.id}" ${h.id===hid?'selected':''}>${esc(h.name)}</option>`).join('')}</select>`;
-// 🔑 登入毛很多
-function loginFlow(hid){
-  openModal(`<h3>🔑 登入毛很多</h3><p class="lead">選你的家，點自己的名字，再打你的 PIN 碼</p>
-    ${fld('lh','我的家',famSel('lh',hid))}<div class="fmlist" id="lml"></div>
-    <div class="row2"><button id="lback">返回</button></div><p class="lead" style="font-size:12px;text-align:center">忘記 PIN 碼的話問島主・<button class="ilink" id="lold">用以前的轉移碼登入</button></p>`,true);
-  const draw=()=>{const h=house($('#lh').value),L=h?membersOf(h.id):[];$('#lml').innerHTML=L.length?L.map(m=>`<button data-lm="${m.id}"><span><b>${esc(m.nick)}</b><small>Lv${lvOf?lvOf(m.id):''}</small></span></button>`).join(''):'<p class="lead">這家還沒有家人</p>';
-    $('#lml').querySelectorAll('[data-lm]').forEach(b=>b.onclick=()=>pinLogin(h,L.find(m=>m.id===b.dataset.lm),()=>loginFlow(h.id)))};
-  $('#lh').onchange=draw;draw();$('#lback').onclick=onboarding;$('#lold').onclick=recoverSheet}
-function pinLogin(h,m,back){
-  openModal(`<h3>🔢 你是「${esc(m.nick)}」嗎？</h3><p class="lead">輸入 ${esc(m.nick)} 的 4 位數 PIN 碼<br><small>在舊手機的「👤 我的設定」可以看到；忘記的話問島主</small></p>
-    ${fld('pin','PIN 碼','<input id="pin" inputmode="numeric" maxlength="4" pattern="[0-9]*" autocomplete="off" placeholder="4 個數字" style="font-size:22px;letter-spacing:.3em;text-align:center">')}
-    <div class="err" id="pinerr"></div><div class="row2"><button id="pinb">返回</button><button class="primary" id="pinok">登入</button></div>`,true);
-  $('#pinb').onclick=back;setTimeout(()=>$('#pin')?.focus(),60);$('#pin').onkeydown=e=>{if(e.key==='Enter')$('#pinok').click()};
-  $('#pinok').onclick=async e=>{const v=$('#pin').value.trim();if(!/^\d{4}$/.test(v))return $('#pinerr').textContent='PIN 碼是 4 個數字';const b=e.currentTarget;b.disabled=true;
-    let r;try{r=await call('loginPin',{houseId:h.id,targetId:m.id,pin:v})}catch(x){$('#pinerr').textContent=x.message;b.disabled=false;return}
-    const p=r.player;DB.me={id:p.id,nick:p.nick,houseId:p.houseId||null,pw:r.pw||'',code:p.code,pin:p.pin};
-    if(p.game&&typeof p.game==='object')DB.game=fixGame(Object.assign({},p.game));
-    DB.gameSynced=true;setGuest(false);try{localStorage.setItem(OKEY+'_g','1')}catch(x){}save();closeModal();updTix();toast(`歡迎回來，${p.nick}！🎉`);await sync(true);renderIsland();if(p.houseId)openHome(p.houseId)}}
-// 🏠 加入毛很多
 function joinStart(){
   openModal(`<h3>🏠 加入毛很多</h3><p class="lead">你是怎麼來的呢？</p>
-    <div class="big3"><button id="js1"><span class="e">🎟️</span><span>我有島主推薦碼<small>自己蓋一棟新房子</small></span></button>
+    <div class="big3"><button id="js1"><span class="e">🎟️</span><span>我有島主推薦碼<small>自己蓋一棟新房子（一組碼限一人用）<br>蓋好後，把「家庭鑰匙碼」分享給家人</small></span></button>
       <button id="js2"><span class="e">🔑</span><span>我有家庭鑰匙碼<small>家人已經在島上，跟他們住一起</small></span></button></div>
     <div class="row2"><button id="jsb">返回</button></div>`,true);
   $('#js1').onclick=inviteStep;$('#js2').onclick=()=>keyJoinFlow();$('#jsb').onclick=onboarding}
