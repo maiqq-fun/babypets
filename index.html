@@ -864,6 +864,8 @@ img{-webkit-user-drag:none}
 #dancev{position:fixed;inset:0;z-index:99990;background:#140a24}body.dcon #island,body.dcon #arcv{display:none!important}#dancev iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 .pkl .xtree{pointer-events:auto;border:0;background:none;padding:0;cursor:pointer}.pkl .xdeco>img{width:100%;height:auto}.xtree.lit img{animation:xtglow 2s steps(8) infinite}@keyframes xtglow{50%{filter:brightness(1.15) drop-shadow(0 0 10px rgba(255,220,120,.8))}}
 /* v1.56 🛍️ 毛二街 */
+/* 公園聖誕裝飾、雪花（不擋手指） */
+.xdeco{position:absolute;transform:translate(-50%,-100%);pointer-events:none}.xdeco img{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 2px rgba(60,40,30,.25))}.pkl .xdeco{pointer-events:none}#pksnow{position:absolute;inset:0;pointer-events:none;z-index:6;overflow:hidden}#pksnow i{position:absolute;top:-3%;border-radius:50%;background:#fff;box-shadow:0 0 3px rgba(255,255,255,.9);animation:pksn linear infinite}@keyframes pksn{to{transform:translate(-38vh,105vh)}}
 .label.shop2{background:#efe2ff;border-color:#8a62c9;color:#5a3a8a}
 .staff{position:absolute;transform:translate(-50%,-100%);border:0;background:none;padding:0;cursor:pointer;display:block}
 .si.clrsold{opacity:.45}
@@ -10300,7 +10302,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v9.12';
+const APP_VER='v9.13';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
