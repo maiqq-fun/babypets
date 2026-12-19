@@ -77,7 +77,7 @@
   - [x]（v9.14）第 2 段：拔掉遊戲完全沒用到的素材 93 檔約 6.3MB（從沒載到的源泉圓體 mhround.css＋m*.woff2 59 檔、盲盒 bb*_display、empty_lot、彩色帳篷 tent_*、stc_、claw_grab、kuji_booth、mallet、thief_sneak、cons_shelf、xm_wreath_b/s）；程式裡 "MH Round" 字體名拿掉。封存 archive/cleanup2-assets-20261219。注意：窗景 mh/v10 有用（VIEWN 10 款），盲盒、NPC 表情、新小島 _l 夜燈都是程式組字，掃描要看組字
   - [x] 12/19 島主：新小島漂流瓶、紙（fx_bottle_00～02、fx_paper_00）之後要用，放回來不能刪；飛機 v8.67 已刪
   - [x]（v9.15）第 3 段：index.html 沒用的程式（KG 一番賞徽章表＋badge_*.webp 5 張）、沒用的 CSS 規則 46 條（class 全倉找不到，含 dbump 動畫）、被同選擇器後面蓋掉的寫法 228 個（dvh／clamp 等舊手機備案不動）。用 acorn＋postcss 解析，新舊版 mock 比對計算樣式一致（只差動畫時間點）。封存 archive/cleanup3-code-20261219。注意：an-*、a-neck、d3、kA～kF 是程式組字，有用
-  - [ ] 第 4 段：tools/、test/ 過時的測試腳本和重複原稿
+  - [x] 第 4 段（只動開發檔，不用換版號）：拔掉新小島試做頁 test/（連 preview.py、isle5/prep_test.py、publish_preview.py）、示意圖腳本 candy.js、example_palette.js、原稿裡的舊版圖 *_old.webp 4 張、根目錄舊截圖 g2.png；petsay.js、player-ui.js 拿掉測舊小島的段落（player-ui 實跑通過）。跟正式素材重複的原稿查過 0 個。docs/ASSET_INVENTORY.md 留給 GPT 整理素材用。封存 archive/cleanup4-tools-20261219
   - [ ] 第 5 段：把 index.html 按功能拆檔（規範 6），更新 AGENTS.md 目錄
   - [ ] 第 6 段＝後端（12/19 島主：前端都清完、**最後只部署一次**）：前端已沒在叫的 adminMoveHouse（外島搬家，連 isOut_、wake3_、OUT_BASE_、place3_ 舊主島）、pick3（舊島選房子）、mhRenew（豪宅都更）、camRent（要再確認）；之後各段查到的也記這裡
 - 12/18 島主定（不用再提）：委託謝禮不減半；公園維持現在這樣（不重畫、不換素材）；新小島不用新的裝飾
