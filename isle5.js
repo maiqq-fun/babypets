@@ -22,9 +22,9 @@ const CSS=`#isle5v{position:absolute;inset:0;z-index:2500;background:#7cc6f0;tou
 #isle5v.p-dawn .i5i img{filter:brightness(.95) saturate(.92)}
 #isle5v.p-sunset .i5i img{filter:brightness(.95) sepia(.12)}
 #isle5v .i5i b{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);font-size:26px;background:#fff8ec;border:3px solid #b9855a;border-radius:16px;padding:0 12px;white-space:nowrap;color:#6b4a35;line-height:1.35}
-#isle5v .i5job{position:absolute;left:50%;top:0;transform:translate(-50%,-45%);padding:5px 12px;border:3px solid #bc733e;border-radius:28px;background:#fff0ad;box-shadow:0 4px 8px #62351440;color:#75401c;font-size:26px;font-weight:900;white-space:nowrap;line-height:1.25}
-#isle5v .i5job .ii{display:inline-flex;vertical-align:middle}
-#isle5v .i5job .ii img{width:1em;height:1em}
+#isle5v .i5job{position:absolute;left:50%;top:-4px;transform:translate(-50%,-100%);display:flex;align-items:center;gap:4px;padding:3px 13px 3px 4px;border:2.5px solid #fff;border-radius:999px;background:linear-gradient(#ffb7a1,#ff8f7a);box-shadow:0 3px 0 #e06c5a,0 6px 10px #7a2f2040;color:#fff;font-size:19px;font-weight:900;letter-spacing:1px;white-space:nowrap;line-height:1.2;text-shadow:0 1px 0 #c9584a}
+#isle5v .i5job img{width:28px;height:28px;border-radius:50%;background:#fff;padding:2px;box-sizing:border-box}
+#isle5v .i5job::after{content:'';position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);border:7px solid transparent;border-top:8px solid #ff8f7a;border-bottom:0}
 #isle5v .i5i.mine b{background:#ffd9c2;border-color:#e0784a}
 #isle5v.ed .i5i.sel{outline:4px dashed #ff5a7a;outline-offset:3px}
 #isle5v.ed .i5w{touch-action:none}
@@ -120,7 +120,7 @@ function jobHints(){
     if(!show){badge?.remove();continue}
     seen.add(place);
     if(!badge){
-      const tag=document.createElement('span');tag.className='i5job';tag.textContent='📋 徵才';
+      const tag=document.createElement('span');tag.className='i5job';tag.innerHTML='<img class="noic" src="assets/icon_me.webp?v=622" alt=""><span class="noic">徵才</span>';
       o.el.appendChild(tag)
     }
   }
@@ -286,7 +286,7 @@ function hit(e){const wd=V.querySelector('.i5d'),r=wd.getBoundingClientRect(),s=
   }
   const C=IT.filter(o=>{const W=o.w||HW[o.kind],H=W*AR[o.img],x0=tx(o.t)+o.x-W/2;return X>=x0&&X<=x0+W&&Y>=o.y-H&&Y<=o.y}).map(o=>{const W=o.w||HW[o.kind],H=W*AR[o.img],x0=tx(o.t)+o.x-W/2,m=typeof A3!=='undefined'&&A3[o.src];let v=.5;
     if(m&&m.d){const px=Math.min(m.w-1,Math.floor((X-x0)/W*m.w)),py=Math.min(m.h-1,Math.floor((Y-(o.y-H))/H*m.h));v=m.d[(py*m.w+(o.fl?m.w-1-px:px))*4+3]>60?1:0}return {o,v}});
-  const zz=o=>zi(o,o.y),s1=C.filter(c=>c.v>0&&(ED||c.o.go||c.o.kind==='h'||c.o.kind==='m')).sort((a,b)=>zz(b.o)-zz(a.o))[0];if(s1)return s1.o;
+  const zz=o=>zi(o,o.y),s1=C.filter(c=>c.v>0&&(ED||c.o.go||c.o.kind==='h'||c.o.kind==='m')).sort((a,b)=>(b.v-a.v)||(zz(b.o)-zz(a.o)))[0];if(s1)return s1.o;
   return entrances.sort((a,b)=>zz(b)-zz(a))[0]||null}
 function tap(o){if(!o)return;if(o.go)return o.go();openHome(o.id)}
 function setZ(z,cx,cy){

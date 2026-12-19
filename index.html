@@ -3156,7 +3156,7 @@ const isMH=h=>!!(h&&h.mh&&typeof h.mh==='object'),h3img=(k,mh,p)=>`assets/isle3/
 const h3pos=h=>{if(!h)return null;if(is3(h.slot)){const b=H3[h.slot-S3][0];return {x:(b[0]+b[2])/2,y:b[3]}}return null};
 const f3pos=k=>{const b=F3[k];return {x:(b[0]+b[2])/2,y:b[3]}};
 // v6.29：房子靠很近，長方形點擊框會蓋到隔壁 → 照房子圖的透明度判斷點到哪一棟（前面的優先），都沒點到實心處就挑房子中心最近的
-const A3={};function a3Load(src){if(A3[src])return;A3[src]={};const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);A3[src]={w:c.width,h:c.height,d:x.getImageData(0,0,c.width,c.height).data}}catch(e){A3[src]={}}};im.src=src}
+const A3={};function a3Load(src){if(A3[src])return;A3[src]={};const im=new Image();im.onload=()=>{let c;try{const k=Math.min(1,160/Math.max(im.naturalWidth,im.naturalHeight));c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,c.width,c.height);A3[src]={w:c.width,h:c.height,d:x.getImageData(0,0,c.width,c.height).data}}catch(e){A3[src]={}}if(c){c.width=c.height=0}};im.src=src}
 function a3Hit(o,ix,iy){const R=o.R;if(ix<R[0]||ix>R[2]||iy<R[1]||iy>R[3])return -1;const m=A3[o.src];if(!m||!m.d)return .5;const px=Math.min(m.w-1,Math.floor((ix-R[0])/(R[2]-R[0])*m.w)),py=Math.min(m.h-1,Math.floor((iy-R[1])/(R[3]-R[1])*m.h));return m.d[(py*m.w+px)*4+3]>60?1:0}
 function tap3(e,box,k0){const L=box._h3||[],br=box.getBoundingClientRect(),ix=(e.clientX-br.left)/br.width*I3W,iy=(e.clientY-br.top)/br.height*I3H;
   const C=L.map((o,k)=>o&&{o,k,v:a3Hit(o,ix,iy)}).filter(c=>c&&c.v>=0),hit=C.filter(c=>c.v===1).sort((a,b)=>b.o.z-a.o.z)[0];if(hit)return hit.o.act();
@@ -3180,13 +3180,13 @@ function renderMain3(box,p,used,hungry){
     Object.assign(el.style,box3(b),{zIndex:b[3]});el.onclick=go;box.appendChild(el);if(cls!=null)box.appendChild(signEl(name,cx,b[3]-8,cls,null,k));return {x:cx,y:b[1]}};
   fac('shop','毛毛商店','shop',()=>openShopScene('pet'));
   {const sh=house(SHOP_ID),sp=fac('shop2','毛二街','shop2',()=>sh?openHome(SHOP_ID):toast('毛二街還在裝潢中，等島主更新後端 🛠️'));
-    if(sh&&(guestsOf(SHOP_ID).length||workersAt(SHOP_ID).length))bub('🐾',sp.x-30,sp.y+30);if(sh&&jobOpen('shop').length)bub('📋',sp.x+30,sp.y+30)}
+    if(sh&&(guestsOf(SHOP_ID).length||workersAt(SHOP_ID).length))bub('🐾',sp.x-30,sp.y+30);if(sh&&jobOpen('shop').length)bub('📇',sp.x+30,sp.y+30)}
   {const sp=fac('center','島民中心','center',openCenter);jobBubbles(box,'center',sp,-20)}
   {const sp=fac('arc','玩個毛','center',openArcade);jobBubbles(box,'arcade',sp,-20)}
   fac('deco','毛宅裝潢','shop',()=>decoStore());
   {const pk=house(PARK_ID),sp=fac('park','毛毛公園',null,()=>pk?openHome(PARK_ID):toast('公園還在整理中，等島主更新後端'));
     {const s=signEl('毛毛公園',(F3.park[0]+F3.park[2])/2,1262,'center',null,'park');box.appendChild(s)}
-    if(pk&&(guestsOf(PARK_ID).length||workersAt(PARK_ID).length))bub('🐾',sp.x-40,sp.y+40);if(pk&&jobOpen('park').length)bub('📋',sp.x+40,sp.y+40)}
+    if(pk&&(guestsOf(PARK_ID).length||workersAt(PARK_ID).length))bub('🐾',sp.x-40,sp.y+40);if(pk&&jobOpen('park').length)bub('📇',sp.x+40,sp.y+40)}
   if(DB.houses.some(isOutH))box.appendChild(isleBtn('out','去外島',770,1466,()=>goIsle('out')));   // v6.35：右下角小船＝去外島
   if(i5Can()&&!picking){const bt=document.createElement('button');bt.className='islebtn mv3 i5btn';bt.textContent='看新小島';Object.assign(bt.style,p3(150,1395),{zIndex:3000});bt.onclick=e=>{e.stopPropagation();i5Open()};box.appendChild(bt)}   // v8.58：隱藏版新小島，只有島主手機看得到（isle5.js）
   if(need3(myHouse())&&!picking){const bt=document.createElement('button');bt.className='islebtn mv3';bt.innerHTML='<img src="assets/icon_home.webp?v=622" alt="">選房子';Object.assign(bt.style,p3(470,1395),{zIndex:3000});bt.onclick=e=>{e.stopPropagation();pick3()};box.appendChild(bt)}
@@ -3213,7 +3213,7 @@ const i5Adm=()=>{try{return !!localStorage.getItem('mhd_admin')}catch(e){return 
 try{localStorage.removeItem('mhd_i5ld');localStorage.removeItem('mhd_i5off')}catch(e){}
 function i5Want(){return i5Can()&&ISLE!=='out'}   /* v8.76 島主：不要再顯示舊小島（不看 mhd_i5off、不會因為當掉換回舊小島） */
 function i5Sync(){let on=i5Want();if(ISLE==='out'||picking||!on){if(window.I5)I5.close();return}if(window.I5&&I5.on())I5.redraw();else i5Open()}   // v8.59：新小島開著就一直開著（從家回來、換時段都在）
-let i5Ld=0;function i5Open(){if(window.I5)return I5.open();if(i5Ld)return;i5Ld=1;const sc=document.createElement('script');sc.src='isle5.js?v=903';sc.onload=()=>{if(i5Want()&&!picking)I5.open()};sc.onerror=()=>{i5Ld=0;sc.remove();$('#island').classList.remove('i5p');toast('新小島載不出來，再試一次')};document.body.appendChild(sc)}
+let i5Ld=0;function i5Open(){if(window.I5)return I5.open();if(i5Ld)return;i5Ld=1;const sc=document.createElement('script');sc.src='isle5.js?v=905';sc.onload=()=>{if(i5Want()&&!picking)I5.open()};sc.onerror=()=>{i5Ld=0;sc.remove();$('#island').classList.remove('i5p');toast('新小島載不出來，再試一次')};document.body.appendChild(sc)}
 function hungryOnIsland(){
   const th=taipeiHour(),quiet=th>=23||th<8,L=[];
   DB.houses.forEach(h=>{if(isSpecialH(h))return;const ps=petsOf(h.id).filter(isHungry);if(!ps.length)return;ps.sort((a,b)=>hungerH(b)-hungerH(a));L.push({h,p:ps[0],mine:isFamily(h.id)})});
@@ -3260,7 +3260,7 @@ function signEl(name,x,y,cls,h,fk){const el=document.createElement('div'),sk=sig
   el.style.transform=`translate(-50%,-${signTY(SK)}%)`;if(ISLE!=='out')Object.assign(el.style,ipct(x,y),{width:(SIGN_W*SG3*SK.w/I3W*100)+'%',zIndex:y+1});else Object.assign(el.style,ipct(x,y-SIGN_UP),{width:(SIGN_W*SK.w/1024*100)+'%',zIndex:y+1});return el}
 function renderMe(){
   const h=myHouse();const p=h&&petsOf(h.id)[0];
-  $('#me').innerHTML=`<img class="meic" src="assets/icon_me.webp?v=622" alt="" onerror="this.replaceWith('🙂')">`;
+  $('#me').innerHTML=`<img class="meic" src="assets/icon_smile.webp?v=622" alt="" onerror="this.replaceWith('🙂')">`;
 }
 $('#bar').onclick=e=>{const b=e.target.closest('button');if(!b||!b.dataset.p)return;mode=b.dataset.p;renderIsland()};
 $('#cami').onclick=e=>{e.stopPropagation();takePhoto()};
@@ -6632,7 +6632,7 @@ function facUI(v,pl,btns){if(window.MH)MH.close();v.classList.add('fac');v.datas
   if(!v.querySelector('.cam')){const c=v.querySelector('.cpad'),b=document.createElement('button');b.className='pill cam';b.setAttribute('aria-label','拍照');b.textContent='📷';b.onclick=takePhoto;c?c.replaceWith(b):v.querySelector('.chead').appendChild(b)}
   const ct=document.createElement('div');ct.className='famtools ctools';ct.id='ctools';
   btns.filter(Boolean).forEach(([k,id,html,fn])=>{const b=document.createElement('button');b.className='act '+k;b.id=id;b.innerHTML=html;b.onclick=e=>{e.stopPropagation();fn()};ct.appendChild(b)});
-  if(ONLINE){const n=jobOpen(pl).length,b=document.createElement('button');b.className='act jobbtn kD';b.innerHTML=`📋 徵才${n?`<i class="jdot">${n}</i>`:''}`;b.onclick=()=>jobBoard(pl);ct.appendChild(b)}
+  if(ONLINE){const n=jobOpen(pl).length,b=document.createElement('button');b.className='act jobbtn kD';b.innerHTML=`📇 徵才${n?`<i class="jdot">${n}</i>`:''}`;b.onclick=()=>jobBoard(pl);ct.appendChild(b)}
   if(adminPw()&&NPC0[pl]){const b=document.createElement('button');b.className='act kE';b.id='facnpc';b.innerHTML='⚙️ NPC 設定';b.onclick=e=>{e.stopPropagation();npcAdmin(facHid(pl))};ct.appendChild(b)}
   v.appendChild(ct);ctTog();if(FDE&&FDE.pl===pl)ct.style.display='none';
   if(!v.querySelector('.fbot')){const fb=document.createElement('div');fb.className='fbot';v.appendChild(fb)}
@@ -7751,7 +7751,7 @@ function renderArcade(){const v=$('#arcv');if(!v)return;const st=v.querySelector
   ARCM.forEach(m=>{const p=arcmPos(m);put(m[1],p.x,p.y,p.w,`<img class="mic" src="assets/arcic_${m[0]}.webp" alt="">${m[5]}`,m[6]);const el=st.lastElementChild;el.dataset.k=m[0];if(ARCED){el.classList.add('ed');el.classList.toggle('sel',ARCED.sel===m[0]);el.onclick=e=>e.stopPropagation();arcEdDrag(el,m[0],st)}});
   // v8.16：右側 排行榜（A）、今日挑戰（C）、徵才（D）；下面 遛遛、佈置（只有島主）＋等級金幣
   const ct=facUI(v,'arcade',[['kA','arcrk','<img class="mic" src="assets/arcic_rank.webp" alt="">排行榜',()=>arcRankSheet()],['kC','arcch','📜 今日挑戰',acSheet]]);
-  {const jb=ct.querySelector('.jobbtn');if(jb)jb.innerHTML=jb.innerHTML.replace('📋','<img class="mic noic" src="assets/arcic_job.webp" alt="">')}}
+  {const jb=ct.querySelector('.jobbtn');if(jb)jb.innerHTML=jb.innerHTML.replace('📇','<img class="mic noic" src="assets/icon_me.webp?v=622" alt="">')}}
 function arcBuy(){const g=DB.game,a=arcG();openModal(`<h3>${tokIcon} 買代幣</h3><p class="lead">你有 🪙${g.coins||0}・代幣 ${a.tok} 枚<br>代幣只有<b>推金幣</b>用（1 枚 = 🪙10）<br>打地鼠、彈珠台直接付金幣</p>
   <div class="xcpl">${TOK_P.map(([n,c],i)=>`<button data-tk="${i}">${tokIcon} 代幣 ×${n}<small style="color:var(--soft)">　🪙${c}${n*10>c?`（省 ${n*10-c}）`:''}</small></button>`).join('')}</div><div class="row2"><button data-close>關閉</button></div>`);
   $('#sheet').querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{const [n,c]=TOK_P[+b.dataset.tk];if((g.coins||0)<c)return toast(`金幣不夠，要 🪙${c}`);g.coins-=c;a.tok+=n;a.paid+=c;save();updTix&&updTix();sfx('coin');toast(`買了 ${n} 枚代幣！`);renderArcade();document.querySelectorAll('.arcov .atk').forEach(e=>e.textContent=a.tok);if(document.querySelector('.arcov'))closeModal();else arcBuy()})}
@@ -8975,7 +8975,7 @@ function scamCatch(el){const st=scamSt(),c=st.cur;if(!c||+c.until<=Date.now())re
   if(ONLINE)feedPush(`🚨 ${DB.me.nick} 抓到了${c.kind==='pick'?'扒手':'詐騙集團'}「${c.n}」，拿回被${c.kind==='pick'?'偷':'騙'}的錢！`)}
 // 💼 小島上：玩個毛、島民中心有毛孩在上班冒 🐾、有徵才單冒 📋（跟毛二街、公園一樣）
 function jobBubbles(box,place,sp,up){if(!ONLINE)return;const bb=(t,x,y)=>{const b=document.createElement('div');b.className='bubble';b.textContent=t;Object.assign(b.style,ipct(x,y),{zIndex:2001});box.appendChild(b)};
-  if(workersAt(place).length)bb('🐾',sp.x-45,sp.y-up);if(jobOpen(place).length)bb('📋',sp.x+45,sp.y-up)}
+  if(workersAt(place).length)bb('🐾',sp.x-45,sp.y-up);if(jobOpen(place).length)bb('📇',sp.x+45,sp.y-up)}
 // v2.37：上班中的毛孩頭上有字（每隻每天固定一句）
 const JOB_TAGS=['打工中 💼','上班ing','薪水小偷','賺罐罐錢'];
 function jobTag(pid){if(typeof jobNow!=='function'||!jobNow(pid))return '';return `<span class="jobtag">${JOB_TAGS[Math.floor(hash01(pid+todayTW())*JOB_TAGS.length)]}</span>`}
@@ -9844,7 +9844,7 @@ function jobBoard(place){if(!ONLINE)return toast('連線版才有打工喔');con
   const today=JOB_SLOTS.map((x,i)=>{const L=(jobsD().roster||[]).filter(c=>c.place===place&&c.slot===i&&dsDiff(todayTW(),c.from)>=0&&dsDiff(todayTW(),c.from)<c.len);
     return `<div class="frow"><span>${i===sl?'▶️ ':''}${slotTxt(i)}<small>${L.length?L.map(c=>esc((pet(c.petId)||{}).name||'?')+((c.res||'')[dsDiff(todayTW(),c.from)]==='s'?'（翹班）':'')).join('、'):''}${L.length<JOB_SEATS?`${L.length?'・':''}🐟 代班 ×${JOB_SEATS-L.length}`:''}</small></span></div>`}).join('');
   const st=ps.map(p=>{const s=petJobStatus(p);return `<div class="frow"><span><img src="${petHead(p)}" alt="" style="width:28px;height:28px;border-radius:50%;vertical-align:middle;margin-right:6px">${esc(p.name)}<small>${esc(s.t)}</small></span>${s.post&&isFamily(mine.id)?`<button class="mini" data-jc="${s.post.id}" data-jp="${p.id}">收回</button>`:''}</div>`}).join('');
-  openModal(`<h3>📋 ${JOB_PLACE[place]} 徵才公布欄</h3><p class="lead">徵才單會在隨機的時間貼出來，2～3 小時就撕掉，常常來看看！</p>
+  openModal(`<h3>📇 ${JOB_PLACE[place]} 徵才公布欄</h3><p class="lead">徵才單會在隨機的時間貼出來，2～3 小時就撕掉，常常來看看！</p>
     ${O.length?O.map(card).join(''):`<div class="locked">目前沒有徵才單<br><small>${W.length?'大家都在認真上班中':'下次經過再看看'}</small></div>`}
     <h4 style="margin:14px 0 4px">🗓️ 今天的班表</h4><div class="plist">${today}</div>
     ${ps.length?`<h4 style="margin:14px 0 4px">🐾 我家的毛孩</h4><div class="plist">${st}</div>`:''}
@@ -9881,7 +9881,7 @@ function jobFine(B,k){const x=B[k];if(!x)return closeModal();const p=pet(x.petId
   openModal(`<div style="text-align:center"><div class="giftopen">💢</div><h3>糟糕！${esc(p.name)}闖禍了</h3><p class="lead">${esc(p.name)}在${JOB_PLACE[x.place]}打工的時候，<br>不小心打翻了${esc(x.brk.what||'店裡的東西')}……<br>店長說要賠償 <b>🪙${amt}</b></p></div><div class="row2"><button class="primary" id="jfp">賠償 🪙${amt}</button></div>`,true);
   $('#jfp').onclick=()=>{g.coins=Math.max(0,(g.coins||0)-amt);save();updHud();sfx('tap');toast(`賠了 🪙${amt}，下次小心點喔`);jobFine(B,k+1)}}
 // 店、公園右上的「📋 徵才」按鈕
-function jobBtn(place){if(!ONLINE)return;const n=jobOpen(place).length;$('#famtools').insertAdjacentHTML('beforeend',`<button class="act" id="fjob">📋 徵才${n?`<i class="jdot">${n}</i>`:''}</button>`);$('#fjob').onclick=()=>jobBoard(place)}
+function jobBtn(place){if(!ONLINE)return;const n=jobOpen(place).length;$('#famtools').insertAdjacentHTML('beforeend',`<button class="act" id="fjob">📇 徵才${n?`<i class="jdot">${n}</i>`:''}</button>`);$('#fjob').onclick=()=>jobBoard(place)}
 // 沒人上班的位子由旅客代班（在店裡、公園走來走去）
 function renderJobSubs(f,h){const pl=jobPlaceOf(h.id),now=Date.now(),d=todayTW();if(!pl||!ONLINE)return;const sl=JOB_SLOTS.findIndex((x,i)=>now>=shiftAt(d,i)&&now<shiftAt(d,i,true));if(sl<0)return;
   const n=Math.max(0,JOB_SEATS-workersAt(h.id,now).length);if(!n)return;
@@ -9909,7 +9909,7 @@ else setTimeout(dailyLogin,800);
 
 // ================= 圖示：自動把 emoji 換成素材 =================
 const ICMAP={'📺':'tv','☕':'assets/item_e_coffee.webp','🪴':'assets/item_z3_01.webp','🍰':'assets/item_z2_13.webp','🧴':'toothbrush','🔄':'sync','🗄':'showcase','🎨':'palette','🌟':'sparkle','💼':'briefcase','👋':'wave','🔕':'mute2','👀':'eyes','🟢':'online','🙏':'pray','🏅':'medal','🚨':'siren','🥇':'gold','🥈':'silver','🥉':'bronze','💢':'anger','💨':'dash','🔥':'fire','🪵':'plank','🔨':'hammer','🧱':'brick','💌':'loveletter','👛':'purse','🎭':'masks','⚡':'bolt','🆕':'new','🌸':'flower','📥':'inbox','📤':'outbox','🎪':'circus','💡':'idea2','🐞':'bug2','🌠':'shooting','😆':'lol','😢':'cry','🎊':'popper','🍅':'assets/item_c_tomato.webp','🎃':'assets/item_c_pumpkin.webp','🍎':'assets/item_c_apple.webp','🫐':'assets/item_c_blueberry.webp','🌽':'assets/item_c_corn.webp','🍠':'assets/item_c_swpot.webp','🍉':'assets/item_c_watermelon.webp','🍌':'assets/item_c_banana.webp','🐟':'assets/item_fish.webp','🍪':'assets/item_cookie.webp','🎄':'xmas','🌱':'assets/item_seed_tomato.webp','🛋':'assets/item_sofa.webp','🪑':'assets/mh/fc_07.webp','🧺':'assets/mh/pbd_02.webp','🧶':'assets/mh/rug_05.webp','📹':'assets/pet_cam.webp','🦹':'assets/thief_w1.webp','🔍':'search','🏆':'assets/icon_rank.webp?v=622','👗':'assets/icon_closet.webp?v=622','📣':'megaphone','🗂':'folder','📐':'ruler','🔒':'lock','🌐':'globe','♂':'male','♀':'female','🎒':'bag','✅':'check','⚠':'warn','🏷':'tag','🎴':'pack','⏳':'hourglass','🛏':'bed','🌙':'moon','☀':'sun','🏥':'clinic','⏰':'alarm','☁':'cloud','🧧':'redpacket','📌':'pin','💧':'drop','🌡':'thermo','💉':'syringe','💊':'pill','🪥':'toothbrush','👁':'eye','🪮':'comb','🚶':'walk','💦':'pee','🤢':'vomit','🛁':'bath','✂':'scissors','🏃':'shoes','😴':'sleep','🔢':'number','🔁':'repeat','🐕':'dog','🐈':'cat','🐇':'rabbit','🐹':'hamster','🐦':'bird',
-  '✨':'assets/fx_star.webp','⭐':'assets/fx_star.webp','★':'assets/fx_star.webp','🎉':'assets/fx_firework.webp','💕':'assets/fx_heart.webp','💖':'assets/fx_heart.webp','❤':'assets/fx_heart.webp','💤':'assets/fx_z.webp','🎵':'assets/fx_notes.webp','💰':'assets/money_bag.webp','💩':'assets/poop.webp','🍤':'assets/item_cookie.webp','🍚':'bowl','🦴':'assets/item_bone.webp','🏡':'cottage','🙋':'family','👥':'family','🐾':'paws','🏠':'home','←':'back','＋':'add','🙂':'smile','📲':'install','🔗':'link','🔊':'sound','🔇':'mute','📅':'calendar','📋':'tasks','🔑':'key','👑':'crown','💬':'chat','💛':'mood','✏':'pencil','⚖':'scale','🩺':'medical','🧾':'wallet','🎂':'cake','🍖':'bowl','📝':'note','🎁':'gift','🦮':'leash','🧹':'broom','📒':'notebook','🧸':'toy','📷':'camera','🔔':'bell','🎟':'ticket','🪙':'coin','💗':'heart','🏪':'shop','⚙':'gear','🛍':'buy2','👔':'staff','🤚':'hand','🪪':'id',
+  '✨':'assets/fx_star.webp','⭐':'assets/fx_star.webp','★':'assets/fx_star.webp','🎉':'assets/fx_firework.webp','💕':'assets/fx_heart.webp','💖':'assets/fx_heart.webp','❤':'assets/fx_heart.webp','💤':'assets/fx_z.webp','🎵':'assets/fx_notes.webp','💰':'assets/money_bag.webp','💩':'assets/poop.webp','🍤':'assets/item_cookie.webp','🍚':'bowl','🦴':'assets/item_bone.webp','🏡':'cottage','🙋':'family','👥':'family','🐾':'paws','🏠':'home','←':'back','＋':'add','🙂':'smile','📲':'install','🔗':'link','🔊':'sound','🔇':'mute','📅':'calendar','📋':'tasks','📇':'me','🔑':'key','👑':'crown','💬':'chat','💛':'mood','✏':'pencil','⚖':'scale','🩺':'medical','🧾':'wallet','🎂':'cake','🍖':'bowl','📝':'note','🎁':'gift','🦮':'leash','🧹':'broom','📒':'notebook','🧸':'toy','📷':'camera','🔔':'bell','🎟':'ticket','🪙':'coin','💗':'heart','🏪':'shop','⚙':'gear','🛍':'buy2','👔':'staff','🤚':'hand','🪪':'id',
   '✉':'letter','😊':'smile','📮':'mail','📢':'megaphone','📜':'note','🗓':'calendar','📆':'calendar','⏱':'alarm','🛠':'gear','🏗':'hammer','🚧':'hammer','👉':'next','👆':'hand','✋':'hand','👏':'hand','✌':'hand','❌':'no','🌏':'globe','🌍':'globe','👤':'me','🧭':'globe','📖':'book','🙈':'eye','⛄':'assets/xm_snowman.webp','🦌':'assets/acc_reindeer.webp','💪':'bolt','🎯':'pinball','🔵':'assets/token5.webp','🟣':'assets/token.webp','🏛':'home','🖼':'deco','🪄':'idea','🛒':'buy2','🎲':'renew','🗑':'broom',
   '🥫':'assets/item_meat.webp','🍗':'assets/item_chicken.webp','🧀':'assets/item_cheese.webp','🥕':'assets/item_carrot.webp','🌻':'assets/item_seeds.webp','💎':'assets/item_crystal.webp','😭':'cry','🥺':'cry','🏝':'island','❔':'question','❓':'question','🍬':'candy','🚪':'door','🏁':'flag','🔴':'chip10','✕':'close','✓':'tick','➜':'arrow_r','◀':'tri_l','▶':'tri_r','▼':'tri_d','⇄':'swap','↺':'undo','↔':'flip'};
 // Use existing item illustrations for toy symbols, including in older messages.
@@ -10743,7 +10743,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v9.04';
+const APP_VER='v9.05';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
