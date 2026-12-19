@@ -44,6 +44,8 @@ function pkTick(){if(!DB.me||!DB.game)return false;const s=pkS(),d=todayTW();let
   if(ch)save();return ch}
 // ---- 畫面 ----
 const PKV={z:0,sig:''};
+// 第 9 批：新公園試做版（只有島主看得到），用到才載入 js/park2.js
+let pk2Ld=0;function pk2Open(){if(window.PK2)return PK2.open();if(pk2Ld)return;pk2Ld=1;const sc=document.createElement('script');sc.src='js/park2.js?v=931';sc.onload=()=>PK2.open();sc.onerror=()=>{pk2Ld=0;sc.remove();toast('新公園載不出來，再試一次')};document.body.appendChild(sc)}
 function pkOn(h){const home_=$('#home');pkTick();
   if(!$('#pkv')){home_.classList.add('pkmode');const v=document.createElement('div');v.id='pkv';v.className='pkv';v.innerHTML='<div class="pkw"><div class="pki"><img class="pkmap" src="'+(XMS()?'assets/park/park_map_snow.webp?v=2':PKM.img)+'" alt="" draggable="false"><div class="pkl"></div></div></div>';
     $('#roombg').after(v);const f=$('#floor');v.querySelector('.pki').appendChild(f);
@@ -51,10 +53,11 @@ function pkOn(h){const home_=$('#home');pkTick();
     const ui=document.createElement('div');ui.id='pkui';ui.className='pkui noic';home_.appendChild(ui);
     const zm=document.createElement('div');zm.id='pkzm';zm.className='pkzm noic';zm.innerHTML='<button data-z="1.25" aria-label="放大">＋</button><button data-z="0.8" aria-label="縮小">－</button>';home_.appendChild(zm);
     zm.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();const r=v.getBoundingClientRect();pkZoom(PKV.z*+b.dataset.z,r.width/2,r.height/2)});
-    pkPinch(v);PKV.z=0;PKV.vw=0;PKV.sig='';pkLayout(1);pkPeople();pkDecoys();xmParkDeco();pkVeg();pkSnow()}
+    pkPinch(v);PKV.z=0;PKV.vw=0;PKV.sig='';pkLayout(1);pkPeople();pkDecoys();xmParkDeco();pkVeg();pkSnow();
+    if(adminPw()){const b=document.createElement('button');b.id='pk2b';b.className='pk2b noic';b.textContent='新公園（島主）';b.onclick=e=>{e.stopPropagation();pk2Open()};home_.appendChild(b)}}
   else pkLayout();
   pkItems();pkUI()}
-function pkOff(){const v=$('#pkv');if(!v)return;const f=$('#floor');f.removeAttribute('style');$('#emptyhome').before(f);v.remove();['#pkui','#pkzm','#pksnow'].forEach(s=>{const e=$(s);if(e)e.remove()});$('#home').classList.remove('pkmode')}
+function pkOff(){const v=$('#pkv');if(!v)return;const f=$('#floor');f.removeAttribute('style');$('#emptyhome').before(f);v.remove();['#pkui','#pkzm','#pksnow','#pk2b'].forEach(s=>{const e=$(s);if(e)e.remove()});$('#home').classList.remove('pkmode')}
 function pkZmin(){const v=$('#pkv'),b=pkBox(pkS().u);return Math.max(v.clientWidth/(b[2]-b[0]),v.clientHeight/(b[3]-b[1]))}
 function pkLayout(first){const v=$('#pkv');if(!v)return;const s=pkS(),b=pkBox(s.u),w=v.querySelector('.pkw'),i=v.querySelector('.pki');
   if(!v.clientWidth||!v.clientHeight)return;PKV.vw=v.clientWidth;PKV.vh=v.clientHeight;if(!PKV.z){PKV.z=Math.max(pkZmin(),v.clientWidth/600)}PKV.z=Math.max(pkZmin(),Math.min(1.3,PKV.z));const z=PKV.z;

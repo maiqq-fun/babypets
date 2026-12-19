@@ -1,0 +1,31 @@
+# 新公園（島主試做）素材：從 PARK_ASSETS 切掉透明邊、縮到遊戲用大小、轉 webp → assets/park2/
+# 用法：python3 tools/park2/prep.py（在倉庫根目錄跑）
+import json
+from PIL import Image
+S='PARK_ASSETS/';O='assets/park2/'
+def box(im):return im.getchannel('A').point(lambda a:255 if a>8 else 0).getbbox()
+def out(im,name,w):
+    if im.width>w:im=im.resize((w,round(im.height*w/im.width)),Image.LANCZOS)
+    im.save(O+name+'.webp',quality=88,method=6);return im.size
+info={}
+Image.open(S+'map/park-day.png').convert('RGB').save(O+'map.webp',quality=86,method=6)
+one={'bench':'park/bench','lamp':'park/lamp','trash':'park/trash','recycle':'park/recycle','sign':'park/sign','stump':'park/stump','lost':'park/lost',
+ 'apple':'park/appleTree','orange':'park/orangeTree','tree0':'v2/parts/tree0','tree1':'v2/parts/tree1','cart':'main/cart','mush':'quest/mushroom'}
+for k,f in one.items():
+    im=Image.open(S+f+'.png').convert('RGBA');im=im.crop(box(im));info[k]=out(im,k,420 if k in('tree0','tree1','apple','orange') else 360)
+# 服務處＋櫃檯前景（同一個框切）；記下櫃檯中心在切好圖裡的比例位置（原圖 627 框的 (394,425)）
+o=Image.open(S+'main/office.png').convert('RGBA');b=box(o);fo=Image.open(S+'front/office.png').convert('RGBA')
+info['office']=out(o.crop(b),'office',640);out(fo.crop(b),'office_f',640)
+info['office_counter']=[(394-b[0])/(b[2]-b[0]),(425-b[1])/(b[3]-b[1])]
+# 貓跳台（最新那座 v3 圓木樹屋）＋前景；九個貓位換成切好圖的比例
+t=Image.open(S+'v3/tree.png').convert('RGBA');b=box(t);ft=Image.open(S+'v3/front.png').convert('RGBA')
+info['tower']=out(t.crop(b),'tower',720);out(ft.crop(b),'tower_f',720)
+seats=json.load(open(S+'v3/seats.json'))['seats'];bw,bh=b[2]-b[0],b[3]-b[1]
+info['tower_seats']=[[round((x-b[0])/bw,4),round((y-b[1])/bh,4),round(w/bw,4)] for x,y,w,_ in seats]
+# 噴水池（v3 最後一版，橫排 4 格各 320）
+Image.open(S+'v3/sheet.png').convert('RGBA').save(O+'fountain.webp',quality=88,method=6)
+# 新玩具 3 個 → 商店物品圖（跟網球 z6_67 一樣 320 寬）
+for k,f in {'z6_69':'disc','z6_70':'rope','z6_71':'bone'}.items():
+    im=Image.open(S+'pets/'+f+'.png').convert('RGBA');im=im.crop(box(im));im=im.resize((320,round(im.height*320/im.width)),Image.LANCZOS);im.save('assets/item/'+k+'.webp',quality=88,method=6)
+json.dump(info,open('tools/park2/info.json','w'),indent=0)
+print(json.dumps(info))

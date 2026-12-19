@@ -71,7 +71,7 @@ function toyPlay2(k,el,fc,W,H,part,px,S,done){
   return false}
 // ================= v8.08：毛孩自己玩玩具（島主 12/16 選 A 全做，豪宅 mansion.js tp*、一般家 hTp*）=================
 // 種類：ball 球（推了滾、追過去推回來）、wand 逗貓棒／羽毛（貓撲）、doll 玩偶（貓狗叼去床上抱著睡或抱著翻肚滾，再叼回來）、squeak 尖叫雞（咬三下啾，狗叼起來甩）、box 紙箱／隧道（鑽進去探頭、翹屁屁露尾巴）、bone 骨頭（狗趴著啃）、robot 掃地機器人（貓狗追、偶爾坐上去）、rug 地毯（打滾，豪宅／一般家自己判斷）。漏食球不玩（島主）
-const TPK={fly:['n_frisbee','z6_65','z8_07','z8_08'],wand:['wand','c_feather','xm_a44','z3_56','z6_61'],box:['box','n_tunnel','b_tunnel','c_cubehouse','xm_a50','z4_14'],bone:['bone','z6_64','z8_11','z8_24','n_teether','b_daisy','b_leaf'],robot:['robot','z5_52'],squeak:['squeaky'],doll:['xm_b50']};
+const TPK={fly:['n_frisbee','z6_65','z6_69','z8_07','z8_08'],wand:['wand','c_feather','xm_a44','z3_56','z6_61'],box:['box','n_tunnel','b_tunnel','c_cubehouse','xm_a50','z4_14'],bone:['bone','z6_64','z6_70','z6_71','z8_11','z8_24','n_teether','b_daisy','b_leaf'],robot:['robot','z5_52'],squeak:['squeaky'],doll:['xm_b50']};
 function playKind(id){const it=ITEMS[id]||{},n=it.name||'';if(!n||/^(n_feeder|n_puzzleball)$/.test(id)||/漏食/.test(n))return '';for(const k in TPK)if(TPK[k].includes(id))return k;
   if(toyKind(id)==='ball')return 'ball';if(/尖叫|啾啾/.test(n))return 'squeak';if(/(玩偶|娃娃)$/.test(n)&&!/機/.test(n))return 'doll';return ''}
 const tpSp=q=>(q&&q.species)||'',tpIsCat=q=>/^(貓|cat)$/.test(tpSp(q)),tpIsDog=q=>/^(狗|dog)$/.test(tpSp(q)),canCarry=q=>tpIsCat(q)||tpIsDog(q);
