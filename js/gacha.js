@@ -145,7 +145,7 @@ function rollPack(h){
   if(left.length===0&&g.pity>=10)g.pity=0;
   return {type:'limited',items:[pick(i=>i.limited)]};
 }
-const PACK_IMGS=['assets/pack.webp','assets/arcade/card_back.webp','assets/arcade/card_back_mh.webp','assets/logo.webp'];let packReady=null;
+const PACK_IMGS=['assets/ui/pack.webp','assets/arcade/card_back.webp','assets/arcade/card_back_mh.webp','assets/ui/logo.webp'];let packReady=null;
 function preloadPack(){if(!packReady)packReady=Promise.all(PACK_IMGS.map(src=>new Promise(res=>{const i=new Image();i.onload=()=>{(i.decode?i.decode().catch(()=>{}):Promise.resolve()).then(res)};i.onerror=res;i.src=src})));return packReady}
 setTimeout(preloadPack,2500);
 function packNotice(go){openModal(`<div style="text-align:center"><div style="font-size:44px">🎉</div><h3>房間都收集完了！</h3><p class="lead">這次卡包會抽到零食、玩具或配件喔</p></div><div class="row2"><button data-close>先不要</button><button class="primary" id="pkgo">好，開卡包</button></div>`);$('#pkgo').onclick=()=>{closeModal();go()}}
@@ -159,7 +159,7 @@ function openPack(o){o=o||{};
     ftxt=`${DB.me.nick} 為 ${h.name} 抽到了 ${c.r==='SSR'?'✨超稀有・':c.r==='R'?'稀有・':''}${c.name}${c.r==='SSR'?'✨':''}`;
     call('drawCard',Object.assign(cred(),{cardId:c.id,feedText:ftxt}),true).catch(e=>toast('收藏沒存到：'+e.message))}
   else if(R.type==='coin'){const big=R.amt>=1000;grant(0,R.amt);rar=R.amt>=2000?'SSR':big?'R':'N';rc=big?'#e8a400':'#e9c15c';glow=big?'rgba(255,214,90,1)':'rgba(255,230,160,.8)';
-    face=`<div class="itemface" style="flex-direction:column;gap:6px"><img src="assets/luckybag.webp" alt="" style="width:58%"><b style="font-size:26px;color:#a86a00">🪙${R.amt.toLocaleString()}</b></div>`;cap=`<b>${R.amt>=2000?'✨ 金幣大獎':'💰 金幣'}</b><span>${R.amt.toLocaleString()} 金幣</span>`;
+    face=`<div class="itemface" style="flex-direction:column;gap:6px"><img src="assets/ui/luckybag.webp" alt="" style="width:58%"><b style="font-size:26px;color:#a86a00">🪙${R.amt.toLocaleString()}</b></div>`;cap=`<b>${R.amt>=2000?'✨ 金幣大獎':'💰 金幣'}</b><span>${R.amt.toLocaleString()} 金幣</span>`;
     if(big){ftxt=`${DB.me.nick} 開卡包抽到 🪙${R.amt.toLocaleString()}${R.amt>=2000?' ✨大獎✨':''}！`;call('feedOnly',{playerId:DB.me.id,t:ftxt},true).catch(()=>{})}}
   else if(R.type==='cab'){const id=R.cab,C=SHOW_CABS[id];rar=C.p>=2000?'SSR':C.p>=1000?'R':'N';rc=C.p>=2000?'#e8a400':'#8fb4d9';glow=C.p>=2000?'rgba(255,214,90,1)':'rgba(190,220,255,.85)';
     face=`<div class="itemface"><img src="${showCabImg(id)}" alt="" style="max-width:78%;max-height:88%;object-fit:contain"></div>`;cap=`<b>🗄️ 展示櫃</b><span>${C.n}（原價 🪙${C.p}）</span>`;
@@ -173,7 +173,7 @@ function openPack(o){o=o||{};
     if(lim){ftxt=`${DB.me.nick} 抽到了 ✨限定・${names[0]}✨`;call('feedOnly',{playerId:DB.me.id,t:ftxt},true).catch(()=>{})}}
   save();updTix();
   const ov=document.createElement('div');ov.className='gacha';ov.innerHTML=`<div class="rays" id="rays"></div><div class="hint2" id="gh">👆 點畫面任何地方撕開</div>
-    <div class="stage-area"><div class="pack" id="pk" role="button" aria-label="撕開卡包"><div class="pbody"><img class="plogo" src="assets/logo.webp" alt=""></div><div class="ptop"></div></div>
+    <div class="stage-area"><div class="pack" id="pk" role="button" aria-label="撕開卡包"><div class="pbody"><img class="plogo" src="assets/ui/logo.webp" alt=""></div><div class="ptop"></div></div>
       <div class="card${R.type==='limited'?' gold':R.type==='mhf'?' mhc':''}" id="cd" style="--rc:${rc.startsWith('linear')?'#e8a400':rc};--glow:${glow}"><div class="in"><div class="face back"></div>
         <div class="face front ${rc.startsWith('linear')?'rainbow':''}"><div class="art">${face}</div><div class="cap">${cap}</div></div></div></div></div>
     <div class="gbtns" id="gb">${R.type==='room'?'<button id="guse" class="primary">換上這間</button>':''}<button id="gok" class="${R.type==='room'?'':'primary'}">${R.type==='room'?'收進收藏':R.type==='acc'?'收進衣櫃':R.type==='coin'?'收下金幣':'收進背包'}</button><button id="gmore">再抽一次</button></div>`;
@@ -235,5 +235,5 @@ function walkForm(hid){if(typeof hid!=='string')hid=null;   // v8.17：onclick=w
     if(reward('walk'));toast(`${p.name} 來 ${h.name} 玩了 🐾`);if(ONLINE)feedPush(`${DB.me.nick} 帶 ${p.name} 去 ${h.name} 玩 🐾`)});
 }
 
-document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&!t.dataset.fb&&/googleusercontent/.test(t.src)){t.dataset.fb=1;t.src='assets/pet_head_other.webp'}},true);
+document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&!t.dataset.fb&&/googleusercontent/.test(t.src)){t.dataset.fb=1;t.src='assets/pet/pet_head_other.webp'}},true);
 $('#tix').onclick=missionsSheet;

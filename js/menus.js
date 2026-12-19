@@ -243,7 +243,7 @@ function homeGuide(auto,then){
       <div><span class="n">2</span><span class="ic">${SHARE_SVG}</span><span>點<b>「分享」</b></span></div>
       <div><span class="n">3</span><span class="ic">⊞</span><span>往下滑，點<b>「加入主畫面」</b></span></div>
       <div><span class="n">4</span><span class="ic" style="font-size:12px;color:#2f7cf6;font-weight:900">加入</span><span>右上角按<b>「加入」</b></span></div>
-      <div><span class="n">5</span><span class="ic"><img src="assets/logo.webp" alt=""></span><span>回到主畫面，<b>點毛很多的圖示</b>打開</span></div></div>
+      <div><span class="n">5</span><span class="ic"><img src="assets/ui/logo.webp" alt=""></span><span>回到主畫面，<b>點毛很多的圖示</b>打開</span></div></div>
       ${DB.me&&DB.me.houseId?`<div class="a2tip">💡 從主畫面打開後選<b>「加入現有家庭」</b>→ 打家庭密碼 → 點自己的名字，再打這組<b>換機碼</b>就會接回你的帳號：<b class="a2pin">${pin?esc(pin):'－'}</b>${pin?'':'<br><small>（換機碼同步後會出現在「👤 我的設定」）</small>'}</div>`:''}`}
   else if(installEvt){ttl='把毛很多裝到手機';body=lead+`<p class="lead" style="font-size:12px">按一下就好，不用去商店下載</p><div class="row2"><button class="primary" id="doinstall">📲 安裝到手機</button></div>`}
   else body=lead+`<ol class="steps2"><li>點瀏覽器右上角的「⋮」</li><li>選「<b>加到主畫面</b>」或「安裝應用程式」</li></ol>`;

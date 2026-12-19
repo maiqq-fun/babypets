@@ -7,7 +7,7 @@ function setGuest(on){try{on?localStorage.setItem('mhd_guest','1'):localStorage.
 function onboarding(){if(ONLINE)return introCards('start',(()=>{try{return !!localStorage.getItem('mhd_intro')}catch(e){return false}})());onboardingOld()}
 // ================= v1.83 新手圖卡、加入現有家庭（點自己＋換機碼）、iPhone 加入主畫面 =================
 const INTRO_SL=[   // v8.16：島民指南重做（島主：講細一點、不要像廣告、說明每個公共空間、不要怪怪斷行 → 一行一件事）
-  {art:`<img src="assets/isle5/B_day.webp" alt="" style="width:66%;height:92%;object-fit:cover;object-position:center 45%;border-radius:26px;top:0"><img src="assets/logo.webp" alt="" style="width:56%;bottom:-2%">`,h:'歡迎來到毛很多島',L:[['這是哪裡','大家一起養毛孩的小島，每一間房子都住著真的島民和他們的毛孩。'],['怎麼開始','認領一間空房子，把家裡的毛孩搬上島，就能照顧牠、佈置家。'],['島上有什麼','你的家、別人的家，還有六個公共空間：毛二街、毛毛商店、島民中心、玩個毛、毛宅裝潢、毛毛公園。'],['想再看一次','到島民中心按「島民指南」。']]},
+  {art:`<img src="assets/isle5/B_day.webp" alt="" style="width:66%;height:92%;object-fit:cover;object-position:center 45%;border-radius:26px;top:0"><img src="assets/ui/logo.webp" alt="" style="width:56%;bottom:-2%">`,h:'歡迎來到毛很多島',L:[['這是哪裡','大家一起養毛孩的小島，每一間房子都住著真的島民和他們的毛孩。'],['怎麼開始','認領一間空房子，把家裡的毛孩搬上島，就能照顧牠、佈置家。'],['島上有什麼','你的家、別人的家，還有六個公共空間：毛二街、毛毛商店、島民中心、玩個毛、毛宅裝潢、毛毛公園。'],['想再看一次','到島民中心按「島民指南」。']]},
   {art:`<img src="assets/npcpet/s1_1.webp" alt="" style="width:40%;left:8%;bottom:4%"><img src="assets/npcpet/s1_2.webp" alt="" style="width:40%;right:6%;bottom:4%"><img src="assets/bath/bub_1.webp" alt="" style="width:20%;top:4%;left:40%">`,h:'照顧毛孩',L:[['餵飯','按「餵飯」，碗會裝滿，毛孩餓了會自己去吃。'],['摸摸','點毛孩就是摸摸，常常摸感情會變好，感情升級有謝禮。'],['打掃','家裡有便便時按「打掃」清乾淨。'],['洗澡','毛孩偶爾會弄髒，家裡擺浴缸幫牠洗，或用乾洗噴霧，洗完有金幣。'],['換衣服','點毛孩打開衣櫃，帽子、領結的位置可以自己調。']]},
   {art:`<img src="assets/isle5/ha03.webp" alt="" style="width:46%;left:6%;bottom:4%"><img src="assets/item/z4_01.webp" alt="" style="width:26%;right:10%;top:8%">`,h:'你的家',L:[['佈置','家人按下面的「佈置」，把背包裡的東西擺出來，可以拖、放大縮小。'],['民宿','蓋好民宿後，旅客會來住、付房租，擺的東西越多房租越高。'],['農田','種種子、澆水、收成，收成的菜賣給菜叔。'],['豪宅','條件達到就能升級成豪宅，可以蓋到三樓、自己隔間。條件在毛宅裝潢的「申請擴建」看得到。']]},
   {art:`<img src="assets/center/debby_stand.webp" alt="" style="width:30%;left:12%;bottom:2%"><img src="assets/icon/tasks.webp?v=622" alt="" style="width:24%;right:14%;top:10%">`,h:'島民中心',L:[['旅客委託','島民拜託你的事：找人、找失物、跑腿、送東西，做完有謝禮、加好感。'],['旅客圖鑑','看你認識的島民和好感，好感越高，送的禮物越好。'],['毛孩圖鑑','島上每一家的家長和毛孩都在這裡。'],['島民指南','就是現在這份說明。'],['島主信箱','回報問題、遊戲許願、想說的話，都可以寫給島主。'],['徵才','毛孩可以去打工賺薪水，每個公共空間都有徵才。']]},
@@ -17,8 +17,8 @@ const INTRO_SL=[   // v8.16：島民指南重做（島主：講細一點、不�
   {art:`<img src="assets/arcade/arc_mole.webp" alt="" style="width:30%;left:6%;bottom:2%"><img src="assets/arcade/arc_dance.webp" alt="" style="width:30%;left:35%;bottom:6%"><img src="assets/arcade/arc_pusher.webp" alt="" style="width:28%;right:6%;bottom:2%">`,h:'玩個毛',L:[['六台遊戲','彈珠台、毛起來吃、舞池尋寶、整貨王、打地鼠、推金幣，一局要付金幣。'],['獎品','分數越高，送的零食、玩具或金幣越好。'],['排行榜','每週一結算，每個遊戲前三名有金幣獎金。'],['今日挑戰','每天指定一個遊戲，一局達到目標就送一隻盲盒公仔。']]},
   {art:`<img src="assets/park/park_map.webp" alt="" style="width:62%;height:88%;object-fit:cover;object-position:20% 30%;border-radius:22px;top:4%"><img src="assets/park/an_duck_walk.webp" alt="" style="width:20%;right:12%;bottom:6%">`,h:'毛毛公園',L:[['找東西','每隔幾小時會冒出要找的東西，清單在右下角。'],['解鎖區域','找到夠多就會打開新的一區。'],['散步','島民、小動物和大家的毛孩都在公園散步。']]},
   {art:`<img src="assets/npcpet/s1_3.webp" alt="" style="width:40%;left:8%;bottom:4%"><img src="assets/icon/leash.webp?v=622" alt="" style="width:22%;right:14%;top:10%">`,h:'遛遛和打工',L:[['遛遛','在別人家或公共空間按「遛遛」，帶自己的毛孩過去玩 30 分鐘，大家都看得到。'],['打工','在「徵才」投履歷，錄取後時間到毛孩會自己去上班，下班把薪水帶回家。'],['打工地點','毛二街、毛毛公園、玩個毛、島民中心、毛毛商店、毛宅裝潢。']]},
-  {art:`<img src="assets/thief_w1.webp" alt="" style="width:44%;left:4%;bottom:4%"><img src="assets/pet_cam.webp" alt="" style="width:22%;right:14%;top:2%"><img src="assets/npc/r19_stand.webp" alt="" style="width:26%;right:6%;bottom:4%">`,h:'小偷和扒手',L:[['玩具小偷','看到小偷就點牠報警，幫別人抓到有獎金。'],['監視器','裝了監視器，小偷來偷會當場被抓。'],['扒手、詐騙','有些島民其實是扒手，錢被拿走的話，10 分鐘內找到他就能拿回來。']]},
-  {art:`<img src="assets/money_bag.webp" alt="" style="width:30%;left:10%;top:10%"><img src="assets/farm/crop_pumpkin_3.webp" alt="" style="width:28%;right:10%;top:12%"><img src="assets/icon/rent.webp?v=622" alt="" style="width:26%;left:37%;bottom:2%">`,h:'賺金幣的方法',L:[['每天簽到','連續簽到有獎勵。'],['民宿房租','旅客住民宿會付租金。'],['種菜','收成賣給菜叔。'],['打工','毛孩上班領薪水。'],['委託','幫島民的忙有謝禮。'],['錢袋','各家常常掉錢袋，看到就點一下。']]}];
+  {art:`<img src="assets/thief/thief_w1.webp" alt="" style="width:44%;left:4%;bottom:4%"><img src="assets/pet/pet_cam.webp" alt="" style="width:22%;right:14%;top:2%"><img src="assets/npc/r19_stand.webp" alt="" style="width:26%;right:6%;bottom:4%">`,h:'小偷和扒手',L:[['玩具小偷','看到小偷就點牠報警，幫別人抓到有獎金。'],['監視器','裝了監視器，小偷來偷會當場被抓。'],['扒手、詐騙','有些島民其實是扒手，錢被拿走的話，10 分鐘內找到他就能拿回來。']]},
+  {art:`<img src="assets/ui/money_bag.webp" alt="" style="width:30%;left:10%;top:10%"><img src="assets/farm/crop_pumpkin_3.webp" alt="" style="width:28%;right:10%;top:12%"><img src="assets/icon/rent.webp?v=622" alt="" style="width:26%;left:37%;bottom:2%">`,h:'賺金幣的方法',L:[['每天簽到','連續簽到有獎勵。'],['民宿房租','旅客住民宿會付租金。'],['種菜','收成賣給菜叔。'],['打工','毛孩上班領薪水。'],['委託','幫島民的忙有謝禮。'],['錢袋','各家常常掉錢袋，看到就點一下。']]}];
 function introCards(mode,startLast){const start=mode==='start';try{localStorage.setItem('mhd_intro','1')}catch(e){}
   const last=start?`<div class="islide"><div class="amy"><img src="assets/center/debby_sitc.webp" alt=""><div class="obub">準備好了嗎？<br>你想怎麼開始呢～</div></div>
       <div class="ichoices"><button class="ibtn pri" id="ojoin"><img src="assets/icon/mail.webp?v=622" alt=""><span>加入毛很多<small>我是新玩家：有島主推薦碼，或家庭鑰匙碼</small></span></button>
@@ -124,7 +124,7 @@ function pinStep(h,pw,m,list){
     if(p.game&&typeof p.game==='object')DB.game=fixGame(Object.assign({},p.game));
     DB.gameSynced=true;setGuest(false);try{localStorage.setItem(OKEY+'_g','1')}catch(x){}save();closeModal();updTix();toast(`歡迎回來，${p.nick}！🎉`);await sync(true);renderIsland();if(p.houseId)openHome(p.houseId)}}
 function onboardingOld(){
-  openModal(`<div class="deco"><img src="assets/logo_deco.webp" alt=""><span>歡迎來到毛很多</span></div><p class="lead">${ONLINE?'這是一座私人小島，有島主的邀請碼或家人密碼才能加入':'你想怎麼開始？'}</p>
+  openModal(`<div class="deco"><img src="assets/ui/logo_deco.webp" alt=""><span>歡迎來到毛很多</span></div><p class="lead">${ONLINE?'這是一座私人小島，有島主的邀請碼或家人密碼才能加入':'你想怎麼開始？'}</p>
     <div class="big3">
       <button id="o1"><span class="e">🏠</span><span>${ONLINE?'加入毛很多':'蓋我自己的家'}<small>${ONLINE?'我是新玩家：有島主推薦碼或家庭鑰匙碼':'在島上選一塊空地，替你的毛孩建檔'}</small></span></button>
       <button id="o2"><span class="e">🔑</span><span>${ONLINE?'登入毛很多':'加入家人的家'}<small>${ONLINE?'我已經有帳號：選家庭、打 PIN 碼':'家人已經蓋好房子，一起照顧毛孩'}</small></span></button>
@@ -146,7 +146,7 @@ function inviteStep(){
     PENDING_INVITE=c;nameStep(autoHome)};
 }
 function nameStep(next,back,check){
-  openModal(`<div class="deco"><img src="assets/logo_deco.webp" alt=""><span>取一個暱稱</span></div><p class="lead">大家在動態和便利貼上會看到這個名字</p>
+  openModal(`<div class="deco"><img src="assets/ui/logo_deco.webp" alt=""><span>取一個暱稱</span></div><p class="lead">大家在動態和便利貼上會看到這個名字</p>
     ${fld('nick','你的暱稱',`<input id="nick" maxlength="12" placeholder="例如：小麥" value="${esc(DB.me?.nick||'')}">`)}
     ${ONLINE?fld('npin','我的 PIN 碼（4 個數字）',`<input id="npin" inputmode="numeric" maxlength="4" pattern="[0-9]*" autocomplete="off" placeholder="${nameStep.pp=DB.me?.pin||randPin()}">`,'換手機、被登出時登入用。不打的話就用灰字這組，之後在「👤 我的設定」看得到、也可以改'):''}
     <div class="err" id="nerr"></div><div class="row2"><button id="nback">返回</button><button class="primary" id="nnext">下一步</button></div>`,true);

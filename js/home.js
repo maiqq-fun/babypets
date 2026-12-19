@@ -92,7 +92,7 @@ function dirtPop(){if(DPON||!DPQ.length||$('#dancev')||document.querySelector('.
   el.onclick=()=>{off();if(hid&&!atHome(hid))goHomeNow(hid)};document.body.appendChild(el);sfx('tap');setTimeout(off,hid&&!atHome(hid)?8000:5500)}
 function poopCheck(){if(!DB.me||!DB.me.houseId)return;const h=house(DB.me.houseId);if(!h)return;const L=(h.poops||[]).map(x=>String(x.id));let A=null;try{A=JSON.parse(localStorage.getItem('mhd_poopseen')||'null')}catch(e){}
   const seen=new Set(A||[]),nw=L.filter(id=>!seen.has(id));try{localStorage.setItem('mhd_poopseen',JSON.stringify(L))}catch(e){}
-  if(!nw.length||atHome(h.id)||DPQ.some(q=>q.poop))return;DPQ.push({poop:1,hid:h.id,img:'assets/poop.webp',t:`家裡有 ${L.length} 坨便便`,sub:'快回家清一清，不然會臭臭的'});dirtPop()}
+  if(!nw.length||atHome(h.id)||DPQ.some(q=>q.poop))return;DPQ.push({poop:1,hid:h.id,img:'assets/home/poop.webp',t:`家裡有 ${L.length} 坨便便`,sub:'快回家清一清，不然會臭臭的'});dirtPop()}
 // v8.00：島主的 5 隻毛孩的 3 個新姿勢（站著舒服臉、翻肚肚、洗臉理毛）直接放在遊戲裡，畫的時候接在原本 9 格後面，不用上傳、不用存檔（v7.98／v7.99 存檔那套一直沒成功）。
 // 認法：胖奇看名字；其他 4 隻要住在「有艾里也有布里」的那個家（布丁、香香別人家也可能取）。之後自己上傳 12 格的就照自己的。圖和位置由 tools/posex/cut.py 產生
 const POSEX={'艾里':['ali',[[0,27,358,360],[366,135,459,252],[833,0,350,387]]],'布里':['buri',[[0,70,416,360],[424,174,479,256],[911,0,359,430]]],'胖奇':['pk',[[0,17,345,360],[353,129,377,248],[738,0,280,377]]],'布丁':['pd',[[0,0,310,360],[318,116,380,244],[706,0,284,360]]],'香香':['xx',[[0,1,332,360],[340,100,409,261],[757,0,302,361]]]};
@@ -276,16 +276,16 @@ function renderFloor(){if(home&&home.fac)return facMess();
     Object.assign(el.style,hp(t.x,t.y),{zIndex:it.flat?1:Math.round(t.y)-300});el.onclick=e=>{e.stopPropagation();if(placing){if(placing.toy===t){placing=null;if($('#gcancel'))$('#gcancel').remove();renderFloor();return toast('沒有移動')}toast('這格已經有家具了，換一格放吧');return}const kk=hTpKindT(t);if(kk){const sm=kk==='carry'||kk==='poke',go=canEdit(home.id)&&hTpCall(t,kk);if(sm||go){if(!/^(rug|fly|nap)$/.test(kk))tpTap(el.firstElementChild,t.item,kk==='poke');const sn=toySnd(t.item);if(sn)sfx(sn)}else if(!toyPlay(el,t.item)&&kk!=='rug'){tpTap(el.firstElementChild,t.item);const sn=toySnd(t.item);if(sn)sfx(sn)}}else{toyPlay(el,t.item);if(canEdit(home.id))hToyCall(t)}toyMenu(t)};f.appendChild(el)});
   xtDraw(f,houseRaw(h.id)||h,1);
   const GV=(h.gifts||[]).filter(g=>giftVisible(g,h));
-  (DB.drops||[]).filter(d=>d.houseId===h.id&&!PICKED.has(d.id)&&(+d.fl||1)!==2).forEach(d=>{const el=document.createElement('button');let dx=d.x,dz=Math.round(d.y)+4;GV.forEach(g=>{if(Math.abs(g.x-dx)<80&&Math.abs(g.y-d.y)<70){dx=g.x+(d.x>=g.x?90:-90);if(dx<FLOOR.x0+30||dx>FLOOR.x1-30)dx=g.x+(d.x>=g.x?-90:90);dz=Math.max(dz,Math.round(g.y)+4)}});el.className='gift coin'+(d.gold?' gold':'');el.innerHTML=`<span class="ii toyi"><img src="assets/money_bag.webp" alt="" onerror="this.onerror=null;this.src='assets/icon/coin.webp'"></span>`;el.setAttribute('aria-label',d.gold?'金色福袋':'錢袋');
+  (DB.drops||[]).filter(d=>d.houseId===h.id&&!PICKED.has(d.id)&&(+d.fl||1)!==2).forEach(d=>{const el=document.createElement('button');let dx=d.x,dz=Math.round(d.y)+4;GV.forEach(g=>{if(Math.abs(g.x-dx)<80&&Math.abs(g.y-d.y)<70){dx=g.x+(d.x>=g.x?90:-90);if(dx<FLOOR.x0+30||dx>FLOOR.x1-30)dx=g.x+(d.x>=g.x?-90:90);dz=Math.max(dz,Math.round(g.y)+4)}});el.className='gift coin'+(d.gold?' gold':'');el.innerHTML=`<span class="ii toyi"><img src="assets/ui/money_bag.webp" alt="" onerror="this.onerror=null;this.src='assets/icon/coin.webp'"></span>`;el.setAttribute('aria-label',d.gold?'金色福袋':'錢袋');
     Object.assign(el.style,hp(dx,d.y),{zIndex:2560+Math.round(dz/10)});el.onclick=e=>{e.stopPropagation();pickCoin(d,el)};f.appendChild(el)});
-  (h.gifts||[]).filter(g=>giftVisible(g,h)).forEach(g=>{const el=document.createElement('button');el.className='gift'+(g.admin?' gadmin':'');el.innerHTML=`<span class="ii toyi"><img src="assets/${g.admin?'gift_admin':'gift_box'}.webp" alt="" onerror="this.onerror=null;this.src='assets/icon/gift.webp'"></span>`;el.setAttribute('aria-label',g.admin?'島主的禮物':'禮物');
+  (h.gifts||[]).filter(g=>giftVisible(g,h)).forEach(g=>{const el=document.createElement('button');el.className='gift'+(g.admin?' gadmin':'');el.innerHTML=`<span class="ii toyi"><img src="assets/ui/${g.admin?'gift_admin':'gift_box'}.webp" alt="" onerror="this.onerror=null;this.src='assets/icon/gift.webp'"></span>`;el.setAttribute('aria-label',g.admin?'島主的禮物':'禮物');
     Object.assign(el.style,hp(g.x,g.y),{zIndex:2440+Math.round(g.y/10)});el.onclick=e=>{e.stopPropagation();openGift(g.id)};f.appendChild(el)});
-  (h.poops||[]).forEach(p=>{const el=document.createElement('button');el.className='poop';el.innerHTML='<img src="assets/poop.webp" alt="">';el.setAttribute('aria-label','清便便');
+  (h.poops||[]).forEach(p=>{const el=document.createElement('button');el.className='poop';el.innerHTML='<img src="assets/home/poop.webp" alt="">';el.setAttribute('aria-label','清便便');
     Object.assign(el.style,hp(p.x,p.y),{zIndex:2600});
     el.onclick=e=>{e.stopPropagation();if(!needMe())return;sfx('sweep');fx('✨',p.x,p.y-40);GONEPOOP[p.id]=Date.now();h.poops=h.poops.filter(x=>x.id!==p.id);renderFloor();const nm=(petsOf(h.id)[0]||{}).name||h.name;
       toast(`你幫 ${nm} 清了便便 🧹`);earn('poop');if(ONLINE)feedPush(`${DB.me.nick} 幫 ${nm} 清了大便 🧹`);
       call('cleanPoop',{playerId:DB.me.id,houseId:h.id,poopId:p.id},true).catch(()=>{})};f.appendChild(el)});
-  if(home.bowl){const el=document.createElement('div');el.className='bowl';el.innerHTML=`<img src="assets/bowl_${home.bowl.empty?'empty':'full'}.webp" alt="">`;Object.assign(el.style,hp(BOWL.x,BOWL.y),{zIndex:Math.round(BOWL.y)});f.appendChild(el)}
+  if(home.bowl){const el=document.createElement('div');el.className='bowl';el.innerHTML=`<img src="assets/home/bowl_${home.bowl.empty?'empty':'full'}.webp" alt="">`;Object.assign(el.style,hp(BOWL.x,BOWL.y),{zIndex:Math.round(BOWL.y)});f.appendChild(el)}
   home.pets.forEach((r,i)=>{const p=pet(r.id);if(!p)return;
     const el=document.createElement('div');el.className='pet';el.setAttribute('role','button');el.setAttribute('aria-label',p.name);el.tabIndex=0;
     
@@ -294,7 +294,7 @@ function renderFloor(){if(home&&home.fac)return facMess();
     const im=el.querySelector('img');r.ar=r.ar||1;im.onload=()=>{r.ar=im.naturalHeight/im.naturalWidth;placePet(r)};im.onerror=()=>{if(!im.dataset.fb){im.dataset.fb=1;im.src=defBody(p.species)}};
     el.onclick=e=>{e.stopPropagation();if(r.hdrag||Date.now()-(r.hdragEnd||0)<600)return;doPat(r,p);petMenu(r,p)};r.el=el;r._pk2=null;r._pu=null;hDragBind(r);f.appendChild(el);   // v1.83：點毛孩就直接摸摸，連點一直摸
     const sp=tentSpot(p,i),tw=230*petScale(sp.y),te=document.createElement('div');te.className='tent';
-    te.innerHTML=`<img src="assets/bed_${(Math.floor(hash01((p.houseId||'')+'bed')*6)+i)%6+1}.webp" alt="" onerror="this.src='assets/tent.webp'"><span class="zz">${[0,1,2].map(()=>`<i>Z</i>`).join('')}</span><span class="flag"><img src="${petHead(p)}" alt=""></span><span class="nm" id="tl_${r.id}"></span>`;
+    te.innerHTML=`<img src="assets/home/bed_${(Math.floor(hash01((p.houseId||'')+'bed')*6)+i)%6+1}.webp" alt="" onerror="this.src='assets/ui/tent.webp'"><span class="zz">${[0,1,2].map(()=>`<i>Z</i>`).join('')}</span><span class="flag"><img src="${petHead(p)}" alt=""></span><span class="nm" id="tl_${r.id}"></span>`;
     Object.assign(te.style,hp(sp.x-tw/2,sp.y-tw*0.98),{width:(tw/RW*100)+'%',zIndex:Math.round(sp.y)});
     te.onclick=e=>{e.stopPropagation();sleepMenu(r,p)};
     r.tentEl=te;r.tent=sp;f.appendChild(te);r.sleep=undefined;petLook(r);placePet(r)});
@@ -396,4 +396,4 @@ function tick(now){
 }
 const FXEMO={'💦':'sweat','💞':'hearts','💢':'mad','❗':'excl','❓':'q','💗':'heart'};   // v7.72：島主畫的表情貼紙
 const FXIMG={'💕':'heart','❤️':'heart','💖':'heart','✨':'star','🎉':'firework','🍖？':'question','🎵':'notes','💤':'z'};
-function fx(ch,x,y){const el=document.createElement('div');el.className='fx';if(FXEMO[ch])el.innerHTML=`<img class="emo" src="assets/mh/emo_${FXEMO[ch]}.webp" alt="">`;else if(FXIMG[ch])el.innerHTML=`<img src="assets/fx_${FXIMG[ch]}.webp" alt="" onerror="this.replaceWith('${ch}')">`;else el.textContent=ch;Object.assign(el.style,hp(x,y));flEl().appendChild(el);setTimeout(()=>el.remove(),1400)}
+function fx(ch,x,y){const el=document.createElement('div');el.className='fx';if(FXEMO[ch])el.innerHTML=`<img class="emo" src="assets/mh/emo_${FXEMO[ch]}.webp" alt="">`;else if(FXIMG[ch])el.innerHTML=`<img src="assets/fx/fx_${FXIMG[ch]}.webp" alt="" onerror="this.replaceWith('${ch}')">`;else el.textContent=ch;Object.assign(el.style,hp(x,y));flEl().appendChild(el);setTimeout(()=>el.remove(),1400)}

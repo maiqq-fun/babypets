@@ -36,7 +36,7 @@ const assert=require('node:assert/strict');
     await pg.waitForTimeout(400);
     console.log(state,zoom,errors);
     assert.deepEqual(errors,[]);
-    assert.deepEqual(state,[false,'assets/pet_head_dog.webp','assets/room/room_basic1.webp','assets/acc/astro.webp']);
+    assert.deepEqual(state,[false,'assets/pet/pet_head_dog.webp','assets/room/room_basic1.webp','assets/acc/astro.webp']);
     assert(zoom[1]>zoom[0]&&zoom[2]===100);
   } finally {await br.close()}
 })().catch(e=>{console.error(e);process.exit(1)});

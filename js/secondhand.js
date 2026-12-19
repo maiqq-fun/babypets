@@ -7,7 +7,7 @@ function shopBase(t,id){if(t==='acc')return (ACC[id]||{}).p||0;if(t==='cab')retu
 const shopPrice=(t,id)=>Math.max(1,Math.round(shopBase(t,id)*SHOP_RATE));
 const SELL_RATE=.1,sellP=id=>{const it=ITEMS[id]||{};return it.limited||!(+it.price||it.mho)?shopPrice('item',id):Math.max(1,Math.round(shopBase('item',id)*SELL_RATE))};   // v8.74 通膨：賣給店家＝新價錢的一成（限定的照舊半價）
 const shopName=(t,id)=>t==='acc'?((ACC[id]||{}).n||id):t==='cab'?((SHOW_CABS[id]||{}).n||id)+'（展示櫃）':t==='w'?((wDef(id)||{}).n||id)+({sh:'（層板）',fr:'（相框）',cb:'（壁櫃）'}[String(id).split(':')[0]]||''):((ITEMS[id]||{}).name||id);
-const wDef=k=>{const [a,b]=String(k).split(':'),D=a==='sh'?WSH:a==='fr'?WFR:a==='cb'?WCB:null;return D&&D[b]?Object.assign({k:a,id:b},D[b]):null},wImg=k=>{const d=wDef(k);return d?`assets/w${d.k}_${d.id}.webp`:''};
+const wDef=k=>{const [a,b]=String(k).split(':'),D=a==='sh'?WSH:a==='fr'?WFR:a==='cb'?WCB:null;return D&&D[b]?Object.assign({k:a,id:b},D[b]):null},wImg=k=>{const d=wDef(k);return d?`assets/show/w${d.k}_${d.id}.webp`:''};
 const shopIcon=(t,id)=>t==='cab'?`<span class="ii big"><img src="${showCabImg(id)}" alt=""></span>`:t==='w'?`<span class="ii big"><img src="${wImg(id)}" alt=""></span>`:t==='acc'?`<span class="ii big"><img src="${accImg(id)}" alt=""></span>`:itemIcon(id,'big');
 const keepScroll=fn=>{const st=$('#sheet').scrollTop;fn();$('#sheet').scrollTop=st};
 // ---------- v2.90：毛二街高價收購公仔（佈告欄改成收購板；後端 v73） ----------
@@ -61,7 +61,7 @@ function clrSheet(){if(!needMe())return;const s=house(SHOP_ID);if(!s)return toas
   const body=L.length?`<div class="shopgrid">${L.map(x=>{const pr=clrPrice(x),has=x.t==='acc'&&own.has(x.item),noShow=(x.t==='cab'||x.t==='w')&&!(mh&&hasShow(mh));
     return `<div class="si${x.sold?' clrsold':''}">${shopIcon(x.t,x.item)}<div class="sn">${esc(shopName(x.t,x.item))}</div><div class="sf"><s>二手 ${shopPrice(x.t,x.item)}</s></div>${x.t==='item'&&(ITEMS[x.item]||{}).mho?'<div class="mhonly">豪宅限定</div>':''}<button data-cb="${x.id}" ${!x.sold&&coins>=pr&&!has&&!noShow?'':'disabled'}>${x.sold?'賣掉了':has?'已擁有':noShow?'要先有展示間':'🪙 '+pr}</button></div>`}).join('')}</div>`
     :'<div class="locked">今天沒有出清品<br><small>二手架超過 40 樣時，被擠下來的貨才會來這裡</small></div>';
-  openModal(`<div id="clrsh"><div style="text-align:center"><img src="assets/clr_basket_${L.some(x=>!x.sold)?'full':'empty'}.webp" alt="" style="width:96px"></div><h3 style="text-align:center">出清籃</h3><p class="lead" style="text-align:center">我的金幣：<b class="coinv">🪙 ${coins}</b>・二手價再打五折又五折<br><small>每天換一批，今天沒賣掉的明天就清掉了</small></p>${body}<div class="row2" style="margin-top:12px"><button data-close>關閉</button></div></div>`);
+  openModal(`<div id="clrsh"><div style="text-align:center"><img src="assets/home/clr_basket_${L.some(x=>!x.sold)?'full':'empty'}.webp" alt="" style="width:96px"></div><h3 style="text-align:center">出清籃</h3><p class="lead" style="text-align:center">我的金幣：<b class="coinv">🪙 ${coins}</b>・二手價再打五折又五折<br><small>每天換一批，今天沒賣掉的明天就清掉了</small></p>${body}<div class="row2" style="margin-top:12px"><button data-close>關閉</button></div></div>`);
   $('#sheet').querySelectorAll('[data-cb]').forEach(b=>b.onclick=()=>{const x=(s.clr||[]).find(y=>y.id===b.dataset.cb);if(!x||x.sold)return;const pr=clrPrice(x),nm=shopName(x.t,x.item);
     if((g.coins||0)<pr)return toast('金幣不夠喔');if(x.t==='acc'&&!myHouse())return toast('有家之後才能買配件');if((x.t==='cab'||x.t==='w')&&!(myHouse()&&hasShow(myHouse())))return toast('要先有展示間才能買這個喔');
     x.sold=1;g.coins=Math.max(0,(g.coins||0)-pr);sfx('coin');

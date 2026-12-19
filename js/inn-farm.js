@@ -40,7 +40,7 @@ function renderF2(){const v=$('#f2v');if(!v||!F2)return;const h=house(F2.hid),st
   const f2w=(el,key)=>{el.classList.add('gnpc');el._key=key;el._rest=Date.now()+300+Math.random()*2500;return el};
   if(!F2.b){const FL=f2Floor();camHang(st,h,2);thiefDraw(st,h,2,FL);scamDraw(st,h,2,FL);questDraw(st,h,2,FL);
     (DB.drops||[]).filter(d=>d.houseId===h.id&&(+d.fl||1)===2&&!PICKED.has(d.id)).forEach(d=>{const x=FL.x0+(+d.x)*(FL.x1-FL.x0),y=FL.y0+(+d.y)*(FL.y1-FL.y0),el=document.createElement('button');   // v2.22：民宿的錢袋
-      el.className='gift coin f2x'+(d.gold?' gold':'');el.innerHTML=`<span class="ii toyi"><img src="assets/money_bag.webp" alt="" onerror="this.onerror=null;this.src='assets/icon/coin.webp'"></span>`;el.setAttribute('aria-label',d.gold?'金色福袋':'錢袋');
+      el.className='gift coin f2x'+(d.gold?' gold':'');el.innerHTML=`<span class="ii toyi"><img src="assets/ui/money_bag.webp" alt="" onerror="this.onerror=null;this.src='assets/icon/coin.webp'"></span>`;el.setAttribute('aria-label',d.gold?'金色福袋':'錢袋');
       Object.assign(el.style,hp(x,y),{zIndex:2560+Math.round(y/10)});el.onclick=e=>{e.stopPropagation();pickCoin(Object.assign({},d,{x,y,_st:st}),el)};st.appendChild(el)})}
   (guestPlan().inn[F2.b?h.id+'#3':h.id]||[]).filter(g=>!scamHide(g)&&!qHideT(g)).forEach((g,i)=>{const key=(F2.b?'f3:':'f2:')+h.id+':'+g.i,P0=GPOS[key]||(GPOS[key]={x:200+i*220,y:1000+(i%2)*80});{const w=walker(st,g.img,P0.x,P0.y,250*(g.sc||1),'',el=>guestTalk(g,'inn',el));qMark(w,g.i);f2w(w,key)}});
   if(F2.placing)f2Grid(st,h);

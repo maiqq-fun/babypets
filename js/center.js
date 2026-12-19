@@ -28,13 +28,13 @@ function staffFrameTick(){document.querySelectorAll('.centerv .staff[data-wk]').
 
 // v6.78：毛毛商店、毛宅裝潢＝跟島民中心一樣的場景：點櫃檯開商店選單，店員會走動，右滑回小島
 const PSC={
-  pet:{title:'毛毛商店',sub:'寵物玩具・用品',bg:'assets/shop_pet_bg.webp',counter:'assets/shop_pet_counter.webp',
+  pet:{title:'毛毛商店',sub:'寵物玩具・用品',bg:'assets/shop/shop_pet_bg.webp',counter:'assets/shop/shop_pet_counter.webp',
     staff:{hi:'歡迎光臨毛毛商店！需要服務請點櫃檯喔～',say:['今天有新的玩具喔！','想買什麼就點櫃檯喔～','寵物的東西都在這裡哦！','今天的寵物零食超好吃的！','需要幫忙就跟我說一聲～']},
     pl:'pshop',btns:()=>[['kA','psPet','<img class="mic" src="assets/icon/dog.webp?v=622" alt="">毛孩專區',()=>shopSheet('pet',1)],['kB','psToy','<img class="mic" src="assets/icon/shop.webp?v=622" alt="">生活百貨',()=>shopSheet('toy',1)],xtShopOn()?['kF','psXm','<img class="mic" src="assets/icon/xmas.webp?v=622" alt="">聖誕樹掛飾',()=>shopSheet('xdeco',1)]:null],
     open:()=>shopSheet()},
-  deco:{title:'毛宅裝潢',sub:'家的樣子，由你決定',bg:'assets/shop_deco_bg.webp',counter:'assets/shop_deco_counter.webp',
+  deco:{title:'毛宅裝潢',sub:'家的樣子，由你決定',bg:'assets/shop/shop_deco_bg.webp',counter:'assets/shop/shop_deco_counter.webp',
     staff:{hi:'歡迎來到毛宅裝潢！需要服務請點櫃檯喔～',say:['想換個新的樣子嗎？','有想要的家具，可以許願喔！','訂製裝潢也可以找我們哦～','今天的新款地板超漂亮！','需要幫忙就跟我說一聲～']},
-    pl:'deco',btns:()=>[['kE','pdCam','<img class="mic" src="assets/pet_cam.webp" alt="">裝監視器',camSheet],['kA','pdExp','<img class="mic" src="assets/icon/expand.webp?v=622" alt="">申請擴建',centerExpand],['kB','pdForm','<img class="mic" src="assets/icon/deco.webp?v=622" alt="">客製化',()=>decoForm()],['kC','pdShop','<img class="mic" src="assets/icon/palette.webp?v=622" alt="">訂購裝潢',()=>decoShop()],['kD','pdSample','🏠 樣品屋',()=>MH.sampleRoom()],['kF','pdWish','🌠 許願',()=>mailAdminSheet('wish')]],
+    pl:'deco',btns:()=>[['kE','pdCam','<img class="mic" src="assets/pet/pet_cam.webp" alt="">裝監視器',camSheet],['kA','pdExp','<img class="mic" src="assets/icon/expand.webp?v=622" alt="">申請擴建',centerExpand],['kB','pdForm','<img class="mic" src="assets/icon/deco.webp?v=622" alt="">客製化',()=>decoForm()],['kC','pdShop','<img class="mic" src="assets/icon/palette.webp?v=622" alt="">訂購裝潢',()=>decoShop()],['kD','pdSample','🏠 樣品屋',()=>MH.sampleRoom()],['kF','pdWish','🌠 許願',()=>mailAdminSheet('wish')]],
     open:()=>decoShop()}};
 function openShopScene(k){const c=PSC[k];if(!c)return;sfx&&sfx('tap');let v=$('#centerv');if(v)v.remove();
   v=document.createElement('div');v.id='centerv';v.className='centerv';
@@ -58,7 +58,7 @@ function renderCenterStaff(){const st=$('#cstage');if(!st)return;st.querySelecto
   centerStaff().forEach((s,i)=>{const P=CSTAFF_POS[i]||CSTAFF_POS[0],el=document.createElement('button');el.className='staff noic';el.setAttribute('aria-label','工讀生 '+s.name);if(s.wk)el.dataset.wk=s.wk;el.dataset.stand=s.img||CENTER_STAFF0[0].img;
     el.innerHTML=`<img src="${esc(s.img||CENTER_STAFF0[0].img)}" alt="" onerror="this.onerror=null;this.src='${CENTER_STAFF0[0].img}'"><span class="snm cs">${esc(s.name)}</span>`;
     Object.assign(el.style,hp(P.x,P.y),{height:(P.h/RH*100)+'%',zIndex:Math.round(P.y)});el.onclick=e=>{e.stopPropagation();centerTap(i)};st.appendChild(el);cEls[i]=el});
-  const c=document.createElement('button');c.className='counter noic';c.setAttribute('aria-label','服務櫃檯');c.innerHTML='<img src="assets/center_counter.webp" alt="">';
+  const c=document.createElement('button');c.className='counter noic';c.setAttribute('aria-label','服務櫃檯');c.innerHTML='<img src="assets/center/center_counter.webp" alt="">';
   Object.assign(c.style,hp(CTR.x,CTR.y),{width:(CTR.w/RW*100)+'%',zIndex:CTR.y});c.onclick=e=>{e.stopPropagation();centerTap(0)};st.appendChild(c)}
 function centerSay(i,text){const el=cEls[i];if(!el||!el.isConnected)return;const s=centerStaff()[i]||{};
   const own=String(s.about||'').split('\n').map(x=>x.trim()).filter(Boolean),L=own.length&&Math.random()<.6?own:CENTER_SAY,t=text||L[Math.floor(Math.random()*L.length)];

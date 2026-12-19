@@ -1,7 +1,7 @@
 // 毛很多｜玩具小偷、寵物監視器、扒手和詐騙集團
 // 從 index.html 拆出來（大掃除第 5 段）；跟其他 js/ 檔共用全域變數，載入順序看 index.html
 // ================= 🦹 玩具小偷・📹 寵物監視器・👛 扒手和詐騙集團（v2.22） =================
-const THIEF_IMG='assets/thief_w1.webp',THIEF_CAUGHT='assets/thief_caught2.webp',THIEF_WALK=[1,2,3,4].map(i=>`assets/thief_w${i}.webp`),CAM_IMG='assets/pet_cam.webp';
+const THIEF_IMG='assets/thief/thief_w1.webp',THIEF_CAUGHT='assets/thief/thief_caught2.webp',THIEF_WALK=[1,2,3,4].map(i=>`assets/thief/thief_w${i}.webp`),CAM_IMG='assets/pet/pet_cam.webp';
 const camUntil=(h,fl)=>+((h&&h.cam&&typeof h.cam==='object'?h.cam:{})['f'+(fl===2?2:1)])||0;
 const CAM_BUY=3000,camOld=h=>camUntil(h,1)>Date.now()||camUntil(h,2)>Date.now();   // v4.73：島民中心安裝，一次裝好整個家（之前租的沒到期也算）
 const camOn=(h,fl)=>!!(h&&h.cam&&+h.cam.p)||camOld(h);

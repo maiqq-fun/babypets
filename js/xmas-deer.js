@@ -30,7 +30,7 @@ function renderXmas(f,h){const sp=xmSpot();
   if(sp&&sp.hid===h.id){const el=document.createElement('button');el.className='xmgift noic'+(sp.c==='y'?' y':'');el.setAttribute('aria-label','聖誕禮物');el.innerHTML=`<img src="assets/xmas/${XM_IMG[sp.c]}.webp" alt="">`;
     Object.assign(el.style,hp(sp.x,sp.y),{zIndex:2550});el.onclick=e=>{e.stopPropagation();if(!placing)xmPick(sp,el)};f.appendChild(el)}
   const dd=ddSpot();if(dd&&dd.hid===h.id){const el=document.createElement('button');el.className='ddnpc noic';el.setAttribute('aria-label','豆豆');
-    el.innerHTML=`<img src="assets/${xmFull(xmG())?'dd_happy':'dd_worry'}.webp" alt=""><span class="snm">豆豆</span>`;
+    el.innerHTML=`<img src="assets/story/${xmFull(xmG())?'dd_happy':'dd_worry'}.webp" alt=""><span class="snm">豆豆</span>`;
     Object.assign(el.style,hp(dd.x,dd.y),{zIndex:Math.round(dd.y)});el.onclick=e=>{e.stopPropagation();if(!placing)ddTalk()};f.appendChild(el)}}
 // ---------- 謎語：只出島上只有一家符合的題目 ----------
 function xmRegion(h){const p=starPos(h);if(!p)return '';const fx=p.x/p.W,fy=(p.y-700)/720,lr=fx<.37?'左':fx>.69?'右':'',ud=fy<.25?'上':fy>.75?'下':'';return lr&&ud?lr+ud+'角':lr?lr+'邊':ud?(ud==='上'?'上面':'下面'):'正中間'}
@@ -99,11 +99,11 @@ function ddHint(){const x=xmG(),back='<div class="row2"><button id="mqb">← 回
 function xmLeft(){const E=xmEv();if(!E)return '';const m=Math.max(0,Math.floor((E.end-Date.now())/60000)),d=Math.floor(m/1440),h=Math.floor(m%1440/60);return d?`${d} 天 ${h} 小時`:h?`${h} 小時 ${m%60} 分`:`${m%60} 分鐘`}
 // ---------- 結局：豆豆拉雪橇飛走、禮物雨 ----------
 function xmEnding(){if(document.querySelector('.xmend'))return;const x=xmG(),ov=document.createElement('div');ov.className='bbov xmend';
-  ov.innerHTML=`<div class="rays"></div><div class="ot">🎄 豆豆的聖誕禮物</div><div class="stg"><img class="who" src="assets/dd_wow.webp" alt=""></div><div class="ru-bub in" id="xmb" style="max-width:320px;margin:10px 16px;background:#fffaf0;color:#5a4030;border-radius:16px;padding:12px 14px;line-height:1.6"></div><div class="bts on"><button class="p" id="xmnext">下一句</button></div>`;
+  ov.innerHTML=`<div class="rays"></div><div class="ot">🎄 豆豆的聖誕禮物</div><div class="stg"><img class="who" src="assets/story/dd_wow.webp" alt=""></div><div class="ru-bub in" id="xmb" style="max-width:320px;margin:10px 16px;background:#fffaf0;color:#5a4030;border-radius:16px;padding:12px 14px;line-height:1.6"></div><div class="bts on"><button class="p" id="xmnext">下一句</button></div>`;
   document.body.appendChild(ov);const B=ov.querySelector('#xmb'),btn=ov.querySelector('#xmnext'),who=ov.querySelector('.who');let step=0;const say=t=>{B.innerHTML=t};
   const rain=n=>{for(let k=0;k<n;k++){const im=document.createElement('img');im.className='xmrain';im.src=`assets/xmas/${XM_IMG[['r','g','y'][k%3]]}.webp`;im.style.left=Math.random()*95+'vw';im.style.animationDuration=(2.2+Math.random()*2)+'s';im.style.animationDelay=(Math.random()*1.5)+'s';document.body.appendChild(im);setTimeout(()=>im.remove(),5000)}};
   const S=[()=>say('豆豆：「哇……你真的把禮物全部送完了！？」'),
-    ()=>{who.src='assets/dd_happy.webp';ov.classList.add('reveal');sfx('levelup');say('豆豆：「大家都收到禮物了！聖誕老公公一定會誇獎我的！」')},
+    ()=>{who.src='assets/story/dd_happy.webp';ov.classList.add('reveal');sfx('levelup');say('豆豆：「大家都收到禮物了！聖誕老公公一定會誇獎我的！」')},
     ()=>{who.src='assets/xmas/xm_fig.webp';say('豆豆：「這是我的聖誕小公仔，全世界只有幫我送完禮物的人才拿得到喔！」')},
     async()=>{btn.disabled=true;btn.textContent='打開禮物中…';let r;
       try{r=await call('xmasClaim',Object.assign(cred(),{d:x.d}),true)}catch(e){if(/領過/.test(e.message)){x.done=true;save();ov.remove();return toast('你已經領過豆豆的禮物了 🎄')}btn.disabled=false;btn.textContent='再試一次';step--;return toast('禮物沒拿到：'+e.message)}
@@ -118,7 +118,7 @@ function updXmBtn(){try{window.MH&&MH.xmMenu&&MH.xmMenu()}catch(e){}const r=$('#
   if(!b){b=document.createElement('button');b.id='xmbtn';b.className='circle sbbtn noic';b.setAttribute('aria-label','聖誕活動');b.innerHTML='<img src="assets/xmas/xm_icon.webp" alt=""><span class="badge" id="xmn"></span>';b.onclick=xmSheet;r.insertBefore(b,r.children[1]||null)}
   const show=xmCan();b.style.display=show?'':'none';if(show){const x=xmG();$('#xmn').textContent=xmFull(x)?'!':x.hand.length?'🎁':xmSent(x);$('#xmn').style.display='flex'}}
 function xmSheet(){const E=xmEv();if(!E)return;const x=xmToday();sfx('tap');
-  openModal(`<div style="text-align:center"><img src="assets/${xmFull(x)?'dd_happy':'dd_lost'}.webp" alt="" style="width:120px"><h3>🎄 豆豆的聖誕禮物</h3>
+  openModal(`<div style="text-align:center"><img src="assets/story/${xmFull(x)?'dd_happy':'dd_lost'}.webp" alt="" style="width:120px"><h3>🎄 豆豆的聖誕禮物</h3>
     <p class="lead">小麋鹿豆豆的禮物被風吹散，掉進了大家的家裡。<br>找到禮物，看標籤上的謎語，送到對的家！<br>金色禮物只在晚上 8～10 點出現，小心搗蛋小雪人 ⛄</p>
     ${xmProg(x)}<p class="lead">手上還有 ${x.hand.length} / ${XM_HAND} 份禮物${xmFull(x)?'・<b>送完了！快去找豆豆</b>':''}</p>
     <div style="text-align:left;font-size:12px;margin:6px 4px">🎄 全島一起送了 ${E.total} / ${XM_ALL} 份（達成後每個人 🪙300）<div class="xmbar"><i style="width:${Math.min(100,E.total/XM_ALL*100)}%"></i></div></div>

@@ -102,7 +102,7 @@ function idCard(pid){
   const ym=todayTW().slice(0,7),month=ex.filter(e=>e.date.startsWith(ym)).reduce((s,e)=>s+(+e.amount||0),0);
   const trs=trackersOf(p).filter(t=>!t.hidden&&(fam||t.vis!=='family')),ph=photosOf(p);
   openModal(`${sibs.length>1?`<div class="sibs">${sibs.map(s=>`<button data-sib="${s.id}" class="${s.id===pid?'on':''}"><img src="${petHead(s)}" alt=""><span>${esc(s.name)}</span></button>`).join('')}</div>`:''}
-  <div class="idcard idimg" style="--cc:${ccShow(p.card||'#ff9a6b')};--idf:url(assets/idf_${idKey(p.card)}.webp)">
+  <div class="idcard idimg" style="--cc:${ccShow(p.card||'#ff9a6b')};--idf:url(assets/idcard/idf_${idKey(p.card)}.webp)">
     <div class="idhead"><b class="idl noic">毛很多島 居民證</b><b class="idl noic">No.${String(p.no).padStart(4,'0')}</b></div>
     <div class="idbody"><div class="idphoto"><img src="${petHead(p)}" alt="${esc(p.name)}"></div>
       <dl class="idfields"><div class="idname">${esc(p.name)} ${p.sex?`<span style="color:${p.sex==='♀'?'#e86a92':'#5b9bd5'}">${p.sex}</span>`:''}</div>
@@ -121,7 +121,7 @@ function idCard(pid){
       ${(()=>{const pf=p.pf||{},L=Object.keys(pf).filter(k=>+pf[k]>=PF_FR).sort((a,b)=>pf[b]-pf[a]).map(pet).filter(Boolean);return L.length?`<div class="idstat"><img class="plti" src="assets/mh/emo_hearts.webp" alt=""> 好朋友：${L.slice(0,6).map(f=>esc(f.name)).join('、')}</div>`:''})()}
       ${(()=>{const o=outAt(p.id);return o&&o.id!==p.houseId?`<div class="idstat">🐾 正在 ${esc(o.name)} 玩</div>`:''})()}
       ${(()=>{const s=sleepState(p);return s?`<div class="idstat">${s.icon} 現在${s.label==='賴床中'?'賴床中':'在睡'+(s.label==='晚安'?'覺':s.label)}</div>`:''})()}
-      <img class="idsp" src="assets/ids_${idKey(p.card)}.webp" alt=""></div>
+      <img class="idsp" src="assets/idcard/ids_${idKey(p.card)}.webp" alt=""></div>
   </div>
   ${fam?`<div class="row2"><button id="ied">✏️ 編輯資料</button><button id="itm">⚙️ 紀錄項目</button></div><div class="row2"><button id="icl">👗 衣櫃・換裝</button></div>`:''}
   ${jobRecHTML(p)}
