@@ -4,6 +4,23 @@ const assert = require('node:assert/strict');
 (async()=>{
   const errors=[], stats={}, pending=[];
   const {pg,br}=await harness({beforeLoad:async page=>{
+    await page.addInitScript(() => {
+      const interval = window.setInterval;
+      window.pollStates = [];
+      window.setInterval = function (fn, delay, ...args) {
+        if (delay !== 45000) return interval(fn, delay, ...args);
+        return interval(function (...values) {
+          const modal = document.querySelector('#modal');
+          pollStates.push({
+            visibility: document.visibilityState,
+            modalOpen: !modal.classList.contains('hidden'),
+            syncing, online: ONLINE,
+            hasHeading: !!modal.querySelector('h3')
+          });
+          return fn.apply(this, values);
+        }, delay, ...args);
+      };
+    });
     page.on('pageerror',e=>errors.push(e.message));
     page.on('response',response=>{
       if(new URL(response.url()).hostname!=='script.google.com')return;
@@ -23,6 +40,7 @@ const assert = require('node:assert/strict');
     await pg.waitForTimeout(48000);
     await Promise.all(pending);
     console.log('total',stats);
+    console.log('poll', await pg.evaluate(() => pollStates));
     assert.equal(stats.getState.calls-initial,1);
     assert.deepEqual(errors,[]);
   }finally{await br.close()}
