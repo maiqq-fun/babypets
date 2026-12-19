@@ -132,8 +132,8 @@ function pkWander(){const v=$('#pkv');if(!v)return;const s=pkS(),cells=pkCells(s
 // v4.96：新島民走路時換 4 張走路圖（每秒 6 張；公園、一樓、民宿都一樣），停下來換回站姿
 const RWPRE=new Set();
 function resWalkTick(){document.querySelectorAll('.walker').forEach(el=>{const g=el._gi!=null?GUESTS[el._gi]:null;if(!g||!g.r)return;const im=el.querySelector(':scope>img');if(!im)return;
-  if(!RWPRE.has(g.r)){RWPRE.add(g.r);for(let i=1;i<5;i++)new Image().src=`assets/npc/${g.r}_walk${i}.webp`}
-  if(el.classList.contains('walking')){if(el._h0==null){el._h0=el.style.height;el.style.height=`calc(${el._h0} * ${g.hw||1})`;el.classList.add('rwk')}el._wf=((el._wf||0)%4)+1;const u=`assets/npc/${g.r}_walk${el._wf}.webp`;if(im.getAttribute('src')!==u)im.src=u}
+  if(!RWPRE.has(g.r)){RWPRE.add(g.r);for(let i=1;i<5;i++)new Image().src=npcSrc(g.r,'walk'+i)}
+  if(el.classList.contains('walking')){if(el._h0==null){el._h0=el.style.height;el.style.height=`calc(${el._h0} * ${g.hw||1})`;el.classList.add('rwk')}el._wf=((el._wf||0)%4)+1;const u=npcSrc(g.r,'walk'+el._wf);if(im.getAttribute('src')!==u)im.src=u}
   else if(el._h0!=null){el.style.height=el._h0;el._h0=null;el.classList.remove('rwk');im.src=g.img}})}
 setInterval(()=>{if(!document.hidden&&performance.now()-(FGT.h||0)>400)resWalkTick()},150);   // 家裡、公園由 tick 一起換（對齊節拍），其他地方才用這個
 setInterval(()=>{const v=$('#pkv');if(!v||!home||$('#home').classList.contains('hidden')||document.hidden)return;if(v.clientWidth!==PKV.vw||v.clientHeight!==PKV.vh)pkLayout(!PKV.vw);pkWander();
