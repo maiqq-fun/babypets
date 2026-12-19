@@ -102,7 +102,7 @@ function missionsSheet(){
   const h=myHouse(),own=h?owned(h.id):new Set(),g=DB.game,xp=g.xp||0,lv=g.lv||1,isMH=!!(h&&window.MH&&MH.on(h));
   openModal(`<h3>👤 ${esc(DB.me.nick)}</h3><p class="lead" style="margin-bottom:8px">${h?`你是「${esc(h.name)}」的家人`:'你還沒有家，正在島上逛逛'}</p>
   ${dmHTML()}
-  <div class="mtop">
+  <div class="mystat">
     <div class="mt lv"><small>等級</small><b>Lv.${lv}</b><div class="xpbar"><i style="width:${Math.min(100,xp/xpNeed(lv)*100)}%"></i></div><em>${xp} / ${xpNeed(lv)} 💗</em></div>
     <div class="mt coin"><small>金幣</small><b>🪙 ${g.coins||0}</b><button id="toshop">去商店</button></div>
     <div class="mt tix"><small>抽卡券</small><b>${g.tickets} 張</b><button id="draw" ${g.tickets&&h?'':'disabled'}>開卡包</button></div>
