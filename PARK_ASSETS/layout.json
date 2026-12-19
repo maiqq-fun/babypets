@@ -1,0 +1,737 @@
+{
+  "canvas": [
+    1160,
+    1355
+  ],
+  "files": {
+    "office": "main/office.png",
+    "tower": "main/tower.png",
+    "fountain": "main/fountain.png",
+    "cart": "main/cart.png",
+    "bench": "park/bench.png",
+    "lamp": "park/lamp.png",
+    "sign": "park/sign.png",
+    "recycle": "park/recycle.png",
+    "trash": "park/trash.png",
+    "lost": "park/lost.png",
+    "appleTree": "park/appleTree.png",
+    "orangeTree": "park/orangeTree.png",
+    "stump": "park/stump.png",
+    "farmer": "people/farmer.png",
+    "push1": "people/push1.png",
+    "push2": "people/push2.png",
+    "ranger": "people/ranger.png",
+    "wave": "people/wave.png",
+    "patrol": "people/patrol.png",
+    "guest": "people/guest.png",
+    "walk": "people/walk.png",
+    "sit": "people/sit.png",
+    "ginger": "pets/ginger.png",
+    "sleepy": "pets/sleepy.png",
+    "white": "pets/white.png",
+    "grey": "pets/grey.png",
+    "poodle": "pets/poodle.png",
+    "corgi": "pets/corgi.png",
+    "koi": "pets/koi.png",
+    "koi2": "pets/koi2.png",
+    "ball": "pets/ball.png",
+    "disc": "pets/disc.png",
+    "rope": "pets/rope.png",
+    "bone": "pets/bone.png",
+    "butterfly": "pets/butterfly.png",
+    "dragonfly": "pets/dragonfly.png",
+    "ladybug": "pets/ladybug.png",
+    "beetle": "pets/beetle.png",
+    "apple": "quest/apple.png",
+    "orange": "quest/orange.png",
+    "mushroom": "quest/mushroom.png",
+    "brown": "quest/brown.png",
+    "clover": "quest/clover.png",
+    "lucky": "quest/lucky.png",
+    "patch": "quest/patch.png",
+    "bush": "quest/bush.png",
+    "paper": "quest/paper.png",
+    "peel": "quest/peel.png",
+    "can": "quest/can.png",
+    "bottle": "quest/bottle.png",
+    "chest": "quest/chest.png",
+    "coin": "quest/coin.png",
+    "map": "quest/map.png",
+    "letter": "quest/letter.png"
+  },
+  "dims": {
+    "office": [
+      627,
+      627
+    ],
+    "tower": [
+      627,
+      627
+    ],
+    "fountain": [
+      627,
+      627
+    ],
+    "cart": [
+      627,
+      627
+    ],
+    "bench": [
+      311,
+      226
+    ],
+    "lamp": [
+      118,
+      346
+    ],
+    "sign": [
+      194,
+      314
+    ],
+    "recycle": [
+      218,
+      279
+    ],
+    "trash": [
+      219,
+      282
+    ],
+    "lost": [
+      298,
+      256
+    ],
+    "appleTree": [
+      323,
+      352
+    ],
+    "orangeTree": [
+      311,
+      347
+    ],
+    "stump": [
+      351,
+      248
+    ],
+    "farmer": [
+      214,
+      352
+    ],
+    "push1": [
+      236,
+      351
+    ],
+    "push2": [
+      228,
+      351
+    ],
+    "ranger": [
+      180,
+      365
+    ],
+    "wave": [
+      199,
+      364
+    ],
+    "patrol": [
+      218,
+      367
+    ],
+    "guest": [
+      172,
+      375
+    ],
+    "walk": [
+      197,
+      374
+    ],
+    "sit": [
+      173,
+      366
+    ],
+    "ginger": [
+      218,
+      273
+    ],
+    "sleepy": [
+      272,
+      211
+    ],
+    "white": [
+      259,
+      194
+    ],
+    "grey": [
+      205,
+      276
+    ],
+    "poodle": [
+      266,
+      226
+    ],
+    "corgi": [
+      266,
+      239
+    ],
+    "koi": [
+      182,
+      277
+    ],
+    "koi2": [
+      180,
+      277
+    ],
+    "ball": [
+      206,
+      195
+    ],
+    "disc": [
+      259,
+      184
+    ],
+    "rope": [
+      288,
+      145
+    ],
+    "bone": [
+      259,
+      145
+    ],
+    "butterfly": [
+      258,
+      211
+    ],
+    "dragonfly": [
+      279,
+      201
+    ],
+    "ladybug": [
+      227,
+      223
+    ],
+    "beetle": [
+      226,
+      260
+    ],
+    "apple": [
+      203,
+      232
+    ],
+    "orange": [
+      196,
+      219
+    ],
+    "mushroom": [
+      222,
+      225
+    ],
+    "brown": [
+      223,
+      225
+    ],
+    "clover": [
+      204,
+      209
+    ],
+    "lucky": [
+      198,
+      215
+    ],
+    "patch": [
+      250,
+      186
+    ],
+    "bush": [
+      249,
+      203
+    ],
+    "paper": [
+      206,
+      196
+    ],
+    "peel": [
+      265,
+      209
+    ],
+    "can": [
+      190,
+      221
+    ],
+    "bottle": [
+      170,
+      248
+    ],
+    "chest": [
+      254,
+      224
+    ],
+    "coin": [
+      217,
+      218
+    ],
+    "map": [
+      259,
+      236
+    ],
+    "letter": [
+      237,
+      181
+    ]
+  },
+  "layers": [
+    {
+      "path": "fx/shadow.png",
+      "x": 226,
+      "y": 151,
+      "w": 83,
+      "h": 16
+    },
+    {
+      "path": "park/stump.png",
+      "x": 226,
+      "y": 100,
+      "w": 83,
+      "h": 59
+    },
+    {
+      "path": "fx/shadow.png",
+      "x": 127,
+      "y": 174,
+      "w": 46,
+      "h": 9
+    },
+    {
+      "path": "quest/mushroom.png",
+      "x": 127,
+      "y": 132,
+      "w": 46,
+      "h": 47
+    },
+    {
+      "path": "fx/shadow.png",
+      "x": 170,
+      "y": 182,
+      "w": 29,
+      "h": 6
+    },
+    {
+      "path": "quest/brown.png",
+      "x": 170,
+      "y": 155,
+      "w": 29,
+      "h": 29
+    },
+    {
+      "path": "fx/shadow.png",
+      "x": 744,
+      "y": 169,
+      "w": 129,
+      "h": 25
+    },
+    {
+      "path": "park/appleTree.png",
+      "x": 744,
+      "y": 40,
+      "w": 129,
+      "h": 141
+    },
+    {
+      "path": "fx/shadow.png",
+      "x": 855,
+      "y": 215,
+      "w": 126,
+      "h": 24
+    },
+    {
+      "path": "park/orangeTree.png",
+      "x": 855,
+      "y": 86,
+      "w": 126,
+      "h": 141
+    },
+    {
+      "path": "pets/koi.png",
+      "x": 921,
+      "y": 342,
+      "w": 21,
+      "h": 32
+    },
+    {
+      "path": "pets/koi2.png",
+      "x": 993,
+      "y": 371,
+      "w": 23,
+      "h": 35
+    },
+    {
+      "path": "pets/dragonfly.png",
+      "x": 833,
+      "y": 308,
+      "w": 29,
+      "h": 21
+    },
+    {
+      "path": "fx/shadow.png",
+      "x": 101,
+      "y": 407,
+      "w": 249,
+      "h": 47
+    },
+    {
+      "path": "main/office.png",
+      "x": 101,
+      "y": 220,
+      "w": 249,
+      "h": 249
+    },
+    {
+      "path": "people/ranger.png",
+      "x": 235,
+      "y": 346,
+      "w": 44,
+      "h": 89
+    },
+    {
+      "path": "front/office.png",
+      "x": 101,
+      "y": 220,
+      "w": 249,
+      "h": 249
+    },
+    {
+      "path": "fx/shadow.png",
+      "x": 342,
+      "y": 404,
+      "w": 37,
+      "h": 7
+    },
+    {
+      "path": "park/sign.png",
+      "x": 342,
+      "y": 347,
+      "w": 37,
+      "h": 60
+    },
+    {
+      "path": "fx/shadow.png",
+      "x": 304,
+      "y": 447,
+      "w": 46,
+      "h": 9
+    },
+    {
+      "path": "park/lost.png",
+      "x": 304,
+      "y": 412,
+      "w": 46,
+      "h": 40
+    },
+    {
+      "path": "fx/shadow.png",
+      "x": 228,
+      "y": 589,
+      "w": 133,
+      "h": 25
+    },
+    {
+      "path": "park/bench.png",
+      "x": 228,
+      "y": 504,
+      "w": 133,
+      "h": 97
+    },
+    {
+      "path": "people/sit.png",
+      "x": 259,
+      "y": 483,
+      "w": 51,
+      "h": 108
+    },
+    {
+      "path": "pets/sleepy.png",
+      "x": 317,
+      "y": 534,
+      "w": 34,
+      "h": 26
+    },
+    {
+      "path": "fx/shadow.png",
+      "x": 757,
+      "y": 556,
+      "w": 113,
+      "h": 21
+    },
+    {
+      "path": "park/bench.png",
+      "x": 757,
+      "y": 484,
+      "w": 113,
+      "h": 82
+    },
+    {
+      "path": "fx/shadow.png",
+      "x": 450,
+      "y": 503,
+      "w": 30,
+      "h": 6
+    },
+    {
+      "path": "park/lamp.png",
+      "x": 450,
+      "y": 418,
+      "w": 30,
+      "h": 88
+    },
+    {
+      "path": "fx/shadow.png",
+      "x": 450,
+      "y": 683,
+      "w": 30,
+      "h": 6
+    },
+    {
+      "path": "park/lamp.png",
+      "x": 450,
+      "y": 598,
+      "w": 30,
+      "h": 88
+    },
+    {
+      "path": "fx/shadow.png",
+      "x": 674,
+      "y": 503,
+      "w": 30,
+      "h": 6
+    },
+    {
+      "path": "park/lamp.png",
+      "x": 674,
+      "y": 418,
+      "w": 30,
+      "h": 88
+    },
+    {
+      "path": "fx/shadow.png",
+      "x": 674,
+      "y": 683,
+      "w": 30,
+      "h": 6
+    },
+    {
+      "path": "park/lamp.png",
+      "x": 674,
+      "y": 598,
+      "w": 30,
+      "h": 88
+    },
+    {
+      "path": "fx/shadow.png",
+      "x": 483,
+      "y": 599,
+      "w": 190,
+      "h": 36
+    },
+    {
+      "path": "main/fountain.png",
+      "x": 483,
+      "y": 464,
+      "w": 190,
+      "h": 190
+    },
+    {
+      "path": "fx/water03.png",
+      "x": 483,
+      "y": 464,
+      "w": 190,
+      "h": 190
+    },
+    {
+      "path": "fx/shadow.png",
+      "x": 866,
+      "y": 637,
+      "w": 61,
+      "h": 12
+    },
+    {
+      "path": "people/push1.png",
+      "x": 866,
+      "y": 552,
+      "w": 61,
+      "h": 91
+    },
+    {
+      "path": "fx/shadow.png",
+      "x": 782,
+      "y": 629,
+      "w": 110,
+      "h": 21
+    },
+    {
+      "path": "main/cart.png",
+      "x": 782,
+      "y": 550,
+      "w": 110,
+      "h": 110
+    },
+    {
+      "path": "fx/shadow.png",
+      "x": 947,
+      "y": 640,
+      "w": 38,
+      "h": 7
+    },
+    {
+      "path": "park/recycle.png",
+      "x": 947,
+      "y": 595,
+      "w": 38,
+      "h": 49
+    },
+    {
+      "path": "fx/shadow.png",
+      "x": 987,
+      "y": 641,
+      "w": 38,
+      "h": 7
+    },
+    {
+      "path": "park/trash.png",
+      "x": 987,
+      "y": 595,
+      "w": 38,
+      "h": 49
+    },
+    {
+      "path": "fx/shadow.png",
+      "x": 989,
+      "y": 574,
+      "w": 46,
+      "h": 9
+    },
+    {
+      "path": "quest/patch.png",
+      "x": 989,
+      "y": 544,
+      "w": 46,
+      "h": 34
+    },
+    {
+      "path": "fx/shadow.png",
+      "x": 62,
+      "y": 923,
+      "w": 333,
+      "h": 63
+    },
+    {
+      "path": "main/tower.png",
+      "x": 62,
+      "y": 667,
+      "w": 333,
+      "h": 333
+    },
+    {
+      "path": "pets/ginger.png",
+      "x": 165,
+      "y": 740,
+      "w": 44,
+      "h": 55
+    },
+    {
+      "path": "front/tower.png",
+      "x": 62,
+      "y": 667,
+      "w": 333,
+      "h": 333
+    },
+    {
+      "path": "pets/sleepy.png",
+      "x": 305,
+      "y": 741,
+      "w": 51,
+      "h": 40
+    },
+    {
+      "path": "pets/grey.png",
+      "x": 164,
+      "y": 827,
+      "w": 42,
+      "h": 57
+    },
+    {
+      "path": "pets/white.png",
+      "x": 261,
+      "y": 824,
+      "w": 52,
+      "h": 39
+    },
+    {
+      "path": "front/hammock.png",
+      "x": 62,
+      "y": 667,
+      "w": 333,
+      "h": 333
+    },
+    {
+      "path": "fx/shadow.png",
+      "x": 264,
+      "y": 1113,
+      "w": 84,
+      "h": 16
+    },
+    {
+      "path": "pets/poodle.png",
+      "x": 264,
+      "y": 1049,
+      "w": 84,
+      "h": 71
+    },
+    {
+      "path": "fx/shadow.png",
+      "x": 365,
+      "y": 1119,
+      "w": 23,
+      "h": 4
+    },
+    {
+      "path": "pets/ball.png",
+      "x": 365,
+      "y": 1099,
+      "w": 23,
+      "h": 22
+    },
+    {
+      "path": "fx/shadow.png",
+      "x": 402,
+      "y": 1113,
+      "w": 87,
+      "h": 17
+    },
+    {
+      "path": "pets/corgi.png",
+      "x": 402,
+      "y": 1043,
+      "w": 87,
+      "h": 78
+    },
+    {
+      "path": "fx/shadow.png",
+      "x": 193,
+      "y": 1001,
+      "w": 45,
+      "h": 9
+    },
+    {
+      "path": "pets/rope.png",
+      "x": 193,
+      "y": 982,
+      "w": 45,
+      "h": 23
+    },
+    {
+      "path": "pets/butterfly.png",
+      "x": 398,
+      "y": 805,
+      "w": 30,
+      "h": 25
+    }
+  ]
+}
