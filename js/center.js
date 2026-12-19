@@ -10,16 +10,16 @@ const noticeLeft=n=>{if(!n||!+n.until)return '';const m=Math.max(0,Math.floor((+
 let cEls=[];
 function openCenter(){sfx&&sfx('tap');try{if(DB.notice&&DB.notice.at)localStorage.setItem('mhd_pinseen',String(DB.notice.at))}catch(e){}let v=$('#centerv');if(v)v.remove();v=document.createElement('div');v.id='centerv';v.className='centerv';
   const n=DB.notice&&DB.notice.t?DB.notice:null;
-  v.innerHTML=`<div class="chead"><button class="pill" id="cback"><img class="mic" src="assets/icon_island.webp?v=622" alt="">小島</button><div class="ctitle">島民中心<small>大家的服務處</small></div><span class="cpad"></span></div>
+  v.innerHTML=`<div class="chead"><button class="pill" id="cback"><img class="mic" src="assets/icon/island.webp?v=622" alt="">小島</button><div class="ctitle">島民中心<small>大家的服務處</small></div><span class="cpad"></span></div>
     <div class="cwrap"><div class="cstage" id="cstage"><img class="cbg" src="assets/room_center.webp" alt="">
       <button class="cboard noic" id="cboard" style="left:${CBOARD[0]/RW*100}%;top:${CBOARD[1]/RH*100}%;width:${(CBOARD[2]-CBOARD[0])/RW*100}%;height:${(CBOARD[3]-CBOARD[1])/RH*100}%">
-        ${n?`<span class="cnote"><b><img class="mic" style="width:1.4em;height:1.4em" src="assets/icon_notice.webp?v=622" alt="">島主公告</b>${esc(n.t)}</span>`:'<span class="cnote empty">目前沒有公告</span>'}</button></div></div>
+        ${n?`<span class="cnote"><b><img class="mic" style="width:1.4em;height:1.4em" src="assets/icon/notice.webp?v=622" alt="">島主公告</b>${esc(n.t)}</span>`:'<span class="cnote empty">目前沒有公告</span>'}</button></div></div>
 `;
   // v8.16：右側 旅客委託、旅客圖鑑（A）、毛孩圖鑑（B）、島民指南、島主信箱（C）、徵才（D）；擴建、監視器搬到毛宅裝潢
   document.body.appendChild(v);renderCenterStaff();
-  facUI(v,'center',[['kA','cquest','<img class="mic" src="assets/icon_tasks.webp?v=622" alt="">旅客委託',questBoard],['kA','cbook','<img class="mic" src="assets/npc/r16_f_happy.webp" alt="">旅客圖鑑',guestBook],['kB','cpbook','<img class="mic" src="assets/icon_paws.webp?v=622" alt="">毛孩圖鑑',petBook],['kC','chelp','<img class="mic" src="assets/icon_book.webp?v=622" alt="">島民指南',()=>introCards('help')],['kC','cmail',mic('mail',20)+'島主信箱',()=>mailAdminSheet()]]);
+  facUI(v,'center',[['kA','cquest','<img class="mic" src="assets/icon/tasks.webp?v=622" alt="">旅客委託',questBoard],['kA','cbook','<img class="mic" src="assets/npc/r16_f_happy.webp" alt="">旅客圖鑑',guestBook],['kB','cpbook','<img class="mic" src="assets/icon/paws.webp?v=622" alt="">毛孩圖鑑',petBook],['kC','chelp','<img class="mic" src="assets/icon/book.webp?v=622" alt="">島民指南',()=>introCards('help')],['kC','cmail',mic('mail',20)+'島主信箱',()=>mailAdminSheet()]]);
   $('#cback').onclick=closeCenter;
-  $('#cboard').onclick=()=>{const n=DB.notice&&DB.notice.t?DB.notice:null;openModal(n?`<div class="ncard"><div class="ncrown"><img src="assets/icon_notice.webp?v=622" alt=""></div><h3>島主公告</h3><p>${esc(n.t)}</p><small>${n.at?ago(+n.at):''}${noticeLeft(n)?`・還會貼 ${noticeLeft(n)}`:''}</small></div><div class="row2"><button data-close class="primary">知道了</button></div>`:`<h3>📌 公告欄</h3><p class="lead" style="text-align:center">目前沒有公告，島主貼新公告時會出現在這裡</p><div class="row2"><button data-close class="primary">好</button></div>`)};
+  $('#cboard').onclick=()=>{const n=DB.notice&&DB.notice.t?DB.notice:null;openModal(n?`<div class="ncard"><div class="ncrown"><img src="assets/icon/notice.webp?v=622" alt=""></div><h3>島主公告</h3><p>${esc(n.t)}</p><small>${n.at?ago(+n.at):''}${noticeLeft(n)?`・還會貼 ${noticeLeft(n)}`:''}</small></div><div class="row2"><button data-close class="primary">知道了</button></div>`:`<h3>📌 公告欄</h3><p class="lead" style="text-align:center">目前沒有公告，島主貼新公告時會出現在這裡</p><div class="row2"><button data-close class="primary">好</button></div>`)};
   try{call('ping',{playerId:DB.me&&DB.me.id,where:'center'},true).catch(()=>{})}catch(e){}}
 // v6.78：工讀生／店員走路時換成走路圖（4 張循環），站住換回站姿（島民中心、毛毛商店、毛宅裝潢共用）
 function staffFrameTick(){document.querySelectorAll('.centerv .staff[data-wk]').forEach(el=>{const im=el.querySelector(':scope>img'),sd=el.dataset.stand;if(!im||!sd||el.dataset.wave)return;
@@ -30,15 +30,15 @@ function staffFrameTick(){document.querySelectorAll('.centerv .staff[data-wk]').
 const PSC={
   pet:{title:'毛毛商店',sub:'寵物玩具・用品',bg:'assets/shop_pet_bg.webp',counter:'assets/shop_pet_counter.webp',
     staff:{hi:'歡迎光臨毛毛商店！需要服務請點櫃檯喔～',say:['今天有新的玩具喔！','想買什麼就點櫃檯喔～','寵物的東西都在這裡哦！','今天的寵物零食超好吃的！','需要幫忙就跟我說一聲～']},
-    pl:'pshop',btns:()=>[['kA','psPet','<img class="mic" src="assets/icon_dog.webp?v=622" alt="">毛孩專區',()=>shopSheet('pet',1)],['kB','psToy','<img class="mic" src="assets/icon_shop.webp?v=622" alt="">生活百貨',()=>shopSheet('toy',1)],xtShopOn()?['kF','psXm','<img class="mic" src="assets/icon_xmas.webp?v=622" alt="">聖誕樹掛飾',()=>shopSheet('xdeco',1)]:null],
+    pl:'pshop',btns:()=>[['kA','psPet','<img class="mic" src="assets/icon/dog.webp?v=622" alt="">毛孩專區',()=>shopSheet('pet',1)],['kB','psToy','<img class="mic" src="assets/icon/shop.webp?v=622" alt="">生活百貨',()=>shopSheet('toy',1)],xtShopOn()?['kF','psXm','<img class="mic" src="assets/icon/xmas.webp?v=622" alt="">聖誕樹掛飾',()=>shopSheet('xdeco',1)]:null],
     open:()=>shopSheet()},
   deco:{title:'毛宅裝潢',sub:'家的樣子，由你決定',bg:'assets/shop_deco_bg.webp',counter:'assets/shop_deco_counter.webp',
     staff:{hi:'歡迎來到毛宅裝潢！需要服務請點櫃檯喔～',say:['想換個新的樣子嗎？','有想要的家具，可以許願喔！','訂製裝潢也可以找我們哦～','今天的新款地板超漂亮！','需要幫忙就跟我說一聲～']},
-    pl:'deco',btns:()=>[['kE','pdCam','<img class="mic" src="assets/pet_cam.webp" alt="">裝監視器',camSheet],['kA','pdExp','<img class="mic" src="assets/icon_expand.webp?v=622" alt="">申請擴建',centerExpand],['kB','pdForm','<img class="mic" src="assets/icon_deco.webp?v=622" alt="">客製化',()=>decoForm()],['kC','pdShop','<img class="mic" src="assets/icon_palette.webp?v=622" alt="">訂購裝潢',()=>decoShop()],['kD','pdSample','🏠 樣品屋',()=>MH.sampleRoom()],['kF','pdWish','🌠 許願',()=>mailAdminSheet('wish')]],
+    pl:'deco',btns:()=>[['kE','pdCam','<img class="mic" src="assets/pet_cam.webp" alt="">裝監視器',camSheet],['kA','pdExp','<img class="mic" src="assets/icon/expand.webp?v=622" alt="">申請擴建',centerExpand],['kB','pdForm','<img class="mic" src="assets/icon/deco.webp?v=622" alt="">客製化',()=>decoForm()],['kC','pdShop','<img class="mic" src="assets/icon/palette.webp?v=622" alt="">訂購裝潢',()=>decoShop()],['kD','pdSample','🏠 樣品屋',()=>MH.sampleRoom()],['kF','pdWish','🌠 許願',()=>mailAdminSheet('wish')]],
     open:()=>decoShop()}};
 function openShopScene(k){const c=PSC[k];if(!c)return;sfx&&sfx('tap');let v=$('#centerv');if(v)v.remove();
   v=document.createElement('div');v.id='centerv';v.className='centerv';
-  v.innerHTML=`<div class="chead"><button class="pill" id="cback"><img class="mic" src="assets/icon_island.webp?v=622" alt="">小島</button><div class="ctitle">${c.title}<small>${c.sub}</small></div><span class="cpad"></span></div>
+  v.innerHTML=`<div class="chead"><button class="pill" id="cback"><img class="mic" src="assets/icon/island.webp?v=622" alt="">小島</button><div class="ctitle">${c.title}<small>${c.sub}</small></div><span class="cpad"></span></div>
     <div class="cwrap"><div class="cstage" id="cstage"><img class="cbg" src="${c.bg}" alt=""></div></div>`;
   document.body.appendChild(v);const st=$('#cstage');
   const P={x:424,y:800,h:300},el=document.createElement('button');el._home=P;el.className='staff noic';const me=()=>npcList(c.pl)[0],s0=me();el.setAttribute('aria-label','店員 '+s0.name);if(s0.wk)el.dataset.wk=s0.wk;el.dataset.stand=s0.img;
@@ -52,7 +52,7 @@ function openShopScene(k){const c=PSC[k];if(!c)return;sfx&&sfx('tap');let v=$('#
   setTimeout(()=>{if(!el.isConnected)return;el.dataset.wave='1';const im=el.querySelector('img');im.src=s0.img2||s0.img;psBub(el,c.staff.hi);setTimeout(()=>{delete el.dataset.wave;if(im.isConnected)im.src=me().img},2600)},400)}
 function psBub(el,t){el.querySelectorAll('.say').forEach(x=>x.remove());const b=document.createElement('div');b.className='say';b.textContent=t;el.appendChild(b);setTimeout(()=>{b.classList.add('out');setTimeout(()=>b.remove(),400)},4000)}
 function ctTog(){const ft=$('#ctools');if(!ft)return;const CT_FOLD=FT.fold;let t=ft.querySelector('.ftog');if(!t){t=document.createElement('button');t.className='act ftog noic';t.onclick=e=>{e.stopPropagation();FT.fold=!FT.fold;ctTog()};ft.prepend(t)}
-  ft.classList.toggle('fold',CT_FOLD);t.innerHTML=`<img src="assets/icon_tri_d.webp?v=622" alt="">${CT_FOLD?'<span>展開</span>':''}`;t.setAttribute('aria-label',CT_FOLD?'展開按鈕':'收起按鈕')}
+  ft.classList.toggle('fold',CT_FOLD);t.innerHTML=`<img src="assets/icon/tri_d.webp?v=622" alt="">${CT_FOLD?'<span>展開</span>':''}`;t.setAttribute('aria-label',CT_FOLD?'展開按鈕':'收起按鈕')}
 function closeCenter(){facEnd();FDE=null;const v=$('#centerv');if(v)v.remove();cEls=[];renderIsland()}
 function renderCenterStaff(){const st=$('#cstage');if(!st)return;st.querySelectorAll('.staff,.counter').forEach(x=>x.remove());cEls=[];
   centerStaff().forEach((s,i)=>{const P=CSTAFF_POS[i]||CSTAFF_POS[0],el=document.createElement('button');el.className='staff noic';el.setAttribute('aria-label','工讀生 '+s.name);if(s.wk)el.dataset.wk=s.wk;el.dataset.stand=s.img||CENTER_STAFF0[0].img;

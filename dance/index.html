@@ -195,8 +195,8 @@ i.pop::before{content:attr(data-t);position:absolute;left:0;top:0;z-index:-1;col
 <div id="lights"><div class="beams"></div><div class="wash"></div><div class="flash"></div></div>
 <div id="lobby"><div class="lcard"><div class="lh"><img src="../assets/arc_dance.webp" alt=""><h1>舞池尋寶</h1></div>
   <ul class="lhow"><li>上面一次 <b>5 個</b>要找的，找到就換下一個</li><li><b>3 分鐘</b>裡找越多越好</li><li>清單裡偶爾有<b>時鐘、鬧鐘</b>，找到 <b>+10 秒</b></li><li>點錯要等一下才能再點，時間到會把沒找到的亮出來</li></ul>
-  <p class="lpz">比這週找到最多個・前三名 <img class="coin" src="../assets/icon_coin.webp" alt="">1000／750／500</p>
-  <div class="lbtns"><button class="lb go" id="lbgo">開始遊戲<small>一局 <img class="coin" src="../assets/icon_coin.webp" alt="">100</small></button><button class="lb rk gonly" id="lbrank">本週排行<small>前三名有獎金</small></button></div>
+  <p class="lpz">比這週找到最多個・前三名 <img class="coin" src="../assets/icon/coin.webp" alt="">1000／750／500</p>
+  <div class="lbtns"><button class="lb go" id="lbgo">開始遊戲<small>一局 <img class="coin" src="../assets/icon/coin.webp" alt="">100</small></button><button class="lb rk gonly" id="lbrank">本週排行<small>前三名有獎金</small></button></div>
   <p class="lbn" id="lbn">試玩：門票先不扣、排行榜只存在這支手機</p>
   <div class="lbb"><button class="h ltb">燈光：開</button><button class="h musb">音樂：開</button><button class="h gonly" id="lbexit">離開</button></div></div></div>
 <div id="modal"><div class="card" id="card"></div></div>
@@ -323,7 +323,7 @@ function end(win){S.over=true;cancelAnimationFrame(raf);const el=(performance.no
     <div class="row"><button class="btn g" id="tolobby">回大廳</button><button class="btn" id="again">再玩一局</button></div><div class="note">試玩版：排行榜只存在這支手機；放進遊戲後會變成全島排行。</div>`);
   document.getElementById('again').onclick=()=>{closeM();startGame()};document.getElementById('tolobby').onclick=()=>{closeM();lobby()};gameRank('rescue',tot,true)}
 const M=document.getElementById('modal');function modal(h,cls){const c=document.getElementById('card');c.className='card'+(cls?' '+cls:'');c.innerHTML=h;M.classList.add('on')}function closeM(){M.classList.remove('on')}
-const TIX=100,COIN='<img class=\"coin\" src=\"../assets/icon_coin.webp\" alt=\"金幣\">',n3=n=>Number(n).toLocaleString('en-US');
+const TIX=100,COIN='<img class=\"coin\" src=\"../assets/icon/coin.webp\" alt=\"金幣\">',n3=n=>Number(n).toLocaleString('en-US');
 function intro(){const k=isK(),R=(c,i,t)=>`<div class="rule"><i class="${c}">${i}</i><span>${t}</span></div>`,have=GAME?GAME.coins():null;
   modal(`<div class="ih"><i class="gb ${k?'bl':'pk'}">${k?'3<small>分鐘</small>':START+'<small>秒</small>'}</i><small>練舞室・小遊戲</small><h2>${k?'舞池尋寶王':'跳舞救援隊'}</h2><p class="tag">${k?'舞池裡的人跳得忽快忽慢，東西掉了一地！':'旅客在舞池裡跳來跳去，有人走丟了！'}</p></div>
   <div class="rules">${k?R('b','5','上面一次 <b>5 個</b>，找到就換下一個')+R('g','+1','<b>3 分鐘</b>裡找越多越好')+R('r','等等','點錯要等一下才能再點')+R('y','亮','時間到，會把還沒找到的亮出來')

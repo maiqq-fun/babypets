@@ -23,7 +23,7 @@ async function wantRollMaybe(){const s=house(SHOP_ID);if(!s||!DB.me||wantRolling
   try{const r=await call('shopWantRoll',{playerId:DB.me.id,items,cons},true);if(r&&r.want){s.want=r.want;WANTP=r.want;if(Array.isArray(r.cons))s.cons=r.cons;shopFresh()}}catch(e){}finally{wantRolling=false}}
 const CONS_SHOP_N=3;
 function wantBoard(b,h){const L=wantList(h);b.style.gridTemplateRows='repeat(1,minmax(0,1fr))';b.classList.add('one');
-  b.innerHTML=`<div class="wanttl noic">高價收購</div>`+(L.length?L.map((x,i)=>`<button class="wantc${x.by?' done':''}" data-wi="${i}"><img src="${itemSrc(x.id)}" alt="" onerror="imgRetry(this)"><b class="noic">${x.by?'已收購':'<img src="assets/icon_coin.webp?v=622" alt="">'+x.p}</b></button>`).join(''):'<div class="wantempty">店長正在寫收購單…</div>');if(!L.length)setTimeout(wantRollMaybe,300);
+  b.innerHTML=`<div class="wanttl noic">高價收購</div>`+(L.length?L.map((x,i)=>`<button class="wantc${x.by?' done':''}" data-wi="${i}"><img src="${itemSrc(x.id)}" alt="" onerror="imgRetry(this)"><b class="noic">${x.by?'已收購':'<img src="assets/icon/coin.webp?v=622" alt="">'+x.p}</b></button>`).join(''):'<div class="wantempty">店長正在寫收購單…</div>');if(!L.length)setTimeout(wantRollMaybe,300);
   b.querySelectorAll('[data-wi]').forEach(el=>el.onclick=e=>{e.stopPropagation();wantSheet()})}
 function wantSheet(){if(!needMe())return;const s=house(SHOP_ID);if(!s)return;const L=wantList(s),bg=bag();
   openModal(`<h3>高價收購</h3><p class="lead">店長今天想收這幾隻公仔，每一款只收一隻，先賣先贏！<br><small>每天換新的收購單</small></p>
@@ -85,7 +85,7 @@ function consSheet(tab,sort){if(!needMe())return;const s=house(SHOP_ID);if(!s)re
   const mh=myHouse(),FS=bbFamSet(),haveN=id=>(bag()[id]||0)+(mh?xcShowN(mh,id):0);
   const card=x=>{const own=x.pid===me,old=own&&consOld(x),hn=own?0:haveN(x.item);
     return `<div class="si${old?' cold':''}">${itemIcon(x.item)}<div class="sn">${esc(consNm(x.item))}</div><div class="sf">${own?(old?'放三週了':'我寄賣的'):x.pid==='shop'?'毛二街寄賣':'玩家寄賣'}</div>${own?'':`<div class="chave ${hn?'y':FS.has(x.item)?'f':'n'}">${hn?`你有 ${hn} 隻`:FS.has(x.item)?'家人有':'你還沒有'}</div>`}${own?`<div class="cbt"><button data-cp="${x.id}">🪙 ${x.p}・改價</button><button data-cb2="${x.id}">收回</button><button data-cshop="${x.id}">賣給店家 🪙${CONS_SHOP_P}</button></div>`:`<button data-cbuy="${x.id}" ${coins>=x.p?'':'disabled'}>🪙 ${x.p}</button>`}</div>`};
-  openModal(`<div id="conssh"><h3 class="mh3"><img class="mic" src="assets/icon_tag.webp?v=622" alt="" style="width:34px;height:34px">公仔寄賣</h3>
+  openModal(`<div id="conssh"><h3 class="mh3"><img class="mic" src="assets/icon/tag.webp?v=622" alt="" style="width:34px;height:34px">公仔寄賣</h3>
     <p class="lead" style="text-align:center">大家把多的公仔放在這裡賣，價錢賣家自己定<br><small>我的金幣：<b class="coinv">🪙 ${coins}</b>・賣掉的錢會寄信給賣家</small></p>
     <div class="row2" style="margin-bottom:8px"><button class="primary" id="consadd">＋ 我要寄賣${mine.length?`（已寄賣 ${mine.length} 隻）`:''}</button></div>
     ${tabs}${sorts}

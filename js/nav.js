@@ -21,7 +21,7 @@ $('#gohome').onclick=()=>{const mh=myHouse();if(!mh||!home)return;if(home.id===m
 function lvOf(id){const p=(DB.players||[]).find(x=>x.id===id);return p&&+p.lv?+p.lv:0}
 function lvTag(id){const n=lvOf(id);return (n?`<b class="lvtag">Lv${n}</b>`:'')+titleTag(id)}
 function coinOf(id){if(DB.me&&id===DB.me.id)return +(DB.game.coins||0);const p=(DB.players||[]).find(x=>x.id===id);return p&&p.coins!=null?+p.coins:null}
-function coinTag(id){const n=coinOf(id);return n==null?'':`<span class="cointag"><img src="assets/icon_coin.webp?v=622" alt="金幣">${n.toLocaleString()}</span>`}
+function coinTag(id){const n=coinOf(id);return n==null?'':`<span class="cointag"><img src="assets/icon/coin.webp?v=622" alt="金幣">${n.toLocaleString()}</span>`}
 function peopleSheet(hid){const h=house(hid),M=membersOf(hid),L=h.visits&&h.visits.day===todayTW()?(h.visits.list||[]).slice().reverse():[];
   openModal(`<h3>🏠 ${esc(h.name)}</h3>
     <div class="sec"><h4>👥 家人<span>${M.length} / ${MAX_MEMBERS}</span></h4>${M.length?M.map(m=>`<div class="frow"><span>${onDot(m.id)} ${esc(m.nick)} ${lvTag(m.id)||''}${ONLINE&&!isOn(m.id)&&lastOn(m.id)?`<small class="ago">（${lastOn(m.id)}）</small>`:''}</span><span>${isFamily(hid)?coinTag(m.id):''}</span></div>`).join(''):'<div class="locked">還沒有家人</div>'}</div>

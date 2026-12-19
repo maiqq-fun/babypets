@@ -1,7 +1,7 @@
 // 毛很多｜狀態列（等級、經驗、金幣）
 // 從 index.html 拆出來（大掃除第 5 段）；跟其他 js/ 檔共用全域變數，載入順序看 index.html
 // ================= 狀態列（等級・經驗・金幣） =================
-function hudHTML(v){const lv=v.lv,xp=v.xp;return `<span class="hlv"><img src="assets/lv_badge.webp" alt="" onerror="this.remove()"><b class="lvv d${String(lv).length}">${lv}</b></span><span class="xpw"><span class="xpl"><img src="assets/icon_xp.webp?v=622" alt="" onerror="this.remove()"><b class="xpv">${xp}</b> / ${xpNeed(lv)}</span><span class="xpb"><i style="width:${Math.min(100,xp/xpNeed(lv)*100)}%"></i></span></span><span class="cn"><img src="assets/icon_coin.webp?v=622" alt="" onerror="this.remove()"><b class="cnv">${v.coins}</b></span>${DB.dbl===todayTW()?'<span class="dbl">×2</span>':''}`}
+function hudHTML(v){const lv=v.lv,xp=v.xp;return `<span class="hlv"><img src="assets/lv_badge.webp" alt="" onerror="this.remove()"><b class="lvv d${String(lv).length}">${lv}</b></span><span class="xpw"><span class="xpl"><img src="assets/icon/xp.webp?v=622" alt="" onerror="this.remove()"><b class="xpv">${xp}</b> / ${xpNeed(lv)}</span><span class="xpb"><i style="width:${Math.min(100,xp/xpNeed(lv)*100)}%"></i></span></span><span class="cn"><img src="assets/icon/coin.webp?v=622" alt="" onerror="this.remove()"><b class="cnv">${v.coins}</b></span>${DB.dbl===todayTW()?'<span class="dbl">×2</span>':''}`}
 let HUDV=null,hudHold=0,hudT=null;
 function updHud(){const g=DB.game||{};if(typeof g.coins==='number'&&g.coins!==Math.round(g.coins))g.coins=Math.round(g.coins)||0;const T={coins:g.coins||0,xp:g.xp||0,lv:g.lv||1};
   if(!DB.me){document.querySelectorAll('.hud').forEach(h=>h.style.display='none');return}
@@ -21,7 +21,7 @@ function flyReward(x,c,from){const h=hudTarget();if(!h)return false;
   const P=from||(lastPt&&Date.now()-lastPt.t<4000?lastPt:{x:innerWidth/2,y:innerHeight/2});
   const go=(kind,n,amt)=>{const tg=h.querySelector(kind==='xp'?'.xpl img,.xpw':'.cn img,.cn');if(!tg)return;const r=tg.getBoundingClientRect(),tx=r.left+r.width/2,ty=r.top+r.height/2;
     const k=Math.min(6,Math.max(1,Math.ceil(amt/4)));
-    for(let i=0;i<k;i++){const el=document.createElement('img');el.className='flyi';el.src=kind==='xp'?'assets/icon_xp.webp?v=622':'assets/icon_coin.webp?v=622';el.onerror=()=>el.remove();
+    for(let i=0;i<k;i++){const el=document.createElement('img');el.className='flyi';el.src=kind==='xp'?'assets/icon/xp.webp?v=622':'assets/icon/coin.webp?v=622';el.onerror=()=>el.remove();
       const sx=P.x+(Math.random()*50-25),sy=P.y+(Math.random()*30-15);el.style.left=sx+'px';el.style.top=sy+'px';document.body.appendChild(el);
       const mx=(sx+tx)/2+(Math.random()*80-40),my=Math.min(sy,ty)-60-Math.random()*40;
       const a=el.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:0},{transform:'translate(-50%,-50%) scale(1.15)',opacity:1,offset:.18},{transform:`translate(calc(${mx-sx}px - 50%),calc(${my-sy}px - 50%)) scale(1)`,offset:.55},{transform:`translate(calc(${tx-sx}px - 50%),calc(${ty-sy}px - 50%)) scale(.6)`,opacity:.9}],{duration:720,delay:i*70,easing:'cubic-bezier(.45,0,.55,1)',fill:'forwards'});

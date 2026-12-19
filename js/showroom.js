@@ -168,7 +168,7 @@ function cabHTML(cid,items,big,can,sel){const C=SHOW_CABS[cid];if(!C)return '';l
   return `<div class="cabv${big?' cabbig':''}" style="--a:${C.a}"><img class="cabimg" src="${showCabImg(cid)}" alt="">${h}<img class="cabfg" src="assets/show_cabfg_${cid}.webp?v=${C.v||1}" alt="" onerror="this.remove()"></div>`}
 let SHV=null;
 function openShow(hid,b){b=+b||0;const h=houseRaw(hid);if(!hasShow(h))return;h.show=showNorm(h.show);if((b===1&&!h.show.b)||(b===2&&!h.show.c))return;sfx&&sfx('tap');ALTV=b?{hid,k:b===2?'sh3':'sh2'}:null;
-  sceneOpen('shv',esc(h.name),'🗄️ '+esc(showName(h,b)),showRoomImg((b===2?h.show.c:b?h.show.b:h.show).room),'<img class="mic" src="assets/icon_down.webp?v=622" alt="">一樓');SHV={hid,edit:false,b};renderShow();roomNav('shv',hid,b===2?'sh3':b?'sh2':'sh')}   // v2.26：先用客人的角度欣賞，按「佈置」才編輯
+  sceneOpen('shv',esc(h.name),'🗄️ '+esc(showName(h,b)),showRoomImg((b===2?h.show.c:b?h.show.b:h.show).room),'<img class="mic" src="assets/icon/down.webp?v=622" alt="">一樓');SHV={hid,edit:false,b};renderShow();roomNav('shv',hid,b===2?'sh3':b?'sh2':'sh')}   // v2.26：先用客人的角度欣賞，按「佈置」才編輯
 function renderShow(){const v=$('#shv');if(!v||!SHV)return;const h=house(SHV.hid);if(!hasShow(h))return;const own=isFamily(h.id),s=showNorm(h.show),fam=own&&!!SHV.edit,st=v.querySelector('.cstage');
   st.querySelector('.cbg').src=showRoomImg(s.room);st.querySelectorAll('.shcab,.shghost,.f2hint,.shw,.shwit,.shneon,.shframe,.shbadge,.shwghost,.shedtag').forEach(x=>x.remove());st.classList.toggle('shediting',fam);
   if(fam){const t=document.createElement('div');t.className='shedtag';t.textContent='✏️ 編輯模式・點虛線框擺東西，好了按「👀 完成」';st.appendChild(t)}
@@ -205,7 +205,7 @@ function showToyPick(p,i){const L=bagList('fig').concat(bagList('toy'));
   const F=bagList('fig'),T=bagList('toy'),grid=A=>`<div class="shopgrid">${A.map(([id,n])=>`<button class="si pick" data-t="${id}">${mkBtn(id)}${itemIcon(id,'big')}<div class="sn">${esc((ITEMS[id]||{}).name||id)}</div><div class="sf">×${n}</div>${where(id)}</button>`).join('')}</div>`;
   // v3.41：玩具、公仔可以收起來（記住開關），不用滑很久
   let FD={};try{FD=JSON.parse(localStorage.getItem('mhd_shfold')||'{}')}catch(e){}
-  const sec=(k,t,A)=>`<button class="dcsec shfold${FD[k]?' off':''}" data-fold="${k}"><span>${t}</span><i><img src="assets/icon_tri_d.webp?v=622" alt="">${FD[k]?'展開':'收起'}</i></button><div class="shfb${FD[k]?' off':''}" data-fb="${k}">${grid(A)}</div>`;
+  const sec=(k,t,A)=>`<button class="dcsec shfold${FD[k]?' off':''}" data-fold="${k}"><span>${t}</span><i><img src="assets/icon/tri_d.webp?v=622" alt="">${FD[k]?'展開':'收起'}</i></button><div class="shfb${FD[k]?' off':''}" data-fb="${k}">${grid(A)}</div>`;
   openModal(`<h3>放什麼進櫃子？</h3>${T.length?sec('toy',`🧸 玩具（${T.length} 種）`,T):'<div class="dcsec">🧸 玩具</div><p class="lead" style="font-size:12px">背包裡沒有玩具・擺在家裡地上的要先「收回背包」才能放進櫃子</p>'}${F.length?sec('fig',`🎁 公仔（${F.length} 種）`,F):''}<div class="row2"><button id="shbk">← 回去</button></div>`);
   $('#shbk').onclick=()=>showClose(p,i);
   $('#sheet').querySelectorAll('[data-fold]').forEach(b=>b.onclick=()=>{const k=b.dataset.fold;FD[k]=!FD[k];try{localStorage.setItem('mhd_shfold',JSON.stringify(FD))}catch(e){}

@@ -83,7 +83,7 @@ function facUI(v,pl,btns){if(window.MH)MH.close();v.classList.add('fac');v.datas
 function facBot(v,pl){const fb=v.querySelector('.fbot');if(!fb)return;const ad=!!adminPw(),c=FACS[pl];fb.classList.toggle('ed',!!(FDE&&FDE.pl===pl));
   if(FDE&&FDE.pl===pl){fb.innerHTML='<div class="actions hbar fedb"></div>';facEdBar(fb.firstChild);return}
   fb.innerHTML=`<div class="actions hbar">${c.care?'<button class="act ffeed">🍖 餵飯</button>':''}<button class="act fwalk">🦮 遛遛</button>${c.care?'<button class="act fsweep">🧹 打掃</button>':''}${ad?'<button class="act fdec"><span class="ii ic"><img src="assets/item_z4_01.webp" alt=""></span>佈置</button>':''}</div>
-    <div class="hrow hbar"><button class="circle sndb noic" aria-label="音效開關"></button><button class="circle musb noic" aria-label="音樂開關"></button><button class="hud hudH hudF noic" aria-label="等級與金幣"></button><button class="circle qquick noic fqb" aria-label="委託板"><img src="assets/icon_tasks.webp?v=622" alt=""><span class="badge"></span></button><button class="circle gohome noic fgo" aria-label="回我家"><img src="assets/icon_home.webp?v=622" alt=""></button></div>`;
+    <div class="hrow hbar"><button class="circle sndb noic" aria-label="音效開關"></button><button class="circle musb noic" aria-label="音樂開關"></button><button class="hud hudH hudF noic" aria-label="等級與金幣"></button><button class="circle qquick noic fqb" aria-label="委託板"><img src="assets/icon/tasks.webp?v=622" alt=""><span class="badge"></span></button><button class="circle gohome noic fgo" aria-label="回我家"><img src="assets/icon/home.webp?v=622" alt=""></button></div>`;
   const q=s=>fb.querySelector(s);
   q('.fwalk').onclick=()=>walkForm(facHid(pl));if(q('.ffeed'))q('.ffeed').onclick=facFeed;if(q('.fsweep'))q('.fsweep').onclick=facSweep;if(q('.fdec'))q('.fdec').onclick=()=>pl==='arcade'?arcEdOn():facEdOn(pl);
   q('.sndb').onclick=e=>{e.stopPropagation();sndOn=!sndOn;avSave('snd',sndOn);updSndBtns();toast(sndOn?'音效打開了 🔊':'音效關掉了 🔇');if(sndOn)sfx('tap')};
@@ -191,11 +191,11 @@ let SHOPLAY_AT=0,shopEls=[];   // SHOPLAY_AT：島主剛存好的佈置，之後
 function shopLayList(){return (Array.isArray(DB.shopLay)&&DB.shopLay.length?DB.shopLay:SHOP_DEF).map(o=>Object.assign({},o))}
 const SHOP_SAY=['歡迎光臨毛二街！','今天有新貨喔～','用不到的玩具可以拿來賣','撿便宜要趁早！','這件超划算的啦','收購、賣出都是半價喔'],VEG_SAY=['新鮮蔬菜剛到喔！','要買種子跟肥料找我～','菜收來是半價的，記得喔','早上澆水，中午就長大！','今天的番茄超甜的！'];
 function openShop2(){const s=house(SHOP_ID);if(!s)return toast('毛二街還在裝潢中');if(home&&!home.fac)$('#back').click();sfx&&sfx('tap');facEnd();let v=$('#centerv');if(v)v.remove();v=document.createElement('div');v.id='centerv';v.className='centerv wide';
-  v.innerHTML=`<div class="chead"><button class="pill" id="cback"><img class="mic" src="assets/icon_island.webp?v=622" alt="">小島</button><div class="ctitle">毛二街<small>${esc(s.motto||'二手好物・撿便宜')}</small></div><span class="cpad"></span></div>
+  v.innerHTML=`<div class="chead"><button class="pill" id="cback"><img class="mic" src="assets/icon/island.webp?v=622" alt="">小島</button><div class="ctitle">毛二街<small>${esc(s.motto||'二手好物・撿便宜')}</small></div><span class="cpad"></span></div>
     <div class="cwrap"><div class="cstage" id="cstage"><img class="cbg" src="assets/shop2_bg.webp" alt=""></div></div>`;
   document.body.appendChild(v);cEls=[];
   const im=(u,t)=>`<img class="mic" src="${u}" alt="">${t}`;
-  facUI(v,'shop',[['kA','fsbuy','🛍️ 二手選物',()=>tradeSheet('buy')],['kA','fsclr',im('assets/clr_basket_full.webp','特價出清'),clrSheet],['kB','fsbb','🎁 抽盲盒',bbShop],['kB','fsxc','🔄 公仔交換',()=>xcSheet()],['kB','fscons',im('assets/icon_tag.webp?v=622','公仔寄賣'),()=>consSheet()],['kC','fsveg',im('assets/icon_vegsell.webp','賣菜'),()=>vegSheet('crop')]]);
+  facUI(v,'shop',[['kA','fsbuy','🛍️ 二手選物',()=>tradeSheet('buy')],['kA','fsclr',im('assets/clr_basket_full.webp','特價出清'),clrSheet],['kB','fsbb','🎁 抽盲盒',bbShop],['kB','fsxc','🔄 公仔交換',()=>xcSheet()],['kB','fscons',im('assets/icon/tag.webp?v=622','公仔寄賣'),()=>consSheet()],['kC','fsveg',im('assets/icon/vegsell.webp','賣菜'),()=>vegSheet('crop')]]);
   $('#cback').onclick=closeCenter;xcSync();setTimeout(consAsk,1200);setTimeout(shopRestockMaybe,500);setTimeout(wantRollMaybe,900);
   if(DB.me){const L=s.visits&&s.visits.day===todayTW()?s.visits.list:[];s.visits={day:todayTW(),list:L.filter(x=>x.id!==DB.me.id).concat({id:DB.me.id,nick:DB.me.nick,at:Date.now()})};call('visit',{playerId:DB.me.id,houseId:SHOP_ID},true).catch(()=>{});visitReward(SHOP_ID)}
   if(ONLINE){sync(true);pingWhere()}}
@@ -222,7 +222,7 @@ setInterval(()=>{if(home&&home.fac==='shop'&&!FDE&&!document.hidden&&$('#modal')
 // 🐾 毛孩圖鑑（島民中心）：每一家的家長名字＋每隻毛孩的全身照和名字
 function petBook(){const H=DB.houses.filter(h=>!isSpecialH(h)&&!isOutH(h)&&petsOf(h.id).length).sort((a,b)=>petsOf(b.id).length-petsOf(a.id).length||String(a.name).localeCompare(b.name,'zh-Hant'));
   const n=H.reduce((a,h)=>a+petsOf(h.id).length,0);
-  openModal(`<div style="text-align:center"><img src="assets/icon_paws.webp?v=622" alt="" style="width:84px"><h3>毛孩圖鑑</h3><p class="lead">島上一共 ${H.length} 個家、${n} 隻毛孩</p></div>
+  openModal(`<div style="text-align:center"><img src="assets/icon/paws.webp?v=622" alt="" style="width:84px"><h3>毛孩圖鑑</h3><p class="lead">島上一共 ${H.length} 個家、${n} 隻毛孩</p></div>
     <div class="pbk">${H.map(h=>{const M=membersOf(h.id).map(m=>esc(m.nick)).filter(Boolean);return `<div class="pbf"><div class="pbh"><b>${esc(h.name)}</b><small>家長：${M.length?M.join('、'):'（還沒有人）'}</small></div>
       <div class="pbg">${petsOf(h.id).map(p=>`<button class="pbp" data-pid="${p.id}"><span class="pbi"><img src="${esc(petBody(p))}" alt="" loading="lazy"></span><span class="pbn">${esc(p.name)}</span></button>`).join('')}</div></div>`}).join('')||'<div class="locked">島上還沒有毛孩</div>'}</div>
     <div class="row2"><button data-close class="primary">好</button></div>`);

@@ -2,7 +2,7 @@
 // 從 index.html 拆出來（大掃除第 5 段）；跟其他 js/ 檔共用全域變數，載入順序看 index.html
 // ================= ⭐ 星寶活動：毛球的星寶（v1.64） =================
 // 島主在後台按「開始」後兩週；每個人各自算：星寶一天 4 個時段出現、每人每天最多找到 3 次（不告訴玩家）、集滿 10 次去找毛球
-const NXT='<img class="mic" src="assets/icon_next.webp?v=622" alt="">下一句',STAR_GOAL=10,STAR_DAY_MAX=3,STAR_WIN_H=2,STAR_SEGS=[[7,10],[10,13],[13,16],[16,19],[19,22],[22,27]],MQ_EVERY=30*60000,STAR_ROOM='starhouse',STAR_COINS=500;
+const NXT='<img class="mic" src="assets/icon/next.webp?v=622" alt="">下一句',STAR_GOAL=10,STAR_DAY_MAX=3,STAR_WIN_H=2,STAR_SEGS=[[7,10],[10,13],[13,16],[16,19],[19,22],[22,27]],MQ_EVERY=30*60000,STAR_ROOM='starhouse',STAR_COINS=500;
 function starEv(){const s=DB.star;if(!s||!+s.start)return null;const end=+s.end||(+s.start+14*864e5),now=Date.now();return {start:+s.start,end,on:now>=+s.start&&now<end}}
 function starG(){const g=DB.game;if(!g.star||typeof g.star!=='object')g.star={n:0,day:'',dn:0,got:[],met:false,done:false};if(!Array.isArray(g.star.got))g.star.got=[];return g.star}
 const starDone=()=>!!(starG().done||DB.starDone);
@@ -52,7 +52,7 @@ function starPick(sp,el){if(!needMe())return;const s=starToday();if(s.got.includ
 // ---------- 毛球的對話 ----------
 function mqSay(img,text,btns){openModal(`<div class="mqd"><img src="assets/${img}.webp" alt=""><div class="mqbub">${text}</div></div>${btns||'<div class="row2"><button data-close class="primary">好</button></div>'}`)}
 function mqSeq(lines,endBtn,onEnd){let i=0;const show=()=>{const L=lines[i],last=i===lines.length-1;
-  mqSay(L[0],esc(L[1]),`<div class="row2">${last?`<button class="primary" id="mqend">${endBtn}</button>`:'<button class="primary" id="mqn"><img class="mic" src="assets/icon_next.webp?v=622" alt="">下一句</button>'}</div>`);
+  mqSay(L[0],esc(L[1]),`<div class="row2">${last?`<button class="primary" id="mqend">${endBtn}</button>`:'<button class="primary" id="mqn"><img class="mic" src="assets/icon/next.webp?v=622" alt="">下一句</button>'}</div>`);
   if($('#mqn'))$('#mqn').onclick=()=>{i++;show()};if($('#mqend'))$('#mqend').onclick=()=>{closeModal();onEnd&&onEnd()}};show()}
 function mqTalk(){if(!needMe())return;const s=starToday(),E=starEv();if(!E)return;sfx('tap');
   if(s.n>=STAR_GOAL)return reunion();
@@ -71,7 +71,7 @@ function starLeft(){const E=starEv();if(!E)return '';const m=Math.max(0,Math.flo
 // ---------- 重逢動畫 ----------
 function reunion(){if(document.querySelector('.reunion'))return;const s=starG(),ov=document.createElement('div');ov.className='gacha reunion';
   ov.innerHTML=`<div class="rays" id="rays"></div><div class="ru-stage"><img class="ru-mq" src="assets/mq_worry.webp" alt=""><img class="ru-sb" src="assets/sb_happy.webp" alt=""><img class="ru-both" src="assets/mq_reunion.webp" alt=""></div>
-    <div class="ru-bub" id="rub"></div><div class="gbtns on"><button class="primary" id="run"><img class="mic" src="assets/icon_next.webp?v=622" alt="">下一句</button></div>`;
+    <div class="ru-bub" id="rub"></div><div class="gbtns on"><button class="primary" id="run"><img class="mic" src="assets/icon/next.webp?v=622" alt="">下一句</button></div>`;
   document.body.appendChild(ov);const bub=ov.querySelector('#rub'),btn=ov.querySelector('#run');let step=0,claimed=null;
   const say=t=>{bub.innerHTML=t;bub.classList.remove('in');void bub.offsetWidth;bub.classList.add('in')};
   const S=[

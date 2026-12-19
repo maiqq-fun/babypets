@@ -33,7 +33,7 @@
 - 注意：單行 JS 裡不要插 `//` 註解（會吃掉後面的程式）。
 
 ## 慣例
-- 遊戲裡不要出現 emoji：文字裡的 emoji 會被 `ICMAP`（index.html）自動換成 `assets/icon_*.webp` 自製圖示；新 emoji 要加進 ICMAP 或改用圖示。有 `noic` class 的元素不會被換。
+- 遊戲裡不要出現 emoji：文字裡的 emoji 會被 `ICMAP`（index.html）自動換成 `assets/icon/*.webp` 自製圖示；新 emoji 要加進 ICMAP 或改用圖示。有 `noic` class 的元素不會被換。
 - 綠幕素材：用色鍵去背（`g - max(r,b)`），照輪廓切，不要照格子切。
 - commit 訊息結尾加 Co-Authored-By 與 Claude-Session 行；不要在 commit / PR 寫模型名稱。
 
@@ -79,8 +79,10 @@
   - [x]（v9.15）第 3 段：index.html 沒用的程式（KG 一番賞徽章表＋badge_*.webp 5 張）、沒用的 CSS 規則 46 條（class 全倉找不到，含 dbump 動畫）、被同選擇器後面蓋掉的寫法 228 個（dvh／clamp 等舊手機備案不動）。用 acorn＋postcss 解析，新舊版 mock 比對計算樣式一致（只差動畫時間點）。封存 archive/cleanup3-code-20261219。注意：an-*、a-neck、d3、kA～kF 是程式組字，有用
   - [x] 第 4 段（只動開發檔，不用換版號）：拔掉新小島試做頁 test/（連 preview.py、isle5/prep_test.py、publish_preview.py）、示意圖腳本 candy.js、example_palette.js、原稿裡的舊版圖 *_old.webp 4 張、根目錄舊截圖 g2.png；petsay.js、player-ui.js 拿掉測舊小島的段落（player-ui 實跑通過）。跟正式素材重複的原稿查過 0 個。docs/ASSET_INVENTORY.md 留給 GPT 整理素材用。封存 archive/cleanup4-tools-20261219
   - [x]（v9.16）第 5 段：index.html 從 1.48MB 拆成畫面骨架（約 7KB）＋style.css＋js/ 46 個功能檔，AGENTS.md 有目錄。程式內容沒改，只有兩處為了拆檔挪位置（任務按鈕綁定搬到 gacha.js、unLimit 定義搬到 shop.js）和啟動放到最後（boot.js）。新舊版 mock 比對：載入錯誤、物品表、小島畫面、彈窗順序一樣。樣式先整份搬到 style.css（照時間順序寫的，按功能拆要一條一條確認，還沒做）
-  - [ ] 素材分類（12/19 島主：最後也交給 Claude，原本給 GPT；docs/ASSET_INVENTORY.md 是起點）→ 建議排在第 6 段，後端改成第 7 段，**等島主確認**
-  - [ ] 第 6 段（或 7）＝後端（12/19 島主：前端都清完、**最後只部署一次**）：前端已沒在叫的 adminMoveHouse（外島搬家，連 isOut_、wake3_、OUT_BASE_、place3_ 舊主島）、pick3（舊島選房子）、mhRenew（豪宅都更）、camRent（要再確認）；之後各段查到的也記這裡
+  - [ ] 第 6 段＝素材分類（12/19 島主：交給 Claude；選「先清再搬」：先刪沒用的，再分批把 assets/ 最外層的圖搬進資料夾，程式路徑跟著改）
+    - [x]（v9.17）6-1：圖示 208 張搬到 assets/icon/（檔名去掉 icon_）；刪掉沒用的 7 張（acc_collar、arcic_job、bb1～3_display、icon_fence、prize_counter），封存 archive/cleanup6-assets-20261219。查過：剩下沒用到的只有這些；重複圖 232 張（4.5MB）幾乎都是 NPC 姿勢照名字載入，合併要改程式、不划算，不做
+    - [ ] 6-2 物品 item_（881，注意島主上傳商品的圖片路徑存在試算表）6-3 盲盒 bb（521）6-4 配件 acc（292）6-5 其他（展示 show/wsh/wfr、房間 room、旅客 guest、獎盃 tro、音效 sfx、音樂 bgm、農作物 crop…）
+  - [ ] 第 7 段＝後端（12/19 島主：前端都清完、**最後只部署一次**）：前端已沒在叫的 adminMoveHouse（外島搬家，連 isOut_、wake3_、OUT_BASE_、place3_ 舊主島）、pick3（舊島選房子）、mhRenew（豪宅都更）、camRent（要再確認）；之後各段查到的也記這裡
 - 12/18 島主定（不用再提）：委託謝禮不減半；公園維持現在這樣（不重畫、不換素材）；新小島不用新的裝飾
 - 做完的、舊的清單都在 docs/歷史紀錄.md
 - 📖 島主的空間叫法（12/16 定，以後照這樣叫）：**公共區域**＝島民中心、毛二街、毛毛商店、毛宅裝潢、毛毛公園；**店／店家／店面**＝前四個（不含公園）；**舊店裝（一般房子版）**＝島民中心、毛毛商店、毛宅裝潢；**新店裝（豪宅版）**＝毛二街；公園是另外的特殊場地。員工全部是 NPC（像菜叔）。公共區域都由島主一個人佈置。

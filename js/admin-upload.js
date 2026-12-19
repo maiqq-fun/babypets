@@ -307,6 +307,6 @@ function checkAdminGifts(){const L=myGiftsUnopened().filter(g=>g.admin);if(!L.le
   agPoll=setInterval(()=>{if(++tries>50){clearInterval(agPoll);agPoll=null;return}if(!$('#modal').classList.contains('hidden')||document.querySelector('.gacha')||(home&&home.id===myHouse().id&&!$('#home').classList.contains('hidden')))return;
     clearInterval(agPoll);agPoll=null;try{localStorage.setItem('mhd_agseen',JSON.stringify(seen.concat(nw.map(g=>g.id)).slice(-50)))}catch(e){}
     const g=nw[nw.length-1];sfx&&sfx('gift');
-    openModal(`<div style="text-align:center"><div class="giftopen"><span class="ii huge"><img src="assets/gift_admin.webp" alt="" onerror="this.onerror=null;this.src='assets/icon_gift.webp'"></span></div><h3>👑 島主送禮物來了！</h3>${g.msg?`<p class="lead">「${esc(g.msg)}」</p>`:''}<p class="lead">${nw.length>1?`你家收到 ${nw.length} 份島主禮物，`:''}禮物盒放在你家地上，回家點一下就能拆</p></div><div class="row2"><button data-close>等一下</button><button class="primary" id="aggo">🏠 回家拆禮物</button></div>`);
+    openModal(`<div style="text-align:center"><div class="giftopen"><span class="ii huge"><img src="assets/gift_admin.webp" alt="" onerror="this.onerror=null;this.src='assets/icon/gift.webp'"></span></div><h3>👑 島主送禮物來了！</h3>${g.msg?`<p class="lead">「${esc(g.msg)}」</p>`:''}<p class="lead">${nw.length>1?`你家收到 ${nw.length} 份島主禮物，`:''}禮物盒放在你家地上，回家點一下就能拆</p></div><div class="row2"><button data-close>等一下</button><button class="primary" id="aggo">🏠 回家拆禮物</button></div>`);
     $('#aggo').onclick=()=>{closeModal();openHome(myHouse().id)}},1000)}
 

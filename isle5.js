@@ -120,7 +120,7 @@ function jobHints(){
     if(!show){badge?.remove();continue}
     seen.add(place);
     if(!badge){
-      const tag=document.createElement('span');tag.className='i5job';tag.innerHTML='<img class="noic" src="assets/icon_me.webp?v=622" alt=""><span class="noic">徵才</span>';
+      const tag=document.createElement('span');tag.className='i5job';tag.innerHTML='<img class="noic" src="assets/icon/me.webp?v=622" alt=""><span class="noic">徵才</span>';
       o.el.appendChild(tag)
     }
   }
