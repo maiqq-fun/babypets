@@ -43,6 +43,7 @@
   - js/park.js：毛毛公園＋旅客
   - js/quests.js：旅客委託
   - js/park-map.js：毛毛公園大地圖・找東西
+  - js/park2.js：新公園試做版（只有島主看得到，舊公園裡的「新公園（島主）」鈕才載入，不在 index.html）；素材 assets/park2/（tools/park2/prep.py 從 PARK_ASSETS 切）
   - js/thief.js：玩具小偷、寵物監視器、扒手和詐騙集團
   - js/items.js：玩具與家具目錄（新玩具、民宿用品、分類、新品）
   - js/petjob.js：毛孩打工

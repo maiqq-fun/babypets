@@ -1,18 +1,16 @@
-# 毛毛公園 2.0 ｜ 美術包 01
-[第二批新素材與新版三格噴泉，優先使用](v2/README.md)
-[圓木樹屋與四格噴泉](v3/README.md)
+# 毛毛公園 2.0 素材（12/19 Claude 整理）
 
+[回企劃](../PARK_REDESIGN.md) · 最新：[圓木樹屋與四格噴泉](v3/README.md)
 
-[回企劃](../PARK_REDESIGN.md) · [高清空景](map/park-day-2x.png) · [座標表](layout.json) · [含水花完整 12 幀](fountain/)
+12/19 島主：第 1、2 批（67cfc01 被刪）救回來，但人物、貓狗不用（沒放回來，要看去 c2c3a5a 歷史）；舊版噴泉（12 格、3 格）不用，只用 v3；高清空景 park-day-2x 只是放大兩倍、沒有比較清楚，沒放回來。
 
-![噴水池](fountain.gif)
+遊戲用的圖由 `tools/park2/prep.py` 從這裡切成 `assets/park2/`（新公園試做版 js/park2.js）。
 
-靜態直接用 [water03.png](fountain/water03.png)。動畫可直接播放 fountain/ 內的完整幀，或使用下方分層方案，兩者擇一。
-
-preview.png 是日間試排，night-preview.png 是夜色提案。map 內有乾淨底圖及其兩倍插值版。layout.json 的 layers 按繪製順序排列，以原圖左上為原點，單位 px，x y 是素材外框左上角，w h 是顯示寬高。兩倍圖請將四值一起乘二。files 與 dims 收錄全部 54 個基本素材及原尺寸。
-
-- main 四大件保留 627 方形畫布。front 前景和對應主件共用外框。先畫主件再畫角色，最後疊前景。hammock 對應 tower。bench 前緣可只覆蓋兩側扶手以免遮住小腿。
-- 貓堡原圖落腳點建議為屋內 (235,222)、高台 (510,211)、左台 (230,407)、吊床 (425,368)、樹洞 (220,526)。依貓體型調整。櫃檯中心 (394,425)。座椅中心 (155,130)。
-- fx/water00 到 11 與 fountain 同框，建議每格 80 ms 循環，替換示意圖中的 water03。fountain.gif 僅供預覽。shadow 是可縮放接地影，跟隨物件。夜間先疊 night 再以燈泡為中心疊 glow。
-- people 為站姿、推車、步行、坐姿等姿勢示例，未涵蓋各方向連續走路動作。推車與人物分件，反向時一起鏡射。pets 內含貓狗、魚、玩具與昆蟲。quest 為任務候選，未核對遊戲物品 ID。clover 與 lucky 可供三葉草特寫及四葉草目標使用。
-- 本包供美術整合測試。座標不含碰撞及點擊區，未在遊戲實機驗收。
+- map/park-day.png：乾淨底圖 1160×1355（新公園座標就用這張的像素）
+- main/：服務處 office、菜車 cart、舊貓堡 tower（不用，用 v3）；front/：服務處櫃檯前景 office、長椅前緣 bench（之後坐人用）
+- park/：長椅、路燈、垃圾桶、回收桶、立牌、樹樁、失物招領箱、蘋果樹、橘子樹
+- pets/：ball、bone、disc、rope（玩具，後三個已上架 z6_69～71）；butterfly、dragonfly、beetle、ladybug、koi、koi2（昆蟲、魚，還沒用）
+- quest/：任務候選物（蘑菇已用在公園裝飾）
+- v2/parts、v2/sheets：無果樹 tree0/1（已用）、三葉草／四葉草／草堆（幸運草玩法用）、昆蟲側飛 flight
+- fx/：夜色 night、燈光 glow、影子 shadow（晚上版用）
+- v3/：最新貓跳台 tree＋front＋九個貓位 seats.json、最新噴泉 sheet（4 格）
