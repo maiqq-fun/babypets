@@ -102,14 +102,15 @@ function missionsSheet(){
   const h=myHouse(),own=h?owned(h.id):new Set(),g=DB.game,xp=g.xp||0,lv=g.lv||1,isMH=!!(h&&window.MH&&MH.on(h));
   openModal(`<h3>👤 ${esc(DB.me.nick)}</h3><p class="lead" style="margin-bottom:8px">${h?`你是「${esc(h.name)}」的家人`:'你還沒有家，正在島上逛逛'}</p>
   ${dmHTML()}
+  ${tdHTML()}
   <div class="mystat">
     <div class="mt lv"><small>等級</small><b>Lv.${lv}</b><div class="xpbar"><i style="width:${Math.min(100,xp/xpNeed(lv)*100)}%"></i></div><em>${xp} / ${xpNeed(lv)} 💗</em></div>
     <div class="mt coin"><small>金幣</small><b>🪙 ${g.coins||0}</b><button id="toshop">去商店</button></div>
     <div class="mt tix"><small>抽卡券</small><b>${g.tickets} 張</b><button id="draw" ${g.tickets&&h?'':'disabled'}>開卡包</button></div>
   </div>
   ${h?'':'<div class="hint" style="text-align:center;margin:-4px 0 10px">有家之後才能開卡包，券會先幫你存著</div>'}
-  <div class="row2"><button id="mci">${((g.ci||{}).last)===todayTW()?'📅 簽到 ✅':'📅 每日簽到'}</button>${h?`<button id="mhome">🏠 回我家</button>`:`<button id="mbuild">🏠 蓋我的家</button>`}</div>
-  ${h?'':'<div class="row2"><button id="mjoin">🔑 加入家人的家</button></div>'}
+  <div class="mday">${[['mci','calendar','簽到',((g.ci||{}).last)===todayTW()],['mveg','vegsell','菜叔蔬果任務',!!vqGet().done],['marc','claw','玩個毛挑戰',!!acGet().done]].map(([id,ic,t,ok])=>`<button id="${id}" class="noic${ok?' ok':''}"><img src="assets/icon/${ic}.webp?v=622" alt=""><span>${t}</span>${ok?'<img class="mok" src="assets/icon/check.webp?v=622" alt="">':''}</button>`).join('')}</div>
+  ${h?'':'<div class="row2"><button id="mbuild">🏠 蓋我的家</button><button id="mjoin">🔑 加入家人的家</button></div>'}
   ${adminPw()?'<div class="row2"><button id="madmin">👑 島主後台'+(DB.amail?' <b class="mbadge">📮 '+DB.amail+'</b>':'')+'</button></div>':''}
   <div class="sec"><h4>⚙️ 設定</h4>
     ${fld('mn','暱稱',`<input id="mn" maxlength="12" value="${esc(DB.me.nick)}">`)}
@@ -144,7 +145,7 @@ function missionsSheet(){
   $('#minv').onclick=async()=>{const u=inviteUrl();try{await navigator.clipboard.writeText(u);toast('邀請連結已複製，貼到 LINE 給朋友吧 🔗')}catch(e){toast(u)}};
   $('#msave').onclick=async()=>{const n=$('#mn').value.trim();if(!n)return toast('暱稱不能空白');
     try{await call('savePlayer',{player:{id:DB.me.id,nick:n,game:DB.game}})}catch(e){toast(e.message);return}DB.me.nick=n;save();closeModal();toast('暱稱改好了')};
-  if($('#mhome'))$('#mhome').onclick=()=>{closeModal();openHome(h.id)};
+  $('#mveg').onclick=()=>vegSheet('quest');$('#marc').onclick=acSheet;
   if($('#mbuild'))$('#mbuild').onclick=()=>{closeModal();autoHome()};
   if($('#mjoin'))$('#mjoin').onclick=()=>ONLINE?keyJoinFlow():joinFlow();
 }

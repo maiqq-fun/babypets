@@ -193,7 +193,7 @@ const COIN_CAP=300,LV_BONUS=200;   // v2.13：互動金幣 ×2、每 8 小時上
 const coinWin=()=>todayTW()+'#'+Math.floor(taipeiHour()/8);
 function capCoins(c){if(!(c>0))return c||0;const g=DB.game,d=todayTW();if(!g.cc||g.cc.d!==coinWin())g.cc={d:coinWin(),n:0};const ok=Math.max(0,Math.min(c,COIN_CAP-g.cc.n));g.cc.n+=ok;
   if(ok<c&&!g.cc.w){g.cc.w=1;setTimeout(()=>toast(`今天互動賺的金幣到上限 ${COIN_CAP} 了，明天再來～（愛心值照樣加）`),1300)}return ok}
-function earn(k){return reward(k)}
+function earn(k){if(k==='poop')tdAdd('poop',1);return reward(k)}
 function rewardPop(x,c){if(!x&&!c)return;if(c)sfx('coin');if(flyReward(x,c))return;const el=document.createElement('div');el.className='coinpop';el.textContent=`${x?`+${x} 💗`:''}${c?` +${c} 🪙`:''}`;document.body.appendChild(el);setTimeout(()=>el.remove(),1500)}
 function dailyLogin(){if(!DB.me||(ONLINE&&!myHouse()))return;const g=DB.game,d=todayTW();g.loginDay=d;save();
   if(((g.ci||{}).last)!==d){let tries=0;const t=setInterval(()=>{if(++tries>60)return clearInterval(t);if($('#modal').classList.contains('hidden')&&!document.querySelector('.gacha')){clearInterval(t);checkinSheet()}},2500)}}
