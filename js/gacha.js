@@ -96,15 +96,30 @@ Object.assign(ITEMS,{
   gacha:{name:'扭蛋機',emo:'🍬',kind:'toy',price:0,limited:true,sz:1.3,an:'shine'}
 });
 // ================= 🎟️ 抽卡與等級 =================
+// v9.23：抽卡和「我的設定」合成一顆按鈕（#me）；上面不用滑就看得到：今日任務、等級、金幣、抽卡券
 function missionsSheet(){
   if(!DB.me)return onboarding();
   const h=myHouse(),own=h?owned(h.id):new Set(),g=DB.game,xp=g.xp||0,lv=g.lv||1,isMH=!!(h&&window.MH&&MH.on(h));
-  openModal(`<h3>🎟️ 抽卡與等級</h3>
+  openModal(`<h3>👤 ${esc(DB.me.nick)}</h3><p class="lead" style="margin-bottom:8px">${h?`你是「${esc(h.name)}」的家人`:'你還沒有家，正在島上逛逛'}</p>
   ${dmHTML()}
-  <div class="lvbox"><div class="lvt"><b>Lv.${lv}</b><span>${xp} / ${xpNeed(lv)} 💗</span></div><div class="xpbar"><i style="width:${Math.min(100,xp/xpNeed(lv)*100)}%"></i></div></div>
-  <div class="tk"><div><div style="font-size:13px;color:var(--soft)">我的抽卡券</div><div class="n">${g.tickets} 張</div></div><button id="draw" ${g.tickets&&h?'':'disabled'}>開卡包</button></div>
+  <div class="mtop">
+    <div class="mt lv"><small>等級</small><b>Lv.${lv}</b><div class="xpbar"><i style="width:${Math.min(100,xp/xpNeed(lv)*100)}%"></i></div><em>${xp} / ${xpNeed(lv)} 💗</em></div>
+    <div class="mt coin"><small>金幣</small><b>🪙 ${g.coins||0}</b><button id="toshop">去商店</button></div>
+    <div class="mt tix"><small>抽卡券</small><b>${g.tickets} 張</b><button id="draw" ${g.tickets&&h?'':'disabled'}>開卡包</button></div>
+  </div>
   ${h?'':'<div class="hint" style="text-align:center;margin:-4px 0 10px">有家之後才能開卡包，券會先幫你存著</div>'}
-  <div class="tk coin"><div><div style="font-size:13px;color:var(--soft)">我的金幣</div><div class="n">🪙 ${g.coins||0}</div></div><button id="toshop">🏪 去商店</button></div>
+  <div class="row2"><button id="mci">${((g.ci||{}).last)===todayTW()?'📅 簽到 ✅':'📅 每日簽到'}</button>${h?`<button id="mhome">🏠 回我家</button>`:`<button id="mbuild">🏠 蓋我的家</button>`}</div>
+  ${h?'':'<div class="row2"><button id="mjoin">🔑 加入家人的家</button></div>'}
+  ${adminPw()?'<div class="row2"><button id="madmin">👑 島主後台'+(DB.amail?' <b class="mbadge">📮 '+DB.amail+'</b>':'')+'</button></div>':''}
+  <div class="sec"><h4>⚙️ 設定</h4>
+    ${fld('mn','暱稱',`<input id="mn" maxlength="12" value="${esc(DB.me.nick)}">`)}
+    <div class="row2"><button class="primary" id="msave">儲存暱稱</button></div>
+    <div class="row2" style="margin-top:8px"><button id="mguide">📲 加到主畫面</button><button id="minv">🔗 複製邀請連結</button></div>${ONLINE&&h?'<div class="row2"><button id="mmail" class="mbtn"><img class="mic" src="assets/icon/mail.webp?v=622" alt="">島主信箱</button></div>':''}
+    <div class="row2" style="margin-top:8px"><button id="msnd">${sndOn?'🔊 音效：開':'🔇 音效：關'}</button>${ONLINE?`<button id="mpush">🔔 通知…</button>`:''}</div>
+    ${ONLINE?`<div class="codebox"><div><small>我的 PIN 碼（4 個數字，換手機、被登出時用）</small><b>${esc(DB.me.pin||'同步後就會出現')}</b></div><span class="cbtns"><button id="mpine">✏️ 改</button></span></div>`:''}
+    ${ONLINE&&h?`<div class="codebox"><div><small>我的家庭鑰匙碼（6 碼，新家人加入、舊家人回家時用）</small><b>${esc(h.key||'同步後就會出現')}</b></div><span class="cbtns"><button id="mkey">複製</button> <button id="mkeye">✏️ 改</button></span></div>`:''}
+    ${ONLINE?'<p class="lead" style="font-size:12px;text-align:center;margin:4px 0">兩組都可以隨時改，忘記的話問島主</p><div class="row2" style="margin-top:4px"><button id="mrec">🔑 登入其他帳號</button></div>':''}
+    <p class="lead" style="font-size:11px;opacity:.6;margin:8px 0 0">App 版本 ${typeof APP_VER!=='undefined'?APP_VER:''}</p></div>
   <div class="howto"><p>💗 <b>怎麼升級</b>：在島上做任何事都會加愛心，集滿就升一級，送 1 張抽卡券＋🪙${LV_BONUS}</p>
     <p>🪙 <b>怎麼賺錢</b>：照顧毛孩、去別人家串門子、跟旅客聊天、做每日任務都會給金幣；路上的錢袋要快點撿！等級到了還可以蓋民宿、種菜賺更多</p>
     <p>🎴 <b>卡包裡有</b>：零食、玩具、金幣、房間、配件</p></div>
@@ -124,6 +139,14 @@ function missionsSheet(){
   <div class="row2" style="margin-top:14px"><button data-close>關閉</button></div>`);
   $('#draw').onclick=()=>{closeModal();openPack()};
   $('#toshop').onclick=()=>shopSheet();if($('#mhdown'))$('#mhdown').onclick=()=>MH.downSheet();
+  $('#mguide').onclick=()=>homeGuide(false);if($('#mmail'))$('#mmail').onclick=()=>mailAdminSheet();$('#msnd').onclick=()=>{sndOn=!sndOn;avSave('snd',sndOn);$('#msnd').textContent=sndOn?'🔊 音效：開':'🔇 音效：關';updSndBtns();if(sndOn)sfx('tap')};if($('#madmin'))$('#madmin').onclick=adminSheet;$('#mci').onclick=checkinSheet;if($('#mrec'))$('#mrec').onclick=()=>{closeModal();loginFlow((myHouse()||{}).id)};
+  if($('#mpine'))$('#mpine').onclick=pinSheet;if($('#mkeye'))$('#mkeye').onclick=keySheet;if($('#mkey'))$('#mkey').onclick=async()=>{const k=(myHouse()||{}).key;if(!k)return;try{await navigator.clipboard.writeText(k);toast('家庭鑰匙碼已複製 🔑')}catch(e){toast(k)}};if($('#mpush')){$('#mpush').onclick=pushSheet;refreshPushBtn()}
+  $('#minv').onclick=async()=>{const u=inviteUrl();try{await navigator.clipboard.writeText(u);toast('邀請連結已複製，貼到 LINE 給朋友吧 🔗')}catch(e){toast(u)}};
+  $('#msave').onclick=async()=>{const n=$('#mn').value.trim();if(!n)return toast('暱稱不能空白');
+    try{await call('savePlayer',{player:{id:DB.me.id,nick:n,game:DB.game}})}catch(e){toast(e.message);return}DB.me.nick=n;save();closeModal();toast('暱稱改好了')};
+  if($('#mhome'))$('#mhome').onclick=()=>{closeModal();openHome(h.id)};
+  if($('#mbuild'))$('#mbuild').onclick=()=>{closeModal();autoHome()};
+  if($('#mjoin'))$('#mjoin').onclick=()=>ONLINE?keyJoinFlow():joinFlow();
 }
 // 🏰 v6.00：豪宅玩家抽卡抽到豪宅限定家具（不含樓梯、佈告欄這種一個家只有一個的）
 function mhfPick(){const L=Object.keys(ITEMS).filter(id=>{const it=ITEMS[id];return it&&it.mho&&!it.off&&!it.honor&&!/^(st_|nb_)/.test(id)});return L.length?L[Math.floor(Math.random()*L.length)]:null}
@@ -236,4 +259,4 @@ function walkForm(hid){if(typeof hid!=='string')hid=null;   // v8.17：onclick=w
 }
 
 document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&!t.dataset.fb&&/googleusercontent/.test(t.src)){t.dataset.fb=1;t.src='assets/pet/pet_head_other.webp'}},true);
-$('#tix').onclick=missionsSheet;
+$('#me').onclick=missionsSheet;
