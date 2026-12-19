@@ -1919,7 +1919,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .ctar::before{content:'';position:absolute;left:50%;top:50%;border:7px solid transparent;transform:translate(-25%,-50%);border-right:10px solid #e0785a;border-left:0}
 .ctar.l{left:8px}.ctar.r{right:8px}.ctar.r::before{transform:translate(-75%,-50%) scaleX(-1)}.ctar:active{transform:translateY(-45%);box-shadow:0 1px 0 #e8c9a8}
 .ctnm{line-height:1.3}.ctnm b{font-size:17px;color:#e0785a}.ctnm small{display:block;font-size:11px;color:#a58a73;font-weight:500}
-.pll{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}.pll small{font-size:11px;color:var(--soft);font-weight:500}
+.pll{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.pll small{font-size:11px;color:var(--soft);font-weight:500}
 .plup{text-align:center}.plup .plb{width:150px;height:130px;object-fit:contain;animation:ctbop 1.1s ease-in-out infinite}.plup h3{margin:6px 0}.plbig{font-size:26px}.plup p{margin:6px 0}
 .ctpl{position:absolute;left:0;bottom:7%;width:27%;aspect-ratio:1;pointer-events:none;will-change:transform;z-index:3}.ctpl .ctpb{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 6px 4px rgba(90,50,60,.3))}
 .ctpl.mag::before{content:'';position:absolute;left:50%;top:50%;width:170%;height:170%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,120,170,.35),rgba(255,120,170,0) 70%);animation:ctmg 1s ease-in-out infinite alternate}@keyframes ctmg{to{transform:translate(-50%,-50%) scale(1.12)}}
@@ -2033,12 +2033,12 @@ body:has(#admv.on) .modal{z-index:100000}body:has(#admv.on) .cfm{z-index:100001}
 .mystat .mt{background:var(--c-card,#fff);box-shadow:var(--sh-1);border-radius:var(--r-m,16px);padding:8px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-width:0}
 .mystat .mt small{font-size:11px;color:var(--soft)}
 .mystat .mt b{font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.mtop .mt.lv b{color:var(--d-berry)}
-.mtop .mt em{font-style:normal;font-size:10px;color:var(--soft);white-space:nowrap}
-.mtop .xpbar{width:100%;height:8px}
-.mtop .mt button{border:0;padding:6px 10px;font-size:13px;border-radius:var(--r-s,10px);font-weight:700;background:var(--c-apricot);color:#fff;box-shadow:0 2px 0 #C97A5A;margin-top:auto}
-.mtop .mt.coin button{background:var(--c-honey);color:var(--c-ink);box-shadow:0 2px 0 #D9A93A}
-.mtop .mt button:disabled{opacity:.45}
+.mystat .mt.lv b{color:var(--d-berry)}
+.mystat .mt em{font-style:normal;font-size:10px;color:var(--soft);white-space:nowrap}
+.mystat .xpbar{width:100%;height:8px}
+.mystat .mt button{border:0;padding:6px 10px;font-size:13px;border-radius:var(--r-s,10px);font-weight:700;background:var(--c-apricot);color:#fff;box-shadow:0 2px 0 #C97A5A;margin-top:auto}
+.mystat .mt.coin button{background:var(--c-honey);color:var(--c-ink);box-shadow:0 2px 0 #D9A93A}
+.mystat .mt button:disabled{opacity:.45}
 
 /* v9.23 島主後台：盲盒公仔型錄 */
 .bbcat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 12px}
@@ -2060,3 +2060,6 @@ body:has(#admv.on) .modal{z-index:100000}body:has(#admv.on) .cfm{z-index:100001}
 .ci7 .bon{font-size:10px;line-height:1.2;min-height:12px;white-space:nowrap;color:var(--d-berry,#c0587a);font-weight:700;letter-spacing:-.3px}
 /* v9.25 新小島也看得到雪（.wx 蓋在新小島上面、按鈕下面）；島主佈置小島開清單時先不下 */
 #island:has(#isle5v.pal) .wx{display:none}
+/* v9.28 小島右下角回家鈕（位置由 js/nav.js isHomeUpd 量家裡那排算好） */
+#isHome{position:fixed;z-index:3000;padding:0;display:flex;align-items:center;justify-content:center}
+#island:has(#isle5v.pal) #isHome{display:none}

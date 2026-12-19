@@ -3,7 +3,7 @@
 // ================= 狀態列（等級・經驗・金幣） =================
 function hudHTML(v){const lv=v.lv,xp=v.xp;return `<span class="hlv"><img src="assets/ui/lv_badge.webp" alt="" onerror="this.remove()"><b class="lvv d${String(lv).length}">${lv}</b></span><span class="xpw"><span class="xpl"><img src="assets/icon/xp.webp?v=622" alt="" onerror="this.remove()"><b class="xpv">${xp}</b> / ${xpNeed(lv)}</span><span class="xpb"><i style="width:${Math.min(100,xp/xpNeed(lv)*100)}%"></i></span></span><span class="cn"><img src="assets/icon/coin.webp?v=622" alt="" onerror="this.remove()"><b class="cnv">${v.coins}</b></span>${DB.dbl===todayTW()?'<span class="dbl">×2</span>':''}`}
 let HUDV=null,hudHold=0,hudT=null;
-function updHud(){const g=DB.game||{};if(typeof g.coins==='number'&&g.coins!==Math.round(g.coins))g.coins=Math.round(g.coins)||0;const T={coins:g.coins||0,xp:g.xp||0,lv:g.lv||1};
+function updHud(){if(typeof isHomeUpd==='function')setTimeout(isHomeUpd,0);const g=DB.game||{};if(typeof g.coins==='number'&&g.coins!==Math.round(g.coins))g.coins=Math.round(g.coins)||0;const T={coins:g.coins||0,xp:g.xp||0,lv:g.lv||1};
   if(!DB.me){document.querySelectorAll('.hud').forEach(h=>h.style.display='none');return}
   const F=HUDV||T;document.querySelectorAll('.hud').forEach(h=>{h.style.display='';h.innerHTML=hudHTML(F)});
   if(!HUDV||(F.coins===T.coins&&F.xp===T.xp&&F.lv===T.lv)){HUDV=T;if(HUDV!==F)document.querySelectorAll('.hud').forEach(h=>h.innerHTML=hudHTML(T));return}

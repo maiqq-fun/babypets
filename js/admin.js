@@ -1,7 +1,7 @@
 // 毛很多｜島主後台、轉移碼、防止雙擊縮放
 // 從 index.html 拆出來（大掃除第 5 段）；跟其他 js/ 檔共用全域變數，載入順序看 index.html
 // ================= 👑 島主 =================
-function setHname(h){const mh=myHouse(),gb=$('#gohome'),own=!!(mh&&h&&mh.id===h.id),k=own?'island':'home';gb.style.visibility=mh&&h?'':'hidden';if(gb.dataset.k!==k){gb.dataset.k=k;gb.innerHTML=`<img src="assets/icon/${k}.webp?v=622" alt="">`;gb.setAttribute('aria-label',own?'去小島':'回我家')}   // v6.23：自己家時這格變「去小島」   // v5.03：自己家時隱形但佔位，委託鈕位置不跳
+function setHname(h){setTimeout(()=>{if(typeof isHomeUpd==='function')isHomeUpd()},900);const mh=myHouse(),gb=$('#gohome'),own=!!(mh&&h&&mh.id===h.id),k=own?'island':'home';gb.style.visibility=mh&&h?'':'hidden';if(gb.dataset.k!==k){gb.dataset.k=k;gb.innerHTML=`<img src="assets/icon/${k}.webp?v=622" alt="">`;gb.setAttribute('aria-label',own?'去小島':'回我家')}   // v6.23：自己家時這格變「去小島」   // v5.03：自己家時隱形但佔位，委託鈕位置不跳
 $('#hname').innerHTML=`<b>${esc(h.name)}</b>${h.motto?`<small>${esc(h.motto)}</small>`:''}`}
 let logoTaps=0,logoT=0;
 (function(){const lg=document.querySelector('#island .logo');lg.style.setProperty('pointer-events','auto','important');

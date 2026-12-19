@@ -19,7 +19,7 @@ module.exports=async function(opts={}){
     if(u.includes('script.google.com')){let r;try{r=B.__api(rt.request().postData()||'{}')}catch(e){r={ok:false,error:String(e)}}return rt.fulfill({status:200,contentType:'application/json',body:JSON.stringify(r)})}
     if(u.startsWith('http://t/')){const f=path.join(R,decodeURIComponent(u.slice(9).split('?')[0])||'index.html');if(fs.existsSync(f)&&fs.statSync(f).isFile())return rt.fulfill({path:f});return rt.fulfill({status:404,body:''})}
     return rt.abort()});
-  await pg.addInitScript((GAME)=>{localStorage.setItem('mhd_intro','1');if(!localStorage.getItem('maohenduo_online_v1'))localStorage.setItem('maohenduo_online_v1',JSON.stringify({me:{id:'p1',nick:'阿麥',houseId:'h1',pw:'1234',code:'MH-AAAA',pin:'1111'},game:GAME}))},p1.game);
+  await pg.addInitScript((GAME)=>{if(!localStorage.getItem('maohenduo_online_v1'))localStorage.setItem('maohenduo_online_v1',JSON.stringify({me:{id:'p1',nick:'阿麥',houseId:'h1',pw:'1234',code:'MH-AAAA',pin:'1111'},game:GAME}))},p1.game);
   if(opts.beforeLoad)await opts.beforeLoad(pg);
   await pg.goto('http://t/index.html');await pg.waitForTimeout(1500);
   // 登入 p1

@@ -25,7 +25,7 @@ function xmParkDeco(){const L=$('#pkv .pkl');if(!L)return;L.querySelectorAll('.x
 function pkSnow(){if(!XMS()||$('#pksnow'))return;const d=document.createElement('div');d.id='pksnow';d.className='pksnow';d.innerHTML=skyLayers('sn',[[200,520,12,5,9],[150,400,10,4,7]]);$('#home').appendChild(d)}
 function xtSheet(){const E=typeof xmEv==='function'&&xmEv(),n=E?E.total:0,st=xtStage(),nx=XT_STAGE[st+1];
   openModal(`<div style="text-align:center"><img src="assets/xmas/xm_bigtree${st}.webp" alt="" style="width:150px"><h3>公園的大聖誕樹</h3><p class="lead">${E?`全島已經送出 <b>${n}</b> 份聖誕禮物`:'聖誕送禮活動還沒開始'}<br>${nx!=null?`送到 ${nx} 份，樹會${st===2?'亮起來':'多掛一些裝飾'}`:'樹已經全部亮起來了！謝謝大家'}</p></div><div class="row2"><button class="primary" data-close>好</button></div>`)}
-function renderIsland(){
+function renderIsland(){if(typeof isHomeUpd==='function')setTimeout(isHomeUpd,0);
   document.querySelectorAll('#bar button').forEach(b=>b.classList.toggle('on',b.dataset.p===mode));
   renderMe();updTix();if(typeof updBell==='function')updBell();updOnline();i5Sync();
 }
