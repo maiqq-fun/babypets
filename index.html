@@ -20,7 +20,7 @@
 <style>
 :root{--ink:#79583F;--soft:#A58A73;--sage:#65804F;--cream:#fffaee;--line:#efe1cc;--wood:#b98d62;--accent:#ff9a6b;--accent-d:#e07a4c;--night:#2b2b38;--danger:#d9534f}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--night);font-family:"MH Round","Huninn","PingFang TC","Noto Sans TC",sans-serif;color:var(--ink)}
+html,body{margin:0;background:var(--night);font-family:"Huninn","PingFang TC","Noto Sans TC",sans-serif;color:var(--ink)}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .stage{position:relative;width:100%;max-width:520px;margin:0 auto;overflow:hidden;user-select:none;-webkit-user-select:none}
@@ -169,7 +169,7 @@ details summary{font-size:13px;color:var(--accent-d);cursor:pointer}
 .tent>img{display:block;width:100%;transform-origin:50% 100%;animation:breathe 3.2s ease-in-out infinite;filter:drop-shadow(0 4px 3px rgba(90,55,25,.25))}
 @keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.025,1.045)}}
 :is(.tent,.fnap) .zz{position:absolute;left:58%;top:30%;pointer-events:none}
-:is(.tent,.fnap) .zz i{position:absolute;font-style:normal;font-size:clamp(13px,3.8cqw,20px);opacity:0;animation:zz 3s linear infinite;color:#2a2420;font-family:"MH Round","Huninn","Arial Rounded MT Bold","PingFang TC",sans-serif;font-weight:900;-webkit-text-stroke:.05em #2a2420;paint-order:stroke fill;text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 4px #fff}
+:is(.tent,.fnap) .zz i{position:absolute;font-style:normal;font-size:clamp(13px,3.8cqw,20px);opacity:0;animation:zz 3s linear infinite;color:#2a2420;font-family:"Huninn","Arial Rounded MT Bold","PingFang TC",sans-serif;font-weight:900;-webkit-text-stroke:.05em #2a2420;paint-order:stroke fill;text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 4px #fff}
 :is(.tent,.fnap) .zz i:nth-child(2){animation-delay:1s}:is(.tent,.fnap) .zz i:nth-child(3){animation-delay:2s}
 @keyframes zz{0%{opacity:0;transform:translate(0,0) scale(.7)}20%{opacity:1}100%{opacity:0;transform:translate(22px,-40px) scale(1.3)}}
 .tent.hp>img:not(.tsp){visibility:hidden}.tent>img.tsp{position:absolute;left:50%;bottom:6%;translate:-50% 0;animation:breathe 3.2s ease-in-out infinite;transform-origin:50% 100%;filter:drop-shadow(0 4px 3px rgba(90,55,25,.25));pointer-events:none}.tent>.tspw{position:absolute;left:50%;bottom:6%;translate:-50% 0;animation:breathe 3.2s ease-in-out infinite;transform-origin:50% 100%;pointer-events:none}.tent.hp .zz{left:62%;top:38%}
@@ -1630,7 +1630,7 @@ html{font-synthesis:none;font-synthesis-weight:none}
 .lgl span{display:block;font-size:11.5px;color:var(--ink);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lgl em{position:absolute;top:-6px;right:-4px;font-style:normal;font-size:10px;padding:1px 6px;border-radius:999px;background:#ffe393;color:#7a5a20;box-shadow:0 1px 0 #e8bf4f}
 .lgshop{display:block;width:100%;margin:4px 0 6px;padding:11px;border:0!important;border-radius:999px!important;--t:#ffe1d6;--m:#ffc0a8;--e:#e88b6c;background:linear-gradient(var(--t),var(--m))!important;color:var(--mo-x)!important;font-weight:700;box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 3px 0 var(--e),0 5px 7px rgba(90,60,40,.14)!important}.lgpop img[src*="siren"]{width:96px!important;height:96px!important;object-fit:contain}
-/* v6.16：全站字體改源泉圓體（assets/fonts，MH Round，500 一般／700 標題按鈕），有真的粗體，不用再描邊加粗 */
+/* v6.16：字重 500 一般／700 標題按鈕（源泉圓體從沒載到，已拿掉；字體是 Huninn） */
 html,body{font-weight:500}input,textarea,select{font-family:inherit}.nm,.landlb,.plab,.lead,small{font-weight:500!important}
 
 /* v6.12：擴建（豪宅）、訂製裝潢的可愛版面；.kp＝中文照標點斷行（不會一個字掉到下一行） */
@@ -1987,7 +1987,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .cthud{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;z-index:5;pointer-events:none;color:#7a3f5f;font-weight:900}
 .cthud .cttm{background:#fffaf2e6;border-radius:999px;padding:3px 10px;font-size:14px;min-width:46px;text-align:center}.cthud .ctsc{font-size:30px;color:#fff;-webkit-text-stroke:5px #d0598c;paint-order:stroke fill;letter-spacing:.03em}
 .cthud .ctlv{min-width:60px;display:flex;justify-content:flex-end;gap:2px}.cthud .ctlv img{width:24px;height:24px}
-.ctcb{position:absolute;left:0;right:0;top:18.5%;z-index:1;pointer-events:none;text-align:center;line-height:1;color:#fff;--cs:#f59a3c;font-family:"MH Round","Huninn","Arial Rounded MT Bold",sans-serif;font-weight:700;font-size:clamp(36px,11vw,48px);-webkit-text-stroke:7px var(--cs);paint-order:stroke fill;stroke-linejoin:round;letter-spacing:.02em;opacity:.93;filter:drop-shadow(0 4px 0 rgba(150,70,60,.28))}.ctcb small{display:block;font-size:.34em;-webkit-text-stroke-width:5px;letter-spacing:.14em;margin-bottom:.1em}.ctcb.c1{--cs:#f0689a}.ctcb.c2{--cs:#9a6be0}.ctcb.c3{--cs:#3f9ae0}.ctcb.pp{animation:ctcbp .34s cubic-bezier(.3,1.5,.5,1)}@keyframes ctcbp{0%{transform:scale(.72) rotate(-5deg)}45%{transform:scale(1.2) translateY(-8%) rotate(3deg)}75%{transform:scale(.95)}100%{transform:none}}@keyframes ctpp{from{transform:scale(1.3)}}
+.ctcb{position:absolute;left:0;right:0;top:18.5%;z-index:1;pointer-events:none;text-align:center;line-height:1;color:#fff;--cs:#f59a3c;font-family:"Huninn","Arial Rounded MT Bold",sans-serif;font-weight:700;font-size:clamp(36px,11vw,48px);-webkit-text-stroke:7px var(--cs);paint-order:stroke fill;stroke-linejoin:round;letter-spacing:.02em;opacity:.93;filter:drop-shadow(0 4px 0 rgba(150,70,60,.28))}.ctcb small{display:block;font-size:.34em;-webkit-text-stroke-width:5px;letter-spacing:.14em;margin-bottom:.1em}.ctcb.c1{--cs:#f0689a}.ctcb.c2{--cs:#9a6be0}.ctcb.c3{--cs:#3f9ae0}.ctcb.pp{animation:ctcbp .34s cubic-bezier(.3,1.5,.5,1)}@keyframes ctcbp{0%{transform:scale(.72) rotate(-5deg)}45%{transform:scale(1.2) translateY(-8%) rotate(3deg)}75%{transform:scale(.95)}100%{transform:none}}@keyframes ctpp{from{transform:scale(1.3)}}
 .ctnt{position:absolute;left:8%;right:8%;top:34%;z-index:6;text-align:center;pointer-events:none;color:#fff;font-weight:900;font-size:20px;-webkit-text-stroke:5px #b9558a;paint-order:stroke fill;opacity:0}.ctnt.on{animation:ctnt 2.2s ease-out forwards}@keyframes ctnt{0%{opacity:0;transform:scale(.5)}12%{opacity:1;transform:scale(1.15)}22%{transform:scale(1)}85%{opacity:1}100%{opacity:0}}
 .cttt{position:absolute;left:0;right:0;top:58%;z-index:6;text-align:center;pointer-events:none;color:#fff;font-weight:900;font-size:22px;-webkit-text-stroke:4px #e0609a;paint-order:stroke fill;opacity:0}.cttt.on{opacity:1;animation:ctpp .16s ease-out}.cttt.big{font-size:30px;-webkit-text-stroke-color:#e0a020}
 .ctpa{position:absolute;left:12px;bottom:12px;z-index:7;border:0;border-radius:999px;padding:6px 14px;font-weight:800;color:#7a3f5f;background:linear-gradient(#fff,#ffe1ec);box-shadow:0 3px 0 #e8a3c0}.ctpa[hidden]{display:none}
@@ -10302,7 +10302,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v9.13';
+const APP_VER='v9.14';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
@@ -10325,7 +10325,7 @@ sx=t.clientX;sy=t.clientY;st=Date.now();on=true},{passive:true,capture:true});
     if($('#centerv')){if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900){const b=$('#cback');if(b)b.click()}return}
     if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900&&home&&$('#home')&&!$('#home').classList.contains('edit')){const b=$('#back');if(b)b.click()}},{passive:true,capture:true})})();
 </script>
-<script src="mansion.js?v=904">
+<script src="mansion.js?v=914">
 </script>
 </body>
 </html>
