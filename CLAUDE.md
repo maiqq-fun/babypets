@@ -72,9 +72,13 @@
 - [x] 12/19 島主問：GPT 開的倉庫（babypets-dev，私人、這環境沒權限）、有沒有整理分類素材的分支（只有 docs/ASSET_INVENTORY.md 清冊初版）→ 已回答
 - [x]（v9.13）12/19 島主：公園不能拖、吃不了錢 → v9.12 刪舊招牌樣式時整行刪掉，同一行的公園雪花（#pksnow pointer-events:none）、聖誕裝飾樣式被誤刪，雪花蓋住整個公園擋手指；放回。教訓：刪 CSS 要拆成一條一條規則刪，不能整行刪
 - [x] 12/19 島主：建立大掃除規範 → 寫在上面「大掃除規範」和 AGENTS.md
-- [ ] 12/19 島主：大掃除交給 Claude 接 GPT 的進度做（GPT 做到 docs/MAINTENANCE_PHASE5.md，下批見 MAINTENANCE_PHASE4.md「下批」），省額度、分批做
+- [ ] 12/19 島主（共 6 段，12/19 定）：大掃除交給 Claude 接 GPT 的進度做（GPT 做到 docs/MAINTENANCE_PHASE5.md，下批見 MAINTENANCE_PHASE4.md「下批」），省額度、分批做
   - [x] 第 1 段（12/19，只動開發檔，遊戲沒變、不用換版號）：拔掉舊小島原稿 tools/isle3、isle4、舊島測試頁 test/isle、舊招牌工具 tools/signcolor、ui6/signbox.py；豪宅地板檢查搬到 tools/mhtest/floor-shot.js。封存 archive/cleanup1-tools-20261219
-  - [ ] 後端（12/19 島主：前端都清完、**最後只部署一次**）：前端已沒在叫的 adminMoveHouse（外島搬家，連 isOut_、wake3_、OUT_BASE_、place3_ 舊主島）、pick3（舊島選房子）、mhRenew（豪宅都更）、camRent（要再確認）；之後各段查到的也記這裡
+  - [x]（v9.14）第 2 段：拔掉遊戲完全沒用到的素材 93 檔約 6.3MB（從沒載到的源泉圓體 mhround.css＋m*.woff2 59 檔、漂流瓶／紙 fx、盲盒 bb*_display、empty_lot、彩色帳篷 tent_*、stc_、claw_grab、kuji_booth、mallet、thief_sneak、cons_shelf、xm_wreath_b/s）；程式裡 "MH Round" 字體名拿掉。封存 archive/cleanup2-assets-20261219。注意：窗景 mh/v10 有用（VIEWN 10 款），盲盒、NPC 表情、新小島 _l 夜燈都是程式組字，掃描要看組字
+  - [ ] 第 3 段：index.html 沒用的程式和被蓋掉的 CSS（一條一條查）
+  - [ ] 第 4 段：tools/、test/ 過時的測試腳本和重複原稿
+  - [ ] 第 5 段：把 index.html 按功能拆檔（規範 6），更新 AGENTS.md 目錄
+  - [ ] 第 6 段＝後端（12/19 島主：前端都清完、**最後只部署一次**）：前端已沒在叫的 adminMoveHouse（外島搬家，連 isOut_、wake3_、OUT_BASE_、place3_ 舊主島）、pick3（舊島選房子）、mhRenew（豪宅都更）、camRent（要再確認）；之後各段查到的也記這裡
 - 12/18 島主定（不用再提）：委託謝禮不減半；公園維持現在這樣（不重畫、不換素材）；新小島不用新的裝飾
 - 做完的、舊的清單都在 docs/歷史紀錄.md
 - 📖 島主的空間叫法（12/16 定，以後照這樣叫）：**公共區域**＝島民中心、毛二街、毛毛商店、毛宅裝潢、毛毛公園；**店／店家／店面**＝前四個（不含公園）；**舊店裝（一般房子版）**＝島民中心、毛毛商店、毛宅裝潢；**新店裝（豪宅版）**＝毛二街；公園是另外的特殊場地。員工全部是 NPC（像菜叔）。公共區域都由島主一個人佈置。
