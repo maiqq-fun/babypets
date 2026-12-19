@@ -7086,7 +7086,7 @@ assets/center/debby_eat.webp = assets/center/debby_stand.webp
 assets/center/debby_pet.webp = assets/center/debby_pet2.webp
 assets/crop_apple_3.webp = assets/item_c_apple.webp
 assets/crop_tomato_3.webp = assets/item_c_tomato.webp
-assets/dance_disco.webp = test/isle/disco.webp
+assets/dance_disco.webp（test/isle/disco.webp 已刪）
 assets/icon_crown.webp = assets/icon_flag.webp
 assets/icon_repeat.webp = assets/icon_swap.webp
 assets/isle5/B_dawn.webp = test/isle5/a/B_dawn.webp
