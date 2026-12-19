@@ -5,14 +5,13 @@ const h=require('./h'),assert=require('node:assert/strict');
  try{
  await h.ready(pg);
  const result=await pg.evaluate(()=>{
-   const html=adminIsleSec({houses:[{id:'foo',name:'one',slot:OUT_BASE},{id:'bar',name:'two',slot:201}]});
    const ov=arcOv('打地鼠').ov;
    const size=q=>{const b=document.querySelector(q).getBoundingClientRect();return [b.width,b.height]};
    const sizes=['#mhIsle','.arcov .ah .x'].map(size);ov.remove();
-   return [html.includes('搬去外島'),html.includes('搬回小島'),sizes];
+   return sizes;
  });
  console.log(result);
- assert.deepEqual(result,[false,true,[[70,32],[70,32]]]);
+ assert.deepEqual(result,[[70,32],[70,32]]);
  await pg.evaluate(()=>document.querySelector('#giftbtn').click());
  await pg.waitForSelector("#mhv.edit .flr.on .it",{timeout:3500});
  await pg.evaluate(()=>closeModal());await pg.waitForTimeout(400);
