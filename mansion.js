@@ -323,7 +323,7 @@ function open(hid){const h=houseRaw(hid);if(!on(h))return;const same=M&&M.hid===
 function stopHome(){setTimeout(()=>{try{if(M)cancelAnimationFrame(raf)}catch(e){}},0)}   // 豪宅開著的時候，底下舊房間的動畫先停（省電）
 // Both direct mansion switches and normal exits retire the previous scene.
 function releaseScene(){
-  cancelAnimationFrame(LOOP);
+  cancelAnimationFrame(LOOP);LOOP=0;
   glideStop();
   M.resizeObserver?.disconnect();
   clearTimeout(M._ut);
@@ -1498,7 +1498,7 @@ function npcTick(Dd){const n=M.npc;if(!n)return;
   else if(n.st==='pet'){n.ft+=Dd;k='pet2';h=npcH(n.y,'pet')}
   npcImg(n,k);const im=n.el.querySelector(':scope>img');if(n.st==='walk'){im.style.transform=`translateY(${Math.floor(n.ft*6)%2?-1.5:0}%)${fl?' scaleX(-1)':''}`}else if(n.st==='pet'){im.style.transform=`translateX(${(Math.sin(n.ft*7)*3*(fl?-1:1)).toFixed(2)}%)${fl?' scaleX(-1)':''}`}else if(im.style.transform)im.style.transform='';const key=[x|0,y|0,h|0,z,fl,k].join();if(n.el._k!==key){n.el._k=key;Object.assign(n.el.style,{left:x+'px',top:y+'px',height:h+'px',zIndex:z});n.el.classList.toggle('flip',fl)}}
 let LOOP=0,LAST=0,ACC=0,XTC=0;
-function loop(now){LOOP=requestAnimationFrame(loop);if(!M)return;const dt=Math.min(.1,(now-LAST)/1000||0);LAST=now;ACC+=dt;if(!window.fgDue||!fgDue(now,'m'))return;const Dd=Math.min(.15,ACC);ACC=0;
+function loop(now){LOOP=M&&typeof IDLE!=='undefined'&&IDLE?idleRaf(loop,()=>LOOP,v=>LOOP=v):requestAnimationFrame(loop);if(!M)return;const dt=Math.min(.1,(now-LAST)/1000||0);LAST=now;ACC+=dt;if(!window.fgDue||!fgDue(now,'m'))return;const Dd=Math.min(.15,ACC);ACC=0;
   if((XTC+=Dd)>1){XTC=0;M.pets.forEach(p=>{if(!p.bathing)try{dirtLook(p.el.querySelector('.b'),pet(p.id))}catch(e){}});M.F.forEach(F=>F.it.forEach(t=>{if(isXt(t.k)){const s=xtSig();if(t._xs!==s){t._xs=s;drawItem(t)}}else if(isBowl(t.k)&&t.el&&t.el._k&&t.el._k.split('|')[1]!==(bwFull(t)?'F':'E'))drawItem(t)}))}
   (M.guests||[]).forEach(q=>guestTick(q,Dd));npcSync();npcTick(Dd);
   M.pets.forEach(p=>{p.hun+=Dd*.02;p.thi+=Dd*.016;p.pot+=Dd*.012;

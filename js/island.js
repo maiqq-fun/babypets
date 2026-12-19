@@ -13,7 +13,7 @@ const A3={};function a3Load(src){if(A3[src])return;A3[src]={};const im=new Image
 function decoStore(){openShopScene('deco')}
 // v9.12 島主：只有新小島（舊小島、外島都拿掉了）
 function i5Sync(){if(document.getElementById('dancev'))return;if(window.I5&&I5.on())I5.redraw();else i5Open()}
-let i5Ld=0;function i5Open(){if(window.I5)return I5.open();if(i5Ld)return;i5Ld=1;const sc=document.createElement('script');sc.src='isle5.js?v=927';sc.onload=()=>{if(!document.getElementById('dancev'))I5.open()};sc.onerror=()=>{i5Ld=0;sc.remove();toast('小島載不出來，再試一次')};document.body.appendChild(sc)}
+let i5Ld=0;function i5Open(){if(window.I5)return I5.open();if(i5Ld)return;i5Ld=1;const sc=document.createElement('script');sc.src='isle5.js?v=929';sc.onload=()=>{if(!document.getElementById('dancev'))I5.open()};sc.onerror=()=>{i5Ld=0;sc.remove();toast('小島載不出來，再試一次')};document.body.appendChild(sc)}
 // ================= 🎄 v3.68 聖誕佈置（台灣時間 12 月整個月）=================
 const XMS=()=>{if(window.XMS_FORCE!=null)return !!window.XMS_FORCE;const d=new Date(Date.now()+8*3600e3);return d.getUTCMonth()===11};
 const XT_STAGE=[0,20,60,100],xtStage=()=>{const E=typeof xmEv==='function'&&xmEv(),n=E?E.total:0;let k=0;XT_STAGE.forEach((t,i)=>{if(n>=t)k=i});return k};
