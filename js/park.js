@@ -51,7 +51,6 @@ function npcCall(a,q){q=q||{};if(!DB.me)return;const s=NPS(),P=q.petId&&NPET[q.p
     if(a==='walkPet'&&H){const g={hid:q.houseId,petId:q.petId,ownerId:DB.me.id,ownerNick:DB.me.nick,until:now+WALK_MIN*60000};s.g.push(g);save();if(ONLINE)apiRetry('walkHome',{playerId:DB.me.id,petId:q.petId}).catch(()=>{});return Object.assign({},g)}
     if(had)save()}}
 // v6.36：NPC 豪宅數量＝搬去外島的家數：每家放在它原本的房子（outFrom），被選走了就放第一個空房子
-function npcSlots(used){const S=new Set(),fr=s=>is3(s)&&!used.has(s)&&!S.has(s);DB.houses.filter(isOutH).sort((a,b)=>(+a.outAt||0)-(+b.outAt||0)||(a.id<b.id?-1:1)).forEach(h=>{let s=+h.outFrom;if(!fr(s))s=Array.from({length:S3N},(_,k)=>S3+k).find(fr);if(s)S.add(s)});return S}
 async function npcSaveDeco(slot,d){const r=await adminCall('adminNpc',{slot,d});DB.npc=r.npc||DB.npc;return r}
 async function npcSavePets(slot,p){const r=await adminCall('adminNpc',{slot,p});DB.npc=r.npc||DB.npc;return r}
 function npcAdmin(hid){const fh=house(hid),fp=isFacH(fh)&&Object.keys(NPC0).find(k=>facHid(k)===hid)||'',h=fp?{name:FACN[fp]}:houseRaw(hid);if(!h||!fp&&!h.npc)return;const slot=fp||h.npc.slot,c=npcCfg(slot);let L=npcPetL(slot).map(x=>x.slice());
@@ -76,15 +75,15 @@ function npcAdmin(hid){const fh=house(hid),fp=isFacH(fh)&&Object.keys(NPC0).find
   draw()}   // v4.77 島主：舊旅客全部藏起來（公園、委託、代班、圖鑑都不出現；資料、好感、公仔、感謝狀保留）
 // 每小時重新分配一次（大家看到的一樣）：舒適度高的民宿先挑 → 0～2 隻去旅行 → 最多 3 隻去島民家晃 → 其他在公園
 let GPLAN=null;
-function guestPlan(){const k=Math.floor(Date.now()/HOUR),inns=DB.houses.filter(h=>!isSpecialH(h)&&!isOutH(h)&&hasF2(h)&&guestN(comfortOf(h))>0).sort((a,b)=>comfortOf(b)-comfortOf(a)||(a.id<b.id?-1:1));
+function guestPlan(){const k=Math.floor(Date.now()/HOUR),inns=DB.houses.filter(h=>!isSpecialH(h)&&hasF2(h)&&guestN(comfortOf(h))>0).sort((a,b)=>comfortOf(b)-comfortOf(a)||(a.id<b.id?-1:1));
   const sig=k+'|'+inns.map(h=>h.id+':'+comfortOf(h)).join(',')+'|'+DB.houses.length+'|'+DB.houses.map(h=>window.MH&&MH.on(h)?MH.comfortN(h,1):+h.inn2?(h.toys3||[]).length:'').join(',');if(GPLAN&&GPLAN.sig===sig)return GPLAN;
   const pool=RG.slice().sort((a,b)=>hash01(k+'g'+a.i)-hash01(k+'g'+b.i)),plan={sig,inn:{},visit:{},park:[],top:inns[0]||null};
   // v3.19：旅客全島不重複（同一位不會同時在兩個地方，才好抓小偷）。民宿和民宿2 一起照舒適度排，從同一批旅客輪流分
-  const c3=h=>window.MH&&MH.on(h)?MH.comfortN(h,1):Math.min(TOY2_MAX,(h.toys3||[]).length)*2,rooms=inns.map(h=>({key:h.id,c:comfortOf(h)})).concat(DB.houses.filter(h=>!isSpecialH(h)&&!isOutH(h)&&(+h.inn2||(window.MH&&MH.innCount(h)>1))&&guestN(c3(h))>0).map(h=>({key:h.id+'#3',c:c3(h)}))).sort((a,b)=>b.c-a.c||(a.key<b.key?-1:1));
+  const c3=h=>window.MH&&MH.on(h)?MH.comfortN(h,1):Math.min(TOY2_MAX,(h.toys3||[]).length)*2,rooms=inns.map(h=>({key:h.id,c:comfortOf(h)})).concat(DB.houses.filter(h=>!isSpecialH(h)&&(+h.inn2||(window.MH&&MH.innCount(h)>1))&&guestN(c3(h))>0).map(h=>({key:h.id+'#3',c:c3(h)}))).sort((a,b)=>b.c-a.c||(a.key<b.key?-1:1));
   let cap=Math.max(0,pool.length-3);   // 留 3 位給來家裡晃
   rooms.forEach(r=>{const n=Math.min(guestN(r.c),cap);cap-=n;plan.inn[r.key]=pool.splice(0,n)});
   pool.splice(0,Math.floor(hash01(k+'trip')*3));   // 出去旅行
-  const homes=DB.houses.filter(h=>!isSpecialH(h)&&!isOutH(h)).map(h=>h.id).sort((a,b)=>hash01(k+'h'+a)-hash01(k+'h'+b));
+  const homes=DB.houses.filter(h=>!isSpecialH(h)).map(h=>h.id).sort((a,b)=>hash01(k+'h'+a)-hash01(k+'h'+b));
   homes.slice(0,Math.min(3,pool.length)).forEach(hid=>{plan.visit[hid]=pool.shift()});
   plan.park=pool;GPLAN=plan;return plan}   // 公園：沒排到民宿的新居民
 const GUEST_LINES={park:['公園的空氣好好～','今天天氣真好','我在找好住的民宿','這裡的噴水池好漂亮','要不要一起散步？'],visit:['你家好可愛！','借我坐一下下～','這裡的毛孩好有禮貌','我只是路過看看','你家玩具好多喔'],inn:GUEST_SAY};

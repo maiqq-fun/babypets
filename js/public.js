@@ -220,7 +220,7 @@ function shopStaffWalk(){if(!home||home.fac!=='shop'||FDE||document.hidden)retur
   el._walkTimer=setTimeout(()=>{el._busy=0;el.classList.remove('walking');if(!el._away)el.classList.remove('flip')},dur*1000)})}
 setInterval(()=>{if(home&&home.fac==='shop'&&!FDE&&!document.hidden&&$('#modal').classList.contains('hidden')&&Math.random()<.35)shopNpcSay(Math.floor(Math.random()*3))},8000);
 // 🐾 毛孩圖鑑（島民中心）：每一家的家長名字＋每隻毛孩的全身照和名字
-function petBook(){const H=DB.houses.filter(h=>!isSpecialH(h)&&!isOutH(h)&&petsOf(h.id).length).sort((a,b)=>petsOf(b.id).length-petsOf(a.id).length||String(a.name).localeCompare(b.name,'zh-Hant'));
+function petBook(){const H=DB.houses.filter(h=>!isSpecialH(h)&&petsOf(h.id).length).sort((a,b)=>petsOf(b.id).length-petsOf(a.id).length||String(a.name).localeCompare(b.name,'zh-Hant'));
   const n=H.reduce((a,h)=>a+petsOf(h.id).length,0);
   openModal(`<div style="text-align:center"><img src="assets/icon/paws.webp?v=622" alt="" style="width:84px"><h3>毛孩圖鑑</h3><p class="lead">島上一共 ${H.length} 個家、${n} 隻毛孩</p></div>
     <div class="pbk">${H.map(h=>{const M=membersOf(h.id).map(m=>esc(m.nick)).filter(Boolean);return `<div class="pbf"><div class="pbh"><b>${esc(h.name)}</b><small>家長：${M.length?M.join('、'):'（還沒有人）'}</small></div>

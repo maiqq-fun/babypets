@@ -143,9 +143,9 @@ async function upload(quiet){if(!ADM()||typeof adminCall!=='function')return;fre
   try{const r=await adminCall('isle5Save',{v:SV});SV._at=+r.at||Date.now();try{localStorage.setItem(KEY,JSON.stringify(SV))}catch(e){}DB.isle5={at:SV._at,v:JSON.parse(JSON.stringify(SV))};UP=false;toast(quiet?'新小島的佈置傳到小島了，大家都看得到':'存好了！大家看到的小島都換成這樣了')}
   catch(e){UP=true;toast('小島佈置沒存成功：'+e.message+'（先記在這支手機，等一下再進佈置按「擺好了」）')}}
 function build(){
-  const L=DB.houses.filter(h=>!isSpecialH(h)&&!isOutH(h)&&!h.npc),M=L.filter(isMH),N=L.filter(h=>!isMH(h)),O=DB.houses.filter(h=>isOutH(h)&&!h.npc);
+  const isO=h=>/^o/.test((SV[h.id]||{}).t||''),L=DB.houses.filter(h=>!isSpecialH(h)&&!isO(h)&&!h.npc),M=L.filter(isMH),N=L.filter(h=>!isMH(h)),O=DB.houses.filter(h=>!isSpecialH(h)&&isO(h)&&!h.npc);   // v9.27：以前外島的家（後端 v138 不再冬眠）照島主擺的位置留在最右邊那塊
   const nm=Math.max(1,Math.ceil(M.length/SLOT.length)),nn=Math.max(1,Math.ceil(N.length/SLOT.length));
-  const XL=SV._x||{};T=['A','x0'];for(let i=1;i<=(XL.l||0);i++)T.push('x'+i);for(let i=0;i<nm;i++)T.push('m'+i);T.push('s');for(let i=0;i<nn;i++)T.push('n'+i);for(let i=0;i<Math.ceil(O.length/SLOT.length);i++)T.push('o'+i);for(let i=0;i<(XL.r||0);i++)T.push('y'+i);T.push('C');
+  const XL=SV._x||{};T=['A','x0'];for(let i=1;i<=(XL.l||0);i++)T.push('x'+i);for(let i=0;i<nm;i++)T.push('m'+i);T.push('s');for(let i=0;i<nn;i++)T.push('n'+i);const no=Math.max(Math.ceil(O.length/SLOT.length),...Object.values(SV).map(v=>v&&/^o\d+$/.test(v.t)?+v.t.slice(1)+1:0));for(let i=0;i<no;i++)T.push('o'+i);for(let i=0;i<(XL.r||0);i++)T.push('y'+i);T.push('C');
   IT=[];
   const used=new Set(),LATE=[],put=(list,pre,pool0,kind0)=>{list.slice().sort((a,b)=>hh(a.id)-hh(b.id)).forEach((h,i)=>{
       const pool=pool0||(isMH(h)?MP:NP),kind=kind0||(isMH(h)?'m':'h'),sv=SV[h.id],bad=!!(sv&&sv.img&&AR[sv.img]&&!pool.includes(sv.img));let img=!bad&&sv&&sv.img;if(!img||!AR[img]){let j=hh(h.id+'i')%pool.length;for(let n=0;n<pool.length&&used.has(pool[j]);n++)j=(j+1)%pool.length;img=pool[j]}used.add(img);
@@ -173,8 +173,8 @@ function emptyIn(LATE){const S=SGS(),sk=q=>(SV[q.id]||{}).sk===undefined?S.k:SV[
     SV[o.id]=Object.assign(SV[o.id]||{},{t:o.t,x:o.x,y:o.y,img:o.img},ev.sd!==undefined?{sd:ev.sd}:{});SV[e.id]=Object.assign(ev,{off:1});ch=1});
   if(ch){IT=IT.filter(q=>!q.gone);if(ADM()){keep();UP=true}}}
 // NPC 入住（12/18 島主）：綠色門牌（k_28）的空房子＝NPC 的家（跟舊小島一樣自動佈置）。SV[空房子].np＝NPC 編號（舊小島的房子號碼）；還沒有的照左到右，先給舊小島現在住著的 NPC（直接搬過來），不夠再找新的。島主手機會記下來傳到小島
-function npcIn(){if(typeof npcHouse!=='function'||typeof npcSlots!=='function')return;const S=SGS(),E=IT.filter(o=>o.kind==='e'&&(((SV[o.id]||{}).sk===undefined?S.k:SV[o.id].sk)==='k_28')).sort((a,b)=>tx(a.t)+a.x-tx(b.t)-b.x);if(!E.length)return;
-  const ok=s=>is3(s),tk=new Set(E.map(o=>+(SV[o.id]||{}).np).filter(ok)),used=new Map(DB.houses.filter(h=>!isSpecialH(h)).map(h=>[+h.slot,h])),old=[...npcSlots(used)].sort((a,b)=>a-b),all=old.concat(Array.from({length:S3N},(_,k)=>S3+k).filter(s=>!old.includes(s)));let ch=0;
+function npcIn(){if(typeof npcHouse!=='function')return;const S=SGS(),E=IT.filter(o=>o.kind==='e'&&(((SV[o.id]||{}).sk===undefined?S.k:SV[o.id].sk)==='k_28')).sort((a,b)=>tx(a.t)+a.x-tx(b.t)-b.x);if(!E.length)return;
+  const ok=s=>is3(s),tk=new Set(E.map(o=>+(SV[o.id]||{}).np).filter(ok)),all=Array.from({length:S3N},(_,k)=>S3+k);let ch=0;
   E.forEach(o=>{const v=SV[o.id]||{};let s=+v.np;if(!ok(s)){s=all.find(q=>!tk.has(q));if(!s)return;tk.add(s);if(ADM()){SV[o.id]=Object.assign(v,{np:s});ch=1}}const h=npcHouse(s);if(!h)return;o.npc=s;o.name=h.name;o.go=()=>openHome(h.id)});
   if(ch){keep();UP=true}}
 // 門牌（12/18 島主）：每間房子（有人住＋空房子）一個門牌，跟房子鎖在一起；距離、大小全部一樣（SV._sg＝{rx 離房子多遠（房子寬的幾倍）,dy 往下多少,w 寬,k 預設款式}）

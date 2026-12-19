@@ -22,7 +22,7 @@ function fitSq(src,S,bottom){const c=document.createElement('canvas');c.width=c.
 function canvasUrl(c,q){let u=c.toDataURL('image/webp',q||.88);if(!/^data:image\/webp/.test(u))u=c.toDataURL('image/png');return u}
 async function upImg(dataUrl){const r=await call('upload',Object.assign(cred(),{dataUrl}),true);return r.url}
 function adminUploadSec(d){
-  const R=(DB.rooms||[]).slice().reverse(),C=CAT||{styles:[],items:[]};
+  const R=(DB.rooms||[]).slice().reverse(),C=CAT||{items:[]};
   const th=(src,lab,sub,attr)=>`<button class="upit" ${attr}><img src="${src}" alt="" loading="lazy"><b>${esc(lab)}</b><small>${sub}</small></button>`;
   return `<div class="sec adm"><h4>🗂️ 商品分類</h4><p class="lead">搬分類、上架下架、改分類名字、合併重複的商品</p>
     <div class="row2"><button id="acat" class="primary">🗂️ 整理商品分類</button></div></div>

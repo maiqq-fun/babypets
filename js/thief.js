@@ -47,7 +47,7 @@ function scamSt(){const g=DB.game,d=todayTW();if(!g.sc||typeof g.sc!=='object'||
 const scamCur=()=>DB.me?scamSt().cur:null;
 const scamHide=g=>{const c=scamCur();return !!(c&&c.gi===g.i)};
 function scamTry(g,where,el){if(!ONLINE||!DB.me)return false;const st=scamSt(),gm=DB.game,coins=gm.coins||0;if(st.hit||coins<=0||Math.random()>=SCAM_P)return false;
-  const homes=DB.houses.filter(h=>!isSpecialH(h)&&!isOutH(h)&&h.id!==(home&&home.id));if(!homes.length)return false;
+  const homes=DB.houses.filter(h=>!isSpecialH(h)&&h.id!==(home&&home.id));if(!homes.length)return false;
   const kind=Math.random()<.5?'pick':'scam',amt=Math.min(coins,100+Math.floor(Math.random()*21)*10),dst=homes[Math.floor(Math.random()*homes.length)],fl=hasF2(dst)&&Math.random()<.5?2:1;
   st.hit=1;st.cur={gi:g.i,n:g.n,img:g.img,kind,amt,hid:dst.id,fl,until:Date.now()+SCAM_MIN,x:.2+Math.random()*.6,y:.2+Math.random()*.6};
   gm.coins=coins-amt;save();updTix&&updTix();sfx('tap');

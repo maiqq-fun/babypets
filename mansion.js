@@ -1569,8 +1569,8 @@ const showN=h=>{const s=h&&h.show;return s&&typeof s==='object'?1+(s.b?1:0)+(s.c
 function upMiss(h){return [!+h.inn2&&'第二間民宿',!hasShow(h)&&'展示間',!hasFarm(h)&&'農田'].filter(Boolean)}   // v6.35：升級豪宅不看等級
 function upSheet(){const h=myHouse(),g=DB.game,lv=g.lv||1;if(!h)return toast('要有家才能升級');if(on(h))return toast('你家已經是豪宅了');
   {const miss=upMiss(h);if(miss.length)return openModal(`<h3 class="mh3"><img class="mic" src="assets/icon/expand.webp?v=622" alt="" style="width:34px;height:34px">升級成豪宅</h3><p class="lead">要先在毛宅裝潢申請擴建好<b>第二間民宿、展示間、農田</b>，才能升級成豪宅（🪙${MH_COST}）。<br>你還差：<b>${miss.join('、')}</b></p><div class="row2"><button data-close>好</button></div>`)}
-  if(!is3(h.slot))return toast('你家還沒有小島上的位置，請找島主幫忙');
-  const pick=MH_STYLE0+(+h.slot-S3);
+  if(!isHome(h.slot))return toast('你家還沒有小島上的位置，請找島主幫忙');
+  const pick=MH_STYLE0+((+h.slot-S3)%27);
   openModal(`<h3 class="mh3"><img class="mic" src="assets/icon/expand.webp?v=622" alt="" style="width:34px;height:34px">升級成豪宅</h3>
     <p class="lead">🪙${MH_COST}<br>照你家現在的樣子蓋：<br>一樓：客廳、農田（菜圃 ${(h.farm&&+h.farm.n)||0} 格）<br>二樓：民宿 2 間、展示間 ${showN(h)} 間<br>之後還可以擴建、加蓋三樓<br>現在一樓、民宿、展示間的東西都會搬進豪宅<br>你現在 🪙${g.coins||0}</p>
     <p class="lead" style="margin-top:6px">升級後，小島上你家會換成豪宅</p>

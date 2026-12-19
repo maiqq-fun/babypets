@@ -11,7 +11,7 @@ function dayBase(key){const [y,m,d]=key.split('-').map(Number);return Date.UTC(y
 function starWindows(key){const b=dayBase(key);return STAR_SEGS.map(([a,z],i)=>{const st=a+hash01(key+'sw'+i)*(z-a-STAR_WIN_H);return {id:key+'#'+i,s:b+st*HOUR,e:b+(st+STAR_WIN_H)*HOUR}})}
 const starWin=now=>starWindows(gameDay(now)).find(w=>now>=w.s&&now<w.e)||null;
 function starToday(){const s=starG(),k=gameDay(Date.now());if(s.day!==k){s.day=k;s.dn=0}return s}
-function starHouses(){const mine=DB.me&&DB.me.houseId;return DB.houses.filter(h=>!isSpecialH(h)&&!isOutH(h)&&h.id!==mine).map(h=>h.id).sort()}
+function starHouses(){const mine=DB.me&&DB.me.houseId;return DB.houses.filter(h=>!isSpecialH(h)&&h.id!==mine).map(h=>h.id).sort()}
 const starCan=()=>{const E=starEv();return !!(E&&E.on&&DB.me&&myHouse()&&!starDone())};
 // 現在星寶躲在哪一家（只有自己看得到；不在自己家）
 function starSpot(){if(!starCan())return null;const s=starToday(),now=Date.now();if(s.n>=STAR_GOAL||s.dn>=STAR_DAY_MAX)return null;
