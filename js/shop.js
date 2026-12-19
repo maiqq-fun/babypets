@@ -71,7 +71,7 @@ const plLvN=n=>PL_LV.filter(t=>n>=t).length,plH=n=>{const lv=plLvN(n);return '<s
 const plPets=()=>(DB.pets||[]).filter(p=>p&&p.id&&p.name&&!p.gone);
 const plImg=p=>`<img class="plav" src="${petHead(p)}" alt="" onerror="this.onerror=null;this.src='${defHead(p.species)}'">`;
 function plMineHTML(){const L=plPets().map(p=>[p,plPts(p.id)]).sort((a,b)=>b[1]-a[1]||String(a[0].name).localeCompare(b[0].name));if(!L.length)return '';
-  return `<div class="sec noic"><h4><img class="plti" src="assets/icon/heart.webp?v=622" alt="">我跟毛孩的感情</h4><div class="plgrid">${L.map(([p,n])=>`<div class="plc${n?'':' z'}">${plImg(p)}<b>${esc(p.name)}</b>${plH(n)}<small>${PL_NM[plLvN(n)]}</small></div>`).join('')}</div><div class="hint">摸摸、餵飯、給零食、洗澡都會加感情，每隻每天最多 +${PL_DAY}</div></div>`}
+  return `<div class="sec noic"><h4><img class="plti" src="assets/icon/heart.webp?v=622" alt="">我跟毛孩的感情<button class="plall" onclick="sfx&&sfx('tap');plBoard()">看毛孩感情總表 ›</button></h4><div class="plgrid">${L.map(([p,n])=>`<div class="plc${n?'':' z'}">${plImg(p)}<b>${esc(p.name)}</b>${plH(n)}<small>${PL_NM[plLvN(n)]}</small></div>`).join('')}</div><div class="hint">摸摸、餵飯、給零食、洗澡都會加感情，每隻每天最多 +${PL_DAY}</div></div>`}
 function plBoard(tab){if(!needMe())return;if(tab==='pf')return pfBoard();const P=(DB.players||[]).filter(x=>x&&x.nick),me=DB.me.id,hn=id=>{const h=house(id);return h?h.name:''};
   const ptsOf=(x,pid)=>x.id===me?plPts(pid):+((x.pl||{})[pid])||0;
   const L=plPets().map(p=>{const R=P.map(x=>[x,ptsOf(x,p.id)]).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]);return {p,R,t:R.reduce((a,r)=>a+r[1],0)}}).sort((a,b)=>b.t-a.t||String(a.p.name).localeCompare(b.p.name));

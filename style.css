@@ -171,7 +171,7 @@ details summary{font-size:13px;color:var(--accent-d);cursor:pointer}
 
 .coinpop{position:fixed;right:18px;top:64px;z-index:9600;background:#fff3c4;color:#8a5a00;border:2px solid #f0c44c;border-radius:999px;padding:3px 10px;font-size:14px;animation:cp 1.5s ease-out forwards;pointer-events:none}
 @keyframes cp{0%{opacity:0;transform:translateY(8px)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
-details.earn{margin:-4px 0 12px}details.earn .frow{font-size:13px}
+details.earn{margin:-4px 0 12px}
 .jobcard{background:#fff8e6;border:2px dashed #e0b96a;border-radius:14px;padding:12px 14px;margin:10px 0;line-height:1.75;font-size:14px}.jobcard.rush{background:#ffece4;border-color:#ff8a65}.jobcard b{display:block;font-size:16px;margin-bottom:4px}.jobcard .row2{margin-top:8px}.jobmeta{color:#a07a3a;font-size:12.5px}.jdot{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:#ff6b6b;color:#fff;font-size:11px;font-style:normal;text-align:center;margin-left:4px;padding:0 4px}
 .frow{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px dashed var(--line);font-size:14px;line-height:1.4}
 .shfold{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:none;font:inherit;cursor:pointer;text-align:left}.shfold i{font-style:normal;font-size:12px;font-weight:700;color:#a0764e;display:flex;align-items:center;gap:3px;background:#fff3dc;border:1.5px solid #ecd2a0;border-radius:999px;padding:3px 10px}.shfold i img{width:14px;height:14px;transform:rotate(180deg)}.shfold.off i img{transform:none}.shfb.off{display:none}
@@ -524,7 +524,7 @@ html,body,button,.island,.imap,.logo{touch-action:manipulation}
 
 .imap{overflow:hidden;touch-action:none}
 
-.earn .aft{display:block;font-size:11px;color:#b0a090;text-align:right}
+.rewsh .aft{display:block;font-size:11px;color:#b0a090;text-align:right}
 .dm{border:2px solid #f0dcc0;border-radius:16px;padding:10px 12px;margin:6px 0 12px;background:#fffaf0}
 .dm h4{margin:0 0 6px;display:flex;align-items:center;font-weight:normal;font-size:15px}.dm h4 small{color:var(--soft);font-size:12px}
 .dmi{display:flex;align-items:center;gap:8px;padding:6px 0}.dmi:first-of-type{border-top:0}
@@ -670,7 +670,7 @@ html,body,button,.island,.imap,.logo{touch-action:manipulation}
 .irow2{position:absolute;left:14px;display:flex;align-items:center;z-index:3001}
 .irow2.hidden{display:none}
 .xchave{display:block;margin-top:3px;font-size:11px;font-weight:800;color:#3d9a5b}.xchave.none{color:#c0506e}
-.rankb img{object-fit:contain}.plbtn{font-size:22px;line-height:1}
+.rankb img{object-fit:contain}
 .plgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}.plc{background:#fff;border:1.5px solid #f3e2cf;border-radius:16px;padding:10px 4px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}.plc b{font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#6b4a2e}.plc small{font-size:11px;color:#b08a68}.plc.z{opacity:.5}
 .plav{width:52px;height:52px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 2px 6px rgba(160,110,70,.25);background:#fdf1e4;flex:none}
 .plhs{display:inline-flex;gap:2px;align-items:center;flex:none}.plhs img{width:15px;height:15px;object-fit:contain;filter:grayscale(1) brightness(1.15) opacity(.3)}.plhs img.on{filter:none}.plti{width:26px;height:26px;object-fit:contain;vertical-align:-5px;margin-right:6px}h4 .plti{width:20px;height:20px;vertical-align:-4px}
@@ -989,8 +989,6 @@ img{-webkit-user-drag:none}
 .seg button.on,.tiers button.on{border-color:#f08a5d;background:#fff3ea}.tiers small{font-size:11px;font-weight:500;color:var(--soft)}
 .chk{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin:8px 0;line-height:1.5}.chk input{margin-top:3px}
 /* v1.83 抽卡頁說明 */
-.howto{padding:10px 12px;margin:0 0 12px;font-size:14px;line-height:1.65}
-.howto p{margin:3px 0}.howto b{color:#c9662f}
 /* v1.83 民宿的毛孩也穿衣服（身體和衣服包在一起動） */
 .walker .wbody{position:relative;display:block;height:100%;transform-origin:50% 100%;animation:sbreathe 3.4s ease-in-out infinite;filter:drop-shadow(0 4px 3px rgba(60,35,15,.25));pointer-events:none}
 .walker .wbody>img{display:block;height:100%;width:auto}
@@ -1693,7 +1691,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .lvbox .lvt b{color:var(--d-berry)}
 .xpbar{background:var(--t-berry)}.xpbar i{background:var(--c-berry)}
 .dmi{border-top:1px solid var(--c-bg2)}
-.howto{background:var(--t-honey);border:0;border-radius:var(--r-m);color:var(--c-ink)}
 /* 每日簽到 */
 .ci7 div{border:0;background:var(--c-card);box-shadow:var(--sh-1);color:var(--c-soft)}
 .ci7 div small{color:var(--c-soft)}
@@ -2072,3 +2069,14 @@ body.idle #isle5v *,body.idle #wx,body.idle #wx *,body.idle #pkv *,body.idle #pk
 .mday button.ok span{color:var(--soft)}
 .tdrec{display:flex;justify-content:space-around;gap:6px;background:var(--c-card,#fff);box-shadow:var(--sh-1);border-radius:var(--r-m,16px);padding:10px 8px;margin:0 0 10px;font-size:13px;color:var(--soft)}
 .tdrec span{display:flex;align-items:center;gap:4px;white-space:nowrap}.tdrec img{width:22px;height:22px;object-fit:contain}.tdrec b{color:var(--c-ink,#5a4030);font-size:16px}
+
+/* v9.30 升級與獎勵、看毛孩感情總表 */
+.rewc{display:flex;flex-direction:column;gap:8px;margin:4px 0 12px}
+.rewc .rw{display:flex;gap:10px;align-items:flex-start;background:var(--t-honey);border-radius:var(--r-m);padding:10px 12px}
+.rewc .rw>img{width:40px;height:40px;object-fit:contain;flex:none}
+.rewc b{color:#c9662f;font-size:15px}.rewc p{margin:2px 0 0;font-size:13px;line-height:1.55;color:var(--c-ink)}
+.rewsh .frow{font-size:13px}
+.rwpk>div{display:grid;grid-template-columns:1fr 90px 38px;align-items:center;gap:6px;font-size:13px;padding:4px 0}
+.rwpk i{display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,#ffc0a8,#e88b6c);justify-self:start}
+.rwpk em{font-style:normal;text-align:right;font-weight:700;color:#c9662f}
+.plall{float:right;font-size:12px;padding:3px 9px;margin:-2px 0 0;border-radius:999px;font-weight:600}
