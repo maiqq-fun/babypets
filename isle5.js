@@ -146,7 +146,7 @@ function build(){
   IT=[];
   const used=new Set(),LATE=[],put=(list,pre,pool0,kind0)=>{list.slice().sort((a,b)=>hh(a.id)-hh(b.id)).forEach((h,i)=>{
       const pool=pool0||(isMH(h)?MP:NP),kind=kind0||(isMH(h)?'m':'h'),sv=SV[h.id],bad=!!(sv&&sv.img&&AR[sv.img]&&!pool.includes(sv.img));let img=!bad&&sv&&sv.img;if(!img||!AR[img]){let j=hh(h.id+'i')%pool.length;for(let n=0;n<pool.length&&used.has(pool[j]);n++)j=(j+1)%pool.length;img=pool[j]}used.add(img);
-      const t=pre+Math.floor(i/SLOT.length),s=SLOT[i%SLOT.length],jx=(hh(h.id+'x')%61)-30,jy=(hh(h.id+'y')%41)-20,o={id:h.id,h,img,kind,t,x:s[0]+jx,y:s[1]+jy,name:h.name,mine:isFamily(h.id)};
+      const t=pre+Math.floor(i/SLOT.length),s=SLOT[i%SLOT.length],jx=(hh(h.id+'x')%61)-30,jy=(hh(h.id+'y')%41)-20,o={id:h.id,h,img,kind,t,x:s[0]+jx,y:s[1]+jy,name:h.name,mine:isFamily(h.id),nw:!(sv&&sv.x!=null)};
       if(sv&&sv.x!=null&&sv.y!=null&&T.includes(sv.t)&&!bad)Object.assign(o,{t:sv.t,x:sv.x,y:sv.y});else if(SV._fz){o.lt=1;LATE.push([o,pre])}IT.push(o)})};
   put(M,'m',MP,'m');put(N,'n',NP,'h');put(O,'o',null,null);
   T.forEach((t,ti)=>{const L=tplOf(t),fl=/^[mn]/.test(t)&&ti%2;L.forEach(([img,x,y,w,flat],j)=>{const id='d_'+t+'_'+j,sv=SV[id];if(sv&&sv.off)return;
@@ -156,13 +156,19 @@ function build(){
   IT.forEach(o=>{const v=SV[o.id];if(!v)return;if(o.kind==='d'&&v.pk){o.pk=1;o.go=SHOPS[5][4]}if((o.kind==='h'||o.kind==='m')&&v.zb)o.zb=v.zb});
   {const sv=SV.kite;if(!(sv&&sv.off))IT.push(dec({id:'kite',kind:'kt',img:'fx_kite',w:200,t:'C',x:570,y:600,name:''},sv))}
   // 新搬來的家／剛升級豪宅：在自己那一區找一個沒有房子、店的空位（佈置過的小島才這樣，沒佈置過照原本排法）
-  LATE.forEach(([o,pre])=>{const B=IT.filter(q=>q!==o&&/^[hmesg]$/.test(q.kind)&&!LATE.some(l=>l[0]===q&&!l[2])),n=T.filter(t=>t[0]===pre).length;
+  emptyIn(LATE);
+  LATE.forEach(([o,pre],k)=>{if(LATE[k][2])return;const B=IT.filter(q=>q!==o&&/^[hmesg]$/.test(q.kind)&&!LATE.some(l=>l[0]===q&&!l[2])),n=T.filter(t=>t[0]===pre).length;
     for(let ti=0;ti<n;ti++)for(const s of SLOT){const t=pre+ti,X=tx(t)+s[0];if(B.every(q=>Math.hypot(tx(q.t)+q.x-X,(q.y-s[1])*1.6)>170)){Object.assign(o,{t,x:s[0],y:s[1]});LATE.find(l=>l[0]===o)[2]=1;return}}})
   npcIn();
   IT.forEach(o=>{if(o.mine&&(o.kind==='h'||o.kind==='m'))o.w=Math.round(HW[o.kind]*1.1)});
   const HS=IT.filter(q=>/^[hme]$/.test(q.kind));if(!SV._sg&&HS.some(q=>q.kind!=='e'))mig(HS);
   const S=SGS();HS.forEach(h=>{const v=SV[h.id]||{},k=h.mine?'k_27':v.sk===undefined?S.k:v.sk;if(!k||!SGN[k])return;
     const o={id:'sg_'+h.id,kind:'sn',img:k,w:S.w,fl:!!v.sf,link:h,hn:h.id,sd:v.sd||-1,name:'',go:h.go||(()=>openHome(h.id))};sgPut(o);h.sg=o.id;IT.push(o)})}
+// v9.12 新玩家（12/19 島主）：還沒有位置的新家，住進島主在一般區（右邊）放的「沒有門牌」的空房子（照左到右）；房子圖照空房子，住進去就有玩家門牌。島主手機會記下來傳到小島。用完了才照舊找空位
+function emptyIn(LATE){const S=SGS(),sk=q=>(SV[q.id]||{}).sk===undefined?S.k:SV[q.id].sk,EM=IT.filter(q=>q.kind==='e'&&sk(q)==='').sort((a,b)=>tx(a.t)+a.x-tx(b.t)-b.x);let ch=0;
+  LATE.forEach(l=>{const o=l[0];if(!o.nw)return;const e=EM.shift();if(!e)return;const ev=SV[e.id]||{};Object.assign(o,{t:e.t,x:e.x,y:e.y});if((o.kind==='m'?MP:NP).includes(e.img))o.img=e.img;l[2]=1;e.gone=1;
+    SV[o.id]=Object.assign(SV[o.id]||{},{t:o.t,x:o.x,y:o.y,img:o.img},ev.sd!==undefined?{sd:ev.sd}:{});SV[e.id]=Object.assign(ev,{off:1});ch=1});
+  if(ch){IT=IT.filter(q=>!q.gone);if(ADM()){keep();UP=true}}}
 // NPC 入住（12/18 島主）：綠色門牌（k_28）的空房子＝NPC 的家（跟舊小島一樣自動佈置）。SV[空房子].np＝NPC 編號（舊小島的房子號碼）；還沒有的照左到右，先給舊小島現在住著的 NPC（直接搬過來），不夠再找新的。島主手機會記下來傳到小島
 function npcIn(){if(typeof npcHouse!=='function'||typeof npcSlots!=='function')return;const S=SGS(),E=IT.filter(o=>o.kind==='e'&&(((SV[o.id]||{}).sk===undefined?S.k:SV[o.id].sk)==='k_28')).sort((a,b)=>tx(a.t)+a.x-tx(b.t)-b.x);if(!E.length)return;
   const ok=s=>is3(s),tk=new Set(E.map(o=>+(SV[o.id]||{}).np).filter(ok)),used=new Map(DB.houses.filter(h=>!isSpecialH(h)).map(h=>[+h.slot,h])),old=[...npcSlots(used)].sort((a,b)=>a-b),all=old.concat(Array.from({length:S3N},(_,k)=>S3+k).filter(s=>!old.includes(s)));let ch=0;
@@ -420,5 +426,7 @@ function redraw(){
   refreshMap();
 }
 function refreshMap(images){const w=V.querySelector('.i5w'),sl=w.scrollLeft,st=w.scrollTop;if(!ED){if(!UP)load();build();draw(images);lay()}w.scrollLeft=sl;w.scrollTop=st}
-window.I5={open,close,redraw,on:()=>!!(V&&V.isConnected),_z:z=>setZ(z),_s:()=>sc()};
+/* v9.12：小島上某間房子／店的位置（星寶提示用）：{x,y,W 小島總寬}；id＝房子 id 或 f_sh01（毛毛商店）、f_gate（公園） */
+function pos(id){try{if(!IT.length){load();build()}}catch(e){return null}const o=IT.find(q=>q.id===id);return o?{x:tx(o.t)+o.x,y:o.y,W:T.length*LW}:null}
+window.I5={open,close,redraw,pos,on:()=>!!(V&&V.isConnected),_z:z=>setZ(z),_s:()=>sc()};
 })();
