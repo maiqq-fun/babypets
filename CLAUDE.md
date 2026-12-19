@@ -3,7 +3,7 @@
 島主（使用者）不寫程式、用繁體中文溝通。回覆用簡單的白話中文，少用術語；說明改了什麼、要不要更新後端、怎麼確認。
 
 ## 目前狀態
-以 main 的 APP_VER 為準。先讀 AGENTS.md 索引及 docs/MAINTENANCE_PHASE4.md 的待辦，依需要再查歷史紀錄。
+以 main 的 APP_VER 為準。先讀 AGENTS.md 索引及 docs/MAINTENANCE_PHASE5.md 與 MAINTENANCE_PHASE4.md 的待辦，依需要再查歷史紀錄。
 
 ## 架構
 - **前端**：`index.html` 搭配 js/、mansion.js、isle5.js 與 dance/index.html，GitHub Pages 上線。圖片在 `assets/`。

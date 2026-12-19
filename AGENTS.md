@@ -3,7 +3,7 @@
 先讀本檔及 CLAUDE.md 的現行版本資訊；只讀任務相關區段，避免每次載入完整歷史與大型素材。修改前確認 main 最新 SHA，使用獨立分支，島主已授權日後一般前端修正通過測試後直接合併 PR，追蹤 Pages 發布並核對正式站版本，不必逐次詢問。後端仍由島主自行部署。
 
 ## 專案索引
-- 最新維護交接見 docs/MAINTENANCE_PHASE4.md。改版同步搜尋已被取代的事件、樣式與呼叫端，確認無依賴才移除。
+- 最新維護交接見 docs/MAINTENANCE_PHASE5.md。改版同步搜尋已被取代的事件、樣式與呼叫端，確認無依賴才移除。
 - js/photo.js 同步載入。takePhoto → snapshot → mansionPhoto 或 DOM 副本，依賴主程式 home、busy、dmTick、openModal 和 MH。生活照 photoView、全家福仍在 index.html。mansion.js 內部 snapshot 是家具存檔。
 - index.html 公共場景由 facStart、facEnd 管理 staffWalk、shopStaffWalk。回歸用 tools/mhtest/staff-cycle.js。
 - js/friendships.js：毛孩朋友圈 pfBoard，依賴 index.html 的 pfPairs、plImg、PL_TABS、PF_FR。感情升級 plUp、介面圖示 ICMAP 仍在 index.html。
