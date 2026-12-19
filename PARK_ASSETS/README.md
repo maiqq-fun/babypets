@@ -11,6 +11,6 @@
 - park/：長椅、路燈、垃圾桶、回收桶、立牌、樹樁、失物招領箱、蘋果樹、橘子樹
 - pets/：ball、bone、disc、rope（玩具，後三個已上架 z6_69～71）；butterfly、dragonfly、beetle、ladybug、koi、koi2（昆蟲、魚，還沒用）
 - quest/：任務候選物（蘑菇已用在公園裝飾）
-- v2/parts、v2/sheets：無果樹 tree0/1（已用）、三葉草／四葉草／草堆（幸運草玩法用）、昆蟲側飛 flight
+- v2/parts、v2/sheets：無果樹 tree0/1（已用）、三葉草 three0～2／四葉草 four0～2／草堆 patch0～2（幸運草玩法用）、會飛的昆蟲 butterfly／dragonfly／ladybug 0～2（朝右飛，0→1→2→1 每格 100ms；合在一張的是 sheets/flight）
 - fx/：夜色 night、燈光 glow、影子 shadow（晚上版用）
 - v3/：最新貓跳台 tree＋front＋九個貓位 seats.json、最新噴泉 sheet（4 格）
