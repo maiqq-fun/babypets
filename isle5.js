@@ -51,7 +51,7 @@ const CSS=`#isle5v{position:absolute;inset:0;z-index:2500;background:#7cc6f0;tou
 #isle5v .i5pal .tb .cl{margin-left:auto}
 #isle5v .i5pal .gr{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:6px 8px 20px;align-content:start;touch-action:pan-y}
 #isle5v .i5pal .gr div{aspect-ratio:1;background:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;border:1.5px solid #f0e0c8}
-#isle5v .i5pal .gr img{max-width:84%;max-height:84%;object-fit:contain;min-width:0}
+#isle5v .i5pal .gr img{width:84%;height:auto;aspect-ratio:1;object-fit:contain;min-width:0}
 #isle5v .i5pal .hint{font-size:11px;color:#a58a73;padding:0 10px}
 #isle5v .i5sg{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;color:#5a3b22;font-weight:900;line-height:1.08;overflow:hidden;white-space:pre;font-style:normal;pointer-events:none;text-shadow:0 1px 0 rgba(255,240,215,.6)}
 #isle5v .i5sg,#isle5v .i5i b{font-weight:900;-webkit-text-stroke:.035em currentColor}

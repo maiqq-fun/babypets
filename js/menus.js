@@ -1,35 +1,6 @@
 // 毛很多｜我的設定、任務抽卡、動態、通知中心、島主信箱、加到主畫面
 // 從 index.html 拆出來（大掃除第 5 段）；跟其他 js/ 檔共用全域變數，載入順序看 index.html
 // ================= 我的設定 =================
-$('#me').onclick=()=>{
-  if(!DB.me)return onboarding();
-  const h=myHouse();
-  openModal(`<h3>👤 ${esc(DB.me.nick)}</h3><p class="lead">${h?`你是「${esc(h.name)}」的家人`:'你還沒有家，正在島上逛逛'}</p>
-    ${fld('mn','暱稱',`<input id="mn" maxlength="12" value="${esc(DB.me.nick)}">`)}
-    <div class="row2"><button class="primary" id="msave">儲存暱稱</button></div>
-    <div class="big3" style="margin-top:14px">
-      ${h?`<button id="mhome"><span class="e">🏠</span><span>回我家<small>${esc(h.name)}</small></span></button>`:`<button id="mbuild"><span class="e">🏠</span><span>蓋我的家<small>選一塊空地</small></span></button><button id="mjoin"><span class="e">🔑</span><span>加入家人的家<small>需要家庭鑰匙碼</small></span></button>`}
-    </div>
-    <div class="row2" style="margin-top:10px"><button id="mguide">📲 加到主畫面</button><button id="minv">🔗 複製邀請連結</button></div>${ONLINE&&myHouse()?'<div class="row2"><button id="mmail" class="mbtn"><img class="mic" src="assets/icon/mail.webp?v=622" alt="">島主信箱</button></div>':''}
-    <div class="row2" style="margin-top:8px"><button id="msnd">${sndOn?'🔊 音效：開':'🔇 音效：關'}</button>${ONLINE?`<button id="mpush">🔔 通知…</button>`:''}</div>
-    <p class="lead" style="font-size:11px;opacity:.6;margin:8px 0 0">App 版本 ${typeof APP_VER!=='undefined'?APP_VER:''}</p>
-    <div class="row2" style="margin-top:8px"><button id="mci">${((DB.game.ci||{}).last)===todayTW()?'📅 簽到 ✅':'📅 每日簽到'}</button><button id="mdm">📋 今日任務</button></div>
-    ${ONLINE?`<div class="codebox"><div><small>我的 PIN 碼（4 個數字，換手機、被登出時用）</small><b>${esc(DB.me.pin||'同步後就會出現')}</b></div><span class="cbtns"><button id="mpine">✏️ 改</button></span></div>`:''}
-    ${ONLINE&&h?`<div class="codebox"><div><small>我的家庭鑰匙碼（6 碼，新家人加入、舊家人回家時用）</small><b>${esc(h.key||'同步後就會出現')}</b></div><span class="cbtns"><button id="mkey">複製</button> <button id="mkeye">✏️ 改</button></span></div>`:''}
-    ${ONLINE?'<p class="lead" style="font-size:12px;text-align:center;margin:4px 0">兩組都可以隨時改，忘記的話問島主</p><div class="row2" style="margin-top:4px"><button id="mrec">🔑 登入其他帳號</button></div>':''}
-    ${adminPw()?'<div class="row2" style="margin-top:10px"><button id="madmin">👑 島主後台'+(DB.amail?' <b class="mbadge">📮 '+DB.amail+'</b>':'')+'</button></div>':''}
-    <div class="row2" style="margin-top:10px"><button data-close>關閉</button></div>`);
-  $('#mguide').onclick=()=>homeGuide(false);if($('#mmail'))$('#mmail').onclick=()=>mailAdminSheet();$('#msnd').onclick=()=>{sndOn=!sndOn;avSave('snd',sndOn);$('#msnd').textContent=sndOn?'🔊 音效：開':'🔇 音效：關';updSndBtns();if(sndOn)sfx('tap')};if($('#madmin'))$('#madmin').onclick=adminSheet;$('#mci').onclick=checkinSheet;$('#mdm').onclick=missionsSheet;if($('#mrec'))$('#mrec').onclick=()=>{closeModal();loginFlow((myHouse()||{}).id)};
-  if($('#mpine'))$('#mpine').onclick=pinSheet;if($('#mkeye'))$('#mkeye').onclick=keySheet;if($('#mkey'))$('#mkey').onclick=async()=>{const k=(myHouse()||{}).key;if(!k)return;try{await navigator.clipboard.writeText(k);toast('家庭鑰匙碼已複製 🔑')}catch(e){toast(k)}};if($('#mpush')){$('#mpush').onclick=pushSheet;refreshPushBtn()}
-  if($('#mcode'))$('#mcode').onclick=async()=>{const c=DB.me.code;if(!c)return;try{await navigator.clipboard.writeText(c);toast('轉移碼已複製 🔑')}catch(e){toast(c)}};
-  $('#minv').onclick=async()=>{const u=inviteUrl();try{await navigator.clipboard.writeText(u);toast('邀請連結已複製，貼到 LINE 給朋友吧 🔗')}catch(e){toast(u)}};
-  $('#msave').onclick=async()=>{const n=$('#mn').value.trim();if(!n)return toast('暱稱不能空白');
-    try{await call('savePlayer',{player:{id:DB.me.id,nick:n,game:DB.game}})}catch(e){toast(e.message);return}DB.me.nick=n;save();closeModal();toast('暱稱改好了')};
-  if($('#mhome'))$('#mhome').onclick=()=>{closeModal();openHome(h.id)};
-  if($('#mbuild'))$('#mbuild').onclick=()=>{closeModal();autoHome()};
-  if($('#mjoin'))$('#mjoin').onclick=()=>ONLINE?keyJoinFlow():joinFlow();
-};
-
 // ================= 任務・抽卡 =================
 const RAR={N:{name:'普通',color:'#c9a47a',glow:'rgba(255,230,190,.5)',w:70},R:{name:'稀有',color:'#5b9bd5',glow:'rgba(120,190,255,.8)',w:25},SSR:{name:'超稀有',color:'#e8a400',glow:'rgba(255,215,90,1)',w:5},H:{name:'限定款',color:'#9b6bd6',glow:'rgba(190,150,255,.9)',w:0},C:{name:'訂製款',color:'#e0a020',glow:'rgba(255,210,90,.9)',w:0}};
 const CARDS=[
@@ -49,7 +20,7 @@ const CARDS=[
 ].map(c=>Object.assign(c,{img:`assets/room/room_card_${c.id}.webp`}));
 const owned=hid=>new Set((DB.owned[hid]||[]).filter(id=>/^f2shop_/.test(id)||CARDS.some(c=>c.id===id)||(typeof customRoom==='function'&&customRoom(id))));
 function cardArt(c){return `<img src="${c.img}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`}
-function updTix(){const n=DB.game.tickets;$('#tixn').textContent=n;$('#tixn').style.display=n?'flex':'none'}
+function updTix(){const n=DB.game.tickets,me=$('#me');if(!me)return;let b=$('#tixn');if(!b){b=document.createElement('span');b.className='badge';b.id='tixn';me.appendChild(b)}b.textContent=n;b.style.display=n?'flex':'none'}
 function burst(ov,n){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='sp';s.textContent=['✨','⭐','💖','🌟'][i%4];
   const a=Math.random()*Math.PI*2,d=120+Math.random()*120;s.style.left='50%';s.style.top='50%';s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d+'px');
   s.style.animationDelay=(Math.random()*.3)+'s';ov.appendChild(s);setTimeout(()=>s.remove(),1700)}}

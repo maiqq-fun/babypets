@@ -33,7 +33,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .circle{position:relative;background:#fff6e6;border:3px solid #fff;box-shadow:0 0 0 2px var(--wood);
   display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0}
 .circle img{width:100%;height:100%;object-fit:cover;border-radius:50%}
-#tix,#bell,#me{overflow:visible}
+#bell,#me{overflow:visible}
 .circle{width:42px;height:42px;font-size:20px}
 .badge{position:absolute;right:-6px;top:-6px;min-width:20px;height:20px;border-radius:10px;background:#ff5e5e;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;padding:0 4px;z-index:2}
 .ticker{position:absolute;left:14px;right:14px;bottom:8.6%;z-index:3000;background:rgba(255,250,238,.92);border:1.5px solid var(--wood);border-radius:999px;
@@ -1481,11 +1481,10 @@ button:disabled.act,.row2 button:disabled{opacity:.55}
 #sndI,#sndH{--t:#ffe1d6;--m:#ffc0a8;--e:#e88b6c}
 #musI,#musH{--t:#efe5fa;--m:#dbc9f3;--e:#ac93d7}
 #bell{--t:#fff3cc;--m:#ffe393;--e:#e8bf4f}
-#tix{--t:#fde6ee;--m:#f8c6d6;--e:#e392ad}
 #me{--t:#e1ecfb;--m:#c0d6f5;--e:#8aa9da}
 #rankb{--t:#fff3cc;--m:#ffe393;--e:#e8bf4f}
 /* v6.14：按鈕底色跟圖示用對比色（同色會看不清楚）；上排圓鈕圖示縮小不切邊 */
-#sndI,#sndH{--t:#fff3cc;--m:#ffe393;--e:#e8bf4f}#musI,#musH{--t:#e1f3ef;--m:#bfe5dc;--e:#86c7b7}#bell{--t:#e1ecfb;--m:#c0d6f5;--e:#8aa9da}#tix{--t:#efe5fa;--m:#dbc9f3;--e:#ac93d7}#me{--t:#ffe1d6;--m:#ffc0a8;--e:#e88b6c}#rankb{--t:#efe5fa;--m:#dbc9f3;--e:#ac93d7}
+#sndI,#sndH{--t:#fff3cc;--m:#ffe393;--e:#e8bf4f}#musI,#musH{--t:#e1f3ef;--m:#bfe5dc;--e:#86c7b7}#bell{--t:#e1ecfb;--m:#c0d6f5;--e:#8aa9da}#me{--t:#ffe1d6;--m:#ffc0a8;--e:#e88b6c}#rankb{--t:#efe5fa;--m:#dbc9f3;--e:#ac93d7}
 #feed,#mhFeed{--t:#e1ecfb;--m:#c0d6f5;--e:#8aa9da}#addnote{--t:#fde6ee;--m:#f8c6d6;--e:#e392ad}#giftbtn{--t:#fff3cc;--m:#ffe393;--e:#e8bf4f}#bagA{--t:#e1f3ef;--m:#bfe5dc;--e:#86c7b7}
 #arcv .ctools{top:12px!important;right:10px}#arcv .ctools .ftog{align-self:flex-end}#arcv .ctools.fold .act:not(.ftog){display:none}#arcv .ctools .act{display:flex;align-items:center;gap:4px;white-space:nowrap}#arcv .ctools .act.kA,#arcv .ctools .act.kB{font-size:14px}
 .arcm .lbl{--t:#e6efff!important;--m:#c9dbff!important;--e:#8ea8e6!important;color:#3e5596!important;font-weight:700!important;-webkit-text-stroke:.035em currentColor}
@@ -2028,3 +2027,15 @@ body:has(#admv.on) .modal{z-index:100000}body:has(#admv.on) .cfm{z-index:100001}
   width:70px!important;height:32px!important;padding:3px 8px!important;font-size:13px!important;gap:2px;border-radius:999px
 }
 .arcov .ah>button.x img{width:19px;height:19px;object-fit:contain}
+
+/* v9.23 我的：等級、金幣、抽卡券三格（不用滑就看得到） */
+.mtop{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;margin:0 0 10px}
+.mtop .mt{background:var(--c-card,#fff);box-shadow:var(--sh-1);border-radius:var(--r-m,16px);padding:8px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-width:0}
+.mtop .mt small{font-size:11px;color:var(--soft)}
+.mtop .mt b{font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mtop .mt.lv b{color:var(--d-berry)}
+.mtop .mt em{font-style:normal;font-size:10px;color:var(--soft);white-space:nowrap}
+.mtop .xpbar{width:100%;height:8px}
+.mtop .mt button{border:0;padding:6px 10px;font-size:13px;border-radius:var(--r-s,10px);font-weight:700;background:var(--c-apricot);color:#fff;box-shadow:0 2px 0 #C97A5A;margin-top:auto}
+.mtop .mt.coin button{background:var(--c-honey);color:var(--c-ink);box-shadow:0 2px 0 #D9A93A}
+.mtop .mt button:disabled{opacity:.45}
