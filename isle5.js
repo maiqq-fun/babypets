@@ -244,7 +244,7 @@ function draw(images=[]){
   jobHints();fx(wd);bg(p);
   if(images.length)requestAnimationFrame(()=>{images.length=0});
 }
-// 天上飛的：海鷗、藍鳥、拉布條的飛機、風箏（12/18 島主素材 fly.png，tools/isle5/cut_fly.py）
+// 天上飛的：海鷗、藍鳥、風箏（12/18 島主素材 fly.png，tools/isle5/cut_fly.py）
 const FXS={gull:[185,139,4,.3],blue:[143,111,4,.24],fishw:[128,74,4,.7],crabw:[118,76,4,.45]};
 function fxSp(k,sc){const [w,h,n,f]=FXS[k];return `<div class="fs" style="width:${w*sc}px;height:${h*sc}px;background-image:url(${A}fx_${k}.webp?v=2);--n:${n*100}%;--e:${n/(n-1)*100}%;--k:${n};--f:${f}s"></div>`}
 const FXI=(n,w,st)=>`<img src="${A}fx_${n}.webp" style="display:block;width:${w}px;${st||''}" alt="">`;
