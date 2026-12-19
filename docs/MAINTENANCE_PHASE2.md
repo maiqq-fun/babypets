@@ -49,7 +49,7 @@
 ## v8.83–8.84 豪宅地板與壁紙
 
 - 島主指定藍菱形八角磚 B45（f2_30）合併至 A44（f2_17）。FDEL 管圖片與下架，持有權只合併此一對。屋內、屋外商店、已鋪設房間及持有清單共用新款，原圖保留給舊客戶端。新版載入即顯示，家人正常儲存時更新 ID，沒有批次改正式資料。已存新 ID 後回退前端不會還原舊款。兩款都有不退幣、不重扣。未持有維持 800。
-- node tools/mhtest/floor-merge.js 使用記憶體 Apps Script，驗證舊款、新款、兩款、皆無、只有綠色、已鋪設但無清單、二樓與一樓雙格浴室。實際按完成觸發一次 mhSave，rev 1 → 2，保留 ws 與 wl。node tools/isle3/test/floor.js 各傳兩個 ID 產生的 3000×1024 JPEG 逐位元組相同。
+- node tools/mhtest/floor-merge.js 使用記憶體 Apps Script，驗證舊款、新款、兩款、皆無、只有綠色、已鋪設但無清單、二樓與一樓雙格浴室。實際按完成觸發一次 mhSave，rev 1 → 2，保留 ws 與 wl。node tools/mhtest/floor-shot.js 各傳兩個 ID 產生的 3000×1024 JPEG 逐位元組相同。
 - floorfix 原始 JPG 兩張共 1,938,348 bytes，已由私人 Git tree 還原核對。python tools/source_archive.py floorfix 可取回。seam2.py 現在每張表只解碼一次。隔離輸出由 47 張變成 46 張，僅少 B45，其餘完全相同，A44 與現有正式圖相同。
 - node tools/mhtest/wall-cache.js fb4f6a0 實測 16 款壁紙各四種大小再重訪首款。WPT 只保留最近使用的畫布，上限 4,194,304 像素。快取峰值由 10,957,018 降到 4,191,051 像素，尾端 64 → 22 張。所有量測的畫布尺寸與像素雜湊一致。此為快取像素量，並非整機記憶體。超出快取時需重新繪製。
 - 豪宅 lifecycle.js 20 輪無殘留。crowd.js 12 隻毛孩及 130 件物品，5 秒兩次皆維持 677 個子節點且無頁面錯誤。與背景圖測試並行時 RAF P95 33.4 ms、長任務 3 次，單獨重測 P95 16.8 ms、長任務 0 次。未在真機或正式資料上測試。
