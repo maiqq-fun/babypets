@@ -2200,7 +2200,6 @@ setInterval(fgSnap,300);['animationstart','transitionrun'].forEach(k=>document.a
 // ================= 常數 =================
 // 小島的地（v1.61 用排版工具自己排的）。0～13 是原本的地，6＝毛二街，14、15 是新增的
 const SLOTS=[[400,279],[590,280],[237,634],[402,548],[795,334],[568,513],[517,781],[706,640],[696,885],[542,1062],[236,401],[377,941],[900,774],[853,557],[203,876],[778,1132]];
-const CENTER_POS={x:378,y:1283};   // 預留給島民中心
 const STYLE_NAMES={1:'粉紅陽台屋',2:'紅屋頂木屋',3:'蘑菇屋',4:'藤蔓石屋',5:'藍屋頂小屋',6:'麵包坊',7:'魔法師小屋',8:'燈塔屋',9:'南瓜屋',10:'海邊小屋',11:'人魚貝殼屋',12:'綠頂莊園',13:'草莓蛋糕屋',14:'鳳梨屋',15:'雪人小屋',16:'恐龍屋',17:'漢堡屋',18:'貓咪屋',19:'小熊屋',20:'兔兔屋',21:'熊貓竹屋',22:'萬聖幽靈屋',23:'葡萄屋',24:'藥水屋',25:'遊戲機屋',26:'電影院屋',27:'耳機音樂屋',28:'火箭屋',29:'雛菊花屋',30:'櫻花屋',31:'大樹屋',32:'冰晶屋',33:'童話城堡',34:'咖啡屋',35:'鮭魚飯糰屋',36:'UFO屋',37:'扭蛋屋',38:'書本屋',39:'法式麵包屋',40:'玻璃溫室',41:'風車屋',42:'珍珠貝殼屋'};
 // v3.07：身分證外框用島主做的圖（idf_ 外框九宮格拉伸、ids_ 右下角郵戳）
 const idKey=c=>{c=String(c||'#ff9a6b').toLowerCase().replace('#','');return ['ff9a6b','64b5f6','5fbf95','9b8cff','b98d62','f48fb1'].includes(c)?c:'ff9a6b'};
@@ -5113,7 +5112,6 @@ function homeGuide(auto,then){
 (function(){if(!hgDue())return;let tries=0;const t=setInterval(()=>{if(++tries>60||!hgDue())return clearInterval(t);if(!$('#modal').classList.contains('hidden')||document.querySelector('.gacha'))return;clearInterval(t);homeGuide(true)},1200)})();
 
 // ================= 毛毛商店・背包・零食・禮物 =================
-const SHOP_POS={x:259,y:1166,style:6};
 const ITEMS={
   fish:{name:'小魚乾',emo:'🐟',kind:'treat',price:15,fav:['貓']},
   cake_s:{name:'草莓蛋糕切片',emo:'🍰',kind:'treat',price:30,fav:['其他']},   // v4.83
@@ -5479,7 +5477,6 @@ const KUJI_POOL={
    // v2.71：🪙1200 的箱子，重複的賣 🪙400
    // v2.71：一番賞不下架了，抽完開新箱，新箱一抽 🪙1200（價錢跟著箱子，小島說了算）
 const KG={A:{n:'A 賞',img:'assets/badge_a.webp'},B:{n:'B 賞',img:'assets/badge_b.webp'},C:{n:'C 賞',img:'assets/badge_c.webp'},D:{n:'D 賞',img:'assets/badge_d.webp'},L:{n:'最後賞',img:'assets/badge_last.webp'}};
-const KUJI_IMGS=['assets/kuji_booth.webp','assets/kuji_closed.webp','assets/kuji_open.webp'].concat(Object.values(KG).map(x=>x.img));
 
 const cardById=id=>CARDS.find(c=>c.id===id)||(customRoom(id)?{id,name:customRoom(id).name,img:customRoom(id).img,r:'C'}:{id,name:id,img:roomImg(id),r:'N'});
 const rName=id=>(typeof F2SHOP!=='undefined'&&F2SHOP.find(x=>x.id===id)||{}).n||cardById(id).name.replace('（限定）','');
@@ -6228,14 +6225,10 @@ function starSheet(){const E=starEv();if(!E)return;const s=starToday(),n=s.n;sfx
 
 
 // ================= 🏛️ 島民中心（v1.65） =================
-// 小島右下（第 16 塊地）。裡面：背景＋櫃檯＋工讀生（預設 Amy，島主可改，最多 3 位）；軟木板貼島主公告
-// 服務：📮 寫信給島主、🏗️ 申請都更／📐 擴建（還沒開放，先鎖著）
-const CENTER_SLOT=15,CENTER_STAFF_MAX=3,CTR={x:424,y:1010,w:560},CBOARD=[418,355,718,585];
+const CENTER_STAFF_MAX=3,CTR={x:424,y:1010,w:560},CBOARD=[418,355,718,585];
 const CENTER_STAFF0=[{id:'c1',name:'Debby',img:'assets/center/debby_stand.webp',img2:'assets/center/debby_sitc.webp',wk:'assets/center/debby',about:''}];   // v6.78：工讀生換成 Debby（原本 Amy）
 const CSTAFF_POS=[{x:424,y:880,h:280},{x:160,y:1150,h:270},{x:690,y:1160,h:270}];
 const CENTER_SAY=['歡迎來到島民中心！','有什麼需要幫忙的嗎？','想跟島主說的話，都可以寫信喔','今天的公告看了嗎？','擴建民宿和農田，都可以在這裡申請喔','想換房子的外觀？可以申請都更喔','我是 Debby，請多指教 🐾'];
-// 島民中心的位置：第 16 塊地（如果那塊已經有人蓋了，就退回沙灘上的預留位置）
-function centerPos(){const taken=DB.houses.some(h=>!isSpecialH(h)&&+h.slot===CENTER_SLOT);return taken?CENTER_POS:{x:SLOTS[CENTER_SLOT][0],y:SLOTS[CENTER_SLOT][1]}}
 const centerStaff=()=>npcList('center');
 const noticeLeft=n=>{if(!n||!+n.until)return '';const m=Math.max(0,Math.floor((+n.until-Date.now())/60000)),d=Math.floor(m/1440),h=Math.floor(m%1440/60);return d?`${d} 天 ${h} 小時`:h?`${h} 小時`:`${m%60} 分鐘`};
 let cEls=[];
@@ -7500,7 +7493,7 @@ function wallShop(tabs){const hid=shHid(),h=house(hid),s=showNorm(h.show),g=DB.g
 
 // ================= 🎪 玩個毛（v2.09）=================
 // v2.42：票券拿掉了。娃娃機 🪙30、打地鼠 🪙10、彈珠台 🪙30 直接付金幣；只有推金幣用代幣（1 枚 = 🪙10）；打地鼠每週前三名有獎金
-const ARC_POS={x:640,y:1300},ARC_SC=1.25,TOK_P=[[1,10],[10,100],[30,270]];
+const TOK_P=[[1,10],[10,100],[30,270]];
 // 直接付金幣（娃娃機、打地鼠、彈珠台）
 function arcCoin(n){const g=DB.game;if((g.coins||0)<n){toast(`金幣不夠，要 🪙${n}`);return false}g.coins-=n;save();updTix&&updTix();return true}
 function arcG(){const g=DB.game;if(!g.arc||typeof g.arc!=='object')g.arc={tok:0,tkt:0};const a=g.arc;a.tok=+a.tok||0;a.tkt=+a.tkt||0;a.paid=a.paid==null?a.tok*10:Math.max(0,+a.paid||0);if(!a.tok)a.paid=0;delete a.pn;return a}
