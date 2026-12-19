@@ -1,6 +1,8 @@
 # 毛毛公園 2.0｜企劃與美術交接
 
 [毛毛公園 2.0 美術包與分件索引](PARK_ASSETS/README.md) · [高清空景](PARK_ASSETS/map/park-day-2x.png) · [噴水池](PARK_ASSETS/fountain.gif)
+[第二批素材與九貓座標](PARK_ASSETS/v2/README.md)
+
 
 《毛很多》公園改版會議結論 · 第一版 · 規劃中，尚未實作
 
