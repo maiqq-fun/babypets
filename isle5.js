@@ -22,6 +22,9 @@ const CSS=`#isle5v{position:absolute;inset:0;z-index:2500;background:#7cc6f0;tou
 #isle5v.p-dawn .i5i img{filter:brightness(.95) saturate(.92)}
 #isle5v.p-sunset .i5i img{filter:brightness(.95) sepia(.12)}
 #isle5v .i5i b{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);font-size:26px;background:#fff8ec;border:3px solid #b9855a;border-radius:16px;padding:0 12px;white-space:nowrap;color:#6b4a35;line-height:1.35}
+#isle5v .i5job{position:absolute;left:50%;top:0;transform:translate(-50%,-45%);padding:5px 12px;border:3px solid #bc733e;border-radius:28px;background:#fff0ad;box-shadow:0 4px 8px #62351440;color:#75401c;font-size:26px;font-weight:900;white-space:nowrap;line-height:1.25}
+#isle5v .i5job .ii{display:inline-flex;vertical-align:middle}
+#isle5v .i5job .ii img{width:1em;height:1em}
 #isle5v .i5i.mine b{background:#ffd9c2;border-color:#e0784a}
 #isle5v.ed .i5i.sel{outline:4px dashed #ff5a7a;outline-offset:3px}
 #isle5v.ed .i5w{touch-action:none}
@@ -104,7 +107,25 @@ const HW={h:200,m:250,s:250,g:360};   // 寬度（土地座標）
 const NP=Object.keys(AR).filter(k=>/^h[ab]/.test(k)),MP=Object.keys(AR).filter(k=>/^m[a-e]/.test(k));
 // 每張 B 的預設位置（底部中間）
 const SLOT=[[170,880],[450,860],[720,890],[300,1080],[600,1070],[150,1290],[440,1300],[730,1280]];
-const SHOPS=[['sh00','島民中心',150,930,()=>openCenter()],['sh01','毛毛商店',440,900,()=>openShopScene('pet')],['sh02','毛二街',730,930,()=>{const sh=house(SHOP_ID);sh?openHome(SHOP_ID):toast('毛二街還在裝潢中')}],
+const jobPlaces={f_sh00:'center',f_sh01:'pshop',f_sh02:'shop',f_sh03:'deco',f_sh04:'arcade',f_gate:'park'};
+let jobTimer;
+function jobHints(){
+  if(!V||ED)return;
+  const seen=new Set(),now=Date.now();
+  for(const o of IT){
+    const place=jobPlaces[o.id]||(o.pk?'park':'');
+    if(!place||!o.el)continue;
+    const show=!seen.has(place)&&jobOpen(place,now).length;
+    const badge=o.el.querySelector('.i5job');
+    if(!show){badge?.remove();continue}
+    seen.add(place);
+    if(!badge){
+      const tag=document.createElement('span');tag.className='i5job';tag.textContent='📋 徵才';
+      o.el.appendChild(tag)
+    }
+  }
+}
+const SHOPS=[['sh00','島民中心',150,930,()=>openCenter()],['sh01','毛毛商店',440,900,()=>openShopScene('pet')],['sh02','毛二街',730,930,()=>openShop2()],
   ['sh03','毛宅裝潢',190,1180,()=>decoStore()],['sh04','玩個毛',700,1180,()=>openArcade()],['gate','毛毛公園',445,1300,()=>{const pk=house(PARK_ID);pk?openHome(PARK_ID):toast('公園還在整理中')}]];
 const hh=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 let V,Z=1,ED=false,PER=null,T=[],IT=[],SV={},SEL=null,UP=false;
@@ -213,8 +234,8 @@ function draw(images=[]){
     const up=document.createElement('div');up.className='i5ex up';up.style.cssText=`position:absolute;left:${i*LW}px;top:0;width:${LW}px;height:0;overflow:hidden;pointer-events:none;background:url(${A}sky_${tk}_${p}.webp?v=3) 0 100%/${LW+1}px auto repeat-y`;wd.appendChild(up)});
   V.className='i5 p-'+p+(ED?' ed':'')+(Z>1.05?' zin':'')+(Z<.97?' zout':'')+(V.classList.contains('pz')?' pz':'');
   IT.forEach(o=>{const el=document.createElement("div"),W=o.w||HW[o.kind],src=objectUrl(o,p);o.el=el;o.src=src;el.className='i5i k'+o.kind+(o.kind==='kt'?' kkt':'')+(o.mine?' mine':'')+(o.fl?' fl':'')+(SEL===o.id?' sel':'');
-    el.innerHTML=(o.kind==='kt'?`<div class="kt2" style="height:${W*AR.fx_kite}px"><div class="fs" style="width:100%;height:100%;background-image:url(${A}fx_kite.webp);--n:200%;--e:200%;--k:2;--f:.9s"></div></div>`:`<img src="${src}" alt="" draggable="false">`)+`${o.name&&!o.label&&!o.sg?`<b>${esc(o.name)}</b>`:''}${o.hn?sgTxt(o,W):''}`;el.style.cssText=`left:${tx(o.t)+o.x}px;top:${o.y}px;width:${W}px;z-index:${zi(o,o.y)}`;wd.appendChild(el);if(o.kind!=='kt'&&typeof a3Load==='function')a3Load(src)});
-  fx(wd);bg(p);
+    el.innerHTML=(o.kind==='kt'?`<div class="kt2" style="height:${W*AR.fx_kite}px"><div class="fs" style="width:100%;height:100%;background-image:url(${A}fx_kite.webp);--n:200%;--e:200%;--k:2;--f:.9s"></div></div>`:`<img src="${src}" alt="" draggable="false">`)+`${o.name&&!o.sg&&(!o.label||o.id==='f_sh02')?`<b>${esc(o.name)}</b>`:''}${o.hn?sgTxt(o,W):''}`;el.style.cssText=`left:${tx(o.t)+o.x}px;top:${o.y}px;width:${W}px;z-index:${zi(o,o.y)}`;wd.appendChild(el);if(o.kind!=='kt'&&typeof a3Load==='function')a3Load(src)});
+  jobHints();fx(wd);bg(p);
   if(images.length)requestAnimationFrame(()=>{images.length=0});
 }
 // 天上飛的：海鷗、藍鳥、拉布條的飛機、風箏（12/18 島主素材 fly.png，tools/isle5/cut_fly.py）
@@ -255,9 +276,18 @@ function sgTxt(o,W){const h=o.link;if(!h)return '';let [x0,y0,x1,y1]=SGN[o.img];
   return `<i class="i5sg" style="left:${x0*100}%;width:${(x1-x0)*100}%;top:${H*y0}px;height:${bh}px;font-size:${fs.toFixed(1)}px">${esc(t)}</i>`}
 function bg(p){const C=BGC[p]||BGC.day;V.querySelector('.i5w').style.background=`linear-gradient(${C[0]} 0 50%,${C[1]} 50% 100%)`}
 function hit(e){const wd=V.querySelector('.i5d'),r=wd.getBoundingClientRect(),s=sc(),X=(e.clientX-r.left)/s,Y=(e.clientY-r.top)/s;
+  // 入口的門牌和招募提示也能點。用實際畫面位置，包含縮放、捲動、佈置後的位置。
+  const inside=r=>r.width>0&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
+  const entrances=[];
+  if(!ED)for(const o of IT){
+    if(!o.el||(!jobPlaces[o.id]&&!o.pk))continue;
+    for(const label of o.el.querySelectorAll('b,.i5job'))if(inside(label.getBoundingClientRect()))return o;
+    if((o.id==='f_sh02'||o.id==='f_gate'||o.pk)&&inside(o.el.getBoundingClientRect()))entrances.push(o)
+  }
   const C=IT.filter(o=>{const W=o.w||HW[o.kind],H=W*AR[o.img],x0=tx(o.t)+o.x-W/2;return X>=x0&&X<=x0+W&&Y>=o.y-H&&Y<=o.y}).map(o=>{const W=o.w||HW[o.kind],H=W*AR[o.img],x0=tx(o.t)+o.x-W/2,m=typeof A3!=='undefined'&&A3[o.src];let v=.5;
     if(m&&m.d){const px=Math.min(m.w-1,Math.floor((X-x0)/W*m.w)),py=Math.min(m.h-1,Math.floor((Y-(o.y-H))/H*m.h));v=m.d[(py*m.w+(o.fl?m.w-1-px:px))*4+3]>60?1:0}return {o,v}});
-  const zz=o=>zi(o,o.y),s1=C.filter(c=>c.v>0&&(ED||c.o.go||c.o.kind==='h'||c.o.kind==='m')).sort((a,b)=>zz(b.o)-zz(a.o))[0];return s1?s1.o:null}
+  const zz=o=>zi(o,o.y),s1=C.filter(c=>c.v>0&&(ED||c.o.go||c.o.kind==='h'||c.o.kind==='m')).sort((a,b)=>zz(b.o)-zz(a.o))[0];if(s1)return s1.o;
+  return entrances.sort((a,b)=>zz(b)-zz(a))[0]||null}
 function tap(o){if(!o)return;if(o.go)return o.go();openHome(o.id)}
 function setZ(z,cx,cy){
   const w=V.querySelector('.i5w'),width=VW(),height=VH(),min=zmin(width,height);
@@ -369,9 +399,10 @@ function open(){document.querySelectorAll('#isle5v').forEach(e=>e!==V&&e.remove(
   V.innerHTML=`<div class="i5w"><div class="i5z"></div><div class="i5d"></div></div>
   <div class="i5zm"><button class="i5zi">＋</button><button class="i5zo">－</button></div>
   <div class="i5tool"><button class="i5e">佈置新小島</button><button class="i5a" style="display:none">＋加東西</button><button class="i5u" style="display:none">復原整理前</button><button class="i5r" style="display:none">全部恢復</button></div><div class="i5sel"></div><div class="i5pal"></div>`;
-  (document.getElementById('island')||document.body).appendChild(V);try{localStorage.setItem('mhd_i5on','1')}catch(e){}ED=false;SEL=null;PER=null;Z=1;let TD=null;build();draw();bind();setZ(1);if(!ADM())V.querySelectorAll('.i5e').forEach(b=>b.style.display='none');if(UP)setTimeout(()=>upload(1),1200);
+  (document.getElementById('island')||document.body).appendChild(V);try{localStorage.setItem('mhd_i5on','1')}catch(e){}ED=false;SEL=null;PER=null;Z=1;let TD=null;build();draw();bind();jobTimer=setInterval(jobHints,30000);setZ(1);if(!ADM())V.querySelectorAll('.i5e').forEach(b=>b.style.display='none');if(UP)setTimeout(()=>upload(1),1200);
   const me=IT.find(o=>o.mine),w=V.querySelector('.i5w');w.scrollLeft=me?(tx(me.t)+me.x)*sc()-VW()/2:(tx('s')+LW/2)*sc()-VW()/2;if(TD)setTimeout(()=>toast(`新小島幫你整理好了（立牌門牌 ${TD.sg} 個、收起花草 ${TD.off} 個）；不喜歡：佈置新小島 →「復原整理前」`),800)}
 function close(){
+  clearInterval(jobTimer);
   pendingSky=null;
   if(releaseGesture){releaseGesture();releaseGesture=null}
   stopCrabs();
