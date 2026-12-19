@@ -216,7 +216,7 @@ let scn='party';
 let MW=SCN[scn].W,MH=SCN[scn].H;
 let MODE='rescue',START=30,TOTAL=20;
 /* 舞池尋寶王的旅客個性：r 一次走多遠、v 速度、w 停下來多久、dp 停下來跳舞的機率、dv 舞步 */
-const KST={walk:{r:650,v:[70,110],w:[.3,1.6],dp:.5,dv:['d1','d2']},dance:{r:320,v:[60,90],w:[2,5],dp:1,dv:['d1','d2','d3']},run:{r:1000,v:[140,200],w:[.2,.8],dp:.3,dv:['d1']},spin:{r:600,v:[90,130],w:[1,2.5],dp:1,dv:['d3']}};const ADD=8,PEN=3,RADAR=10,DUP=6,TOYS=14,NG=30,GOALS=5,BIG=1.65,isK=()=>MODE==='king';
+const KST={walk:{r:650,v:[70,110],w:[.3,1.6],dp:.5,dv:['d1','d2']},dance:{r:320,v:[60,90],w:[2,5],dp:1,dv:['d1','d2','d3']},run:{r:1000,v:[140,200],w:[.2,.8],dp:.3,dv:['d1']},spin:{r:600,v:[90,130],w:[1,2.5],dp:1,dv:['d3']}};const ADD=8,PEN=3,RADAR=10,DUP=6,TOYS=14,NG=30,GOALS=5,BIG=2.15,isK=()=>MODE==='king';
 function setMode(m){MODE=m;START=m==='king'?180:30;TOTAL=m==='king'?999:20;document.getElementById('radar').style.display=m==='king'?'none':''}
 const vp=document.getElementById('vp'),map=document.getElementById('map');
 const cells=[];WK.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='1')cells.push([x,y])}));
