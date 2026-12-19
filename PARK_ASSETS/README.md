@@ -1,5 +1,7 @@
 # 毛毛公園 2.0 ｜ 美術包 01
 [第二批新素材與新版三格噴泉，優先使用](v2/README.md)
+[圓木樹屋與四格噴泉](v3/README.md)
+
 
 [回企劃](../PARK_REDESIGN.md) · [高清空景](map/park-day-2x.png) · [座標表](layout.json) · [含水花完整 12 幀](fountain/)
 

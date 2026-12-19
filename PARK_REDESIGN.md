@@ -1,5 +1,7 @@
 # 毛毛公園 2.0｜企劃與美術交接
 
+[圓木樹屋與四格噴泉](PARK_ASSETS/v3/README.md)
+
 [毛毛公園 2.0 美術包與分件索引](PARK_ASSETS/README.md) · [高清空景](PARK_ASSETS/map/park-day-2x.png) · [噴水池](PARK_ASSETS/fountain.gif)
 [第二批素材與九貓座標](PARK_ASSETS/v2/README.md)
 
