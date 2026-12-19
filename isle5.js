@@ -46,9 +46,9 @@ const CSS=`#isle5v{position:absolute;inset:0;z-index:2500;background:#7cc6f0;tou
 #isle5v .i5pal{position:absolute;left:0;right:0;bottom:0;height:44%;background:#fff8ec;border-radius:18px 18px 0 0;box-shadow:0 -3px 12px rgba(0,0,0,.2);display:none;flex-direction:column;z-index:6}
 #isle5v .i5pal.on{display:flex}
 #isle5v .i5pal .tb{display:flex;gap:5px;padding:8px 8px 4px;align-items:center}
-#isle5v .i5pal .tb button{font-size:12px;padding:6px 10px;background:#fff;border:1.5px solid #e7cfae;box-shadow:none}
+#isle5v .i5pal .tb button{font-size:12px;padding:6px 10px;background:#fff;border:1.5px solid #e7cfae;box-shadow:none;flex:none;white-space:nowrap}
 #isle5v .i5pal .tb button.on{background:#ffd36b}
-#isle5v .i5pal .tb .cl{margin-left:auto}
+#isle5v .i5pal .tb .cl{margin-left:auto;position:sticky;right:0;box-shadow:-6px 0 6px #fff8ec}
 #isle5v .i5pal .gr{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:6px 8px 20px;align-content:start;touch-action:pan-y}
 #isle5v .i5pal .gr div{aspect-ratio:1;background:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;border:1.5px solid #f0e0c8}
 #isle5v .i5pal .gr img{width:84%;height:auto;aspect-ratio:1;object-fit:contain;min-width:0}
@@ -97,9 +97,12 @@ const DA=[['p_00',560,760,200],['p_01',730,740,150],['p_03',430,800,160],['d112'
 const DC=[['p_02',260,760,190],['p_01',420,750,150],['p_00',110,790,180],['d111',230,1020,200,1],['d109',360,1020,100],['p_13',120,1100,95],['p_05',60,960,120],
   ['p_14',320,1180,70],['d116',150,1260,140],['p_09',400,1290,80],['p_15',60,1310,95],['d115',470,1140,40]];
 const PAL=[['植物',Array.from({length:16},(_,i)=>'p_'+String(i).padStart(2,'0'))],['小路',Array.from({length:16},(_,i)=>'r_'+String(i).padStart(2,'0'))],
-  ['公園零件',['k_set'].concat(Array.from({length:42},(_,i)=>'k_'+String(i).padStart(2,'0')))],['其他',['d108','d109','d110','d111','d112','d115','d116','d119']]];
+  ['公園零件',['k_set'].concat(Array.from({length:42},(_,i)=>'k_'+String(i).padStart(2,'0')))],['其他',['d108','d109','d110','d111','d112','d115','d116','d119']],
+  ['聖誕',["xmas/xt_tree", "xmas/xm_bigtree0", "xmas/xm_bigtree1", "xmas/xm_bigtree2", "xmas/xm_bigtree3", "xmas/xmd_tree", "xmas/xs_star", "xmas/xs_moon", "xmas/xs_cat", "xmas/xs_deer", "xmas/xs_flake", "xmas/xs_hat", "xmas/xo_red", "xmas/xo_gold", "xmas/xo_pink", "xmas/xo_mint", "xmas/xo_blue", "xmas/xo_snow", "xmas/xo_bell", "xmas/xo_bow", "xmas/xo_cane", "xmas/xo_gift", "xmas/xo_ginger", "xmas/xo_heart", "xmas/xo_paw", "xmas/xo_bone", "xmas/xo_fish", "xmas/xo_pine", "xmas/xg_warm", "xmas/xg_color", "xmas/xg_pearl", "xmas/xg_pom", "xmas/xg_sequin", "xmas/xg_velvet", "xmas/xm_gift_r", "xmas/xm_gift_g", "xmas/xm_gift_y", "xmas/xmd_gifts", "xmas/xmd_candy", "xmas/xmd_snowman", "xmas/xm_snowman", "xmas/xmd_snowball", "xmas/xmd_lantern", "xmas/xmd_lamp", "xmas/xmd_sleigh"]]];   // v9.23：聖誕樹和裝飾（圖在 assets/xmas/，島主自己擺、自己掛）
+Object.assign(AR,{"xmas/xt_tree":1.594,"xmas/xm_bigtree0":1.229,"xmas/xm_bigtree1":1.229,"xmas/xm_bigtree2":1.229,"xmas/xm_bigtree3":1.489,"xmas/xmd_tree":1.271,"xmas/xs_star":0.993,"xmas/xs_moon":1.12,"xmas/xs_cat":1.053,"xmas/xs_deer":0.91,"xmas/xs_flake":1.183,"xmas/xs_hat":0.98,"xmas/xo_red":1.509,"xmas/xo_gold":1.509,"xmas/xo_pink":1.515,"xmas/xo_mint":1.509,"xmas/xo_blue":1.5,"xmas/xo_snow":1.407,"xmas/xo_bell":1.44,"xmas/xo_bow":1.14,"xmas/xo_cane":1.897,"xmas/xo_gift":1.328,"xmas/xo_ginger":1.366,"xmas/xo_heart":1.264,"xmas/xo_paw":1.23,"xmas/xo_bone":1.075,"xmas/xo_fish":1.03,"xmas/xo_pine":1.565,"xmas/xg_warm":0.378,"xmas/xg_color":0.357,"xmas/xg_pearl":0.323,"xmas/xg_pom":0.333,"xmas/xg_sequin":0.34,"xmas/xg_velvet":0.352,"xmas/xm_gift_r":0.884,"xmas/xm_gift_g":0.978,"xmas/xm_gift_y":1.017,"xmas/xmd_gifts":0.971,"xmas/xmd_candy":0.963,"xmas/xmd_snowman":1.15,"xmas/xm_snowman":0.943,"xmas/xmd_snowball":0.867,"xmas/xmd_lantern":1.358,"xmas/xmd_lamp":2.59,"xmas/xmd_sleigh":0.658});
+const I5S=k=>(k.includes('/')?'assets/':A)+k;
 const FLAT=k=>/^r_/.test(k)||/^k_(05|21|22|3[4-9]|4[01])$/.test(k)||/^d11[12]$/.test(k);
-const DW=k=>k==='k_set'?380:k==='k_00'?230:k==='k_03'||k==='d115'?45:/^k_(3[4-9]|4[01])$/.test(k)?50:/^k_(1[89]|2[0-3])$/.test(k)?90:/^k_2[4-9]$/.test(k)?110:/^k_3[0-3]$/.test(k)?120:/^r_/.test(k)?150:140;
+const DW=k=>/^xmas\/(xt_|xm_bigtree)/.test(k)?230:k==='xmas/xmd_tree'?170:/^xmas\/xo_/.test(k)?34:/^xmas\/xs_/.test(k)?56:/^xmas\/xg_/.test(k)?130:/^xmas\//.test(k)?90:k==='k_set'?380:k==='k_00'?230:k==='k_03'||k==='d115'?45:/^k_(3[4-9]|4[01])$/.test(k)?50:/^k_(1[89]|2[0-3])$/.test(k)?90:/^k_2[4-9]$/.test(k)?110:/^k_3[0-3]$/.test(k)?120:/^r_/.test(k)?150:140;
 const SGN={k_24:[.25,.2,.92,.6],k_25:[.08,.2,.75,.6],k_26:[.1,.12,.9,.62],k_27:[.16,.2,.84,.64],k_28:[.15,.14,.85,.62],k_29:[.16,.17,.84,.58]};
 const tplOf=(t,i)=>t==='A'?DA:t==='C'?DC:t==='s'?DS:/^(x[1-9]|y)/.test(t)?[]:DB_;
 const A='assets/isle5/',LW=887,LH=1774,GY0=700,GY1=1420,ZMIN=.85,ZMAX=2.2,KEY='mhd_i5';
@@ -205,7 +208,7 @@ function stopCrabs(){
 }
 const tileKey=t=>t==='A'||t==='C'?t:'B';
 const tileUrl=(k,p)=>A+k+'_'+p+'.webp'+(k==='B'?'':'?v=2');
-const objectUrl=(o,p)=>A+o.img+((p==='night'||p==='sunset')&&(o.kind==='h'||o.kind==='m')?'_l':'')+'.webp?v=2';
+const objectUrl=(o,p)=>I5S(o.img)+((p==='night'||p==='sunset')&&(o.kind==='h'||o.kind==='m')?'_l':'')+'.webp?v=2';
 let pendingSky=null;
 async function changeSky(p){
   if(pendingSky?.p===p)return;
@@ -358,15 +361,16 @@ function palOpen(html,pick){const P=V.querySelector('.i5pal');P.innerHTML=html;P
 function palClose(){const P=V.querySelector('.i5pal');P.classList.remove('on');V.classList.remove('pal');selShow()}
 function addPal(){const LD=PT===PAL.length,XL=SV._x||{};palOpen(`<div class="tb" style="overflow-x:auto">${PAL.map(([n],i)=>`<button data-t="${i}"${i===PT?' class="on"':''}>${n}</button>`).join('')}<button data-t="${PAL.length}"${LD?' class="on"':''}>土地・空房子</button><button class="cl">好了</button></div><div class="hint">${LD?'空地加在最旁邊；空房子點一下放在畫面中間（預設有門牌）':'點一下就放在畫面中間，可以一直放（同一個可以放很多個）；上面的島照樣可以滑、拖'}</div><div class="gr">${LD?
     [['L+','＋左邊加一塊空地'],['R+','＋右邊加一塊空地'],XL.l?['L-','拿掉左邊加的空地']:0,XL.r?['R-','拿掉右邊加的空地']:0,SV.kite&&SV.kite.off?['kt','風箏放回來']:0].filter(Boolean).map(([k,t])=>`<div class="nm w2" data-k="${k}">${t}</div>`).join('')+NP.concat(MP).map(k=>`<div data-k="${k}"><img src="${A+k}.webp?v=2" loading="lazy"></div>`).join('')
-    :PAL[PT][1].map(k=>`<div data-k="${k}"><img src="${A+k}.webp" loading="lazy"></div>`).join('')}</div>`,k=>{
+    :PAL[PT][1].map(k=>`<div data-k="${k}"><img src="${I5S(k)}.webp" loading="lazy"></div>`).join('')}</div>`,k=>{
     if(LD&&/^[LR][+-]$/.test(k)){const X=SV._x=SV._x||{},s=k[0]==='L'?'l':'r',n=X[s]||0;
       if(k[1]==='+'){X[s]=n+1;keep();build();draw();addPal();const id=s==='l'?'x'+(n+1):'y'+n,w=V.querySelector('.i5w');w.scrollLeft=tx(id)*sc()+LW*sc()/2-VW()/2;return toast('加好了一塊空地')}
       const id=s==='l'?'x'+n:'y'+(n-1);if(IT.some(o=>o.t===id&&!/^s[gn]/.test(o.kind)))return toast('那塊空地上還有東西，先搬走再拿掉');X[s]=n-1;keep();rebuild();return addPal()}
     if(k==='kt'){delete SV.kite.off;keep();rebuild();return addPal()}
     const wd=V.querySelector('.i5d'),r=wd.getBoundingClientRect(),vr=V.getBoundingClientRect(),s=sc();
     let X=(vr.left+VW()/2-r.left)/s,Y=(vr.top+VH()*.4-r.top)/s;X=Math.max(20,Math.min(T.length*LW-20,X+(Math.random()*60-30)));Y=Math.max(760,Math.min(1400,Y+(Math.random()*40-20)));
+    if(/^xmas\/x[osg]_/.test(k)){const TR=IT.filter(o=>/^xmas\/(xt_|xm_bigtree|xmd_tree)/.test(o.img));if(TR.length){const o=TR.reduce((a,b)=>Math.abs(tx(b.t)+b.x-X)<Math.abs(tx(a.t)+a.x-X)?b:a),W=o.w||DW(o.img),H=W*AR[o.img];X=tx(o.t)+o.x+(Math.random()-.5)*W*.5;Y=Math.round(o.y-H*(.3+Math.random()*.45))}}   // v9.23：掛飾自動放到最近的聖誕樹上
     const i=Math.max(0,Math.min(T.length-1,Math.floor(X/LW))),id='u_'+Date.now().toString(36)+Math.floor(Math.random()*99);
-    const eh=LD;if(eh)Y=Math.max(GY0+60,Math.min(GY1,Y+100));SV[eh?'e'+id:id]={add:1,img:k,t:T[i],x:Math.round(X-i*LW),y:Math.round(Y)};if(eh)SV['e'+id].eh=1;keep();SEL=eh?'e'+id:id;const w=V.querySelector('.i5w'),sl=w.scrollLeft,st=w.scrollTop;build();draw();w.scrollLeft=sl;w.scrollTop=st})}
+    const eh=LD;if(eh)Y=Math.max(GY0+60,Math.min(GY1,Y+100));SV[eh?'e'+id:id]={add:1,img:k,t:T[i],x:Math.round(X-i*LW),y:Math.round(Y)};if(/^xmas\/x[osg]_/.test(k))SV[id].zb=300;if(eh)SV['e'+id].eh=1;keep();SEL=eh?'e'+id:id;const w=V.querySelector('.i5w'),sl=w.scrollLeft,st=w.scrollTop;build();draw();w.scrollLeft=sl;w.scrollTop=st})}
 let releaseGesture;
 function bind(){const w=V.querySelector('.i5w');let drag=null,pts=new Map(),pin=null,down=null,pan=null;
   let resetPin;

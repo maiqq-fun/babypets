@@ -2039,3 +2039,13 @@ body:has(#admv.on) .modal{z-index:100000}body:has(#admv.on) .cfm{z-index:100001}
 .mtop .mt button{border:0;padding:6px 10px;font-size:13px;border-radius:var(--r-s,10px);font-weight:700;background:var(--c-apricot);color:#fff;box-shadow:0 2px 0 #C97A5A;margin-top:auto}
 .mtop .mt.coin button{background:var(--c-honey);color:var(--c-ink);box-shadow:0 2px 0 #D9A93A}
 .mtop .mt button:disabled{opacity:.45}
+
+/* v9.23 島主後台：盲盒公仔型錄 */
+.bbcat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 12px}
+.bbcat .bbc{background:var(--c-card,#fff);box-shadow:var(--sh-1);border-radius:12px;padding:6px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;border:0;min-width:0}
+.bbcat .bbc img{width:100%;aspect-ratio:1;object-fit:contain}
+.bbcat .bbc span{font-size:12px;line-height:1.25;color:var(--c-ink,#5a4030);word-break:break-all}
+.bbcat .bbc em{font-style:normal;font-size:10px;color:var(--soft)}
+.bbcat .bbc.h{box-shadow:inset 0 0 0 2px #f5c542,var(--sh-1)}
+.bbcat .bbc.h em{color:#c99a10;font-weight:700}
+.bbcat .bbc.x{opacity:.55}
