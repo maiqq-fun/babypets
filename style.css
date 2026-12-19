@@ -254,7 +254,7 @@ b.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff
 .leftcol{position:absolute;left:12px;top:12px;z-index:2900;display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:62%;pointer-events:none}.leftcol>*{pointer-events:auto}
 .leftcol .visits>div{height:1.5em;line-height:1.5em;white-space:nowrap}.leftcol .visits img{height:1.2em!important;width:auto!important;max-height:1.2em;vertical-align:-.25em!important}
 .leftcol,.petheads{pointer-events:none}.leftcol .visits,.leftcol button,.petheads button{pointer-events:auto}.leftcol .visits{position:relative!important}.leftcol .petheads{position:static!important}.leftcol .visits,.leftcol .petheads{top:auto!important;left:auto!important;max-width:100%}
-.phtog{border:0;border-radius:12px;padding:3px 10px;background:rgba(255,250,238,.92);box-shadow:0 1px 0 rgba(0,0,0,.1);display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--ink)}.phtog img{width:16px;height:16px;transform:rotate(180deg);transition:transform .2s}.petheads.fold .phtog img{transform:none}
+.phtog.fold img{transform:none}
 .ph1{position:relative;border-radius:50%;padding:0;border:2.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.25);background:#fff1dc;overflow:visible}
 .ph1 img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .ph1 i{position:absolute;bottom:-4px;font-style:normal}
@@ -1405,10 +1405,9 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
 @keyframes bfup{0%{transform:translateY(0) scale(.6);opacity:0}20%{opacity:1}100%{transform:translateY(-90%) scale(1);opacity:0}}
 @keyframes bfspl{0%{transform:scale(.5);opacity:0}30%{opacity:1}100%{transform:translateY(-30%) scale(1.1);opacity:0}}
 @keyframes bfout{to{opacity:0;transform:scale(1.1)}}
-#dirtpop{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:10px;background:#fffaf0;border:3px solid #e8b97a;border-radius:20px;padding:8px 14px 8px 8px;box-shadow:0 6px 18px rgba(80,50,20,.3);width:min(330px,88vw);animation:dpin .35s ease-out}
-#dirtpop img{width:72px;height:auto;flex:none}
-#dirtpop b{display:block;color:#6b3f1d;font-size:16px}#dirtpop small{color:#9a7350;font-size:12px}
-#dirtpop .dpgo{display:block;font-style:normal;color:#c27a3a;font-size:12px;font-weight:700;margin-top:2px}
+#dirtpop{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:8px;background:#fffaf0;border:2px solid #e8b97a;border-radius:16px;padding:6px 12px 6px 6px;box-shadow:0 4px 12px rgba(80,50,20,.25);width:min(270px,80vw);animation:dpin .35s ease-out}
+#dirtpop img{width:50px;height:auto;flex:none}
+#dirtpop b{display:block;color:#6b3f1d;font-size:14px}#dirtpop small{color:#9a7350;font-size:11px}
 #dirtpop{cursor:pointer}
 #dirtpop.out{animation:dpout .3s ease-in forwards}
 @keyframes dpin{from{transform:translate(-50%,-30px);opacity:0}}
@@ -1720,7 +1719,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 #sheet .si.pick.on{background:var(--t-apricot,#fff0e8);box-shadow:0 0 0 3px var(--c-apricot,#f4a582),var(--sh-1);transform:translateY(-2px)}
 #sheet .si.pick.on::after{content:'✓';position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:var(--c-apricot,#f4a582);color:#fff;font:700 14px/22px sans-serif;text-align:center}
 #sheet .npcpl{display:flex;flex-direction:column;gap:8px;margin:10px 0}#sheet .npcpr{display:flex;align-items:center;gap:6px}#sheet .npcpr img{width:44px;height:44px;border-radius:12px;background:var(--t-honey,#fff3d6);flex:none}#sheet .npcpr select{flex:1.3;min-width:0}#sheet .npcpr input{flex:1;min-width:0}#sheet .npcpr .act{flex:none;padding:6px 10px}#sheet .npcpr select,#sheet .npcpr input{height:44px;box-sizing:border-box;border:1.5px solid var(--c-line,#e6dcc6);border-radius:14px;background:#fffdf8;font-size:15px;padding:0 10px;margin:0}
-.irows .bar{align-self:flex-start}
+.irows .bar{align-self:center}   /* v9.30 島主：時間條置中、短一點、半透明 */
+.irows .bar{gap:2px;background:linear-gradient(rgba(255,250,241,.62),rgba(248,236,214,.62))!important}.irows .bar button{padding:4px 7px!important;font-size:12px!important;letter-spacing:.02em}
 .irows{pointer-events:none!important}.irows>*{pointer-events:auto}   /* v6.43：天色列是整排透明的框，會擋住船和字牌；空白處讓點擊穿過去 */
 /* v6.50：排行榜分類按鈕改成立體圓鈕（每顆一個顏色，下面一層深色；按下去往下沉） */
 .sheet .rtabs button{background:linear-gradient(var(--t),var(--m))!important;border:0!important;border-radius:999px!important;box-shadow:0 4px 0 var(--e),0 6px 10px rgba(80,55,20,.18)!important;color:#6b4a35!important;font-weight:700!important;padding:9px 14px!important;transform:none!important;transition:transform .08s,box-shadow .08s}
@@ -2009,12 +2009,11 @@ body:has(#admv.on) .modal{z-index:100000}body:has(#admv.on) .cfm{z-index:100001}
 :is(.famtools,.ctools,#mhv .rmenu) .act:not(.ftog){font-size:12px!important;padding:3px 9px 4px 5px!important;min-height:0!important;line-height:1.25!important}
 :is(.famtools,.ctools,#mhv .rmenu) .act:not(.ftog)>:is(.ii.ic,.mic,img):first-child{width:19px!important;height:19px!important}
 :is(.famtools,.ctools,#mhv .rmenu) .act small{font-size:10px!important}
-:is(.famtools,.ctools,#mhv .rmenu) .ftog{padding:2px 8px!important;font-size:11px!important}
-:is(.famtools,.ctools,#mhv .rmenu) .ftog img{width:13px!important;height:13px!important}
-.ph1{width:26px!important;height:26px!important;border-width:2px!important}
+:is(.famtools,.ctools,#mhv .rmenu,#mhv .lcol,.leftcol) .ftog{padding:2px 8px!important;font-size:11px!important}
+:is(.famtools,.ctools,#mhv .rmenu,#mhv .lcol,.leftcol) .ftog img{width:13px!important;height:13px!important}
+.ph1{width:23px!important;height:23px!important;border-width:2px!important}
 .ph1 i{font-size:10px;right:-5px}
 .visits{font-size:11px!important;padding:2px 18px 2px 8px!important}
-.phtog{transform:scale(.85);transform-origin:left top}
 /* v8.54 家裡／豪宅／店裡上排（小島鈕、名字、相機）縮小（島主 12/17） */
 #homewrap .top.hbar,.centerv .chead,#mhv .mtop{height:50px!important;min-height:50px!important}
 #homewrap .top.hbar>.pill:not(.housename),.centerv .chead>.pill,#mhv .mtop>.pill{height:32px!important;padding:3px 10px!important;font-size:13px!important}

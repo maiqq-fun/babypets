@@ -87,7 +87,7 @@ function atHome(hid){return !!(home&&home.id===hid&&!$('#home').classList.contai
 function goHomeNow(hid){closeModal();facEnd();document.querySelectorAll('.centerv').forEach(x=>x.remove());ALTV=null;if(typeof xtTipOff==='function')xtTipOff();if($('#dancev'))danceClose();if(!house(hid))return;if(atHome(hid))return;openHome(hid)}
 function dirtPop(){if(DPON||!DPQ.length||$('#dancev')||document.querySelector('.arcov,.tmov'))return;const q=DPQ.shift(),hid=q.hid||(q.p&&q.p.houseId);if(q.poop&&atHome(hid))return dirtPop();DPON=1;const el=document.createElement('div');el.id='dirtpop';el.className='noic';
   const img=q.img||`${BA}ev_${q.d.K.ev}.webp`,t=q.t||`${esc(q.p.name)} ${q.d.txt}`,sub=q.sub||'身上臭臭的，快帶去浴缸洗香香';
-  el.innerHTML=`<img src="${img}" alt=""><div><b>${t}</b><small>${sub}</small>${hid&&!atHome(hid)?'<i class="dpgo">點我回家 ›</i>':''}</div>`;
+  el.innerHTML=`<img src="${img}" alt=""><div><b>${t}</b><small>${sub}</small></div>`;
   const off=()=>{if(!el.isConnected)return;el.classList.add('out');setTimeout(()=>{el.remove();DPON=0;dirtPop()},300)};
   el.onclick=()=>{off();if(hid&&!atHome(hid))goHomeNow(hid)};document.body.appendChild(el);sfx('tap');setTimeout(off,hid&&!atHome(hid)?8000:5500)}
 function poopCheck(){if(!DB.me||!DB.me.houseId)return;const h=house(DB.me.houseId);if(!h)return;const L=(h.poops||[]).map(x=>String(x.id));let A=null;try{A=JSON.parse(localStorage.getItem('mhd_poopseen')||'null')}catch(e){}
@@ -145,7 +145,9 @@ function openHome(hid,keep){
 // v1.91：毛孩頭像列排在右上按鈕（毛孩、家、民宿、農田、徵才…）下面，不會被擋住
 // v2.77：毛孩頭像在左邊，排在家人列下面
 // v2.94：家人列和毛孩頭像放進同一個直欄（.leftcol），頭像自然排在家人列下面，不用量位置，進房間不會上下跳
-function placeHeads(){const v=$('#visits'),p=$('#petheads');if(!v||!p||v.parentElement.classList.contains('leftcol'))return;const c=document.createElement('div');c.className='leftcol';v.parentElement.insertBefore(c,v);c.appendChild(v);c.appendChild(p)}
+// v9.30「毛孩」收合鈕搬到左上最上面（跟右邊「展開」同一排、同一款）
+function placeHeads(){const v=$('#visits'),p=$('#petheads');if(!v||!p)return;let c=v.parentElement;if(!c.classList.contains('leftcol')){c=document.createElement('div');c.className='leftcol';v.parentElement.insertBefore(c,v);c.appendChild(v);c.appendChild(p)}
+  const t=p.querySelector('.phtog');if(!t){if(!p.children.length)c.querySelectorAll(':scope>.phtog').forEach(x=>x.remove());return}c.querySelectorAll(':scope>.phtog').forEach(x=>x.remove());c.prepend(t)}
 // v2.79：毛孩頭像開／關會記住（跟音效一樣：存在手機，也存進帳號 DB.game.ph），換家、重開都照上次的
 const PH={get fold(){try{const v=localStorage.getItem('mhd_ph');if(v!=null)return v==='1'}catch(e){}return !!(DB&&DB.game&&DB.game.ph)},set fold(on){try{localStorage.setItem('mhd_ph',on?'1':'0')}catch(e){}if(DB&&DB.game){DB.game.ph=on?1:0;save()}}};
 // v6.10：家人＋今天來過（一般家左上角、豪宅左上角共用）
@@ -158,7 +160,7 @@ function renderFoot2(){
   $('#visits').onclick=()=>peopleSheet(h.id);
   const own=petsOf(h.id),gs=guestsOf(h.id).map(g=>pet(g.petId)).filter(p=>p.houseId!==h.id&&!jobNow(p.id)).concat(workersAt(h.id).map(w=>pet(w.petId)).filter(p=>p&&p.houseId!==h.id));
   const heads=own.concat(gs).map(p=>{const o=outAt(p.id),away=o&&o.id!==h.id,sl=!away&&sleepState(p);return `<button class="ph1${away?' away':''}" data-pid="${p.id}" title="${esc(p.name)}"><img src="${petHead(p)}" alt="">${away?(jobNow(p.id)?'<i>💼</i>':'<i>🐾</i>'):sl?'<i>💤</i>':p.houseId!==h.id?'<i>🏠</i>':''}</button>`}).join('');
-  $('#petheads').innerHTML=heads?`<button class="phtog noic" aria-label="收起毛孩頭像"><img src="assets/icon/tri_d.webp?v=622" alt=""><span>${PH.fold?'毛孩':''}</span></button>`+heads:'';$('#petheads').classList.toggle('fold',PH.fold);{const t=$('#petheads .phtog');if(t)t.onclick=e=>{e.stopPropagation();PH.fold=!PH.fold;$('#petheads').classList.toggle('fold',PH.fold);t.querySelector('span').textContent=PH.fold?'毛孩':''}}placeHeads();setTimeout(placeHeads,400);$('#petheads').querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>{const pid=b.dataset.pid,pp=pet(pid),o=outAt(pid),jw=jobNow(pid);if(jw&&o&&o.id!==h.id)return toast(`${pp.name} 在${JOB_PLACE[jw.place]}打工中 💼 ${JOB_SLOTS[jw.slot][1]}:00 下班`);if(o&&o.id!==h.id){if(pp.houseId===h.id&&isFamily(h.id))return recallSheet(pp,o);toast(`${pp.name} 出門去 ${o.name} 玩了 🐾`)}idCard(pid)});
+  $('#petheads').innerHTML=heads?`<button class="act ftog phtog noic${PH.fold?' fold':''}" aria-label="收起毛孩頭像"><img src="assets/icon/tri_d.webp?v=622" alt=""><span>${PH.fold?'毛孩':''}</span></button>`+heads:'';$('#petheads').classList.toggle('fold',PH.fold);{const t=$('#petheads .phtog');if(t)t.onclick=e=>{e.stopPropagation();PH.fold=!PH.fold;$('#petheads').classList.toggle('fold',PH.fold);t.classList.toggle('fold',PH.fold);t.querySelector('span').textContent=PH.fold?'毛孩':''}}placeHeads();setTimeout(placeHeads,400);$('#petheads').querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>{const pid=b.dataset.pid,pp=pet(pid),o=outAt(pid),jw=jobNow(pid);if(jw&&o&&o.id!==h.id)return toast(`${pp.name} 在${JOB_PLACE[jw.place]}打工中 💼 ${JOB_SLOTS[jw.slot][1]}:00 下班`);if(o&&o.id!==h.id){if(pp.houseId===h.id&&isFamily(h.id))return recallSheet(pp,o);toast(`${pp.name} 出門去 ${o.name} 玩了 🐾`)}idCard(pid)});
   $('#visits').style.display=M.length||L.length?'':'none';
   $('#nightdim').classList.toggle('on',isNight());
 }
