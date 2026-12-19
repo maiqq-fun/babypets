@@ -355,7 +355,7 @@ function hPoseKey(r,now){if(r.state!==r._ps){r._ps=r.state;r.i0=now;r.rk=null;r.
   if(r.anim&&HPOSE[r.anim.type])return HPOSE[r.anim.type];if(r.state==='walk')return Math.floor(now/(r.fast?130:220))%2?'stand':'walk';if(r.ask)return 'sit';
   if(r.state==='idle'&&now-r.i0>2200){if(!r.rk){const x=r._pu&&r._pu.x,q=Math.random();r.rk=!x?(q<.5?'sit':'lie'):q<.3?'sit':q<.55?'lie':q<.72?'belly':q<.84?'groom':q<.92?'happy':'stand'}return r.rk}return 'stand'}
 function tick(now){
-  if(!home)return;if(home.fac&&!home.fl.isConnected)return facEnd();if(!fgDue(now,'h')){raf=requestAnimationFrame(tick);return}const dt=Math.min(0.08,(now-last)/1000);last=now;if(++RWN%3===0)resWalkTick();   // v8.50：跟著省電節拍（每秒 20 格）
+  if(!home)return;if(home.fac&&!home.fl.isConnected)return facEnd();if(!fgDue(now,'h')){raf=IDLE?idleRaf(tick,()=>raf,v=>raf=v):requestAnimationFrame(tick);return}const dt=Math.min(0.08,(now-last)/1000);last=now;if(++RWN%3===0)resWalkTick();   // v8.50：跟著省電節拍（每秒 20 格）
   if(!(home.fac&&FDE))home.pets.forEach(r=>{if(!r.el)return;const p=pet(r.id);if(!p)return;
     if(r.sleep){placePet(r);return}
     if(r.hdrag){placePet(r);return}

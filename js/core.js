@@ -3,7 +3,14 @@
 // v8.50 省電節拍（島主 12/17 手機很燙，治本）：手機只要畫面上有東西在動就每秒重畫整個畫面 60 次。
 // 一直重複的小動畫（呼吸、Zz、雪、燈串…）、走路的移動、家裡和豪宅的程式動畫，全部對齊同一個節拍＝每秒 20 格，
 // 同一格一起變，手機每秒最多重畫 20 次。fgSnap 每 0.3 秒把新出現的動畫改成一格一格（steps）並對齊節拍。
-const FG=50,FGT={};let RWN=0;
+let FG=50;const FGT={};let RWN=0;
+// v9.29 閒置省電（島主 12/19：先處理發燙）：1 分鐘沒碰畫面 → 程式動畫每秒 20 格改 10 格、小島裝飾（雪、鳥、風箏、波光、螃蟹）先停（body.idle）；一碰就恢復
+let IDLE=false,IDLET=Date.now();
+function idleWake(){IDLET=Date.now();if(IDLE){IDLE=false;FG=50;document.body.classList.remove('idle')}}
+['pointerdown','keydown','wheel','touchstart'].forEach(k=>addEventListener(k,idleWake,{passive:true,capture:true}));
+// 閒置時，還沒到下一格就先睡到那時候再排畫面（不要每秒醒來 60 次什麼都不做）；get／set＝存 raf 編號的變數，被換掉（離開、重開）就不接下去
+let IDLN=0;function idleRaf(cb,get,set){const t=-(++IDLN);setTimeout(()=>{if(get()===t)set(requestAnimationFrame(cb))},Math.max(0,FG-12));return t}
+setInterval(()=>{if(!IDLE&&Date.now()-IDLET>60000){IDLE=true;FG=100;document.body.classList.add('idle')}},5000);
 function fgDue(now,k){const g=Math.floor(now/FG);if(FGT[k+'g']===g)return false;FGT[k+'g']=g;FGT[k]=now;return true}
 function fgSnap(){if(document.hidden||!document.getAnimations)return;for(const a of document.getAnimations()){if(a._fg)continue;try{const e=a.effect,t=e&&e.getTiming&&e.getTiming();if(!t){a._fg=1;continue}const d=+t.duration||0,tr=typeof CSSTransition!=='undefined'&&a instanceof CSSTransition;
   if(!((t.iterations===Infinity&&d>=200)||(tr&&d>=700))||(t.easing&&t.easing!=='linear')){a._fg=1;continue}if(a.startTime==null){if(!a._fr){a._fr=1;a.ready.then(fgSnap,()=>{})}continue}a._fg=1;

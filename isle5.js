@@ -271,7 +271,7 @@ function crab(d,x0,x,j){const el=document.createElement('div');el.className='crb
   const walk=()=>{el.innerHTML=fxSp('crabw',.55)},pose=n=>{el.innerHTML=FXI('crab_0'+n,n===7?73:64)};
   at(cx,0);pose(0);
   const step=()=>{if(!el.isConnected){crabTimers.delete(el);return}let ms;
-    if(Math.random()<.55){const nx=160+Math.random()*400,dx=nx-cx;ms=Math.round(Math.abs(dx)/22*1000)+300;walk();at(nx,ms);cx=nx}
+    if(IDLE){pose(0);ms=3000}else if(Math.random()<.55){const nx=160+Math.random()*400,dx=nx-cx;ms=Math.round(Math.abs(dx)/22*1000)+300;walk();at(nx,ms);cx=nx}
     else{pose([0,4,5,6,7][Math.floor(Math.random()*5)]);ms=2200+Math.random()*2500}
     crabTimers.set(el,setTimeout(step,ms))};
   crabTimers.set(el,setTimeout(step,800+j*1700))}
