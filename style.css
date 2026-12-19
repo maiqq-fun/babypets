@@ -154,10 +154,9 @@ details summary{font-size:13px;color:var(--accent-d);cursor:pointer}
 .tent .flag{position:absolute;left:-4%;top:28%;width:28%;aspect-ratio:1;border-radius:50%;overflow:hidden;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .tent .flag img{width:100%;height:100%;object-fit:cover}
 .tent .nm{position:absolute;left:50%;bottom:-1.7em;transform:translateX(-50%);font-size:clamp(10px,2.6cqw,13px);background:rgba(255,250,238,.9);border-radius:999px;padding:0 8px;white-space:nowrap}
-.petmenu{flex-direction:column;align-items:stretch;min-width:150px}
-.pm-h{display:flex;align-items:center;gap:6px;font-size:14px;padding:0 2px}
+.petmenu{flex-direction:column;align-items:center;background:none;box-shadow:none;padding:0;gap:6px}
+.pm-h{display:flex;align-items:center;gap:6px;font-size:14px;padding:5px 12px;background:#fff;border-radius:999px;box-shadow:0 3px 0 rgba(0,0,0,.15);white-space:nowrap}
 .pm-h .tr{font-size:11px;background:#fff0e0;color:#b4532a;border-radius:8px;padding:1px 6px}
-.pm-s{display:flex;align-items:center;gap:6px;font-size:12px;padding:0 2px}
 .sbar{flex:1;height:7px;border-radius:4px;background:#f1e6d8;overflow:hidden}.sbar i{display:block;height:100%;border-radius:4px}
 .pm-b{display:flex;gap:6px}
 .nb{display:block;width:100%;text-align:left;border:0;border-radius:6px;padding:12px;margin-bottom:8px;font-size:15px;line-height:1.5;box-shadow:0 2px 3px rgba(0,0,0,.12);color:#5a4030}
@@ -239,7 +238,7 @@ b.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff
 @keyframes sweep{0%{left:-10%;transform:rotate(-20deg)}50%{transform:rotate(20deg)}100%{left:100%;transform:rotate(-20deg)}}
 .giftopen{margin:6px auto 4px;animation:pop2 .6s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pop2{from{transform:scale(.3)}to{transform:none}}
-.pm-b button{padding:7px 8px}
+.pm-b button{width:44px;height:44px;padding:0;border-radius:50%;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;font-size:20px}.pm-b button .ii.ic,.pm-b button img{width:26px!important;height:26px!important}.pm-b .pmbath{background:#e1f3ef}
 .coinv{color:#b07800;font-weight:normal}
 
 .lvbox{background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px 14px;margin-bottom:12px}
@@ -1413,7 +1412,7 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
 #dirtpop.out{animation:dpout .3s ease-in forwards}
 @keyframes dpin{from{transform:translate(-50%,-30px);opacity:0}}
 @keyframes dpout{to{transform:translate(-50%,-30px);opacity:0}}
-.pm-s.dsm{color:#9a6a2a;font-size:12px}
+
 /* v5.00：點玩具會動 */
 .tpp{position:absolute;pointer-events:none;display:block;font-style:normal;z-index:9}.tpp img{width:100%;height:100%;display:block}
 .tpnote{animation:tpfly 1.6s ease-out forwards}

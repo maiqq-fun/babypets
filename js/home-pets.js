@@ -156,15 +156,15 @@ function doPat(r,p){if(!needMe()||r.sleep)return;
   const now=Date.now(),t=PATT[p.id]||(PATT[p.id]={s:0,m:0});earn('pat');
   if(now-t.m>4000){t.m=now;toast(`${p.name} 被摸得好開心`)}
   if(now-t.s>30000){t.s=now;p.pats=(Array.isArray(p.pats)?p.pats:[]).filter(x=>now-x<3*HOUR).concat(now).slice(-6);plAdd(p,1);call('pat',{playerId:DB.me.id,petId:p.id},true).catch(()=>{})}}
+// v9.29 毛孩卡（島主選 A）：頭上一行名字・個性・好感度愛心，下面一排圓鈕（洗澡只在臭臭時出現）
+function pmHTML(p,dirty,closet){return `<div class="pm-h"><b>${esc(p.name)}</b>${p.trait?`<span class="tr">${esc(p.trait)}</span>`:''}${DB.me?plHearts(p.id):''}</div><div class="pm-b">${dirty?'<button data-a="bath" class="pmbath" aria-label="洗澡">🛁</button>':''}<button data-a="treat" aria-label="零食">🍤</button>${closet?'<button data-a="closet" aria-label="衣櫃">👗</button>':''}<button data-a="id" aria-label="身分證">🪪</button></div>`}
 // v9.28 毛孩卡不要超出畫面左右（卡片變一行比較寬）
 function pmFit(m){const r=m.getBoundingClientRect(),k=r.width/(m.offsetWidth||r.width)||1,dx=r.left<8?8-r.left:r.right>innerWidth-8?innerWidth-8-r.right:0;if(dx)m.style.marginLeft=dx/k+'px'}
 function petMenu(r,p){
   document.querySelectorAll('.petmenu').forEach(m=>m.remove());
   const h=house(home.id),md=mood(p,h);
   const m=document.createElement('div');m.className='petmenu';Object.assign(m.style,hp(clamp(r.x,150,700),r.y-215*(r.ar||1)*petScale(r.y)-10));
-  m.innerHTML=`<div class="pm-h"><b>${esc(p.name)}</b>${p.trait?`<span class="tr">${esc(p.trait)}</span>`:''}</div>
-    ${`<div class="pm-s">${plLine(p)}</div>${dirtOf(p)?'<div class="pm-s dsm">身上臭臭的，該洗澡了</div>':''}`}
-    <div class="pm-b">${dirtOf(p)?'<button data-a="bath">🛁 洗澡</button>':''}<button data-a="treat">🍤 零食</button>${!r.guest&&isFamily(p.houseId)?'<button data-a="closet">👗</button>':''}<button data-a="id">🪪</button></div>`;
+  m.innerHTML=pmHTML(p,dirtOf(p),!r.guest&&isFamily(p.houseId));
   m.onclick=e=>{const b=e.target.closest('button');if(!b)return;m.remove();
     if(b.dataset.a==='id')return idCard(p.id);
     if(b.dataset.a==='closet')return closetSheet(p.id);
