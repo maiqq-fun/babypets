@@ -221,7 +221,6 @@ const LOCAL={
   savePlayer({player}){DB.players=DB.players||[];const o=DB.players.find(x=>x.id===player.id);if(o)o.nick=player.nick;else DB.players.push({id:player.id,nick:player.nick,houseId:DB.me&&DB.me.houseId||''});return true},
   buildHouse({house:b,pw}){
     if(DB.houses.some(h=>h.slot===b.slot))throw new Error('這塊地剛剛被別人蓋走了，換一塊吧');
-    if(DB.houses.some(h=>h.style===b.style))throw new Error('這款房子剛剛被選走了');
     if(DB.houses.some(h=>h.name===b.name))throw new Error('島上已經有同名的家了');
     const h={id:uid(),slot:b.slot,style:b.style,name:b.name,motto:b.motto,room:b.room,pw,owned:[],poops:[],poopAt:Date.now(),createdAt:Date.now()};
     DB.houses.push(h);const me=(DB.players||[]).find(x=>x.id===DB.me.id);if(me)me.houseId=h.id;feedPush(`${DB.me.nick} 在島上蓋了「${h.name}」🏡`);return {houseId:h.id}},
@@ -264,11 +263,8 @@ const LOCAL={
   recoverPlayer(){throw new Error('試做版不能用轉移碼')},claimMail(){return true},
   adminLogin(){return {players:(DB.players||[]).map(p=>({id:p.id,nick:p.nick,code:'MH-DEMO00',house:(house(p.houseId)||{}).name||'',houseId:p.houseId||'',lv:1,coins:0,tickets:0})),houses:DB.houses.filter(h=>!isSpecialH(h)).map(h=>({id:h.id,name:h.name})),drops:(DB.drops||[]).length,notice:DB.notice,dbl:DB.dbl}},
   adminNotice({text,days}){const at=Date.now();DB.notice=text?{t:text,at,until:+days?at+days*864e5:0}:null;return true},
-  applyExpand({houseId,kind,note,lv,style}){const h=house(houseId),rn=kind==='renew';if((DB.applies||[]).some(a=>a.houseId===houseId&&a.st==='wait'&&(rn||a.kind===kind)))throw new Error('你家已經有一張申請在等島主看了');
-    if(rn&&DB.houses.some(x=>x.id!==h.id&&+x.style===+style))throw new Error('這款房子島上已經有人用了，換一款吧');
-    const a={id:uid(),kind,houseId,house:h.name,playerId:DB.me.id,nick:DB.me.nick,note:note||'',cost:expCostOf(kind),at:Date.now(),st:rn?'wait':'ok',reply:''};if(!rn)expBuilt(h,kind);if(rn){a.style=+style;a.from=+h.style;h.renewAt=Date.now()}return a},
-  adminApplyDecide({id,ok,reply}){const a=(DB.applies||[]).find(x=>x.id===id);if(!a||a.st!=='wait')throw new Error('這張申請已經處理過了');const h=house(a.houseId);a.st=ok?'ok':'no';a.reply=reply||'';
-    if(ok){if(a.kind==='renew')h.style=+a.style;else if(a.kind==='floor2')Object.assign(h,{floor2:1,room2:h.room2||'basic1',toys2:h.toys2||[],inn:{at:Date.now()}});else h.farm={n:4,p:[]}}else{grant(0,a.cost);if(a.kind==='renew')h.renewAt=''}return a},
+  applyExpand({houseId,kind,note}){const h=house(houseId);if((DB.applies||[]).some(a=>a.houseId===houseId&&a.st==='wait'&&a.kind===kind))throw new Error('你家已經有一張申請在等島主看了');
+    const a={id:uid(),kind,houseId,house:h.name,playerId:DB.me.id,nick:DB.me.nick,note:note||'',cost:expCostOf(kind),at:Date.now(),st:'ok',reply:''};expBuilt(h,kind);return a},
   innCollect({houseId}){const h=house(houseId),c=rentNow(h);if(c>0)h.inn={at:Date.now()};return {coins:c,comfort:comfortOf(h)}},
   farmPlant({houseId,i,c}){const f=farmOf(house(houseId));if(i>=f.n)throw new Error('這格還沒開放');if(f.p[i])throw new Error('這格已經種東西了');return f.p[i]={c,at:Date.now(),w:[]}},
   farmWater({houseId,i}){const c=farmOf(house(houseId)).p[i];if(!c)throw new Error('這格還沒種東西');c.w=(c.w||[]).concat({t:Date.now()});return c},

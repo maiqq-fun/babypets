@@ -17,7 +17,7 @@ function wkTW(t){const d=new Date((t||Date.now())+8*HOUR),dow=(d.getUTCDay()+6)%
 function qD(){const g=DB.game,d=todayTW();if(!g.qd||typeof g.qd!=='object'||g.qd.d!==d){const tot=8+Math.floor(Math.random()*8),nb=Math.round(tot*(.4+Math.random()*.2));g.qd={d,tot,nb,mb:0,mh:0,done:0,L:[]};save()}
   const q=g.qd,ok=i=>{const g=GUESTS[i];return g&&g.r&&!g.off},old=x=>!ok(x.g)||((x.t==='find'||x.t==='fight')&&!ok(x.tg))||(x.t==='run'&&(x.to||[]).some(o=>!ok(o.i)));q.L=(q.L||[]).filter(x=>!(x.until&&+x.until<Date.now())&&!old(x));return q}   // v4.77：舊旅客的委託拿掉（舊旅客藏起來了）
 // 地點：別人家的一樓、有民宿的家的民宿、公園（自己家不會）
-function qPlaces(){const me=myHouse(),L=[];DB.houses.filter(h=>!isSpecialH(h)&&!isOutH(h)&&(!me||h.id!==me.id)).forEach(h=>{L.push({hid:h.id,fl:1});if(hasF2(h))L.push({hid:h.id,fl:2})});const pk=DB.houses.find(isParkH);if(pk)L.push({hid:pk.id,fl:1});return L}
+function qPlaces(){const me=myHouse(),L=[];DB.houses.filter(h=>!isSpecialH(h)&&(!me||h.id!==me.id)).forEach(h=>{L.push({hid:h.id,fl:1});if(hasF2(h))L.push({hid:h.id,fl:2})});const pk=DB.houses.find(isParkH);if(pk)L.push({hid:pk.id,fl:1});return L}
 function qLoc(){const P=qPlaces();if(!P.length)return null;const p=qPick(P);return Object.assign({},p,{x:.15+Math.random()*.7,y:.2+Math.random()*.65})}
 function qBuyable(kind,max){if(kind==='toy'&&max)max*=4;return Object.entries(ITEMS).filter(([id,x])=>x.kind===kind&&!x.limited&&!x.off&&!x.bday&&x.price>0&&(!max||x.price<=max))}
 function qWant(){const r=Math.random(),q={t:'want'};

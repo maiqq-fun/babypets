@@ -80,10 +80,9 @@ setInterval(()=>{const n=DB.notice;if(n&&+n.until&&Date.now()>+n.until){DB.notic
 // 在島民中心申請（Lv7 以上、各 🪙1000、島主審核，駁回會寄信退錢）
 const EXP_COST=1000,EXP_LV=0,INN_CAP_H=12,FARM_N0=4,FARM_MAX=10,FARM_GROW_H=8,FARM_WMAX=3;
 const plotCost=n=>n<6?500:n<8?2000:3000;   // v3.57：第 5、6 格 500，7、8 格 2000，9、10 格 3000
-const EXPN={floor2:'民宿',farm:'農田',show:'展示間',renew:'都更・外牆整修',inn2:'第二間民宿',show2:'第二間展示間',show3:'第三間展示間'};
+const EXPN={floor2:'民宿',farm:'農田',show:'展示間',inn2:'第二間民宿',show2:'第二間展示間',show3:'第三間展示間'};
 const exp2N=h=>(h&&+h.inn2?1:0)+(h&&h.show&&typeof h.show==='object'&&h.show.b?1:0);
-const SHOW3_COST=9000;const expCostOf=(k,h)=>k==='show3'?SHOW3_COST:k==='show'?SHOW_COST:k==='renew'?RENEW_COST:(k==='inn2'||k==='show2')?[3000,6000][Math.min(1,exp2N(h||myHouse()))]:EXP_COST;   // v3.10：第二間，第 1 次加蓋 3000、第 2 次 6000
-const RENEW_COST=500;
+const SHOW3_COST=9000;const expCostOf=(k,h)=>k==='show3'?SHOW3_COST:k==='show'?SHOW_COST:(k==='inn2'||k==='show2')?[3000,6000][Math.min(1,exp2N(h||myHouse()))]:EXP_COST;   // v3.10：第二間，第 1 次加蓋 3000、第 2 次 6000
 const CROP={tomato:{n:'小番茄',seed:'seed_tomato',item:'c_tomato'},pumpkin:{n:'南瓜',seed:'seed_pumpkin',item:'c_pumpkin'},apple:{n:'金蘋果',seed:'seed_apple',item:'c_apple'},blueberry:{n:'藍莓',seed:'seed_blueberry',item:'c_blueberry'},corn:{n:'玉米',seed:'seed_corn',item:'c_corn'},swpot:{n:'地瓜',seed:'seed_swpot',item:'c_swpot'},watermelon:{n:'西瓜',seed:'seed_watermelon',item:'c_watermelon'},banana:{n:'香蕉',seed:'seed_banana',item:'c_banana'}};
 Object.assign(ITEMS,{
   seed_tomato:{name:'小番茄種子',emo:'🌱',kind:'seed',price:30,crop:'tomato'},     // v2.22：利潤 +50（長得快）

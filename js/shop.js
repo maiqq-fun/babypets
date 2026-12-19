@@ -41,7 +41,7 @@ Object.assign(ITEMS,{
   t_astro:{name:'太空貓',emo:'👩‍🚀',kind:'toy',price:0,limited:true,sz:1.2,an:'wob'},t_ufo:{name:'外星人飛碟',emo:'🛸',kind:'toy',price:0,limited:true,sz:1.3,an:'wob'}});
 // ================= v1.83 島主上傳的房子款式、商店商品（catalog） =================
 // 小島只送版本號（catVer），版本變了才下載一次，存在手機
-let CAT={ver:0,styles:[],items:[]};try{const c=JSON.parse(localStorage.getItem(OKEY+'_cat')||'null');if(c&&Array.isArray(c.styles))CAT=c}catch(e){}
+let CAT={ver:0,items:[]};try{const c=JSON.parse(localStorage.getItem(OKEY+'_cat')||'null');if(c&&Array.isArray(c.items))CAT=c}catch(e){}
 const FAV_SP=v=>String(v||'').split(/[、,，\s]+/).filter(Boolean);
 // v7.38：限定玩具全部改成商店買（🪙500），島主的限定傢俱、泳池不動（items.js 載入完會再跑一次）
 function unLimit(){Object.keys(ITEMS).forEach(id=>{const it=ITEMS[id];if(it&&it.limited&&it.kind==='toy'&&!it.honor&&!/^(lim_|car_|pool_)/.test(id)){it.limited=false;if(!(+it.price))it.price=500}})}
@@ -49,7 +49,7 @@ var CATRDY;function applyCatalog(){
   (CAT.items||[]).forEach(x=>{if(CATRDY){uBack(x.id);delete CAT0[x.id]}ITEMS[x.id]=Object.assign(ITEMS[x.id]||{},{name:x.name,emo:'',kind:x.kind==='toy'?'toy':'treat',price:+x.price||0,fav:x.fav?FAV_SP(x.fav):undefined,limited:!!x.limited,img:CUST_IMG[x.name]||x.img,off:!!x.off,custom:1})});if(typeof unLimit==='function')unLimit();if(CATRDY&&DB)applyCats(DB.cats||{})}
 applyCatalog();
 let catLoading=false;
-async function loadCatalog(ver){if(catLoading||!ONLINE)return;catLoading=true;try{const c=await api('getCatalog',{});CAT={ver:+c.ver||+ver||0,styles:c.styles||[],items:c.items||[]};try{localStorage.setItem(OKEY+'_cat',JSON.stringify(CAT))}catch(e){}applyCatalog();rerender()}catch(e){}finally{catLoading=false}}
+async function loadCatalog(ver){if(catLoading||!ONLINE)return;catLoading=true;try{const c=await api('getCatalog',{});CAT={ver:+c.ver||+ver||0,items:c.items||[]};try{localStorage.setItem(OKEY+'_cat',JSON.stringify(CAT))}catch(e){}applyCatalog();rerender()}catch(e){}finally{catLoading=false}}
 function itemIcon(id,cls){const it=ITEMS[id]||{emo:'❓'};return `<span class="ii ${cls||''}"><img src="${it.img||`assets/item/${id}.webp`}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/icon/toy.webp'"><b>${it.emo||''}</b></span>`}
 const bag=()=>DB.game.bag||(DB.game.bag={});
 function bagAdd(id,n){const b=bag();b[id]=(b[id]||0)+n;if(b[id]<=0)delete b[id];save()}

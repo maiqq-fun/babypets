@@ -109,7 +109,7 @@ const guestHere=(pid,now)=>DB.houses.some(h=>(h.guests||[]).some(g=>g.petId===pi
 function canEat(p){return fullness(p)>=80?'full':''}
 // ---------- 肚子餓（v1.36；餓魔 v8.51 刪掉） ----------
 function hungerH(p,now){return p.lastFed?((now||Date.now())-p.lastFed)/HOUR:5.4}
-function isHungry(p){return !outPets(p)&&hungerH(p)>=HUNGRY_H}
+function isHungry(p){return hungerH(p)>=HUNGRY_H}
 function hungerScale(p){const h=hungerH(p);return h<=HUNGRY_H?1:1-0.3*Math.min(1,(h-HUNGRY_H)/4)}
 const CLAIMED=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('mhd_claimed')||'{}')}catch(e){}return o})();
 function markClaimed(k){CLAIMED[k]=Date.now();try{const ks=Object.keys(CLAIMED);if(ks.length>300)ks.sort((a,b)=>CLAIMED[a]-CLAIMED[b]).slice(0,ks.length-300).forEach(x=>delete CLAIMED[x]);localStorage.setItem('mhd_claimed',JSON.stringify(CLAIMED))}catch(e){}}

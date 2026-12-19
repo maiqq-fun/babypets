@@ -5,8 +5,7 @@ let mode='auto';
 function taipeiHour(){try{return +new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Taipei',hour:'numeric',hour12:false}).format(new Date())%24}catch(e){return new Date().getHours()}}
 function autoPeriod(){const h=taipeiHour();return h>=5&&h<7?'dawn':h>=7&&h<17?'day':h>=17&&h<19?'sunset':'night'}
 const period=()=>mode==='auto'?autoPeriod():mode;
-const OUT_BASE=100,isOutH=h=>!!h&&+h.slot>=OUT_BASE&&+h.slot<200,outPets=p=>isOutH(house(p&&p.houseId));   // 後端還有外島地號（100～199，冬眠），畫面上已經沒有外島
-const S3=200,S3N=17,is3=s=>+s>=S3&&+s<S3+S3N;   // 後端：玩家的家只能用地號 200～216
+const S3=200,S3N=17,is3=s=>+s>=S3&&+s<S3+S3N,HOME_N=100,isHome=s=>+s>=S3&&+s<S3+HOME_N;   // 地號：NPC 的家 200～216；玩家的家 200～299（後端 v138）
 const isMH=h=>!!(h&&h.mh&&typeof h.mh==='object');
 // v6.29：房子靠很近 → 照房子圖的透明度判斷點到哪一棟（isle5.js 用）
 const A3={};function a3Load(src){if(A3[src])return;A3[src]={};const im=new Image();im.onload=()=>{let c;try{const k=Math.min(1,160/Math.max(im.naturalWidth,im.naturalHeight));c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,c.width,c.height);A3[src]={w:c.width,h:c.height,d:x.getImageData(0,0,c.width,c.height).data}}catch(e){A3[src]={}}if(c){c.width=c.height=0}};im.src=src}
@@ -14,7 +13,7 @@ const A3={};function a3Load(src){if(A3[src])return;A3[src]={};const im=new Image
 function decoStore(){openShopScene('deco')}
 // v9.12 島主：只有新小島（舊小島、外島都拿掉了）
 function i5Sync(){if(document.getElementById('dancev'))return;if(window.I5&&I5.on())I5.redraw();else i5Open()}
-let i5Ld=0;function i5Open(){if(window.I5)return I5.open();if(i5Ld)return;i5Ld=1;const sc=document.createElement('script');sc.src='isle5.js?v=924';sc.onload=()=>{if(!document.getElementById('dancev'))I5.open()};sc.onerror=()=>{i5Ld=0;sc.remove();toast('小島載不出來，再試一次')};document.body.appendChild(sc)}
+let i5Ld=0;function i5Open(){if(window.I5)return I5.open();if(i5Ld)return;i5Ld=1;const sc=document.createElement('script');sc.src='isle5.js?v=927';sc.onload=()=>{if(!document.getElementById('dancev'))I5.open()};sc.onerror=()=>{i5Ld=0;sc.remove();toast('小島載不出來，再試一次')};document.body.appendChild(sc)}
 // ================= 🎄 v3.68 聖誕佈置（台灣時間 12 月整個月）=================
 const XMS=()=>{if(window.XMS_FORCE!=null)return !!window.XMS_FORCE;const d=new Date(Date.now()+8*3600e3);return d.getUTCMonth()===11};
 const XT_STAGE=[0,20,60,100],xtStage=()=>{const E=typeof xmEv==='function'&&xmEv(),n=E?E.total:0;let k=0;XT_STAGE.forEach((t,i)=>{if(n>=t)k=i});return k};

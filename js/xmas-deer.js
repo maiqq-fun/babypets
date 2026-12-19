@@ -17,7 +17,7 @@ const xmCan=()=>{const E=xmEv();return !!(E&&E.on&&DB.me&&myHouse()&&!xmDone())}
 function xmWindows(key){const b=dayBase(key);return XM_SEGS.map(([a,z],i)=>{const st=a+hash01(key+'xw'+i)*(z-a-2);return {id:key+'#'+i,s:b+st*HOUR,e:b+(st+2)*HOUR}}).concat([{id:key+'#y',s:b+20*HOUR,e:b+22*HOUR,gold:1}])}
 const xmWin=now=>xmWindows(gameDay(now)).find(w=>now>=w.s&&now<w.e)||null;
 // 有人住的別人家
-function xmHouses(){const mine=DB.me&&DB.me.houseId,P=DB.players||[];return DB.houses.filter(h=>!isSpecialH(h)&&!isOutH(h)&&h.id!==mine&&(!P.length||P.some(p=>p.houseId===h.id))).map(h=>h.id).sort()}
+function xmHouses(){const mine=DB.me&&DB.me.houseId,P=DB.players||[];return DB.houses.filter(h=>!isSpecialH(h)&&h.id!==mine&&(!P.length||P.some(p=>p.houseId===h.id))).map(h=>h.id).sort()}
 function xmSpot(){if(!xmCan())return null;const x=xmToday(),now=Date.now();if(x.dn>=XM_DAY_MAX)return null;const w=xmWin(now);if(!w||x.got.includes(w.id))return null;
   const L=xmHouses();if(!L.length)return null;const k=DB.me.id+w.id,mv=Math.floor(now/XM_MOVE),hk=k+'m'+mv;
   const c=w.gold?'y':hash01(k+'c')<.5?'r':'g',snow=!w.gold&&hash01(k+'sn')<.18;
@@ -35,7 +35,7 @@ function renderXmas(f,h){const sp=xmSpot();
 // ---------- 謎語：只出島上只有一家符合的題目 ----------
 function xmRegion(h){const p=starPos(h);if(!p)return '';const fx=p.x/p.W,fy=(p.y-700)/720,lr=fx<.37?'左':fx>.69?'右':'',ud=fy<.25?'上':fy>.75?'下':'';return lr&&ud?lr+ud+'角':lr?lr+'邊':ud?(ud==='上'?'上面':'下面'):'正中間'}
 const xmPick1=L=>L[Math.floor(Math.random()*L.length)];
-function xmRiddle(c){const T=xmHouses().map(house).filter(Boolean),ALL=DB.houses.filter(h=>!isSpecialH(h)&&!isOutH(h));if(!T.length)return null;
+function xmRiddle(c){const T=xmHouses().map(house).filter(Boolean),ALL=DB.houses.filter(h=>!isSpecialH(h));if(!T.length)return null;
   const nm=p=>String(p.name||'').trim(),cnt=(L,f)=>{const m={};L.forEach(x=>{const k=f(x);m[k]=(m[k]||0)+1});return m};
   const red=()=>{const N=cnt(DB.pets,nm),C=[];T.forEach(h=>petsOf(h.id).forEach(p=>{if(nm(p)&&N[nm(p)]===1)C.push({h,p})}));if(!C.length)return null;const o=xmPick1(C);
     return {t:`送給家裡有一隻叫「${nm(o.p)}」的毛孩的那一家`,to:o.h.id}};
@@ -44,7 +44,7 @@ function xmRiddle(c){const T=xmHouses().map(house).filter(Boolean),ALL=DB.houses
     return {t:`這一家有一隻${o.p.species==='其他'?'毛孩':o.p.species}，名字的第一個字是「${nm(o.p)[0]}」，家住在小島的${xmRegion(o.h)}`,to:o.h.id}};
   const r=(c==='y'?gold():null)||red()||{t:`送給「${(xmPick1(T)).name}」`,to:null};if(!r.to){const h=xmPick1(T);r.t=`送給「${h.name}」`;r.to=h.id}
   // 提示：說一家住在附近的
-  const th=house(r.to),tp=starPos(th),near=DB.houses.filter(x=>x.id!==th.id&&!isSpecialH(x)&&!isOutH(x)&&starPos(x)).sort((a,b)=>Math.hypot(starPos(a).x-tp.x,starPos(a).y-tp.y)-Math.hypot(starPos(b).x-tp.x,starPos(b).y-tp.y))[0];
+  const th=house(r.to),tp=starPos(th),near=DB.houses.filter(x=>x.id!==th.id&&!isSpecialH(x)&&starPos(x)).sort((a,b)=>Math.hypot(starPos(a).x-tp.x,starPos(a).y-tp.y)-Math.hypot(starPos(b).x-tp.x,starPos(b).y-tp.y))[0];
   r.hint=near?`我記得……是住在「${near.name}」附近的那幾家之一喔！`:'我只記得那一家離這裡不遠……';return r}
 // ---------- 撿禮物 ----------
 function xmPick(sp,el){if(!needMe())return;const x=xmToday();if(x.got.includes(sp.w.id))return;
