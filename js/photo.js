@@ -217,4 +217,3 @@ async function takePhoto(){
   if($('#pshare'))$('#pshare').onclick=async()=>{try{const b=await (await fetch(url)).blob(),f=new File([b],`毛很多-${todayTW()}.jpg`,{type:'image/jpeg'});
     if(navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'毛很多'});else toast('這個瀏覽器不能直接分享，請用下載或長按存圖')}catch(e){if(e&&e.name!=='AbortError')toast('分享失敗，請用下載或長按存圖')}};
 }
-
