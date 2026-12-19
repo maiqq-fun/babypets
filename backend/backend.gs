@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v138
+ * 毛很多 babypets 後端・整理版 v139
+ * v139：🧹 外島整根拔掉：試算表已經沒有地號 100～199 的家（島主 12/19 看過），拿掉把家排進小島的 place3_、wake3_、free3_、mhSt3_、r3_，存檔欄位 r3、outFrom 不再當數字讀
  * v138：🏝️ 外島拿掉：音家、樂樂家、溜刀、徐家不再冬眠（會肚子餓、長便便、掉金幣、小偷／旅客／任務會來、能升級豪宅），自動換成小島的正式地號、計時歸零；玩家的家地號從 200～216 擴大到 200～299（新玩家不會因為住滿蓋不了家，豪宅外觀照地號輪流）；拿掉舊房子款式（STYLE_COUNT_、styleOk_、catalog styles、adminCatSave kind style）、一般家都更（renew、RENEW_*、renewStyleOk_）
  * v137：🧹 大掃除第 7 段：拿掉前端已經沒在叫的 pick3（舊島選房子）、adminMoveHouse（外島搬家／換房子）、camRent（監視器 7 天租用）、mhRenew（豪宅都更）；camOn_ 只看永久監視器
  * v136：🏝️ 新小島佈置存在小島（isle5Save，要島主密碼，meta 'isle5'），getState 帶 isle5（手機上已經是最新的只回時間）；擴建、都更不用等級（EXP_LV_、RENEW_LV_ 0）
@@ -131,32 +132,13 @@
  */
 
 // ================= 設定 =================
-const NUM = ['r3','slot','style','no','createdAt','poopAt','at','kg','cost','amount','nextNo','lastFed','meals','treatN','wakeUntil','bathAt','until','amt','seen','on','pushAt','outAt','outFrom'];
+const NUM = ['slot','style','no','createdAt','poopAt','at','kg','cost','amount','nextNo','lastFed','meals','treatN','wakeUntil','bathAt','until','amt','seen','on','pushAt','outAt'];
 const SHEET_NAMES = ['players','houses','pets','weights','medical','expenses','notes','feed','meta','tlogs','letters','adminmail'];
 const HOUR_ = 3600000, DAY_ = 86400000, TW_ = 8 * HOUR_;
 const FLOOR = { x0: 150, x1: 710, y0: 890, y1: 1170 };
 const S3_ = 200, S3N_ = 17, is3_ = n => Number(n) >= S3_ && Number(n) < S3_ + S3N_;   // v106：新小島的 17 棟房子（現在只用在 NPC 的家）
 const HOME_N_ = 100, isHome_ = n => Number(n) >= S3_ && Number(n) < S3_ + HOME_N_;   // v138：玩家的家地號 200～299
 const mhSlotSt_ = slot => MH_STYLE0_ + ((Number(slot) - S3_) % MH_STYLE_N_);   // v138：豪宅外觀照地號輪流
-   // 改版前的家，還沒選新房子
-const mhSt3_ = h => { if (isHome_(h.slot) && h.mh && typeof h.mh === 'object') { h.style = mhSlotSt_(h.slot); h.mh.st = h.style; } };
-const r3_ = h => Number(h && h.r3) === 1;   // v113：系統先排、還沒自己選
-const free3_ = (houses, skip) => { const used = {}; houses.forEach(x => { if (isHome_(x.slot)) used[Number(x.slot)] = 1; }); const a = [], b = []; for (let s = S3_; s < S3_ + HOME_N_; s++) if (!used[s] && s !== skip) (is3_(s) ? a : b).push(s); return b.reverse().concat(shuffle_(a)); };   // v138：先用 200～216（pop 從後面拿）
-function wake3_(h, now) {   // 搬進小島：重新計時（v138 外島的家搬回來也用這個，不會一回來就餓、滿地便便）
-  h.poopAt = now; h.poops = []; h.demon = null; h.demonOff = now;
-  all_('pets').filter(p => p.houseId === h.id).forEach(p => { p.lastFed = now; p.hungPush = ''; put_('pets', p); });
-}
-function place3_(now) {   // v107：還沒有小島地號的家（含 v138 以前的外島 100～199），排到空地號（r3＝還沒自己選）
-  const houses = all_('houses'), need = houses.filter(h => !isSpecialId_(h.id) && !isHome_(h.slot));
-  if (!need.length) return;
-  const free = free3_(houses);
-  shuffle_(need).forEach(h => {
-    if (!free.length) { if (!r3_(h)) { h.r3 = 1; put_('houses', h); } return; }
-    h.slot = free.pop(); h.r3 = 1; mhSt3_(h);
-    wake3_(h, now);
-    put_('houses', h);
-  });
-}
 const STAR_ROOM_ = 'starhouse', STAR_COINS_ = 500, STAR_GOAL_ = 10, STAR_DAYS_ = 14;
 
 const POOP_EVERY = 3 * HOUR_, POOP_MAX_HOUSE = 5;       // v41：每隻毛孩每 3 小時 1 坨，一個家最多 5 坨（原本 4 小時、4 坨）
@@ -249,7 +231,6 @@ function stateTick_(req, now) {
     if (!/^\d{4}$/.test(String(me.pin || ''))) { me.pin = newPin_(); ch = true; }
     if (ch) put_('players', me);
   }
-  try { place3_(now); } catch (e) {}
   seenSince_();
   try { giftTidy_(now); } catch (e) {}
   spawnDrops_(all_('houses'));
