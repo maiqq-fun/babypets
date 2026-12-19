@@ -1,6 +1,6 @@
-# v9.07 前端健檢第一批
+# v9.08 前端健檢第一批
 
-基準 main 6b7a4de（v9.06）。ebee3ff 加入前測，可單獨回退 f15f846 的 CSS 和版號。沿用 docs/MAINTENANCE_PHASE4.md 其他待辦。
+基準 main 6b7a4de（v9.06）。ebee3ff 加入前測，可單獨回退 f15f846 的 CSS 和版號。沿用 docs/MAINTENANCE_PHASE4.md 其他待辦。 發布前合併 #719（舞池修正 v9.07），正式版號改為 v9.08。
 
 ## 共用彈窗
 index.html 的 openModal、closeModal 各有一個主程式定義。保留 #modal 的委派點擊、鎖定、草稿及商店捲動清理。只移除同一個 style 內由後方無條件規則覆蓋的底色、間距、文字與關閉鈕設定。保留主題變數及桌面斷點。
