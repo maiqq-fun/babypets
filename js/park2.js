@@ -1,6 +1,6 @@
 // 毛很多｜新公園（島主試做版，只有島主看得到；第 9 批 12/19）
 // 舊公園畫面裡島主才有「新公園」鈕 → 用到才載入這個檔（js/park-map.js pk2Open）。
-// 底圖 assets/park2/map.webp（1160×1355），物件座標＝底圖像素：x＝底部中間、y＝底部、w＝寬。
+// 底圖 assets/park2/map.webp（高清 2320×2710，座標照 1160×1355 算），物件座標＝底圖像素：x＝底部中間、y＝底部、w＝寬。
 // 佈置存在這支手機（localStorage mhd_pk2）；「複製位置」把目前位置複製起來，貼給 Claude 就能改成預設。
 // 素材：tools/park2/prep.py 從 PARK_ASSETS 切；貓位 tools/park2/info.json tower_seats（還沒放貓）。
 (function(){
@@ -25,10 +25,15 @@ const DEF=[['office',213,468],['sign',372,442],['lost',78,470,52],
   ['cart',810,632],['veg',866,624],['recycle',928,666],['trash',973,668],
   ['tower',240,978],['apple',810,165],['orange',930,218],['mush',140,188],['mush',228,166,30],['stump',270,170],
   ['z6_67',345,1138],
-  ['fly_butterfly',95,640],['fly_butterfly',1085,560,34],['fly_dragonfly',960,300],['fly_dragonfly',520,250,38],['fly_ladybug',700,880],
-  ['beetle',288,150],['ladybug',795,95],['koi',920,405],['koi2',1030,335],
-  ['bottle',640,800],['can',880,1010],['paper',470,1180],['peel',330,760],
-  ['patch0',990,722],['patch2',1028,742,45],['four',1010,745],['patch1',905,1185]].map(([k,x,y,w])=>({k,x,y,w:w||P[k].w}));
+  ['fly_butterfly',95,640,0,2],['fly_butterfly',1085,560,34,2],['fly_dragonfly',960,300,0,2],['fly_dragonfly',520,250,38,2],['fly_ladybug',700,880,0,2],
+  ['beetle',288,150,0,2],['ladybug',795,95,0,2],['koi',934,367,0,2],['koi2',1012,409,0,2],
+  ['bottle',640,800,0,2],['can',880,1010,0,2],['paper',470,1180,0,2],['peel',330,760,0,2],
+  ['patch0',990,722,0,2],['patch2',1028,742,45,2],['four',1010,745,0,2],['patch1',905,1185,0,2],
+  // 第 3 版（12/19 島主：多一些蝴蝶跟魚）
+  ['koi',886,379,24,3],['koi',1066,415,0,3],['koi2',975,395,24,3],['koi2',540,232,20,3],
+  ['fly_butterfly',330,425,30,3],['fly_butterfly',600,590,30,3],['fly_butterfly',60,470,36,3],['fly_butterfly',1110,850,0,3],['fly_butterfly',120,1240,0,3],['fly_butterfly',980,1290,32,3],['fly_butterfly',870,150,30,3]
+  ].map(([k,x,y,w,v],i)=>({k,x,y,w:w||P[k].w,v:v||1,...(i%2&&P[k].fly?{f:1}:{})}));
+const DV=3;  // 預設位置的版本：島主手機存的是舊版時，新加的東西自動補進去
 const CSS=`#pk2{position:fixed;inset:0;z-index:9000;background:#9fd27a;-webkit-user-select:none;user-select:none}
 #pk2 .pk2v{position:absolute;inset:0;z-index:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #pk2 .pk2i{position:relative;margin:auto}#pk2 .pk2map{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -53,8 +58,10 @@ const CSS=`#pk2{position:fixed;inset:0;z-index:9000;background:#9fd27a;-webkit-u
 #pk2 .pk2pal button{border:0;background:#f3e6d3;border-radius:10px;padding:4px;font-size:11px;color:#5a3d22}#pk2 .pk2pal img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
 #pk2 .pk2m{position:absolute;display:flex;gap:4px;transform:translate(-50%,-110%);z-index:99999}#pk2 .pk2m button{border:0;border-radius:12px;background:#fff9ef;font-size:12px;font-weight:700;color:#5a3d22;padding:6px 8px;box-shadow:0 2px 6px rgba(0,0,0,.2)}`;
 let V,S,I,L=[],z=0,ed=false,sel=-1,tm=0;
-const load=()=>{try{const a=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(a))return a.filter(o=>o&&P[o.k])}catch(e){}return DEF.map(o=>({...o}))};
-const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){}};
+const load=()=>{let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!s)return DEF.map(o=>({...o}));
+  let a=Array.isArray(s)?s:s.L,ver=Array.isArray(s)?(a.some(o=>o&&/^fly_|^koi/.test(o.k))?2:1):+s.v||1;a=(a||[]).filter(o=>o&&P[o.k]);
+  return a.concat(DEF.filter(o=>o.v>ver).map(o=>({...o})))};
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({v:DV,L}))}catch(e){}};
 const src=k=>P[k].it?'assets/item/'+k+'.webp':A+k+'.webp';
 function inner(o){
   if(o.k==='fountain')return '<div class="pk2f"></div>';

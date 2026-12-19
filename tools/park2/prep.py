@@ -8,7 +8,7 @@ def out(im,name,w):
     if im.width>w:im=im.resize((w,round(im.height*w/im.width)),Image.LANCZOS)
     im.save(O+name+'.webp',quality=88,method=6);return im.size
 info={}
-Image.open(S+'map/park-day.png').convert('RGB').save(O+'map.webp',quality=86,method=6)
+Image.open(S+'map/park-day-hd.png').convert('RGB').save(O+'map.webp',quality=86,method=6)  # 12/19 GPT 高清版 2320×2710（座標照舊用 1160×1355）
 one={'bench':'park/bench','lamp':'park/lamp','trash':'park/trash','recycle':'park/recycle','sign':'park/sign','stump':'park/stump','lost':'park/lost',
  'apple':'park/appleTree','orange':'park/orangeTree','tree0':'v2/parts/tree0','tree1':'v2/parts/tree1','mush':'quest/mushroom',
  'beetle':'pets/beetle','ladybug':'pets/ladybug','koi':'pets/koi','koi2':'pets/koi2','bottle':'quest/bottle','can':'quest/can','paper':'quest/paper','peel':'quest/peel',
