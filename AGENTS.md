@@ -10,7 +10,54 @@
 - 小島日夜切換看 isle5.js 的 changeSky、refreshMap。豪宅下緣拖放看 mansion.js 的 itemDown、selPos，避床看 bedBounds、aroundBeds、floorPetZ。
 - js/daily.js：簽到 CI、ciState、checkinSheet 和每日任務 dmToday、dmTick、dmHTML。主程式前同步載入，執行時使用 index.html 的 DB、台灣日期、獎勵和視窗函式。
 - index.html：農田與民宿用 sceneInterval，切換房間看 roomGo。商店分頁看 shopSheet、stopShopPaging，關閉或換頁時解除捲動監聽。測試索引見 docs/MAINTENANCE_PHASE3.md。
-- index.html：主遊戲 UI、狀態同步、一般住宅、商店與多個小遊戲。
+- index.html：只剩畫面骨架、`APP_VER` 版本號（自動更新會讀它）和載入順序。樣式在 style.css（放根目錄，圖片路徑才不會變）。
+- 主程式（v9.16 大掃除第 5 段從 index.html 拆出，內容未改）：照下面順序載入、共用全域變數。本檔其他段落寫「index.html 的某函式」的，現在都在這些檔裡，用 `grep -n 'function 名字' js/*.js` 找。載入當下就跑的程式只能用前面檔或同檔的東西；boot.js 最後載入才開始畫小島和同步。
+  - js/core.js：省電節拍、常數、本機資料、連線、試做模式、載入、共用小工具
+  - js/wardrobe.js：衣櫃配件打扮、排行榜、上線名單、推播通知
+  - js/admin-upload.js：島主上傳與後台：背景、房間、商品、盲盒、NPC 店員、背景編輯、島主禮物
+  - js/island.js：小島畫面、小島聖誕佈置
+  - js/login.js：第一次打開、新手圖卡、登入與加入毛很多、蓋房子
+  - js/home.js：一般的家：毛孩狀態、洗澡、肚子餓、開門、留言板、地板、動作
+  - js/home-pets.js：一般的家的毛孩互動與表情
+  - js/pets.js：毛孩表單、活潑版毛孩（九宮格動作圖、畫圖指令）
+  - js/idcard.js：身分證、自訂紀錄、生活照
+  - js/menus.js：我的設定、任務抽卡、動態、通知中心、島主信箱、加到主畫面
+  - js/shop.js：毛毛商店、背包、新玩具、島主上傳的商品
+  - js/ichiban.js：毛很多一番賞
+  - js/snack-gift.js：餵零食、送禮、地上的玩具、地板範圍、家具網格、掃把、愛心值
+  - js/gacha.js：限定玩具、抽卡與等級、睡覺選單、遛遛
+  - js/secondhand.js：毛二街：二手店、收購、出清籃、公仔寄賣
+  - js/starbao.js：星寶活動
+  - js/center.js：島民中心、擴建（民宿＋農田）
+  - js/public.js：公共區域（島民中心、毛二街、毛毛商店、毛宅裝潢）：便便錢袋、選單、島主佈置、員工 NPC、毛二街新店裝
+  - js/inn-farm.js：民宿、民宿牆面、農田
+  - js/showroom.js：展示間
+  - js/xmas-deer.js：小麋鹿豆豆的聖誕禮物
+  - js/trade.js：公仔交換
+  - js/showwall.js：展示間牆面
+  - js/arcade.js：玩個毛：大廳、珠珠台、娃娃機、推金幣、彈珠台、打地鼠
+  - js/eat-game.js：毛起來吃
+  - js/blindbox.js：盲盒店
+  - js/decor-shop.js：毛宅裝潢（毛二街裝潢專櫃）
+  - js/center-apply.js：島民中心：擴建申請、都更、訂製裝潢、島主審核
+  - js/park.js：毛毛公園＋旅客
+  - js/quests.js：旅客委託
+  - js/park-map.js：毛毛公園大地圖・找東西
+  - js/thief.js：玩具小偷、寵物監視器、扒手和詐騙集團
+  - js/items.js：玩具與家具目錄（新玩具、民宿用品、分類、新品）
+  - js/petjob.js：毛孩打工
+  - js/icons.js：圖示：自動把 emoji 換成素材（ICMAP）
+  - js/toy-play.js：撿錢、點玩具會動、毛孩自己玩玩具、會動的玩具特效
+  - js/hud.js：狀態列（等級、經驗、金幣）
+  - js/admin.js：島主後台、轉移碼、防止雙擊縮放
+  - js/sound.js：音效、音效開關、背景音樂
+  - js/petsay.js：毛孩說話
+  - js/dance.js：舞池尋寶（dance/index.html 的 iframe 介面 danceAPI）
+  - js/weather.js：小島天氣
+  - js/nav.js：獎勵共用、從別人家回自己家、家人與訪客、叫毛孩回家、手動更新
+  - js/letters.js：島主信箱（在通知裡）
+  - js/xmas-tree.js：可佈置的大聖誕樹
+  - js/boot.js：頁尾、啟動（畫小島、開始同步）、狀態列按鈕、自動更新、右滑回小島（最後載入）
 - js/tidy.js：整貨王設定、排盤、移動、拖曳及結算。同步載入，呼叫時使用 index.html 的 DB、arcOv、arcIntro、arcCount、tmRank 等。測試索引見 docs/MAINTENANCE_PHASE3.md。
 - js/visual-assets.js：主程式前同步載入的共用素材路徑、物種及色票。roomImg、noteBg 呼叫時依賴 index.html 的 customRoom、CARDS、ncShow。
 - mansion.js：豪宅、家具與場景生命週期。地板合款見 floorKey、mergeTileOwnership、styleOwned。f2_30 已併入 f2_17，勿重新上架。
