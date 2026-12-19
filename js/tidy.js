@@ -5,7 +5,7 @@
 // 設定都在 TMG
 const TMG={LV_ON:0,   // v6.93：闖關練習先鎖起來（1＝打開；程式都還在）
 
-  K:['tuna','fishdoll','yarn','cookie','ball','n_catpillow','n_mouse','meat','scratch','fish','pudding','apple','n_spikyball','c_sushi','fishbowl','n_bonepillow'],   // 商品圖＝assets/item_<代號>.webp，關卡用前面幾種
+  K:['tuna','fishdoll','yarn','cookie','ball','n_catpillow','n_mouse','meat','scratch','fish','pudding','apple','n_spikyball','c_sushi','fishbowl','n_bonepillow'],   // 商品圖＝assets/item/<代號>.webp，關卡用前面幾種
   CAB:{a:1024/1536,X:[[48,340],[364,658],[684,976]],Y0:266,DY:124,TOP:184,ROWS:10},   // 櫃子圖 assets/tidy/cab.webp：三欄左右、第一層板面高、每層間距、最上面格子頂（原圖 px）
   BASE:[0,100,250,450,700,1000],   // 同時收掉 1～5 格的基本分
   CH:4,            // 連鎖倍率最多 ×4
@@ -25,7 +25,7 @@ function tmLv(lv){const a=lv<=TMG.L.length?TMG.L[lv-1]:TMG.more(lv);return {lv,k
 const tmComp=()=>{const c=TMG.COMP;return {lv:0,comp:1,k:Math.min(c.k,TMG.K.length),n:Math.min(c.n,TMN()),d:c.d,t:c.t}};
 function tmD(){const g=DB.game;if(!g.tm||typeof g.tm!=='object')g.tm={};const d=g.tm;d.u=Math.max(1,+d.u||1);if(!d.b||typeof d.b!=='object')d.b={};if(!d.cl||typeof d.cl!=='object')d.cl={};
   d.hi=+d.hi||0;d.n=+d.n||0;d.rows=+d.rows||0;d.ch=+d.ch||0;d.chi=+d.chi||0;d.cn=+d.cn||0;if(!Array.isArray(d.last))d.last=[];return d}
-const tmImg=k=>'assets/item_'+k+'.webp';
+const tmImg=k=>'assets/item/'+k+'.webp';
 const tmGoalTxt=L=>`${L.n} 格・${L.t} 秒`;
 const TMN=()=>TMG.CAB.ROWS*3;   // 幾格（每格前面 3 個）
 // ---- 核心邏輯（只動資料，不碰畫面）----

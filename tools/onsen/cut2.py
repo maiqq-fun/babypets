@@ -33,6 +33,6 @@ for im,k,y0,y1,x0,x1,big,T in L:
     c[...,3]=np.where(np.isin(lab,keep),c[...,3],0)
   c=trim(c);h,w=c.shape[:2];s=min(3,max(1,T/max(h,w)))
   o=Image.fromarray(c).resize((round(w*s),round(h*s)),Image.LANCZOS)
-  o.save(f'../../assets/mh/{k}.webp',quality=90) if not k in('drysp','cake_s') else o.save(f'../../assets/item_{k}.webp',quality=90)
+  o.save(f'../../assets/mh/{k}.webp',quality=90) if not k in('drysp','cake_s') else o.save(f'../../assets/item/{k}.webp',quality=90)
   AR[k]=round(o.width/o.height,4);print(k,o.size)
 json.dump(AR,open('ar.json','w'))

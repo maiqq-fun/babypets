@@ -18,7 +18,7 @@ const pkCells=(u,edge)=>{pkGrid();return PKCELL.filter(c=>c.z>=0&&c.z<u&&(!edge|
 let PKPOOL=null;
 function pkPool(){if(PKPOOL)return PKPOOL;PKPOOL=Object.keys(Q_LOST).map(k=>'q:'+k).concat(Object.keys(ITEMS).filter(id=>{const it=ITEMS[id];return it.kind==='toy'&&(['toy','food','hobby','daily','cup'].includes(it.cat)||it.fd0)&&!it.limited&&!it.honor&&!/^(xm_|qfig|qcert|qpc|tw)/.test(id)}).map(id=>'t:'+id));return PKPOOL}
 function pkInfo(k){if(/^g:/.test(k)){const g=GUESTS[+k.slice(2)]||{};return {img:g.img,name:g.n||'旅客',g:1}}if(/^q:/.test(k)){const q=k.slice(2);return {img:'assets/q_'+q+'.webp',name:Q_LOST[q]||'失物',sz:1}}
-  const id=k.slice(2),it=ITEMS[id]||{};return {img:it.img||'assets/item_'+id+'.webp',name:it.name||'玩具',sz:it.sz||1}}
+  const id=k.slice(2),it=ITEMS[id]||{};return {img:it.img||'assets/item/'+id+'.webp',name:it.name||'玩具',sz:it.sz||1}}
 // 現在公園裡的旅客（每人一個，人數跟著解鎖的區域變多）
 function pkGuests(){const P=guestPlan(),u=pkS().u,n=Math.min(7+(u-1)*3,24);return questParkExtra().concat(qGiverFirst(P.park)).filter(g=>!scamHide(g)&&!qHideT(g)).slice(0,n)}
 function pkNewList(s){const R=pkRnd('pkL'+(DB.me&&DB.me.id)+':'+s.q);s.q=(+s.q||0)+1;const pool=pkPool(),L=[],m=3+(R()<.5?1:0),used=new Set();
@@ -94,7 +94,7 @@ function pkVegWalk(el,cells,now){if(el._busy||now<(el._rest||0)||$('#pkvm'))retu
   const c=C[Math.floor(Math.random()*C.length)],tx=c.x,ty=c.y,d=Math.hypot(tx-el._x,ty-el._y);if(d<30){el._rest=now+2000;return}const dur=d/45;el._busy=1;el.classList.toggle('flip',tx<el._x);el.classList.add('walking');el.style.zIndex=Math.round(Math.max(el._y,ty));el.style.transition='left '+dur+'s linear,top '+dur+'s linear';Object.assign(el.style,pkPct(tx,ty));el._x=tx;el._y=ty;
   setTimeout(()=>{el._busy=0;el.classList.remove('walking');el.style.zIndex=Math.round(ty);el._rest=Date.now()+3000+Math.random()*6000;if(Math.random()<.3&&!$('#pkvm'))sayOn(el,VEG_SAY[Math.floor(Math.random()*VEG_SAY.length)])},dur*1000)}
 function pkVegMenu(el){sfx('tap');const v=$('#pkv');if(!v)return;$('#pkvm')&&$('#pkvm').remove();el._rest=Date.now()+9000;const r=el.getBoundingClientRect(),R=v.getBoundingClientRect(),m=document.createElement('div');m.id='pkvm';m.className='pkvm noic';
-  m.innerHTML='<button data-t="seed"><img src="assets/item_seed_tomato.webp" alt="">買種子</button><button data-t="crop"><img src="assets/icon/vegsell.webp" alt="">賣菜</button><button data-t="quest"><img src="assets/icon/tasks.webp?v=622" alt="">今日任務</button>';
+  m.innerHTML='<button data-t="seed"><img src="assets/item/seed_tomato.webp" alt="">買種子</button><button data-t="crop"><img src="assets/icon/vegsell.webp" alt="">賣菜</button><button data-t="quest"><img src="assets/icon/tasks.webp?v=622" alt="">今日任務</button>';
   Object.assign(m.style,{left:(r.left+r.width/2-R.left+v.scrollLeft)+'px',top:(r.top-R.top+v.scrollTop)+'px'});m.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();m.remove();vegSheet(b.dataset.t)});v.appendChild(m);
   const off=e=>{if(m.contains(e.target))return;m.remove();document.removeEventListener('pointerdown',off,true)};setTimeout(()=>document.addEventListener('pointerdown',off,true),0);setTimeout(()=>{if(m.isConnected)m.remove()},7000)}
 // 混淆用的小東西（不能點），每天換

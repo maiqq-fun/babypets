@@ -82,7 +82,7 @@ function facUI(v,pl,btns){if(window.MH)MH.close();v.classList.add('fac');v.datas
   facBot(v,pl);facStart(v,pl);return ct}
 function facBot(v,pl){const fb=v.querySelector('.fbot');if(!fb)return;const ad=!!adminPw(),c=FACS[pl];fb.classList.toggle('ed',!!(FDE&&FDE.pl===pl));
   if(FDE&&FDE.pl===pl){fb.innerHTML='<div class="actions hbar fedb"></div>';facEdBar(fb.firstChild);return}
-  fb.innerHTML=`<div class="actions hbar">${c.care?'<button class="act ffeed">🍖 餵飯</button>':''}<button class="act fwalk">🦮 遛遛</button>${c.care?'<button class="act fsweep">🧹 打掃</button>':''}${ad?'<button class="act fdec"><span class="ii ic"><img src="assets/item_z4_01.webp" alt=""></span>佈置</button>':''}</div>
+  fb.innerHTML=`<div class="actions hbar">${c.care?'<button class="act ffeed">🍖 餵飯</button>':''}<button class="act fwalk">🦮 遛遛</button>${c.care?'<button class="act fsweep">🧹 打掃</button>':''}${ad?'<button class="act fdec"><span class="ii ic"><img src="assets/item/z4_01.webp" alt=""></span>佈置</button>':''}</div>
     <div class="hrow hbar"><button class="circle sndb noic" aria-label="音效開關"></button><button class="circle musb noic" aria-label="音樂開關"></button><button class="hud hudH hudF noic" aria-label="等級與金幣"></button><button class="circle qquick noic fqb" aria-label="委託板"><img src="assets/icon/tasks.webp?v=622" alt=""><span class="badge"></span></button><button class="circle gohome noic fgo" aria-label="回我家"><img src="assets/icon/home.webp?v=622" alt=""></button></div>`;
   const q=s=>fb.querySelector(s);
   q('.fwalk').onclick=()=>walkForm(facHid(pl));if(q('.ffeed'))q('.ffeed').onclick=facFeed;if(q('.fsweep'))q('.fsweep').onclick=facSweep;if(q('.fdec'))q('.fdec').onclick=()=>pl==='arcade'?arcEdOn():facEdOn(pl);

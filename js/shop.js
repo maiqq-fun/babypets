@@ -23,7 +23,7 @@ const ITEMS={
 };
 const TREAT_MAX=3,TOY_MAX=20;
 // v2.87：重新去背的圖（原本被切到），加版本號讓手機重抓
-setTimeout(()=>['slide','teepee','rainbowball','unicorn','trash','sweetpotato','pudding','sofa'].forEach(k=>{if(ITEMS[k]&&!ITEMS[k].img)ITEMS[k].img=`assets/item_${k}.webp?v=2`}),0);
+setTimeout(()=>['slide','teepee','rainbowball','unicorn','trash','sweetpotato','pudding','sofa'].forEach(k=>{if(ITEMS[k]&&!ITEMS[k].img)ITEMS[k].img=`assets/item/${k}.webp?v=2`}),0);
 
 // ---------- v1.48 新玩具 ----------
 Object.assign(ITEMS,{
@@ -50,7 +50,7 @@ var CATRDY;function applyCatalog(){
 applyCatalog();
 let catLoading=false;
 async function loadCatalog(ver){if(catLoading||!ONLINE)return;catLoading=true;try{const c=await api('getCatalog',{});CAT={ver:+c.ver||+ver||0,styles:c.styles||[],items:c.items||[]};try{localStorage.setItem(OKEY+'_cat',JSON.stringify(CAT))}catch(e){}applyCatalog();rerender()}catch(e){}finally{catLoading=false}}
-function itemIcon(id,cls){const it=ITEMS[id]||{emo:'❓'};return `<span class="ii ${cls||''}"><img src="${it.img||`assets/item_${id}.webp`}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/icon/toy.webp'"><b>${it.emo||''}</b></span>`}
+function itemIcon(id,cls){const it=ITEMS[id]||{emo:'❓'};return `<span class="ii ${cls||''}"><img src="${it.img||`assets/item/${id}.webp`}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/icon/toy.webp'"><b>${it.emo||''}</b></span>`}
 const bag=()=>DB.game.bag||(DB.game.bag={});
 function bagAdd(id,n){const b=bag();b[id]=(b[id]||0)+n;if(b[id]<=0)delete b[id];save()}
 // v2.53／2.55：公仔、玩具格子右上角的星星記號（玩家自己用：重複、不能賣……），存在 DB.game.mk

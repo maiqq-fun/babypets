@@ -60,7 +60,7 @@ function npcAdmin(hid){const fh=house(hid),fp=isFacH(fh)&&Object.keys(NPC0).find
     <div class="npcpl">${L.map(([k,nm],i)=>`<div class="npcpr"><img src="assets/npcpet/${k}_h.webp" alt=""><select data-npk="${i}">${opt(k)}</select><input data-npn="${i}" maxlength="8" value="${esc(nm||'')}" placeholder="名字"><button class="act" data-npx="${i}">移除</button></div>`).join('')||'<p class="lead">還沒有養毛孩</p>'}</div>
     <div class="row2">${L.length<3?'<button class="act" id="npAdd">＋ 加一隻</button>':''}<button class="act" id="npRnd">隨機重配</button></div>
     <div class="row2"><button class="act primary" id="npSave">存毛孩</button>${!fp&&c&&c.p?'<button class="act" id="npPR">毛孩恢復自動</button>':''}</div>
-    <div class="row2" style="margin-top:14px">${fp?'<button class="act" id="npStaff">👔 改員工</button>':''}<button class="act" id="npDeco"><span class="ii ic"><img src="assets/item_z4_01.webp" alt=""></span>改佈置</button>${!fp&&c&&c.d?'<button class="act danger" id="npDR">恢復每週自動換</button>':''}</div>
+    <div class="row2" style="margin-top:14px">${fp?'<button class="act" id="npStaff">👔 改員工</button>':''}<button class="act" id="npDeco"><span class="ii ic"><img src="assets/item/z4_01.webp" alt=""></span>改佈置</button>${!fp&&c&&c.d?'<button class="act danger" id="npDR">恢復每週自動換</button>':''}</div>
     ${fp?'':`<p class="lead" style="margin-top:8px">${c&&c.d?'現在固定用你排的佈置':'現在每週一自動換佈置'}</p>`}`);
     document.querySelectorAll('[data-npk]').forEach(s=>s.onchange=()=>{const i=+s.dataset.npk,q=NPC_PETS.find(x=>x[0]===s.value);L[i]=[s.value,q[2]];draw()});
     document.querySelectorAll('[data-npn]').forEach(s=>s.oninput=()=>{L[+s.dataset.npn][1]=s.value.trim()});

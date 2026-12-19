@@ -65,7 +65,7 @@ function qFightTell(q,el){const S=Q_FIGHT[q.sc]||Q_FIGHT[0],A=qG(q.g),B=qG(q.tg)
   $('#sheet').querySelectorAll('.qop').forEach(b=>b.onclick=()=>{closeModal();if(b.dataset.k==='1'){q.st=1;save();qDone(q,el);return}
     q.ph=0;save();sfx('tap');sayOn(el,qPick([`……他真的這樣說？`,`是嗎……那我也沒什麼好說的了。`,`我不太相信他會這樣講，你再幫我問清楚好嗎？`]));toast(`「${A.n}」更難過了……再去問問「${B.n}」吧`)})}
 // v5.00：失物也可以是商店裡任何小東西（q.sid），不會跟那一家已經有的一樣；豪宅的藏在家裡合理的地方（mansion.js lostDraw）
-const qLName=q=>q.sid?((ITEMS[q.sid]||{}).name||'東西'):Q_LOST[q.it]||'東西',qLImg=q=>q.sid?((ITEMS[q.sid]||{}).img||`assets/item_${q.sid}.webp`):`assets/q_${q.it}.webp`;
+const qLName=q=>q.sid?((ITEMS[q.sid]||{}).name||'東西'):Q_LOST[q.it]||'東西',qLImg=q=>q.sid?((ITEMS[q.sid]||{}).img||`assets/item/${q.sid}.webp`):`assets/q_${q.it}.webp`;
 const Q_LOST_NO=/^(xm_|wa_|wfr_|cab_|bw|ac_|fan_|pend|sc2|nb_|door|wn_|st_|w3_|f2_|lt_|rug|mr_|qpc|qcert|qfig|bb\d)/,Q_LOST_CAT=['sofa','table','bed','store','rug','pbed','bowl','bath','xmas'];
 function qLostItem(hid){const h=houseRaw(hid)||house(hid)||{},have=new Set();['toys','toys2','toys3'].forEach(k=>(h[k]||[]).forEach(t=>have.add(t.item)));['mi0','mi1','mi2'].forEach(k=>(h[k]||[]).forEach(t=>{have.add(t.k);(t.cf||[]).forEach(x=>have.add(x))}));
   const L=Object.keys(ITEMS).filter(id=>{const it=ITEMS[id];return it.kind==='toy'&&it.price>0&&!it.off&&!it.limited&&!it.honor&&!it.mho&&!it.flat&&!it.wdeco&&(+it.sz||1)<=1.15&&!Q_LOST_CAT.includes(it.cat)&&!Q_LOST_NO.test(id)&&!have.has(id)});
@@ -92,7 +92,7 @@ function qText(q){const A=qG(q.g).n;
   if(q.mode==='crop')return `好久沒吃到現採的${ITEMS[q.need[0][0]].name}了，以前在老家常常吃。可以分我 ${q.need[0][1]} 個嗎？`;
   if(q.mode==='fig')return `我在收集「${ITEMS[q.need[0][0]].name}」這款公仔，就差這一隻了。如果你剛好有，我很願意用謝禮跟你換。`;
   return `週末要請以前的同事來家裡吃飯，好多年沒見了，想好好準備一下。還差${q.need.map(([id,n])=>`「${ITEMS[id].name}」`).join('、')}，可以幫我湊齊嗎？`}
-function qPic(q){if(q.t==='find')return qG(q.tg).img;if(q.t==='fight')return qNpcImg(q.tg,'angry');if(q.t==='run'){const b=q.to[0];return b.buy&&!(q.d||[]).includes(b.i)?(ITEMS[b.buy].img||`assets/item_${b.buy}.webp`):'assets/gift_box.webp'}if(q.t==='lost')return qLImg(q);if(q.mode==='riddle')return 'assets/q_diary.webp';const it=ITEMS[q.need[0][0]]||{};return it.img||`assets/item_${q.need[0][0]}.webp`}
+function qPic(q){if(q.t==='find')return qG(q.tg).img;if(q.t==='fight')return qNpcImg(q.tg,'angry');if(q.t==='run'){const b=q.to[0];return b.buy&&!(q.d||[]).includes(b.i)?(ITEMS[b.buy].img||`assets/item/${b.buy}.webp`):'assets/gift_box.webp'}if(q.t==='lost')return qLImg(q);if(q.mode==='riddle')return 'assets/q_diary.webp';const it=ITEMS[q.need[0][0]]||{};return it.img||`assets/item/${q.need[0][0]}.webp`}
 function qState(q){if(q.t==='want')return `去找${qG(q.g).n}交給他`;
   if(q.t==='fight')return q.st===1?'和好了':q.ph?`聽完「${qG(q.tg).n}」的說法了，回去跟「${qG(q.g).n}」說`:`去找「${qG(q.tg).n}」聽聽他怎麼說`;
   if(q.t==='run')return q.st===1?`都送到了，回去找「${qG(q.g).n}」`:'還要送給：'+q.to.filter(o=>!(q.d||[]).includes(o.i)).map(o=>`「${qG(o.i).n}」`+(o.buy?`（先買「${ITEMS[o.buy].name}」）`:'')).join('、');if(q.st===1)return `找到了，回去找「${qG(q.g).n}」`;return q.t==='find'?'還沒找到':'還沒找到'}
@@ -136,7 +136,7 @@ function questTalk(g,where,el){if(!DB.me||!myHouse())return false;const D=qD(),m
   if(!qCool()&&D.L.filter(q=>q.src==='h').length<Q_HID_MAX&&D.L.length<Q_ALL_MAX&&Date.now()-(+D.ht||0)>Q_HID_GAP&&Math.random()<Q_HID_P&&!qBusy().has(g.i)){const q=qNew('h',g.i);if(!q)return false;D.L.push(q);D.mh++;D.ht=Date.now();save();sfx('tap');qCard(q,true);return true}
   return false}
 function qCard(q,fresh){const A=qG(q.g),lf=qLeft(q);openModal(`<div class="qcard"><img class="qnpc" src="${q.t==='fight'&&q.st===0?qNpcImg(q.g,'angry'):A.img}" alt=""><div class="mqbub">${esc(qText(q))}</div></div>
-  <div class="qwant"><img src="${qPic(q)}" alt="">${q.t==='want'&&q.need&&q.need.length>1?q.need.slice(1).map(([id])=>`<img src="${ITEMS[id].img||`assets/item_${id}.webp`}" alt="">`).join(''):''}</div>
+  <div class="qwant"><img src="${qPic(q)}" alt="">${q.t==='want'&&q.need&&q.need.length>1?q.need.slice(1).map(([id])=>`<img src="${ITEMS[id].img||`assets/item/${id}.webp`}" alt="">`).join(''):''}</div>
   ${lf?`<p class="lead qtime">⏰ ${Math.ceil(lf/HOUR)} 小時內要喔！</p>`:''}<p class="lead" style="text-align:center">${fresh?`「${esc(A.n)}」的委託收進委託板了`:esc(qState(q))}</p>${q.st===0?`<p class="lead" style="text-align:center">${qTgWhere(q)}</p>`:''}
   ${!fresh&&q.st===0&&(q.loc||q.t==='run'||q.t==='fight')?`<div class="row2">${q.loc?'<button id="qhint">🔍 給我一點提示</button>':''}<button id="qquit">放棄這個委託</button></div>`:''}
   <div class="row2"><button data-close class="primary">${fresh?'交給我吧！':'好'}</button></div>`);
@@ -236,7 +236,7 @@ function guestWander(f){f.querySelectorAll('.gnpc').forEach(el=>{if(el._busy||Da
 setInterval(()=>{const f=$('#floor');if(!f||!home||$('#home').classList.contains('hidden')||document.hidden)return;if(f.querySelector('.gnpc'))guestWander(f)},900);
 // ---------- 公園的畫面（用家的畫面，按鈕不一樣） ----------
 function renderParkHome(h){const ad=!!adminPw();
-  $('#famtools').innerHTML=ad?'<button class="act" id="fp1"><span class="ii ic"><img src="assets/item_z4_01.webp" alt=""></span>佈置</button>':'';if($('#fp1'))$('#fp1').onclick=toyPlacer;jobBtn('park');$('#famtools').insertAdjacentHTML('beforeend','<button class="act" id="fpwalk">🦮 遛遛</button>');$('#fpwalk').onclick=walkForm;
+  $('#famtools').innerHTML=ad?'<button class="act" id="fp1"><span class="ii ic"><img src="assets/item/z4_01.webp" alt=""></span>佈置</button>':'';if($('#fp1'))$('#fp1').onclick=toyPlacer;jobBtn('park');$('#famtools').insertAdjacentHTML('beforeend','<button class="act" id="fpwalk">🦮 遛遛</button>');$('#fpwalk').onclick=walkForm;
   $('#feed').style.display='none';$('#sweep').style.display='none';$('#giftbtn').style.display='none';
   $('#walkbtn').style.display='';$('#walkbtn').onclick=walkForm;$('#board').style.display='none';$('#addnote').style.display='none';$('#notebook').style.display='none';
   $('#emptyhome').innerHTML='';renderFloor();renderFoot2();pkOn(h)}

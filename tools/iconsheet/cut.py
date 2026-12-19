@@ -1,3 +1,4 @@
+# 圖示素材表切圖；輸出資料夾請給 assets/icon（檔名不用加 icon_）
 import sys, numpy as np
 from PIL import Image
 from scipy import ndimage as nd
@@ -79,7 +80,7 @@ def cut(path, rows, out_names, outdir, dil=12):
         s = 160 / max(img.size)
         if s < 1:
             img = img.resize((max(1, round(img.width * s)), max(1, round(img.height * s))), Image.LANCZOS)
-        img.save(f'{outdir}/icon_{nm}.webp', quality=92, method=6)
+        img.save(f'{outdir}/{nm}.webp', quality=92, method=6)
         print(nm, img.size)
 
 if __name__ == '__main__':

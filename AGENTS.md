@@ -65,7 +65,7 @@
 - isle5.js：新版小島地圖。
 - dance/index.html：現行舞池尋寶 iframe；舊稱練舞室，仍使用 danceAPI，不可因名稱刪除。danceTop 亦有其他遊戲共用。
 - backend/backend.gs：Apps Script 後端；玩家存檔相容性優先。
-- assets/：正式素材，包含動態組合路徑與舊玩家持有物。v9.17 起分資料夾：介面圖示在 assets/icon/（`assets/icon/名字.webp`），其他分類搬家進度見 CLAUDE.md 交代清單第 6 段。
+- assets/：正式素材，包含動態組合路徑與舊玩家持有物。v9.17 起分資料夾：介面圖示 assets/icon/、物品 assets/item/<物品ID>.webp、盲盒 assets/bb/<系列>_<編號>.webp、配件 assets/acc/（js/visual-assets.js accImg）、NPC assets/npc/（npcSrc），其他分類搬家進度見 CLAUDE.md 交代清單第 6 段。
 - tools/：素材原稿、生成腳本及開發工具；mockback.js、seed.js、mhtest/（h.js 共用開頁）、patch.py。
 - 原稿還原用 python tools/source_archive.py 組名，組名見 --help。淺層副本及測試圖共用說明見 docs/MAINTENANCE_PHASE2.md。
 - docs/歷史紀錄.md：按需求查閱，不必整份載入。

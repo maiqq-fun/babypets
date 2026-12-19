@@ -12,11 +12,11 @@ def sv(src,dst,maxw=None,maxh=None,rot=0):
     im.save(A+dst+'.webp',quality=90,method=6);return im.size
 IC=['sound','mute','music','music_off','bell','ticket','me','camera','reset','rank','tasks','bag','island','home','back','tri_d']
 for i,n in enumerate(IC,1):
-    sv(f'icons_{i:02d}','icon_'+n,maxw=240 if n=='rank' else 128,maxh=240 if n=='rank' else 128)
-sv('icons_16','icon_tri_l',128,128,rot=-90);sv('icons_16','icon_tri_r',128,128,rot=90)
+    sv(f'icons_{i:02d}','icon/'+n,maxw=240 if n=='rank' else 128,maxh=240 if n=='rank' else 128)
+sv('icons_16','icon/tri_l',128,128,rot=-90);sv('icons_16','icon/tri_r',128,128,rot=90)
 for i,n in enumerate(['sign_shop','sign_shop2','sign_center','sign_arc','sign_deco','sign_park','sign','sign_mh','claim3'],1):
     sv(f'signs_{i:02d}',n,maxw=400)
-sv('badge_pack_01','lv_badge',maxh=160);sv('badge_pack_02','pack',maxh=751);sv('badge_pack_03','icon_pack',maxh=128)
+sv('badge_pack_01','lv_badge',maxh=160);sv('badge_pack_02','pack',maxh=751);sv('badge_pack_03','icon/pack',maxh=128)
 for i,n in enumerate(['card_back','card_back_gold','card_back_mh'],1): sv(f'cards_{i:02d}',n,maxh=720)
 sv('logo_01','logo',maxw=640)
 # 掛牆擺飾 64 件 → assets/mh/wdx_NN

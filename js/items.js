@@ -516,10 +516,10 @@ z3_53:{name:'貓草罐',emo:'🧸',kind:'toy',price:40,sz:0.8,cat:'pet',nw:1},
 z3_54:{name:'藍色魚玩具',emo:'🧸',kind:'toy',price:30,sz:0.8,cat:'pet',nw:1},
 z3_55:{name:'小老鼠玩具',off:1,gone:1,emo:'🧸',kind:'toy',price:30,sz:0.8,cat:'pet',nw:1},
 z3_56:{name:'粉紅逗貓棒',emo:'🧸',kind:'toy',price:30,sz:0.9,cat:'pet',nw:1},
-z3_61:{name:'彩色麻花繩',emo:'🧸',kind:'toy',price:30,sz:0.8,cat:'pet',nw:1,img:'assets/item_z3_61.webp?v=2'},
+z3_61:{name:'彩色麻花繩',emo:'🧸',kind:'toy',price:30,sz:0.8,cat:'pet',nw:1,img:'assets/item/z3_61.webp?v=2'},
 z3_62:{name:'肉球刺刺球',emo:'🧸',kind:'toy',price:30,sz:0.8,cat:'pet',nw:1},
 z3_63:{name:'羽毛球',emo:'🧸',kind:'toy',price:30,sz:0.7,cat:'hobby',nw:1},
-z3_64:{name:'網球拍',emo:'🧸',kind:'toy',img:'assets/item_z3_64.webp?v=2',price:40,sz:0.9,cat:'hobby',nw:1},
+z3_64:{name:'網球拍',emo:'🧸',kind:'toy',img:'assets/item/z3_64.webp?v=2',price:40,sz:0.9,cat:'hobby',nw:1},
 z3_65:{name:'按摩滾筒',emo:'🧸',kind:'toy',price:40,sz:0.9,cat:'hobby',nw:1},
 z3_66:{name:'瑜珈墊',emo:'🧸',kind:'toy',price:40,sz:0.9,cat:'hobby',nw:1},
 z4_00:{name:'貓耳沙發',emo:'🧸',kind:'toy',price:120,sz:1.5,cat:'furn',nw:1},
@@ -586,8 +586,8 @@ z5_14:{name:'水彩盒',emo:'🧸',kind:'toy',price:40,sz:0.8,cat:'hobby',nw:1},
 z5_15:{name:'蠟筆盒',emo:'🧸',kind:'toy',price:40,sz:0.8,cat:'hobby',nw:1},
 z5_16:{name:'貓咪素描本',emo:'🧸',kind:'toy',price:40,sz:0.8,cat:'hobby',nw:1},
 z5_20:{name:'奶油小鋼琴',emo:'🧸',kind:'toy',price:120,sz:1.3,cat:'hobby',nw:1},
-z5_21:{name:'木吉他',emo:'🧸',kind:'toy',img:'assets/item_z5_21.webp?v=2',price:80,sz:1.0,cat:'hobby',nw:1},
-z5_22:{name:'電吉他',emo:'🧸',kind:'toy',img:'assets/item_z5_22.webp?v=2',price:80,sz:1.0,cat:'hobby',nw:1},
+z5_21:{name:'木吉他',emo:'🧸',kind:'toy',img:'assets/item/z5_21.webp?v=2',price:80,sz:1.0,cat:'hobby',nw:1},
+z5_22:{name:'電吉他',emo:'🧸',kind:'toy',img:'assets/item/z5_22.webp?v=2',price:80,sz:1.0,cat:'hobby',nw:1},
 z5_23:{name:'爵士鼓',emo:'🧸',kind:'toy',price:120,sz:1.2,cat:'hobby',nw:1},
 z5_24:{name:'星星麥克風',emo:'🧸',kind:'toy',price:50,sz:0.9,cat:'hobby',nw:1},
 z5_25:{name:'貓耳耳機',emo:'🧸',kind:'toy',price:50,sz:0.8,cat:'hobby',nw:1},
@@ -736,27 +736,27 @@ z8_24:{name:'彩點骨頭玩具',emo:'🧸',kind:'toy',price:30,sz:0.75,cat:'toy
 // v4.13：家具細分（島主：地毯散在很多分類、家具太亂）
 // v7.10：島主重新去背的寵物用品 22 件（tools/pet2/cut.py 直接覆蓋圖檔）：換圖不換檔名＝加 ?v=3；cg_grasspad＝島主自己上架的「草地尿布盤」（自訂商品，照名字換圖 CUST_IMG）
 unLimit();   // v7.38：限定玩具全部改成商店買（🪙500），島主的限定傢俱、泳池不動
-const PET2=['z6_54','z6_55','z6_56','z6_60','z6_61','z6_62','z6_64','z6_65','z6_67','z3_51','z3_52','z3_53','z3_56','z3_61','z3_62','z4_20','z4_21','z6_11','z6_32','z6_36'],CUST_IMG={'草地尿布盤':'assets/item_cg_grasspad.webp?v=3'};
-PET2.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=3'});
-const PET3=['c_cubehouse','c_post','z3_53','z4_14','z4_20','z4_22','z4_23','z4_24','z4_25','z4_26','z6_35','z6_36'];PET3.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=4'});
+const PET2=['z6_54','z6_55','z6_56','z6_60','z6_61','z6_62','z6_64','z6_65','z6_67','z3_51','z3_52','z3_53','z3_56','z3_61','z3_62','z4_20','z4_21','z6_11','z6_32','z6_36'],CUST_IMG={'草地尿布盤':'assets/item/cg_grasspad.webp?v=3'};
+PET2.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item/'+k+'.webp?v=3'});
+const PET3=['c_cubehouse','c_post','z3_53','z4_14','z4_20','z4_22','z4_23','z4_24','z4_25','z4_26','z6_35','z6_36'];PET3.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item/'+k+'.webp?v=4'});
 const TBL2I=['swing','cocoa','m_vanity','z4_30','z4_31','z4_32','z4_33','z4_34','z4_35','z4_36'];
-const BED2I=['r_catbed','z3_51','z4_10','z4_11','z4_12','z4_13','z4_15','z4_16'];BED2I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=6'});TBL2I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=5'});
-const RUG2I=['blanket','g_pawmat','m_pawmat','z4_61','z4_62','z4_63','z4_64','z4_65','z4_66'];RUG2I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=7'});
-const LAMP2I=['t_lamp','n_pawlamp','n_lava','mushlamp','pumpkin','m_mlamp','k_lantern','v_lantern','z1_15','z1_32','z1_35','z1_36','z1_41','z1_51','z1_52','z1_55','z1_64','z1_65','z2_14','z2_30','z2_34','z2_35','z2_52','z2_63','z2_64','z3_10','z3_11','z3_12','z3_13','z3_14','z3_15','z4_50','z4_51','z4_52','z4_53','z4_54','z4_55','z4_56','z4_57','z6_10','z6_12','z6_13','z6_14','z6_15','z7_26','z7_30','z7_31','z7_32','z7_33','z7_34','z7_36'];LAMP2I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=8'});
-const DECO2I=['z1_46','z1_53','z2_00','z2_01','z2_02','z2_04','z2_05','z2_06','z2_12','z2_31','z2_53','z2_54','z2_56','z2_66','z5_50','z6_16','z7_25','z7_53','z7_54'];DECO2I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=9'});
-const DECO3I=['k_diffuser','k_candle','v_diffuser','v_candle','v_candy','v_globe','r_diffuser','r_candle','r_candy','r_globe','r_lucky','z1_20','z1_21','z1_30','z1_33','z1_34','z1_42','z1_43','z1_44','z1_45'];DECO3I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=9'});
-const HOB2I=['z3_65','z3_66','z4_43','z5_10','z5_11','z5_12','z5_13','z5_14','z5_15','z5_16','z5_20','z5_21','z5_22','z5_23','z5_24','z5_40','z6_66'];HOB2I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=10'});
-const DAY2I=['z5_66','z6_30','z6_31','z6_32','z6_33','z6_34','z6_40','z6_41','z6_42','z6_43','z6_44','z6_45','z6_46','z6_68','t_suitcase','coatrack','m_clock','m_sbox','m_blanket','k_clock','k_blanket','v_clock','v_sbox','v_blanket','r_clock','r_sbox','r_blanket','r_aclock','z3_30','z3_31','z3_32','z3_33','z3_34','z3_35'];DAY2I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=11'});
-const DAY3I=['z3_36','z3_40','z3_41','z3_42'];DAY3I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=11'});
-const BATH2I=['g_tissue','m_sink','m_robe','m_tcart','m_towels','m_tbskt','m_shampoo','m_tissue','m_tub','m_bath','m_shower','m_toilet','m_laundry','m_towelroll','m_lotion','m_spray','m_cream','m_tube','m_serum','m_brush','v_comb','v_mirror','r_towels','r_tbskt','r_lotion','r_tissue','r_spray','r_cream','r_tube','r_perfume','r_pump','r_brush','r_comb','r_mirror','r_bathset','z3_44','z3_45','z3_46','z5_56','z5_63'];BATH2I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=12'});
-const BATH3I=['z6_50','z6_51','z6_52'];BATH3I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=12'});
-const WALLXI=['n_memoboard','z7_44','z7_45','z7_46','z7_52','z7_60','z7_61','z7_62','z7_63','z7_64','z7_65','z7_66'];WALLXI.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=13'});
-const CLK2I=['z7_40','z7_41'];CLK2I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=13'});
-const LAMP4I=['m_toilet'];LAMP4I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=14'});   // v7.39：奶茶馬桶換新圖
-const CAB5I=['n_bonecab','m_nlamp','m_closet','z4_40','z4_44','z4_45','z4_46'];CAB5I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=14'});   // v7.41：櫃子換新圖
-const BED6I=['m_bed'];BED6I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=15'});   // v7.44：床換新圖
-const KET2I=['r_kettle'];KET2I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=16'});   // v7.51：茶壺新圖（煙拿掉）
-const APL2I=['t_fan','robot','bubble','purifier','dehumid','n_humid','heater','fan','e_washer','e_hairdry','m_dryer','m_iron','m_curl','m_steamer','m_washer','m_vacuum','m_purif','m_humid','m_fan','m_heater','v_fan','r_dryer','r_iron','r_pawheat','r_fan','z1_02','z1_31','z5_46','z5_51','z5_52','z5_64','z7_16'];APL2I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item_'+k+'.webp?v=17'});   // v7.58：生活家電換新圖
+const BED2I=['r_catbed','z3_51','z4_10','z4_11','z4_12','z4_13','z4_15','z4_16'];BED2I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item/'+k+'.webp?v=6'});TBL2I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item/'+k+'.webp?v=5'});
+const RUG2I=['blanket','g_pawmat','m_pawmat','z4_61','z4_62','z4_63','z4_64','z4_65','z4_66'];RUG2I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item/'+k+'.webp?v=7'});
+const LAMP2I=['t_lamp','n_pawlamp','n_lava','mushlamp','pumpkin','m_mlamp','k_lantern','v_lantern','z1_15','z1_32','z1_35','z1_36','z1_41','z1_51','z1_52','z1_55','z1_64','z1_65','z2_14','z2_30','z2_34','z2_35','z2_52','z2_63','z2_64','z3_10','z3_11','z3_12','z3_13','z3_14','z3_15','z4_50','z4_51','z4_52','z4_53','z4_54','z4_55','z4_56','z4_57','z6_10','z6_12','z6_13','z6_14','z6_15','z7_26','z7_30','z7_31','z7_32','z7_33','z7_34','z7_36'];LAMP2I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item/'+k+'.webp?v=8'});
+const DECO2I=['z1_46','z1_53','z2_00','z2_01','z2_02','z2_04','z2_05','z2_06','z2_12','z2_31','z2_53','z2_54','z2_56','z2_66','z5_50','z6_16','z7_25','z7_53','z7_54'];DECO2I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item/'+k+'.webp?v=9'});
+const DECO3I=['k_diffuser','k_candle','v_diffuser','v_candle','v_candy','v_globe','r_diffuser','r_candle','r_candy','r_globe','r_lucky','z1_20','z1_21','z1_30','z1_33','z1_34','z1_42','z1_43','z1_44','z1_45'];DECO3I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item/'+k+'.webp?v=9'});
+const HOB2I=['z3_65','z3_66','z4_43','z5_10','z5_11','z5_12','z5_13','z5_14','z5_15','z5_16','z5_20','z5_21','z5_22','z5_23','z5_24','z5_40','z6_66'];HOB2I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item/'+k+'.webp?v=10'});
+const DAY2I=['z5_66','z6_30','z6_31','z6_32','z6_33','z6_34','z6_40','z6_41','z6_42','z6_43','z6_44','z6_45','z6_46','z6_68','t_suitcase','coatrack','m_clock','m_sbox','m_blanket','k_clock','k_blanket','v_clock','v_sbox','v_blanket','r_clock','r_sbox','r_blanket','r_aclock','z3_30','z3_31','z3_32','z3_33','z3_34','z3_35'];DAY2I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item/'+k+'.webp?v=11'});
+const DAY3I=['z3_36','z3_40','z3_41','z3_42'];DAY3I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item/'+k+'.webp?v=11'});
+const BATH2I=['g_tissue','m_sink','m_robe','m_tcart','m_towels','m_tbskt','m_shampoo','m_tissue','m_tub','m_bath','m_shower','m_toilet','m_laundry','m_towelroll','m_lotion','m_spray','m_cream','m_tube','m_serum','m_brush','v_comb','v_mirror','r_towels','r_tbskt','r_lotion','r_tissue','r_spray','r_cream','r_tube','r_perfume','r_pump','r_brush','r_comb','r_mirror','r_bathset','z3_44','z3_45','z3_46','z5_56','z5_63'];BATH2I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item/'+k+'.webp?v=12'});
+const BATH3I=['z6_50','z6_51','z6_52'];BATH3I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item/'+k+'.webp?v=12'});
+const WALLXI=['n_memoboard','z7_44','z7_45','z7_46','z7_52','z7_60','z7_61','z7_62','z7_63','z7_64','z7_65','z7_66'];WALLXI.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item/'+k+'.webp?v=13'});
+const CLK2I=['z7_40','z7_41'];CLK2I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item/'+k+'.webp?v=13'});
+const LAMP4I=['m_toilet'];LAMP4I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item/'+k+'.webp?v=14'});   // v7.39：奶茶馬桶換新圖
+const CAB5I=['n_bonecab','m_nlamp','m_closet','z4_40','z4_44','z4_45','z4_46'];CAB5I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item/'+k+'.webp?v=14'});   // v7.41：櫃子換新圖
+const BED6I=['m_bed'];BED6I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item/'+k+'.webp?v=15'});   // v7.44：床換新圖
+const KET2I=['r_kettle'];KET2I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item/'+k+'.webp?v=16'});   // v7.51：茶壺新圖（煙拿掉）
+const APL2I=['t_fan','robot','bubble','purifier','dehumid','n_humid','heater','fan','e_washer','e_hairdry','m_dryer','m_iron','m_curl','m_steamer','m_washer','m_vacuum','m_purif','m_humid','m_fan','m_heater','v_fan','r_dryer','r_iron','r_pawheat','r_fan','z1_02','z1_31','z5_46','z5_51','z5_52','z5_64','z7_16'];APL2I.forEach(k=>{const it=ITEMS[k];if(it)it.img='assets/item/'+k+'.webp?v=17'});   // v7.58：生活家電換新圖
 // 島主登入過後台的手機：這批原本在「下架」→ 一次放回原本分類（草地尿布盤放寵物用品）；做過記 localStorage，之後島主再下架不會被改回來
 // v8.37：島主手機開遊戲時跑一次：島主以前手動放進日用品／擺飾／嗜好／盥洗保養的東西照新規則搬；照片款沒鎖的鎖起來；空掉的舊分類從清單拿掉
 async function cat837Fix(){const M=DB.cats;try{if(!adminPw()||localStorage.getItem('mhd_cat837')||!M||!UC.length)return;const set={};
