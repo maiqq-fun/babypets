@@ -105,10 +105,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .petmenu button{border:0;background:#fff3e2;border-radius:12px;padding:7px 10px;font-size:14px;white-space:nowrap}
 /* modal */
 .modal{position:fixed;inset:0;background:rgba(40,25,15,.45);display:flex;align-items:flex-end;justify-content:center;z-index:5000}
-.sheet{background:var(--sheetbg,var(--cream));width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 16px 24px}
+.sheet{width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0}
 @media(min-width:600px){.modal{align-items:center}.sheet{border-radius:24px}}
-.sheet h3{margin:0 0 4px;font-weight:normal;font-size:20px;text-align:center;text-wrap:balance}
-.sheet .lead{text-align:center;color:var(--soft);font-size:14px;margin:0 0 14px;line-height:1.6}
+.sheet h3{margin:0;text-align:center;text-wrap:balance}
+.sheet .lead{text-align:center;margin:0;line-height:1.6}
 .field{margin-bottom:12px}
 .field label,.flabel{display:block;font-size:13px;color:var(--soft);margin:0 0 5px 4px}
 .field input,.field select,.field textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink)}
@@ -472,7 +472,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 :is(#homewrap,.fbot) .hudH{margin-top:8px}
 #homewrap #foot{padding:8px 16px 0;font-size:12px;line-height:1.5;text-align:center;max-width:520px;margin:0 auto}
 #home.hidden~#foot{display:none}
-.xclose .ii.ic{width:18px;height:18px;vertical-align:-3px;margin:0}.xclose{position:sticky;top:0;float:right;margin:-6px -4px -34px 0;width:34px;height:34px;border-radius:50%;border:1.5px solid #e6d3bd;background:#fff;color:#8a6a50;font-size:16px;line-height:1;z-index:5;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.xclose .ii.ic{width:18px;height:18px;vertical-align:-3px;margin:0}.xclose{position:sticky;top:0;float:right;margin:-6px -4px -34px 0;width:34px;height:34px;border-radius:50%;color:#8a6a50;font-size:16px;line-height:1}
 
 .irows{position:absolute;left:0;right:0;top:75.5%;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 14px;z-index:3000}
 .irows .trow{max-width:330px;justify-content:center}
@@ -10526,7 +10526,7 @@ function xtRemind(){const h=myHouse();if(!h||!xtOn(h)||xtNow()<XT_FIN)return;con
   setTimeout(()=>toast('聖誕節過完囉！12/31 前記得到聖誕樹拍最後一張全家福收樹，沒收的話 12/31 晚上會自動幫你拍'),1800)}
 const xtShopOn=()=>{const h=myHouse&&myHouse();return !!(h&&xtOn(h)&&+h.xt.lv>=2)};
 
-const APP_VER='v9.06';
+const APP_VER='v9.07';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
