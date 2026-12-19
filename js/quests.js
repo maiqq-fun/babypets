@@ -43,7 +43,7 @@ const Q_FIGHT=[   // v7.53：島主覺得太幼稚，改成大人之間的誤會
 ];
 const qV=(q,a)=>a[[...String(q.id||q.g||'')].reduce((s,c)=>s+c.charCodeAt(0),0)%a.length];   // 同一則委託每次看都是同一種說法
 const qF=(s,q)=>String(s).split('{A}').join(qG(q.g).n).split('{B}').join(qG(q.tg).n);
-const qNpcImg=(gi,k)=>{const g=qG(gi);return g.r?`assets/npc/${g.r}_${k}.webp`:g.img};
+const qNpcImg=(gi,k)=>{const g=qG(gi);return g.r?npcSrc(g.r,k):g.img};
 // 跑腿／吵架還要去找的人（頭上也冒驚嘆號、不在島上時先去公園等）
 function qTgOf(q){if(q.t==='run'&&q.st===0)return (q.to||[]).filter(o=>!(q.d||[]).includes(o.i)).map(o=>o.i);if(q.t==='fight'&&!q.ph)return [q.tg];return []}
 function qTgWhere(q){return qTgOf(q).map(i=>`<em class="qwh">${esc(qG(i).n)}現在在：${esc(qWhere(i))}</em>`).join('')}
@@ -225,7 +225,7 @@ function gPetH(el){const g=el._gi!=null?GUESTS[el._gi]:null,n=Date.now();if(!g||
   el.style.transition=`left ${dur}s linear,top ${dur}s linear`;Object.assign(el.style,hp(tx,ty));el._x=tx;el._y=ty;if(el._key)GPOS[el._key]={x:tx,y:ty};
   setTimeout(()=>{el.classList.remove('walking');el.style.zIndex=Math.round(ty+1);const im=el.querySelector(':scope>img');
     if(!home||!r.el||r.sleep||!el.isConnected){el._busy=0;el._rest=Date.now()+2000;return}
-    setTimeout(()=>{el.classList.toggle('flip',side>0);r.facing=side;if(im)im.src=`assets/npc/${g.r}_pet2.webp`;el.classList.add('gpet');r.pz={k:'pet',u:performance.now()+4500};r.until=performance.now()+4600;hfz(r,'love');fx('💗',r.x,hTop(r));try{sfxPet(pet(r.id))}catch(e){}setTimeout(()=>{if(home&&r.el)fx('💗',r.x+20,hTop(r))},2200);
+    setTimeout(()=>{el.classList.toggle('flip',side>0);r.facing=side;if(im)im.src=npcSrc(g.r,'pet2');el.classList.add('gpet');r.pz={k:'pet',u:performance.now()+4500};r.until=performance.now()+4600;hfz(r,'love');fx('💗',r.x,hTop(r));try{sfxPet(pet(r.id))}catch(e){}setTimeout(()=>{if(home&&r.el)fx('💗',r.x+20,hTop(r))},2200);
       setTimeout(()=>{el.classList.remove('gpet');if(im)im.src=g.img;el._busy=0;el._rest=Date.now()+2000+Math.random()*3000;r.soc=0;r.until=performance.now()+300},4500)},250)},dur*1000);return true}
 // 旅客散步：每次只走附近一小段、慢慢走，走完會停一陣子
 function guestWander(f){f.querySelectorAll('.gnpc').forEach(el=>{if(el._busy||Date.now()<(el._rest||0))return;if(gPetH(el))return;

@@ -89,9 +89,9 @@ Object.assign(ITEMS,{
   seed_tomato:{name:'小番茄種子',emo:'🌱',kind:'seed',price:30,crop:'tomato'},     // v2.22：利潤 +50（長得快）
   seed_pumpkin:{name:'南瓜種子',emo:'🌱',kind:'seed',price:50,crop:'pumpkin'},    // +70
   seed_apple:{name:'金蘋果種子',emo:'🌱',kind:'seed',price:90,crop:'apple'},      // +60，有機會多一個錢袋
-  c_tomato:{name:'小番茄',emo:'🍅',kind:'crop',price:80},
+  c_tomato:{name:'小番茄',emo:'🍅',kind:'crop',price:80,img:'assets/crop_tomato_3.webp'},
   c_pumpkin:{name:'南瓜',emo:'🎃',kind:'crop',price:120},
-  c_apple:{name:'金蘋果',emo:'🍎',kind:'crop',price:150},
+  c_apple:{name:'金蘋果',emo:'🍎',kind:'crop',price:150,img:'assets/crop_apple_3.webp'},
   seed_blueberry:{name:'藍莓種子',emo:'🌱',kind:'seed',price:60,crop:'blueberry',img:'assets/seed_blueberry.webp',nw:1,nd:'20261213'},   // v6.84：6 小時，澆 2 次
   seed_corn:{name:'玉米種子',emo:'🌱',kind:'seed',price:70,crop:'corn',img:'assets/seed_corn.webp',nw:1,nd:'20261213'},             // 6 小時，澆 2 次
   seed_swpot:{name:'地瓜種子',emo:'🌱',kind:'seed',price:40,crop:'swpot',img:'assets/seed_swpot.webp',nw:1,nd:'20261213'},          // 5 小時，澆 2 次（最快）

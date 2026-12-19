@@ -81,6 +81,8 @@
   - [x]（v9.16）第 5 段：index.html 從 1.48MB 拆成畫面骨架（約 7KB）＋style.css＋js/ 46 個功能檔，AGENTS.md 有目錄。程式內容沒改，只有兩處為了拆檔挪位置（任務按鈕綁定搬到 gacha.js、unLimit 定義搬到 shop.js）和啟動放到最後（boot.js）。新舊版 mock 比對：載入錯誤、物品表、小島畫面、彈窗順序一樣。樣式先整份搬到 style.css（照時間順序寫的，按功能拆要一條一條確認，還沒做）
   - [ ] 第 6 段＝素材分類（12/19 島主：交給 Claude；選「先清再搬」：先刪沒用的，再分批把 assets/ 最外層的圖搬進資料夾，程式路徑跟著改）
     - [x]（v9.17）6-1：圖示 208 張搬到 assets/icon/（檔名去掉 icon_）；刪掉沒用的 7 張（acc_collar、arcic_job、bb1～3_display、icon_fence、prize_counter），封存 archive/cleanup6-assets-20261219。查過：剩下沒用到的只有這些；重複圖 232 張（4.5MB）幾乎都是 NPC 姿勢照名字載入，合併要改程式、不划算，不做
+    - [x]（v9.18）12/19 島主：①重複圖改程式合併 ②沒用到的圖示刪 ③盲盒舊包裝可刪 ④島主沒自己上傳過商品、公仔，只上傳過一般房子的房間 → 刪 313 檔：NPC 睡覺 2＝睡覺 1、吃＝站（75 隻各一張，程式改用同一張）、沒用到的 _pet（75）；店員、Debby 只用站／坐／走路，其他表情動作刪；店長、皮炎、菜叔坐＝站；種子、番茄、蘋果重複圖；圖示 flag、repeat（跟 crown、swap 一樣）；盲盒 bb10_back。NPC 圖路徑統一用 npcSrc（js/visual-assets.js，r31 摸摸＝坐 寫在 NPC_SAME）。現在 assets 裡 0 組重複圖。封存 archive/cleanup6b-assets-20261219
+    - [ ] 等島主回覆：12 個 emoji（🎊🧧🤚🚧✋🌏💪🏁➜▼🪧🍡）遊戲文字沒用到，只在玩家自己打字時換成圖示；要不要拿掉對照（拿掉後玩家打這些會顯示原本的 emoji）。圖示檔裡只有 arrow_r、popper、redpacket 是只給它們用的
     - [ ] 6-2 物品 item_（881，注意島主上傳商品的圖片路徑存在試算表）6-3 盲盒 bb（521）6-4 配件 acc（292）6-5 其他（展示 show/wsh/wfr、房間 room、旅客 guest、獎盃 tro、音效 sfx、音樂 bgm、農作物 crop…）
   - [ ] 第 7 段＝後端（12/19 島主：前端都清完、**最後只部署一次**）：前端已沒在叫的 adminMoveHouse（外島搬家，連 isOut_、wake3_、OUT_BASE_、place3_ 舊主島）、pick3（舊島選房子）、mhRenew（豪宅都更）、camRent（要再確認）；之後各段查到的也記這裡
 - 12/18 島主定（不用再提）：委託謝禮不減半；公園維持現在這樣（不重畫、不換素材）；新小島不用新的裝飾
