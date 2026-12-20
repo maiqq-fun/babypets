@@ -66,7 +66,7 @@ function uBuy(id){const g=DB.game,it=ITEMS[id],p=uPrice(id),f=uInfo(id);if(f.loc
   if((g.coins||0)<p){toast(`金幣不夠，要 🪙${p}`);return false}g.coins-=p;
   if(f.show){save();const k=id.slice(4),t=id.slice(0,3);if(!showDo(myHouse().id,t==='cab'?{op:'buyCab',id:k}:{op:'buyW',kind:{wsh:'sh',wcb:'cb',wfr:'fr'}[t],id:k},()=>{g.coins+=p;save();updTix&&updTix()})){g.coins+=p;save();return false}toast(`買了 ${it.name}，送到你家展示間了`)}
   else{bagAdd(id,1);toast(`買了 ${it.name}，放進背包了`)}
-  sfx('coin');dmTick('buy');updHud&&updHud();return true}
+  if(it.kind==='treat')qPurchase(id);sfx('coin');dmTick('buy');updHud&&updHud();return true}
 const CE_IC='groom storage clean aroma sweets books sport instrument paint tub towel ornament snack litter cattree scratch table drawer rug mirror art mug sink fridge tv fan spa gym xmas toy leash bed bowl paws cat dog rabbit hamster bird walk claw comfort inn showcase plank box brick curtain window door up down idea idea2 alarm hourglass sparkle flower bush pin note palette music camera pinball book notebook broom comb scissors toothbrush bath shoes bag buy2 gift cake fire drop sun moon cloud heart shooting crown medal scale tag cottage home shop hammer custom circus guest harvest candy'.split(' ');
 let CE=null;
 const ceSplit=l=>{const m=/^(\S+)\s+(.+)$/.exec(l||'');return m&&!/[一-鿿A-Za-z0-9]/.test(m[1])?[m[1],m[2]]:['',l||'']};
