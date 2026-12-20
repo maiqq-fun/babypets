@@ -219,12 +219,12 @@ let pendingSky=null;
 async function changeSky(p){
   if(pendingSky?.p===p)return;
   const ticket=pendingSky={p};
-  const urls=new Set();
-  for(const k of new Set(T.map(tileKey))){
+  const urls=new Set(),w0=V.querySelector('.i5w'),s0=sc(),L0=w0.scrollLeft/s0-LW,R0=(w0.scrollLeft+VW())/s0+LW,near=x=>x>=L0&&x<=R0;   // v9.60：只先準備眼前附近的圖（原本全島一次解開，iPhone 記憶體暴增）
+  for(const k of new Set(T.filter((t,i)=>near(i*LW)||near((i+1)*LW)).map(tileKey))){
     urls.add(tileUrl(k,p));
     for(const part of ['sky','sea'])urls.add(A+part+'_'+k+'_'+p+'.webp?v=3');
   }
-  for(const o of IT)if(o.kind!=='kt'&&o.src!==objectUrl(o,p))urls.add(objectUrl(o,p));
+  for(const o of IT)if(o.kind!=='kt'&&o.src!==objectUrl(o,p)&&near(tx(o.t)+o.x))urls.add(objectUrl(o,p));
   // Hold the decoded images through the frame that replaces the old scene.
   const images=Array.from(urls,src=>{const im=new Image();im.src=src;return im});
   try{
@@ -244,13 +244,13 @@ function draw(images=[]){
   stopCrabs();
   const p=PER||period(),w=V.querySelector('.i5w'),wd=V.querySelector('.i5d');wd.innerHTML='';const s=sc();
   wd.style.width=T.length*LW+'px';wd.style.height=LH+'px';lay();
-  T.forEach((t,i)=>{const im=document.createElement('img');im.className='i5l';const tk=tileKey(t);im.src=tileUrl(tk,p);im.style.left=i*LW+'px';im.draggable=false;wd.appendChild(im);
+  T.forEach((t,i)=>{const im=document.createElement('img');im.className='i5l';im.loading='lazy';im.decoding='async';const tk=tileKey(t);im.src=tileUrl(tk,p);im.style.left=i*LW+'px';im.draggable=false;wd.appendChild(im);
     const ex=document.createElement('div');ex.className='i5ex';ex.style.cssText=`position:absolute;left:${i*LW}px;top:${LH}px;width:${LW}px;height:0;overflow:hidden;pointer-events:none;background:url(${A}sea_${tk}_${p}.webp?v=3) 0 0/${LW+1}px auto repeat-y`;wd.appendChild(ex);
     const up=document.createElement('div');up.className='i5ex up';up.style.cssText=`position:absolute;left:${i*LW}px;top:0;width:${LW}px;height:0;overflow:hidden;pointer-events:none;background:url(${A}sky_${tk}_${p}.webp?v=3) 0 100%/${LW+1}px auto repeat-y`;wd.appendChild(up)});
   V.className='i5 p-'+p+(ED?' ed':'')+(Z>1.05?' zin':'')+(Z<.97?' zout':'')+(V.classList.contains('pz')?' pz':'');
   IT.forEach(o=>{const el=document.createElement("div"),W=o.w||HW[o.kind],src=objectUrl(o,p);o.el=el;o.src=src;el.className='i5i k'+o.kind+(o.kind==='kt'?' kkt':'')+(o.mine?' mine':'')+(o.fl?' fl':'')+(SEL===o.id?' sel':'');
-    el.innerHTML=(o.kind==='kt'?`<div class="kt2" style="height:${W*AR.fx_kite}px"><div class="fs" style="width:100%;height:100%;background-image:url(${A}fx_kite.webp);--n:200%;--e:200%;--k:2;--f:.9s"></div></div>`:`<img src="${src}" alt="" draggable="false">`)+`${o.name&&!o.sg&&(!o.label||o.id==='f_sh02')?`<b>${esc(o.name)}</b>`:''}${o.hn?sgTxt(o,W):''}`;el.style.cssText=`left:${tx(o.t)+o.x}px;top:${o.y}px;width:${W}px;z-index:${zi(o,o.y)}`;wd.appendChild(el);if(o.kind!=='kt'&&typeof a3Load==='function')a3Load(src)});
-  jobHints();fx(wd);bg(p);
+    el.innerHTML=(o.kind==='kt'?`<div class="kt2" style="height:${W*AR.fx_kite}px"><div class="fs" style="width:100%;height:100%;background-image:url(${A}fx_kite.webp);--n:200%;--e:200%;--k:2;--f:.9s"></div></div>`:`<img src="${src}" alt="" draggable="false" loading="lazy" decoding="async">`)+`${o.name&&!o.sg&&(!o.label||o.id==='f_sh02')?`<b>${esc(o.name)}</b>`:''}${o.hn?sgTxt(o,W):''}`;el.style.cssText=`left:${tx(o.t)+o.x}px;top:${o.y}px;width:${W}px;z-index:${zi(o,o.y)}`;wd.appendChild(el);if(o.kind!=='kt'&&typeof a3Load==='function')a3Load(src)});
+  jobHints();fx(wd);bg(p);LSIG=sigOf(p);
   if(images.length)requestAnimationFrame(()=>{images.length=0});
 }
 // 天上飛的：海鷗、藍鳥、風箏（12/18 島主素材 fly.png，tools/isle5/cut_fly.py）
@@ -439,7 +439,9 @@ function redraw(){
   if(pendingSky)pendingSky=null;
   refreshMap();
 }
-function refreshMap(images){const w=V.querySelector('.i5w'),sl=w.scrollLeft,st=w.scrollTop;if(!ED){if(!UP)load();build();draw(images);lay()}w.scrollLeft=sl;w.scrollTop=st}
+// v9.60（iPhone 記憶體）：背後同步時，島上的東西、位置、名字、時段都沒變就不整張拆掉重畫，沿用畫好的（只更新徵才牌）
+let LSIG='';const sigOf=p=>JSON.stringify([p,ED,SEL,T,IT.map(o=>[Object.entries(o).filter(([k,v])=>k!=='src'&&(v==null||typeof v!=='object'&&typeof v!=='function')),o.link&&[o.link.name,o.link.kind,o.link.npc,(SV[o.link.id]||{}).st]])]);
+function refreshMap(images){const w=V.querySelector('.i5w'),sl=w.scrollLeft,st=w.scrollTop;if(!ED){if(!UP)load();const prev=IT;build();const p=PER||period();if(LSIG&&prev.length===IT.length&&prev.every(o=>o.el&&o.el.isConnected)&&sigOf(p)===LSIG){IT.forEach((o,i)=>{o.el=prev[i].el;o.src=prev[i].src});jobHints()}else draw(images);lay()}w.scrollLeft=sl;w.scrollTop=st}
 /* v9.12：小島上某間房子／店的位置（星寶提示用）：{x,y,W 小島總寬}；id＝房子 id 或 f_sh01（毛毛商店）、f_gate（公園） */
 function pos(id){try{if(!IT.length){load();build()}}catch(e){return null}const o=IT.find(q=>q.id===id);return o?{x:tx(o.t)+o.x,y:o.y,W:T.length*LW}:null}
 window.I5={open,close,redraw,pos,on:()=>!!(V&&V.isConnected),_z:z=>setZ(z),_s:()=>sc()};

@@ -175,10 +175,12 @@ function renderFoot2(){
 function hRecent(hid){try{let L=JSON.parse(localStorage.getItem('mhd_rv')||'[]');L=[hid].concat(L.filter(x=>x!==hid)).slice(0,6);localStorage.setItem('mhd_rv',JSON.stringify(L))}catch(e){}}
 const HPF=new Set();let hpfT=0;
 function homePrefetchSoon(){clearTimeout(hpfT);hpfT=setTimeout(homePrefetch,2500)}
-function homePrefetch(){const c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||'')))return;if(document.hidden||$('#island').classList.contains('hidden'))return;
+function homePrefetch(){const c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||'')))return;if(document.hidden||$('#island').classList.contains('hidden'))return;if(gameBusy())return homePrefetchSoon();
   let L=[];try{L=JSON.parse(localStorage.getItem('mhd_rv')||'[]')}catch(e){}if(DB.me&&DB.me.houseId)L=[DB.me.houseId].concat(L);
   [...new Set(L)].slice(0,6).forEach(hid=>{const h=house(hid);if(!h||isParkH(h))return;if(isMhH(h)){if(window.MH&&MH.prefetch)MH.prefetch(hid);return}if(HPF.has(hid))return;HPF.add(hid);
-    const U=[roomImg(h.room)].concat((h.toys||[]).map(t=>typeof itemSrc==='function'?itemSrc(t.item):'').filter(Boolean));let i=0;const nx=()=>{if(i>=U.length)return;const im=new Image();im.onload=im.onerror=()=>setTimeout(nx,60);im.src=U[i++]};nx()})}
+    const U=[roomImg(h.room)].concat((h.toys||[]).map(t=>typeof itemSrc==='function'?itemSrc(t.item):'').filter(Boolean));let i=0;const nx=()=>{if(i>=U.length)return;warmUrl(U[i++]).then(()=>setTimeout(nx,60))};nx()})}
+// v9.60：先抓圖只放進手機快取（不解成圖片放在記憶體），點進去時直接從快取拿
+function warmUrl(u){try{return fetch(u).then(r=>r.blob()).then(()=>0,()=>0)}catch(e){return Promise.resolve(0)}}
 const isMhH=h=>!!(h&&h.mh&&typeof h.mh==='object'&&Array.isArray(h.mh.r));
 function mhWait(on){let w=document.getElementById('mhwait');if(!on){if(w)w.remove();return}if(w)return;w=document.createElement('div');w.id='mhwait';w.innerHTML='<div class="mhw1">豪宅準備中…</div><button class="mhw2">回小島</button>';w.querySelector('.mhw2').onclick=()=>{mhWait(false);$('#back').click()};document.body.appendChild(w)}
 function renderHome(){

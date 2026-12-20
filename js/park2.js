@@ -113,7 +113,7 @@ function tap(o,el){if(BSEL>=0&&/^(trash|recycle|office|lost)$/.test(o.k)&&dropOn
   if(o.k==='tower')return callCats(el);
   if(o.k==='z6_67')return toyGo(o,el,'roll');if(o.k==='z6_69')return toyGo(o,el,'fly');if(o.k==='z6_70'||o.k==='z6_71')return toyGo(o,el,'chew')}
 // 幸運草地、蘑菇林小畫面（js/park2-dig.js，用到才載入）
-let digLd=0;function digOpen(k){if(window.PK2DIG)return PK2DIG.open(k);if(digLd)return;digLd=1;const sc=document.createElement('script');sc.src='js/park2-dig.js?v=960';sc.onload=()=>PK2DIG.open(k);sc.onerror=()=>{digLd=0;sc.remove();toast('載不出來，再試一次')};document.body.appendChild(sc)}
+let digLd=0;function digOpen(k){if(window.PK2DIG)return PK2DIG.open(k);if(digLd)return;digLd=1;const sc=document.createElement('script');sc.src='js/park2-dig.js?v=961';sc.onload=()=>PK2DIG.open(k);sc.onerror=()=>{digLd=0;sc.remove();toast('載不出來，再試一次')};document.body.appendChild(sc)}
 function vegMenu(el){V.querySelector('.pk2m')&&V.querySelector('.pk2m').remove();const m=document.createElement('div');m.className='pk2m noic';
   m.innerHTML='<button data-t="seed">買種子</button><button data-t="crop">賣菜</button><button data-t="quest">今日任務</button>';
   const r=el.getBoundingClientRect(),R=V.getBoundingClientRect();Object.assign(m.style,{left:(r.left+r.width/2-R.left)+'px',top:(r.top-R.top)+'px'});
