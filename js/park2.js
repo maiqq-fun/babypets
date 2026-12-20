@@ -39,7 +39,7 @@ const CSS=`#pk2{position:fixed;inset:0;z-index:9000;background:#9fd27a;-webkit-u
 .pk2o .pk2in{position:relative;width:100%}.pk2o.f .pk2in{transform:scaleX(-1)}
 .pk2o img{display:block;width:100%;pointer-events:none;-webkit-user-drag:none}
 .pk2o .stf{position:absolute;width:auto;transform:translate(-50%,-100%)}.pk2o .ov{position:absolute;inset:0;height:100%}
-.pk2f{width:100%;aspect-ratio:1;background:url(${A}fountain.webp) 0 0/400% 100% no-repeat;animation:pk2f .48s steps(4) infinite}
+.pk2f{width:100%;aspect-ratio:1;background:url(${A}fountain.webp?v=937) 0 0/400% 100% no-repeat;animation:pk2f .72s steps(4) infinite}
 @keyframes pk2f{to{background-position:133.333% 0}}body.idle .pk2f,body.idle .pk2fly,body.idle .flt,body.idle .swm{animation-play-state:paused}
 .pk2fly{width:100%;aspect-ratio:160/167;background:0 0/300% 100% no-repeat;animation:pk2w .3s steps(2,jump-none) infinite alternate}@keyframes pk2w{to{background-position:100% 0}}
 .flt{animation:pk2flt 6s ease-in-out infinite}@keyframes pk2flt{0%,100%{transform:translate(0,0)}25%{transform:translate(18px,-10px)}50%{transform:translate(30px,4px)}75%{transform:translate(10px,12px)}}
