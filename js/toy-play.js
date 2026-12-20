@@ -37,6 +37,8 @@ function toyKind(id){const it=ITEMS[id]||{},n=it.name||'';if(TP_X.test(id))retur
   return tpKind2(id,it,n)}
 // v8.45：更多家具點了會動（島主 12/17：現有家具多一點互動動畫）：燈閃一下亮起來、時鐘噹噹、冰箱微波爐叮、咖啡機茶壺冒煙、洗衣機轉、樂器音符、壁爐蠟燭火光、盆栽搖掉葉子、浴缸冒泡、沙發床抱枕被按下去彈回來、櫃子晃、門開一下
 const TP_NEW=new Set(['lamp','clock','ding','steam','wash','music','fire','plant','bub','soft','wob','door']),TP_SND={lamp:'click',clock:'tick',ding:'pop',steam:'tap',wash:'tap',music:'plup',fire:'tap',plant:'tap',bub:'pop',soft:'jump',wob:'click',door:'click'};
+// v9.44：吉他、鋼琴、洗手台水龍頭、浴缸冒泡；微波爐烤箱這種「叮」用服務鈴（冰箱不用，島主 12/20）
+function tpSndK(k,id){const n=(ITEMS[id]||{}).name||'';if(k==='music')return /吉他|烏克/.test(n)?'guitar':/鋼琴|電子琴/.test(n)?'piano':'plup';if(k==='sink')return 'faucet';if(k==='bub')return 'bath';if(k==='ding')return 'tap';return TP_SND[k]}
 function tpKind2(id,it,n){if(/^(wsh_|wcb_|sh\d_|cab_)/.test(id))return '';if(/^door_/.test(id))return 'door';
   if(/壁爐|蠟燭|燭台|營火|火爐|暖爐/.test(n))return 'fire';
   if((it.cat==='lamp'||/燈/.test(n))&&!/燈芯絨|鏡|燈籠褲/.test(n))return 'lamp';
@@ -50,11 +52,11 @@ function tpKind2(id,it,n){if(/^(wsh_|wcb_|sh\d_|cab_)/.test(id))return '';if(/^d
   if(/沙發|床|抱枕|懶骨頭|坐墊|坐墩|靠墊|軟墊/.test(n)&&!/床頭|床邊|櫃|燈/.test(n))return 'soft';
   if(/衣櫃|櫃|抽屜|書架|層架/.test(n))return 'wob';
   return ''}
-function toyPlay2(k,el,fc,W,H,part,px,S,done){
+function toyPlay2(k,el,fc,W,H,part,px,S,done,id){
   if(k==='lamp'){const g=Math.max(W,H)*1.1;fc.animate([{filter:'brightness(1)'},{filter:'brightness(.55)',offset:.18},{filter:'brightness(1.3)',offset:.3},{filter:'brightness(.6)',offset:.42},{filter:'brightness(1.35)',offset:.6},{filter:'brightness(1)'}],{duration:1500});part('tpglow',{left:px(W/2-g/2),top:px(H*.3-g/2),width:px(g),height:px(g)},1500);done(1550);return true}
   if(k==='clock'){fc.style.transformOrigin='50% 10%';fc.animate([{rotate:'0deg'},{rotate:'-6deg'},{rotate:'6deg'},{rotate:'-4deg'},{rotate:'3deg'},{rotate:'0deg'}],{duration:1400,easing:'ease-in-out'});
     [0,650].forEach((t,i)=>setTimeout(()=>{const s=S(34);part('tpnote',{left:px(i?W-s*.3:-s*.7),top:px(-s*.2),width:px(s),height:px(s),'--dx':px((i?1:-1)*S(30)),'--dy':px(-S(50))},1600,'<img src="assets/icon/bell.webp?v=622" alt="">');try{sfx('tick')}catch(e){}},t));done(1700);return true}
-  if(k==='ding'){fc.style.transformOrigin='50% 100%';fc.animate([{scale:'1 1',translate:'0 0'},{scale:'1.04 .96'},{scale:'.98 1.03',translate:'0 -2%'},{scale:'1 1',translate:'0 0'}],{duration:420,iterations:2});setTimeout(()=>{part('tpding',{left:px(W/2),top:px(-S(8)),fontSize:px(S(18))},1400,'叮！');try{sfx('pop')}catch(e){}},700);done(2100);return true}
+  if(k==='ding'){fc.style.transformOrigin='50% 100%';fc.animate([{scale:'1 1',translate:'0 0'},{scale:'1.04 .96'},{scale:'.98 1.03',translate:'0 -2%'},{scale:'1 1',translate:'0 0'}],{duration:420,iterations:2});setTimeout(()=>{part('tpding',{left:px(W/2),top:px(-S(8)),fontSize:px(S(18))},1400,'叮！');try{sfx(/冰箱/.test((ITEMS[id]||{}).name||'')?'pop':'bell')}catch(e){}},700);done(2100);return true}
   if(k==='steam'){for(let i=0;i<7;i++)setTimeout(()=>{const s=S(20+Math.random()*16);part('tpsteam',{left:px(W*(.35+Math.random()*.3)-s/2),top:px(-s*.3),width:px(s),height:px(s),'--dx':px((Math.random()-.5)*S(30)),'--dy':px(-S(60+Math.random()*30))},1800)},i*260);fc.animate([{scale:'1'},{scale:'1.04'},{scale:'1'}],{duration:300});done(2200);return true}
   if(k==='wash'){fc.style.transformOrigin='50% 100%';fc.animate([{translate:'0 0',rotate:'0deg'},{translate:'-2% 0',rotate:'-1.5deg'},{translate:'2% 0',rotate:'1.5deg'},{translate:'0 0',rotate:'0deg'}],{duration:160,iterations:14});
     for(let i=0;i<9;i++)setTimeout(()=>{const s=S(12+Math.random()*12);part('tpbub',{left:px(W*(.2+Math.random()*.6)-s/2),top:px(H*(.25+Math.random()*.3)),width:px(s),height:px(s),'--dx':px((Math.random()-.5)*S(40)),'--dy':px(-S(60+Math.random()*40))},1700)},i*230);done(2400);return true}
@@ -96,7 +98,7 @@ function bxClip(pe,be,tail,keepLeft){if(!pe||!be)return;const P=pe.getBoundingCl
 function bxOff(pe){if(pe&&pe._cp){pe._cp='';pe.style.clipPath=''}}
 // 玩具音效：島主還沒給的先用現有的（給了以後加進 SVOL＋assets/sfx/sfx_<名字>.mp3 就會自動換）
 const TP_SFX={fly:'flip',drop:'tap',roll:'sqz',pounce:'jump',pick:'pop',squeak:'pop',chew:'click',box:'click',robot:'tap',shake:'click',rug:'tap',doll:'sqz'};
-function tsfx(n){try{if(SVOL[n])sfx(n);else if(TP_SFX[n])sfx(TP_SFX[n])}catch(e){}}
+function tsfx(n,el){try{if(el&&!onScr(el))return;if(SVOL[n])sfx(n);else if(TP_SFX[n])sfx(TP_SFX[n])}catch(e){}}
 // 洗手台／流理台的水龍頭出水口 [左右,上下,水柱長]（圖的比例；kc_ 流理台都在 [.805,.12,.14]）
 var TP_TAP={m_sink:[.43,.17,.14],ps_07:[.33,.135,.13],ps_06:[.47,.1,.16],dk_09:[.26,.2,.08],cc_09:[.33,.125,.13],dk_07:[.537,.19,.07],cc_07:[.57,.13,.1],sk_01:[.506,.4,.1],sk_02:[.52,.42,.08],sk_03:[.5,.36,.11],sk_04:[.5,.34,.11],sk_05:[.51,.34,.1],sk_06:[.51,.34,.11],sk_07:[.6,.35,.08],sk_08:[.58,.38,.09],sk_09:[.51,.38,.1],in_02:[.53,.37,.12],sk_10:[0.6, 0.46, 0.05],sk_11:[0.5, 0.4, 0.15],sk_12:[0.57, 0.41, 0.12],sk_13:[0.5, 0.37, 0.12],sk_14:[0.6, 0.33, 0.11],sk_15:[0.59, 0.41, 0.09],sk_16:[0.57, 0.43, 0.09],sk_17:[0.58, 0.42, 0.14],sk_18:[0.55, 0.39, 0.12],sk_19:[0.59, 0.41, 0.08],sk_20:[0.6, 0.4, 0.07],sk_21:[0.57, 0.45, 0.06],sk_22:[0.5, 0.44, 0.06],sk_23:[0.58, 0.4, 0.09],sk_24:[0.58, 0.4, 0.09]};
 var TP_FEEDX={42:.67,43:.72,44:.7,45:.68,46:.7,47:.68,48:.73,49:.74,50:.61,51:.72,52:.67,53:.75,54:.72,55:.71,56:.72,57:.71,58:.7,59:.7};
@@ -105,8 +107,8 @@ function toyPlay(el,id,u){const k=toyKind(id);if(!k||!el||el._tp)return false;u=
   const W=el.offsetWidth||60,H=el.offsetHeight||60,z0=el.style.zIndex,to0=fc.style.transformOrigin;el._tp=1;el.style.zIndex=String((+z0||0)+20000);
   const done=ms=>setTimeout(()=>{el._tp=0;el.style.zIndex=z0;fc.style.transformOrigin=to0},ms);
   const part=(cls,css,ms,html)=>{const d=document.createElement('i');d.className='tpp '+cls;if(html)d.innerHTML=html;Object.assign(d.style,css);el.appendChild(d);setTimeout(()=>d.remove(),ms);return d};
-  const px=v=>v+'px',S=s=>s*u;try{if(k!=='soft')sfx&&sfx(toySnd(id)||TP_SND[k]||'tap')}catch(e){}
-  if(TP_NEW.has(k)){if(toyPlay2(k,el,fc,W,H,part,px,S,done))return true}
+  const px=v=>v+'px',S=s=>s*u;try{if(k!=='soft')sfx&&sfx(toySnd(id)||tpSndK(k,id)||'tap')}catch(e){}
+  if(TP_NEW.has(k)){if(toyPlay2(k,el,fc,W,H,part,px,S,done,id))return true}
   if(k==='ball'){fc.style.transformOrigin='50% 50%';const d=Math.random()<.5?1:-1;fc.animate([{translate:'0 0',rotate:'0deg'},{translate:`${d*45}% 0`,rotate:`${d*320}deg`,offset:.45},{translate:`${-d*8}% 0`,rotate:`${-d*30}deg`,offset:.8},{translate:'0 0',rotate:'0deg'}],{duration:1500,easing:'ease-out'});done(1550);return true}
   if(k==='spk'){fc.style.transformOrigin='50% 100%';fc.animate([{scale:'1 1'},{scale:'1.07 .93'},{scale:'.95 1.08'},{scale:'1 1'}],{duration:400,iterations:6});
     for(let i=0;i<6;i++)setTimeout(()=>{const s=S(30+Math.random()*12);part('tpnote',{left:px(W*(.2+Math.random()*.6)-s/2),top:px(-s*.4),width:px(s),height:px(s),'--dx':px((Math.random()-.5)*S(60)),'--dy':px(-S(70))},1600,'<img src="assets/fx/fx_notes.webp" alt="">')},i*380);done(2500);return true}

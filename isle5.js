@@ -159,18 +159,24 @@ function build(){
   IT.forEach(o=>{const v=SV[o.id];if(!v)return;if(o.kind==='d'&&v.pk){o.pk=1;o.go=SHOPS[5][4]}if((o.kind==='h'||o.kind==='m')&&v.zb)o.zb=v.zb});
   {const sv=SV.kite;if(!(sv&&sv.off))IT.push(dec({id:'kite',kind:'kt',img:'fx_kite',w:200,t:'C',x:570,y:600,name:''},sv))}
   // 新搬來的家／剛升級豪宅：在自己那一區找一個沒有房子、店的空位（佈置過的小島才這樣，沒佈置過照原本排法）
-  emptyIn(LATE);
-  LATE.forEach(([o,pre],k)=>{if(LATE[k][2])return;const B=IT.filter(q=>q!==o&&/^[hmesg]$/.test(q.kind)&&!LATE.some(l=>l[0]===q&&!l[2])),n=T.filter(t=>t[0]===pre).length;
-    for(let ti=0;ti<n;ti++)for(const s of SLOT){const t=pre+ti,X=tx(t)+s[0];if(B.every(q=>Math.hypot(tx(q.t)+q.x-X,(q.y-s[1])*1.6)>170)){Object.assign(o,{t,x:s[0],y:s[1]});LATE.find(l=>l[0]===o)[2]=1;return}}})
+  moveIn(LATE);
+  LATE.forEach(([o,pre],k)=>{if(LATE[k][2])return;const B=IT.filter(q=>q!==o&&/^[hmesg]$/.test(q.kind)&&!LATE.some(l=>l[0]===q&&!l[2])),n=T.filter(t=>t[0]===pre).length,TI=[...Array(n).keys()],SL=pre==='m'?SLOT.slice().sort((a,b)=>b[0]-a[0]):SLOT;if(pre==='m')TI.reverse();
+    for(const ti of TI)for(const s of SL){const t=pre+ti,X=tx(t)+s[0];if(B.every(q=>Math.hypot(tx(q.t)+q.x-X,(q.y-s[1])*1.6)>170)){Object.assign(o,{t,x:s[0],y:s[1]});LATE.find(l=>l[0]===o)[2]=1;return}}})
   npcIn();
   IT.forEach(o=>{if(o.mine&&(o.kind==='h'||o.kind==='m'))o.w=Math.round(HW[o.kind]*1.1)});
   const HS=IT.filter(q=>/^[hme]$/.test(q.kind));if(!SV._sg&&HS.some(q=>q.kind!=='e'))mig(HS);
   const S=SGS();HS.forEach(h=>{const v=SV[h.id]||{},k=h.mine?'k_27':v.sk===undefined?S.k:v.sk;if(!k||!SGN[k])return;
     const o={id:'sg_'+h.id,kind:'sn',img:k,w:S.w,fl:!!v.sf,link:h,hn:h.id,sd:v.sd||-1,name:'',go:h.go||(()=>openHome(h.id))};sgPut(o);h.sg=o.id;IT.push(o)})}
-// v9.12 新玩家（12/19 島主）：還沒有位置的新家，住進島主在一般區（右邊）放的「沒有門牌」的空房子（照左到右）；房子圖照空房子，住進去就有玩家門牌。島主手機會記下來傳到小島。用完了才照舊找空位
-function emptyIn(LATE){const S=SGS(),sk=q=>(SV[q.id]||{}).sk===undefined?S.k:SV[q.id].sk,EM=IT.filter(q=>q.kind==='e'&&sk(q)==='').sort((a,b)=>tx(a.t)+a.x-tx(b.t)-b.x);let ch=0;
-  LATE.forEach(l=>{const o=l[0];if(!o.nw)return;const e=EM.shift();if(!e)return;const ev=SV[e.id]||{};Object.assign(o,{t:e.t,x:e.x,y:e.y});if((o.kind==='m'?MP:NP).includes(e.img))o.img=e.img;l[2]=1;e.gone=1;
-    SV[o.id]=Object.assign(SV[o.id]||{},{t:o.t,x:o.x,y:o.y,img:o.img},ev.sd!==undefined?{sd:ev.sd}:{});SV[e.id]=Object.assign(ev,{off:1});ch=1});
+// 換位置（v9.44 島主 12/20，取代 v9.12 emptyIn）：以商店為中心，豪宅往左、一般家往右，離商店近的先補。已經擺好的家都不動，只動下面這幾種：
+// 新島民＝住離商店最近的空房子（沒有門牌）；升級豪宅＝住離商店最近的 NPC 豪宅（綠門牌，NPC 撤掉），原本的家變空房子；降回一般家＝原本的豪宅變 NPC 家，自己住離商店最近的空房子。都沒有空的才照舊找空地（豪宅從商店往左找）
+function moveIn(LATE){const S=SGS(),sk=q=>(SV[q.id]||{}).sk===undefined?S.k:SV[q.id].sk,SX=tx('s')+LW/2,dist=q=>Math.abs(tx(q.t)+q.x-SX);let ch=0;
+  const take=(o,l,ok)=>{const e=IT.filter(q=>q.kind==='e'&&!q.gone&&ok(q)).sort((a,b)=>dist(a)-dist(b))[0];if(!e)return;const ev=SV[e.id]||{};Object.assign(o,{t:e.t,x:e.x,y:e.y});if((o.kind==='m'?MP:NP).includes(e.img))o.img=e.img;l[2]=1;e.gone=1;
+    const v=SV[o.id]=Object.assign(SV[o.id]||{},{t:o.t,x:o.x,y:o.y,img:o.img});if(ev.sd!==undefined)v.sd=ev.sd;else delete v.sd;SV[e.id]=Object.assign(ev,{off:1});ch=1};
+  const leave=(o,old,npc)=>{if(!old||!T.includes(old.t)||!AR[old.img])return;let n=0;while(SV['e5'+o.id+'_'+n])n++;const id='e5'+o.id+'_'+n,v=SV[id]={add:1,eh:1,img:old.img,t:old.t,x:old.x,y:old.y,sk:npc?'k_28':''};if(old.sd!==undefined)v.sd=old.sd;
+    IT.push(dec({id,add:1,img:old.img,kind:'e',w:MP.includes(old.img)?HW.m:HW.h,t:old.t,x:old.x,y:old.y,name:'',go:()=>toast('這是空房子，還沒有人住')},v));ch=1};
+  const free=q=>sk(q)==='',isM=q=>MP.includes(q.img);
+  LATE.forEach(l=>{const o=l[0],sv=SV[o.id];if(o.nw)return take(o,l,q=>free(q)&&!isM(q));const old=sv&&sv.x!=null?{t:sv.t,x:sv.x,y:sv.y,img:sv.img,sd:sv.sd}:null;
+    if(o.kind==='m'){take(o,l,q=>isM(q)&&(free(q)||sk(q)==='k_28'));leave(o,old,false)}else{take(o,l,q=>free(q)&&!isM(q));leave(o,old,true)}});
   if(ch){IT=IT.filter(q=>!q.gone);if(ADM()){keep();UP=true}}}
 // NPC 入住（12/18 島主）：綠色門牌（k_28）的空房子＝NPC 的家（跟舊小島一樣自動佈置）。SV[空房子].np＝NPC 編號（舊小島的房子號碼）；還沒有的照左到右，先給舊小島現在住著的 NPC（直接搬過來），不夠再找新的。島主手機會記下來傳到小島
 function npcIn(){if(typeof npcHouse!=='function')return;const S=SGS(),E=IT.filter(o=>o.kind==='e'&&(((SV[o.id]||{}).sk===undefined?S.k:SV[o.id].sk)==='k_28')).sort((a,b)=>tx(a.t)+a.x-tx(b.t)-b.x);if(!E.length)return;

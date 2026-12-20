@@ -4,7 +4,7 @@
 // v2.77：音效、音樂開關除了存在這支手機，也存進帳號（DB.game.av），換手機、重裝、清掉暫存都會記得；預設還是開
 function avPref(k){try{const v=localStorage.getItem(k==='snd'?'mhd_snd':'mhd_mus');if(v!=null)return v!=='0'}catch(e){}const a=DB&&DB.game&&DB.game.av;return !(a&&a[k]===0)}
 function avSave(k,on){try{localStorage.setItem(k==='snd'?'mhd_snd':'mhd_mus',on?'1':'0')}catch(e){}if(DB&&DB.game){DB.game.av=Object.assign({},DB.game.av,{[k]:on?1:0});save()}}
-let sndOn=avPref('snd'),actx=null;const SBUF={},SRAW={},SVOL={tap:.35,coin:.6,bag:.8,levelup:.7,eat:.6,pat:.6,gift:.6,flip:.7,ssr:.8,sweep:.7,pop:.7,poo:.75,click:.45,jump:.55,purr:.5,scratch:.65,go:.7,tick:.55,over:.7,fanfare:.75,plup:.75,power:.65,bonus:.65,ui:.5,combo1:.65,combo2:.65,gameh:.55,arcade:.55,squeak:.6,sqz:.65,phone:.55};   // v7.02：島主找的遊戲音效（go 倒數、tick 最後 5 秒、over 時間到、fanfare 破紀錄、power 加時間／倍率、bonus 大獎、ui 按鈕、combo1／2 連鎖）   // v7.00：pop／poo／click／jump 是 airybrie 的音效
+let sndOn=avPref('snd'),actx=null;const SBUF={},SRAW={},SVOL={tap:.35,coin:.6,bag:.8,levelup:.7,eat:.6,pat:.6,gift:.6,flip:.7,ssr:.8,sweep:.7,pop:.7,poo:.75,click:.45,jump:.55,purr:.5,scratch:.65,go:.7,tick:.55,over:.7,fanfare:.75,plup:.75,power:.65,bonus:.65,ui:.5,combo1:.65,combo2:.65,gameh:.55,arcade:.55,squeak:.6,sqz:.65,phone:.55,guitar:.6,piano:.55,bell:.6,bath:.5,faucet:.55};   // v9.44：島主 12/20 給的吉他、鋼琴、服務鈴、洗澡冒泡、水龍頭   // v7.02：島主找的遊戲音效（go 倒數、tick 最後 5 秒、over 時間到、fanfare 破紀錄、power 加時間／倍率、bonus 大獎、ui 按鈕、combo1／2 連鎖）   // v7.00：pop／poo／click／jump 是 airybrie 的音效
 // 一打開就先把音效檔下載好（只下載，不需要使用者點擊）
 Object.keys(SVOL).forEach(n=>fetch(`assets/sfx/sfx_${n}.mp3${n==='purr'||n==='scratch'?'?v=802':''}`).then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b){SRAW[n]=b;decodeOne(n)}}).catch(()=>{}));
 const SQ={};// 還沒準備好的音效先排隊（0.8 秒內準備好就補播）
@@ -21,6 +21,9 @@ function sfx(n){if(!sndOn||document.hidden)return;if(!actx||!SBUF[n]){SQ[n]=Date
   const play=()=>{try{const s=actx.createBufferSource(),g=actx.createGain();s.buffer=SBUF[n];g.gain.value=SVOL[n]||.6;s.connect(g).connect(actx.destination);if(SFX_SOLO.test(n)){const o=SFX_ON[n];if(o)try{o.stop()}catch(x){}SFX_ON[n]=s;s.onended=()=>{if(SFX_ON[n]===s)SFX_ON[n]=null}}s.start()}catch(e){}};
   if(actx.state!=='running'){const t0=Date.now();try{actx.resume().then(()=>{if(Date.now()-t0<600&&!document.hidden)play()},()=>{})}catch(e){}return}play()}
 ['pageshow','focus'].forEach(ev=>window.addEventListener(ev,()=>{if(actx&&actx.state!=='running'){try{actx.resume()}catch(e){}}}));
+// v9.44（島主 12/20）：毛孩自己玩、洗澡這種不是你點的聲音，東西要在畫面裡才響（豪宅左右滑到別的地方就聽不到）
+function onScr(el){if(!el||!el.getBoundingClientRect)return true;const r=el.getBoundingClientRect();return r.right>0&&r.left<innerWidth&&r.bottom>0&&r.top<innerHeight}
+function sfxAt(n,el){if(onScr(el))sfx(n)}
 let PURRT=0;function sfxPet(p){if(!p||!/^(貓|cat)$/.test(p.species))return;const n=Date.now();if(n-PURRT<4600)return;PURRT=n;sfx('purr')}   // v7.77：摸貓咪（自己摸、島民摸）呼嚕聲
 let lastTapS=0;document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,.thing,[role=button]');if(!b)return;const n=Date.now();if(n-lastTapS<60)return;lastTapS=n;sfx('tap')},true);
 

@@ -1066,7 +1066,7 @@ function gPetTry(q){const now=Date.now();if(now-(q.gpT||0)<40000)return false;co
   q.path={x:Math.max(a+30,Math.min(b-30,p.x+side*gPetGap(p))),y:Math.min(Y1-20,p.y+2)};q.rt=null;q.on=null;q.tgt=null;return true}
 function gPetStart(q){const p=q.pp;if(!p||!M.pets.includes(p)||p.sleep||p.st!=='do'||p.fl!==q.fl){q.pp=null;q.wait=1;return}
   q.x=p.x+q.pside*gPetGap(p);q.y=Math.min(Y1-20,p.y+2);q.dir=-q.pside;p.dir=q.pside;q.pet=1;q.wait=4.5;p.wait=4.8;q.el._k='';
-  try{setPose(p,'pet',4.5,.2);fz(p,'love');if(p.fl===M.cur&&typeof sfxPet==='function')sfxPet(pet(p.id));fx(p.fl,'💗',p.x,p.y-120);setTimeout(()=>{if(q.pet&&M)fx(p.fl,'💗',p.x,p.y-130)},2200)}catch(e){}guestPos(q)}
+  try{setPose(p,'pet',4.5,.2);fz(p,'love');if(p.fl===M.cur&&typeof sfxPet==='function'&&onScr(p.el))sfxPet(pet(p.id));fx(p.fl,'💗',p.x,p.y-120);setTimeout(()=>{if(q.pet&&M)fx(p.fl,'💗',p.x,p.y-130)},2200)}catch(e){}guestPos(q)}
 function gPetEnd(q){const p=q.pp;q.pet=0;q.pp=null;q.gpT=Date.now();if(p){p.gpT=Date.now();if(p.st==='do')p.wait=Math.min(p.wait,.3)}const im=q.el.firstElementChild;if(im)im.style.transform='';q.el._k='';guestPos(q)}
 // ---------- 🎄 聖誕樹（豪宅裡是一個可以拖的物件，大小、佈置、拍照沿用原本的聖誕樹功能） ----------
 function xtSig(){const h=M&&houseRaw(M.hid);return h&&h.xt?(+h.xt.s||1.15)+':'+JSON.stringify(h.xt.d||[]).length+':'+(h.xt.d||[]).map(d=>d.x+d.y+d.s).join(','):''}
@@ -1189,7 +1189,7 @@ function toyCall(t){const fi=t.fl;if(fi==null||!M.F[fi]||!okX(M.F[fi],t.x))retur
 const tpQ=p=>pet(p.id),tpNm=k=>(ITEMS[k]||{}).name||NAME[k]||'';
 const tpKind=t=>{if(!t||t.o||t.np||!t.el||typeof playKind!=='function')return '';if(flatOf(t.k))return /毯|墊/.test(tpNm(t.k))&&!/貓砂|尿|瑜珈/.test(tpNm(t.k))?'rug':'';return playKind(t.k)};
 const tpOk=(p,k)=>typeof tpFits!=='function'||tpFits(tpQ(p),k);
-const tpS=(p,n)=>{if(M&&p.fl===M.cur&&typeof tsfx==='function')tsfx(n)};
+const tpS=(p,n)=>{if(M&&p.fl===M.cur&&typeof tsfx==='function')tsfx(n,p.el)};
 const tpAlive=(p,tok)=>!!M&&p.tp===tok&&!p.drag&&!p.sleep&&!p.bathing;
 const tpSrc=t=>{const i=t.el&&t.el.querySelector('img');return i?i.currentSrc||i.src:''};
 const tpWp=(p,t,f)=>itemW(t)*(f||.6)/(p.el.offsetWidth||90)*100;
@@ -1408,7 +1408,7 @@ const bedT=t=>isPbed(t.k)||isBedK(t.k)||isSeatK(t.k);
 // v7.77：貓咪抓貓抓板：走過去跳上去（貓抓柱站旁邊），伸懶腰姿勢抓抓（.b.scr 左右晃）再趴一下
 const isScr=k=>/^scr_|^scratch$|^c_post$/.test(k)||/貓抓/.test((ITEMS[k]||{}).name||'');
 function scrDo(p,t,s){p.st='do';p.wait=s;setPose(p,'stretch',4.4);const b=p.el&&p.el.querySelector('.b');if(b){b.classList.add('scr');setTimeout(()=>b.classList.remove('scr'),4400)}
-  say(p,pick(['抓抓抓～','好舒服的貓抓板','嘿咻嘿咻','磨爪子囉']),2);fx(p.fl,'✨',p.x,p.y-110);try{if(p.fl===M.cur&&typeof SVOL!=='undefined'&&SVOL.scratch)sfx('scratch')}catch(e){}
+  say(p,pick(['抓抓抓～','好舒服的貓抓板','嘿咻嘿咻','磨爪子囉']),2);fx(p.fl,'✨',p.x,p.y-110);try{if(p.fl===M.cur&&typeof SVOL!=='undefined'&&SVOL.scratch)sfxAt('scratch',p.el)}catch(e){}
   p.after=()=>{p.scr=null;if(p.perch){const pt=p.perch;p.perch=null;jump(p,t.x+(Math.random()<.5?-1:1)*itemW(t)*.6,FLY(t.y+10),.45,null,pt.y)}}}
 function scrThink(p,F){const q=pet(p.id),n=Date.now();if(!q||!/^(貓|cat)$/.test(q.species)||n-(p.scrT||0)<40000||Math.random()>.5)return false;
   const L=F.it.filter(t=>!t.o&&!t.np&&okX(F,t.x)&&isScr(t.k)&&!M.pets.some(o=>o!==p&&(o.scr===t||(o.perch&&o.perch.t===t)||(o.slp&&o.slp.t===t))));if(!L.length)return false;

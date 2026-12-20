@@ -49,7 +49,7 @@ function dirtLook(c,p){if(!c)return;const d=p&&dirtOf(p),f=p&&!d&&freshOf(p),key
   else{s.className='cln noic';s.innerHTML=`<img class="s1" src="${BA}spk_y.webp" alt=""><img class="s2" src="${BA}spk_b.webp" alt=""><img class="s3" src="${BA}spk_p.webp" alt="">`}
   c.appendChild(s)}
 // 浴缸上的泡泡
-function bathFoam(el,on){if(!el)return;if(on){el.querySelectorAll('.bfoam').forEach(e=>e.remove());const s=document.createElement('span');s.className='bfoam noic';s.innerHTML=`<img class="fm" src="${BA}bub_1.webp" alt=""><img class="fm2" src="${BA}bub_2.webp" alt=""><img class="br" src="${BA}bub_row.webp" alt=""><img class="spl" src="${BA}splash.webp" alt="">`;el.appendChild(s)}else el.querySelectorAll('.bfoam').forEach(e=>{e.classList.add('out');setTimeout(()=>e.remove(),500)})}
+function bathFoam(el,on){if(!el)return;if(on){if(typeof sfxAt==='function')sfxAt('bath',el);el.querySelectorAll('.bfoam').forEach(e=>e.remove());const s=document.createElement('span');s.className='bfoam noic';s.innerHTML=`<img class="fm" src="${BA}bub_1.webp" alt=""><img class="fm2" src="${BA}bub_2.webp" alt=""><img class="br" src="${BA}bub_row.webp" alt=""><img class="spl" src="${BA}splash.webp" alt="">`;el.appendChild(s)}else el.querySelectorAll('.bfoam').forEach(e=>{e.classList.add('out');setTimeout(()=>e.remove(),500)})}
 
 async function bathCall(p,dry){if(!DB.me)return;const live=()=>(DB.pets||[]).find(x=>x.id===p.id)||p;p=live();const now=Date.now(),b0=p.bathAt;plAdd(p,3);p.bathAt=now;PEND.bath[p.id]={v:now,t:now};
   const give=c=>{DB.game.coins=(DB.game.coins||0)+c;save();typeof updTix==='function'&&updTix()};
