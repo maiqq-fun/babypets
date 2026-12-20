@@ -91,7 +91,10 @@ $('#ticker').onclick=()=>{
   tickerShow();
 };
 // ================= 通知中心 =================
-function notices(){
+// v9.58（島主 12/20：像 iPhone 通知，點了就消失、直接跳過去）：點過的提醒／新鮮事記在 mhd_bellgone，不再列出；提醒的字變了（例如便便從 2 坨變 3 坨）會再出現
+const BGONE=()=>{try{return JSON.parse(localStorage.getItem('mhd_bellgone')||'[]')}catch(e){return []}},bGone=k=>{try{const L=BGONE().filter(x=>x!==k);L.push(k);localStorage.setItem('mhd_bellgone',JSON.stringify(L.slice(-80)))}catch(e){}};
+function notices(){const G=BGONE();return notices0().filter(x=>!G.includes('n:'+x.t))}
+function notices0(){
   const h=myHouse(),out=[];if(!h)return out;const now=Date.now();
   petsOf(h.id).forEach(p=>{if(isHungry(p)){const o=outAt(p.id);out.push({ic:'🍖',t:`${p.name} 肚子餓了，快去餵牠`,go:'home'})}
     if(p.birthday){const b=p.birthday.slice(5),days=[0,1,2,3,4,5,6,7].find(k=>twDay(now+k*86400e3).slice(5)===b);if(days!==undefined)out.push({ic:'🎂',t:days?`${p.name} 再 ${days} 天生日`:`今天是 ${p.name} 的生日！`,go:'home'})}});
@@ -111,7 +114,7 @@ function tradeNews(){const me=DB.me;if(!me)return [];const old=Date.now()-3*8640
 function noteNews(){const h=myHouse(),me=DB.me;if(!h||!me)return [];const out=[],old=Date.now()-3*86400e3;
   (DB.notes||[]).forEach(n=>{if(n.houseId===h.id&&n.byId!==me.id&&+n.createdAt>old)out.push({t:`📝 ${n.by} 在你家貼了${n.secret?'秘密便條 🔒':'便利貼'}${n.text?`：「${n.text}」`:''}`,at:+n.createdAt,hid:n.houseId});
     if(n.byId===me.id||n.houseId===h.id)(n.replies||[]).forEach(r=>{if(r.byId!==me.id&&+r.at>old)out.push({t:`💬 ${r.by} 回覆了${n.byId===me.id?'你':'你家'}的便利貼：「${r.text}」`,at:+r.at,hid:n.houseId})})});return out}
-function bellItems(){let seen=0;try{seen=+(localStorage.getItem('mhd_bellseen')||0)}catch(e){}return DB.feed.filter(f=>aboutMe(f.t)&&!/貼了(便利貼|一張秘密便條)/.test(f.t)&&Date.now()-f.at<3*86400e3).concat(noteNews()).concat(typeof xcName==='function'?tradeNews():[]).sort((a,b)=>b.at-a.at).map(f=>({...f,isNew:f.at>seen}))}
+function bellItems(){let seen=0;try{seen=+(localStorage.getItem('mhd_bellseen')||0)}catch(e){}const G=BGONE();return DB.feed.filter(f=>aboutMe(f.t)&&!/貼了(便利貼|一張秘密便條)/.test(f.t)&&Date.now()-f.at<3*86400e3).concat(noteNews()).concat(typeof xcName==='function'?tradeNews():[]).filter(f=>!G.includes('f:'+f.at+':'+f.t)).sort((a,b)=>b.at-a.at).map(f=>({...f,isNew:f.at>seen}))}
 // 線上時有人留言、回覆 → 馬上跳出來（每次同步檢查，最多約 45 秒）
 function notePop(){let last=0;try{last=+(localStorage.getItem('mhd_notepop')||0)}catch(e){}const L=noteNews(),now=Date.now();if(!last){try{localStorage.setItem('mhd_notepop',now)}catch(e){}return}
   const nw=L.filter(x=>x.at>last).sort((a,b)=>a.at-b.at);if(!nw.length)return;try{localStorage.setItem('mhd_notepop',Math.max(...nw.map(x=>x.at)))}catch(e){}
@@ -126,12 +129,13 @@ $('#bell').onclick=()=>{
   openModal(`<h3>🔔 通知</h3>
     ${DB.notice&&DB.notice.t?`<div class="ncard" style="margin:0 0 12px;padding:10px 12px"><b><img class="mic" src="assets/icon/notice.webp?v=622" alt="">島主公告</b><p style="font-size:15px;margin:6px 0 2px">${esc(DB.notice.t)}</p>${DB.notice.at?`<small>${ago(+DB.notice.at)}</small>`:''}</div>`:''}
     ${myHouse()?'':'<p class="lead">有家之後，這裡會通知你家的大小事</p>'}
-    ${st.length?`<div class="sec" style="margin-top:0"><h4>📌 現在</h4>${st.map(x=>`<div class="frow"${x.go==='home'?' data-bgo="home" style="cursor:pointer"':''}><span>${x.ic} ${esc(x.t)}</span>${x.go==='home'?'<span class="ago">回家 ›</span>':''}</div>`).join('')}</div>`:''}
+    ${st.length?`<div class="sec" style="margin-top:0"><h4>📌 現在</h4>${st.map(x=>`<div class="frow" data-bn="${esc(x.t)}"${x.go==='home'?' data-bgo="home"':''} style="cursor:pointer"><span>${x.ic} ${esc(x.t)}</span></div>`).join('')}</div>`:''}
     ${lettersSec()}
     ${myHouse()&&ONLINE?'<div class="row2" style="margin-top:8px"><button id="bmail" class="mbtn"><img class="mic" src="assets/icon/mail.webp?v=622" alt="">寫信給島主（建議、回報、許願）</button></div>':''}
-    <div class="sec"><h4>🏠 你家的新鮮事<span>最近 3 天</span></h4>${it.length?it.map(f=>`<div class="frow${f.isNew?' mine':''}"${f.hid?` data-bh="${f.hid}" style="cursor:pointer"`:''}><span>${f.isNew?'<b class="dot"></b>':''}${esc(f.t)}</span><span class="ago">${ago(f.at)}</span></div>`).join(''):'<div class="locked">還沒有新鮮事</div>'}</div>
+    <div class="sec"><h4>🏠 你家的新鮮事<span>最近 3 天</span></h4>${it.length?it.map(f=>`<div class="frow${f.isNew?' mine':''}" data-bf="${esc(f.at+':'+f.t)}"${f.hid?` data-bh="${f.hid}"`:''} style="cursor:pointer"><span>${f.isNew?'<b class="dot"></b>':''}${esc(f.t)}</span><span class="ago">${ago(f.at)}</span></div>`).join(''):'<div class="locked">還沒有新鮮事</div>'}</div>
     <div class="row2" style="margin-top:14px">${myHouse()?'<button id="bhome">🏠 回我家</button>':''}<button data-close>關閉</button></div>`);
-  if($('#bhome'))$('#bhome').onclick=()=>{closeModal();openHome(myHouse().id)};$('#sheet').querySelectorAll('[data-bgo=home]').forEach(r=>r.onclick=()=>{const h=myHouse();if(!h)return;closeModal();goHomeNow(h.id)});   // v9.57（島主 12/20）：點「家裡有便便」等提醒直接回家if($('#bmail'))$('#bmail').onclick=()=>mailAdminSheet();$('#sheet').querySelectorAll('[data-bh]').forEach(r=>r.onclick=()=>{const hid=r.dataset.bh;closeModal();openHome(hid);setTimeout(()=>{if(typeof noteBook==='function')noteBook()},700)});
+  if($('#bhome'))$('#bhome').onclick=()=>{closeModal();openHome(myHouse().id)};$('#sheet').querySelectorAll('[data-bn]').forEach(r=>r.onclick=()=>{bGone('n:'+r.dataset.bn);r.remove();updBell();const h=myHouse();if(r.dataset.bgo==='home'&&h){closeModal();goHomeNow(h.id)}});
+  $('#sheet').querySelectorAll('[data-bf]').forEach(r=>r.onclick=()=>{bGone('f:'+r.dataset.bf);r.remove();updBell();const hid=r.dataset.bh||(myHouse()||{}).id;if(!hid)return;closeModal();goHomeNow(hid);if(r.dataset.bh)setTimeout(()=>{if(typeof noteBook==='function')noteBook()},700)});   // v9.58：點了就消失、直接跳過去（新鮮事都在你家，沒寫哪一家就回自己家）if($('#bmail'))$('#bmail').onclick=()=>mailAdminSheet();
   bindLetters(()=>$('#bell').click());
   updBell();
 };
