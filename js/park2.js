@@ -4,6 +4,7 @@
 // 佈置存在這支手機（localStorage mhd_pk2）；「複製位置」把目前位置複製起來，貼給 Claude 就能改成預設。
 // 素材：tools/park2/prep.py 從 PARK_ASSETS 切；幸運草大圖 tools/park2/bake_clover.py；狗能跑的草地、魚能游的水 tools/park2/grid.py（GRID／WATER）。
 // 測試毛孩：島主選自己家的毛孩放進來（localStorage mhd_pk2p）；貓自己跳上跳下貓跳台（SEATS）、點貓跳台草地上的貓會陸續跳上來；其他在草地走；點玩具：球滾、飛盤飛、骨頭繩結，最近的狗會跑過去。
+// 貓跳台照路線一格一格跳（EDGE：樹樁階梯→吊橋／吊床→平台），貓在台上、地上一樣大；蝴蝶有時飛去噴水池停（FSPOT）；點幸運草、蘑菇打開小畫面（js/park2-dig.js）。
 // 撿垃圾：點垃圾放進下面的框（BAG，只在這次進公園有效），拖到垃圾桶／回收桶；有時撿到失物（FOUND）拿去服務處。
 (function(){
 const W=1160,H=1355,A='assets/park2/',KEY='mhd_pk2';
@@ -41,13 +42,13 @@ const CSS=`#pk2{position:fixed;inset:0;z-index:9000;background:#9fd27a;-webkit-u
 .pk2o{position:absolute;transform:translate(-50%,-100%);border:0;padding:0;background:none;-webkit-tap-highlight-color:transparent}
 .pk2o .pk2in{position:relative;width:100%}.pk2o.f .pk2in{transform:scaleX(-1)}
 .pk2o img{display:block;width:100%;pointer-events:none;-webkit-user-drag:none}
-.pk2o .stf{position:absolute;width:auto;transform:translate(-50%,-100%)}.pk2o .stf.fl{transform:translate(-50%,-100%) scaleX(-1)}.pk2o .stt{position:absolute;width:0;height:0;top:40%}.pk2o .stt .nm,.pk2o.veg .nm{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);font-size:11px;font-weight:700;color:#5a3d22;background:#fff9ef;border-radius:8px;padding:0 6px;white-space:nowrap}.pk2o .stt .say{bottom:22px}.pk2o .ov{position:absolute;inset:0;height:100%}
+.pk2o .lw{position:absolute;left:53.7%;top:36%;width:23.3%;height:40%;overflow:hidden;border-radius:48% 48% 0 0/28% 28% 0 0}.pk2o .stf{position:absolute;width:auto;height:85%;top:100%;transform:translate(-50%,-100%)}.pk2o .stf.fl{transform:translate(-50%,-100%) scaleX(-1)}.pk2o .stt{position:absolute;width:0;height:0;top:40%}.pk2o .stt .nm,.pk2o.veg .nm{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);font-size:11px;font-weight:700;color:#5a3d22;background:#fff9ef;border-radius:8px;padding:0 6px;white-space:nowrap}.pk2o .stt .say{bottom:22px}.pk2o .ov{position:absolute;inset:0;height:100%}
 .pk2f{width:100%;aspect-ratio:1;background:url(${A}fountain.webp?v=937) 0 0/400% 100% no-repeat;animation:pk2f .72s steps(4) infinite}
 @keyframes pk2f{to{background-position:133.333% 0}}body.idle .pk2f,body.idle .pk2fly,body.idle .flt,body.idle .swm{animation-play-state:paused}
 .pk2fly{width:100%;aspect-ratio:160/167;background:0 0/300% 100% no-repeat;animation:pk2w .3s steps(2,jump-none) infinite alternate}@keyframes pk2w{to{background-position:100% 0}}
 .flt{animation:pk2flt 6s ease-in-out infinite}@keyframes pk2flt{0%,100%{transform:translate(0,0)}25%{transform:translate(18px,-10px)}50%{transform:translate(30px,4px)}75%{transform:translate(10px,12px)}}
 .swm{transform-origin:50% 50%}#pk2.ed .flt{animation:none}
-.pk2pet{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;border:0;padding:0;background:none}.pk2pet img{display:block;width:100%}.pk2o .pk2pet{position:absolute}@keyframes pk2jp{50%{transform:translateY(-35%)}}.pk2pet.fl img{transform:scaleX(-1)}
+.pk2pet{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;border:0;padding:0;background:none}.pk2pet img{display:block;width:100%}.pk2o .pk2pet{position:absolute}@keyframes pk2cr{to{transform:scale(1.08,.84)}}@keyframes pk2ld{30%{transform:scale(1.1,.82)}70%{transform:scale(.96,1.05)}}.pk2pet .pj{transform-origin:50% 100%}.pk2pet.fl img{transform:scaleX(-1)}
 .pk2fris{animation:pk2fr 1.2s cubic-bezier(.2,.6,.4,1)}@keyframes pk2fr{0%{transform:none}20%{transform:translateY(-140%) rotate(-7deg) scale(1.1)}55%{transform:translateY(-190%) rotate(5deg) scale(1.12)}85%{transform:translateY(-80%) rotate(-3deg)}100%{transform:none}}
 #pk2 .pk2bag{position:absolute;left:10px;right:76px;bottom:calc(env(safe-area-inset-bottom) + 14px);height:60px;background:rgba(255,249,239,.95);border:3px solid #c9a27a;border-radius:16px;display:flex;align-items:center;gap:6px;padding:0 8px;z-index:3;overflow-x:auto;box-shadow:0 3px 10px rgba(0,0,0,.2)}#pk2.ed .pk2bag{display:none}
 #pk2 .pk2bag span{font-size:12px;color:#9a7a5a}#pk2 .pk2bag button{flex:0 0 44px;height:44px;border:2px solid transparent;border-radius:10px;background:#f3e6d3;padding:3px;touch-action:none}#pk2 .pk2bag button.on{border-color:#ff8fab;background:#ffe3ea}#pk2 .pk2bag img{width:100%;height:100%;object-fit:contain;pointer-events:none}
@@ -55,7 +56,7 @@ const CSS=`#pk2{position:fixed;inset:0;z-index:9000;background:#9fd27a;-webkit-u
 .pk2roll{transition:transform 1.3s ease-out}
 #pk2 .pk2pp{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 60px);max-height:50%;overflow:auto;background:#fff9ef;border-radius:16px;padding:10px;z-index:3;box-shadow:0 4px 14px rgba(0,0,0,.25);display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 #pk2 .pk2pp button{border:2px solid transparent;background:#f3e6d3;border-radius:10px;padding:4px;font-size:11px;color:#5a3d22}#pk2 .pk2pp button.on{border-color:#ff8fab;background:#ffe3ea}#pk2 .pk2pp img{width:100%;aspect-ratio:1;object-fit:contain}
-.pk2o.veg img{transition:none}.pk2o.veg .nm{bottom:auto;top:-14px}.pk2pet.wk .pj{animation:pk2hop .44s ease-in-out infinite}.pk2pet.wk.fast .pj{animation-duration:.26s}@keyframes pk2hop{50%{transform:translateY(-7%)}}
+.pk2o.veg img{transition:none}.pk2o.veg .nm{bottom:auto;top:-14px}.pk2pet.wk .pj{animation:pk2hop .29s infinite}.pk2pet.wk.fast .pj{animation-duration:.19s}@keyframes pk2hop{0%,100%{transform:none;animation-timing-function:cubic-bezier(.25,.6,.5,1)}50%{transform:translateY(-7%);animation-timing-function:cubic-bezier(.5,0,.75,.4)}}
 #pk2.ed .pk2o{touch-action:none;outline:1px dashed rgba(255,255,255,.7)}#pk2.ed .pk2o.sel{outline:2px solid #ff8fab;outline-offset:2px}
 #pk2 .pk2top{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);display:flex;gap:8px;z-index:2}
 #pk2 button.pb{border:0;border-radius:14px;background:#fff9ef;color:#5a3d22;font-weight:700;font-size:14px;padding:8px 12px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
@@ -77,7 +78,7 @@ function inner(o){
   if(P[o.k].fly)return '<div class="flt"><div class="pk2fly" style="background-image:url('+A+o.k+'.webp)"></div></div>';
   if(P[o.k].swim)return '<div class="swm"><img src="'+A+o.k+'.webp" alt=""></div>';
   if(o.k==='cart')return '<img src="assets/shop2/shop_veg.webp" alt="">';
-  if(o.k==='office')return '<img src="'+A+'office.webp" alt=""><img class="stf" src="'+A+'staff_stand.webp" alt="" style="left:64.5%;top:76%;height:36%"><img class="ov" src="'+A+'office_f.webp" alt=""><div class="stt" style="left:64.5%"><span class="nm">Lily</span></div>';
+  if(o.k==='office')return '<img src="'+A+'office.webp" alt=""><div class="lw"><img class="stf" src="'+A+'staff_stand.webp" alt="" style="left:'+lwx(65.3)+'%"></div><img class="ov" src="'+A+'office_f.webp" alt=""><div class="stt" style="left:65.3%"><span class="nm">Lily</span></div>';
   if(o.k==='tower')return '<img src="'+A+'tower.webp" alt=""><img class="ov" src="'+A+'tower_f.webp" alt="">';
   if(o.k==='veg')return '<img src="assets/shop2/npc_veg_stand.webp" alt="">';
   return '<img src="'+src(o.k)+'" alt="">'}
@@ -94,12 +95,14 @@ function tap(o,el){if(BSEL>=0&&/^(trash|recycle|office|lost)$/.test(o.k)&&dropOn
   if(o.k==='veg')return vegMenu(el);
   if(o.k==='office'||o.k==='lost')return lily('wave','歡迎來到毛毛公園！我是 Lily');
   if(o.k==='bench')return sayOn(el,'坐一下休息～');
-  if(/^clover_/.test(o.k))return sayOn(el,'找幸運草小遊戲準備中');
-  if(o.k==='mush'||o.k==='mush2')return sayOn(el,'採菇小遊戲準備中');
+  if(/^clover_/.test(o.k))return digOpen('clover');
+  if(o.k==='mush'||o.k==='mush2')return digOpen('mush');
   if(o.k==='chest')return sayOn(el,'寶箱鎖住了…好像要找到鑰匙');if(o.k==='tmap')return sayOn(el,'一張藏寶圖！上面畫了一個叉叉…');if(o.k==='fapple'||o.k==='forange')return sayOn(el,'從樹上掉下來的'+(o.k==='fapple'?'蘋果':'橘子'));
   if(TR[o.k])return pickUp(o,el);
   if(o.k==='tower')return callCats(el);
   if(o.k==='z6_67')return toyGo(o,el,'roll');if(o.k==='z6_69')return toyGo(o,el,'fly');if(o.k==='z6_70'||o.k==='z6_71')return toyGo(o,el,'chew')}
+// 幸運草地、蘑菇林小畫面（js/park2-dig.js，用到才載入）
+let digLd=0;function digOpen(k){if(window.PK2DIG)return PK2DIG.open(k);if(digLd)return;digLd=1;const sc=document.createElement('script');sc.src='js/park2-dig.js?v=950';sc.onload=()=>PK2DIG.open(k);sc.onerror=()=>{digLd=0;sc.remove();toast('載不出來，再試一次')};document.body.appendChild(sc)}
 function vegMenu(el){V.querySelector('.pk2m')&&V.querySelector('.pk2m').remove();const m=document.createElement('div');m.className='pk2m noic';
   m.innerHTML='<button data-t="seed">買種子</button><button data-t="crop">賣菜</button><button data-t="quest">今日任務</button>';
   const r=el.getBoundingClientRect(),R=V.getBoundingClientRect();Object.assign(m.style,{left:(r.left+r.width/2-R.left)+'px',top:(r.top-R.top)+'px'});
@@ -108,9 +111,11 @@ function vegMenu(el){V.querySelector('.pk2m')&&V.querySelector('.pk2m').remove()
 // Lily（服務處員工）：在窗口裡走來走去（走路 4 張）；k＝wave／get 做動作、t＝頭上說的話
 function lily(k,t){const o=I.querySelector('.pk2o.office');if(!o)return;const s=o.querySelector('.stf'),tg=o.querySelector('.stt');if(t&&tg)sayOn(tg,t);if(!s||s._walk)return;
   s.src=A+'staff_'+k+'.webp';s.classList.remove('fl');clearTimeout(s._t);s._t=setTimeout(()=>s.src=A+'staff_stand.webp',2500)}
+// 窗口範圍（佔服務處圖的比例）：左 53.7%、寬 23.3%；Lily 只能在 62～68.5% 之間走，才不會跑出窗框
+const lwx=x=>((x-53.7)/23.3*100).toFixed(2);
 function lilyWalk(){const o=I.querySelector('.pk2o.office');if(!o)return;const s=o.querySelector('.stf'),tg=o.querySelector('.stt');if(!s||s._walk||s.src.indexOf('stand')<0)return;
-  const x0=s._x||64.5,x=57+Math.random()*15;if(Math.abs(x-x0)<4)return;const dur=Math.max(1.2,Math.abs(x-x0)/100*L[+o.dataset.i].w/12);s._walk=1;s._x=x;s.classList.toggle('fl',x<x0);
-  [s,tg].forEach(e=>{e.style.transition='left '+dur+'s linear';e.style.left=x+'%'});let f=0;const t=setInterval(()=>{f=f%4+1;s.src=A+'staff_walk'+f+'.webp'},166);
+  const x0=s._x||65.3,x=62+Math.random()*6.5;if(Math.abs(x-x0)<2)return;const dur=Math.max(1.2,Math.abs(x-x0)/100*L[+o.dataset.i].w/12);s._walk=1;s._x=x;s.classList.toggle('fl',x<x0);
+  [s,tg].forEach(e=>{e.style.transition='left '+dur+'s linear';e.style.left=(e===s?lwx(x):x)+'%'});let f=0;const t=setInterval(()=>{f=f%4+1;s.src=A+'staff_walk'+f+'.webp'},166);
   setTimeout(()=>{clearInterval(t);s._walk=0;s.classList.remove('fl');s.src=A+'staff_stand.webp'},dur*1000)}
 function wander(){if(ed)return;if(Math.random()<.4)lilyWalk();const el=I.querySelector('.pk2o.veg');if(!el||el._busy||Math.random()>.55)return;const o=L[+el.dataset.i];
   let tx,ty,n=0;do{tx=o.x+(Math.random()-.5)*240;ty=o.y+(Math.random()-.5)*70}while(n++<10&&(inFtn(tx,ty)||!pathOk(el._x||o.x,el._y||o.y,tx,ty)));if(n>10)return;
@@ -139,20 +144,34 @@ function seatXY(T,i){const s=SEATS[i],fx=T.o.f?1-s[0]:s[0];return [T.o.x+(fx-.5)
 const freeSeats=()=>SEATS.map((s,i)=>i).filter(i=>!PETS.some(q=>q.seat===i||q.want===i));
 function petImg(q,k){q.k=k;q.el.querySelector('img').src=pimg(q.p,k)}
 function petPos(q){Object.assign(q.el.style,{left:q.x/W*100+'%',top:q.y/H*100+'%',width:q.w/W*100+'%',zIndex:Math.round(q.y)})}
-// 坐上貓位：放進貓跳台裡（在前景枝葉後面）；離開：拿回地圖上
-function toSeat(q,i){const T=twr(),s=SEATS[i];q.seat=i;q.want=null;q.el.style.transition='none';q.el.classList.remove('fl');
-  Object.assign(q.el.style,{left:s[0]*100+'%',top:s[1]*100+'%',width:s[2]*100+'%',zIndex:''});T.inn.insertBefore(q.el,T.inn.querySelector('.ov'));
+// 坐上貓位：放進貓跳台裡（在前景枝葉後面）；離開：拿回地圖上。貓在台上、地上都一樣大（GW）
+function toSeat(q,i){const T=twr(),s=SEATS[i];q.seat=i;q.want=null;q.node=String(i);q.busy=0;q.el.style.transition='none';q.el.classList.remove('fl');
+  Object.assign(q.el.style,{left:s[0]*100+'%',top:s[1]*100+'%',width:GW(q.p)/T.o.w*100+'%',zIndex:''});T.inn.insertBefore(q.el,T.inn.querySelector('.ov'));
   petImg(q,SEAT_SLEEP.includes(i)&&Math.random()<.7?'sleep':['sit','sit','lie','groom'][rnd(4)])}
-function offSeat(q){if(q.seat==null)return;const T=twr(),[x,y,w]=seatXY(T,q.seat);q.seat=null;q.el.style.transition='none';I.appendChild(q.el);q.x=x;q.y=y;q.w=w;petPos(q);q.el.style.zIndex=T.z}
-function jump(q,x,y,w,then){const T=twr(),d=Math.hypot(x-q.x,y-q.y),dur=Math.max(.5,Math.min(.9,d/240)),pj=q.el.querySelector('.pj');q.busy=1;q.el.classList.toggle('fl',x>q.x);petImg(q,'jump');
-  void q.el.offsetWidth;q.el.style.transition='left '+dur+'s ease-in-out,top '+dur+'s ease-in-out,width '+dur+'s';q.x=x;q.y=y;q.w=w;petPos(q);if(T)q.el.style.zIndex=Math.max(Math.round(y),T.z);
-  pj.style.animation='none';void pj.offsetWidth;pj.style.animation='pk2jp '+dur+'s ease-in-out';clearTimeout(q.t);q.t=setTimeout(()=>{pj.style.animation='';q.busy=0;then&&then()},dur*1000)}
+function offSeat(q){if(q.seat==null)return;const T=twr(),[x,y]=seatXY(T,q.seat);q.seat=null;q.el.style.transition='none';I.appendChild(q.el);q.x=x;q.y=y;q.w=GW(q.p);petPos(q);q.el.style.zIndex=T.z}
+// 貓跳台路線（12/20 島主：一格一格跳，不要直接跳到最高）：0～8＝貓位、a/b/c＝樹樁階梯、g＝地上
+const STEP={a:[.40,.89],b:[.46,.83],c:[.53,.765]};
+const EDGE='g-a g-7 g-6 a-b b-c c-8 8-6 c-5 b-5 5-3 3-2 3-0 3-4 4-1 2-0 0-1 6-4'.split(' ').map(e=>e.split('-'));
+function route(a,b){const P={[a]:null},Q=[a];while(Q.length){const n=Q.shift();if(n===b)break;EDGE.forEach(([u,v])=>{const m=u===n?v:v===n?u:null;if(m!=null&&!(m in P)){P[m]=n;Q.push(m)}})}
+  const r=[];if(!(b in P))return r;for(let n=b;n!==a;n=P[n])r.unshift(n);return r}
+function nodeXY(T,n){if(STEP[n]){const s=STEP[n],fx=T.o.f?1-s[0]:s[0];return [T.o.x+(fx-.5)*T.o.w,T.o.y-T.h+s[1]*T.h]}return seatXY(T,+n)}
+// 跳一下：先蹲、畫一條拋物線跳過去、落地縮一下
+function arc(q,x,y,then){const T=twr(),x0=q.x,y0=q.y,d=Math.hypot(x-x0,y-y0),dur=Math.max(420,Math.min(720,d*7)),hg=12+d*.3+Math.max(0,y0-y)*.2,pj=q.el.querySelector('.pj');
+  q.el.style.transition='none';if(Math.abs(x-x0)>3)q.el.classList.toggle('fl',x<x0);pj.style.animation='pk2cr .2s ease-out forwards';
+  clearTimeout(q.t);q.t=setTimeout(()=>{if(!q.el.isConnected)return;pj.style.animation='';petImg(q,'jump');const t0=performance.now();
+    const f=now=>{if(!q.el.isConnected)return;const t=Math.min(1,(now-t0)/dur);q.x=x0+(x-x0)*t;q.y=y0+(y-y0)*t-4*hg*t*(1-t);petPos(q);if(T)q.el.style.zIndex=T.z;
+      if(t<1)return requestAnimationFrame(f);q.x=x;q.y=y;petImg(q,'stand');pj.style.animation='pk2ld .22s ease-out';then&&then()};requestAnimationFrame(f)},200)}
+// 沿著路線一格一格跳；to＝貓位編號或 'g'（下到地上）
+function climb(q,to,then){const T=twr();if(!T)return;const r=route(q.node||'g',String(to));offSeat(q);q.busy=1;let last=q.node;
+  const next=()=>{if(!V||!q.el.isConnected)return;const n=r.shift();if(n==null){q.busy=0;return then&&then()}
+    let [x,y]=n==='g'?nodeXY(T,last):nodeXY(T,n);if(n==='g'){const g=grassNear(x,T.o.y+25,60,60);[x,y]=g||[x,T.o.y+15]}
+    arc(q,x,y,()=>{q.node=last=n;q.t=setTimeout(next,n==='g'?0:250+rnd(450))})};next()}
 const rest=(q,a,b)=>{q.rest=Date.now()+a+Math.random()*b};
-function hop(q,i){const T=twr();if(!T)return;q.want=i;offSeat(q);const [x,y,w]=seatXY(T,i);jump(q,x,y,w,()=>{toSeat(q,i);rest(q,8000,12000)})}
-function down(q){const T=twr();if(!T)return;offSeat(q);const g=grassNear(T.o.x+(Math.random()-.5)*T.o.w*.6,T.o.y+30,80,60)||[T.o.x+(Math.random()-.5)*T.o.w*.6,T.o.y+20];
-  jump(q,g[0],g[1],GW(q.p),()=>{q.el.style.transition='none';petPos(q);petImg(q,'stand');rest(q,3000,5000)})}
-function goTower(q,sp){const T=twr(),f=freeSeats();if(!T||!f.length)return false;const i=f[rnd(f.length)],[sx]=seatXY(T,i);q.want=i;
-  petGo(q,Math.max(T.o.x-T.o.w*.45,Math.min(T.o.x+T.o.w*.45,sx)),T.o.y+10,sp||45,()=>hop(q,i));return true}
+function hop(q,i){if(!twr())return;q.want=i;climb(q,i,()=>{toSeat(q,i);rest(q,8000,12000)})}
+function down(q){if(!twr())return;q.want=null;climb(q,'g',()=>{q.node='g';q.el.style.zIndex=Math.round(q.y);petImg(q,'stand');rest(q,3000,5000)})}
+// 走到跳台下面第一步（樹樁階梯、睡窩或吊橋那邊）再開始跳
+function goTower(q,sp){const T=twr(),f=freeSeats();if(!T||!f.length)return false;const i=f[rnd(f.length)],r=route('g',String(i));q.want=i;q.node='g';
+  const [gx]=nodeXY(T,r[0]);petGo(q,gx+(Math.random()-.5)*10,T.o.y+12,sp||45,()=>hop(q,i));return true}
 function callCats(el){const c=PETS.filter(q=>isCat(q.p));if(!c.length)return sayOn(el,'還沒有貓咪，按上面「放毛孩」放貓進來');
   const g=c.filter(q=>q.seat==null&&q.want==null);if(!g.length)return sayOn(el,'大家都在上面了');sayOn(el,'貓咪們～上來玩！');
   g.forEach((q,n)=>setTimeout(()=>{if(!V||q.seat!=null||q.want!=null)return;const go=()=>{if(!goTower(q,90))sayOn(q.el,'位子滿了')};q.busy?setTimeout(go,1000):go()},n*900))}
@@ -175,7 +194,7 @@ function gstGo(q){let t=null;for(let n=0;n<8&&!t;n++){const c=Math.random()<.75?
   q.t=setTimeout(()=>{clearInterval(q.wt);im.src=q.g.img;q.busy=0;q.rest=Date.now()+3000+rnd(7000)},dur*1000)}
 function gstTick(now){GST.forEach(q=>{if(!q.busy&&now>=(q.rest||0))gstGo(q)})}
 // 毛孩走路：跟家裡一樣「站、走」兩張輪流＋一跳一跳（跑的時候比較快）
-function petGo(q,x,y,sp,then){const d=Math.hypot(x-q.x,y-q.y),dur=Math.max(.4,d/sp);q.busy=1;q.wk=1;q.fast=sp>=60;q.rk=null;q.el.classList.toggle('fl',x>q.x);q.el.classList.add('wk');q.el.classList.toggle('fast',q.fast);petImg(q,'walk');
+function petGo(q,x,y,sp,then){const d=Math.hypot(x-q.x,y-q.y),dur=Math.max(.4,d/sp);q.busy=1;q.wk=1;q.fast=sp>=60;q.rk=null;q.el.classList.toggle('fl',x<q.x);q.el.classList.add('wk');q.el.classList.toggle('fast',q.fast);petImg(q,'walk');
   q.el.style.transition='left '+dur+'s linear,top '+dur+'s linear';q.x=x;q.y=y;petPos(q);clearTimeout(q.t);q.t=setTimeout(()=>{q.busy=0;q.wk=0;q.el.classList.remove('wk','fast');q.i0=Date.now();rest(q,3000,5000);petImg(q,'stand');then&&then()},dur*1000)}
 function steps(){const now=Date.now();PETS.forEach(q=>{if(q.wk){const k=Math.floor(now/(q.fast?130:220))%2?'stand':'walk';if(q.k!==k)petImg(q,k)}})}
 function petTick(now){PETS.forEach(q=>{if(!q.busy){const im=q.el.querySelector('img'),u=pimg(q.p,q.k);if(im.getAttribute('src')!==u)im.src=u}
@@ -189,7 +208,7 @@ function idleAct(q,now){const r=Math.random();
   if(r<.2){petImg(q,'sleep');return rest(q,15000,20000)}
   if(r<.38){petImg(q,['sit','lie','belly',isCat(q.p)?'groom':'happy','sit','lie'][rnd(6)]);return rest(q,5000,7000)}
   if(r<.48){const t=grassNear(q.x,q.y,320,60);if(t)return petGo(q,t[0],t[1],110,()=>{petImg(q,'happy');rest(q,2000,2000)})}
-  if(r<.6){const o=PETS.concat(GST).filter(x=>x!==q&&x.seat==null);const w=o[rnd(o.length)];if(w){const t=grassNear(w.x+(Math.random()<.5?-30:30),w.y+4,30,40);if(t)return petGo(q,t[0],t[1],45,()=>{q.el.classList.toggle('fl',w.x>q.x);petImg(q,Math.random()<.5?'happy':'play');rest(q,3000,3000)})}}
+  if(r<.6){const o=PETS.concat(GST).filter(x=>x!==q&&x.seat==null);const w=o[rnd(o.length)];if(w){const t=grassNear(w.x+(Math.random()<.5?-30:30),w.y+4,30,40);if(t)return petGo(q,t[0],t[1],45,()=>{q.el.classList.toggle('fl',w.x<q.x);petImg(q,Math.random()<.5?'happy':'play');rest(q,3000,3000)})}}
   const t=grassNear(q.x,q.y,160);if(t)petGo(q,t[0],t[1],30);else rest(q,2000,0)}
 // ---------- 玩具：球會滾、飛盤平平飛出去、骨頭繩結；最近的狗會跑過去 ----------
 function toyGo(o,el,how){if(el._busy)return;const cx=el._x??o.x,cy=el._y??o.y,dogs=PETS.filter(q=>!isCat(q.p)&&q.seat==null),R=how==='fly'?300:how==='roll'?130:0;let t=R?grassNear(cx,cy,R,60):[cx,cy];if(!t)return sayOn(el,'這裡沒地方丟');
@@ -221,7 +240,17 @@ function bagDrag(e,i){e.preventDefault();e.stopPropagation();const x0=e.clientX,
     if(!g){BSEL=BSEL===i?-1:i;bag();if(BSEL>=0)toast('把'+BAG[i].n+'拖到桶子上，或滑到桶子那邊點一下');return}g.remove();
     const t=document.elementFromPoint(ev.clientX,ev.clientY),o=t&&t.closest('.pk2o');if(!o||!dropOn(i,o))toast('要拖到垃圾桶、回收桶或服務處上面喔')};
   addEventListener('pointermove',mv);addEventListener('pointerup',up)}
-function tick(){if(ed||!V)return;const now=Date.now();fishTick(now);petTick(now);gstTick(now)}
+// 蝴蝶有時飛去噴水池停一下（12/20 島主）：停的位置＝噴水池圖的比例（肉球頂、池邊、兩邊的花），最多同時 2 隻
+const FSPOT=[[.5,.13],[.13,.66],[.87,.67],[.2,.52],[.8,.52],[.32,.36],[.68,.36]];
+function bflyTick(now){const F=L.find(o=>o.k==='fountain');if(!F)return;const B=[...I.querySelectorAll('.pk2o.fly_butterfly')];
+  B.forEach(el=>{if(el._land&&now>el._land)bflyGo(el,null)});if(now<(I._bf||0))return;I._bf=now+5000+rnd(6000);
+  const on=B.filter(e=>e._at),sp=FSPOT.filter(s=>!on.some(e=>e._at===s)),dd=e=>Math.hypot((e._cx??L[+e.dataset.i].x)-F.x,(e._cy??L[+e.dataset.i].y)-F.y),free=B.filter(e=>!e._at&&!e._busy&&dd(e)<450).sort((a,b)=>dd(a)-dd(b));
+  if(on.length>=2||!free.length)return;bflyGo(free[rnd(Math.min(2,free.length))],sp[rnd(sp.length)])}
+function bflyGo(el,s){const o=L[+el.dataset.i],F=L.find(o=>o.k==='fountain');if(!F)return;const [x,y]=s?[F.x+(s[0]-.5)*F.w,F.y-F.w+s[1]*F.w]:[o.x,o.y],cx=el._cx??o.x,cy=el._cy??o.y,dur=Math.max(2,Math.hypot(x-cx,y-cy)/35),ft=el.querySelector('.flt'),wg=el.querySelector('.pk2fly');
+  if(s){const m=getComputedStyle(ft).transform;ft.style.animation='none';ft.style.transform=m==='none'?'':m;void ft.offsetWidth;ft.style.transition='transform 1s';ft.style.transform='none'}
+  el._busy=1;el._at=s;el._land=0;el._cx=x;el._cy=y;el.style.transition='left '+dur+'s ease-in-out,top '+dur+'s ease-in-out';Object.assign(el.style,{left:x/W*100+'%',top:y/H*100+'%',zIndex:9000});
+  setTimeout(()=>{if(!el.isConnected)return;el._busy=0;if(s){el.style.zIndex=Math.round(F.y)+1;wg.style.animationDuration='1.4s';el._land=Date.now()+7000+rnd(8000)}else{el.style.zIndex=Math.round(o.y);ft.style.transition='';ft.style.transform='';ft.style.animation='';wg.style.animationDuration=''}},dur*1000)}
+function tick(){if(ed||!V)return;const now=Date.now();fishTick(now);petTick(now);gstTick(now);bflyTick(now)}
 function petPick(){const old=V.querySelector('.pk2pp');if(old){old.remove();return draw()}const L2=myPets();if(!L2.length)return toast('你家還沒有毛孩');let ids=pick();
   const p=document.createElement('div');p.className='pk2pp noic';p.innerHTML=L2.map(q=>'<button data-id="'+q.id+'" class="'+(ids.includes(q.id)?'on':'')+'"><img src="'+petHead(q)+'" alt="">'+q.name+'</button>').join('')+'<button data-ok="1">好了</button>';
   p.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();if(b.dataset.ok){p.remove();return draw()}const id=b.dataset.id;ids=ids.includes(id)?ids.filter(x=>x!==id):ids.concat(id);try{localStorage.setItem(PKEY,JSON.stringify(ids))}catch(x){}b.classList.toggle('on')});V.appendChild(p)}
