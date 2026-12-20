@@ -171,7 +171,7 @@ function qDone(q,el){const D=qD(),g=DB.game;D.L=D.L.filter(x=>x.id!==q.id);D.don
   setTimeout(()=>openModal(`<div class="qcard"><img class="qnpc" src="${A.img}" alt=""><div class="mqbub">${esc(q.t==='fight'?`原來是誤會……是我想太多了。我會主動去找${qG(q.tg).n}聊聊，謝謝你。`:q.t==='run'?'都送到了？謝謝你幫我跑這一趟。':q.t==='find'?`看到${qG(q.tg).n}沒事就好……謝謝你幫我找到他。`:q.t==='lost'?`就是這個……還好找回來了，真的謝謝你。`:'就是這個，謝謝你。')}</div></div>
     <p class="lead" style="text-align:center">謝禮 🪙${rw}・${esc(A.n)}的好感 💗 ${qHearts(q.g)}</p>${gift}${dry}
     <div class="row2"><button data-close class="primary">不客氣！</button></div>`),500)}
-function qHearts(gi){const n=+((DB.game.gf||{})[gi])||0,lv=Q_LV.filter(t=>n>=t).length;return '♥'.repeat(lv)+'♡'.repeat(5-lv)}
+function qHearts(gi){const n=+((DB.game.gf||{})[gi])||0,lv=Q_LV.filter(t=>n>=t).length;return '♥'.repeat(lv)+(lv<5?'<span class="qh0">'+'♡'.repeat(5-lv)+'</span>':'')}
 // 好感升級的謝禮：1 明信片、2 小禮物、3 感謝狀、4 🪙1000、5 旅客公仔
 function qGift(gi,lv){const A=qG(gi);let id='',txt='';
   if(lv===1){id=qPcPick();txt='寄給你一張旅行明信片'}
