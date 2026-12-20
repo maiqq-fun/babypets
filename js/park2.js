@@ -84,7 +84,7 @@ function draw(){I.querySelectorAll('.pk2o').forEach(e=>e.remove());clearInterval
   L.forEach((o,i)=>{if(!ed&&PICKED.has(i))return;const el=document.createElement('button');el.className='pk2o noic '+o.k+(o.f?' f':'')+(ed&&i===sel?' sel':'');el.dataset.i=i;el.setAttribute('aria-label',P[o.k].n);
     el.innerHTML='<div class="pk2in">'+inner(o)+'</div>'+(o.k==='veg'?'<span class="nm">菜叔</span>':'');place(el,o);I.appendChild(el);
     el.onpointerdown=e=>{if(ed)drag(e,el,i)};el.onclick=e=>{e.stopPropagation();if(!ed)tap(o,el)}});
-  pets();if(!ed){tm=setInterval(wander,4000);clearInterval(tm2);tm2=setInterval(tick,1000)}}
+  pets();guests();if(!ed){tm=setInterval(wander,4000);clearInterval(tm2);tm2=setInterval(tick,1000)}}
 // 平常模式：點東西
 function tap(o,el){if(BSEL>=0&&/^(trash|recycle|office|lost)$/.test(o.k)&&dropOn(BSEL,el))return;if(typeof sfx==='function')sfx('tap');
   if(o.k==='cart')return vegSheet('crop');
@@ -149,6 +149,19 @@ function pets(){I.querySelectorAll('.pk2pet').forEach(e=>e.remove());PETS.forEac
     const st=T&&grassNear(T.o.x+T.o.w*.6,T.o.y+30,200,80)||[600,1000],q={p,el,x:st[0],y:st[1],w:GW(p),seat:null,want:null};petImg(q,'stand');
     el.onclick=e=>{e.stopPropagation();if(typeof sfx==='function')sfx('pat');sayOn(el,p.name+(isCat(p)?'：喵～':'：來玩！'))};I.appendChild(el);petPos(q);PETS.push(q);
     if(isCat(p)&&T&&Math.random()<.6){const f=freeSeats();if(f.length)toSeat(q,f[rnd(f.length)])}rest(q,2000,6000)})}
+// ---------- 旅客：隨機挑幾位現在的旅客，在噴水池廣場散步（v9.41）----------
+let GST=[];const PLZ=[578,597,188,101];
+function plzPt(){for(let t=0;t<30;t++){const a=Math.random()*Math.PI*2,r=.5+Math.random()*.42,x=PLZ[0]+Math.cos(a)*PLZ[2]*r,y=PLZ[1]+Math.sin(a)*PLZ[3]*r;if(!inFtn(x,y))return [Math.round(x),Math.round(y)]}return null}
+const inFtn=(x,y)=>Math.abs(x-578)<95&&y>480&&y<625,pathOk=(a,b,c,d)=>[.2,.4,.6,.8].every(k=>!inFtn(a+(c-a)*k,b+(d-b)*k));
+function guests(){if(!ed&&GST.length){GST.forEach(q=>{if(!q.el.isConnected)I.appendChild(q.el)});return}GST.forEach(q=>{clearTimeout(q.t);clearInterval(q.wt);q.el.remove()});GST=[];if(ed||typeof RG==='undefined')return;
+  RG.filter(g=>g.r).sort(()=>Math.random()-.5).slice(0,4+rnd(2)).forEach(g=>{const st=plzPt();if(!st)return;const el=document.createElement('button');el.className='pk2pet pk2gst noic';el.innerHTML='<div class="pj"><img alt="" src="'+g.img+'"></div>';
+    const q={g,el,x:st[0],y:st[1],w:42,rest:Date.now()+rnd(5000)};el.onclick=e=>{e.stopPropagation();if(typeof sfx==='function')sfx('pop');sayOn(el,g.n+'：'+['你好～','今天天氣真好','這座噴水池好可愛','來散散步','你家毛孩好可愛'][rnd(5)])};
+    I.appendChild(el);petPos(q);GST.push(q)})}
+function gstGo(q){let t=null;for(let n=0;n<8&&!t;n++){const c=Math.random()<.75?plzPt():grassNear(q.x,q.y,120);if(c&&pathOk(q.x,q.y,c[0],c[1]))t=c}if(!t){q.rest=Date.now()+2000;return}const d=Math.hypot(t[0]-q.x,t[1]-q.y);if(d<20){q.rest=Date.now()+2000;return}
+  const dur=d/28,im=q.el.querySelector('img');q.busy=1;q.el.classList.toggle('fl',t[0]<q.x);q.el.style.transition='left '+dur+'s linear,top '+dur+'s linear';q.x=t[0];q.y=t[1];petPos(q);
+  let f=0;clearInterval(q.wt);q.wt=setInterval(()=>{f=f%4+1;im.src=npcSrc(q.g.r,'walk'+f)},166);
+  q.t=setTimeout(()=>{clearInterval(q.wt);im.src=q.g.img;q.busy=0;q.rest=Date.now()+3000+rnd(7000)},dur*1000)}
+function gstTick(now){GST.forEach(q=>{if(!q.busy&&now>=(q.rest||0))gstGo(q)})}
 function petGo(q,x,y,sp,then){const d=Math.hypot(x-q.x,y-q.y),dur=Math.max(.4,d/sp);q.busy=1;q.el.classList.toggle('fl',x>q.x);petImg(q,'walk');
   q.el.style.transition='left '+dur+'s linear,top '+dur+'s linear';q.x=x;q.y=y;petPos(q);clearTimeout(q.t);q.t=setTimeout(()=>{q.busy=0;rest(q,3000,5000);petImg(q,'stand');then&&then()},dur*1000)}
 function petTick(now){PETS.forEach(q=>{if(!q.busy){const im=q.el.querySelector('img'),u=pimg(q.p,q.k);if(im.getAttribute('src')!==u)im.src=u}
@@ -186,7 +199,7 @@ function bagDrag(e,i){e.preventDefault();e.stopPropagation();const x0=e.clientX,
     if(!g){BSEL=BSEL===i?-1:i;bag();if(BSEL>=0)toast('把'+BAG[i].n+'拖到桶子上，或滑到桶子那邊點一下');return}g.remove();
     const t=document.elementFromPoint(ev.clientX,ev.clientY),o=t&&t.closest('.pk2o');if(!o||!dropOn(i,o))toast('要拖到垃圾桶、回收桶或服務處上面喔')};
   addEventListener('pointermove',mv);addEventListener('pointerup',up)}
-function tick(){if(ed||!V||document.body.classList.contains('idle'))return;const now=Date.now();fishTick(now);petTick(now)}
+function tick(){if(ed||!V||document.body.classList.contains('idle'))return;const now=Date.now();fishTick(now);petTick(now);gstTick(now)}
 function petPick(){const old=V.querySelector('.pk2pp');if(old){old.remove();return draw()}const L2=myPets();if(!L2.length)return toast('你家還沒有毛孩');let ids=pick();
   const p=document.createElement('div');p.className='pk2pp noic';p.innerHTML=L2.map(q=>'<button data-id="'+q.id+'" class="'+(ids.includes(q.id)?'on':'')+'"><img src="'+petHead(q)+'" alt="">'+q.name+'</button>').join('')+'<button data-ok="1">好了</button>';
   p.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();if(b.dataset.ok){p.remove();return draw()}const id=b.dataset.id;ids=ids.includes(id)?ids.filter(x=>x!==id):ids.concat(id);try{localStorage.setItem(PKEY,JSON.stringify(ids))}catch(x){}b.classList.toggle('on')});V.appendChild(p)}
@@ -227,6 +240,6 @@ function open(){close();if(!document.getElementById('pk2css')){const st=document
   V.querySelectorAll('.pk2zm button').forEach(b=>b.onclick=()=>zoom(z*+b.dataset.z,S.clientWidth/2,S.clientHeight/2));
   S.onclick=()=>{if(ed){sel=-1;I.querySelectorAll('.pk2o.sel').forEach(x=>x.classList.remove('sel'))}};
   z=Math.max(zmin(),Math.min(2,3.56*S.clientWidth/W));size();S.scrollLeft=578*z-S.clientWidth/2;S.scrollTop=560*z-S.clientHeight/2;pinch();draw();bag()}
-function close(){BAG=[];BSEL=-1;PICKED.clear();clearInterval(tm);clearInterval(tm2);PETS.forEach(q=>clearTimeout(q.t));PETS=[];const v=document.getElementById('pk2');if(v)v.remove();V=null}
+function close(){BAG=[];BSEL=-1;PICKED.clear();clearInterval(tm);clearInterval(tm2);PETS.forEach(q=>clearTimeout(q.t));PETS=[];GST.forEach(q=>{clearTimeout(q.t);clearInterval(q.wt)});GST=[];const v=document.getElementById('pk2');if(v)v.remove();V=null}
 window.PK2={open,close};
 })();
