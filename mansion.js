@@ -395,7 +395,7 @@ async function paint(fi,preview){const F=preview||M.F[fi],cv=F.cv,g=cv.getContex
     if(z.u==='farm'){const bg=await tex(z.bg||DEF.bg);if(bg){const bw=bg.width*H/bg.height,bx=x0+(RW-bw)/2;g.drawImage(bg,bx,0,bw,H);[[gt,0],[gb,1]].forEach(([eg,b])=>{eg.save();eg.beginPath();eg.rect(x0,0,RW,EXH);eg.clip();eg.translate(0,EXH);eg.scale(1,-1);eg.drawImage(bg,bx,b?EXH-H:0,bw,H);eg.restore()})}g.restore();continue}
     if(isBalC(z)){const vk=balKey(z.w),[sv,tf,tr,tt]=await Promise.all([tex(vk),tex(z.f||DEF.f),z.wb?tex(z.wb):null,z.c&&z.c!=='btp_00'&&/^btp_/.test(z.c)?tex(z.c):null]);
       if(sv){const hs=sv.height*BVW/sv.width,ty=BYH-(BVY[z.w]||.6)*hs,sa=sp.a*RW,sb=(sp.b+1)*RW,
-          dv=(c,oy)=>{for(let i=-3;i<=3;i++){const lx=vc-BVW/2+i*BVW;if(lx+BVW<sa||lx>sb)continue;c.save();if(i&1){c.translate(2*lx+BVW,0);c.scale(-1,1)}c.drawImage(sv,lx,ty+oy,BVW,hs);if(ty+oy>0)c.drawImage(sv,0,0,sv.width,2,lx,0,BVW,ty+oy+1);c.restore()}};
+          dv=(c,oy)=>{for(let i=-3;i<=3;i++){const lx=vc-BVW/2+i*BVW;if(lx+BVW<sa||lx>sb)continue;c.save();if(i&1){c.translate(2*lx+BVW,0);c.scale(-1,1)}const T=ty>0?ty+hs:hs,sw=BVW*sv.height/T*(hs/BVW*sv.width/sv.height),sx=(sv.width-sw)/2,y0=(ty>0?0:ty)+oy;c.drawImage(sv,sx,0,sw,sv.height,lx,y0,BVW,T);if(y0>0)c.drawImage(sv,sx,0,sw,2,lx,0,BVW,y0+1);c.restore()}};   // v9.47：風景不夠高 → 整張放大蓋滿（以前拉長最上面 2 排，樹枝花朵變成一條條直線，島主 12/20 截圖）
         g.save();g.beginPath();g.rect(x0,0,RW,FY+8);g.clip();dv(g,0);g.restore();
         gt.save();gt.beginPath();gt.rect(x0,0,RW,EXH);gt.clip();dv(gt,EXH);gt.restore()}   // 風景：整個陽台空間共用一張（至少 3 格寬），白天／晚上換圖
       (FGEO.test(z.f||DEF.f)?strip(tf,FY,H,1.1,.85,false,.1,fk):strip(tf,FY,H,1.1,.6,false,null,fk));
