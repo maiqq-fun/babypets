@@ -2083,3 +2083,5 @@ body.idle #isle5v *,body.idle #wx,body.idle #wx *,body.idle #pkv *,body.idle #pk
 .rwpk i{display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,#ffc0a8,#e88b6c);justify-self:start}
 .rwpk em{font-style:normal;text-align:right;font-weight:700;color:#c9662f}
 .plall{float:right;font-size:12px;padding:3px 9px;margin:-2px 0 0;border-radius:999px;font-weight:600}
+
+/* v9.48 豪宅準備中（豪宅程式還沒下載好時蓋住一般家） */#mhwait{position:fixed;inset:0;z-index:4001;background:radial-gradient(ellipse at 50% 50%,#7a5a42,#4a3122);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff3e2;font-weight:900;font-size:20px}#mhwait .mhw2{border:0;border-radius:999px;padding:.55em 1.4em;background:#fff3e2;color:#6b4a33;font-weight:900;font-size:16px}

@@ -206,9 +206,8 @@ async function sync(quiet){
     if(d.player&&d.player.inbox&&+d.player.inbox.n>0){const ib=d.player.inbox;let k=0;for(let i=0;i<+ib.n;i++)if(reward('guest'))k++;if(k)toast(`你的毛孩在朋友家被照顧了 ${k} 次 💕`);api('claimInbox',{playerId:DB.me.id}).catch(()=>{})}
     if(d.catVer!=null&&+d.catVer!==+CAT.ver)loadCatalog(d.catVer);
     DB.gameSynced=true;DB.synced=true;DB.fromCache=false;syncFail=0;setTimeout(dailyLogin,800);try{localStorage.setItem(OKEY+'_g','1')}catch(e){}
-    try{localStorage.setItem(OKEY+'_c',JSON.stringify({at:Date.now(),houses:d.houses,pets:d.pets,players:d.players||[],notes:d.notes,feed:d.feed,notice:DB.notice,center:DB.center,rooms:DB.rooms,facLay:DB.facLay,shopLay:DB.shopLay,isle5:DB.isle5}))}catch(e){}
     const sig=JSON.stringify([(DB.isle5||{}).at,d.houses,d.pets,DB.drops,DB.facLay,DB.shopLay,d.online,d.notes,(d.feed||[])[0],DB.letters.length,DB.notice,DB.applies,d.kuji,d.star,d.jobs,Math.floor(Date.now()/600000)]);
-    save();if(sig!==lastSig){lastSig=sig;rerender()}else{tickerShow();updBell()}if($('#farmv')&&typeof renderFarm==='function')renderFarm();
+    save();if(sig!==lastSig){lastSig=sig;try{localStorage.setItem(OKEY+'_c',JSON.stringify({at:Date.now(),houses:d.houses,pets:d.pets,players:d.players||[],notes:d.notes,feed:d.feed,notice:DB.notice,center:DB.center,rooms:DB.rooms,facLay:DB.facLay,shopLay:DB.shopLay,isle5:DB.isle5}))}catch(e){try{localStorage.removeItem(OKEY+'_c')}catch(x){}}rerender()}   // v9.48：資料沒變（每 10 分鐘還是會存一次）就不重存、不重畫（存一次要把全島資料轉成文字，手機會頓一下）else{tickerShow();updBell()}if($('#farmv')&&typeof renderFarm==='function')renderFarm();
   }catch(e){if(!quiet&&DB.synced)toast('連不上小島：'+e.message);
     if(!DB.synced&&++syncFail<=8){conBar(true);setTimeout(()=>sync(true),3000+syncFail*1500)}else if(!DB.synced){conBar(false);toast('連不上小島，網路好了會自動再試 🙏')}}
   finally{syncing=false;if(DB.synced)conBar(false)}

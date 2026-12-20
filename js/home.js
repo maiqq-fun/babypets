@@ -122,7 +122,7 @@ function openHome(hid,keep){
   if(XTMV&&XTMV.hid!==hid)xtTipOff();
   if(placing&&(!home||home.id!==hid||!canEdit(hid))){placing=null;$('#home').classList.remove('placing');if($('#gcancel'))$('#gcancel').remove()}
   $('#island').classList.add('hidden');$('#home').classList.remove('hidden');
-  setHname(h);useRoom(h);$('#roombg').src=roomImg(h.room);$('#hback').style.backgroundImage=`url(${roomImg(h.room)})`;if(!ONLINE)spawnPoops(h);
+  setHname(h);useRoom(h);if(!isMhH(h)){$('#roombg').src=roomImg(h.room);$('#hback').style.backgroundImage=`url(${roomImg(h.room)})`}if(!ONLINE)spawnPoops(h);
   const prev=home&&home.id===hid?home.pets:[];
   const plist=petsOf(hid).filter(p=>(!outAt(p.id)||outAt(p.id).id===hid)&&!up2(p)).concat(guestsOf(hid).map(g=>pet(g.petId)).filter(p=>p.houseId!==hid&&!jobNow(p.id))).concat(workersAt(hid).map(w=>pet(w.petId)).filter(p=>p&&p.houseId!==hid));
   // Release only pets that leave. A same-house sync reuses active pets.
@@ -164,6 +164,9 @@ function renderFoot2(){
   $('#visits').style.display=M.length||L.length?'':'none';
   $('#nightdim').classList.toggle('on',isNight());
 }
+// v9.48（島主 12/20：豪宅居民看到舊家）：豪宅的家不畫一般家的地板和房間圖；網路慢、豪宅程式還沒下載好時先蓋「豪宅準備中」，好了自動打開
+const isMhH=h=>!!(h&&h.mh&&typeof h.mh==='object'&&Array.isArray(h.mh.r));
+function mhWait(on){let w=document.getElementById('mhwait');if(!on){if(w)w.remove();return}if(w)return;w=document.createElement('div');w.id='mhwait';w.innerHTML='<div class="mhw1">豪宅準備中…</div><button class="mhw2">回小島</button>';w.querySelector('.mhw2').onclick=()=>{mhWait(false);$('#back').click()};document.body.appendChild(w)}
 function renderHome(){
   const h=house(home.id);if(!isParkH(h))pkOff();$('#feed').style.display='';$('#board').style.display='';$('#addnote').style.display='';$('#notebook').style.display='';
   if(isParkH(h)){if(window.MH)MH.close();return renderParkHome(h)}   // v8.50：從豪宅去公園，豪宅的程式要停掉（原本在背景一直跑）
@@ -183,8 +186,9 @@ function renderHome(){
   renderBoard();renderFloor();renderFoot2();
   if(h.npc){['#giftbtn','#addnote','#notebook'].forEach(s=>{const e=$(s);if(e)e.style.display='none'});$('#famtools').innerHTML='';$('#emptyhome').innerHTML=''}   // v6.38：NPC 的家可以餵飯、打掃、遛遛（不能送禮、留言）
   if(window.MH){if(MH.on(houseRaw(home.id)))MH.open(home.id);else MH.close()}   // v4.00：🏰 豪宅蓋在原本的家上面
+  else if(isMhH(houseRaw(home.id)))mhWait(true);
 }
-$('#back').onclick=()=>{if(window.MH)MH.close();cancelAnimationFrame(raf);pkOff();xtTipOff();home?.pets?.forEach(hTpEnd);home=null;placing=null;$('#home').classList.remove('placing');if($('#gcancel'))$('#gcancel').remove();if(ONLINE){sync(true);pingWhere()}$('#home').classList.add('hidden');$('#island').classList.remove('hidden');renderIsland();renderFoot();window.scrollTo(0,0)};
+$('#back').onclick=()=>{mhWait(false);if(window.MH)MH.close();cancelAnimationFrame(raf);pkOff();xtTipOff();home?.pets?.forEach(hTpEnd);home=null;placing=null;$('#home').classList.remove('placing');if($('#gcancel'))$('#gcancel').remove();if(ONLINE){sync(true);pingWhere()}$('#home').classList.add('hidden');$('#island').classList.remove('hidden');renderIsland();renderFoot();window.scrollTo(0,0)};
 // ---------- 留言板 ----------
 // v2.74：右邊那排按鈕上面加一個三角形，可以整排收起來看完整的便條（平常是開著的，換一個家就再打開）
 const FT={get fold(){try{return localStorage.getItem('mhd_ft')==='1'}catch(e){return false}},set fold(on){try{localStorage.setItem('mhd_ft',on?'1':'0')}catch(e){}},hid:null};   // v4.35：右邊選單收起來會記住（換家、豪宅都一樣）
@@ -271,7 +275,7 @@ $('#notebook').onclick=noteBook;
 // ---------- 地板 ----------
 const petScale=y=>(0.78+0.32*(y-840)/(1170-840))*(home&&home.ps||1);
 function tentSpot(p,i){const k=hash01(p.id+'tent');return {x:FLOOR.x0+70+k*(FLOOR.x1-FLOOR.x0-140),y:FLOOR.y0+40+hash01(p.id+'ty')*120}}
-function renderFloor(){if(home&&home.fac)return facMess();
+function renderFloor(){if(home&&home.fac)return facMess();if(home&&isMhH(houseRaw(home.id))){$('#floor').innerHTML='';return}
   const f=$('#floor');f.innerHTML='';const h=house(home.id);useRoom(h);
   (h.toys||[]).forEach(t=>{const it=ITEMS[t.item]||{},el=document.createElement('button');el.className='toy'+(t.flip?' flip':'')+(it.an?' an-'+it.an:'')+(it.flat?' flat':'');el.innerHTML=itemIcon(t.item,'toyi');el.setAttribute('aria-label',it.name||'玩具');
     if(it.sz)el.style.setProperty('--sz',it.sz);el.dataset.tid=t.id;

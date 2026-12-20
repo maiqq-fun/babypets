@@ -312,7 +312,7 @@ function build(){const old=$m('#mhv');if(old)old.remove();css();const v=document
 <div class="msheet" id="mhSheet"><div class="hd" id="mhSH"></div><div class="mtabs" id="mhTabs"></div><div class="sbody" id="mhSB"></div></div>`;
   document.body.appendChild(v);return v}
 // ---------- 開／關 ----------
-function open(hid){const h=houseRaw(hid);if(!on(h))return;const same=M&&M.hid===hid&&$m('#mhv');
+function open(hid){const h=houseRaw(hid);if(!on(h))return;{const w=document.getElementById('mhwait');if(w)w.remove()}const same=M&&M.hid===hid&&$m('#mhv');
   if(same)return refresh();if(M)releaseScene();const v=build(),F=load(h);M={hid,F,cur:0,edit:false,sel:null,Z:1,scale:1,rev:+h.mh.rev||0,st:+h.mh.st||+h.style||MH_STYLE0,own:(o=>{if(Array.isArray(o.c))o.c=o.c.map(k=>/^bt_0\d$/.test(k)?'btp_'+k.slice(3):k);return mergeTileOwnership(o)})(JSON.parse(JSON.stringify((PEND[hid]||h).mh.own||{}))),pi:-1,pets:[],guests:[]};ownUsed();if(isFamily(hid)&&capInn())setTimeout(()=>{if(M&&M.hid===hid){menu();saveSoon(100)}},800);
   const world=$m('#mhworld');M.F.forEach((Fl,fi)=>{Fl.div=document.createElement('div');Fl.div.className='flr'+(fi===0?' on':'');Fl.cv=document.createElement('canvas');Fl.cv.height=H;Fl.bg=new Image();Fl.bg.alt='';Fl.bg.style.cssText='position:absolute;left:0;top:0;pointer-events:none';Fl.div.appendChild(Fl.bg);
     const n=document.createElement('div');n.className='nt';Fl.div.appendChild(n);world.appendChild(Fl.div)});
@@ -1914,4 +1914,5 @@ window.MH.NP=NP;
 if(typeof DB!=='undefined'){ucBuild(DB.catDefs);applyCats(DB.cats||{})}
 try{repriceAll()}catch(e){console.warn('reprice',e)}   // 分類整理好（applyCats）之後才算
 Object.assign(window.MH,{pfAdd,pfN,PF_OK});   // v7.72：一般的家也用同一套好朋友
+try{if(document.getElementById('mhwait')&&typeof home!=='undefined'&&home&&!$('#home').classList.contains('hidden'))renderHome()}catch(e){console.warn('mhwait',e)}   // v9.48：豪宅程式下載好了，等著的豪宅馬上打開
 })();

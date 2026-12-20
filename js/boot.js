@@ -43,3 +43,5 @@ sx=t.clientX;sy=t.clientY;st=Date.now();on=true},{passive:true,capture:true});
   document.addEventListener('touchend',e=>{if(!on)return;on=false;if(window.HDRAG&&Date.now()-HDRAG<1200)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
     if($('#centerv')){if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900){const b=$('#cback');if(b)b.click()}return}
     if(dx>70&&Math.abs(dy)<60&&Date.now()-st<900&&home&&$('#home')&&!$('#home').classList.contains('edit')){const b=$('#back');if(b)b.click()}},{passive:true,capture:true})})();
+// v9.48（島主 12/20：遊戲很當）：圖片、聲音、程式存在手機裡（sw.js），換畫面不用每次重新下載
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
