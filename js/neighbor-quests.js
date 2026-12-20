@@ -119,55 +119,6 @@ function qAfterWalk(x){
   return DB.game.qOutings?.some(o=>o.pid===x.petId&&o.day===x.day);
 }
 
-// 偶遇不占委託欄，也不妨礙找人。只有請客會消耗金幣，每人每天限一次獎勵。
-function qArgument(a,b){
-  if(!DB.me||!myHouse()||DB.game.qPeace===todayTW()||Math.random()>=.18)return null;
-  const busy=qBusy();
-  if(busy.has(a.i)||busy.has(b.i))return null;
-  const lines=qPick([
-    ['你怎麼把我的位子坐走了？','你把包包擺了兩張椅子耶！','那你也不用坐在我的包包上吧！'],
-    ['你說只吃一口的！','我真的只咬了一口啊！','可是我的可頌只剩一角！'],
-    ['昨天半夜誰還在唱歌？','我在哄毛孩睡覺啊。','牠睡了，整間民宿都醒了！']
-  ]);
-  return {a,b,lines,day:todayTW(),who:DB.me.id};
-}
-function qListen(pair,finish){
-  const {a,b,lines,day,who}=pair;
-  const valid=()=>DB.me?.id===who&&day===todayTW()&&DB.game.qPeace!==day&&!pair.done;
-  if(!valid()||qBusy().has(a.i)||qBusy().has(b.i)){finish();return false}
-  const price=30;
-  openModal(`<h3 class="mh3">好像吵起來了……</h3>
-    ${lines.map((s,i)=>{const g=i===1?b:a;return `<div class="qcard"><img class="qnpc" src="${npcSrc(g.r,'angry')}" alt=""><div class="mqbub"><b>${esc(g.n)}</b><br>${esc(s)}</div></div>`}).join('')}
-    <p class="lead">甜點會讓人心情好，吃個布丁，不要吵了！</p>
-    <div class="row2"><button class="primary" id="qPudding" ${DB.game.coins>=price?'':'disabled'}>請兩人吃布丁 🪙${price}（經驗 +15）</button></div>
-    <div class="row2"><button data-close id="qLeave">氣氛好尷尬，我還是先走好了</button></div>`);
-  $('#qLeave').onclick=()=>{pair.done=true;finish()};
-  $('#qPudding').onclick=()=>{
-    if(!valid()||!(DB.game.coins>=price))return;
-    pair.done=true;DB.game.qPeace=day;DB.game.coins-=price;finish();
-    grant(15,0);save();updHud();
-    openModal(`<h3 class="mh3">一人一個，和好啦！</h3><p class="lead">${esc(a.n)}：對不起，我剛才太大聲了。<br>${esc(b.n)}：我也有錯。來，焦糖多的給你。</p><div class="row2"><button data-close>一起吃吧！</button></div>`);
-  };
-  return true;
-}
-function qInnEncounter(st){
-  const guests=[...st.querySelectorAll('.gnpc')].filter(e=>e._gi!=null);
-  if(guests.length<2||guests.some(el=>el._cry))return;
-  const [a,b]=guests,pair=qArgument(qG(a._gi),qG(b._gi));
-  if(!pair)return;
-  const floor=f2Floor(),cx=(floor.x0+floor.x1)/2,cy=(floor.y0+floor.y1)/2;
-  const reset=guests.slice(0,2).map((el,i)=>{
-    const tap=el.onclick,img=el.querySelector('img'),src=img.src;
-    el._x=cx+(i?110:-110);el._y=cy;el._rest=Infinity;
-    Object.assign(el.style,hp(el._x,cy),{zIndex:Math.round(cy)});
-    img.src=npcSrc(qG(el._gi).r,'angry');
-    const badge=document.createElement('span');badge.className='snm';badge.textContent='💢';el.appendChild(badge);
-    el.onclick=e=>{e.stopPropagation();if(!qListen(pair,finish))tap(e)};
-    return ()=>{el.onclick=tap;el._rest=0;img.src=src;badge.remove()};
-  });
-  function finish(){reset.forEach(f=>f())}
-}
-
 // 同一張委託從接到交都用同一個版本，舊存檔沿用第一種。
 const qLine=(q,...lines)=>lines[q.scene]||lines[0];
 const Q_TEARFUL=new Set(['r61','r62','r05','r16','r37','r59','r63']);

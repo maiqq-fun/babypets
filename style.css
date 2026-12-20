@@ -2049,3 +2049,27 @@ body.idle #isle5v *,body.idle #wx,body.idle #wx *{animation-play-state:paused!im
 #pklost .plbar b{flex:1;text-align:center;color:#fff;font-size:17px;text-shadow:0 1px 4px rgba(0,0,0,.6)}#pklost .plbar span{width:70px}
 #pklost button.pb{border:0;border-radius:14px;background:#fff9ef;color:#5a3d22;font-weight:700;font-size:14px;padding:8px 12px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
 #pklost .ple{position:absolute;left:20px;right:20px;top:45%;background:rgba(255,249,239,.93);border-radius:14px;padding:14px;text-align:center;color:#5a3d22}
+/* v9.68 民宿旅客吵架（js/inn-argument.js）：面對面輪流小跳、怒氣、跟著人的泡泡、下面的小選單；泡泡特效不擋點擊 */
+.walker.qarg>img:first-child{animation:qahop .62s ease-in-out infinite}
+.walker.qarg.qb>img:first-child{animation-delay:-.31s}
+@keyframes qahop{0%,55%,100%{transform:translateY(0) scale(var(--fx,1),1)}25%{transform:translateY(-7%) scale(var(--fx,1),1)}}
+.walker.qhop>img:first-child{animation:qahop1 .5s ease-out 1}
+@keyframes qahop1{0%,100%{transform:translateY(0)}40%{transform:translateY(-12%)}}
+.walker>img.qamad{position:absolute;right:-8%;top:-2%;width:auto;height:16%;filter:none;pointer-events:none;animation:qamad .62s ease-in-out infinite}
+@keyframes qamad{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+.walker .qasay{pointer-events:none;bottom:calc(100% + 10px);font-weight:700;z-index:3}
+.walker>img.qapud{position:absolute;left:50%;top:44%;width:auto;height:16%;filter:none;transform:translateX(-50%);pointer-events:none;animation:qapud .35s ease-out}
+@keyframes qapud{from{opacity:0;transform:translate(-50%,20%) scale(.6)}to{opacity:1;transform:translateX(-50%)}}
+.walker>img.qaheart{position:absolute;left:50%;top:-12%;width:auto;height:15%;filter:none;transform:translateX(-50%);pointer-events:none;animation:qaheart 1.6s ease-out forwards}
+@keyframes qaheart{0%{opacity:0;transform:translate(-50%,30%) scale(.6)}25%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+.qamenu{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);transform:translateX(-50%);width:min(92vw,380px);z-index:40;background:#fffaf0;border:2px solid var(--wood);border-radius:18px;padding:10px 12px 12px;box-shadow:0 6px 18px rgba(60,35,15,.3);display:flex;flex-direction:column;gap:8px;animation:qamenu .25s ease-out}
+@keyframes qamenu{from{opacity:0;transform:translate(-50%,30px)}to{opacity:1;transform:translateX(-50%)}}
+.qamenu .qaq{text-align:center;font-weight:800;color:#5a4030;font-size:15px}
+.qamenu button{width:100%;margin:0}
+.qamenu .qapb{display:flex;align-items:center;gap:8px;text-align:left}
+.qamenu .qapb img{width:40px;height:40px;object-fit:contain;flex:none}
+.qamenu .qapb span{flex:1;display:flex;flex-direction:column;line-height:1.25}
+.qamenu .qapb small{font-weight:400;opacity:.85}
+.qamenu .qapb em{font-style:normal;font-size:12px;white-space:nowrap}
+.qamenu .qano{text-align:center;font-size:12px;color:#a05a3a}
+@media (prefers-reduced-motion:reduce){.walker.qarg>img:first-child,.walker>img.qamad{animation:none}}
