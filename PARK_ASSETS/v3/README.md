@@ -1,7 +1,7 @@
-# 圓木樹屋與四格噴泉
+# 圓木樹屋
 
-[公園試排](scene.jpg) · [九貓示意](nine.png) · [動畫](flow.gif)
+[公園試排](scene.jpg) · [九貓示意](nine.png)
 
 先畫 tree.png，再依 seats.json 的底部中心與建議寬度試放貓，最後疊 front.png。第九席在吊橋上，適合短暫停留。座標以原圖 1448 × 1086 為準。
 
-噴泉只需 sheet.png，橫排四格，每格 320 × 320，從左至右每格 120 ms 循環。池身與水流已合成。pool0 至 pool3 為相同內容的獨立檔。GIF 與試排僅供預覽。
+（12/20：這裡的舊噴泉已刪，新公園改用 GPT 重畫的 PARK_ASSETS/fountain/fountain_sheet.png）
