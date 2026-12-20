@@ -13,4 +13,5 @@ const NOTE_IMG={'#ffe98a':0,'#ffc7d4':1,'#bfe3ff':2,'#c9f0c0':3,'#ffd6a8':4},not
 const accImg=id=>`assets/acc/${id}.webp`;
 // NPC 居民圖 assets/npc/<編號>_<動作>.webp（動作：stand sitc walk1～4 pet2 bed1 cry angry worry trouble f_*）。跟別的動作一模一樣的圖不另存，寫在 NPC_SAME
 const NPC_SAME={r31_pet2:'r31_sitc'};
-function npcSrc(r,k){const n=r+'_'+k;return 'assets/npc/'+(NPC_SAME[n]||n)+'.webp'}
+const NPC_REDRAW=new Set('r01 r12 r13 r24 r28 r33 r37 r44 r45 r56 r58 r65 r69'.split(' '));
+function npcSrc(r,k){const n=r+'_'+k;return 'assets/npc/'+(NPC_SAME[n]||n)+'.webp'+(NPC_REDRAW.has(r)?'?v=redraw13a':'')}
