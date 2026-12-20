@@ -18,7 +18,7 @@ function sndUnlock(){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&actx&&actx.state!=='running'){try{actx.resume()}catch(e){}}});
 // v8.44：玩具音效（尖叫雞 1.2 秒、啾啾、遊戲機）同一種一次只響一個：新的響之前先停掉上一個，不會疊聲、和聲（島主 12/17）
 const SFX_SOLO=/^(squeak|sqz|gameh|arcade|phone)$/,SFX_ON={};
-function sfx(n){if(!sndOn||document.hidden)return;if(!actx||!SBUF[n]){SQ[n]=Date.now();if(actx&&SRAW[n])decodeOne(n);else sload(n);return}
+function sfx(n){if(!sndOn||document.hidden)return;if(n==='tap'){const t=Date.now();if(t-(window.__tapS||0)<60)return;window.__tapS=t}if(!actx||!SBUF[n]){SQ[n]=Date.now();if(actx&&SRAW[n])decodeOne(n);else sload(n);return}
   const play=()=>{try{const s=actx.createBufferSource(),g=actx.createGain();s.buffer=SBUF[n];g.gain.value=SVOL[n]||.6;s.connect(g).connect(actx.destination);if(SFX_SOLO.test(n)){const o=SFX_ON[n];if(o)try{o.stop()}catch(x){}SFX_ON[n]=s;s.onended=()=>{if(SFX_ON[n]===s)SFX_ON[n]=null}}s.start()}catch(e){}};
   if(actx.state!=='running'){const t0=Date.now();try{actx.resume().then(()=>{if(Date.now()-t0<600&&!document.hidden)play()},()=>{})}catch(e){}return}play()}
 ['pageshow','focus'].forEach(ev=>window.addEventListener(ev,()=>{if(actx&&actx.state!=='running'){try{actx.resume()}catch(e){}}}));

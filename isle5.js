@@ -302,8 +302,12 @@ function hit(e){const wd=V.querySelector('.i5d'),r=wd.getBoundingClientRect(),s=
   const C=IT.filter(o=>{const W=o.w||HW[o.kind],H=W*AR[o.img],x0=tx(o.t)+o.x-W/2;return X>=x0&&X<=x0+W&&Y>=o.y-H&&Y<=o.y}).map(o=>{const W=o.w||HW[o.kind],H=W*AR[o.img],x0=tx(o.t)+o.x-W/2,m=typeof A3!=='undefined'&&A3[o.src];let v=.5;
     if(m&&m.d){const px=Math.min(m.w-1,Math.floor((X-x0)/W*m.w)),py=Math.min(m.h-1,Math.floor((Y-(o.y-H))/H*m.h));v=m.d[(py*m.w+(o.fl?m.w-1-px:px))*4+3]>60?1:0}return {o,v}});
   const zz=o=>zi(o,o.y),s1=C.filter(c=>c.v>0&&(ED||c.o.go||c.o.kind==='h'||c.o.kind==='m')).sort((a,b)=>(b.v-a.v)||(zz(b.o)-zz(a.o)))[0];if(s1)return s1.o;
-  return entrances.sort((a,b)=>zz(b)-zz(a))[0]||null}
-function tap(o){if(!o)return;if(o.go)return o.go();openHome(o.id)}
+  if(entrances.length)return entrances.sort((a,b)=>zz(b)-zz(a))[0];
+  // v9.54：圖的透明度判斷沒點到，但手指在店的圖框裡 → 算點到那間店（前面的優先）
+  if(!ED){const S=IT.filter(o=>(o.kind==='s'||o.kind==='g')&&o.go&&o.el&&inside(o.el.getBoundingClientRect()));if(S.length)return S.sort((a,b)=>zz(b)-zz(a))[0]}
+  return null}
+// v9.54（島主 12/20：點別人家沒有點擊聲、毛宅裝潢玩個毛點了沒反應）：點到東西就響點擊聲（店自己也會響，sfx 60 毫秒內只響一次）；打開時出錯會跳出原因
+function tap(o){if(!o)return;if(typeof sfx==='function')sfx('tap');try{if(o.go)return o.go();openHome(o.id)}catch(e){console.warn('i5 tap',e);if(typeof toast==='function')toast('打不開（'+(o.name||o.id)+'）：'+(e&&e.message||e))}}
 function setZ(z,cx,cy){
   const w=V.querySelector('.i5w'),width=VW(),height=VH(),min=zmin(width,height);
   const vr=V.getBoundingClientRect(),s0=height/LH*Z;
@@ -385,7 +389,7 @@ function bind(){const w=V.querySelector('.i5w');let drag=null,pts=new Map(),pin=
     clearTimeout(resetPin);
     pin=null;
   };
-  w.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  w.addEventListener('pointerdown',e=>{if(e.isPrimary)pts.clear();pts.set(e.pointerId,{x:e.clientX,y:e.clientY});   // v9.54：新的一次觸碰（第一根手指）先清掉上次沒收到放開的手指，不然會被當成兩指縮放、點了沒反應
     if(pts.size===2){const [a,b]=[...pts.values()];clearTimeout(resetPin);pin={d:Math.hypot(a.x-b.x,a.y-b.y),z:Z};drag=null;pan=null;V.classList.add('pz');return}
     down={x:e.clientX,y:e.clientY,t:Date.now()};
     if(ED){const o=hit(e);w.setPointerCapture(e.pointerId);e.preventDefault();
