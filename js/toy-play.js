@@ -28,7 +28,11 @@ function toyKind(id){const it=ITEMS[id]||{},n=it.name||'';if(TP_X.test(id))retur
   if(/喇叭|音響|收音機|唱片機|唱盤|點唱機|音箱/.test(n))return 'spk';
   if(/手機|電話/.test(n))return 'phone';
   if(/冷氣|空調/.test(n))return 'ac';
-  if(/清淨機/.test(n))return 'air';
+  if(/清淨機|除濕機/.test(n))return 'air';
+  if(/吹風機/.test(n))return 'fan';
+  if(/吸塵器|掃地/.test(n))return 'vac';
+  if(/淋浴|蓮蓬頭/.test(n))return 'shower';
+  if(/馬桶/.test(n))return 'toilet';
   if(/果汁機|攪拌機|調理機/.test(n))return 'blend';
   if(/飲水機/.test(n))return 'pour';
   if(/風扇|電扇|循環扇/.test(n))return 'fan';
@@ -39,14 +43,16 @@ function toyKind(id){const it=ITEMS[id]||{},n=it.name||'';if(TP_X.test(id))retur
   if(/推車|台車|滑板|嬰兒車|購物車|餐車/.test(n))return 'cart';
   return tpKind2(id,it,n)}
 // v8.45：更多家具點了會動（島主 12/17：現有家具多一點互動動畫）：燈閃一下亮起來、時鐘噹噹、冰箱微波爐叮、咖啡機茶壺冒煙、洗衣機轉、樂器音符、壁爐蠟燭火光、盆栽搖掉葉子、浴缸冒泡、沙發床抱枕被按下去彈回來、櫃子晃、門開一下
-const TP_NEW=new Set(['lamp','clock','ding','steam','wash','music','fire','plant','bub','soft','wob','door']),TP_SND={lamp:'switch',clock:'clock',ding:'pop',steam:'tap',wash:'wash',fan:'fan',ac:'fan',air:'fan',blend:'blend',pour:'pour',music:'plup',fire:'tap',plant:'tap',bub:'pop',soft:'jump',wob:'click',door:'click'};
+const TP_NEW=new Set(['lamp','clock','ding','fridge','steam','wash','music','fire','plant','bub','soft','wob','door']),TP_SND={lamp:'switch',clock:'clock',ding:'bell',fridge:'hum',vac:'fan',shower:'faucet',toilet:'flush',steam:'tap',wash:'wash',fan:'fan',ac:'fan',air:'fan',blend:'blend',pour:'pour',music:'plup',fire:'tap',plant:'tap',bub:'pop',soft:'jump',wob:'click',door:'click'};
 // v9.44：吉他、鋼琴、洗手台水龍頭、浴缸冒泡；微波爐烤箱這種「叮」用服務鈴（冰箱不用，島主 12/20）
-function tpSndK(k,id){const n=(ITEMS[id]||{}).name||'';if(k==='soft')return '';if(k==='music')return /吉他|烏克/.test(n)?'guitar':/鋼琴|電子琴/.test(n)?'piano':'plup';if(k==='sink')return 'faucet';if(k==='bub')return 'bath';if(k==='ding')return 'tap';return TP_SND[k]}
+function tpSndK(k,id){const n=(ITEMS[id]||{}).name||'';if(k==='soft')return '';if(k==='music')return /吉他|烏克/.test(n)?'guitar':/鋼琴|電子琴/.test(n)?'piano':'plup';if(k==='sink')return 'faucet';if(k==='bub')return 'bath';return TP_SND[k]}
 function tpKind2(id,it,n){if(/^(wsh_|wcb_|sh\d_|cab_)/.test(id))return '';if(/^door_/.test(id))return 'door';
+  if(/^(sofa|bed)$/.test(it.cat||''))return 'soft';
   if(/壁爐|蠟燭|燭台|營火|火爐|暖爐/.test(n))return 'fire';
   if((it.cat==='lamp'||/燈/.test(n))&&!/燈芯絨|鏡|燈籠褲/.test(n))return 'lamp';
   if(/時鐘|鬧鐘|掛鐘|座鐘|擺鐘|鐘$/.test(n))return 'clock';
-  if(/冰箱|微波|烤箱|烤麵包|吐司機|氣炸|電鍋|飯鍋|麵包機/.test(n))return 'ding';
+  if(/冰箱/.test(n))return 'fridge';
+  if(/微波|烤箱|烤麵包|吐司機|氣炸|電鍋|飯鍋|麵包機/.test(n))return 'ding';
   if(/咖啡機|茶壺|水壺|熱水|快煮|茶具|茶盤|鍋$|馬克杯|杯$/.test(n))return 'steam';
   if(/洗衣機|烘衣/.test(n))return 'wash';
   if(/鋼琴|吉他|琴|鼓|樂器|口琴|手風琴|烏克|豎笛/.test(n))return 'music';
@@ -59,7 +65,8 @@ function toyPlay2(k,el,fc,W,H,part,px,S,done,id){
   if(k==='lamp'){const g=Math.max(W,H)*1.1;fc.animate([{filter:'brightness(1)'},{filter:'brightness(.55)',offset:.18},{filter:'brightness(1.3)',offset:.3},{filter:'brightness(.6)',offset:.42},{filter:'brightness(1.35)',offset:.6},{filter:'brightness(1)'}],{duration:1500});part('tpglow',{left:px(W/2-g/2),top:px(H*.3-g/2),width:px(g),height:px(g)},1500);done(1550);return true}
   if(k==='clock'){fc.style.transformOrigin='50% 10%';fc.animate([{rotate:'0deg'},{rotate:'-6deg'},{rotate:'6deg'},{rotate:'-4deg'},{rotate:'3deg'},{rotate:'0deg'}],{duration:1400,easing:'ease-in-out'});
     [0,650].forEach((t,i)=>setTimeout(()=>{const s=S(34);part('tpnote',{left:px(i?W-s*.3:-s*.7),top:px(-s*.2),width:px(s),height:px(s),'--dx':px((i?1:-1)*S(30)),'--dy':px(-S(50))},1600,'<img src="assets/icon/bell.webp?v=622" alt="">')},t));done(1700);return true}
-  if(k==='ding'){fc.style.transformOrigin='50% 100%';fc.animate([{scale:'1 1',translate:'0 0'},{scale:'1.04 .96'},{scale:'.98 1.03',translate:'0 -2%'},{scale:'1 1',translate:'0 0'}],{duration:420,iterations:2});setTimeout(()=>{part('tpding',{left:px(W/2),top:px(-S(8)),fontSize:px(S(18))},1400,'叮！');try{sfx(/冰箱/.test((ITEMS[id]||{}).name||'')?'pop':'bell')}catch(e){}},700);done(2100);return true}
+  if(k==='ding'){fc.style.transformOrigin='50% 100%';fc.animate([{scale:'1 1',translate:'0 0'},{scale:'1.04 .96'},{scale:'.98 1.03',translate:'0 -2%'},{scale:'1 1',translate:'0 0'}],{duration:420,iterations:2});part('tpding',{left:px(W/2),top:px(-S(8)),fontSize:px(S(18))},1400,'叮！');done(1500);return true}
+  if(k==='fridge'){fc.style.transformOrigin='50% 100%';fc.animate([{translate:'0 0'},{translate:'-.6% 0'},{translate:'.6% 0'},{translate:'0 0'}],{duration:90,iterations:20});part('tpled',{left:px(W*.5-S(3.5)),top:px(H*.12),width:px(S(7)),height:px(S(7))},1900);done(2000);return true}
   if(k==='steam'){for(let i=0;i<7;i++)setTimeout(()=>{const s=S(20+Math.random()*16);part('tpsteam',{left:px(W*(.35+Math.random()*.3)-s/2),top:px(-s*.3),width:px(s),height:px(s),'--dx':px((Math.random()-.5)*S(30)),'--dy':px(-S(60+Math.random()*30))},1800)},i*260);fc.animate([{scale:'1'},{scale:'1.04'},{scale:'1'}],{duration:300});done(2200);return true}
   if(k==='wash'){fc.style.transformOrigin='50% 100%';fc.animate([{translate:'0 0',rotate:'0deg'},{translate:'-2% 0',rotate:'-1.5deg'},{translate:'2% 0',rotate:'1.5deg'},{translate:'0 0',rotate:'0deg'}],{duration:160,iterations:14});
     for(let i=0;i<9;i++)setTimeout(()=>{const s=S(12+Math.random()*12);part('tpbub',{left:px(W*(.2+Math.random()*.6)-s/2),top:px(H*(.25+Math.random()*.3)),width:px(s),height:px(s),'--dx':px((Math.random()-.5)*S(40)),'--dy':px(-S(60+Math.random()*40))},1700)},i*230);const dr=Math.min(W,H)*.42;part('tpswirl suds',{left:px(W*.5-dr/2),top:px(H*.58-dr/2),width:px(dr),height:px(dr)},2300);done(2400);return true}
@@ -85,7 +92,7 @@ const tpFits=(q,k)=>k==='fly'?canCarry(q):k==='wand'?tpIsCat(q):k==='bone'?tpIsD
 const TBIG=/扭蛋機|娃娃機|搖搖馬|玩具箱|球塔|套圈圈|垃圾堆|枕|機器人|小火車/;
 function tapKind(id){if(isNapK(id))return 'nap';const k=playKind(id);if(k)return k;const it=ITEMS[id]||{},n=it.name||'';if(it.cat!=='toy'||it.flat||!n||/漏食/.test(n)||/^(n_feeder|n_puzzleball)$/.test(id))return '';return TBIG.test(n)?'poke':'carry'}
 // v8.10：點玩具的聲音（島主 12/16 給的 4 個）：掌上遊戲機 gameh、大型機台／娃娃機 arcade、尖叫雞 squeak、小鴨／球／玩偶 sqz
-function toySnd(id){const it=ITEMS[id]||{},n=it.name||'';if(/娃娃機|大型電玩|機台|街機/.test(n))return 'arcade';if(toyKind(id)==='game'&&/遊戲機/.test(n))return 'gameh';if(toyKind(id)==='phone')return 'phone';if(isNapK(id)||/床|沙發/.test(n)&&!/床頭|床邊|櫃|燈/.test(n))return 'boing';const k=playKind(id);if(k==='squeak')return 'squeak';if(k==='ball'||k==='doll'||(it.cat==='toy'&&/鴨|玩偶|娃娃$/.test(n)))return 'sqz';return ''}
+function toySnd(id){const it=ITEMS[id]||{},n=it.name||'';if(/娃娃機|大型電玩|機台|街機/.test(n))return 'arcade';if(toyKind(id)==='game'&&/遊戲機/.test(n))return 'gameh';if(toyKind(id)==='phone')return 'phone';if(isNapK(id)||/^(sofa|bed)$/.test(it.cat||'')||/床|沙發/.test(n)&&!/床頭|床邊|櫃/.test(n))return 'boing';if(/掃地/.test(n))return 'robovac';if(/咖啡機/.test(n))return 'bell';if(toyKind(id)==='spk')return /收音機/.test(n)?'radio':/唱片|唱盤|黑膠/.test(n)?'vinyl':'speaker';const k=playKind(id);if(k==='squeak')return 'squeak';if(k==='ball'||k==='doll'||(it.cat==='toy'&&/鴨|玩偶|娃娃$/.test(n)))return 'sqz';return ''}
 // v8.13：遊戲機（掌上、大型電玩、娃娃機）點了整台震動，長度跟音效一樣
 function tpShake(fc,ms){if(fc&&fc.animate)fc.animate([{translate:'0 0',rotate:'0deg'},{translate:'-3% 0',rotate:'-2deg'},{translate:'3% 0',rotate:'2deg'},{translate:'0 0',rotate:'0deg'}],{duration:110,iterations:Math.max(4,Math.round(ms/110))})}
 function tpTap(fc,id,big){const s=toySnd(id);if(s==='arcade'||s==='gameh')tpShake(fc,s==='arcade'?1430:860);else tpHop(fc,big)}
@@ -106,8 +113,9 @@ function tsfx(n,el){try{if(el&&!onScr(el))return;if(SVOL[n])sfx(n);else if(TP_SF
 var TP_TAP={m_sink:[.43,.17,.14],ps_07:[.33,.135,.13],ps_06:[.47,.1,.16],dk_09:[.26,.2,.08],cc_09:[.33,.125,.13],dk_07:[.537,.19,.07],cc_07:[.57,.13,.1],sk_01:[.506,.4,.1],sk_02:[.52,.42,.08],sk_03:[.5,.36,.11],sk_04:[.5,.34,.11],sk_05:[.51,.34,.1],sk_06:[.51,.34,.11],sk_07:[.6,.35,.08],sk_08:[.58,.38,.09],sk_09:[.51,.38,.1],in_02:[.53,.37,.12],sk_10:[0.6, 0.46, 0.05],sk_11:[0.5, 0.4, 0.15],sk_12:[0.57, 0.41, 0.12],sk_13:[0.5, 0.37, 0.12],sk_14:[0.6, 0.33, 0.11],sk_15:[0.59, 0.41, 0.09],sk_16:[0.57, 0.43, 0.09],sk_17:[0.58, 0.42, 0.14],sk_18:[0.55, 0.39, 0.12],sk_19:[0.59, 0.41, 0.08],sk_20:[0.6, 0.4, 0.07],sk_21:[0.57, 0.45, 0.06],sk_22:[0.5, 0.44, 0.06],sk_23:[0.58, 0.4, 0.09],sk_24:[0.58, 0.4, 0.09]};
 var TP_FEEDX={42:.67,43:.72,44:.7,45:.68,46:.7,47:.68,48:.73,49:.74,50:.61,51:.72,52:.67,53:.75,54:.72,55:.71,56:.72,57:.71,58:.7,59:.7};
 // el＝玩具外框（絕對定位）、u＝畫面上 1px 在這個座標裡是多少（豪宅＝1/縮放比）；回傳 true＝有動
+const TP_STAY=new Set(['sink','pour','soft','wob','wash','bub','ding','fridge','steam','blend','shower','toilet','music','plant','lamp','clock','fire','door','vac']);
 function toyPlay(el,id,u){const k=toyKind(id);if(!k||!el||el._tp)return false;u=u||1;const fc=el.firstElementChild;if(!fc||!fc.animate)return false;
-  const W=el.offsetWidth||60,H=el.offsetHeight||60,z0=el.style.zIndex,to0=fc.style.transformOrigin;el._tp=1;el.style.zIndex=String((+z0||0)+20000);
+  const W=el.offsetWidth||60,H=el.offsetHeight||60,z0=el.style.zIndex,to0=fc.style.transformOrigin;el._tp=1;if(!TP_STAY.has(k))el.style.zIndex=String((+z0||0)+20000);   // v9.46：流理台、床、沙發、櫃子這些上面會放東西的不拉到最前面（上面的東西才不會跑到後面）
   const done=ms=>setTimeout(()=>{el._tp=0;el.style.zIndex=z0;fc.style.transformOrigin=to0},ms);
   const part=(cls,css,ms,html)=>{const d=document.createElement('i');d.className='tpp '+cls;if(html)d.innerHTML=html;Object.assign(d.style,css);el.appendChild(d);setTimeout(()=>d.remove(),ms);return d};
   const px=v=>v+'px',S=s=>s*u;try{const sn=toySnd(id)||tpSndK(k,id)||(k==='soft'?'':'tap');if(sn&&onScr(el))sfx(sn)}catch(e){}
@@ -121,6 +129,10 @@ function toyPlay(el,id,u){const k=toyKind(id);if(!k||!el||el._tp)return false;u=
     for(let i=0;i<10;i++)setTimeout(()=>{const w=S(34+Math.random()*20);part('tpwind',{left:px(W*(.25+Math.random()*.5)-w/2),top:px(-S(6)),width:px(w),height:px(S(12)),'--dx':px((Math.random()-.5)*S(30)),'--dy':px(-S(60))},1100)},i*240);fc.animate([{scale:'1'},{scale:'1.03'},{scale:'1'}],{duration:300});done(2700);return true}
   if(k==='blend'){fc.style.transformOrigin='50% 100%';fc.animate([{translate:'0 0',rotate:'0deg'},{translate:'-1.5% 0',rotate:'-1.2deg'},{translate:'1.5% 0',rotate:'1.2deg'},{translate:'0 0',rotate:'0deg'}],{duration:80,iterations:26});const sw=W*.42;part('tpswirl',{left:px(W*.5-sw/2),top:px(H*.4-sw/2),width:px(sw),height:px(sw)},2100);
     for(let i=0;i<10;i++)setTimeout(()=>{const s=S(9+Math.random()*8);part('tpjuice',{left:px(W*(.35+Math.random()*.3)-s/2),top:px(H*.12),width:px(s),height:px(s),'--dx':px((Math.random()-.5)*S(50)),'--dy':px(-S(40+Math.random()*30))},1200)},i*190);done(2300);return true}
+  if(k==='shower'){const q=({m_shower:[.42,.36,.2,.5],ls_19:[.72,.2,.2,.7]})[id]||[.35,.18,.22,.6],fl=el.classList.contains('flip')||/scaleX\(-1\)/.test(fc.style.transform||''),hx=W*(fl?1-q[0]:q[0]),hy=H*q[1],bw=W*q[2];
+    for(let j=0;j<5;j++)part('tpstream',{left:px(hx-bw/2+bw*j/4),top:px(hy),width:px(S(2)),height:px(H*q[3]),opacity:.5},2300);for(let i=0;i<26;i++)setTimeout(()=>{const s=S(7+Math.random()*4);part('tpdrop',{left:px(hx-bw/2+Math.random()*bw-s/2),top:px(hy),width:px(s),height:px(s),'--dx':px((Math.random()-.5)*S(10)),'--dy':px(H*.55)},1000,'<img src="assets/icon/drop.webp?v=622" alt="">')},i*90);done(2500);return true}
+  if(k==='toilet'){for(let i=0;i<12;i++)setTimeout(()=>{const s=S(10+Math.random()*12);part('tpbub',{left:px(W*(.3+Math.random()*.4)-s/2),top:px(H*.4),width:px(s),height:px(s),'--dx':px((Math.random()-.5)*S(40)),'--dy':px(-S(50+Math.random()*40))},1700)},i*170);fc.animate([{scale:'1'},{scale:'1.02'},{scale:'1'}],{duration:300});done(2500);return true}
+  if(k==='vac'){fc.style.transformOrigin='50% 100%';fc.animate([{translate:'0 0'},{translate:'-4% 0'},{translate:'4% 0'},{translate:'0 0'}],{duration:500,iterations:4});for(let i=0;i<8;i++)setTimeout(()=>{const s=S(14+Math.random()*10);part('tpsteam',{left:px(W*(.2+Math.random()*.6)-s/2),top:px(H*.85),width:px(s),height:px(s),'--dx':px((Math.random()-.5)*S(40)),'--dy':px(-S(30))},1200)},i*230);done(2200);return true}
   if(k==='fan'||k==='ac'){if(k==='fan'){fc.style.transformOrigin='50% 100%';fc.animate([{rotate:'0deg'},{rotate:'-3deg'},{rotate:'3deg'},{rotate:'0deg'}],{duration:900,iterations:3,easing:'ease-in-out'})}else part('tpled',{left:px(W*.82),top:px(H*.62),width:px(S(7)),height:px(S(7))},2800);
     for(let i=0;i<12;i++)setTimeout(()=>{const sd=k==='ac'?0:(i%2?1:-1),w=S(40+Math.random()*22);part('tpwind'+(k==='ac'?' dn':''),{left:px(k==='ac'?W*(.15+Math.random()*.7)-w/2:sd>0?W*.75:W*.25-w),top:px(k==='ac'?H*.85:H*(.15+Math.random()*.35)),width:px(w),height:px(S(14)),'--dx':px(k==='ac'?0:sd*S(70)),'--dy':px(k==='ac'?S(55):S(-6+Math.random()*12))},1100)},i*220);done(2900);return true}
   if(k==='game')tpShake(fc,toySnd(id)==='arcade'?1430:860);
