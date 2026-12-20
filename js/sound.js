@@ -5,10 +5,11 @@
 function avPref(k){try{const v=localStorage.getItem(k==='snd'?'mhd_snd':'mhd_mus');if(v!=null)return v!=='0'}catch(e){}const a=DB&&DB.game&&DB.game.av;return !(a&&a[k]===0)}
 function avSave(k,on){try{localStorage.setItem(k==='snd'?'mhd_snd':'mhd_mus',on?'1':'0')}catch(e){}if(DB&&DB.game){DB.game.av=Object.assign({},DB.game.av,{[k]:on?1:0});save()}}
 let sndOn=avPref('snd'),actx=null;const SBUF={},SRAW={},SVOL={tap:.35,coin:.6,bag:.8,levelup:.7,eat:.6,pat:.6,gift:.6,flip:.7,ssr:.8,sweep:.7,pop:.7,poo:.75,click:.45,jump:.55,purr:.5,scratch:.65,go:.7,tick:.55,over:.7,fanfare:.75,plup:.75,power:.65,bonus:.65,ui:.5,combo1:.65,combo2:.65,gameh:.55,arcade:.55,squeak:.6,sqz:.65,phone:.55,guitar:.6,piano:.55,bell:.6,bath:.5,faucet:.55,fan:.5,wash:.55,blend:.55,pour:.6,boing:.55,switch:.6,clock:.5,robovac:.55,hum:.6,flush:.6,radio:.55,speaker:.55,vinyl:.5};   // v9.46：掃地機器人、冰箱低頻聲、馬桶沖水、收音機、音響喇叭、黑膠   // v9.45：風扇（電風扇、冷氣、空氣清淨機）、洗衣機、果汁機、飲水機、床沙發睡窩、開關燈、時鐘   // v9.44：島主 12/20 給的吉他、鋼琴、服務鈴、洗澡冒泡、水龍頭   // v7.02：島主找的遊戲音效（go 倒數、tick 最後 5 秒、over 時間到、fanfare 破紀錄、power 加時間／倍率、bonus 大獎、ui 按鈕、combo1／2 連鎖）   // v7.00：pop／poo／click／jump 是 airybrie 的音效
-// 一打開就先把音效檔下載好（只下載，不需要使用者點擊）
-Object.keys(SVOL).forEach(n=>fetch(`assets/sfx/sfx_${n}.mp3${n==='purr'||n==='scratch'?'?v=802':''}`).then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b){SRAW[n]=b;decodeOne(n)}}).catch(()=>{}));
-const SQ={};// 還沒準備好的音效先排隊（0.8 秒內準備好就補播）
-function decodeOne(n){if(!actx||SBUF[n]||!SRAW[n])return;const b=SRAW[n];delete SRAW[n];try{actx.decodeAudioData(b,d=>{SBUF[n]=d;if(SQ[n]&&Date.now()-SQ[n]<800){delete SQ[n];sfx(n)}},()=>{})}catch(e){}}
+// v9.48（島主 12/20：遊戲很當）：一打開只先下載最常用的幾個，其他第一次用到才下載（下載過的存在手機裡，sw.js）
+const SLD={};function sload(n){if(SLD[n]||!SVOL[n])return;SLD[n]=1;fetch(`assets/sfx/sfx_${n}.mp3${n==='purr'||n==='scratch'?'?v=802':''}`).then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b){SRAW[n]=b;decodeOne(n)}else SLD[n]=0}).catch(()=>{SLD[n]=0})}
+['tap','coin','bag','pop','click','pat','ui','sqz','jump'].forEach(sload);
+const SQ={};// 還沒準備好的音效先排隊（1.5 秒內準備好就補播）
+function decodeOne(n){if(!actx||SBUF[n]||!SRAW[n])return;const b=SRAW[n];delete SRAW[n];try{actx.decodeAudioData(b,d=>{SBUF[n]=d;if(SQ[n]&&Date.now()-SQ[n]<1500){delete SQ[n];sfx(n)}},()=>{})}catch(e){}}
 function sndUnlock(){
   if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}Object.keys(SRAW).forEach(decodeOne)}
   if(actx.state!=='running'){try{actx.resume().then(()=>{for(const k in SQ){if(Date.now()-SQ[k]<800&&SBUF[k]){delete SQ[k];sfx(k)}}},()=>{})}catch(e){}}
@@ -17,7 +18,7 @@ function sndUnlock(){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&actx&&actx.state!=='running'){try{actx.resume()}catch(e){}}});
 // v8.44：玩具音效（尖叫雞 1.2 秒、啾啾、遊戲機）同一種一次只響一個：新的響之前先停掉上一個，不會疊聲、和聲（島主 12/17）
 const SFX_SOLO=/^(squeak|sqz|gameh|arcade|phone)$/,SFX_ON={};
-function sfx(n){if(!sndOn||document.hidden)return;if(!actx||!SBUF[n]){SQ[n]=Date.now();if(actx&&SRAW[n])decodeOne(n);return}
+function sfx(n){if(!sndOn||document.hidden)return;if(!actx||!SBUF[n]){SQ[n]=Date.now();if(actx&&SRAW[n])decodeOne(n);else sload(n);return}
   const play=()=>{try{const s=actx.createBufferSource(),g=actx.createGain();s.buffer=SBUF[n];g.gain.value=SVOL[n]||.6;s.connect(g).connect(actx.destination);if(SFX_SOLO.test(n)){const o=SFX_ON[n];if(o)try{o.stop()}catch(x){}SFX_ON[n]=s;s.onended=()=>{if(SFX_ON[n]===s)SFX_ON[n]=null}}s.start()}catch(e){}};
   if(actx.state!=='running'){const t0=Date.now();try{actx.resume().then(()=>{if(Date.now()-t0<600&&!document.hidden)play()},()=>{})}catch(e){}return}play()}
 ['pageshow','focus'].forEach(ev=>window.addEventListener(ev,()=>{if(actx&&actx.state!=='running'){try{actx.resume()}catch(e){}}}));
