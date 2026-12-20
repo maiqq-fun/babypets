@@ -60,7 +60,7 @@ const CSS=`body:has(#pk2) #modal{z-index:99999}
 .swm{transform-origin:50% 50%}#pk2.ed .flt{animation:none}
 .pk2pet{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;border:0;padding:0;background:none}.pk2pet img{display:block;width:100%}.pk2o .pk2pet{position:absolute}@keyframes pk2cr{to{transform:scale(1.08,.84)}}@keyframes pk2ld{30%{transform:scale(1.1,.82)}70%{transform:scale(.96,1.05)}}.pk2pet .pj{transform-origin:50% 100%}.pk2pet.fl img{transform:scaleX(-1)}
 .pk2fris{animation:pk2fr 1.2s cubic-bezier(.2,.6,.4,1)}@keyframes pk2fr{0%{transform:none}20%{transform:translateY(-140%) rotate(-7deg) scale(1.1)}55%{transform:translateY(-190%) rotate(5deg) scale(1.12)}85%{transform:translateY(-80%) rotate(-3deg)}100%{transform:none}}
-#pk2 .pk2bag{position:absolute;left:10px;right:76px;bottom:calc(env(safe-area-inset-bottom) + 14px);height:60px;background:rgba(255,249,239,.95);border:3px solid #c9a27a;border-radius:16px;display:flex;align-items:center;gap:6px;padding:0 8px;z-index:3;overflow-x:auto;box-shadow:0 3px 10px rgba(0,0,0,.2)}#pk2.ed .pk2bag{display:none}
+#pk2 .pk2bag{position:absolute;left:10px;right:76px;bottom:max(96px,calc(env(safe-area-inset-bottom) + 62px));height:60px;background:rgba(255,249,239,.95);border:3px solid #c9a27a;border-radius:16px;display:flex;align-items:center;gap:6px;padding:0 8px;z-index:3;overflow-x:auto;box-shadow:0 3px 10px rgba(0,0,0,.2)}#pk2.ed .pk2bag{display:none}
 #pk2 .pk2bag span{font-size:12px;color:#9a7a5a}#pk2 .pk2bag button{flex:0 0 44px;height:44px;border:2px solid transparent;border-radius:10px;background:#f3e6d3;padding:3px;touch-action:none}#pk2 .pk2bag button.on{border-color:#ff8fab;background:#ffe3ea}#pk2 .pk2bag img{width:100%;height:100%;object-fit:contain;pointer-events:none}
 #pk2 .pk2gh{position:absolute;width:52px;transform:translate(-50%,-60%);pointer-events:none;z-index:5;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}.pk2bin .pk2in{animation:pk2bn .5s}@keyframes pk2bn{30%{transform:scale(1.15,.9)}60%{transform:scale(.95,1.08)}}.pk2sh{animation:pk2sh .45s}@keyframes pk2sh{20%{transform:rotate(-3deg)}40%{transform:rotate(3deg)}60%{transform:rotate(-2deg)}80%{transform:rotate(1deg)}}
 .pk2roll{transition:transform 1.3s ease-out}
@@ -68,13 +68,15 @@ const CSS=`body:has(#pk2) #modal{z-index:99999}
 #pk2 .pk2pp button{border:2px solid transparent;background:#f3e6d3;border-radius:10px;padding:4px;font-size:11px;color:#5a3d22}#pk2 .pk2pp button small{display:block;font-size:9px;color:#a07a55}#pk2 .pk2pp button.on{border-color:#ff8fab;background:#ffe3ea}#pk2 .pk2pp img{width:100%;aspect-ratio:1;object-fit:contain}
 .pk2o.veg img{transition:none}.pk2o.veg .nm{bottom:auto;top:-14px}.pk2pet.wk .pj{animation:pk2hop .29s infinite}.pk2pet.wk.fast .pj{animation-duration:.19s}@keyframes pk2hop{0%,100%{transform:none;animation-timing-function:cubic-bezier(.25,.6,.5,1)}50%{transform:translateY(-7%);animation-timing-function:cubic-bezier(.5,0,.75,.4)}}
 #pk2.ed .pk2o{touch-action:none;outline:1px dashed rgba(255,255,255,.7)}#pk2.ed .pk2o.sel{outline:2px solid #ff8fab;outline-offset:2px}
-#pk2 .pk2top{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);display:flex;flex-wrap:wrap;gap:8px;z-index:2}#pk2 .pk2top .pb{position:relative}#pk2 .pk2top .jdot{position:absolute;right:-4px;top:-4px;min-width:16px;height:16px;border-radius:8px;background:#ff6b6b;color:#fff;font:700 10px/16px sans-serif;font-style:normal}
+#pk2 .pk2top{position:absolute;left:12px;top:calc(env(safe-area-inset-top) + 12px);z-index:2}#pk2 .pk2top .pill{display:flex;align-items:center}
+#pk2 .pk2rm{top:calc(env(safe-area-inset-top) + 12px)!important;z-index:4}#pk2 .pk2rm .act{position:relative}#pk2 .pk2rm .jdot{position:absolute;right:-4px;top:-4px;min-width:16px;height:16px;border-radius:8px;background:#ff6b6b;color:#fff;font:700 10px/16px sans-serif;font-style:normal}
 .pk2pet .pnm{position:absolute;left:50%;top:100%;transform:translateX(-50%);font-size:9px;font-weight:700;color:#5a3d22;background:rgba(255,249,239,.85);border-radius:6px;padding:0 4px;white-space:nowrap;pointer-events:none}.pk2pet.wkr .pnm{background:#d9f2d0;color:#2f6b2a}.pk2o .pk2pet .pnm{display:none}
 .pk2gst .qmark,.pk2q .qmark{position:absolute;left:50%;top:-4%;transform:translate(-50%,-100%);width:18px;height:18px;border-radius:50%;background:#ffcf3f;color:#8a4a00;border:2px solid #fff;font:900 12px/18px sans-serif;text-align:center;pointer-events:none;animation:qbob 1.2s ease-in-out infinite}.pk2gst .qmark.rdy{background:#4cc173;color:#fff}
 #pk2 button.pb{border:0;border-radius:14px;background:#fff9ef;color:#5a3d22;font-weight:700;font-size:14px;padding:8px 12px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
 #pk2 .pk2tool{position:absolute;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 10px);display:none;flex-wrap:wrap;gap:6px;justify-content:center;z-index:2}
 #pk2.ed .pk2tool{display:flex}#pk2 .pk2tool button.pb{font-size:13px;padding:7px 10px}
-#pk2 .pk2zm{position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom) + 70px);display:flex;flex-direction:column;gap:6px;z-index:2}#pk2.ed .pk2zm{bottom:calc(env(safe-area-inset-bottom) + 150px)}#pk2 .pk2zm button.pb{width:40px;height:40px;padding:0;font-size:20px}
+#pk2 .pk2fb{position:absolute;left:0;right:0;bottom:0;z-index:4}#pk2.ed .pk2fb{display:none}
+#pk2 .pk2zm{position:absolute;right:10px;bottom:max(166px,calc(env(safe-area-inset-bottom) + 132px));display:flex;flex-direction:column;gap:6px;z-index:2}#pk2.ed .pk2zm{bottom:calc(env(safe-area-inset-bottom) + 150px)}#pk2 .pk2zm button.pb{width:40px;height:40px;padding:0;font-size:20px}
 #pk2 .pk2pal{position:absolute;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 100px);max-height:45%;overflow:auto;background:#fff9ef;border-radius:16px;padding:8px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;z-index:3;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 #pk2 .pk2pal button{border:0;background:#f3e6d3;border-radius:10px;padding:4px;font-size:11px;color:#5a3d22}#pk2 .pk2pal img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
 #pk2 .pk2m{position:absolute;display:flex;gap:4px;transform:translate(-50%,-110%);z-index:99999}#pk2 .pk2m{transform:translate(-50%,-135%)}#pk2 .pk2m button{white-space:nowrap;border:0;border-radius:12px;background:#fff9ef;font-size:12px;font-weight:700;color:#5a3d22;padding:6px 8px;box-shadow:0 2px 6px rgba(0,0,0,.2)}`;
@@ -205,12 +207,12 @@ let GST=[];const PLZ=[578,597,188,101];
 function plzPt(){for(let t=0;t<30;t++){const a=Math.random()*Math.PI*2,r=.5+Math.random()*.42,x=PLZ[0]+Math.cos(a)*PLZ[2]*r,y=PLZ[1]+Math.sin(a)*PLZ[3]*r;if(!inFtn(x,y))return [Math.round(x),Math.round(y)]}return null}
 const inFtn=(x,y)=>L.some(o=>o.k==='fountain'&&Math.abs(x-o.x)<o.w*.64&&y>o.y-o.w*.95&&y<o.y+16),pathOk=(a,b,c,d)=>[.2,.4,.6,.8].every(k=>!inFtn(a+(c-a)*k,b+(d-b)*k));
 // v9.64：公園旅客＝guestPlan 的公園旅客（沒住民宿、沒去別人家晃的；等委託的排前面），一次 8～10 位，不夠從其他閒著的旅客補；不會有詐騙
-let GSIG='';
+let GSIG='';const gKey=()=>Math.floor(Date.now()/HOUR);   // v9.65：整點才換一批旅客（原本跟著 guestPlan().sig，同步一次就整批換掉，阿光拿著還不到）
 function gstList(){const P=guestPlan(),seen=new Set(),ok=g=>g&&g.r&&!seen.has(g.i)&&!scamHide(g)&&!qHideT(g)&&seen.add(g.i),n=8+rnd(3),L=questParkExtra().concat(qGiverFirst(P.park)).filter(ok);
   if(L.length<n){const busy=new Set([].concat(...Object.values(P.inn),Object.values(P.visit)).map(g=>g&&g.i));RG.filter(g=>!busy.has(g.i)).sort(()=>Math.random()-.5).forEach(g=>{if(L.length<n&&ok(g))L.push(g)})}
   return L.slice(0,n)}
-function guests(force){if(!force&&!ed&&GST.length){GST.forEach(q=>{if(!q.el.isConnected)I.appendChild(q.el)});return}GST.forEach(q=>{clearTimeout(q.t);clearInterval(q.wt);q.el.remove()});GST=[];GSIG=guestPlan().sig;if(ed)return;
-  gstList().forEach(g=>{const st=plzPt();if(!st)return;const el=document.createElement('button');el.className='pk2pet pk2gst noic';el.innerHTML='<div class="pj"><img alt="" src="'+g.img+'"></div>';
+function guests(force){if(!force&&!ed&&GST.length){GST.forEach(q=>{if(!q.el.isConnected)I.appendChild(q.el)});return}const K=!ed&&PQ&&!PQ.done&&PQ.q.el.isConnected?PQ.q:null;GST.forEach(q=>{if(q===K)return;clearTimeout(q.t);clearInterval(q.wt);q.el.remove()});GST=K?[K]:[];GSIG=gKey();if(ed)return;   // v9.65：換一批旅客時，等你還東西的那位留著
+  gstList().filter(g=>!K||g.i!==K.g.i).slice(0,K?9:10).forEach(g=>{const st=plzPt();if(!st)return;const el=document.createElement('button');el.className='pk2pet pk2gst noic';el.innerHTML='<div class="pj"><img alt="" src="'+g.img+'"></div>';
     const q={g,el,x:st[0],y:st[1],w:42,rest:Date.now()+rnd(5000)};el._q=q;qMark(el,g.i);el.onclick=e=>{e.stopPropagation();gstTap(q)};
     for(let i=1;i<5;i++)new Image().src=npcSrc(g.r,'walk'+i);I.appendChild(el);petPos(q);GST.push(q)});sitGuests()}
 function gstGo(q){let t=null;for(let n=0;n<8&&!t;n++){const c=Math.random()<.75?plzPt():grassNear(q.x,q.y,120);if(c&&pathOk(q.x,q.y,c[0],c[1]))t=c}if(!t){q.rest=Date.now()+2000;return}const d=Math.hypot(t[0]-q.x,t[1]-q.y);if(d<20){q.rest=Date.now()+2000;return}
@@ -292,16 +294,16 @@ async function lilyGot(t){lily('get','謝謝你送來'+t.n+'！');const r=await 
 // 翻找（樹洞、花叢、落葉堆、野餐籃、布隧道、手推車）：大多沒東西或垃圾，偶爾失物；同一個地方 30 分鐘翻一次；野餐旅客忘的東西藏在其中一個
 const SRT={};
 function search(o,el){const i=+el.dataset.i,now=Date.now(),inn=el.querySelector('.pk2in'),nm=P[o.k].srch;inn.classList.remove('pk2sh');void inn.offsetWidth;inn.classList.add('pk2sh');snd('pat');
-  if(PQ&&!PQ.found&&PQ.spot===i){PQ.found=1;BAG.push({k:PQ.k,n:PQ.g.n+'的'+PQ.n,t:'pq',img:PKP.lostImg(PQ.k)});bag();snd('coin');return sayOn(el,'在'+nm+'找到 '+PQ.g.n+' 的'+PQ.n+'了！拿去還他')}
+  if(PQ&&!PQ.found&&PQ.spot===i){PQ.found=1;BAG.push({k:PQ.k,n:PQ.g.n+'的'+PQ.n,t:'pq',img:PKP.lostImg(PQ.k)});bag();snd('coin');const gq=PQ.q;if(gq.el.isConnected)setTimeout(()=>V&&gq.el.isConnected&&sayOn(gq.el,'我在野餐墊這邊！'),1600);return sayOn(el,'在'+nm+'找到 '+PQ.g.n+' 的'+PQ.n+'了！'+PQ.g.n+'坐在野餐墊上，點他還給他')}
   if(now-(SRT[i]||0)<30*60e3)return sayOn(el,'剛剛翻過'+nm+'了，晚點再來');SRT[i]=now;const r=Math.random();
   if(r<.5)return sayOn(el,['翻了翻'+nm+'…什麼都沒有','只有一些葉子','空空的','沒東西，換個地方找找'][rnd(4)]);
   if(r<.82){const k=TRK[rnd(TRK.length)];BAG.push({k,n:TR[k][0],t:TR[k][1]});bag();snd('pop');return sayOn(el,'翻到'+TR[k][0]+'，丟到'+(TR[k][1]==='rec'?'回收桶':'垃圾桶')+'吧')}
   const L=lostOne();BAG.push(L);bag();snd('pop');sayOn(el,'咦？'+nm+'裡有別人掉的'+L.n+'，拿去給 Lily')}
 // 旅客坐野餐墊；其中一位野餐忘了東西（PQ），藏在某個可以翻的地方，找到拿去還他（拖到他身上或點他）
 let PQ=null;const PICNIC=['lo_0','lo_2','lo_3','lo_4','lo_7','lo_9','lo_10','lo_11','lo_12'];
-function sitGuests(){const mats=L.map((o,i)=>[o,i]).filter(([o])=>P[o.k].mat);GST.forEach(q=>q.sit=null);
+function sitGuests(){const mats=L.map((o,i)=>[o,i]).filter(([o])=>P[o.k].mat),K=PQ&&!PQ.done?PQ.q:null;GST.forEach(q=>{if(q!==K)q.sit=null});
   mats.forEach(([m])=>{if(Math.random()>.7)return;const q=GST.find(x=>!x.sit);if(!q)return;q.sit=m;q.busy=1;clearTimeout(q.t);clearInterval(q.wt);q.el.style.transition='none';q.x=m.x+(Math.random()-.5)*36;q.y=m.y-12;petPos(q);q.el.classList.toggle('fl',Math.random()<.5);q.el.querySelector('img').src=npcSrc(q.g.r,'sitc')});
-  const sp=L.map((o,i)=>i).filter(i=>P[L[i].k].srch),S=GST.filter(q=>q.sit);PQ=null;
+  const sp=L.map((o,i)=>i).filter(i=>P[L[i].k].srch),S=GST.filter(q=>q.sit);if(K)return;PQ=null;
   if(S.length&&sp.length&&Math.random()<.6){const q=S[rnd(S.length)],k=PICNIC[rnd(PICNIC.length)];PQ={q,g:q.g,k,n:PKP.lostName(k),spot:sp[rnd(sp.length)]};setTimeout(()=>V&&PQ&&!PQ.found&&sayOn(q.el,'咦？我的'+PQ.n+'呢…'),2500)}}
 function gstTap(q){if(PQ&&PQ.q===q&&!PQ.done){const i=BAG.findIndex(t=>t.t==='pq');if(i>=0)return gstGive(q,i);return sayOn(q.el,q.g.n+'：剛剛去野餐，'+PQ.n+'好像忘了拿…可以幫我找找嗎？可能在野餐籃、落葉堆、花叢那邊')}
   if(PQ&&PQ.q===q&&PQ.done)return sayOn(q.el,q.g.n+'：謝謝你幫我找到'+PQ.n+'！');
@@ -317,7 +319,7 @@ async function dyn(s){s=s||await PKP.state();if(!V||ed)return;I.querySelectorAll
   const g=s.cg&&PKP.cgGuest(s.cg);if(g){const el=document.createElement('button');el.className='pk2pet pk2dyn noic';el.innerHTML='<div class="pj"><img alt="" src="'+g.img+'"></div>';Object.assign(el.style,{left:CG_AT[0]/W*100+'%',top:CG_AT[1]/H*100+'%',width:42/W*100+'%',zIndex:CG_AT[1]});I.appendChild(el);
     el.onclick=e=>{e.stopPropagation();snd('pop');PKP.cgTalk(s.cg)};if(DB.game.pkcg!==s.cg.id)setTimeout(()=>el.isConnected&&sayOn(el,'有沒有人看到四葉幸運草？'),1500)}}
 function tick(){if(ed||!V)return;const now=Date.now();fishTick(now);petTick(now);gstTick(now);bflyTick(now);
-  if(now>=(I._chk||0)){I._chk=now+5000;if(petSig()!==PSIG)pets();if(guestPlan().sig!==GSIG)guests(true);else GST.forEach(q=>qMark(q.el,q.g.i));if(qHere().map(q=>q.id).join()!==QSIG)quests()}}   // 每 5 秒：有人遛毛孩來／帶回家、上下班、換一批旅客、委託變了就重畫
+  if(now>=(I._chk||0)){I._chk=now+5000;if(petSig()!==PSIG)pets();if(gKey()!==GSIG)guests(true);else GST.forEach(q=>qMark(q.el,q.g.i));qb();if(qHere().map(q=>q.id).join()!==QSIG)quests()}}   // 每 5 秒：有人遛毛孩來／帶回家、上下班、換一批旅客、委託變了就重畫
 // ---------- 委託（v9.64）：掉在公園的失物、在公園迷路的旅客（只有自己看得到，點了就找到）----------
 let QSIG='';
 const qHere=()=>DB.me&&DB.game&&DB.game.qd&&DB.game.qd.d===todayTW()?qD().L.filter(q=>q.st===0&&q.loc&&q.loc.hid===PARK_ID&&(q.t==='find'||q.t==='lost')):[];
@@ -353,17 +355,26 @@ function pinch(){let p=null;const d=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0]
 function open(){close();if(!document.getElementById('pk2css')){const st=document.createElement('style');st.id='pk2css';st.textContent=CSS;document.head.appendChild(st)}
   const adm=typeof adminPw==='function'&&!!adminPw();L=load();ed=false;sel=-1;V=document.createElement('div');V.id='pk2';V.className='noic';
   V.innerHTML='<div class="pk2v"><div class="pk2i"><img class="pk2map" src="'+A+'map.webp" alt="" draggable="false"></div></div>'+
-   '<div class="pk2top"><button class="pb" data-a="close">回小島</button><button class="pb" data-a="walk">遛遛</button><button class="pb" data-a="job">徵才'+(jobOpen('park').length?'<i class="jdot">'+jobOpen('park').length+'</i>':'')+'</button>'+(adm?'<button class="pb" data-a="ed">佈置</button><button class="pb" data-a="test">測試寶箱</button>':'')+'</div>'+
-   '<div class="pk2bag noic"></div><div class="pk2zm"><button class="pb" data-z="1.25" aria-label="放大">＋</button><button class="pb" data-z="0.8" aria-label="縮小">－</button></div>'+
+   '<div class="pk2top"><button class="pill" data-a="close"><img class="mic" src="assets/icon/island.webp?v=622" alt="">小島</button></div>'+
+   '<div class="famtools pk2rm"><button class="act ftog" data-a="fold"></button><button class="act" data-a="walk"><img class="mic" src="assets/icon/walk.webp?v=622" alt="">遛遛</button><button class="act" data-a="job"><img class="mic" src="assets/icon/briefcase.webp?v=622" alt="">徵才<i class="jdot"></i></button>'+(adm?'<button class="act" data-a="ed">佈置</button><button class="act" data-a="test">測試寶箱</button>':'')+'</div>'+
+   '<div class="fbot pk2fb"><div class="hrow hbar"><button class="circle sndb" aria-label="音效開關"></button><button class="circle musb" aria-label="音樂開關"></button><button class="hud hudH" aria-label="等級與金幣"></button><button class="circle qquick pk2qb" aria-label="委託板"><img src="assets/icon/tasks.webp?v=622" alt=""><span class="badge"></span></button><button class="circle gohome" aria-label="回我家"><img src="assets/icon/home.webp?v=622" alt=""></button></div></div>'+
+'<div class="pk2bag noic"></div><div class="pk2zm"><button class="pb" data-z="1.25" aria-label="放大">＋</button><button class="pb" data-z="0.8" aria-label="縮小">－</button></div>'+
    '<div class="pk2tool">'+[['add','＋素材'],['big','放大'],['small','縮小'],['flip','翻面'],['dup','複製一個'],['del','刪除'],['reset','全部恢復'],['copy','複製位置']].map(([a,t])=>'<button class="pb" data-a="'+a+'">'+t+'</button>').join('')+'</div>';
   document.body.appendChild(V);S=V.querySelector('.pk2v');I=V.querySelector('.pk2i');
-  V.querySelector('[data-a="close"]').onclick=close;V.querySelector('[data-a="walk"]').onclick=e=>{e.stopPropagation();walkForm(PARK_ID)};V.querySelector('[data-a="job"]').onclick=e=>{e.stopPropagation();jobBoard('park')};
-  if(adm){V.querySelector('[data-a="test"]').onclick=e=>{e.stopPropagation();dyn(PKP.test());toast('（只有這支手機）寶箱、找幸運草的旅客出現了')};
-  V.querySelector('[data-a="ed"]').onclick=e=>{ed=!ed;sel=-1;V.classList.toggle('ed',ed);e.target.textContent=ed?'佈置好了':'佈置';const p=V.querySelector('.pk2pal');p&&p.remove();draw()}}
+  const q=s=>V.querySelector(s),st=(s,f)=>q(s).onclick=e=>{e.stopPropagation();f(e)};   // v9.65：上面只留「小島」；遛遛、徵才放右邊收合選單（跟家裡一樣記得收起來沒）；下面跟家裡一樣有狀態列、委託板、回我家
+  st('[data-a="close"]',close);st('[data-a="walk"]',()=>walkForm(PARK_ID));st('[data-a="job"]',()=>jobBoard('park'));st('[data-a="fold"]',()=>{FT.fold=!FT.fold;rm()});
+  st('.sndb',()=>{sndOn=!sndOn;avSave('snd',sndOn);updSndBtns();toast(sndOn?'音效打開了 🔊':'音效關掉了 🔇');if(sndOn)sfx('tap')});st('.musb',()=>{musOn=!musOn;bgmUnlocked=true;avSave('mus',musOn);updMusBtns();toast(musOn?'音樂打開了 🎵':'音樂關掉了')});
+  st('.hud',()=>{if(DB.me)missionsSheet()});st('.pk2qb',()=>questBoard());st('.gohome',()=>{const mh=myHouse();if(!mh)return toast('要先有自己的家喔');close();openHome(mh.id)});q('.gohome').style.visibility=DB.me&&myHouse()?'':'hidden';
+  if(adm){st('[data-a="test"]',()=>{dyn(PKP.test());toast('（只有這支手機）寶箱、找幸運草的旅客出現了')});
+  st('[data-a="ed"]',e=>{ed=!ed;sel=-1;V.classList.toggle('ed',ed);e.currentTarget.textContent=ed?'佈置好了':'佈置';const p=V.querySelector('.pk2pal');p&&p.remove();rm();draw()})}
+  rm();updSndBtns();updMusBtns();updHud();qb();
   V.querySelectorAll('.pk2tool button').forEach(b=>b.onclick=e=>{e.stopPropagation();act(b.dataset.a)});
   V.querySelectorAll('.pk2zm button').forEach(b=>b.onclick=()=>zoom(z*+b.dataset.z,S.clientWidth/2,S.clientHeight/2));
   S.onclick=()=>{if(ed){sel=-1;I.querySelectorAll('.pk2o.sel').forEach(x=>x.classList.remove('sel'))}};
   z=Math.max(zmin(),Math.min(2,3.56*S.clientWidth/W));size();S.scrollLeft=578*z-S.clientWidth/2;S.scrollTop=560*z-S.clientHeight/2;pinch();draw();bag()}
+function rm(){const m=V&&V.querySelector('.pk2rm');if(!m)return;const f=FT.fold&&!ed,t=m.querySelector('.ftog');m.classList.toggle('fold',f);t.innerHTML='<img src="assets/icon/tri_d.webp?v=622" alt="">'+(f?'<span>展開</span>':'');t.setAttribute('aria-label',f?'展開按鈕':'收起按鈕')}
+function qb(){if(!V)return;const b=V.querySelector('.pk2qb'),ok=!!(DB.me&&myHouse()&&DB.game),L=ok&&DB.game.qd&&DB.game.qd.d===todayTW()?qD().L:[],n=b.querySelector('.badge'),j=V.querySelector('.pk2rm .jdot'),c=jobOpen('park').length;   // 委託板、徵才的紅點（跟家裡 qQuick 一樣）
+  b.style.display=ok?'':'none';n.textContent=L.length||'';n.style.display=L.length?'':'none';n.classList.toggle('qok',L.some(qRdy));j.textContent=c||'';j.style.display=c?'':'none'}
 function close(){BAG=[];BSEL=-1;PQ=null;PICKED.clear();clearInterval(tm);clearInterval(tm2);clearInterval(tm3);PETS.forEach(q=>clearTimeout(q.t));PETS=[];GST.forEach(q=>{clearTimeout(q.t);clearInterval(q.wt)});GST=[];const v=document.getElementById('pk2');if(v)v.remove();V=null}
 // 幸運草地翻到的垃圾放進這個框
 function bagPush(t){BAG.push(t);bag()}

@@ -76,7 +76,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .famtools{position:absolute;right:12px;display:flex;flex-direction:column;gap:8px;z-index:3000}
 .famtools .act{font-size:13px;padding:6px 10px}
 .famtools .act.ib{background:#ffe3ea;border-color:#e89aaa;color:#8a3d4f}.famtools .act.sb{background:#e2f1fb;border-color:#86b9da;color:#2f5f80}   /* v3.10：民宿粉紅、展示間水藍，改名字後也分得出來 */
-#famtools .ftog{align-self:flex-end}.famtools.fold .act:not(.ftog){display:none}.famtools .ftog{padding:3px 10px;display:flex;align-items:center;gap:4px;font-size:12px}.famtools .ftog img{width:16px;height:16px;transform:rotate(180deg);transition:transform .2s}.famtools.fold .ftog img{transform:none}
+#famtools .ftog{align-self:flex-end}.famtools.fold .act:not(.ftog){display:none!important}.famtools .ftog{padding:3px 10px;display:flex;align-items:center;gap:4px;font-size:12px}.famtools .ftog img{width:16px;height:16px;transform:rotate(180deg);transition:transform .2s}.famtools.fold .ftog img{transform:none}
 .petmenu{position:absolute;transform:translate(-50%,-100%);display:flex;gap:6px;background:rgba(255,255,255,.8);padding:6px;border-radius:16px;box-shadow:0 3px 0 rgba(0,0,0,.15);z-index:2800}
 .petmenu button{border:0;background:rgba(255,243,226,.85);border-radius:12px;padding:7px 10px;font-size:14px;white-space:nowrap}
 /* modal */
