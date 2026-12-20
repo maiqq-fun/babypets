@@ -71,9 +71,14 @@ function qLostItem(hid){const h=houseRaw(hid)||house(hid)||{},have=new Set();['t
   const L=Object.keys(ITEMS).filter(id=>{const it=ITEMS[id];return it.kind==='toy'&&it.price>0&&!it.off&&!it.limited&&!it.honor&&!it.mho&&!it.flat&&!it.wdeco&&(+it.sz||1)<=1.15&&!Q_LOST_CAT.includes(it.cat)&&!Q_LOST_NO.test(id)&&!have.has(id)});
   const mine=new Set(((DB.game.qd||{}).L||[]).map(x=>x.sid));const N=L.filter(id=>!mine.has(id));return qPick(N.length?N:L)}
 function qLostPick(){const L=((DB.game.qd||{}).L||[]).filter(x=>x.t==='lost').map(x=>x.it),K=Object.keys(Q_LOST),N=K.filter(k=>!L.includes(k));return qPick(N.length?N:K)}   // v4.36：手上已經在找的失物不會再抽到同一件
+function qFriends(gi,others){
+  const circle=guestCircle(qG(gi));
+  const pals=others.filter(g=>circle&&guestCircle(g)===circle);
+  return pals.length&&Math.random()<.75?pals:others;
+}
 function qNew(src,gi){const t=Math.random(),bz=qBusy(),others=RG.filter(x=>x.i!==gi&&!bz.has(x.i)),D=qD();let q;
   if(t<.12&&others.length&&!D.fd){q={t:'fight',tg:qPick(others).i,sc:Math.floor(Math.random()*Q_FIGHT.length),ph:0,rw:qRw()};D.fd=1}
-  else if(t<.32&&others.length)q=qRun(others);else q=t<.55&&others.length?{t:'find',tg:qPick(others).i,rw:qRw()}:t<.78?{t:'lost',it:qLostPick(),rw:qRw()}:qWant();
+  else if(t<.32&&others.length)q=qRun(qFriends(gi,others));else q=t<.55&&others.length?{t:'find',tg:qPick(qFriends(gi,others)).i,rw:qRw()}:t<.78?{t:'lost',it:qLostPick(),rw:qRw()}:qWant();
   if(q.t==='run'||q.t==='fight')return Object.assign(q,{id:'q'+Date.now().toString(36)+Math.floor(Math.random()*1e4),g:gi,src,st:0,at:Date.now()});
   if(q.t!=='want'){q.loc=qLoc();if(!q.loc)return null}
   if(q.t==='lost'&&Math.random()<.7){const s=qLostItem(q.loc.hid);if(s){q.sid=s;delete q.it}}
@@ -84,10 +89,14 @@ function qFill(){const D=qD(),now=Date.now();let ch=false;const ids=D.L.filter(x
   while(!qCool()&&D.L.filter(x=>x.src==='b').length+D.bq.length<Q_BOARD_MAX){const used=qBusy(),G=RG.filter(x=>!used.has(x.i)),q=qNew('b',qPick(G.length?G:RG).i);if(!q)break;D.L.push(q);D.mb++;ch=true}const nb=D.L.filter(x=>x.src==='b').map(x=>x.id);if((D.bids||[]).join()!==nb.join()){D.bids=nb;ch=true}D.bq=D.bq.slice(0,Q_BOARD_MAX);if(ch)save();return D}
 const qG=gi=>GUESTS[gi]||GUESTS[0];
 function qText(q){const A=qG(q.g).n;
+  const story=guestStory(q);
+  if(story)return q.st===1?`找到「${qG(q.tg).n}」了！回去聽聽「${A}」怎麼說。`:`【${story[0]}】${story[1]}，可以幫我找「${qG(q.tg).n}」來嗎？`;
   if(q.t==='find'){const B=qG(q.tg).n;return qV(q,[`「${B}」說要來島上散散心，可是一直聯絡不上。他最近狀況不太好，可以幫我看看他在不在附近嗎？`,`我跟「${B}」約在島上碰面，等了快一個小時還沒看到人，電話也打不通……可以幫我找找嗎？`,`「${B}」第一次來這座島，方向感又不好，剛剛傳訊息說迷路了就沒下文……`])}
   if(q.t==='lost'){const N=qLName(q);return qV(q,[`我的「${N}」不見了。今天拜訪了好幾戶人家，可能是放下來之後忘了拿……可以幫我留意一下嗎？`,`那個「${N}」是朋友送我的離別禮物，對我很重要。早上還帶在身上，應該是落在誰家了……`,`明天就要出發去下一站了，結果「${N}」找不到……應該是落在哪一戶人家裡，能幫我找找嗎？`])}
   if(q.t==='fight')return q.ph?`……所以「${qG(q.tg).n}」怎麼說？`:qF((Q_FIGHT[q.sc]||Q_FIGHT[0]).a,q)+'可以幫我去問問他嗎？';
-  if(q.t==='run'){const [b,c]=q.to,B=qG(b.i).n;return (b.buy?`上個月「${B}」幫了我很大的忙，想送他一個「${ITEMS[b.buy].name}」當謝禮。可以幫我買一個帶過去嗎？錢我會一起算給你。`:qV(q,[`上個月「${B}」幫了我很大的忙，我一直沒好好道謝。這份禮物麻煩你幫我轉交，當面講我會不知道怎麼開口。`,`「${B}」下週就要離開這座島了，這是我準備的小禮物。我不太會道別，可以幫我拿給他嗎？`]))+(c?`另外這份是給「${qG(c.i).n}」的，也麻煩你了。`:'')}
+  if(q.t==='run'){const [b,c]=q.to,B=qG(b.i).n;const club=guestCircle(qG(q.g));
+    if(club&&guestCircle(qG(b.i))===club)return `【${club[0]}】上次多虧「${B}」幫忙！`+(b.buy?`能幫我買「${ITEMS[b.buy].name}」送過去嗎？錢我會一起算給你。`:'幫我把這份謝禮送過去好嗎？')+(c?`還有一份要給「${qG(c.i).n}」。`:'');
+    return (b.buy?`上個月「${B}」幫了我很大的忙，想送他一個「${ITEMS[b.buy].name}」當謝禮。可以幫我買一個帶過去嗎？錢我會一起算給你。`:qV(q,[`上個月「${B}」幫了我很大的忙，我一直沒好好道謝。這份禮物麻煩你幫我轉交，當面講我會不知道怎麼開口。`,`「${B}」下週就要離開這座島了，這是我準備的小禮物。我不太會道別，可以幫我拿給他嗎？`]))+(c?`另外這份是給「${qG(c.i).n}」的，也麻煩你了。`:'')}
   if(q.mode==='riddle')return `我在找一個「${Q_CAT[q.cat]}」類的東西，名字裡有「${q.ch}」這個字。之前在朋友家看過，一直忘不了……你猜得到是哪個嗎？`;
   if(q.mode==='crop')return `好久沒吃到現採的${ITEMS[q.need[0][0]].name}了，以前在老家常常吃。可以分我 ${q.need[0][1]} 個嗎？`;
   if(q.mode==='fig')return `我在收集「${ITEMS[q.need[0][0]].name}」這款公仔，就差這一隻了。如果你剛好有，我很願意用謝禮跟你換。`;
@@ -119,14 +128,14 @@ function questDraw(st,h,fl,FL){if(!DB.me||!DB.game||!DB.game.qd||DB.game.qd.d!==
     else{const el=document.createElement('button');el.className='toy f2x qlost';el.innerHTML=`<span class="ii toyi"><img src="${qLImg(q)}" alt=""></span>`;el.setAttribute('aria-label','玩具');el.style.setProperty('--sz',.8);
       Object.assign(el.style,hp(x,y),{zIndex:Math.round(y)+2});el.onclick=e=>{e.stopPropagation();qFound(q,el)};st.appendChild(el)}})}
 function qFound(q,el){if(!needMe())return;const D=qD(),x=D.L.find(y=>y.id===q.id);if(!x||x.st!==0)return;x.st=1;save();sfx('ssr');
-  if(q.t==='find'){sayOn(el,`讓大家擔心了……我這就去找${qG(q.g).n}。`);setTimeout(()=>{el.classList.add('qbye');setTimeout(()=>el.remove(),600)},1400);toast(`找到「${qG(q.tg).n}」了，回去跟「${qG(q.g).n}」說一聲吧`)}
+  if(q.t==='find'){sayOn(el,guestReply(q)||`讓大家擔心了……我這就去找${qG(q.g).n}。`);setTimeout(()=>{el.classList.add('qbye');setTimeout(()=>el.remove(),600)},1400);toast(`找到「${qG(q.tg).n}」了，回去跟「${qG(q.g).n}」說一聲吧`)}
   else{el.remove();openModal(`<div style="text-align:center"><img src="${qLImg(q)}" alt="" style="width:110px"><h3>咦？這不是這家的東西……</h3><p class="lead">是「${esc(qG(q.g).n)}」忘在這裡的${esc(qLName(q))}<br>拿去還給他吧</p></div><div class="row2"><button data-close class="primary">收好了</button></div>`)}}
 // 發委託的旅客：找到人／東西了，但他今天剛好不在島上任何地方 → 先去公園等（才找得到）
 function questParkExtra(){if(!DB.game||!DB.game.qd||DB.game.qd.d!==todayTW())return [];const P=guestPlan(),here=new Set([].concat(...Object.values(P.inn),Object.values(P.visit),P.park).map(g=>g.i));
   return [...new Set([].concat(...qD().L.map(q=>[q.g].concat(qTgOf(q)))))].filter(i=>!here.has(i)).map(qG)}
 // ---------- 點旅客：交委託／冒出隱藏委託 ----------
 function questTalk(g,where,el){if(!DB.me||!myHouse())return false;const D=qD(),mine=D.L.filter(q=>q.g===g.i);
-  const lt=D.L.find(q=>q.t==='find'&&q.st===0&&q.tg===g.i);if(lt){lt.st=1;save();sfx('ssr');sayOn(el,`原來${qG(lt.g).n}在找我……讓他擔心了，謝謝你。`);toast(`找到「${g.n}」了，回去跟「${qG(lt.g).n}」說一聲吧`);return true}
+  const lt=D.L.find(q=>q.t==='find'&&q.st===0&&q.tg===g.i);if(lt){lt.st=1;save();sfx('ssr');sayOn(el,guestReply(lt)||`原來${qG(lt.g).n}在找我……讓他擔心了，謝謝你。`);toast(`找到「${g.n}」了，回去跟「${qG(lt.g).n}」說一聲吧`);return true}
   const rq=D.L.find(q=>q.t==='run'&&q.st===0&&qTgOf(q).includes(g.i));if(rq){qRunGive(rq,g,el);return true}
   const fq=D.L.find(q=>q.t==='fight'&&!q.ph&&q.tg===g.i);if(fq){qFightHear(fq,g,el);return true}
   const fr=mine.find(q=>q.t==='fight'&&q.ph===1&&q.st===0);if(fr){qFightTell(fr,el);return true}
@@ -168,9 +177,18 @@ function qDone(q,el){const D=qD(),g=DB.game;D.L=D.L.filter(x=>x.id!==q.id);D.don
   const rw=+q.rw||100,r=el&&el.getBoundingClientRect?el.getBoundingClientRect():null;grant(10,rw,r?{x:r.left+r.width/2,y:r.top}:null);qFill();save();
   if(el)sayOn(el,qPick(['真的幫了大忙，謝謝。','謝謝你，改天請你吃飯。','還好有你在。']));
   const A=qG(q.g),gift=up?qGift(q.g,up):'',dry=!up&&Math.random()<.2?(bagAdd(DRY_ID,1),`<div class="qgift">${itemIcon(DRY_ID,'big')}<p>「${esc(A.n)}」還多送你 1 罐${esc(ITEMS[DRY_ID].name)}<br><small>放進背包了</small></p></div>`):'';
-  setTimeout(()=>openModal(`<div class="qcard"><img class="qnpc" src="${A.img}" alt=""><div class="mqbub">${esc(q.t==='fight'?`原來是誤會……是我想太多了。我會主動去找${qG(q.tg).n}聊聊，謝謝你。`:q.t==='run'?'都送到了？謝謝你幫我跑這一趟。':q.t==='find'?`看到${qG(q.tg).n}沒事就好……謝謝你幫我找到他。`:q.t==='lost'?`就是這個……還好找回來了，真的謝謝你。`:'就是這個，謝謝你。')}</div></div>
+  const story=guestStory(q);
+  setTimeout(()=>{
+    openModal(`<div class="qcard"><img class="qnpc" src="${A.img}" alt=""><div class="mqbub">${esc(story?`人到齊了！${story[2]}`:q.t==='fight'?`原來是誤會……是我想太多了。我會主動去找${qG(q.tg).n}聊聊，謝謝你。`:q.t==='run'?'都送到了？謝謝你幫我跑這一趟。':q.t==='find'?`看到${qG(q.tg).n}沒事就好……謝謝你幫我找到他。`:q.t==='lost'?`就是這個……還好找回來了，真的謝謝你。`:'就是這個，謝謝你。')}</div></div>
     <p class="lead" style="text-align:center">謝禮 🪙${rw}・${esc(A.n)}的好感 💗 ${qHearts(q.g)}</p>${gift}${dry}
-    <div class="row2"><button data-close class="primary">不客氣！</button></div>`),500)}
+    ${story?`<div class="row2" id="guestReplies"><button>${esc(story[3])}</button><button>${esc(story[5])}</button></div>`:''}
+    <div class="row2"><button data-close class="primary">${story?'收下謝禮':'不客氣！'}</button></div>`);
+    // 獎勵已入帳，回話只換對白。
+    if(story)$('#guestReplies').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
+      $('#sheet .mqbub').textContent=story[4+i*2];
+      $('#guestReplies').remove();
+    });
+  },500)}
 function qHearts(gi){const n=+((DB.game.gf||{})[gi])||0,lv=Q_LV.filter(t=>n>=t).length;return '♥'.repeat(lv)+(lv<5?'<span class="qh0">'+'♡'.repeat(5-lv)+'</span>':'')}
 // 好感升級的謝禮：1 明信片、2 小禮物、3 感謝狀、4 🪙1000、5 旅客公仔
 function qGift(gi,lv){const A=qG(gi);let id='',txt='';
@@ -191,10 +209,14 @@ function questBoard(){if(!needMe())return;const D=qFill(),B=D.L.filter(q=>q.src=
     <div class="row2"><button id="qbook">📖 旅客圖鑑</button><button data-close>關閉</button></div>`);
   $('#sheet').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=qD().L.find(x=>x.id===b.dataset.q);if(q)qCard(q)});$('#qbook').onclick=guestBook}
 function guestBook(){const gf=DB.game.gf||{},n=Object.keys(gf).filter(k=>+gf[k]>0).length;
-  const sec=(t,L)=>`<h4 class="gbh">${t}</h4><div class="gbook">${L.map(g=>{const c=+gf[g.i]||0;return `<div class="gb${c?'':' no'}"><img src="${g.img}" alt=""><b>${esc(g.n)}</b><small>${qHearts(g.i)}</small><small>${c?`幫過 ${c} 次`:'還不熟'}</small></div>`}).join('')}</div>`;
-  openModal(`<h3 class="mh3">📖 旅客圖鑑</h3><p class="lead" style="text-align:center">幫過 ${RG.filter(g=>+gf[g.i]>0).length} / ${RG.length} 位・幫越多次越熟</p>
+  const sec=(t,L)=>`<h4 class="gbh">${t}</h4><div class="gbook">${L.map(g=>{const c=+gf[g.i]||0;return `<div role="button" tabindex="0" data-profile="${g.i}" class="gb${c?'':' no'}"><img src="${g.img}" alt=""><b>${esc(g.n)}</b><small>${qHearts(g.i)}</small><small>${c?`幫過 ${c} 次`:'還不熟'}</small></div>`}).join('')}</div>`;
+  openModal(`<h3 class="mh3">📖 旅客圖鑑</h3><p class="lead" style="text-align:center">幫過 ${RG.filter(g=>+gf[g.i]>0).length} / ${RG.length} 位・點頭像看個性和朋友圈</p>
     ${sec('🏡 旅客（住民宿、來家裡玩）',RG)}
-    <div class="row2"><button id="gbb">← 委託板</button><button data-close>關閉</button></div>`);$('#gbb').onclick=questBoard}
+    <div class="row2"><button id="gbb">← 委託板</button><button data-close>關閉</button></div>`);$('#gbb').onclick=questBoard;
+  $('#sheet').querySelectorAll('[data-profile]').forEach(b=>{
+    b.onclick=()=>guestProfile(qG(+b.dataset.profile));
+    b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.click()}};
+  })}
 // ---------- 謝禮、獎盃 ----------
 Object.assign(ITEMS,{qpc_fireworks:{name:'煙火港灣明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/quest/q_pc_fireworks.webp',cat:'deco',honor:1,sz:.9},qpc_maple:{name:'楓葉山谷明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/quest/q_pc_maple.webp',cat:'deco',honor:1,sz:.9},qpc_lavender:{name:'薰衣草花田明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/quest/q_pc_lavender.webp',cat:'deco',honor:1,sz:.9},qpc_balloon:{name:'熱氣球峽谷明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/quest/q_pc_balloon.webp',cat:'deco',honor:1,sz:.9},qpc_nightmkt:{name:'燈籠夜市明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/quest/q_pc_nightmkt.webp',cat:'deco',honor:1,sz:.9},qpc_oasis:{name:'沙漠綠洲明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/quest/q_pc_oasis.webp',cat:'deco',honor:1,sz:.9},qpc_aurora:{name:'極光小屋明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/quest/q_pc_aurora.webp',cat:'deco',honor:1,sz:.9},qpc_windmill:{name:'鬱金香風車明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/quest/q_pc_windmill.webp',cat:'deco',honor:1,sz:.9},qpc_coral:{name:'珊瑚海底明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/quest/q_pc_coral.webp',cat:'deco',honor:1,sz:.9},qpc_paris:{name:'巴黎鐵塔明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/quest/q_pc_paris.webp',cat:'deco',honor:1,sz:.9},qpc_santorini:{name:'希臘藍頂明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/quest/q_pc_santorini.webp',cat:'deco',honor:1,sz:.9},qpc_london:{name:'倫敦大笨鐘明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/quest/q_pc_london.webp',cat:'deco',honor:1,sz:.9},qpc_pyramid:{name:'埃及金字塔明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/quest/q_pc_pyramid.webp',cat:'deco',honor:1,sz:.9},qpc_fuji:{name:'富士山櫻花明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/quest/q_pc_fuji.webp',cat:'deco',honor:1,sz:.9},qpc_venice:{name:'威尼斯水都明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/quest/q_pc_venice.webp',cat:'deco',honor:1,sz:.9},qpc_machu:{name:'天空之城明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/quest/q_pc_machu.webp',cat:'deco',honor:1,sz:.9},qpc_beach:{name:'海灘明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/quest/q_pc_beach.webp',cat:'deco',honor:1,sz:.9},qpc_snow:{name:'雪山明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/quest/q_pc_snow.webp',cat:'deco',honor:1,sz:.9},qpc_sakura:{name:'櫻花明信片',emo:'',kind:'toy',price:0,limited:1,img:'assets/quest/q_pc_sakura.webp',cat:'deco',honor:1,sz:.9},
   fert:{name:'肥料',emo:'',kind:'seed',price:50,img:'assets/quest/q_fert.webp'}});
