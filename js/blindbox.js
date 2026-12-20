@@ -9,7 +9,14 @@ const bbSer=sid=>bbAll().find(x=>x.id===+sid);
 const bbId=(sid,i)=>`bb${sid}_${String(i+1).padStart(2,'0')}`;
 // v2.86：圖片偶爾沒載到（網路斷一下）會變成破圖：自動重抓兩次，還是不行就先藏起來，不顯示破圖
 function imgRetry(im){const n=+(im.dataset.rt||0);if(n>=2){im.style.visibility='hidden';return}im.dataset.rt=n+1;const u=im.src.replace(/([?&])rt=\d+/,'').replace(/[?&]$/,'');setTimeout(()=>{im.src=u+(u.includes('?')?'&':'?')+'rt='+(n+1)},600*(n+1))}
-const bbImg=(sid,i)=>{const S=bbSer(sid);return S&&Array.isArray(S.img)&&S.img[i]?S.img[i]:`assets/bb/${bbId(sid,i).slice(2)}.webp${(sid===46&&(i===3||i===4))||(sid===45&&i>=1&&i<=3)?'?v=3':sid>=29&&sid<=48?'?v=2':''}`};   // v3.20：29～48 重切過（被切到的耳朵、邊邊補回來），讓手機重抓
+// v9.54 只讓重畫的公仔換快取，縮圖、圖鑑與展示櫃共用。
+function bbArtVersion(sid,i){
+  if([7,34,37,43].includes(sid) || (sid===15&&i===4) || (sid===30&&i>=8) ||
+     (sid===31&&(i===0||i===5)) || (sid===32&&i===8) || (sid===44&&[3,5,8].includes(i))) return '?v=954';
+  if((sid===46&&(i===3||i===4))||(sid===45&&i>=1&&i<=3)) return '?v=3';
+  return sid>=29&&sid<=48?'?v=2':'';
+}
+const bbImg=(sid,i)=>{const S=bbSer(sid);return S&&Array.isArray(S.img)&&S.img[i]?S.img[i]:`assets/bb/${bbId(sid,i).slice(2)}.webp${bbArtVersion(+sid,i)}`};
 const bbBox=sid=>{const S=bbSer(sid);return S&&S.box?S.box:`assets/bb/${sid}_box.webp?v=8`};   // v6.46：3、4、5、7、9 盒子重做，?v=7 讓手機重抓
 function bbRegister(){bbAll().filter(S=>!S.off).forEach(S=>S.f.forEach((n,i)=>{if((S.x||[]).includes(i))return;ITEMS[bbId(S.id,i)]={name:n,emo:'🎁',kind:'fig',price:0,img:bbImg(S.id,i),bb:S.id}}))}
 bbRegister();
