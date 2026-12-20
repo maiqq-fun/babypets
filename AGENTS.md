@@ -44,6 +44,7 @@
   - js/quests.js：旅客委託
   - js/park-map.js：毛毛公園大地圖・找東西
   - js/park2.js：新公園試做版（只有島主看得到，舊公園裡的「新公園（島主）」鈕才載入，不在 index.html）；素材 assets/park2/（tools/park2/prep.py 從 PARK_ASSETS 切；幸運草大圖 bake_clover.py；草地／水 grid.py）；放毛孩測試（貓自己跳上跳下貓跳台、點貓跳台叫貓、狗在草地）、撿垃圾框（拖到垃圾桶／回收桶、失物送服務處）、點玩具（球滾、飛盤飛、狗去追）、錦鯉各方向游
+  - js/park2-dig.js：新公園的小畫面「幸運草地」「蘑菇林」（點公園的幸運草、蘑菇才載入）；素材 assets/park2/dig/（tools/park2/prep_dig.py 從 PARK_ASSETS/clover、mushroom 切）；測試 tools/mhtest/park2dig.js
   - js/thief.js：玩具小偷、寵物監視器、扒手和詐騙集團
   - js/items.js：玩具與家具目錄（新玩具、民宿用品、分類、新品）
   - js/petjob.js：毛孩打工
