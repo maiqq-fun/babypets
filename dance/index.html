@@ -274,11 +274,12 @@ function newGame(){
   last=performance.now();raf=requestAnimationFrame(loop)}
 function sizeO(o){const pk=perK(Math.max(o.y,700))*BIG;const sz=o.k==='g'?(isK()?pick([1.3,1.5,1.7,1.85,2,2.25])*(.95+Math.random()*.1):1.6+Math.random()*.5):o.k==='p'?1.15+Math.random()*.25:.82+Math.random()*.4;if(o.k==='g'||o.k==='p'){o.h=(o.r?60+rnd(8):96+rnd(10))*pk*sz;o.w=o.h*(o.r?.7:.8);if(isK()){const k0=perK(Math.max(o.y,700));o.bh=o.h/k0;o.bw=o.w/k0;o.vm=pick([.7,.85,1,1,1.2,1.4])}o.f=Math.random()<.5;o.sp=Math.random()<.45?62+Math.random()*16:30+Math.random()*28;o.wait=Math.random()*2;o.tx=o.x;o.ty=o.y}else{o.h=(o.k==='l'?44:50+rnd(10))*pk;o.w=o.h}}
 function newGoal(){refill();return S.qi<S.q.length?{o:S.q[S.qi++],n:1}:null}
+/* v9.62：只避開舞池上還在的（原本連找過的也避開，找到 150 個左右就沒東西補、清單空白） */
 /* v6.99：東西快被找完時（還沒輪到的 < REFILL 個）自然補貨：3 位新客人從下面紅毯走進舞池、2～3 位在跳舞的客人身上掉東西（偶爾是時鐘）。新加的會排進還沒輪到的清單裡（打散） */
 const REFILL=12;
-function refill(){if(!S||!isK()||S.q.length-S.qi>=REFILL)return;const on=new Set(S.list.filter(o=>o.k==='g').map(o=>o.r)),E=SCN[scn].door||[MW/2,MH-60],add=[];
+function refill(){if(!S||!isK()||S.q.length-S.qi>=REFILL)return;const on=new Set(S.list.filter(o=>o.k==='g'&&!o.gone).map(o=>o.r)),E=SCN[scn].door||[MW/2,MH-60],add=[];
   shuffle(DATA.G.filter(g=>!on.has(g[2]))).slice(0,3).forEach((g,i)=>{const o={k:'g',n:g[0],img:g[1],r:g[2],x:E[0]+(i-1)*70,y:E[1]+i*30};sizeO(o);const [x,y]=cellPt();o.tx=x;o.ty=y;o.wait=0;o.f=x<o.x;o.st=pick(['walk','dance','run','spin']);o.sp=KST.walk.v[1];mk(o);o.el.classList.add('walk');S.list.push(o);add.push(o)});
-  const used=new Set(S.list.map(o=>o.img)),T=shuffle(DATA.T.filter(t=>!/鐘/.test(t[0])&&!used.has(t[1]))),D=shuffle(S.list.filter(o=>o.k==='g'&&!o.gone&&inPoly(o.x,o.y,SCN[scn].poly||[[0,0],[MW,0],[MW,MH],[0,MH]]))),n=2+rnd(2);
+  const used=new Set(S.list.filter(o=>!o.gone).map(o=>o.img)),T=shuffle(DATA.T.filter(t=>!/鐘/.test(t[0])&&!used.has(t[1]))),D=shuffle(S.list.filter(o=>o.k==='g'&&!o.gone&&inPoly(o.x,o.y,SCN[scn].poly||[[0,0],[MW,0],[MW,MH],[0,MH]]))),n=2+rnd(2);
   for(let i=0;i<n&&D[i];i++){const g=D[i],CF=CLKS.filter(c=>!S.list.some(o=>!o.gone&&o.img===c[1])),clk=Math.random()<.3&&CF.length,t=clk?pick(CF):T[i];if(!t)continue;const o={k:'t',n:t[0],img:t[1],x:g.x+(Math.random()-.5)*60,y:g.y+8};if(clk)o.clk=1;sizeO(o);mk(o);o.el.classList.add('drop');S.list.push(o);add.push(o)}
   S.q=S.q.slice(0,S.qi).concat(shuffle(S.q.slice(S.qi).concat(add)))}
 const fmt=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;

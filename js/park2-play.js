@@ -77,15 +77,15 @@ async function lostView(){const s=await state(true),L=(s.lost||[]).slice(0,20);
   document.body.appendChild(v);const S=v.querySelector('.pls'),fit=()=>{const k=Math.max(innerWidth/1080,innerHeight/1920);Object.assign(S.style,{width:1080*k+'px',height:1920*k+'px',left:(innerWidth-1080*k)/2+'px',top:(innerHeight-1920*k)/2+'px'})};fit();addEventListener('resize',fit);
   S.querySelectorAll('img').forEach(e=>e.onclick=()=>{const x=L[+e.dataset.i];toast(lostName(x.k)+'：'+x.n+' 撿到的')});
   v.querySelector('[data-x]').onclick=()=>{removeEventListener('resize',fit);v.remove()}}
-// ---------- 找幸運草的旅客：要 3 片，玩家自己選 🪙3600 或一件 3000 以上的家具（隨機 3 件挑 1） ----------
+// ---------- 找幸運草的旅客：要 1 片（v9.62 島主），玩家自己選 🪙3600 或一件 3000 以上的家具（隨機 3 件挑 1） ----------
 function cgGuest(cg){if(typeof RG==='undefined'||!RG.length||!cg)return null;const r=srng('cg|'+cg.id);return RG[Math.floor(r()*RG.length)]}
 function cgFurn(){const mh=typeof isMH==='function'&&isMH(myHouse()),L=Object.keys(ITEMS).filter(id=>{const it=ITEMS[id];return it.kind==='toy'&&+it.price>=3000&&!it.off&&!it.limited&&!it.hid&&!it.bday&&(mh||!it.mho)&&it.cat});return L.sort(()=>Math.random()-.5).slice(0,3)}
 function cgTalk(cg){const g=cgGuest(cg);if(!g)return;const G=DB.game,n=bag().pk_four||0;
   if(G.pkcg===cg.id)return openModal(`<div style="text-align:center"><img src="${g.img}" alt="" style="width:90px"><h3>${esc(g.n)}</h3><p class="lead">謝謝你的四葉草，我一定會幸福的！</p></div><div class="row2"><button data-close>關閉</button></div>`);
-  if(n<3)return openModal(`<div style="text-align:center"><img src="${g.img}" alt="" style="width:90px"><h3>${esc(g.n)}</h3><p class="lead">我在找四葉幸運草…聽說這座公園的幸運草地有！<br>可以給我 3 片嗎？我會好好謝謝你的。</p><p class="lead">你有 ${n} 片四葉幸運草</p></div><div class="row2"><button data-close>好，我去找找</button></div>`);
-  const F=cgFurn();openModal(`<div style="text-align:center"><img src="${g.img}" alt="" style="width:90px"><h3>${esc(g.n)}</h3><p class="lead">哇！你有 ${n} 片四葉幸運草！可以給我 3 片嗎？<br>謝禮你選一個：</p></div>
+  if(n<1)return openModal(`<div style="text-align:center"><img src="${g.img}" alt="" style="width:90px"><h3>${esc(g.n)}</h3><p class="lead">我在找四葉幸運草…聽說這座公園的幸運草地有！<br>可以給我 1 片嗎？我會好好謝謝你的。</p><p class="lead">你有 ${n} 片四葉幸運草</p></div><div class="row2"><button data-close>好，我去找找</button></div>`);
+  const F=cgFurn();openModal(`<div style="text-align:center"><img src="${g.img}" alt="" style="width:90px"><h3>${esc(g.n)}</h3><p class="lead">哇！你有 ${n} 片四葉幸運草！可以給我 1 片嗎？<br>謝禮你選一個：</p></div>
     <div class="shopgrid"><button class="si" data-cg="coin"><span class="ii big"><img src="assets/icon/coin.webp" alt="" onerror="this.remove()"></span><div class="sn">🪙 3600</div></button>${F.map(id=>`<button class="si" data-cg="${id}">${itemIcon(id,'big')}<div class="sn">${esc(ITEMS[id].name)}</div></button>`).join('')}</div><div class="row2"><button data-close>先不要</button></div>`);
-  $('#sheet').querySelectorAll('[data-cg]').forEach(b=>b.onclick=()=>{if(DB.game.pkcg===cg.id||(bag().pk_four||0)<3)return;bagAdd('pk_four',-3);DB.game.pkcg=cg.id;const k=b.dataset.cg;
+  $('#sheet').querySelectorAll('[data-cg]').forEach(b=>b.onclick=()=>{if(DB.game.pkcg===cg.id||(bag().pk_four||0)<1)return;bagAdd('pk_four',-1);DB.game.pkcg=cg.id;const k=b.dataset.cg;
     if(k==='coin'){grant(10,3600);toast(g.n+'：謝謝你！這是 🪙3600')}else{bagAdd(k,1);grant(10,0);toast(g.n+'：謝謝你！'+ITEMS[k].name+'送你，放進背包了')}save();closeModal()})}
 // ---------- 寶箱：有鑰匙才開得了，先開先拿 ----------
 async function chestOpen(c){if(!c)return {no:'寶箱不見了'};if(c.open)return {no:'寶箱已經被 '+c.open+' 打開了'};if(!(bag().pk_key>0))return {no:'寶箱鎖住了…要在幸運草地翻到鑰匙才打得開'};

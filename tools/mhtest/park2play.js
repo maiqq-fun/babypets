@@ -20,11 +20,11 @@ await pg.evaluate(()=>document.querySelector('#pk2 .pk2o.office').click());await
 await H.btn(pg,'#pk2 .pk2m button','交給');await pg.waitForTimeout(2000);console.log('失物招領處',JSON.stringify(B.STORE.meta&&B.STORE.meta.pk2lost&&B.STORE.meta.pk2lost.list||'?').slice(0,120));
 await pg.evaluate(()=>{try{closeModal()}catch(e){}});await pg.evaluate(()=>PKP.lostView());await pg.waitForTimeout(800);await pg.screenshot({path:o+'/p_lost.png'});await pg.evaluate(()=>document.querySelector('#pklost [data-x]').click());
 // 測試寶箱＋鑰匙
-await pg.evaluate(()=>{bagAdd('pk_key',1);bagAdd('pk_four',3);document.querySelector('#pk2 [data-a="test"]').click()});await pg.waitForTimeout(800);
+await pg.evaluate(()=>{bagAdd('pk_key',1);bagAdd('pk_four',1);document.querySelector('#pk2 [data-a="test"]').click()});await pg.waitForTimeout(800);
 const cs=await pg.evaluate(()=>{const e=document.querySelector('#pk2 .pk2dyn.pk2o');return e&&e.style.left+','+e.style.top});console.log('寶箱位置',cs);
 await pg.evaluate(()=>document.querySelector('#pk2 .pk2dyn.pk2o').click());await pg.waitForTimeout(600);
 await go(700,300);await pg.waitForTimeout(400);await pg.evaluate(()=>document.querySelector('#pk2 .pk2pet.pk2dyn').click());await pg.waitForTimeout(600);await pg.screenshot({path:o+'/p_cg.png'});
-await pg.evaluate(()=>document.querySelector('#sheet [data-cg="coin"]').click());await pg.waitForTimeout(400);console.log('四葉草剩',await pg.evaluate(()=>bag().pk_four||0));
+await pg.evaluate(()=>document.querySelector('#sheet [data-cg="coin"]').click());await pg.waitForTimeout(400);console.log('四葉草剩（要 1 片）',await pg.evaluate(()=>bag().pk_four||0));
 // 正式寶箱（後端）
 console.log('pkState',JSON.stringify(B.__api(JSON.stringify({action:'pkState'}))).slice(0,200));
 // 幸運草地：翻 12 叢
