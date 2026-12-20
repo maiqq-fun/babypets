@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v139
+ * 毛很多 babypets 後端・整理版 v140
+ * v140：🏡 進別人家只抓那一家（getHome，不用整島 getState）；🌳 新公園：四葉草全島一天 8 片（pkFour＋跑馬燈）、寶箱一週 2 次放 48 小時（pkChest，先開先拿 6000～10000＋跑馬燈）、找幸運草旅客一週 2～3 次待 3 小時、失物招領處全島共用（pkLost）；pkState 看公園現在的狀態
  * v139：🧹 外島整根拔掉：試算表已經沒有地號 100～199 的家（島主 12/19 看過），拿掉把家排進小島的 place3_、wake3_、free3_、mhSt3_、r3_，存檔欄位 r3、outFrom 不再當數字讀
  * v138：🏝️ 外島拿掉：音家、樂樂家、溜刀、徐家不再冬眠（會肚子餓、長便便、掉金幣、小偷／旅客／任務會來、能升級豪宅），自動換成小島的正式地號、計時歸零；玩家的家地號從 200～216 擴大到 200～299（新玩家不會因為住滿蓋不了家，豪宅外觀照地號輪流）；拿掉舊房子款式（STYLE_COUNT_、styleOk_、catalog styles、adminCatSave kind style）、一般家都更（renew、RENEW_*、renewStyleOk_）
  * v137：🧹 大掃除第 7 段：拿掉前端已經沒在叫的 pick3（舊島選房子）、adminMoveHouse（外島搬家／換房子）、camRent（監視器 7 天租用）、mhRenew（豪宅都更）；camOn_ 只看永久監視器
@@ -3722,5 +3723,78 @@ Object.assign(ACTIONS, {
     if (coins <= 0) { if (!inn[key]) { inn[key] = { at: now }; put_('houses', h); } return { coins: 0, comfort: c.comfort }; }
     inn[key] = { at: now, last: coins, by: req.playerId }; put_('houses', h);
     return { coins: coins, comfort: c.comfort };
+  },
+});
+
+// ================= v140：進別人家只抓那一家、新公園玩法（島主 12/20 第 10 批） =================
+// getHome：只回這一家（房子、牠們家的毛孩＋來玩／打工的毛孩、便利貼、錢袋），不用整島 getState
+// 公園：寶箱、找幸運草的旅客照「這一週」固定的亂數排時間（不用存）；四葉草全島一天 8 片、誰開了寶箱存 meta pk2；失物招領存 meta pk2lost
+const PK_FOUR_DAY_ = 8, PK_CHEST_LIFE_ = 48 * HOUR_, PK_CG_LIFE_ = 3 * HOUR_, PK_LOST_MAX_ = 40;
+function pkRng_(s) { let h = 1779033703; for (let i = 0; i < s.length; i++) { h = Math.imul(h ^ s.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; } return () => { h = h + 0x6D2B79F5 | 0; let t = Math.imul(h ^ h >>> 15, 1 | h); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+// 這一週（週一 0 點起，台灣時間）的寶箱 2 個（10～22 點出現）、找幸運草旅客 2～3 次（9～21 點來）
+function pkWeek_(mon) {
+  const r = pkRng_('pk2|' + mon), days = n => { const d = [0, 1, 2, 3, 4, 5, 6].sort(() => r() - .5); return d.slice(0, n); };
+  const at = (d, h0, h1) => mon + d * DAY_ + (h0 + Math.floor(r() * (h1 - h0))) * HOUR_ + Math.floor(r() * 60) * 60000;
+  const chest = days(2).map(d => ({ id: String(at(d, 10, 22)), spot: Math.floor(r() * 6) }));
+  const cg = days(2 + Math.floor(r() * 2)).map(d => ({ id: String(at(d, 9, 21)) }));
+  return { chest: chest, cg: cg };
+}
+function pkMon_(now) { const t = now + TW_, day = Math.floor(t / DAY_), dow = (new Date(t).getUTCDay() + 6) % 7; return (day - dow) * DAY_ - TW_; }
+function pkNow_(now) {
+  const m = pkMon_(now), W = [pkWeek_(m - 7 * DAY_), pkWeek_(m)], pk = meta_('pk2'), op = pk.open && typeof pk.open === 'object' ? pk.open : {};
+  const chest = W.flatMap(w => w.chest).filter(c => +c.id <= now && now < +c.id + PK_CHEST_LIFE_).sort((a, b) => b.id - a.id)[0] || null;
+  const cg = W.flatMap(w => w.cg).filter(c => +c.id <= now && now < +c.id + PK_CG_LIFE_)[0] || null;
+  return { pk: pk, chest: chest ? { id: chest.id, spot: chest.spot, until: +chest.id + PK_CHEST_LIFE_, open: op[chest.id] ? op[chest.id].n : '' } : null, cg: cg ? { id: cg.id, until: +cg.id + PK_CG_LIFE_ } : null };
+}
+function pkFourLeft_(pk) { return pk.day === twDay_() ? Math.max(0, PK_FOUR_DAY_ - (Number(pk.four) || 0)) : PK_FOUR_DAY_; }
+const pkLost_ = () => { const m = meta_('pk2lost'); return Array.isArray(m.list) ? m.list : []; };
+Object.assign(LOCK_FREE_, { getHome: 1, pkState: 1 });
+Object.assign(ACTIONS, {
+  getHome(req) {
+    const hid = String(req.houseId || ''), h = get_('houses', hid);
+    if (!h) throw new Error('找不到這個家');
+    const fam = famHouse_(req), mine = !!(fam && fam.id === hid), now = Date.now(), m = meta_('island').dbl === twDay_() ? 2 : 1;
+    const c = Object.assign({}, h); delete c.pw; if (mhNeed_(h)) c.mhNeed = 1; delete c.mhOld; if (!mine) delete c.key;
+    const hs = JSON.stringify(h);
+    return {
+      house: c,
+      pets: all_('pets').filter(p => p.houseId === hid || hs.indexOf(p.id) >= 0).map(p => { if (mine) return p; const x = Object.assign({}, p); delete x.chip; delete x.allergy; return x; }),
+      notes: all_('notes').filter(n => n.houseId === hid).map(n => noteView_(n, req, fam)),
+      drops: drops_().filter(x => x.houseId === hid).map(x => ({ id: x.id, houseId: x.houseId, fl: Number(x.fl) === 2 ? 2 : 1, x: x.x, y: x.y, amt: Number(x.amt) * m, gold: Number(x.amt) >= DROP_GOLD_ })),
+      now: now
+    };
+  },
+  pkState(req) {
+    const now = Date.now(), s = pkNow_(now);
+    return { now: now, four: pkFourLeft_(s.pk), chest: s.chest, cg: s.cg, lost: pkLost_().slice(0, PK_LOST_MAX_) };
+  },
+  // 翻到四葉草：全島一天 8 片，先搶先贏
+  pkFour(req) {
+    const me = resident_(req), pk = meta_('pk2'), d = twDay_();
+    if (pk.day !== d) { pk.day = d; pk.four = 0; }
+    if ((Number(pk.four) || 0) >= PK_FOUR_DAY_) throw new Error('今天的四葉草被大家找光了，明天再來');
+    pk.four = (Number(pk.four) || 0) + 1; put_('meta', pk);
+    feed_(`${me.nick} 在幸運草地找到一片四葉幸運草`);
+    return { left: PK_FOUR_DAY_ - pk.four };
+  },
+  // 開寶箱：要有鑰匙（前端扣），先開的人拿 6000～10000
+  pkChest(req) {
+    const me = resident_(req), now = Date.now(), s = pkNow_(now), c = s.chest, pk = s.pk;
+    if (!c || c.id !== String(req.id)) throw new Error('寶箱不見了');
+    if (c.open) throw new Error(`寶箱已經被 ${c.open} 打開了`);
+    const amt = 6000 + Math.floor(Math.random() * 41) * 100, op = pk.open && typeof pk.open === 'object' ? pk.open : {};
+    Object.keys(op).forEach(k => { if (now - Number(k) > 14 * DAY_) delete op[k]; });
+    op[c.id] = { n: me.nick, id: me.id, a: amt, at: now }; pk.open = op; put_('meta', pk);
+    rankAdd_('coin', me.id, amt);
+    feed_(`${me.nick} 在毛毛公園打開了寶箱，拿到 ${amt} 金幣`);
+    return { amt: amt };
+  },
+  // 失物交給 Lily：放進全島的失物招領處
+  pkLost(req) {
+    const me = resident_(req), k = String(req.k || '').replace(/[^a-z0-9_]/g, '').slice(0, 20);
+    if (!k) throw new Error('沒有這個東西');
+    const m = meta_('pk2lost'), L = pkLost_();
+    L.unshift({ k: k, n: me.nick, at: Date.now() }); m.list = L.slice(0, PK_LOST_MAX_); put_('meta', m);
+    return { lost: m.list };
   },
 });
