@@ -63,7 +63,7 @@
 - js/visual-assets.js：主程式前同步載入的共用素材路徑、物種及色票。roomImg、noteBg 呼叫時依賴 index.html 的 customRoom、CARDS、ncShow。
 - mansion.js：豪宅、家具與場景生命週期。地板合款見 floorKey、mergeTileOwnership、styleOwned。f2_30 已併入 f2_17，勿重新上架。
 - 切換住宅先看 mansion.js 的 releaseScene、petsSync，普通住宅與店員看 index.html 的 openHome、facStart、facEnd、releaseShopStaff。NPC 動作檔案檢查用 python tools/check_npc.py。
-- isle5.js：新版小島地圖。
+- isle5.js：新版小島地圖。升級／降級豪宅、新島民換位置看 moveIn（測試 tools/mhtest/isle-move.js）。
 - dance/index.html：現行舞池尋寶 iframe；舊稱練舞室，仍使用 danceAPI，不可因名稱刪除。danceTop 亦有其他遊戲共用。
 - backend/backend.gs：Apps Script 後端；玩家存檔相容性優先。
 - assets/：正式素材，包含動態組合路徑與舊玩家持有物。v9.17 起分資料夾：介面圖示 assets/icon/、物品 assets/item/<物品ID>.webp、盲盒 assets/bb/<系列>_<編號>.webp、配件 assets/acc/（js/visual-assets.js accImg）、NPC assets/npc/（npcSrc）；v9.20 起（保留原檔名、只加資料夾）：展示 assets/show/（show_、wsh_、wfr_、wcb_）、房間 room/、旅客 guest/、獎盃 tro/、委託 quest/（q_）、音效 sfx/、音樂 bgm/、農田 farm/（crop_、seed_、plot_）、公園 park/（an_、park_）、聖誕 xmas/（xm_、xmd_、xo_、xs_、xg_、xf_、xt_）、遊樂場 arcade/（arc_、arcade_、arcic_、pb_、card_、dance_、kuji_、token、各機台圖）。v9.22：店面 center/ shop2/ shop/、寵物 pet/、對話 story/、身分證 idcard/、便條 letter/、小偷 thief/、特效 fx/、家裡 home/、介面 ui/；最外層只留 app_icon、favicon、apple-touch-icon、share_preview。舞池 dance/index.html 用 AS+'資料夾/檔名'，其他分類搬家進度見 CLAUDE.md 交代清單第 6 段。

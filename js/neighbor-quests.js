@@ -36,9 +36,12 @@ function qNeighbor(t){
   }
   return q;
 }
+// v9.44（島主 12/20）：旅客就在那一家開口（q.here）→「帶來這邊」，不在 →「去某某家」，對白分開
+function qHereHid(){return home&&!home.fac&&!$('#home').classList.contains('hidden')?home.id:null}
 function qNeighborText(q){
   if(q.st)return qReport(q);
   const h=house(q.hid).name,n=pet(q.pid)?.name,it=ITEMS[q.item]?.name;
+  if(q.here)return qHereText(q,h,n,it);
   if(q.t==='feed')return qLine(q,`上次去「${h}」，${n}一直跟著我。`,`「${h}」的${n}今天乖乖讓我拍照，想給牠一點獎勵。`,`上次在「${h}」打開零食袋，${n}的耳朵立刻豎起來了！`)+`幫我去毛毛商店買一份${it}餵牠好嗎？我付錢！`;
   if(q.t==='walk'){
     const friend=pet(q.friend).name;
@@ -46,6 +49,12 @@ function qNeighborText(q){
   }
   if(q.t==='visit')return qLine(q,`上次去「${h}」，${n}睡得好熟。今天能替我去摸摸牠嗎？`,`我答應今天要去「${h}」陪${n}，臨時走不開。幫我摸摸牠好嗎？`,`離開「${h}」時，${n}一直跟到門口……幫我回去摸摸牠好嗎？`);
   return qLine(q,`上次去「${h}」玩，大家好照顧我。`,`我答應給「${h}」帶點伴手禮，結果兩手空空就去了。`,`我收到「${h}」送的小卡，想回個禮。`)+`能幫我送一份${it}到他們家嗎？我會補給你。`;
+}
+function qHereText(q,h,n,it){
+  if(q.t==='feed')return qLine(q,`${n}一直跟著我，好可愛。`,`${n}今天乖乖讓我拍照，想給牠一點獎勵。`,`我一打開零食袋，${n}的耳朵立刻豎起來了！`)+`幫我去毛毛商店買一份${it}餵牠好嗎？我付錢！`;
+  if(q.t==='walk'){const friend=pet(q.friend).name;return qLine(q,`我在陪${friend}玩！可以帶${n}來這邊一起玩嗎？`,`我做了寵物蛋糕，想請${friend}和${n}一起吃！可以帶${n}來這邊嗎？`,`我想拍一張${n}和${friend}的合照，可以帶${n}來這邊嗎？我在這裡等你！`)}
+  if(q.t==='visit')return qLine(q,`${n}睡得好熟，好想摸摸牠，又怕吵醒牠……你幫我摸摸牠好嗎？`,`${n}有點怕生，一直不讓我靠近。你幫我摸摸牠好嗎？`,`${n}一直盯著我看……可以幫我摸摸牠，讓牠知道我是好人嗎？`);
+  return qLine(q,'住在這裡，大家好照顧我。','我答應給這家帶點伴手禮，結果兩手空空就來了。','我收到這家送的小卡，想回個禮。')+`能幫我送一份${it}給他們嗎？我會補給你。`;
 }
 function qNeighborStep(q){
   const h=house(q.hid).name,n=pet(q.pid)?.name,it=ITEMS[q.item]?.name;
@@ -67,10 +76,11 @@ function qAnswer(q){
   if(q.cry&&q.t==='find')return '原來他在等我……謝謝你，我這就去找他！';
   if(q.cry&&q.it==='phone')return '找到了！我先打個電話回家，免得大家擔心。';
   switch(q.t){
-    case 'walk':return qLine(q,'好的！我這就過去，一定提醒牠早點回家！','好的！蛋糕一吃完，我就提醒牠回家。','好的！拍完合照我就提醒牠早點回家。');
+    case 'walk':if(q.here)return qLine(q,'太好了！我會看著牠們玩，一定提醒牠早點回家！','好的！蛋糕一吃完，我就提醒牠回家。','好的！拍完合照我就提醒牠早點回家。');
+      return qLine(q,'好的！我這就過去，一定提醒牠早點回家！','好的！蛋糕一吃完，我就提醒牠回家。','好的！拍完合照我就提醒牠早點回家。');
     case 'find':return '難怪我等不到人！我這就去找他。';
-    case 'feed':return '吃光啦？下次我再帶一份去！';
-    case 'visit':return '那我就放心了，下次換我去陪牠。';
+    case 'feed':return q.here?'吃光啦？下次我再帶一份來！':'吃光啦？下次我再帶一份去！';
+    case 'visit':return q.here?'牠好像不怕我了！謝謝你。':'那我就放心了，下次換我去陪牠。';
     case 'gift':case 'run':return '謝謝你幫我送到！';
     case 'lost':return `就是這個${qLName(q)}！謝謝你幫我找回來。`;
     default:return '就是這個，謝謝你。';
@@ -88,7 +98,7 @@ function qAction(t,hid,pid,item){
   const who=DB.me.id,q=qD().L.find(x=>x.t===t&&!x.st&&x.hid===hid&&x.pid===pid&&x.item===item);
   if(!q||t==='feed'&&!q.bought)return none;
   const n=pet(pid)?.name,h=house(hid).name;
-  const report=t==='walk'?`${n}已經先去「${h}」找${pet(q.friend).name}玩了。你再去找牠們，記得提醒${n}早點回家喔！`:
+  const report=t==='walk'?(q.here?`${n}來「${h}」找${pet(q.friend).name}玩了，牠們玩得好開心。記得提醒${n}早點回家喔！`:`${n}已經先去「${h}」找${pet(q.friend).name}玩了。你再去找牠們，記得提醒${n}早點回家喔！`):
     t==='feed'?`${n}把${ITEMS[item].name}吃光了！`:t==='visit'?`摸到${n}了，牠好開心！`:`我把${ITEMS[item].name}送到「${h}」了！`;
   return ()=>{
     if(DB.me?.id!==who||DB.game?.qd?.d!==todayTW())return;

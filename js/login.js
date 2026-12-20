@@ -158,7 +158,7 @@ function joinFlow(hid){
 }
 
 // ================= 蓋房子 =================
-// v9.12 島主：新玩家不用選地，自動拿一個空地號蓋家（後端 v138 起 200～299）；在新小島上會住進島主放的空房子（isle5.js emptyIn）
+// v9.12 島主：新玩家不用選地，自動拿一個空地號蓋家（後端 v138 起 200～299）；在新小島上會住進島主放的空房子（isle5.js moveIn）
 function freeSlot(){const used=new Set(DB.houses.map(h=>+h.slot)),np=new Set();try{Object.values((DB.isle5&&DB.isle5.v)||{}).forEach(o=>{if(o&&+o.np)np.add(+o.np)})}catch(e){}
   const a=Array.from({length:HOME_N},(_,k)=>S3+k).filter(s=>!used.has(s)),b=a.filter(s=>!np.has(s));return (b.length?b:a)[0]||0}
 function autoHome(){if(myHouse())return toast('你已經有家了，一個人只能住一間喔');const s=freeSlot();if(!s)return toast('小島上的房子都住滿了，等島主蓋新房子喔');buildFlow(s)}
