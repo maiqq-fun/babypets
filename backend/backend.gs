@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v140
+ * 毛很多 babypets 後端・整理版 v141
+ * v141：🌳 舊公園拔掉（前端 v9.64）：公園這個「家」只用來記遛去的毛孩，島主不能再擺舊公園的玩具（famHouse_）、park_ 把舊公園擺的玩具清掉；🪩 舞池尋寶排行、跑馬燈單位「個」改「分」
  * v140：🏡 進別人家只抓那一家（getHome，不用整島 getState）；🌳 新公園：四葉草全島一天 8 片（pkFour＋跑馬燈）、寶箱一週 2 次放 48 小時（pkChest，先開先拿 6000～10000＋跑馬燈）、找幸運草旅客一週 2～3 次待 3 小時、失物招領處全島共用（pkLost）；pkState 看公園現在的狀態
  * v139：🧹 外島整根拔掉：試算表已經沒有地號 100～199 的家（島主 12/19 看過），拿掉把家排進小島的 place3_、wake3_、free3_、mhSt3_、r3_，存檔欄位 r3、outFrom 不再當數字讀
  * v138：🏝️ 外島拿掉：音家、樂樂家、溜刀、徐家不再冬眠（會肚子餓、長便便、掉金幣、小偷／旅客／任務會來、能升級豪宅），自動換成小島的正式地號、計時歸零；玩家的家地號從 200～216 擴大到 200～299（新玩家不會因為住滿蓋不了家，豪宅外觀照地號輪流）；拿掉舊房子款式（STYLE_COUNT_、styleOk_、catalog styles、adminCatSave kind style）、一般家都更（renew、RENEW_*、renewStyleOk_）
@@ -463,17 +464,17 @@ const PARK_ID_ = 'park', PARK_GUESTS_ = 8;
 const isParkId_ = id => String(id || '') === PARK_ID_;
 const isSpecialId_ = id => isShopId_(id) || isParkId_(id);
 function adminOk_(req) { const pw = PropertiesService.getScriptProperties().getProperty('ADMIN_PW'); return !!(pw && String(req.adminPw || '') === pw); }
-// 🌳 公園：跟毛二街一樣是特別的「家」，第一次用到時自動建立
+// 🌳 公園：跟毛二街一樣是特別的「家」，第一次用到時自動建立；v141 起只用來記遛去公園的毛孩（畫面是前端新公園），舊公園擺的玩具清掉
 function park_() {
   let s = get_('houses', PARK_ID_);
-  if (s) return s;
+  if (s) { if (Array.isArray(s.toys) && s.toys.length) { s.toys = []; put_('houses', s); } return s; }
   s = { id: PARK_ID_, kind: 'park', slot: -1, style: 0, name: '毛毛公園', motto: '旅客和毛孩散步的地方', room: 'park', owned: [], poops: [], poopAt: Date.now(), toys: [], gifts: [], createdAt: Date.now() };
   put_('houses', s); return s;
 }
-// 家人：家的 ID＋家人密碼對得上。allowShop：毛二街的店長也算（只有擺玩具用）
+// 家人：家的 ID＋家人密碼對得上。allowShop：以前毛二街店長、島主擺公園玩具用（v132、v141 起都不行了，留著參數）
 function famHouse_(req, allowShop) {
   if (isShopId_(req.houseId)) return null;   // v132：沒有店長了，毛二街只有島主用 shopLay 佈置
-  if (isParkId_(req.houseId)) return allowShop && adminOk_(req) ? park_() : null;
+  if (isParkId_(req.houseId)) return null;   // v141：舊公園拔掉，公園不能擺玩具
   if (!req.houseId || !req.pw) return null;
   const h = get_('houses', req.houseId);
   return h && h.pw === req.pw ? h : null;
@@ -3141,7 +3142,7 @@ Object.assign(ACTIONS, {
 
 // ================= 🪩 練舞室：跳舞救援隊／舞池尋寶王 每週排行（v86） =================
 // 門票 🪙199 在 App 裡扣；這裡只記每個人這週兩個遊戲各自的最高分，每週一結算前三名 🪙1000／750／500
-const DANCE_MODES_ = { rescue: { n: '跳舞救援隊', max: 6000, u: '分' }, king: { n: '舞池尋寶', max: 300, u: '個', p: '玩個毛' }, tidy: { n: '整貨王', max: 200000, u: '分', p: '玩個毛' }, push: { n: '推金幣', max: 100000, u: '金幣', p: '玩個毛', sum: 1, v: '賺了' }, pin: { n: '彈珠台', max: 1000000, u: '分', p: '玩個毛' }, catch: { n: '毛起來吃', max: 10000000, u: '分', p: '玩個毛' } }, DANCE_GAP_ = 25000, DANCE_WIN_ = [1000, 750, 500];
+const DANCE_MODES_ = { rescue: { n: '跳舞救援隊', max: 6000, u: '分' }, king: { n: '舞池尋寶', max: 300, u: '分', p: '玩個毛' }, tidy: { n: '整貨王', max: 200000, u: '分', p: '玩個毛' }, push: { n: '推金幣', max: 100000, u: '金幣', p: '玩個毛', sum: 1, v: '賺了' }, pin: { n: '彈珠台', max: 1000000, u: '分', p: '玩個毛' }, catch: { n: '毛起來吃', max: 10000000, u: '分', p: '玩個毛' } }, DANCE_GAP_ = 25000, DANCE_WIN_ = [1000, 750, 500];
 function dance_() {
   const m = meta_('dance'), wk = weekKey_();
   m.s = m.s && typeof m.s === 'object' ? m.s : {}; m.last = m.last && typeof m.last === 'object' ? m.last : {};
@@ -3210,7 +3211,7 @@ function danceAll_(m, mode, id, sc, sum) {
   return false;
 }
 // v122：玩個毛排行榜總覽（本週／全部、每個遊戲前 10 名＋總排行）
-const ARC_GAMES_ = [['mole', '打地鼠', '分'], ['catch', '毛起來吃', '分'], ['tidy', '整貨王', '分'], ['king', '舞池尋寶', '個'], ['pin', '彈珠台', '分'], ['push', '推金幣', '金幣']];
+const ARC_GAMES_ = [['mole', '打地鼠', '分'], ['catch', '毛起來吃', '分'], ['tidy', '整貨王', '分'], ['king', '舞池尋寶', '分'], ['pin', '彈珠台', '分'], ['push', '推金幣', '金幣']];
 function arcPts_(i) { return i === 0 ? 10 : i === 1 ? 8 : i === 2 ? 6 : Math.max(1, 8 - i); }
 Object.assign(ACTIONS, {
   arcRanks(req) {
