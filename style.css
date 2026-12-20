@@ -1449,6 +1449,8 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
 .tpscr .pc4::before{content:'';position:absolute;left:10%;right:30%;top:18%;bottom:18%;background:repeating-linear-gradient(#7dffa0 0 7%,transparent 7% 18%)}
 @keyframes tpbob{to{transform:translate(-50%,-62%)}}
 @keyframes tpgame{0%{transform:translate(-160%,-50%)}50%{transform:translate(60%,-90%) rotate(180deg)}100%{transform:translate(-160%,-50%) rotate(360deg)}}
+.tpswirl{border-radius:50%;border:3px dashed rgba(255,255,255,.9);box-shadow:0 0 6px rgba(255,190,120,.6) inset;animation:tpspin .22s linear infinite,tpfade 2.1s ease forwards}.tpswirl.suds{border:4px dotted rgba(200,235,255,.95);background:radial-gradient(circle,rgba(255,255,255,.55),rgba(180,220,255,.25) 60%,transparent 72%);animation:tpspin .35s linear infinite,tpfade 2.3s ease forwards}@keyframes tpspin{to{rotate:360deg}}@keyframes tpfade{0%{opacity:0}10%{opacity:1}85%{opacity:1}100%{opacity:0}}
+.tpjuice{border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 15%,#ffb36b 35%,#ff7f8a 75%,transparent 78%);animation:tpsteam 1.2s ease-out forwards}
 .tpstream{border-radius:4px;background:linear-gradient(rgba(140,205,255,.95),rgba(140,205,255,.4));transform-origin:50% 0;animation:tpstream 2.3s ease forwards}
 @keyframes tpstream{0%{transform:scaleY(0);opacity:0}10%{transform:scaleY(1);opacity:1}88%{opacity:1}100%{opacity:0}}
 .tpdrop{animation:tpdrop .7s ease-in forwards}
