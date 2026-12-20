@@ -71,7 +71,7 @@ const plLvN=n=>PL_LV.filter(t=>n>=t).length,plH=n=>{const lv=plLvN(n);return '<s
 const plPets=()=>(DB.pets||[]).filter(p=>p&&p.id&&p.name&&!p.gone);
 const plImg=p=>`<img class="plav" src="${petHead(p)}" alt="" onerror="this.onerror=null;this.src='${defHead(p.species)}'">`;
 function plMineHTML(){const L=plPets().map(p=>[p,plPts(p.id)]).sort((a,b)=>b[1]-a[1]||String(a[0].name).localeCompare(b[0].name));if(!L.length)return '';
-  return `<div class="sec noic"><h4><img class="plti" src="assets/icon/heart.webp?v=622" alt="">我跟毛孩的感情<button class="plall" onclick="sfx&&sfx('tap');plBoard()">看毛孩感情總表 ›</button></h4>${plFold(L.map(([p,n])=>`<div class="plc${n?'':' z'}">${plImg(p)}<b>${esc(p.name)}</b>${plH(n)}<small>${PL_NM[plLvN(n)]}</small></div>`),'隻')}<div class="hint">摸摸、餵飯、給零食、洗澡都會加感情，每隻每天最多 +${PL_DAY}</div></div>${plGuestHTML()}`}
+  return `<div class="sec noic"><h4><img class="plti" src="assets/icon/heart.webp?v=622" alt="">我與毛孩的感情<button class="plall" onclick="sfx&&sfx('tap');plBoard()">看毛孩感情總表 ›</button></h4>${plFold(L.map(([p,n])=>`<div class="plc${n?'':' z'}">${plImg(p)}<b>${esc(p.name)}</b>${plH(n)}<small>${PL_NM[plLvN(n)]}</small></div>`),'隻')}<div class="hint">摸摸、餵飯、給零食、洗澡都會加感情，每隻每天最多 +${PL_DAY}</div></div>${plGuestHTML()}`}
 // v9.37：超過 6 個時先顯示 6 個，第二排半透明＋「看全部」鈕
 function plFold(C,u){return `<div class="plgrid${C.length>6?' plfold':''}">${C.join('')}${C.length>6?`<button class="plmore2" onclick="sfx&&sfx('tap');this.parentNode.classList.remove('plfold');this.remove()">看全部 ${C.length} ${u} ⌄</button>`:''}</div>`}
 // v9.37：我與旅客的感情（幫過越多次越熟，跟旅客圖鑑同一套）
