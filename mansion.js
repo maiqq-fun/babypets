@@ -684,7 +684,7 @@ function tapItem(t,ev){if(M.edit)return;const fam=isFamily(M.hid);
   if(isPh(t.k)&&fam)return toast('佈置模式可以換照片');
   if(treeOf(t.k)&&!t.o){treeCall(t);const f1=t.el.firstElementChild;if(f1&&f1.animate)f1.animate([{scale:'1'},{scale:'1.04'},{scale:'1'}],{duration:260});return}
   if(isScr(t.k)){toyCall(t);const f0=t.el.firstElementChild;if(f0&&f0.animate)f0.animate([{scale:'1'},{scale:'1.06'},{scale:'1'}],{duration:260});return}
-  {const kk=tpKindT(t);if(kk==='nap'){if(tpCall(t)){try{sfx('boing')}catch(e){}return}}if(kk==='carry'||kk==='poke'){tpTap(t.el.firstElementChild,t.k,kk==='poke');{const sn=toySnd(t.k);if(sn)sfx(sn)}tpCall(t);return}}   // v8.09：點小玩具會跳一下，叫貓狗來叼
+  {const kk=tpKindT(t);if(kk==='nap'){if(tpCall(t))return}if(kk==='carry'||kk==='poke'){tpTap(t.el.firstElementChild,t.k,kk==='poke');{const sn=toySnd(t.k);if(sn)sfx(sn)}tpCall(t);return}}   // v8.09：點小玩具會跳一下，叫貓狗來叼
   if(tpKind(t)){if(tpCall(t)){if(tpKind(t)!=='rug'&&tpKind(t)!=='fly')tpTap(t.el.firstElementChild,t.k);const sn=toySnd(t.k);if(sn)sfx(sn);return}if(window.toyPlay&&!toyPlay(t.el,t.k,1/M.scale)&&tpKind(t)!=='rug'){tpTap(t.el.firstElementChild,t.k);const sn=toySnd(t.k);if(sn)sfx(sn)}return}   // v8.08：會玩的玩具＝叫毛孩來玩
   if(window.toyPlay&&toyPlay(t.el,t.k,1/M.scale)){const kk=toyKind(t.k);if(kk==='soft')seatCall(t);else if(!TP_NEW.has(kk))toyCall(t);return}
   const fc=t.el.firstElementChild;if(fc&&fc.animate)fc.animate([{scale:'1'},{scale:'1.06'},{scale:'1'}],{duration:260})}
@@ -1376,13 +1376,13 @@ function okX(F,x){const sp=spaceOf(F,roomAt(F,x));return sp&&sp.u!=='show'&&sp.u
 // 大床：被子上緣（從床底往上的比例），睡覺時毛孩變成一團澎澎小被子放在這個高度
 const BDL={bd_19:.5,bd_20:.5,bd_21:.5,bd_22:.5,bd_23:.5,bd_24:.5,bd_25:.5,bd_26:.5,bd_27:.5,bf_03:.41,bp_03:.42,bd_01:.55,bd_02:.55,bd_03:.55,bd_04:.57,bd_05:.52,bd_06:.55,bd_07:.5,bd_08:.55,bd_09:.44,bd_10:.55,bd_11:.55,bd_12:.57,bd_13:.52,bd_14:.5,bd_15:.55,bd_16:.5,bd_17:.55,bd_18:.55};
 // 貓跳台的平台（[左右位置 0～1, 從底往上的高度 0～1]，照爬的順序）
-const TREES={ct_07:[[.6,.3],[.25,.6],[.7,.7],[.45,.95]],ct_08:[[.15,.55],[.45,.62],[.7,.78],[.25,.92]],ct_09:[[.25,.32],[.7,.62],[.2,.65],[.7,.82]],ct_10:[[.2,.55],[.65,.6],[.68,.82],[.35,.95]],ct_11:[[.15,.42],[.72,.62],[.7,.85],[.3,.97]],ct_01:[[.25,.52],[.75,.65],[.45,.92]],ct_02:[[.7,.6],[.2,.68],[.38,.9]],ct_03:[[.2,.5],[.75,.7],[.4,.9]],ct_04:[[.25,.55],[.75,.73],[.4,.88]],ct_05:[[.15,.55],[.3,.72],[.4,.93]],ct_06:[[.78,.55],[.2,.7],[.55,.9]],bf_05:[[.78,.5],[.18,.68],[.28,.92]],bp_05:[[.78,.4],[.8,.76],[.2,.62],[.3,.92]],cattree:[[.25,.58],[.6,.9]],t_cattower:[[.62,.5],[.2,.62],[.55,.92]],n_cattree:[[.72,.7],[.35,.93]],z4_20:[[.24,.45],[.68,.74],[.36,.95]],z4_21:[[.8,.45],[.4,.92]],z4_23:[[.5,.22],[.73,.46]],z4_24:[[.82,.21],[.15,.47],[.5,.57]],z4_25:[[.7,.45],[.28,.68],[.56,.95]],z4_26:[[.83,.3],[.5,.5],[.84,.65]],xm_a34:[[.8,.42],[.2,.67],[.5,.97]]};
+const TREES={ct_07:[[.72,.23],[.3,.57],[.85,.69],[.45,.92]],ct_08:[[.13,.39],[.15,.61],[.47,.62],[.72,.76],[.25,.89]],ct_09:[[.25,.32],[.7,.62],[.2,.66],[.7,.81]],ct_10:[[.12,.46],[.2,.6],[.62,.6],[.68,.82],[.35,.96]],ct_11:[[.15,.42],[.7,.63],[.2,.73],[.7,.84],[.3,.98]],ct_01:[[.25,.51],[.75,.66],[.45,.91]],ct_02:[[.3,.42],[.8,.53],[.2,.68],[.37,.89]],ct_03:[[.72,.34],[.25,.58],[.78,.66],[.4,.89]],ct_04:[[.72,.31],[.25,.53],[.75,.63],[.4,.84]],ct_05:[[.18,.53],[.35,.66],[.4,.92]],ct_06:[[.78,.5],[.2,.66],[.55,.9]],bf_05:[[.78,.5],[.18,.68],[.28,.92]],bp_05:[[.78,.43],[.2,.63],[.7,.79],[.3,.92]],cattree:[[.25,.6],[.6,.9]],t_cattower:[[.75,.5],[.2,.63],[.55,.91]],n_cattree:[[.72,.7],[.35,.93]],z4_20:[[.2,.47],[.68,.74],[.36,.95]],z4_21:[[.88,.13],[.45,.97]],z4_23:[[.5,.22],[.73,.46]],z4_24:[[.82,.21],[.15,.47],[.5,.57]],z4_25:[[.68,.4],[.3,.62],[.55,.87]],z4_26:[[.83,.3],[.5,.5],[.84,.65]],xm_a34:[[.8,.43],[.2,.62],[.5,.94]]};
 const treeOf=k=>TREES[k]||(/貓跳台|貓爬架|貓樹|貓塔/.test((ITEMS[k]||{}).name||'')?[[.3,.5],[.55,.9]]:null);
 const pillow=k=>k==='n_catpillow'||/抱枕/.test(ITEMS[k]?.name||D.NAME[k]||'');
 const isPbed=k=>!pillow(k)&&(ITEMS[k]||{}).cat==='pbed',PBY={pbd_01:.4,pbd_02:.4,pbd_03:.35,pbd_04:.18,pbd_05:.35,pbd_06:.35,pbd_07:.3,pbd_08:.2,pbd_09:.35},bedY=t=>t.y-hOf(t)*(PBY[t.k]!=null?PBY[t.k]:.25);
 // v4.52：有洞的睡窩、帳篷、狗屋：毛孩鑽進去睡，只露出被子一角＋Zz（[洞口地板中心 左右 0～1, 從底往上 0～1, 被子寬／床寬]）
 // v7.64：貓跳台的洞也能睡：TCAVE[款]＝每個洞 [左右, 洞的地板（從底往上）, 被子寬]；地板高於 .25 的只有貓、鳥進得去
-const TCAVE={z4_24:[[.48,.57,.154],[.48,.14,.193]],ct_07:[[.28,.31,.138]],ct_08:[[.48,.47,.11]],ct_09:[[.72,.4,.11]],ct_10:[[.58,.37,.11],[.6,.08,.11]],ct_11:[[.635,.445,.138],[.47,.1,.125]],ct_01:[[.7,.49,.121]],ct_02:[[.33,.14,.138]],ct_03:[[.33,.39,.121]],ct_05:[[.7,.115,.138]],ct_06:[[.3,.15,.138]],bf_05:[[.35,.12,.121]],bp_05:[[.27,.1,.121]],cattree:[[.5,.12,.11]],t_cattower:[[.58,.15,.138]],n_cattree:[[.6,.29,.154]],z4_20:[[.68,.15,.138]],z4_21:[[.46,.405,.138],[.435,.135,.138]],z4_26:[[.45,.62,.121],[.5,.21,.138]],xm_a34:[[.47,.2,.1]]};
+const TCAVE={z4_24:[[.48,.57,.154],[.48,.14,.193]],ct_07:[[.28,.31,.138]],ct_08:[[.48,.45,.11]],ct_09:[[.72,.37,.11]],ct_10:[[.58,.37,.11],[.6,.08,.11]],ct_11:[[.635,.445,.138],[.47,.15,.125]],ct_01:[[.7,.49,.121]],ct_02:[[.33,.14,.138]],ct_03:[[.33,.39,.121]],ct_05:[[.7,.115,.138]],ct_06:[[.3,.15,.138]],bf_05:[[.35,.12,.121]],bp_05:[[.27,.1,.121]],cattree:[[.5,.12,.11]],t_cattower:[[.58,.15,.138]],n_cattree:[[.6,.29,.154]],z4_20:[[.68,.15,.138]],z4_21:[[.46,.405,.138],[.435,.135,.138]],z4_26:[[.45,.62,.121],[.5,.21,.138]],xm_a34:[[.47,.2,.1]]};
 function tcHole(p,t){const L=TCAVE[t.k];if(!L)return null;const q=pet(p.id),hi=q&&/^(貓|cat|鳥|bird)$/.test(q.species);const A=L.filter(h=>hi||h[1]<=.25);return A.length?A[Math.floor(Math.random()*A.length)]:null}
 const CAVE={t_cattent:[.4,.17,.35],t_fishbed:[.31,.22,.32],t_teepee:[.5,.14,.34],n_cavebed:[.5,.24,.37],teepee:[.5,.14,.34],p_bearbed:[.5,.2,.37],g_dhouse:[.46,.08,.23],r_catbed:[.48,.25,.42],z4_10:[.5,.17,.36],z4_12:[.5,.2,.40],z4_13:[.5,.27,.38],z4_15:[.5,.25,.40],z4_16:[.5,.22,.42],pbd_04:[.5,.18,.37],pbd_08:[.5,.2,.40],ba_17:[.5,.22,.42],ba_18:[.57,.115,.24]};
 function caveOn(p,t,cv){const c=cv||CAVE[t.k],bk=p.el.querySelector('img.bk');if(!c||!bk)return;const w=itemW(t)*c[2]*(TCAVE[t.k]?1.8:1.55);p.hb='';bk.classList.remove('hb');if(bk.dataset.o){bk.src=bk.dataset.o;delete bk.dataset.o}Object.assign(bk.style,{width:w+'px',left:`calc(50% - ${w/2}px)`,height:'',bottom:'',top:'',scale:'',rotate:''});p.el.classList.add('cv')}
@@ -1407,6 +1407,8 @@ function toFl(p,fi){return fi>p.fl?goUp(p):fi<p.fl?goDown(p):false}
 const bedT=t=>isPbed(t.k)||isBedK(t.k)||isSeatK(t.k);
 // v7.77：貓咪抓貓抓板：走過去跳上去（貓抓柱站旁邊），伸懶腰姿勢抓抓（.b.scr 左右晃）再趴一下
 const isScr=k=>/^scr_|^scratch$|^c_post$/.test(k)||/貓抓/.test((ITEMS[k]||{}).name||'');
+// 12/20 島主：貓抓板每款站的高度（從底往上；拱橋、隧道站頂上，碗、圓盤站中間）；貓抓柱、貓抓球站旁邊抓
+const SCRY={scr_01:.56,scr_02:.5,scr_03:.9,scr_04:.6,scr_05:.45,scr_06:.6,scr_07:.88,scr_08:.47,scr_09:.38,scr_10:.62,scr_11:.55,scr_12:.6,scr_13:.58,scr_14:.5,scr_15:.45,scr_18:.55,scr_19:.52,scr_20:.5,scratch:.55};
 function scrDo(p,t,s){p.st='do';p.wait=s;setPose(p,'stretch',4.4);const b=p.el&&p.el.querySelector('.b');if(b){b.classList.add('scr');setTimeout(()=>b.classList.remove('scr'),4400)}
   say(p,pick(['抓抓抓～','好舒服的貓抓板','嘿咻嘿咻','磨爪子囉']),2);fx(p.fl,'✨',p.x,p.y-110);try{if(p.fl===M.cur&&typeof SVOL!=='undefined'&&SVOL.scratch)sfxAt('scratch',p.el)}catch(e){}
   p.after=()=>{p.scr=null;if(p.perch){const pt=p.perch;p.perch=null;jump(p,t.x+(Math.random()<.5?-1:1)*itemW(t)*.6,FLY(t.y+10),.45,null,pt.y)}}}
@@ -1419,9 +1421,9 @@ function seatCall(t){if(pillow(t.k))return;const fi=t.fl;if(window.__dbg)console
   const n=Date.now(),p=M.pets.filter(p=>p.fl===fi&&sFree(p)&&n-(p.toyT||0)>12000).sort((a,b)=>Math.abs(a.x-t.x)-Math.abs(b.x-t.x))[0];if(!p)return;
   p.toyT=n;p.soc=n+20000;p.after=null;fx(fi,'❗',p.x,p.y-140);emo(p,'wow');const dx=(Math.random()-.5)*itemW(t)*.35,X=t.x+dx,fy=FLY(t.y+18);p.spd=1.5;
   goTo(p,X,fy,()=>{p.spd=0;if(petOn(t)||npcHas(t))return;jump(p,X,py,.55,()=>{p.st='do';p.perch={y:py,t,x:X};p.wait=5+Math.random()*5;emo(p,'joy',0,1);say(p,pick(['好軟～','我來坐坐！','這是我的位子','嘿咻！','一起坐嘛']),2.4);const q=pet(p.id);if(q&&typeof plAdd==='function')plAdd(q,1);p.after=()=>{p.perch=null;jump(p,X+(Math.random()<.5?-1:1)*50,fy,.5,null,py)}})})}
-function scrGo(p,t){const n=Date.now();p.scrT=n;p.scr=t;setTimeout(()=>{if(p.scr===t&&p.st!=='do')p.scr=null},25000);const post=/柱/.test((ITEMS[t.k]||{}).name||''),w=itemW(t),h=hOf(t),side=p.x<t.x?-1:1;
+function scrGo(p,t){const n=Date.now();p.scrT=n;p.scr=t;setTimeout(()=>{if(p.scr===t&&p.st!=='do')p.scr=null},25000);const post=/柱|球/.test((ITEMS[t.k]||{}).name||'')||t.k==='c_post',w=itemW(t),h=hOf(t),side=p.x<t.x?-1:1;
   if(post){goTo(p,t.x+side*w*.6,FLY(t.y+4),()=>{p.dir=-side;scrDo(p,t,6)});return true}
-  const top={x:t.x,y:t.y-h*.42};goTo(p,t.x+side*w*.6,FLY(t.y+6),()=>{jump(p,top.x,top.y,.35,()=>{p.perch={y:top.y,t,x:top.x};scrDo(p,t,7.5)})});return true}
+  const top={x:t.x,y:t.y-h*(SCRY[t.k]!=null?SCRY[t.k]:.42)};goTo(p,t.x+side*w*.6,FLY(t.y+6),()=>{jump(p,top.x,top.y,.35,()=>{p.perch={y:top.y,t,x:top.x};scrDo(p,t,7.5)})});return true}
 function think(p){const F=M.F[p.fl];p.spd=0;if(sleepThink(p,F))return;moodTick(p);
   {const go=(n,test)=>{if(!(n>1))return false;const fi=needFl(p,test);return fi>=0&&fi!==p.fl&&toFl(p,fi)};if(go(p.thi,t=>isWat(t.k))||go(p.pot,t=>isLit(t.k))||go(p.hun,t=>isFood(t.k)))return}   // 這層沒有就去別層
   if(p.fl>0&&Math.random()<.18&&goDown(p))return;
@@ -1439,7 +1441,7 @@ function think(p){const F=M.F[p.fl];p.spd=0;if(sleepThink(p,F))return;moodTick(p
     if(trees.length&&Math.random()<.5)return treeGo(p,trees[Math.floor(Math.random()*trees.length)])}
   if(liveAct(p,F))return;
   // 跳上沙發、床、桌子、櫃子、牆上的層板（活潑一點）
-  const spot=t=>{if(pillow(t.k))return null;if(PERCH[t.k])return t.y-hOf(t)*PERCH[t.k];if(isWsh(t.k))return shelfTop(t)+4;if(SURF[t.k]!=null&&SURF[t.k]<=.6)return topOf(t)+Math.min(14,hOf(t)*.05);return null};
+  const spot=t=>{if(pillow(t.k)||treeOf(t.k))return null;if(PERCH[t.k])return t.y-hOf(t)*PERCH[t.k];if(isWsh(t.k))return shelfTop(t)+4;if(SURF[t.k]!=null&&SURF[t.k]<=.6)return topOf(t)+Math.min(14,hOf(t)*.05);return null};
   const qq=pet(p.id),hi=qq&&/^(貓|cat|鳥|bird)$/.test(qq.species);   // v5.15：貓跳台、牆上層板只有貓（鳥會飛也可以）上得去，狗兔倉鼠只跳沙發床這些矮的
   const per=F.it.filter(t=>!t.o&&!t.np&&okX(F,t.x)&&spot(t)!=null&&(hi||!(treeOf(t.k)||isWsh(t.k)))&&!npcHas(t)&&!(treeOf(t.k)&&M.pets.some(o=>o!==p&&(o.tree===t||(o.perch&&o.perch.t===t))))&&!F.it.some(q=>q.o===t&&!PERCH[t.k]&&Math.abs(q.x-t.x)<itemW(t)*.3));
   if(per.length&&Math.random()<.45){const t=per[Math.floor(Math.random()*per.length)],w=isWsh(t.k)?szOf(t.k)*(t.s||1):itemW(t),dx=(Math.random()-.5)*w*(PERCH[t.k]?.4:.5),fx=t.x+dx,fy=isWsh(t.k)||mountOf(t.k)?Y0+25:FLY(t.y+18);
