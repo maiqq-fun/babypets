@@ -126,12 +126,12 @@ $('#bell').onclick=()=>{
   openModal(`<h3>🔔 通知</h3>
     ${DB.notice&&DB.notice.t?`<div class="ncard" style="margin:0 0 12px;padding:10px 12px"><b><img class="mic" src="assets/icon/notice.webp?v=622" alt="">島主公告</b><p style="font-size:15px;margin:6px 0 2px">${esc(DB.notice.t)}</p>${DB.notice.at?`<small>${ago(+DB.notice.at)}</small>`:''}</div>`:''}
     ${myHouse()?'':'<p class="lead">有家之後，這裡會通知你家的大小事</p>'}
-    ${st.length?`<div class="sec" style="margin-top:0"><h4>📌 現在</h4>${st.map(x=>`<div class="frow"><span>${x.ic} ${esc(x.t)}</span></div>`).join('')}</div>`:''}
+    ${st.length?`<div class="sec" style="margin-top:0"><h4>📌 現在</h4>${st.map(x=>`<div class="frow"${x.go==='home'?' data-bgo="home" style="cursor:pointer"':''}><span>${x.ic} ${esc(x.t)}</span>${x.go==='home'?'<span class="ago">回家 ›</span>':''}</div>`).join('')}</div>`:''}
     ${lettersSec()}
     ${myHouse()&&ONLINE?'<div class="row2" style="margin-top:8px"><button id="bmail" class="mbtn"><img class="mic" src="assets/icon/mail.webp?v=622" alt="">寫信給島主（建議、回報、許願）</button></div>':''}
     <div class="sec"><h4>🏠 你家的新鮮事<span>最近 3 天</span></h4>${it.length?it.map(f=>`<div class="frow${f.isNew?' mine':''}"${f.hid?` data-bh="${f.hid}" style="cursor:pointer"`:''}><span>${f.isNew?'<b class="dot"></b>':''}${esc(f.t)}</span><span class="ago">${ago(f.at)}</span></div>`).join(''):'<div class="locked">還沒有新鮮事</div>'}</div>
     <div class="row2" style="margin-top:14px">${myHouse()?'<button id="bhome">🏠 回我家</button>':''}<button data-close>關閉</button></div>`);
-  if($('#bhome'))$('#bhome').onclick=()=>{closeModal();openHome(myHouse().id)};if($('#bmail'))$('#bmail').onclick=()=>mailAdminSheet();$('#sheet').querySelectorAll('[data-bh]').forEach(r=>r.onclick=()=>{const hid=r.dataset.bh;closeModal();openHome(hid);setTimeout(()=>{if(typeof noteBook==='function')noteBook()},700)});
+  if($('#bhome'))$('#bhome').onclick=()=>{closeModal();openHome(myHouse().id)};$('#sheet').querySelectorAll('[data-bgo=home]').forEach(r=>r.onclick=()=>{const h=myHouse();if(!h)return;closeModal();goHomeNow(h.id)});   // v9.57（島主 12/20）：點「家裡有便便」等提醒直接回家if($('#bmail'))$('#bmail').onclick=()=>mailAdminSheet();$('#sheet').querySelectorAll('[data-bh]').forEach(r=>r.onclick=()=>{const hid=r.dataset.bh;closeModal();openHome(hid);setTimeout(()=>{if(typeof noteBook==='function')noteBook()},700)});
   bindLetters(()=>$('#bell').click());
   updBell();
 };
