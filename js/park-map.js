@@ -45,7 +45,7 @@ function pkTick(){if(!DB.me||!DB.game)return false;const s=pkS(),d=todayTW();let
 // ---- 畫面 ----
 const PKV={z:0,sig:''};
 // 第 9 批：新公園試做版（只有島主看得到），用到才載入 js/park2.js
-let pk2Ld=0;function pk2Open(){if(window.PK2)return PK2.open();if(pk2Ld)return;pk2Ld=1;const sc=document.createElement('script');sc.src='js/park2.js?v=950';sc.onload=()=>PK2.open();sc.onerror=()=>{pk2Ld=0;sc.remove();toast('新公園載不出來，再試一次')};document.body.appendChild(sc)}
+let pk2Ld=0;function pk2Open(){if(window.PK2)return PK2.open();if(pk2Ld)return;pk2Ld=1;const sc=document.createElement('script');sc.src='js/park2.js?v=960';sc.onload=()=>PK2.open();sc.onerror=()=>{pk2Ld=0;sc.remove();toast('新公園載不出來，再試一次')};document.body.appendChild(sc)}
 function pkOn(h){const home_=$('#home');pkTick();
   if(!$('#pkv')){home_.classList.add('pkmode');const v=document.createElement('div');v.id='pkv';v.className='pkv';v.innerHTML='<div class="pkw"><div class="pki"><img class="pkmap" src="'+(XMS()?'assets/park/park_map_snow.webp?v=2':PKM.img)+'" alt="" draggable="false"><div class="pkl"></div></div></div>';
     $('#roombg').after(v);const f=$('#floor');v.querySelector('.pki').appendChild(f);

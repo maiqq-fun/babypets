@@ -2085,3 +2085,14 @@ body.idle #isle5v *,body.idle #wx,body.idle #wx *,body.idle #pkv *,body.idle #pk
 .plall{float:right;font-size:12px;padding:3px 9px;margin:-2px 0 0;border-radius:999px;font-weight:600}
 
 /* v9.48 豪宅準備中（豪宅程式還沒下載好時蓋住一般家） */#mhwait{position:fixed;inset:0;z-index:4001;background:radial-gradient(ellipse at 50% 50%,#7a5a42,#4a3122);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff3e2;font-weight:900;font-size:20px}#mhwait .mhw2{border:0;border-radius:999px;padding:.55em 1.4em;background:#fff3e2;color:#6b4a33;font-weight:900;font-size:16px}
+/* 第 10 批：菜叔麻煩任務（js/park2-play.js hardHTML） */
+.vq2g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.vq2r{display:flex;flex-direction:column;align-items:center;background:#f6ecdd;border-radius:12px;padding:6px 4px;font-size:12px;color:#7a5a3a}
+.vq2r img{width:44px;height:44px;object-fit:contain}.vq2r b{font-size:13px;color:#5a3d22}.vq2r.ok{background:#e2f1dc}.vq2r.ok b{color:#4a8a3a}
+/* 失物招領處（Lily 的「看失物招領」，js/park2-play.js lostView） */
+#pklost{position:fixed;inset:0;z-index:9600;overflow:hidden;background:#3a2a1a}
+#pklost .pls{position:absolute;background:url(assets/park2/dig/lo_bg.webp) 0 0/100% 100%}#pklost .pls img{position:absolute;width:15.5%;max-height:10.5%;object-fit:contain;object-position:50% 100%;transform:translate(-50%,-100%);filter:drop-shadow(0 4px 3px rgba(0,0,0,.3))}
+#pklost .plbar{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);display:flex;align-items:center;gap:8px}
+#pklost .plbar b{flex:1;text-align:center;color:#fff;font-size:17px;text-shadow:0 1px 4px rgba(0,0,0,.6)}#pklost .plbar span{width:70px}
+#pklost button.pb{border:0;border-radius:14px;background:#fff9ef;color:#5a3d22;font-weight:700;font-size:14px;padding:8px 12px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+#pklost .ple{position:absolute;left:20px;right:20px;top:45%;background:rgba(255,249,239,.93);border-radius:14px;padding:14px;text-align:center;color:#5a3d22}

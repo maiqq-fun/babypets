@@ -37,8 +37,5 @@ Image.open(S+'fountain/fountain_sheet.png').convert('RGBA').resize((1600,400),Im
 # 新玩具 3 個 → 商店物品圖（跟網球 z6_67 一樣 320 寬）
 for k,f in {'z6_69':'disc','z6_70':'rope','z6_71':'bone'}.items():
     im=Image.open(S+'pets/'+f+'.png').convert('RGBA');im=im.crop(box(im));im=im.resize((320,round(im.height*320/im.width)),Image.LANCZOS);im.save('assets/item/'+k+'.webp',quality=88,method=6)
-# 撿到的失物（撿垃圾時有時撿到，拿去服務處）
-for k in ('letter','chest','coin'):
-    im=Image.open(S+'quest/'+k+'.png').convert('RGBA');im.thumbnail((120,120),Image.LANCZOS);im.save(O+'found_'+k+'.webp',quality=88)
 json.dump(info,open('tools/park2/info.json','w'),indent=0)
 print(json.dumps(info))

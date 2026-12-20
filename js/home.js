@@ -115,6 +115,12 @@ const CLAIMED=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('mhd_claimed'
 function markClaimed(k){CLAIMED[k]=Date.now();try{const ks=Object.keys(CLAIMED);if(ks.length>300)ks.sort((a,b)=>CLAIMED[a]-CLAIMED[b]).slice(0,ks.length-300).forEach(x=>delete CLAIMED[x]);localStorage.setItem('mhd_claimed',JSON.stringify(CLAIMED))}catch(e){}}
 function giftVisible(g,h){if(g.admin&&CLAIMED['g:'+g.id+':'+(DB.me&&DB.me.id)])return false;if(!g.admin)return true;const op=Array.isArray(g.opened)?g.opened:[];if(op.length)return false;return true}
 // ---------- 開門 ----------
+// 12/20 島主：進別人家不用抓整個島的資料 → 只抓這一家（後端 getHome：房子、牠們家的毛孩和來玩的毛孩、便利貼、錢袋）；舊後端沒有這個動作就照舊整島同步
+let HF=0;async function homeFetch(hid){const n=++HF;let d;try{d=await api('getHome',Object.assign(cred(),{houseId:hid}))}catch(e){if(/不認識的動作/.test(e&&e.message||''))sync(true);return}
+  if(n!==HF||!d||!d.house||!home||home.id!==hid)return;const H=d.house;if(!Array.isArray(H.poops))H.poops=[];const i=DB.houses.findIndex(h=>h.id===hid);if(i>=0)DB.houses[i]=H;else DB.houses.push(H);
+  const P=d.pets||[];P.forEach(p=>{const j=DB.pets.findIndex(x=>x.id===p.id);if(j>=0)DB.pets[j]=p;else DB.pets.push(p)});DB.pets=DB.pets.filter(p=>p.houseId!==hid||P.some(x=>x.id===p.id));
+  if(Array.isArray(d.notes))DB.notes=(DB.notes||[]).filter(x=>x.houseId!==hid).concat(d.notes);if(Array.isArray(d.drops))DB.drops=(DB.drops||[]).filter(x=>x.houseId!==hid).concat(d.drops.filter(x=>!PICKED.has(x.id)));
+  DB.owned[hid]=Array.isArray(H.owned)?H.owned:[];keepPending();rerender()}
 function openHome(hid,keep){
   if(hid===SHOP_ID||FACH[hid])return home&&home.id===hid?facSync():hid===SHOP_ID?openShop2():undefined;   // v8.17：毛二街是公共區域，不是「家」的畫面
   if(home&&home.fac){facEnd();document.querySelectorAll('.centerv').forEach(x=>x.remove());cEls=[]}
@@ -138,7 +144,7 @@ function openHome(hid,keep){
   if(!keep&&DB.me&&!isFamily(hid)&&!h.npc){const v={id:DB.me.id,nick:DB.me.nick,at:Date.now()};const day=todayTW();
     if(!h.visits||h.visits.day!==day)h.visits={day,list:[]};const L=h.visits.list;const i=L.findIndex(x=>x.id===v.id);if(i>=0)L[i]=v;else L.push(v);
     call('visit',{playerId:DB.me.id,houseId:hid},true).catch(()=>{});visitReward(hid);renderFoot2()}
-  if(ONLINE&&!keep){sync(true);pingWhere()}
+  if(ONLINE&&!keep){homeFetch(hid);pingWhere()}
   $('#foot').innerHTML='';   // v8.17：下面的說明文字全部拿掉（島主 12/16）
   window.scrollTo(0,0);
 }

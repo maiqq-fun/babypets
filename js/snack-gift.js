@@ -21,7 +21,7 @@ function treatPicker(r,p){
 let GCAT='all';const GIFTC=[['all','全部'],['fig','公仔'],['toy','生活百貨'],['show','展示間'],['mh','豪宅限定'],['etc','零食・其他']];
 const giftCat=id=>{const it=ITEMS[id]||{};return it.kind==='fig'?'fig':/^(cab|wsh|wfr|wcb)_/.test(id)?'show':it.mho?'mh':(it.kind==='toy'||it.kind==='care')?'toy':'etc'};
 function giftForm(){
-  if(!needMe())return;const h=house(home.id),L=bagList();let pick=null;
+  if(!needMe())return;const h=house(home.id),L=bagList().filter(([id])=>!ITEMS[id].nogift);let pick=null;
   const tabs=GIFTC.filter(([k])=>k==='all'||L.some(([id])=>giftCat(id)===k));if(!tabs.some(t=>t[0]===GCAT))GCAT='all';
   const grid=()=>{const S=L.filter(([id])=>GCAT==='all'||giftCat(id)===GCAT);return S.map(([id,n])=>`<button class="si pick${id===pick?' on':''}" data-g="${id}">${itemIcon(id,'big')}<div class="sn">${esc(ITEMS[id].name)}</div><div class="sf">× ${n}</div></button>`).join('')};
   openModal(`<h3>🎁 送禮物給「${esc(h.name)}」</h3><p class="lead">挑一樣背包裡的東西，家人拆開後會收到</p>
