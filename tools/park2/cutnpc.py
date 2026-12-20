@@ -29,3 +29,6 @@ for i,im in enumerate(canvas([v[(0,c)] for c in range(4)],330)):im.save('assets/
 s=cut(S+'staff_sheet.png',4,4);print('員工 格子',sorted(s))
 fit(s[(1,0)],340).save('assets/park2/staff_stand.webp',quality=90,method=6)
 fit(s[(2,3)],340).save('assets/park2/staff_wave.webp',quality=90,method=6)
+# v9.42：Lily 走路 4 張（第 1 排，跟菜叔一樣同大小框、腳底對齊）＋抱著失物（第 4 排第 4 張）
+for i,im in enumerate(canvas([s[(0,c)] for c in range(4)],330)):im.save('assets/park2/staff_walk%d.webp'%(i+1),quality=90,method=6)
+fit(s[(3,3)],340).save('assets/park2/staff_get.webp',quality=90,method=6)

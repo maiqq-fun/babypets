@@ -12,8 +12,9 @@ Image.open(S+'map/park-day-hd.png').convert('RGB').save(O+'map.webp',quality=86,
 one={'bench':'park/bench','lamp':'park/lamp','trash':'park/trash','recycle':'park/recycle','sign':'park/sign','stump':'park/stump','lost':'park/lost',
  'apple':'park/appleTree','orange':'park/orangeTree','tree0':'v2/parts/tree0','tree1':'v2/parts/tree1','mush':'quest/mushroom',
  'beetle':'pets/beetle','ladybug':'pets/ladybug','koi':'pets/koi','koi2':'pets/koi2','bottle':'quest/bottle','can':'quest/can','paper':'quest/paper','peel':'quest/peel',
+ 'mush2':'quest/brown','chest':'quest/chest','bush':'quest/bush','fapple':'quest/apple','forange':'quest/orange','tmap':'quest/map',
  'patch0':'v2/parts/patch0','patch1':'v2/parts/patch1','patch2':'v2/parts/patch2','three':'v2/parts/three0','four':'v2/parts/four0'}
-SMALL=('beetle','ladybug','koi','koi2','bottle','can','paper','peel','patch0','patch1','patch2','three','four')
+SMALL=('mush2','chest','bush','fapple','forange','tmap','beetle','ladybug','koi','koi2','bottle','can','paper','peel','patch0','patch1','patch2','three','four')
 for k,f in one.items():
     im=Image.open(S+f+'.png').convert('RGBA');im=im.crop(box(im));info[k]=out(im,k,420 if k in('tree0','tree1','apple','orange') else 200 if k in SMALL else 360)
 # 會飛的昆蟲：3 格排成一橫條（每格 160×167，同一個框才不會抖）
@@ -31,8 +32,8 @@ t=Image.open(S+'v3/tree.png').convert('RGBA');b=box(t);ft=Image.open(S+'v3/front
 info['tower']=out(t.crop(b),'tower',720);out(ft.crop(b),'tower_f',720)
 seats=json.load(open(S+'v3/seats.json'))['seats'];bw,bh=b[2]-b[0],b[3]-b[1]
 info['tower_seats']=[[round((x-b[0])/bw,4),round((y-b[1])/bh,4),round(w/bw,4)] for x,y,w,_ in seats]
-# 噴水池（v3 最後一版，橫排 4 格各 320）
-Image.open(S+'v3/sheet.png').convert('RGBA').save(O+'fountain.webp',quality=88,method=6)
+# 噴水池（12/20 GPT 重畫的肉球噴水池，橫排 4 格，縮成每格 400）
+Image.open(S+'fountain/fountain_sheet.png').convert('RGBA').resize((1600,400),Image.LANCZOS).save(O+'fountain.webp',quality=90,method=6)
 # 新玩具 3 個 → 商店物品圖（跟網球 z6_67 一樣 320 寬）
 for k,f in {'z6_69':'disc','z6_70':'rope','z6_71':'bone'}.items():
     im=Image.open(S+'pets/'+f+'.png').convert('RGBA');im=im.crop(box(im));im=im.resize((320,round(im.height*320/im.width)),Image.LANCZOS);im.save('assets/item/'+k+'.webp',quality=88,method=6)
