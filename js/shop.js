@@ -74,10 +74,10 @@ function plMineHTML(){const L=plPets().map(p=>[p,plPts(p.id)]).sort((a,b)=>b[1]-
   return `<div class="sec noic"><h4><img class="plti" src="assets/icon/heart.webp?v=622" alt="">我跟毛孩的感情<button class="plall" onclick="sfx&&sfx('tap');plBoard()">看毛孩感情總表 ›</button></h4>${plFold(L.map(([p,n])=>`<div class="plc${n?'':' z'}">${plImg(p)}<b>${esc(p.name)}</b>${plH(n)}<small>${PL_NM[plLvN(n)]}</small></div>`),'隻')}<div class="hint">摸摸、餵飯、給零食、洗澡都會加感情，每隻每天最多 +${PL_DAY}</div></div>${plGuestHTML()}`}
 // v9.37：超過 6 個時先顯示 6 個，第二排半透明＋「看全部」鈕
 function plFold(C,u){return `<div class="plgrid${C.length>6?' plfold':''}">${C.join('')}${C.length>6?`<button class="plmore2" onclick="sfx&&sfx('tap');this.parentNode.classList.remove('plfold');this.remove()">看全部 ${C.length} ${u} ⌄</button>`:''}</div>`}
-// v9.37：我跟遊客的感情（幫過越多次越熟，跟島民圖鑑同一套）
+// v9.37：我與旅客的感情（幫過越多次越熟，跟旅客圖鑑同一套）
 function plGuestHTML(){if(typeof RG==='undefined'||!RG.length)return '';const gf=DB.game.gf||{},L=RG.map(g=>[g,+gf[g.i]||0]).sort((a,b)=>b[1]-a[1]);
   const H=c=>{const lv=Q_LV.filter(t=>c>=t).length;return '<span class="plhs">'+[0,1,2,3,4].map(i=>`<img class="${i<lv?'on':''}" src="assets/icon/heart.webp?v=622" alt="">`).join('')+'</span>'};
-  return `<div class="sec noic"><h4><img class="plti" src="assets/icon/heart.webp?v=622" alt="">我跟遊客的感情<button class="plall" onclick="sfx&&sfx('tap');guestBook()">看島民圖鑑 ›</button></h4>${plFold(L.map(([g,c])=>`<div class="plc${c?'':' z'}"><img class="plav plgv" src="${g.img}" alt=""><b>${esc(g.n)}</b>${H(c)}<small>${c?`幫過 ${c} 次`:'還不熟'}</small></div>`),'位')}<div class="hint">幫遊客完成委託就會變熟</div></div>`}
+  return `<div class="sec noic"><h4><img class="plti" src="assets/icon/heart.webp?v=622" alt="">我與旅客的感情<button class="plall" onclick="sfx&&sfx('tap');guestBook()">看旅客圖鑑 ›</button></h4>${plFold(L.map(([g,c])=>`<div class="plc${c?'':' z'}"><img class="plav plgv" src="${g.img}" alt=""><b>${esc(g.n)}</b>${H(c)}<small>${c?`幫過 ${c} 次`:'還不熟'}</small></div>`),'位')}<div class="hint">幫旅客完成委託就會變熟</div></div>`}
 function plBoard(tab){if(!needMe())return;if(tab==='pf')return pfBoard();const P=(DB.players||[]).filter(x=>x&&x.nick),me=DB.me.id,hn=id=>{const h=house(id);return h?h.name:''};
   const ptsOf=(x,pid)=>x.id===me?plPts(pid):+((x.pl||{})[pid])||0;
   const L=plPets().map(p=>{const R=P.map(x=>[x,ptsOf(x,p.id)]).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]);return {p,R,t:R.reduce((a,r)=>a+r[1],0)}}).sort((a,b)=>b.t-a.t||String(a.p.name).localeCompare(b.p.name));
