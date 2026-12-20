@@ -129,7 +129,7 @@ function jobHints(){
   }
 }
 const SHOPS=[['sh00','島民中心',150,930,()=>openCenter()],['sh01','毛毛商店',440,900,()=>openShopScene('pet')],['sh02','毛二街',730,930,()=>openShop2()],
-  ['sh03','毛宅裝潢',190,1180,()=>decoStore()],['sh04','玩個毛',700,1180,()=>openArcade()],['gate','毛毛公園',445,1300,()=>{const pk=house(PARK_ID);pk?openHome(PARK_ID):toast('公園還在整理中')}]];
+  ['sh03','毛宅裝潢',190,1180,()=>decoStore()],['sh04','玩個毛',700,1180,()=>openArcade()],['gate','毛毛公園',445,1300,()=>parkOpen()]];
 const hh=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 let V,Z=1,ED=false,PER=null,T=[],IT=[],SV={},SEL=null,UP=false;
 const ADM=()=>{try{return !!localStorage.getItem('mhd_admin')}catch(e){return false}},srv=()=>typeof DB!=='undefined'&&DB.isle5&&DB.isle5.v?DB.isle5:null;

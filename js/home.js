@@ -122,6 +122,7 @@ let HF=0;async function homeFetch(hid){const n=++HF;let d;try{d=await api('getHo
   if(Array.isArray(d.notes))DB.notes=(DB.notes||[]).filter(x=>x.houseId!==hid).concat(d.notes);if(Array.isArray(d.drops))DB.drops=(DB.drops||[]).filter(x=>x.houseId!==hid).concat(d.drops.filter(x=>!PICKED.has(x.id)));
   DB.owned[hid]=Array.isArray(H.owned)?H.owned:[];keepPending();rerender()}
 function openHome(hid,keep){
+  if(hid===PARK_ID)return parkOpen();   // v9.64：公園換成新公園（js/park2.js），不再用家的畫面
   if(hid===SHOP_ID||FACH[hid])return home&&home.id===hid?facSync():hid===SHOP_ID?openShop2():undefined;   // v8.17：毛二街是公共區域，不是「家」的畫面
   if(home&&home.fac){facEnd();document.querySelectorAll('.centerv').forEach(x=>x.remove());cEls=[]}
   const h=house(hid);if(!h)return;hRecent(hid);
@@ -184,8 +185,7 @@ function warmUrl(u){try{return fetch(u).then(r=>r.blob()).then(()=>0,()=>0)}catc
 const isMhH=h=>!!(h&&h.mh&&typeof h.mh==='object'&&Array.isArray(h.mh.r));
 function mhWait(on){let w=document.getElementById('mhwait');if(!on){if(w)w.remove();return}if(w)return;w=document.createElement('div');w.id='mhwait';w.innerHTML='<div class="mhw1">豪宅準備中…</div><button class="mhw2">回小島</button>';w.querySelector('.mhw2').onclick=()=>{mhWait(false);$('#back').click()};document.body.appendChild(w)}
 function renderHome(){
-  const h=house(home.id);if(!isParkH(h))pkOff();$('#feed').style.display='';$('#board').style.display='';$('#addnote').style.display='';$('#notebook').style.display='';
-  if(isParkH(h)){if(window.MH)MH.close();return renderParkHome(h)}   // v8.50：從豪宅去公園，豪宅的程式要停掉（原本在背景一直跑）
+  const h=house(home.id);$('#feed').style.display='';$('#board').style.display='';$('#addnote').style.display='';$('#notebook').style.display='';
   $('#feed').textContent='🍖 餵飯';$('#feed').onclick=()=>feedNow();$('#sweep').style.display='';$('#giftbtn').style.display='';
   $('#famtools').innerHTML=isFamily(h.id)?`<button class="act" id="ft1">＋ 毛孩</button><button class="act" id="ft2">⚙️ 家</button>`:(DB.me&&!DB.me.houseId?`<button class="act" id="ft3">🔑 我是家人</button>`:'');
   if(hasF2(h)||hasFarm(h)||hasShow(h)){$('#famtools').insertAdjacentHTML('beforeend',(hasFarm(h)?'<button class="act" id="ftfarm"><img class="mic" src="assets/icon/farm.webp?v=622" alt="">農田</button>':'')+(hasF2(h)?`<button class="act ib" id="ftup"><img class="mic" src="assets/icon/inn.webp?v=622" alt="">${esc(innName(h))}</button>`:'')+(hasF2(h)&&+h.inn2?`<button class="act ib" id="ftup2"><img class="mic" src="assets/icon/inn.webp?v=622" alt="">${esc(innName(h,1))}</button>`:'')+(hasShow(h)?`<button class="act sb" id="ftshow">🗄️ ${esc(showName(h))}</button>`:'')+(hasShow(h)&&h.show.b?`<button class="act sb" id="ftshow2">🗄️ ${esc(showName(h,1))}</button>`:'')+(hasShow(h)&&h.show.c?`<button class="act sb" id="ftshow3">🗄️ ${esc(showName(h,2))}</button>`:''));
@@ -204,7 +204,7 @@ function renderHome(){
   if(window.MH){if(MH.on(houseRaw(home.id)))MH.open(home.id);else MH.close()}   // v4.00：🏰 豪宅蓋在原本的家上面
   else if(isMhH(houseRaw(home.id)))mhWait(true);
 }
-$('#back').onclick=()=>{mhWait(false);if(window.MH)MH.close();cancelAnimationFrame(raf);pkOff();xtTipOff();home?.pets?.forEach(hTpEnd);home=null;placing=null;$('#home').classList.remove('placing');if($('#gcancel'))$('#gcancel').remove();if(ONLINE){sync(true);pingWhere()}$('#home').classList.add('hidden');$('#island').classList.remove('hidden');renderIsland();renderFoot();window.scrollTo(0,0)};
+$('#back').onclick=()=>{mhWait(false);if(window.MH)MH.close();cancelAnimationFrame(raf);xtTipOff();home?.pets?.forEach(hTpEnd);home=null;placing=null;$('#home').classList.remove('placing');if($('#gcancel'))$('#gcancel').remove();if(ONLINE){sync(true);pingWhere()}$('#home').classList.add('hidden');$('#island').classList.remove('hidden');renderIsland();renderFoot();window.scrollTo(0,0)};
 // ---------- 留言板 ----------
 // v2.74：右邊那排按鈕上面加一個三角形，可以整排收起來看完整的便條（平常是開著的，換一個家就再打開）
 const FT={get fold(){try{return localStorage.getItem('mhd_ft')==='1'}catch(e){return false}},set fold(on){try{localStorage.setItem('mhd_ft',on?'1':'0')}catch(e){}},hid:null};   // v4.35：右邊選單收起來會記住（換家、豪宅都一樣）
@@ -231,7 +231,7 @@ function renderBoard(){if(home&&FT.hid!==home.id){FT.hid=home.id}famTog();
   if($('#boardadd'))$('#boardadd').onclick=noteForm;
   $('#notebook').textContent=`📒 ${all.length}`;
 }
-function noteBook(){if(isParkH(house(home.id)))return;
+function noteBook(){
   const all=DB.notes.filter(n=>n.houseId===home.id).sort((a,c)=>c.createdAt-a.createdAt);
   openModal(`<h3>📒 ${esc(house(home.id).name)} 的留言簿</h3><p class="lead">共 ${all.length} 張便利貼，軟木板上只貼最新的 6 張</p>
     ${all.length?all.map(n=>{const rc=(n.replies||[]).length;return `<button class="nb${n.hidden?' fold':''}" data-id="${n.id}" style="background:${ncShow(n.color)}"><span>${n.hidden?'🔒 秘密便條（只有這家的家人看得到）':(n.secret?'🔒 ':'')+esc(n.text)}</span><small>— ${esc(n.by)}・${ago(n.createdAt)}${rc&&!n.hidden?`・💬 ${rc} 則回覆`:''}</small></button>`}).join(''):'<div class="locked">還沒有人留言</div>'}
@@ -266,7 +266,7 @@ function needMe(){if(!DB.me){onboarding();return false}if(ONLINE&&!myHouse()){pr
 function privateNote(){openModal(`<div style="text-align:center"><div class="giftopen">🔒</div><h3>這是私人小島</h3><p class="lead">要島主邀請才能加入，加入之後就可以摸毛孩、留言、送禮囉</p></div>
   <div class="row2"><button data-close>先逛逛</button><button class="primary" id="pvj">我有邀請碼／家人密碼</button></div>`);$('#pvj').onclick=()=>{closeModal();onboarding()}}
 function noteForm(){
-  if(isParkH(house(home.id)))return;if(!needMe())return;let color=NOTE_COLORS[0];const h=house(home.id);
+  if(!needMe())return;let color=NOTE_COLORS[0];const h=house(home.id);
   openModal(`<h3>📝 在「${esc(h.name)}」貼便利貼</h3>
     ${fld('nt','想說的話（40 字以內）',`<textarea id="nt" maxlength="40" placeholder="例如：今天也好可愛！"></textarea>`)}<div class="count" id="ntc">0 / 40</div>
     <div class="flabel">便利貼顏色</div><div class="swatches" id="ncol">${NOTE_COLORS.map((c,i)=>`<button style="background:${ncShow(c)}" data-c="${c}" class="${i?'':'on'}" aria-label="顏色 ${i+1}"></button>`).join('')}</div>
@@ -320,9 +320,8 @@ function renderFloor(){if(home&&home.fac)return facMess();if(home&&isMhH(houseRa
     Object.assign(te.style,hp(sp.x-tw/2,sp.y-tw*0.98),{width:(tw/RW*100)+'%',zIndex:Math.round(sp.y)});
     te.onclick=e=>{e.stopPropagation();sleepMenu(r,p)};
     r.tentEl=te;r.tent=sp;f.appendChild(te);r.sleep=undefined;petLook(r);placePet(r)});
-  if(isParkH(h)){lastStarSig=starSig()}else{renderStar(f,h);renderXmas(f,h)}
+  renderStar(f,h);renderXmas(f,h);
   if(!isSpecialH(h))renderGuestsOnFloor(f,h);
-  if(isParkH(h))renderJobSubs(f,h);
   if(!isSpecialH(h)){camHang(f,h,1);thiefDraw(f,h,1,FLOOR);scamDraw(f,h,1,FLOOR)}
   questDraw(f,h,1,FLOOR);
   $('#home').classList.toggle('placing',!!placing);if(placing)drawGrid();else if($('#gcancel'))$('#gcancel').remove();

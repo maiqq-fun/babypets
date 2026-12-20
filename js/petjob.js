@@ -4,7 +4,7 @@
 // 毛二街「賣萌」、毛毛公園「撿垃圾」：徵才單隨機時間貼在公布欄（1～2 小時就撕掉）→ 投履歷 → 隔天早上 4 點抽籤、寄信公布
 // 臨時工讀 1 班、短期工讀 3～7 天（每天同一時段）；急徵先搶先贏。時間到毛孩自己去上班，下班回家把薪水交給家人
 const JOB_SLOTS=[[8,12],[13,17],[18,22]],JOB_SLOT_NAME=['早班','午班','晚班'],JOB_SEATS=3,JOB_PAY=180,JOB_BONUS=300,JOB_RAISE=30,JOB_LATE=30;   // v2.22：薪水 60 → 180
-const JOB_PLACE={shop:'毛二街',park:'毛毛公園',arcade:'玩個毛',center:'島民中心',pshop:'毛毛商店',deco:'毛宅裝潢'},JOB_WORK={shop:'賣萌',park:'撿垃圾',arcade:'顧遊戲機台',center:'櫃台小幫手',pshop:'理貨',deco:'試躺樣品沙發'},JOB_HID={shop:SHOP_ID,park:PARK_ID,arcade:'arcade',center:'center',pshop:'pshop',deco:'deco'};
+const JOB_PLACE={shop:'毛二街',park:'毛毛公園',arcade:'玩個毛',center:'島民中心',pshop:'毛毛商店',deco:'毛宅裝潢'},JOB_WORK={shop:'賣萌',park:'環保小尖兵（撿垃圾）',arcade:'顧遊戲機台',center:'櫃台小幫手',pshop:'理貨',deco:'試躺樣品沙發'},JOB_HID={shop:SHOP_ID,park:PARK_ID,arcade:'arcade',center:'center',pshop:'pshop',deco:'deco'};
 const JOB_TXT={shop:['徵！會賣萌的毛孩，會翻肚優先','毛二街徵店貓店狗！只要可愛就好','誠徵招財毛孩，會對客人眨眼加分','店長說最近客人變少了，徵可愛店員','徵：會坐在櫃檯上發呆的毛孩','徵賣萌專員，供餐（小魚乾）'],
   park:['垃圾多到海鷗都在抱怨，急徵撿垃圾小幫手','公園徵環保小尖兵！','徵：鼻子靈、會把瓶子叼回來的毛孩','落葉掃不完啦！徵撿垃圾毛孩','公園管理員腰痛，徵代班小幫手','旅客亂丟垃圾，徵巡邏毛孩']};
 const JOB_SAY={shop:{貪吃:['（偷看架上的零食）','這個……可以吃一口嗎？','店長沒在看吧？'],愛睡:['好睏……上班好累','（站著打瞌睡）','還有幾分鐘下班……'],活潑:['歡迎光臨～！','要不要買點什麼？','今天有特價喔！'],高冷:['……結帳嗎','（愛理不理）','要買就快點'],黏人:['你要走了嗎？再陪我一下','客人～摸摸我','不要走嘛～'],'':['歡迎光臨～','我在上班喔！','要買什麼呢？']},
@@ -90,13 +90,5 @@ function jobPayCheck(){const mine=myHouse();if(!ONLINE||!mine||!isFamily(mine.id
 function jobFine(B,k){const x=B[k];if(!x)return closeModal();const p=pet(x.petId)||{name:'毛孩'},g=DB.game,amt=Math.min(+x.brk.amt||0,Math.max(0,g.coins||0));
   openModal(`<div style="text-align:center"><div class="giftopen">💢</div><h3>糟糕！${esc(p.name)}闖禍了</h3><p class="lead">${esc(p.name)}在${JOB_PLACE[x.place]}打工的時候，<br>${qAfterWalk(x)?'昨天玩到沒睡飽，':''}不小心打翻了${esc(x.brk.what||'店裡的東西')}……<br>店長說要賠償 <b>🪙${amt}</b></p></div><div class="row2"><button class="primary" id="jfp">賠償 🪙${amt}</button></div>`,true);
   $('#jfp').onclick=()=>{g.coins=Math.max(0,(g.coins||0)-amt);save();updHud();sfx('tap');toast(`賠了 🪙${amt}，下次小心點喔`);jobFine(B,k+1)}}
-// 店、公園右上的「📋 徵才」按鈕
+// 店的「📋 徵才」按鈕（公園的在 js/park2.js 上面那排）
 function jobBtn(place){if(!ONLINE)return;const n=jobOpen(place).length;$('#famtools').insertAdjacentHTML('beforeend',`<button class="act" id="fjob">📇 徵才${n?`<i class="jdot">${n}</i>`:''}</button>`);$('#fjob').onclick=()=>jobBoard(place)}
-// 沒人上班的位子由旅客代班（在店裡、公園走來走去）
-function renderJobSubs(f,h){const pl=jobPlaceOf(h.id),now=Date.now(),d=todayTW();if(!pl||!ONLINE)return;const sl=JOB_SLOTS.findIndex((x,i)=>now>=shiftAt(d,i)&&now<shiftAt(d,i,true));if(sl<0)return;
-  const n=Math.max(0,JOB_SEATS-workersAt(h.id,now).length);if(!n)return;
-  const pool=RG.slice().sort((a,b)=>hash01(d+pl+sl+'s'+a.i)-hash01(d+pl+sl+'s'+b.i)).slice(0,n);
-  pool.forEach((g,k)=>{const x=FLOOR.x0+80+hash01(d+pl+k+'x')*(FLOOR.x1-FLOOR.x0-160),y=FLOOR.y0+40+hash01(d+pl+k+'y')*(FLOOR.y1-FLOOR.y0-80);
-    const el=walker(f,g.img,x,y,(pl==='park'?180:200)*(g.sc||1),'代班',e=>{sayOn(e,['我是來代班的～','今天人手不夠，我來幫忙！','正職的毛孩呢？','代班也要認真！'][Math.floor(Math.random()*4)]);sfx('tap')});
-    el.classList.add('gnpc');el._key='sub:'+h.id+':'+k;el._rest=Date.now()+500+Math.random()*2500})}
-

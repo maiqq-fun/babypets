@@ -220,14 +220,14 @@ GUESTS.forEach(g=>{const it=ITEMS['qcert_'+g.i],src=it.img;let cur=src,go=0;Obje
 const TRO_N=13,TRO_BASE='2026-11-23';
 for(let w=-2;w<156;w++){const d=new Date(Date.parse(TRO_BASE+'T00:00:00Z')+w*7*86400e3),ymd=d.toISOString().slice(2,10).replace(/-/g,''),k=String(((w%TRO_N)+TRO_N)%TRO_N).padStart(2,'0');
   ['g','s','b'].forEach((c,i)=>{ITEMS['tw'+ymd+c]={name:`熱心好厝邊${['金','銀','銅'][i]}獎盃（${d.getUTCMonth()+1}/${d.getUTCDate()} 那週）`,emo:'',kind:'toy',price:0,limited:1,img:`assets/tro/tro_t${k}${c}.webp`,cat:'deco',honor:1,sz:1}})}
-// 在房間地板上放旅客（公園：好幾隻；一般家：來晃的那 1 隻）
-function renderGuestsOnFloor(f,h){const P=guestPlan(),L=(isParkH(h)?questParkExtra().concat(qGiverFirst(P.park)):P.visit[h.id]?[P.visit[h.id]]:[]).filter(g=>!scamHide(g)&&!qHideT(g)),where=isParkH(h)?'park':'visit';
+// 在房間地板上放旅客（一般家：來晃的那 1 隻；公園的旅客在 js/park2.js）
+function renderGuestsOnFloor(f,h){const P=guestPlan(),L=(P.visit[h.id]?[P.visit[h.id]]:[]).filter(g=>!scamHide(g)&&!qHideT(g)),where='visit';
   // 位置：隨機挑點，但離其他旅客越遠越好（不會排成一排或擠在一起）
   const taken=L.slice(0,6).map(g=>GPOS[h.id+':'+g.i]).filter(Boolean);
   L.slice(0,6).forEach((g,i)=>{const key=h.id+':'+g.i;let P0=GPOS[key];
     if(!P0){let best=null,bd=-1;for(let t=0;t<24;t++){const q={x:FLOOR.x0+50+hash01(key+'x'+t)*(FLOOR.x1-FLOOR.x0-100),y:FLOOR.y0+50+hash01(key+'y'+t)*(FLOOR.y1-FLOOR.y0-80)};
         const d=taken.length?Math.min(...taken.map(o=>Math.hypot((o.x-q.x)*.8,o.y-q.y))):1;if(d>bd){bd=d;best=q}}P0=GPOS[key]=best;taken.push(best)}
-    const el=walker(f,g.img,P0.x,P0.y,(isParkH(h)?190:220)*(g.sc||1),'',e=>guestTalk(g,where,e));qMark(el,g.i);el.classList.add('gnpc');el._key=key;el._rest=Date.now()+300+Math.random()*2500;if(where==='visit')qCryOn(el,g)})}
+    const el=walker(f,g.img,P0.x,P0.y,220*(g.sc||1),'',e=>guestTalk(g,where,e));qMark(el,g.i);el.classList.add('gnpc');el._key=key;el._rest=Date.now()+300+Math.random()*2500;qCryOn(el,g)})}
 const GPOS={};
 // v7.76：新島民偶爾走去摸醒著的毛孩（毛孩停下來咪咪眼，島民蹲下 rNN_pet2 左右摸）
 function gPetH(el){const g=el._gi!=null?GUESTS[el._gi]:null,n=Date.now();if(!g||!g.r||!home||placing||n-(el._gp||0)<40000||Math.random()>.3)return false;
@@ -246,9 +246,10 @@ function guestWander(f){f.querySelectorAll('.gnpc').forEach(el=>{if(el._cry||el.
   el.style.transition=`left ${dur}s linear,top ${dur}s linear`;Object.assign(el.style,hp(tx,ty));el._x=tx;el._y=ty;if(el._key)GPOS[el._key]={x:tx,y:ty};
   setTimeout(()=>{el._busy=0;el._rest=Date.now()+2000+Math.random()*4000;el.classList.remove('walking');el.style.zIndex=Math.round(ty)},dur*1000)})}
 setInterval(()=>{const f=$('#floor');if(!f||!home||$('#home').classList.contains('hidden')||document.hidden)return;if(f.querySelector('.gnpc'))guestWander(f)},900);
-// ---------- 公園的畫面（用家的畫面，按鈕不一樣） ----------
-function renderParkHome(h){const ad=!!adminPw();
-  $('#famtools').innerHTML=ad?'<button class="act" id="fp1"><span class="ii ic"><img src="assets/item/z4_01.webp" alt=""></span>佈置</button>':'';if($('#fp1'))$('#fp1').onclick=toyPlacer;jobBtn('park');$('#famtools').insertAdjacentHTML('beforeend','<button class="act" id="fpwalk">🦮 遛遛</button>');$('#fpwalk').onclick=walkForm;
-  $('#feed').style.display='none';$('#sweep').style.display='none';$('#giftbtn').style.display='none';
-  $('#walkbtn').style.display='';$('#walkbtn').onclick=walkForm;$('#board').style.display='none';$('#addnote').style.display='none';$('#notebook').style.display='none';
-  $('#emptyhome').innerHTML='';renderFloor();renderFoot2();pkOn(h)}
+// v4.96：新島民走路時換 4 張走路圖（每秒 6 張；一樓、民宿都一樣），停下來換回站姿
+const RWPRE=new Set();
+function resWalkTick(){document.querySelectorAll('.walker').forEach(el=>{const g=el._gi!=null?GUESTS[el._gi]:null;if(!g||!g.r)return;const im=el.querySelector(':scope>img');if(!im)return;
+  if(!RWPRE.has(g.r)){RWPRE.add(g.r);for(let i=1;i<5;i++)new Image().src=npcSrc(g.r,'walk'+i)}
+  if(el.classList.contains('walking')){if(el._h0==null){el._h0=el.style.height;el.style.height=`calc(${el._h0} * ${g.hw||1})`;el.classList.add('rwk')}el._wf=((el._wf||0)%4)+1;const u=npcSrc(g.r,'walk'+el._wf);if(im.getAttribute('src')!==u)im.src=u}
+  else if(el._h0!=null){el.style.height=el._h0;el._h0=null;el.classList.remove('rwk');im.src=g.img}})}
+setInterval(()=>{if(!document.hidden&&performance.now()-(FGT.h||0)>400)resWalkTick()},150);   // 家裡由 tick 一起換（對齊節拍），其他地方才用這個

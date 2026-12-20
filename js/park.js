@@ -1,8 +1,10 @@
 // 毛很多｜毛毛公園＋旅客
 // 從 index.html 拆出來（大掃除第 5 段）；跟其他 js/ 檔共用全域變數，載入順序看 index.html
 // ================= 🌳 毛毛公園＋旅客（v1.70） =================
-// 公園是特別的「家」（id park）：毛孩可以遛去、島主免費佈置；沒住民宿的旅客在公園散步、去島民家晃、或出去旅行
-const GIFT_DAY=10,GIFT_P=1,PARK_ID='park',PARK_POS={x:440,y:1262},PARK_SC=1.45,PARK_GUESTS=8;
+// 公園在後端是特別的「家」（id park，記遛去的毛孩）；畫面是新公園 js/park2.js（v9.64 起舊公園拔掉，用到才載入）。沒住民宿的旅客在公園散步、去島民家晃、或出去旅行
+const GIFT_DAY=10,GIFT_P=1,PARK_ID='park',PARK_GUESTS=8;
+let pk2Ld=0;function parkOpen(){if(window.PK2)return PK2.open();if(pk2Ld)return;pk2Ld=1;const sc=document.createElement('script');sc.src='js/park2.js?v=964';sc.onload=()=>PK2.open();sc.onerror=()=>{pk2Ld=0;sc.remove();toast('公園載不出來，再試一次')};document.body.appendChild(sc)}
+const parkRefresh=()=>{if(window.PK2&&PK2.on())PK2.pets()};   // 遛遛、帶回家之後重畫公園的毛孩
 const isParkH=h=>!!(h&&(h.kind==='park'||h.id===PARK_ID)),isSpecialH=h=>isShopH(h)||isParkH(h);
 GUESTS.push(...[['alpaca','外星人 Bobo'],['otter','河豚師傅'],['fox','燈泡哥'],['sloth','名媛 Vivian'],['dog','貝斯手阿翔'],['penguin','女僕咪咪'],['horse','MC 阿傑'],['sheep','太空人陳大明'],['monkey','打工仔小胖'],['cow','刺青雄哥'],['lion','郵差伯伯'],['zebra','王課長']].map(([k,n])=>({img:`assets/guest/guest_${k}.webp`,n})));
 // v1.89 新島民 9 位（黏土魚人）
@@ -88,7 +90,8 @@ function guestPlan(){const k=Math.floor(Date.now()/HOUR),inns=DB.houses.filter(h
   plan.park=pool;GPLAN=plan;return plan}   // 公園：沒排到民宿的新居民
 const GUEST_LINES={park:['公園的空氣好好～','今天天氣真好','我在找好住的民宿','這裡的噴水池好漂亮','要不要一起散步？'],visit:['你家好可愛！','借我坐一下下～','這裡的毛孩好有禮貌','我只是路過看看','你家玩具好多喔'],inn:GUEST_SAY};
 // 跟旅客說話：每隻每天第一次會送小禮物（每天最多 10 份，v1.75）
-function guestTalk(g,where,el){if(!needMe())return;if(questTalk(g,where,el))return;if(scamTry(g,where,el))return;earn('npc');const P=guestPlan(),L=GUEST_LINES[where]||GUEST_SAY;let t=L[Math.floor(Math.random()*L.length)];
+function guestTalk(g,where,el){if(!needMe())return;if(questTalk(g,where,el))return;if(where!=='park'&&scamTry(g,where,el))return;   // v9.64 島主：公園不要有詐騙
+  earn('npc');const P=guestPlan(),L=GUEST_LINES[where]||GUEST_SAY;let t=L[Math.floor(Math.random()*L.length)];
   if(where!=='inn'&&P.top&&Math.random()<.4)t=`聽說「${P.top.name}」的民宿很舒服！`;sayOn(el,t);sfx('tap');
   const gm=DB.game,d=todayTW();if(!gm.gt||gm.gt.d!==d)gm.gt={d,ids:[]};if(!gm.gt.n)gm.gt.n=0;if(gm.gt.ids.includes(g.i)||gm.gt.n>=GIFT_DAY)return;gm.gt.ids.push(g.i);save();if(Math.random()>GIFT_P)return;gm.gt.n++;
   const r=Math.random(),T=Object.entries(ITEMS).filter(([k,x])=>x.kind==='treat'&&!x.bday&&!x.limited&&!x.off&&x.price>0),Y=Object.entries(ITEMS).filter(([k,x])=>x.kind==='toy'&&!x.limited&&!x.off&&x.price>0&&x.price<=250);

@@ -248,14 +248,14 @@ function walkForm(hid){if(typeof hid!=='string')hid=null;   // v8.17：onclick=w
     <div class="shopgrid">${ps.map(p=>{const o=outAt(p.id);return `<button class="si pick" data-w="${p.id}" ${o&&o.id!==h.id?'':''}><span class="ii big"><img src="${petHead(p)}" alt="" style="border-radius:50%"></span><div class="sn">${esc(p.name)}</div><div class="sf">${jobNow(p.id)?'打工中 💼':o?(o.id===h.id?'正在這裡玩':'在 '+esc(o.name)+' 玩'):sleepState(p)?'在睡覺（會叫醒）':'在家'}</div></button>`}).join('')}</div>
     ${here.length?`<div class="row2"><button id="wback">🏠 把 ${here.map(g=>esc(pet(g.petId).name)).join('、')} 帶回家</button></div>`:''}
     <div class="row2" style="margin-top:10px"><button data-close>取消</button></div>`);
-  if($('#wback'))$('#wback').onclick=()=>{for(const g of here){PEND.home[g.petId]={t:Date.now()};delete PEND.walk[g.petId];call('walkHome',{playerId:DB.me.id,petId:g.petId},true).catch(()=>{})}h.guests=(h.guests||[]).filter(g=>!here.includes(g));closeModal();if(isFacH(h))facPetsNow();else openHome(h.id,true);toast('帶回家了 🏠')};
+  if($('#wback'))$('#wback').onclick=()=>{for(const g of here){PEND.home[g.petId]={t:Date.now()};delete PEND.walk[g.petId];call('walkHome',{playerId:DB.me.id,petId:g.petId},true).catch(()=>{})}h.guests=(h.guests||[]).filter(g=>!here.includes(g));closeModal();if(isParkH(h))parkRefresh();else if(isFacH(h))facPetsNow();else openHome(h.id,true);toast('帶回家了 🏠')};
   $('#sheet').querySelectorAll('[data-w]').forEach(b=>b.onclick=async()=>{const p=pet(b.dataset.w);if(jobNow(p.id))return toast(`${p.name} 正在打工，下班才能帶出門喔 💼`);
     let g;if(ONLINE){g={petId:p.id,ownerId:DB.me.id,ownerNick:DB.me.nick,until:Date.now()+WALK_MIN*60000};const gg=g;
-      call('walkPet',{playerId:DB.me.id,houseId:h.id,petId:p.id},true).then(r=>{if(r)Object.assign(gg,r)}).then(qAction('walk',h.id,p.id),e=>{h.guests=(h.guests||[]).filter(x=>x!==gg);delete PEND.walk[p.id];if(isFacH(h))facPetsNow();else if(home&&home.id===h.id)openHome(h.id,true);toast('遛遛沒成功：'+e.message)})}
+      call('walkPet',{playerId:DB.me.id,houseId:h.id,petId:p.id},true).then(r=>{if(r)Object.assign(gg,r)}).then(qAction('walk',h.id,p.id),e=>{h.guests=(h.guests||[]).filter(x=>x!==gg);delete PEND.walk[p.id];if(isParkH(h))parkRefresh();else if(isFacH(h))facPetsNow();else if(home&&home.id===h.id)openHome(h.id,true);toast('遛遛沒成功：'+e.message)})}
     else{try{g=await call('walkPet',{playerId:DB.me.id,houseId:h.id,petId:p.id})}catch(e){toast(e.message);return}}
     allWH().forEach(x=>x.guests=(x.guests||[]).filter(y=>y.petId!==p.id));(h.guests=h.guests||[]).push(g);p.wakeUntil=g.until;PEND.walk[p.id]={hid:h.id,g,t:Date.now()};delete PEND.home[p.id];PEND.wake[p.id]={v:+g.until,t:Date.now()};
     petsOf(h.id).forEach(q=>{p.friends=[...new Set((p.friends||[]).concat(q.id))];q.friends=[...new Set((q.friends||[]).concat(p.id))]});
-    closeModal();if(isFacH(h))facPetsNow();else{openHome(h.id,true);try{if(window.MH&&MH.cur&&MH.cur.hid===h.id)MH.walkIn(p.id)}catch(e){}const r=home.pets.find(x=>x.id===p.id);if(r){r.x=430;r.y=1170;startAnim(r,'pop');setTimeout(()=>hWelcome(r),1600)}}
+    closeModal();if(isParkH(h))parkRefresh();else if(isFacH(h))facPetsNow();else{openHome(h.id,true);try{if(window.MH&&MH.cur&&MH.cur.hid===h.id)MH.walkIn(p.id)}catch(e){}const r=home.pets.find(x=>x.id===p.id);if(r){r.x=430;r.y=1170;startAnim(r,'pop');setTimeout(()=>hWelcome(r),1600)}}
     if(!ONLINE)qAction('walk',h.id,p.id)();reward('walk');toast(`${p.name} 來 ${h.name} 玩了 🐾`);if(ONLINE)feedPush(`${DB.me.nick} 帶 ${p.name} 去 ${h.name} 玩 🐾`)});
 }
 

@@ -1,7 +1,7 @@
 // 毛很多｜可佈置的大聖誕樹
 // 從 index.html 拆出來（大掃除第 5 段）；跟其他 js/ 檔共用全域變數，載入順序看 index.html
 // ================= v3.81：🎄 可佈置的大聖誕樹（公園解鎖送） =================
-// 解鎖公園第 1 區＝空的樹、第 2 區＝可以掛掛飾（商店多「聖誕樹」分頁）、第 3 區＝可以掛公仔。資料在 house.xt（後端 xtree）。
+// 原本靠舊公園尋寶解鎖：第 1 區＝空的樹、第 2 區＝可以掛掛飾（商店多「聖誕樹」分頁）、第 3 區＝可以掛公仔。v9.64 舊公園拔掉，島主定：停在現在的等級（DB.game.pk.u 不會再變）。資料在 house.xt（後端 xtree）。
 // 12/26～12/31 自己拍最後一張全家福收樹 → 紀念照擺飾 xtm26_<家>；12/31 過完還沒收的後端自動收。
 const XT_YR=2026,XT_FIN=Date.UTC(2026,11,25,16),XT_END=Date.UTC(2026,11,31,16),XT_MAX=30,XT_AR=1116/700;
 const xtNow=()=>window.XT_NOW||Date.now();
@@ -34,12 +34,12 @@ function xtOccAdd(h,o,fl){if(xtHere(h,fl))xtCells(h).forEach(([r,c])=>o.add(r+',
 // 一樓毛孩走路的目的地不要落在樹裡
 function xtPt(r){const h=home&&house(home.id);for(let i=0;i<15;i++){const x=FLOOR.x0+Math.random()*(FLOOR.x1-FLOOR.x0),y=FLOOR.y0+Math.random()*(FLOOR.y1-FLOOR.y0);r.tx=x;r.ty=y;
   if(!h||!xtHere(h,1))return;const a=gCell(x,y);if(!xtCells(h).some(([rr,cc])=>rr===a.r&&cc===a.c))return}}
-// ---------- 解鎖：公園解鎖次數 → 樹的等級 ----------
+// ---------- 等級：舊公園解鎖次數（v9.64 起不會再增加）→ 樹的等級 ----------
 const xtLvMine=()=>{const s=DB.game&&DB.game.pk;return Math.max(0,Math.min(3,((s&&+s.u)||1)-1))};
 const XTP={};let XTSY=0;
 function keepXt(){const nw=Date.now();for(const hid in XTP){const p=XTP[hid];if(nw-p.t>45e3){delete XTP[hid];continue}const h=house(hid);if(h)h.xt=JSON.parse(JSON.stringify(p.xt))}}
 function xtSet(h,xt){h.xt=xt;XTP[h.id]={xt:JSON.parse(JSON.stringify(xt)),t:Date.now()}}
-const XT_LVMSG=['','公園解鎖獎勵：你家多了一棵大聖誕樹！到一樓看看吧','可以佈置聖誕樹了！商店多了「聖誕樹」分頁可以買掛飾','可以把公仔掛上聖誕樹了！'];
+const XT_LVMSG=['','你家多了一棵大聖誕樹！到一樓看看吧','可以佈置聖誕樹了！商店多了「聖誕樹」分頁可以買掛飾','可以把公仔掛上聖誕樹了！'];
 async function xtSync(){if(!DB.me||!myHouse()||xtNow()>=XT_END||Date.now()-XTSY<8000)return;const h=myHouse();if(h.xt&&h.xt.done)return;const want=xtLvMine(),cur=+(h.xt&&h.xt.lv)||0;if(want<=cur)return;XTSY=Date.now();
   try{const r=await call('xtree',Object.assign(cred(),{op:'lv',lv:want}),true);if(!r||!r.xt)return;xtSet(h,r.xt);for(let i=cur+1;i<=want;i++)setTimeout(()=>toast(XT_LVMSG[i]),(i-cur-1)*2600);
     if(!cur)await xtFixSpot(h);xtRerender()}catch(e){}}

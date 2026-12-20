@@ -7,8 +7,6 @@ const H=36e5,DAY=864e5,rnd=n=>Math.floor(Math.random()*n);
 const srng=s=>{let h=1779033703;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 const twDay=()=>new Date(Date.now()+8*H).toISOString().slice(0,10);
 const dayIdx=d=>Math.floor(Date.parse(d)/DAY),dow=d=>(new Date(Date.parse(d)).getUTCDay()+6)%7,weekOf=d=>dayIdx(d)-dow(d);
-// 誰有新公園：現在只有島主（舊公園的「新公園（島主）」鈕）；正式開放時改這裡
-const on=()=>!!(typeof adminPw==='function'&&adminPw());
 // ---------- 公園狀態（後端）：今天還剩幾片四葉草、寶箱、找幸運草旅客、失物招領處 ----------
 let ST=null,STAT=0,TEST=null;
 async function state(force){if(!force&&ST&&Date.now()-STAT<60e3)return view();if(ONLINE)try{ST=await api('pkState',cred());STAT=Date.now()}catch(e){}return view()}
@@ -35,7 +33,7 @@ function bTake(c,n){const b=basket();b.m[c]=(+b.m[c]||0)-n;if(b.m[c]<=0)delete b
 function bDump(){const b=basket();b.m={};b.at=0;save()}
 // ---------- 菜叔麻煩任務：一週 2～3 天（全島同一天），當天有效；從 0 開始一天做得完，但要來好幾趟 ----------
 function hardDay(d){const w=weekOf(d),r=srng('vq2|'+w),n=2+Math.floor(r()*2);return [0,1,2,3,4,5,6].sort(()=>r()-.5).slice(0,n).includes(dow(d))}
-function hard(){const d=twDay();if(!on()||!hardDay(d))return null;const g=DB.game;if(g.vq2&&g.vq2.d===d)return g.vq2;
+function hard(){const d=twDay();if(!hardDay(d))return null;const g=DB.game;if(g.vq2&&g.vq2.d===d)return g.vq2;
   const r=srng(d+'|'+((DB.me&&DB.me.id)||'')),com=MC.map(c=>c[0]).filter(c=>!RARE.includes(c)).sort(()=>r()-.5).slice(0,3+Math.floor(r()*3)),rare=r()<.7?[RARE[Math.floor(r()*3)]]:[];
   const cols=com.concat(rare),cap=c=>RARE.includes(c)?3:6;let tot=Math.min(18+Math.floor(r()*5),cols.reduce((a,c)=>a+cap(c),0));const m={};cols.forEach(c=>{m[c]=1;tot--});
   while(tot>0){const c=cols[Math.floor(r()*cols.length)];if(m[c]<cap(c)){m[c]++;tot--}}
@@ -53,7 +51,7 @@ function hardDo(){const q=hard();if(!q||q.done)return;const b=basket(),c=CROP[q.
   const pool=q.rw==='seed'?vqSeeds():q.rw==='snack'?Object.keys(ITEMS).filter(id=>{const it=ITEMS[id];return it.kind==='treat'&&!it.off&&!it.limited&&!it.bday&&it.price>0}):['drysp'],it=pool[rnd(pool.length)];
   bagAdd(it,1);q.done=1;grant(20,2000);toast(`菜叔：太感謝了！給你 🪙2000 和 ${ITEMS[it].name}`);vegSheet('quest')}
 // 平常的小任務偶爾也要一兩朵常見的菇（有新公園的人才會）
-function vqMush(seed){if(!on())return null;const r=srng(seed);if(r()>.35)return null;const c=['red','white','brown','green'][Math.floor(r()*4)];return {c,n:1+Math.floor(r()*2)}}
+function vqMush(seed){const r=srng(seed);if(r()>.35)return null;const c=['red','white','brown','green'][Math.floor(r()*4)];return {c,n:1+Math.floor(r()*2)}}
 // ---------- 撿垃圾：丟對桶子 +2 經驗、🪙5，一天最多算 20 個 ----------
 function trashPay(){const g=DB.game,d=twDay();if(!g.pktr||g.pktr.d!==d)g.pktr={d,n:0};if(g.pktr.n>=20){save();return false}g.pktr.n++;grant(2,5);return true}
 // ---------- Lily 收失物 ----------
@@ -94,4 +92,4 @@ async function chestOpen(c){if(!c)return {no:'寶箱不見了'};if(c.open)return
   bagAdd('pk_key',-1);grant(30,r.amt);if(ST&&ST.chest)ST.chest.open=DB.me.nick;return {amt:r.amt}}
 // 四葉草：全島一天 8 片（後端搶）
 async function four(){if(TEST||!ONLINE){bagAdd('pk_four',1);return {ok:1}}try{const r=await api('pkFour',cred());if(ST)ST.four=r.left;bagAdd('pk_four',1);return {ok:1}}catch(e){if(ST)ST.four=0;return {no:e.message}}}
-return {on,state,view,test,srng,twDay,hardDay,MC,muImg,muName,field,nextGrow,pick,basket,bTotal,rotten,bLeft,bTake,bDump,hard,hardHTML,hardDo,vqMush,trashPay,LOST,lostImg,lostName,lilyTake,lostView,cgGuest,cgTalk,chestOpen,four}})();
+return {state,view,test,srng,twDay,hardDay,MC,muImg,muName,field,nextGrow,pick,basket,bTotal,rotten,bLeft,bTake,bDump,hard,hardHTML,hardDo,vqMush,trashPay,LOST,lostImg,lostName,lilyTake,lostView,cgGuest,cgTalk,chestOpen,four}})();

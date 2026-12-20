@@ -814,10 +814,7 @@ img{-webkit-user-drag:none}
 #catorg .cenew{width:100%;margin-top:4px;padding:7px;border-radius:12px}#catorg .cefoot{grid-column:1/-1;position:sticky;bottom:0;background:#fff8ee;padding:6px 0;z-index:3}
 #catorg .cepick{display:none;grid-column:1/-1;position:fixed;left:10px;right:10px;bottom:80px;background:#fff;border:2px solid #e0a860;border-radius:16px;padding:10px;z-index:2;box-shadow:0 6px 20px rgba(0,0,0,.2)}#catorg .cepick.on{display:block}#catorg .cepick p{margin:0 0 6px;font-size:13px;color:#6b4a2e}#catorg .cepick div{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}#catorg .cepick button{padding:4px;border-radius:8px;font-size:20px}#catorg .cepick button img{width:26px;height:26px}
 #dancev{position:fixed;inset:0;z-index:99990;background:#140a24}body.dcon #island,body.dcon #arcv{display:none!important}#dancev iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
-.pkl .xtree{pointer-events:auto;border:0;background:none;padding:0;cursor:pointer}.pkl .xdeco>img{width:100%;height:auto}.xtree.lit img{animation:xtglow 2s steps(8) infinite}@keyframes xtglow{50%{filter:brightness(1.15) drop-shadow(0 0 10px rgba(255,220,120,.8))}}
 /* v1.56 🛍️ 毛二街 */
-/* 公園聖誕裝飾、雪花（不擋手指） */
-.xdeco{position:absolute;transform:translate(-50%,-100%);pointer-events:none}.xdeco img{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 2px rgba(60,40,30,.25))}.pkl .xdeco{pointer-events:none}#pksnow{position:absolute;inset:0;pointer-events:none;z-index:6;overflow:hidden}#pksnow i{position:absolute;top:-3%;border-radius:50%;background:#fff;box-shadow:0 0 3px rgba(255,255,255,.9);animation:pksn linear infinite}@keyframes pksn{to{transform:translate(-38vh,105vh)}}
 .label.shop2{background:#efe2ff;border-color:#8a62c9;color:#5a3a8a}
 .staff{position:absolute;transform:translate(-50%,-100%);border:0;background:none;padding:0;cursor:pointer;display:block}
 .si.clrsold{opacity:.45}
@@ -1337,48 +1334,6 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
 .consg .cpk{position:relative;border:2px solid transparent}.consg .cpk.on{border-color:#f0a54a;background:#fff1d6}.consg .cpn{position:absolute;top:4px;right:6px;color:#c2620e;font-size:15px}.cpall{display:flex;align-items:center;gap:6px;margin:8px 0;padding:8px 10px;background:#fff3dd;border-radius:12px}.cpall span{font-weight:700;color:#8a5a20;white-space:nowrap}.cpall input,.cpin{width:100%;min-width:0;font-size:17px;padding:7px 10px;border-radius:10px;border:1.5px solid #e6d3b3;background:#fff;color:#5a4030}.cpall input{flex:1}.cpall button{white-space:nowrap;padding:7px 10px}.cplist{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto}.cprow{display:flex;align-items:center;gap:8px;padding:4px 8px;background:#fffaf2;border-radius:12px;border:1px solid #f0e2c8}.cprow .ii{width:44px;height:44px;flex:none}.cprow .cpnm{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cprow .cpc{flex:none;display:flex;align-items:center}.cprow .cpc img,.cprow .cpc .ic{width:22px!important;height:22px!important}.cpall button{border-radius:10px;border:1.5px solid #f0a54a;background:#ffe7b8;color:#8a4a10;font-weight:700}.cprow .cpin{width:96px;flex:none}.cpin.bad{border-color:#e05a4a;background:#fff0ee}
 .si .swh{font-size:10.5px;line-height:1.25;color:#b0772f;background:#fff3dd;border-radius:6px;padding:1px 4px;margin-top:2px}
 .qnext{text-align:center;font-size:12px;opacity:.65;margin:6px 0 0}
-.pkmode #roombg{display:none}
-#homewrap .home.pkmode{aspect-ratio:auto!important;width:100%;max-width:520px!important;flex:1 1 0!important;min-height:0;margin:0 auto}
-#homewrap:has(#home.pkmode) .actions.hbar,#homewrap:has(#home.pkmode) #foot{display:none!important}
-#homewrap:has(#home.pkmode) .hrow{margin-bottom:max(26px,calc(env(safe-area-inset-bottom) + 14px))}
-.pkv{position:absolute;inset:0;overflow:auto;overscroll-behavior:none;scrollbar-width:none;z-index:0;background:#f3dcc0}
-.pkv::-webkit-scrollbar{display:none}
-.pkw{position:relative;overflow:hidden}
-.pki{position:absolute;left:0;top:0}
-.pki>.pkmap{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
-.pkl{position:absolute;inset:0;pointer-events:none}
-.pkl>*{pointer-events:auto}
-.pkmode #floor{position:absolute;pointer-events:none}
-.pkmode #floor>*{pointer-events:auto}
-.pkl .walker>img{filter:none}
-.pkl .pkan>img{animation:none}
-.pkl .pkan.walking>img{animation:anhop .35s ease-in-out infinite}
-.pkl .pkan.hop>img{animation:anhop .25s ease-in-out 2}
-@keyframes anhop{0%,100%{transform:scaleX(var(--fx,1)) translateY(0)}50%{transform:scaleX(var(--fx,1)) translateY(-8%)}}
-.pkit{position:absolute;transform:translate(-50%,-100%);border:0;background:none;padding:0;display:block;cursor:pointer}
-.pkit>img{display:block;height:100%;width:auto;pointer-events:none}
-.pkit.pkdec{pointer-events:none!important}
-.pkit::before{content:'';position:absolute;inset:-12px}
-.pkit.got{transition:transform .6s ease,opacity .6s ease;transform:translate(-50%,-160%) scale(1.5);opacity:0}
-.pkplus{position:absolute;transform:translate(-50%,-100%);font:900 clamp(16px,4.6cqw,24px)/1 sans-serif;color:#fff;text-shadow:0 0 3px #e08a2c,0 0 6px #e08a2c;animation:pkup .9s ease-out forwards;pointer-events:none}
-@keyframes pkup{to{transform:translate(-50%,-260%);opacity:0}}
-.pkmist{position:absolute;background:rgba(248,250,240,.9);pointer-events:auto;transition:opacity 1.2s ease;
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent),linear-gradient(180deg,transparent,#000 40px,#000 calc(100% - 40px),transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent),linear-gradient(180deg,transparent,#000 40px,#000 calc(100% - 40px),transparent);mask-composite:intersect;z-index:4000}
-.pkmist.off{opacity:0}
-.pkspark{position:absolute;width:30%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,250,200,.95),rgba(255,230,140,.5) 40%,transparent 70%);animation:pksp 2.2s ease-out forwards;pointer-events:none}
-@keyframes pksp{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}}
-.pkui{position:absolute;right:8px;bottom:8px;z-index:30;display:flex;flex-direction:column;align-items:flex-end;gap:4px;max-width:62%}
-.pkui .pkh{display:flex;align-items:center;gap:4px;border:0;border-radius:999px;background:rgba(255,252,240,.72);color:#6b4a2a;padding:3px 9px 3px 4px;font:700 clamp(11px,3cqw,13px)/1.2 sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.12);white-space:nowrap}
-.pkui .pkh>span{padding:1px 4px}
-.pkui img{width:22px;height:22px;object-fit:contain}
-.pkui .pkh b{color:#b0772f}.pkui .pkh i{font-style:normal;opacity:.6;font-size:.9em}
-.pkui .pkp{order:-1;background:rgba(255,252,240,.62);border-radius:10px;padding:3px 6px;box-shadow:0 1px 3px rgba(0,0,0,.1);font:600 clamp(10px,2.7cqw,12px)/1.2 sans-serif;color:#5e4024;min-width:118px}
-.pkui .pkr{display:flex;align-items:center;gap:4px;padding:1px 0}.pkui .pkr span{flex:1}.pkui .pkr b{color:#b0772f}.pkui .pkr.ok{opacity:.45}
-.pkui .pkr img{width:20px;height:20px;object-fit:contain}
-.pkui .pkn{margin-top:2px;font-size:.9em;opacity:.7;text-align:center}
-.pkzm{position:absolute;left:8px;bottom:8px;z-index:30;display:flex;gap:4px}
-.pk2b{position:absolute;left:8px;bottom:56px;z-index:30;border:0;border-radius:14px;background:#ff8fab;color:#fff;font-weight:700;font-size:13px;padding:7px 12px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
-.pkzm button{width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,252,240,.72);color:#6b4a2a;font:900 17px/1 sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 /* v4.28 🛁 髒髒・洗澡 */
 .dty,.cln{position:absolute;inset:0;pointer-events:none;z-index:4}
 .dty img,.cln img{position:absolute;display:block;height:auto;pointer-events:none}
@@ -1996,8 +1951,6 @@ body:has(#admv.on) .modal{z-index:100000}body:has(#admv.on) .cfm{z-index:100001}
 #mhv .rmenu{align-items:stretch!important}#mhv .rmenu>:not(.act),#mhv .rmenu>.ftog{align-self:flex-end}
 .centerv.fac .cstage{isolation:isolate}
 #sheet .shtop{position:sticky;top:-20px;z-index:6;background:var(--sheetbg,var(--c-bg));margin:0 -18px;padding:6px 18px 4px}#sheet .shtop .tcats{margin-bottom:0}
-.pkl .pkveg{position:absolute}.pkcart{position:absolute;transform:translate(-50%,-100%);border:0;background:none;padding:0;display:block}.pkcart>img{width:100%;display:block}.pkl .pkveg .pkvn{position:absolute;left:50%;bottom:100%;transform:translate(-50%,-2px);background:#fff8ec;border:2px solid #b98fd0;border-radius:10px;padding:0 7px;font-size:12px;line-height:18px;color:#6b4a35;white-space:nowrap;pointer-events:none}
-.pkvm{position:absolute;z-index:9000;transform:translate(-50%,calc(-100% - 26px));display:flex;gap:6px;animation:pop .18s ease-out}.pkvm button{display:flex;align-items:center;gap:4px;border:0;border-radius:14px;padding:6px 10px;font-size:13px;font-weight:700;color:#6b4a35;background:#fff8ec;box-shadow:0 3px 0 #e0c9a8,0 4px 10px rgba(0,0,0,.15);white-space:nowrap}.pkvm button img{width:20px;height:20px;object-fit:contain}
 #sheet .mdsub{flex-wrap:wrap;justify-content:center}#sheet .mdsub button{flex:0 0 auto;min-width:0;width:auto;padding-left:13px;padding-right:13px;white-space:nowrap}#sheet .mdlead{font-size:12.5px;line-height:1.6;word-break:keep-all}#sheet .mdsty .mdth{width:100%;height:86px;border-radius:12px;margin-bottom:6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
 /* v8.49：會動的玩具把影子放在圖上（外層有影子會讓整塊一直重畫，手機燙） */.toy[class*="an-"]{filter:none}.toy[class*="an-"] img{filter:drop-shadow(0 3px 2px rgba(90,55,25,.3))}
 /* v8.52 版面統一（島主 12/17：左右選單太大太擠、下面說明拿掉了要往下）：家、豪宅、公共區域、公園都一樣 */
@@ -2063,7 +2016,7 @@ body:has(#admv.on) .modal{z-index:100000}body:has(#admv.on) .cfm{z-index:100001}
 #isHome{position:fixed;z-index:3000;padding:0;display:flex;align-items:center;justify-content:center}
 #island:has(#isle5v.pal) #isHome{display:none}
 /* v9.29 閒置省電：1 分鐘沒碰畫面，小島、公園的裝飾動畫先停（js/core.js IDLE） */
-body.idle #isle5v *,body.idle #wx,body.idle #wx *,body.idle #pkv *,body.idle #pksnow,body.idle #pksnow *{animation-play-state:paused!important}
+body.idle #isle5v *,body.idle #wx,body.idle #wx *{animation-play-state:paused!important}
 /* v9.30 個人頁：簽到｜菜叔蔬果任務｜玩個毛挑戰 三格、今天的紀錄 */
 .mday{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 0}
 .mday button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px 8px;font-size:13px;line-height:1.25;background:var(--c-card,#fff);border:1.5px solid var(--c-line);border-radius:var(--r-s,10px);color:var(--c-ink);font-weight:700}
