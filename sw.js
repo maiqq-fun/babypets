@@ -8,6 +8,15 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k !== C && k !== 'mhd-paint') await caches.delete(k);   // mhd-paint：豪宅畫好的牆地板（mansion.js 自己管）
   await self.clients.claim();
 })()));
+// v9.57（島主 12/20：存新版圖時刪掉舊版）：用到的圖每 2 小時會重抓一次、蓋上新時間；14 天都沒用到的（換掉的舊版圖、很久沒看的）一天清一次
+// 不能「一存新版就刪同名舊版」：有些圖同時用兩種網址（有 ?v= 和沒有），會互刪、一直重下載
+const KEEP = 14 * 864e5, PK = new URL('__mhd_prune', self.registration.scope).href;let pruned = 0;
+async function prune() {
+  const c = await caches.open(C), m = await c.match(PK);
+  if (m && Date.now() - (+(await m.text()) || 0) < 864e5) return;
+  await c.put(PK, new Response(String(Date.now())));
+  for (const r of await c.keys()) { if (r.url === PK) continue; const h = await c.match(r); if (Date.now() - (+(h && h.headers.get('x-mhd-at')) || 0) > KEEP) await c.delete(r); }
+}
 const stamp = r => { const h = new Headers(r.headers); h.set('x-mhd-at', String(Date.now())); return r.blob().then(b => new Response(b, { status: r.status, statusText: r.statusText, headers: h })); };
 async function grab(req, c) {
   const r = await fetch(req);
@@ -21,6 +30,7 @@ self.addEventListener('fetch', e => {
   if (u.origin !== location.origin) return;
   const p = u.pathname, asset = /\/assets\//.test(p) && !/\/assets\/bgm\//.test(p), code = /\.(js|css)$/.test(p) && u.searchParams.has('v');
   if (!asset && !code) return;
+  if (!pruned) { pruned = 1; e.waitUntil(prune().catch(() => {})); }
   e.respondWith((async () => {
     const c = await caches.open(C), hit = await c.match(req);
     if (hit) {
