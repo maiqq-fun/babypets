@@ -153,7 +153,7 @@ const PATT={};
 function doPat(r,p){if(!needMe()||r.sleep)return;
   if(p.trait==='高冷'&&Math.random()<0.3){startAnim(r,'dodge');toast(`${p.name} 閃開了（高冷）`);return}
   if(r.goal!=='bath'&&!r.bathing){r.goal=null;r.gfn=null;r.tgt=null}r.state='happy';r.until=performance.now()+3500;startAnim(r,'jump');fx('💕',r.x,r.y-180*petScale(r.y));sfx('pat');hPatted(r,p);sfxPet(p);if(jobNow(p.id))petSay(r,null,jobSay(p));else if(Math.random()<0.5)petSay(r,'pat');if(p.trait==='黏人')setTimeout(()=>fx('💖',r.x+30,r.y-200*petScale(r.y)),300);
-  const now=Date.now(),t=PATT[p.id]||(PATT[p.id]={s:0,m:0});earn('pat');
+  const now=Date.now(),t=PATT[p.id]||(PATT[p.id]={s:0,m:0});earn('pat');qAction('visit',home?.id,p.id)();
   if(now-t.m>4000){t.m=now;toast(`${p.name} 被摸得好開心`)}
   if(now-t.s>30000){t.s=now;p.pats=(Array.isArray(p.pats)?p.pats:[]).filter(x=>now-x<3*HOUR).concat(now).slice(-6);plAdd(p,1);call('pat',{playerId:DB.me.id,petId:p.id},true).catch(()=>{})}}
 // v9.28 毛孩卡不要超出畫面左右（卡片變一行比較寬）

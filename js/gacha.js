@@ -251,12 +251,12 @@ function walkForm(hid){if(typeof hid!=='string')hid=null;   // v8.17：onclick=w
   if($('#wback'))$('#wback').onclick=()=>{for(const g of here){PEND.home[g.petId]={t:Date.now()};delete PEND.walk[g.petId];call('walkHome',{playerId:DB.me.id,petId:g.petId},true).catch(()=>{})}h.guests=(h.guests||[]).filter(g=>!here.includes(g));closeModal();if(isFacH(h))facPetsNow();else openHome(h.id,true);toast('帶回家了 🏠')};
   $('#sheet').querySelectorAll('[data-w]').forEach(b=>b.onclick=async()=>{const p=pet(b.dataset.w);if(jobNow(p.id))return toast(`${p.name} 正在打工，下班才能帶出門喔 💼`);
     let g;if(ONLINE){g={petId:p.id,ownerId:DB.me.id,ownerNick:DB.me.nick,until:Date.now()+WALK_MIN*60000};const gg=g;
-      call('walkPet',{playerId:DB.me.id,houseId:h.id,petId:p.id},true).then(r=>{if(r)Object.assign(gg,r)}).catch(e=>{h.guests=(h.guests||[]).filter(x=>x!==gg);delete PEND.walk[p.id];if(isFacH(h))facPetsNow();else if(home&&home.id===h.id)openHome(h.id,true);toast('遛遛沒成功：'+e.message)})}
+      call('walkPet',{playerId:DB.me.id,houseId:h.id,petId:p.id},true).then(r=>{if(r)Object.assign(gg,r)}).then(qAction('walk',h.id,p.id),e=>{h.guests=(h.guests||[]).filter(x=>x!==gg);delete PEND.walk[p.id];if(isFacH(h))facPetsNow();else if(home&&home.id===h.id)openHome(h.id,true);toast('遛遛沒成功：'+e.message)})}
     else{try{g=await call('walkPet',{playerId:DB.me.id,houseId:h.id,petId:p.id})}catch(e){toast(e.message);return}}
     allWH().forEach(x=>x.guests=(x.guests||[]).filter(y=>y.petId!==p.id));(h.guests=h.guests||[]).push(g);p.wakeUntil=g.until;PEND.walk[p.id]={hid:h.id,g,t:Date.now()};delete PEND.home[p.id];PEND.wake[p.id]={v:+g.until,t:Date.now()};
     petsOf(h.id).forEach(q=>{p.friends=[...new Set((p.friends||[]).concat(q.id))];q.friends=[...new Set((q.friends||[]).concat(p.id))]});
     closeModal();if(isFacH(h))facPetsNow();else{openHome(h.id,true);try{if(window.MH&&MH.cur&&MH.cur.hid===h.id)MH.walkIn(p.id)}catch(e){}const r=home.pets.find(x=>x.id===p.id);if(r){r.x=430;r.y=1170;startAnim(r,'pop');setTimeout(()=>hWelcome(r),1600)}}
-    if(reward('walk'));toast(`${p.name} 來 ${h.name} 玩了 🐾`);if(ONLINE)feedPush(`${DB.me.nick} 帶 ${p.name} 去 ${h.name} 玩 🐾`)});
+    if(!ONLINE)qAction('walk',h.id,p.id)();reward('walk');toast(`${p.name} 來 ${h.name} 玩了 🐾`);if(ONLINE)feedPush(`${DB.me.nick} 帶 ${p.name} 去 ${h.name} 玩 🐾`)});
 }
 
 document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&!t.dataset.fb&&/googleusercontent/.test(t.src)){t.dataset.fb=1;t.src='assets/pet/pet_head_other.webp'}},true);

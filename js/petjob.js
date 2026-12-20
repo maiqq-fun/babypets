@@ -82,13 +82,13 @@ function jobPayCheck(){const mine=myHouse();if(!ONLINE||!mine||!isFamily(mine.id
       const c=(jobsD().roster||[]).find(c=>c.petId===x.petId&&c.place===x.place&&c.slot===x.slot);if(c)c.paid=Math.max(c.paid,dsDiff(x.day,c.from)+1)});
     g.coins=(g.coins||0)+sum;save();updHud();sfx(sum?'coin':'tap');
     openModal(`<div style="text-align:center"><div class="giftopen">💼</div><h3>毛孩打工回來了！</h3></div>
-      <div class="plist">${L.map(x=>{const p=pet(x.petId)||{name:'毛孩'};return `<div class="frow"><span>${p.head||p.id?`<img src="${petHead(p)}" alt="" style="width:28px;height:28px;border-radius:50%;vertical-align:middle;margin-right:6px">`:''}${esc(p.name)}・${mdTxt(x.day)} ${JOB_PLACE[x.place]}${JOB_SLOT_NAME[x.slot]}<small>${x.code==='g'&&x.days<=1?`表現很好，店長多給了 🪙${JOB_RAISE}`:JOB_RES[x.code]||JOB_RES.o}${x.bonus?`<br>🎉 ${x.days} 天全勤！加發 🪙${x.bonus}`:''}</small></span><b>🪙${x.coins}</b></div>`}).join('')}</div>
+      <div class="plist">${L.map(x=>{const p=pet(x.petId)||{name:'毛孩'};return `<div class="frow"><span>${p.head||p.id?`<img src="${petHead(p)}" alt="" style="width:28px;height:28px;border-radius:50%;vertical-align:middle;margin-right:6px">`:''}${esc(p.name)}・${mdTxt(x.day)} ${JOB_PLACE[x.place]}${JOB_SLOT_NAME[x.slot]}<small>${x.code==='s'&&qAfterWalk(x)?'昨天玩得太晚，睡過頭翹班了！這班沒有薪水。':x.code==='g'&&x.days<=1?`表現很好，店長多給了 🪙${JOB_RAISE}`:JOB_RES[x.code]||JOB_RES.o}${x.bonus?`<br>🎉 ${x.days} 天全勤！加發 🪙${x.bonus}`:''}</small></span><b>🪙${x.coins}</b></div>`}).join('')}</div>
       <p class="lead" style="text-align:center">一共 🪙${sum}${gifts.length?`，還有 ${gifts.join('、')} 🎁（放進背包了）`:''}</p>
       <div class="row2"><button ${L.some(x=>x.brk)?'id="jbk"':'data-close'}>辛苦了 🐾</button></div>`);
     const B=L.filter(x=>x.brk&&x.brk.amt>0);if(B.length)$('#jbk').onclick=()=>jobFine(B,0)}).catch(()=>{jobPayAt=0})}
 // v3.31：💼 打工闖禍要賠償（先跳通知，按「賠償」才扣錢；不會扣到負的）
 function jobFine(B,k){const x=B[k];if(!x)return closeModal();const p=pet(x.petId)||{name:'毛孩'},g=DB.game,amt=Math.min(+x.brk.amt||0,Math.max(0,g.coins||0));
-  openModal(`<div style="text-align:center"><div class="giftopen">💢</div><h3>糟糕！${esc(p.name)}闖禍了</h3><p class="lead">${esc(p.name)}在${JOB_PLACE[x.place]}打工的時候，<br>不小心打翻了${esc(x.brk.what||'店裡的東西')}……<br>店長說要賠償 <b>🪙${amt}</b></p></div><div class="row2"><button class="primary" id="jfp">賠償 🪙${amt}</button></div>`,true);
+  openModal(`<div style="text-align:center"><div class="giftopen">💢</div><h3>糟糕！${esc(p.name)}闖禍了</h3><p class="lead">${esc(p.name)}在${JOB_PLACE[x.place]}打工的時候，<br>${qAfterWalk(x)?'昨天玩到沒睡飽，':''}不小心打翻了${esc(x.brk.what||'店裡的東西')}……<br>店長說要賠償 <b>🪙${amt}</b></p></div><div class="row2"><button class="primary" id="jfp">賠償 🪙${amt}</button></div>`,true);
   $('#jfp').onclick=()=>{g.coins=Math.max(0,(g.coins||0)-amt);save();updHud();sfx('tap');toast(`賠了 🪙${amt}，下次小心點喔`);jobFine(B,k+1)}}
 // 店、公園右上的「📋 徵才」按鈕
 function jobBtn(place){if(!ONLINE)return;const n=jobOpen(place).length;$('#famtools').insertAdjacentHTML('beforeend',`<button class="act" id="fjob">📇 徵才${n?`<i class="jdot">${n}</i>`:''}</button>`);$('#fjob').onclick=()=>jobBoard(place)}
