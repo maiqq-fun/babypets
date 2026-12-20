@@ -39,10 +39,13 @@ function qNeighbor(t){
 function qNeighborText(q){
   if(q.st)return qReport(q);
   const h=house(q.hid).name,n=pet(q.pid)?.name,it=ITEMS[q.item]?.name;
-  if(q.t==='feed')return `上次去「${h}」，${n}一直跟著我。幫我去毛毛商店買一份${it}餵牠好嗎？我付錢！`;
-  if(q.t==='walk')return `我等等要去「${h}」找${pet(q.friend).name}玩，可以帶${n}去遛遛，讓牠們先玩嗎？`;
-  if(q.t==='visit')return `上次去「${h}」，${n}睡得好熟。今天能替我去摸摸牠嗎？`;
-  return `上次去「${h}」玩，大家好照顧我。能幫我送一份${it}到他們家嗎？我會補給你。`;
+  if(q.t==='feed')return qLine(q,`上次去「${h}」，${n}一直跟著我。`,`「${h}」的${n}今天乖乖讓我拍照，想給牠一點獎勵。`,`上次在「${h}」打開零食袋，${n}的耳朵立刻豎起來了！`)+`幫我去毛毛商店買一份${it}餵牠好嗎？我付錢！`;
+  if(q.t==='walk'){
+    const friend=pet(q.friend).name;
+    return qLine(q,`我等等要去「${h}」找${friend}玩，可以帶${n}去遛遛，讓牠們先玩嗎？`,`我做了寵物蛋糕，想請${friend}和${n}一起吃！可以先帶${n}去「${h}」嗎？`,`我想拍一張${n}和${friend}的合照，可以帶${n}去「${h}」等我嗎？`);
+  }
+  if(q.t==='visit')return qLine(q,`上次去「${h}」，${n}睡得好熟。今天能替我去摸摸牠嗎？`,`我答應今天要去「${h}」陪${n}，臨時走不開。幫我摸摸牠好嗎？`,`離開「${h}」時，${n}一直跟到門口……幫我回去摸摸牠好嗎？`);
+  return qLine(q,`上次去「${h}」玩，大家好照顧我。`,`我答應給「${h}」帶點伴手禮，結果兩手空空就去了。`,`我收到「${h}」送的小卡，想回個禮。`)+`能幫我送一份${it}到他們家嗎？我會補給你。`;
 }
 function qNeighborStep(q){
   const h=house(q.hid).name,n=pet(q.pid)?.name,it=ITEMS[q.item]?.name;
@@ -60,8 +63,11 @@ function qReport(q){
   return '';
 }
 function qAnswer(q){
+  if(q.mode==='doll')return '跟原來那隻一模一樣！今晚終於可以抱著牠睡了，謝謝你。';
+  if(q.cry&&q.t==='find')return '原來他在等我……謝謝你，我這就去找他！';
+  if(q.cry&&q.it==='phone')return '找到了！我先打個電話回家，免得大家擔心。';
   switch(q.t){
-    case 'walk':return '好的！我這就過去，一定提醒牠早點回家！';
+    case 'walk':return qLine(q,'好的！我這就過去，一定提醒牠早點回家！','好的！蛋糕一吃完，我就提醒牠回家。','好的！拍完合照我就提醒牠早點回家。');
     case 'find':return '難怪我等不到人！我這就去找他。';
     case 'feed':return '吃光啦？下次我再帶一份去！';
     case 'visit':return '那我就放心了，下次換我去陪牠。';
@@ -72,8 +78,8 @@ function qAnswer(q){
 }
 function qPurchase(id){
   if(!DB.me||DB.game?.qd?.d!==todayTW())return;
-  const q=qD().L.find(x=>x.t==='feed'&&!x.st&&x.item===id);
-  if(q){q.bought=true;save();toast(qNeighborStep(q))}
+  const q=qD().L.find(x=>!x.st&&(x.t==='feed'&&x.item===id||x.mode==='doll'&&x.need[0][0]===id));
+  if(q){q.bought=true;save();qQuick();toast(qState(q))}
 }
 // 操作當下鎖定委託，網路成功後只更新同一張，避免遲來的回應誤解新任務。
 function qAction(t,hid,pid,item){
@@ -136,7 +142,7 @@ function qListen(pair,finish){
 }
 function qInnEncounter(st){
   const guests=[...st.querySelectorAll('.gnpc')].filter(e=>e._gi!=null);
-  if(guests.length<2)return;
+  if(guests.length<2||guests.some(el=>el._cry))return;
   const [a,b]=guests,pair=qArgument(qG(a._gi),qG(b._gi));
   if(!pair)return;
   const floor=f2Floor(),cx=(floor.x0+floor.x1)/2,cy=(floor.y0+floor.y1)/2;
@@ -150,4 +156,67 @@ function qInnEncounter(st){
     return ()=>{el.onclick=tap;el._rest=0;img.src=src;badge.remove()};
   });
   function finish(){reset.forEach(f=>f())}
+}
+
+// 同一張委託從接到交都用同一個版本，舊存檔沿用第一種。
+const qLine=(q,...lines)=>lines[q.scene]||lines[0];
+const Q_TEARFUL=new Set(['r61','r62','r05','r16','r37','r59','r63']);
+function qCanComfort(g){
+  if(!DB.me||!myHouse()||!DB.game||!Q_TEARFUL.has(g.r)||qCool())return false;
+  const d=qD();
+  return d.L.length<Q_ALL_MAX&&d.L.filter(x=>x.src==='h').length<Q_HID_MAX&&
+    Date.now()-(+d.ht||0)>Q_HID_GAP&&!qBusy().has(g.i);
+}
+function qCryOn(el,g){
+  if(!Q_TEARFUL.has(g.r)||Math.random()>(g.sc===.78 ? .38 : .18)||!qCanComfort(g))return;
+  const tap=el.onclick,img=el.firstElementChild,src=img.getAttribute('src');
+  el.dataset.tears='1';el._cry=true;img.src=npcSrc(g.r,'cry');
+  const clear=()=>{el._cry=false;delete el.dataset.tears;img.src=src;el.onclick=tap};
+  el.onclick=e=>{
+    e.stopPropagation();
+    if(!qCanComfort(g)){clear();return tap(e)}
+    const who=DB.me.id;
+    openModal(`<div class="qcard"><img class="qnpc" src="${npcSrc(g.r,'cry')}" alt=""><div class="mqbub">${esc(g.n)}低著頭，偷偷擦眼淚。</div></div>
+      <div class="row2"><button data-close id="qSpace">先讓他靜一靜</button><button class="primary" id="qAsk">怎麼了？</button></div>`);
+    $('#qSpace').onclick=clear;
+    $('#qAsk').onclick=()=>{
+      clear();
+      if(DB.me?.id!==who||!qCanComfort(g)){closeModal();return toast('他已經平靜下來了。')}
+      const q=qComfortQuest(g);
+      if(!q){closeModal();return toast('謝謝你陪我，我好多了！')}
+      const d=qD();d.L.push(q);d.mh++;d.ht=Date.now();save();qQuick();qMark(el,g.i);qCard(q,true);
+    };
+  };
+}
+function qComfortQuest(g){
+  const busy=qBusy(),d=qD(),loc=qLoc(),others=RG.filter(x=>x.i!==g.i&&!busy.has(x.i));
+  const pals=g.r==='r61'?'r62':g.r==='r62'?'r61':null;
+  const toys=['fishdoll','duck','p_whale','p_cow'].filter(id=>ITEMS[id]&&uSell(id,false)&&!uInfo(id).lock&&uPrice(id)<=DB.game.coins);
+  const lost=['phone','phone','backpack','diary'].filter(it=>!d.L.some(x=>x.it===it));
+  const options=[];
+  if(loc&&others.length)options.push('find');
+  if(loc&&lost.length)options.push('lost');
+  if(toys.length&&!d.L.some(x=>x.mode==='doll'))options.push('doll');
+  const type=qPick(options);if(!type)return null;
+  const q={g:g.i,src:'h',cry:true,scene:Math.floor(Math.random()*3),st:0,at:Date.now(),rw:qRw(),id:'q'+Date.now().toString(36)+g.i};
+  if(type==='lost')return {...q,t:type,it:qPick(lost),loc};
+  if(type==='find'){
+    const friend=others.find(x=>x.r===pals)||qPick(qFriends(g.i,others));
+    return {...q,t:type,tg:friend.i,loc};
+  }
+  const id=qPick(toys),p=qPick(DB.pets.filter(p=>['狗','貓'].includes(p.species)));
+  return {...q,t:'want',mode:'doll',need:[[id,1]],chewer:p?.id,rw:q.rw+uPrice(id)};
+}
+function qComfortText(q){
+  if(q.t==='find'){
+    const n=qG(q.tg).n;
+    return q.st?qReport(q):qLine(q,`剛才一轉身就找不到${n}了……可以幫我找找嗎？`,`我跟${n}走散了。我怕亂走，他會找不到我。你能去找他嗎？`,`${n}說好跟我一起回去，可是我等了好久……能幫我找他嗎？`);
+  }
+  if(q.t==='lost'){
+    if(q.st)return `找到${qLName(q)}了，快拿回去給${qG(q.g).n}吧！`;
+    if(q.it==='phone')return qLine(q,'手機不見了……裡面有好多毛孩的照片，可以幫我找回來嗎？','剛才還拿手機拍照，現在口袋空空的……幫我找一下好嗎？','我的手機掉了，沒辦法打電話回家了……你能幫我找嗎？');
+    return q.it==='diary'?'日記本掉了，裡面有我的小秘密……能幫我找回來嗎？':'我的小背包不見了，最喜歡的娃娃還在裡面……能幫我找嗎？';
+  }
+  const n=pet(q.chewer)?.name||'小狗',toy=ITEMS[q.need[0][0]].name;
+  return qLine(q,`我的${toy}被${n}咬破了……能幫我買一隻一樣的嗎？`,`${n}以為${toy}是給牠玩的，咬得棉花都跑出來了。可以幫我買一隻新的嗎？`,`我沒有生${n}的氣，可是牠咬壞了我每天抱著睡的${toy}……能幫我買一隻嗎？`);
 }

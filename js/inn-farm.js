@@ -23,7 +23,7 @@ function openFloor2(hid,b){const h=houseRaw(hid);if(!hasF2(h)||(b&&!+h.inn2))ret
   const st=v.querySelector('.cstage');st.onclick=e=>f2Click(e);renderF2();let f2n=0;sceneInterval(v,()=>{if(!document.hidden)f2Wander(st);if(++f2n%4==0)updRent()},900)}
 // 民宿散步：跟公園同一套走法，但每隻休息時間到了就走（不會一開始定格）
 function f2Floor(){const h=F2&&house(F2.hid),G=roomGrid(h&&h.room2||'basic1');return {x0:Math.max(G.t[0],G.b[0])+45,x1:Math.min(G.t[1],G.b[1])-45,y0:G.y0+35,y1:1200}}
-function f2Wander(st){const FL=f2Floor();st.querySelectorAll('.gnpc').forEach(el=>{if(el._busy||Date.now()<(el._rest||0))return;
+function f2Wander(st){const FL=f2Floor();st.querySelectorAll('.gnpc').forEach(el=>{if(el._cry||el._busy||Date.now()<(el._rest||0))return;
   const ang=Math.random()*Math.PI*2,dist=90+Math.random()*150,tx=clamp(el._x+Math.cos(ang)*dist,FL.x0+40,FL.x1-40),ty=clamp(el._y+Math.sin(ang)*dist*.6,FL.y0+30,FL.y1-20);
   const d=Math.hypot(tx-el._x,ty-el._y);if(d<40){el._rest=Date.now()+300;return}const dur=d/60;el._busy=1;el.style.zIndex=Math.round(Math.max(el._y,ty));el.classList.toggle('flip',tx<el._x);el.classList.add('walking');
   el.style.transition=`left ${dur}s linear,top ${dur}s linear`;Object.assign(el.style,hp(tx,ty));el._x=tx;el._y=ty;if(el._key)GPOS[el._key]={x:tx,y:ty};
@@ -42,7 +42,7 @@ function renderF2(){const v=$('#f2v');if(!v||!F2)return;const h=house(F2.hid),st
     (DB.drops||[]).filter(d=>d.houseId===h.id&&(+d.fl||1)===2&&!PICKED.has(d.id)).forEach(d=>{const x=FL.x0+(+d.x)*(FL.x1-FL.x0),y=FL.y0+(+d.y)*(FL.y1-FL.y0),el=document.createElement('button');   // v2.22：民宿的錢袋
       el.className='gift coin f2x'+(d.gold?' gold':'');el.innerHTML=`<span class="ii toyi"><img src="assets/ui/money_bag.webp" alt="" onerror="this.onerror=null;this.src='assets/icon/coin.webp'"></span>`;el.setAttribute('aria-label',d.gold?'金色福袋':'錢袋');
       Object.assign(el.style,hp(x,y),{zIndex:2560+Math.round(y/10)});el.onclick=e=>{e.stopPropagation();pickCoin(Object.assign({},d,{x,y,_st:st}),el)};st.appendChild(el)})}
-  (guestPlan().inn[F2.b?h.id+'#3':h.id]||[]).filter(g=>!scamHide(g)&&!qHideT(g)).forEach((g,i)=>{const key=(F2.b?'f3:':'f2:')+h.id+':'+g.i,P0=GPOS[key]||(GPOS[key]={x:200+i*220,y:1000+(i%2)*80});{const w=walker(st,g.img,P0.x,P0.y,250*(g.sc||1),'',el=>guestTalk(g,'inn',el));qMark(w,g.i);f2w(w,key)}});
+  (guestPlan().inn[F2.b?h.id+'#3':h.id]||[]).filter(g=>!scamHide(g)&&!qHideT(g)).forEach((g,i)=>{const key=(F2.b?'f3:':'f2:')+h.id+':'+g.i,P0=GPOS[key]||(GPOS[key]={x:200+i*220,y:1000+(i%2)*80});{const w=walker(st,g.img,P0.x,P0.y,250*(g.sc||1),'',el=>guestTalk(g,'inn',el));qMark(w,g.i);f2w(w,key);if(!F2.placing&&!st.querySelector('[data-tears]'))qCryOn(w,g)}});
   if(F2.placing)f2Grid(st,h);else qInnEncounter(st);
   (F2.b?[]:petsOf(h.id).filter(up2)).forEach((p,i)=>{const key='f2p:'+h.id+':'+(p.id||p.name),P0=GPOS[key]||(GPOS[key]={x:300+i*160,y:1080});f2w(walker(st,petBody(p),P0.x,P0.y,200,p.name,el=>{sayOn(el,['民宿好好玩！','這裡是我的秘密基地','旅客好多喔～',`${p.name} 在民宿玩～`][Math.floor(Math.random()*4)]);if(DB.me&&Math.random()<.5)earn('pat')},wearHTML(p)),key)});
   if(!gn&&!(h.toys2||[]).length){const tip=document.createElement('div');tip.className='f2hint';tip.textContent=fam?'民宿空空的，擺些玩具家具，旅客就會來住了':'民宿還在佈置中';st.appendChild(tip)}
