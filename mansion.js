@@ -731,7 +731,7 @@ function sheetClose(){const v=$m('#mhv');if(!v)return;$m('#mhTabs').classList.re
 // 加東西：上面三大類（背包／毛毛商店／豪宅限定），下面小分類跟毛毛商店一樣；有的顯示「背包 N」，沒有的顯示價錢（先試擺、最後一起結帳）
 const MH_SUB=[['onsen','溫泉',k=>/^os_/.test(k)],['door','門',k=>/^door_/.test(k)],['win','窗戶',k=>/^wn_/.test(k)],['sc','壁燈',k=>/^(sc2_|sconce_)/.test(k)],['pend','吊燈・立燈',k=>/^(pend_|lamp_)/.test(k)],['nb','佈告欄',k=>/^nb_/.test(k)],['wa','掛畫',k=>/^wa_/.test(k)],['ac','冷氣',k=>/^ac_/.test(k)],['clk','時鐘',k=>/^clk_/.test(k)],['wdeco','掛牆擺飾',k=>WDECO.includes(k)],['wfurn','掛牆家具',k=>/^wdx_/.test(k)&&+k.slice(4)>16],['gym','健身房',k=>/^gym_/.test(k)],['wd','牆面收納',k=>/^wd_/.test(k)],['st','樓梯',null],['bowl','寵物碗',k=>/^bw[fwd]_/.test(k)],['sh','收納櫃',k=>/^sh[4-7]_/.test(k)],['ph','照片馬克杯・相框',k=>/^pf_/.test(k)],['wsh','牆面層板',k=>/^wsh_/.test(k)],['wfr','掛牆相框',k=>/^wfr_/.test(k)],['wcb','壁櫃',k=>/^wcb_/.test(k)],['cab','展示櫃',k=>/^cab_/.test(k)]];
 // v8.33：加東西跟毛毛商店同一套分類：背包｜毛孩專區 p｜生活百貨 h｜門窗樓梯 s；PC＝每一頁目前看哪一小類
-let PT='h',PN=60;const PC={p:'toy',h:'new',s:'door'};const PSL={},PNK={};const pKey=()=>PT+':'+(PC[PT]||'');
+let PT='h',PN=60;const PC={p:'toy',h:'new',s:'door'};const PSL={},PNK={},MSX={};const pKey=()=>PT+':'+(PC[PT]||'');
 const palSubs=t=>(t==='s'?[]:[['all','全部',''],['new','新品','new']]).concat(uChips(t).map(x=>[x.k,x.n,x.ic]));
 const WDECO=["n_memoboard", "z7_40", "z7_41", "z7_44", "z7_45", "z7_46", "z7_52", "z7_60", "z7_61", "z7_62", "z7_63", "z7_64", "z7_65", "z7_66"];WDECO.forEach(k=>{if(ITEMS[k])ITEMS[k].wdeco=1;if(typeof CAT0!=='undefined'&&CAT0[k])CAT0[k].w=1});   // v4.33：原本的擺飾裡可以掛牆的（豪宅裡掛牆，一般商店照樣賣）
 function subKeys(sub){return sub==='st'?D.STAIRS.slice():uKeys('',sub)}
@@ -776,7 +776,7 @@ function palDraw(more){const b=bagM(),seg=[['bag','背包','bag'],['p','毛孩�
   $m('#mhTabs').classList.add('pal');$m('#mhSheet').classList.add('pal');$m('#mhTabs').innerHTML=`<div class="mseg">${seg.map(([k,n])=>`<button data-s="${k}" class="${PT===k?'on':''}">${n}</button>`).join('')}</div>`+(subs.length?`<div class="msub">${subs.map(([k,n,ic])=>`<button data-c="${k}" class="${cur===k?'on':''}">${ucImg(ic)}${esc(n)}</button>`).join('')}</div>`:'');
   $m('#mhTabs').querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{PT=x.dataset.s;PN=PNK[pKey()]||60;palDraw()});
   $m('#mhTabs').querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{PC[PT]=x.dataset.c;PN=PNK[pKey()]||60;palDraw()});
-  {const on=$m('#mhTabs .msub .on');if(on&&!more)on.scrollIntoView({inline:'center',block:'nearest'})}
+  {const ms=$m('#mhTabs .msub'),on=$m('#mhTabs .msub .on'),pt=PT;if(ms){if(MSX[pt]!=null)ms.scrollLeft=MSX[pt];ms.onscroll=()=>{MSX[pt]=ms.scrollLeft};if(on&&!more){const a=ms.getBoundingClientRect(),c=on.getBoundingClientRect();if(MSX[pt]==null||c.left<a.left||c.right>a.right){on.scrollIntoView({inline:'center',block:'nearest'});MSX[pt]=ms.scrollLeft}}}}
   if(PT==='bag')return palBag(b);
   let ks=shopKeys(PT,cur);
   const tot=ks.length;ks=ks.slice(0,PN);const st=stairOf(),nbx=boardItem();
