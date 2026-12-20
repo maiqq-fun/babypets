@@ -65,7 +65,7 @@ const CSS=`body:has(#pk2) #modal{z-index:99999}
 #pk2 .pk2gh{position:absolute;width:52px;transform:translate(-50%,-60%);pointer-events:none;z-index:5;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}.pk2bin .pk2in{animation:pk2bn .5s}@keyframes pk2bn{30%{transform:scale(1.15,.9)}60%{transform:scale(.95,1.08)}}.pk2sh{animation:pk2sh .45s}@keyframes pk2sh{20%{transform:rotate(-3deg)}40%{transform:rotate(3deg)}60%{transform:rotate(-2deg)}80%{transform:rotate(1deg)}}
 .pk2roll{transition:transform 1.3s ease-out}
 #pk2 .pk2pp{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 60px);max-height:50%;overflow:auto;background:#fff9ef;border-radius:16px;padding:10px;z-index:3;box-shadow:0 4px 14px rgba(0,0,0,.25);display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-#pk2 .pk2pp button{border:2px solid transparent;background:#f3e6d3;border-radius:10px;padding:4px;font-size:11px;color:#5a3d22}#pk2 .pk2pp button.on{border-color:#ff8fab;background:#ffe3ea}#pk2 .pk2pp img{width:100%;aspect-ratio:1;object-fit:contain}
+#pk2 .pk2pp button{border:2px solid transparent;background:#f3e6d3;border-radius:10px;padding:4px;font-size:11px;color:#5a3d22}#pk2 .pk2pp button small{display:block;font-size:9px;color:#a07a55}#pk2 .pk2pp button.on{border-color:#ff8fab;background:#ffe3ea}#pk2 .pk2pp img{width:100%;aspect-ratio:1;object-fit:contain}
 .pk2o.veg img{transition:none}.pk2o.veg .nm{bottom:auto;top:-14px}.pk2pet.wk .pj{animation:pk2hop .29s infinite}.pk2pet.wk.fast .pj{animation-duration:.19s}@keyframes pk2hop{0%,100%{transform:none;animation-timing-function:cubic-bezier(.25,.6,.5,1)}50%{transform:translateY(-7%);animation-timing-function:cubic-bezier(.5,0,.75,.4)}}
 #pk2.ed .pk2o{touch-action:none;outline:1px dashed rgba(255,255,255,.7)}#pk2.ed .pk2o.sel{outline:2px solid #ff8fab;outline-offset:2px}
 #pk2 .pk2top{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);display:flex;gap:8px;z-index:2}
@@ -97,7 +97,7 @@ function draw(){I.querySelectorAll('.pk2o').forEach(e=>e.remove());clearInterval
   if(ed)PICKED.clear();
   L.forEach((o,i)=>{if(!ed&&PICKED.has(i))return;const el=document.createElement('button');el.className='pk2o noic '+o.k+(o.f?' f':'')+(ed&&i===sel?' sel':'');el.dataset.i=i;el.setAttribute('aria-label',P[o.k].n);
     el.innerHTML='<div class="pk2in">'+inner(o)+'</div>'+(o.k==='veg'?'<span class="nm">菜叔</span>':'');place(el,o);I.appendChild(el);
-    el.onpointerdown=e=>{if(ed)drag(e,el,i)};el.onclick=e=>{e.stopPropagation();if(!ed)tap(o,el)}});
+    el.onpointerdown=e=>{if(ed)drag(e,el,i)};el.onclick=e=>{e.stopPropagation();if(ed)return;if(!TR[o.k]){const u=document.elementsFromPoint(e.clientX,e.clientY).find(x=>x!==el&&x.classList&&x.classList.contains('pk2o')&&L[+x.dataset.i]&&TR[L[+x.dataset.i].k]);if(u)return tap(L[+u.dataset.i],u)}tap(o,el)}});   // v9.62：垃圾被樹、長椅蓋住也撿得到
   pets();guests();dyn();clearInterval(tm2);clearInterval(tm3);if(!ed){tm=setInterval(wander,4000);tm2=setInterval(tick,1000);tm3=setInterval(steps,110)}}
 // 平常模式：點東西
 function tap(o,el){if(BSEL>=0&&/^(trash|recycle|office|lost)$/.test(o.k)&&dropOn(BSEL,el))return;if(typeof sfx==='function')sfx('tap');
@@ -136,7 +136,9 @@ function wander(){if(ed)return;if(Math.random()<.4)lilyWalk();const el=I.querySe
   setTimeout(()=>{clearInterval(t);im.src='assets/shop2/npc_veg_stand.webp';el._x=tx;el._y=ty;el._busy=0},dur*1000)}
 // ---------- 草地、水 ----------
 const onGrass=(x,y)=>{const r=GRID.g[Math.floor(y/GRID.G)],c=Math.floor(x/GRID.G);if(!r||r==='0')return false;const n=GRID.cols,i=c+((r.length*4)-n);const h=parseInt(r[Math.floor(i/4)],16);return c>=0&&c<n&&!!((h>>(3-i%4))&1)};
-function grassNear(x,y,R,tries){for(let t=0;t<(tries||40);t++){const a=Math.random()*Math.PI*2,d=R*(.3+Math.random()*.7),px=x+Math.cos(a)*d,py=y+Math.sin(a)*d;if(onGrass(px,py)&&!inFtn(px,py))return [Math.round(px),Math.round(py)]}return null}
+// v9.62（島主：毛孩踩在貓跳台上走過來）：大的東西（貓跳台、長椅、大樹、運動場設施…）底下那塊不能走、也不能穿過去
+const inBlk=(x,y)=>L.some(o=>!P[o.k].flat&&o.w>=90&&Math.abs(x-o.x)<o.w*.5&&y>o.y-o.w*.38&&y<o.y+10),blkPath=(a,b,c,d)=>[.25,.5,.75].some(k=>inBlk(a+(c-a)*k,b+(d-b)*k));
+function grassNear(x,y,R,tries){for(let t=0;t<(tries||40);t++){const a=Math.random()*Math.PI*2,d=R*(.3+Math.random()*.7),px=x+Math.cos(a)*d,py=y+Math.sin(a)*d;if(onGrass(px,py)&&!inFtn(px,py)&&!inBlk(px,py)&&!blkPath(x,y,px,py))return [Math.round(px),Math.round(py)]}return null}
 // ---------- 魚：在水裡往各個方向游（斜的也會），頭朝游的方向 ----------
 function fishTick(now){I.querySelectorAll('.pk2o.koi,.pk2o.koi2').forEach(el=>{if(now<(el._rest||0))return;const o=L[+el.dataset.i];el._dx=el._dx||0;el._dy=el._dy||0;
   const cx=o.x+el._dx,cy=o.y+el._dy,C=WATER.filter(([x,y])=>{const d=Math.hypot(x-cx,y-cy+15);return d>25&&d<110});if(!C.length){el._rest=now+5000;return}
@@ -144,7 +146,8 @@ function fishTick(now){I.querySelectorAll('.pk2o.koi,.pk2o.koi2').forEach(el=>{i
   let a=Math.atan2(my,mx)*180/Math.PI-90,pa=el._a||0;while(a-pa>180)a-=360;while(a-pa<-180)a+=360;el._a=a;el._dx=nx;el._dy=ny;
   const s=el.querySelector('.swm');s.style.transition='transform 1.2s ease-in-out';s.style.transform='rotate('+a+'deg)';el.style.transition='left '+dur+'s ease-in-out,top '+dur+'s ease-in-out';Object.assign(el.style,{left:(o.x+nx)/W*100+'%',top:(o.y+ny)/H*100+'%'});el._rest=now+dur*1000+800+Math.random()*3000})}
 // ---------- 測試毛孩（島主選自己家的）：貓會自己跳上跳下貓跳台、在草地走；點貓跳台，草地上的貓陸續跳上來 ----------
-const PKEY='mhd_pk2p',myPets=()=>{const h=typeof myHouse==='function'&&myHouse();return h?(DB.pets||[]).filter(p=>p.houseId===h.id):[]};
+// v9.62 島主：除了自己家，也放蕭貓家、勇宅家的毛孩
+const PKEY='mhd_pk2p',PK_HS=/蕭貓|勇宅/,myPets=()=>{const h=typeof myHouse==='function'&&myHouse(),H=new Set((DB.houses||[]).filter(x=>x===h||PK_HS.test(x.name||'')).map(x=>x.id));return (DB.pets||[]).filter(p=>H.has(p.houseId)).sort((a,b)=>(b.houseId===(h&&h.id))-(a.houseId===(h&&h.id)))};
 const pick=()=>{try{return JSON.parse(localStorage.getItem(PKEY))||[]}catch(e){return []}};
 function pimg(p,k){const c=typeof poseOf==='function'&&poseOf(p);return c&&c.u&&(c.u[k]||c.u.stand)||petBody(p)}
 const isCat=p=>/^(貓|cat)$/.test(p.species),GW=p=>/^(狗|dog)$/.test(p.species)?52:40,rnd=n=>Math.floor(Math.random()*n);
@@ -182,7 +185,8 @@ function hop(q,i){if(!twr())return;q.want=i;climb(q,i,()=>{toSeat(q,i);rest(q,80
 function down(q){if(!twr())return;q.want=null;climb(q,'g',()=>{q.node='g';q.el.style.zIndex=Math.round(q.y);petImg(q,'stand');rest(q,3000,5000)})}
 // 走到跳台下面第一步（樹樁階梯、睡窩或吊橋那邊）再開始跳
 function goTower(q,sp){const T=twr(),f=freeSeats();if(!T||!f.length)return false;const i=f[rnd(f.length)],r=route('g',String(i));q.want=i;q.node='g';
-  const [gx]=nodeXY(T,r[0]);petGo(q,gx+(Math.random()-.5)*10,T.o.y+12,sp||45,()=>hop(q,i));return true}
+  const [gx]=nodeXY(T,r[0]),bx=gx+(Math.random()-.5)*10,by=T.o.y+12,go=()=>petGo(q,bx,by,sp||45,()=>hop(q,i));
+  if(blkPath(q.x,q.y,bx,by)){const sx=T.o.x+(q.x<T.o.x?-1:1)*T.o.w*.58,s2=()=>petGo(q,sx,by+6,sp||45,go);blkPath(q.x,q.y,sx,by+6)?petGo(q,sx,q.y,sp||45,s2):s2()}else go();return true}   // v9.62：在貓跳台後面的話先繞到旁邊，不穿過去
 function callCats(el){const c=PETS.filter(q=>isCat(q.p));if(!c.length)return sayOn(el,'還沒有貓咪，按上面「放毛孩」放貓進來');
   const g=c.filter(q=>q.seat==null&&q.want==null);if(!g.length)return sayOn(el,'大家都在上面了');sayOn(el,'貓咪們～上來玩！');
   g.forEach((q,n)=>setTimeout(()=>{if(!V||q.seat!=null||q.want!=null)return;const go=()=>{if(!goTower(q,90))sayOn(q.el,'位子滿了')};q.busy?setTimeout(go,1000):go()},n*900))}
@@ -196,7 +200,7 @@ let GST=[];const PLZ=[578,597,188,101];
 function plzPt(){for(let t=0;t<30;t++){const a=Math.random()*Math.PI*2,r=.5+Math.random()*.42,x=PLZ[0]+Math.cos(a)*PLZ[2]*r,y=PLZ[1]+Math.sin(a)*PLZ[3]*r;if(!inFtn(x,y))return [Math.round(x),Math.round(y)]}return null}
 const inFtn=(x,y)=>L.some(o=>o.k==='fountain'&&Math.abs(x-o.x)<o.w*.64&&y>o.y-o.w*.95&&y<o.y+16),pathOk=(a,b,c,d)=>[.2,.4,.6,.8].every(k=>!inFtn(a+(c-a)*k,b+(d-b)*k));
 function guests(){if(!ed&&GST.length){GST.forEach(q=>{if(!q.el.isConnected)I.appendChild(q.el)});return}GST.forEach(q=>{clearTimeout(q.t);clearInterval(q.wt);q.el.remove()});GST=[];if(ed||typeof RG==='undefined')return;
-  RG.filter(g=>g.r).sort(()=>Math.random()-.5).slice(0,4+rnd(2)).forEach(g=>{const st=plzPt();if(!st)return;const el=document.createElement('button');el.className='pk2pet pk2gst noic';el.innerHTML='<div class="pj"><img alt="" src="'+g.img+'"></div>';
+  RG.filter(g=>g.r).sort(()=>Math.random()-.5).slice(0,8+rnd(3)).forEach(g=>{const st=plzPt();if(!st)return;const el=document.createElement('button');el.className='pk2pet pk2gst noic';el.innerHTML='<div class="pj"><img alt="" src="'+g.img+'"></div>';
     const q={g,el,x:st[0],y:st[1],w:42,rest:Date.now()+rnd(5000)};el._q=q;el.onclick=e=>{e.stopPropagation();gstTap(q)};
     for(let i=1;i<5;i++)new Image().src=npcSrc(g.r,'walk'+i);I.appendChild(el);petPos(q);GST.push(q)});sitGuests()}
 function gstGo(q){let t=null;for(let n=0;n<8&&!t;n++){const c=Math.random()<.75?plzPt():grassNear(q.x,q.y,120);if(c&&pathOk(q.x,q.y,c[0],c[1]))t=c}if(!t){q.rest=Date.now()+2000;return}const d=Math.hypot(t[0]-q.x,t[1]-q.y);if(d<20){q.rest=Date.now()+2000;return}
@@ -301,8 +305,8 @@ async function dyn(s){s=s||await PKP.state();if(!V||ed)return;I.querySelectorAll
   const g=s.cg&&PKP.cgGuest(s.cg);if(g){const el=document.createElement('button');el.className='pk2pet pk2dyn noic';el.innerHTML='<div class="pj"><img alt="" src="'+g.img+'"></div>';Object.assign(el.style,{left:CG_AT[0]/W*100+'%',top:CG_AT[1]/H*100+'%',width:42/W*100+'%',zIndex:CG_AT[1]});I.appendChild(el);
     el.onclick=e=>{e.stopPropagation();snd('pop');PKP.cgTalk(s.cg)};if(DB.game.pkcg!==s.cg.id)setTimeout(()=>el.isConnected&&sayOn(el,'有沒有人看到四葉幸運草？'),1500)}}
 function tick(){if(ed||!V)return;const now=Date.now();fishTick(now);petTick(now);gstTick(now);bflyTick(now)}
-function petPick(){const old=V.querySelector('.pk2pp');if(old){old.remove();return draw()}const L2=myPets();if(!L2.length)return toast('你家還沒有毛孩');let ids=pick();
-  const p=document.createElement('div');p.className='pk2pp noic';p.innerHTML=L2.map(q=>'<button data-id="'+q.id+'" class="'+(ids.includes(q.id)?'on':'')+'"><img src="'+petHead(q)+'" alt="">'+q.name+'</button>').join('')+'<button data-ok="1">好了</button>';
+function petPick(){const old=V.querySelector('.pk2pp');if(old){old.remove();return draw()}const L2=myPets();if(!L2.length)return toast('還沒有毛孩');let ids=pick();
+  const p=document.createElement('div');p.className='pk2pp noic';p.innerHTML=L2.map(q=>'<button data-id="'+q.id+'" class="'+(ids.includes(q.id)?'on':'')+'"><img src="'+petHead(q)+'" alt="">'+q.name+(q.houseId!==(myHouse()||{}).id?'<small>'+esc((house(q.houseId)||{}).name||'')+'</small>':'')+'</button>').join('')+'<button data-ok="1">好了</button>';
   p.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();if(b.dataset.ok){p.remove();return draw()}const id=b.dataset.id;ids=ids.includes(id)?ids.filter(x=>x!==id):ids.concat(id);try{localStorage.setItem(PKEY,JSON.stringify(ids))}catch(x){}b.classList.toggle('on')});V.appendChild(p)}
 // 佈置模式：拖拉
 function drag(e,el,i){e.preventDefault();e.stopPropagation();sel=i;I.querySelectorAll('.pk2o.sel').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');
