@@ -204,9 +204,10 @@ function mig(HS){try{localStorage.setItem('mhd_i5bak2',JSON.stringify(SV))}catch
   SV._sg=S;keep()}
 function dec(o,sv){if(!sv)return o;['x','y','w','zb'].forEach(k=>{if(sv[k]!=null)o[k]=sv[k]});if(sv.t&&T.includes(sv.t))o.t=sv.t;if(sv.fl!=null)o.fl=!!sv.fl;if(sv.flat!=null)o.flat=!!sv.flat;return o}
 const zmin=(width,height)=>Math.min(ZMIN,width*LH/(height*T.length*LW));
-function lay(height=VH(),s=height/LH*Z){const wd=V.querySelector('.i5d');wd.style.transform=`scale(${s})`;const top=Math.max(0,(height-LH*s)/2);wd.style.top=top+'px';const eh=Math.min(30000,Math.max(0,Math.ceil(top/s)+4));wd.querySelectorAll('.i5ex').forEach(e=>{e.style.height=eh+'px';if(e.classList.contains('up'))e.style.top=-eh+'px'});V.querySelector('.i5z').style.cssText=`width:${T.length*LW*s}px;height:${LH*s}px`}
+let SA=0,RO=null;   // v9.67：SA＝小島實際畫的大小。螢幕高度變了（iPhone 工具列縮放、從家裡回來）算點擊位置要用畫的大小，不然點不到右邊的家
+function lay(height=VH(),s=height/LH*Z){const wd=V.querySelector('.i5d');SA=s;wd.style.transform=`scale(${s})`;const top=Math.max(0,(height-LH*s)/2);wd.style.top=top+'px';const eh=Math.min(30000,Math.max(0,Math.ceil(top/s)+4));wd.querySelectorAll('.i5ex').forEach(e=>{e.style.height=eh+'px';if(e.classList.contains('up'))e.style.top=-eh+'px'});V.querySelector('.i5z').style.cssText=`width:${T.length*LW*s}px;height:${LH*s}px`}
 const VW=()=>V.clientWidth||innerWidth,VH=()=>V.clientHeight||innerHeight;
-const zi=(o,y)=>o.flat?Math.round(y/10+(o.zb||0)/10):Math.round(y+(o.zb||0)),tx=t=>T.indexOf(t)*LW,sc=()=>VH()/LH*Z;
+const zi=(o,y)=>o.flat?Math.round(y/10+(o.zb||0)/10):Math.round(y+(o.zb||0)),tx=t=>T.indexOf(t)*LW,sc=()=>SA||VH()/LH*Z;
 const crabTimers=new Map();
 function stopCrabs(){
   crabTimers.forEach(id=>clearTimeout(id));
@@ -310,7 +311,7 @@ function hit(e){const wd=V.querySelector('.i5d'),r=wd.getBoundingClientRect(),s=
 function tap(o){if(!o)return;if(typeof sfx==='function')sfx('tap');try{if(o.go)return o.go();openHome(o.id)}catch(e){console.warn('i5 tap',e);if(typeof toast==='function')toast('打不開（'+(o.name||o.id)+'）：'+(e&&e.message||e))}}
 function setZ(z,cx,cy){
   const w=V.querySelector('.i5w'),width=VW(),height=VH(),min=zmin(width,height);
-  const vr=V.getBoundingClientRect(),s0=height/LH*Z;
+  const vr=V.getBoundingClientRect(),s0=sc();
   cx=cx==null?width/2:cx-vr.left;
   cy=cy==null?height/2:cy-vr.top;
   const wx=(w.scrollLeft+cx)/s0,wy=(w.scrollTop+cy)/s0;
@@ -419,12 +420,14 @@ function open(){document.querySelectorAll('#isle5v').forEach(e=>e!==V&&e.remove(
   V.innerHTML=`<div class="i5w"><div class="i5z"></div><div class="i5d"></div></div>
   <div class="i5zm"><button class="i5zi">＋</button><button class="i5zo">－</button></div>
   <div class="i5tool"><button class="i5e">佈置新小島</button><button class="i5a" style="display:none">＋加東西</button><button class="i5u" style="display:none">復原整理前</button><button class="i5r" style="display:none">全部恢復</button></div><div class="i5sel"></div><div class="i5pal"></div>`;
-  (document.getElementById('island')||document.body).appendChild(V);try{localStorage.setItem('mhd_i5on','1')}catch(e){}ED=false;SEL=null;PER=null;Z=1;let TD=null;build();draw();bind();jobTimer=setInterval(jobHints,30000);setZ(1);if(!ADM())V.querySelectorAll('.i5e').forEach(b=>b.style.display='none');if(UP)setTimeout(()=>upload(1),1200);
+  (document.getElementById('island')||document.body).appendChild(V);try{localStorage.setItem('mhd_i5on','1')}catch(e){}ED=false;SEL=null;PER=null;Z=1;let TD=null;SA=0;build();draw();bind();jobTimer=setInterval(jobHints,30000);setZ(1);if(window.ResizeObserver){let h0=VH();RO=new ResizeObserver(()=>{if(!V||!V.clientHeight||V.clientHeight===h0)return;h0=V.clientHeight;setZ(Z)});RO.observe(V)}   // 螢幕高度變了就照新高度重排
+  if(!ADM())V.querySelectorAll('.i5e').forEach(b=>b.style.display='none');if(UP)setTimeout(()=>upload(1),1200);
   const me=IT.find(o=>o.mine),w=V.querySelector('.i5w');w.scrollLeft=me?(tx(me.t)+me.x)*sc()-VW()/2:(tx('s')+LW/2)*sc()-VW()/2;if(TD)setTimeout(()=>toast(`新小島幫你整理好了（立牌門牌 ${TD.sg} 個、收起花草 ${TD.off} 個）；不喜歡：佈置新小島 →「復原整理前」`),800)}
 function close(){
   clearInterval(jobTimer);
   pendingSky=null;
   if(releaseGesture){releaseGesture();releaseGesture=null}
+  if(RO){RO.disconnect();RO=null}SA=0;
   stopCrabs();
   if(V){
     IT.forEach(o=>{o.el=null});
