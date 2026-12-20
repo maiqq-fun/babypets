@@ -4,7 +4,7 @@ await pg.evaluate(()=>localStorage.setItem('mhd_admin','x'));await H.ready(pg);
 await pg.evaluate(()=>{const H2=DB.houses.find(h=>h.id!=='h1'&&!h.npc&&!isParkH(h)&&h.id!==SHOP_ID);H2.name='蕭貓家';const ps=DB.pets.filter(p=>p.houseId===H2.id);if(!ps.length){const p=JSON.parse(JSON.stringify(DB.pets[0]));p.id='px1';p.name='小蕭';p.houseId=H2.id;p.species='貓';DB.pets.push(p)}});
 const id=await pg.evaluate(()=>DB.houses.find(h=>isParkH(h)).id);await pg.evaluate(id=>openHome(id),id);await pg.waitForTimeout(2500);
 for(let i=0;i<3;i++){await pg.evaluate(()=>{try{closeModal()}catch(e){}});await pg.waitForTimeout(300)}
-await pg.evaluate(()=>document.querySelector('#pk2b').click());await pg.waitForTimeout(2500);
+await pg.evaluate(()=>parkOpen());await pg.waitForTimeout(2500);
 await pg.evaluate(()=>document.querySelector('#pk2 [data-a="pets"]').click());await pg.waitForTimeout(400);
 console.log('放毛孩名單',await pg.evaluate(()=>[...document.querySelectorAll('.pk2pp button[data-id]')].map(b=>b.textContent).join('、')));
 await pg.evaluate(()=>{document.querySelectorAll('.pk2pp button[data-id]').forEach(b=>b.click());document.querySelector('.pk2pp [data-ok]').click()});await pg.waitForTimeout(1500);

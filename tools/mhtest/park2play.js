@@ -7,7 +7,7 @@ await pg.evaluate(()=>localStorage.setItem('mhd_admin','x'));await H.ready(pg);
 const other=await pg.evaluate(()=>DB.houses.find(h=>h.id!=='h1'&&!isParkH(h)&&!h.npc&&h.id!==SHOP_ID).id);acts.length=0;await pg.evaluate(id=>openHome(id),other);await pg.waitForTimeout(1500);console.log('進別人家叫了',acts.join(','));
 const id=await pg.evaluate(()=>DB.houses.find(h=>isParkH(h)).id);await pg.evaluate(id=>openHome(id),id);await pg.waitForTimeout(2500);
 for(let i=0;i<3;i++){await pg.evaluate(()=>{try{closeModal()}catch(e){}});await pg.waitForTimeout(300)}
-await pg.evaluate(()=>document.querySelector('#pk2b').click());await pg.waitForTimeout(3000);
+await pg.evaluate(()=>parkOpen());await pg.waitForTimeout(3000);
 const go=(x,y)=>pg.evaluate(([x,y])=>{const S=document.querySelector('#pk2 .pk2v'),z=S.querySelector('.pk2i').offsetWidth/1160;S.scrollLeft=x*z-S.clientWidth/2;S.scrollTop=y*z-S.clientHeight/2},[x,y]);
 await go(650,1050);await pg.waitForTimeout(800);await pg.screenshot({path:o+'/p_lawn.png'});
 console.log('坐著的旅客',await pg.evaluate(()=>[...document.querySelectorAll('.pk2gst img')].filter(i=>/sitc/.test(i.src)).length));

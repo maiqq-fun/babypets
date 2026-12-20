@@ -4,7 +4,7 @@ const SPK={狗:'dog',貓:'cat',兔:'rabbit',倉鼠:'hamster',鳥:'bird',其他:'
 const defHead=s=>`assets/pet/pet_head_${SPK[s]||'other'}.webp`,defBody=s=>`assets/pet/pet_body_${SPK[s]||'other'}.webp`;
 const petHead=p=>p.head||defHead(p.species),petBody=p=>p.body||defBody(p.species);
 const ROOMS=[['basic1','木質暖陽'],['basic2','復古木屋'],['basic3','森林小屋']];
-const roomImg=id=>/^f2shop_/.test(id)?`assets/room/room_${id}.webp?v=2`:(typeof customRoom==='function'&&customRoom(id))?customRoom(id).img:id==='park'?'assets/room/room_park.webp':ROOMS.some(r=>r[0]===id)?`assets/room/room_${id}.webp`:(typeof CARDS!=='undefined'&&CARDS.some(c=>c.id===id))?`assets/room/room_card_${id}.webp`:'assets/room/room_basic1.webp';
+const roomImg=id=>/^f2shop_/.test(id)?`assets/room/room_${id}.webp?v=2`:(typeof customRoom==='function'&&customRoom(id))?customRoom(id).img:ROOMS.some(r=>r[0]===id)?`assets/room/room_${id}.webp`:(typeof CARDS!=='undefined'&&CARDS.some(c=>c.id===id))?`assets/room/room_card_${id}.webp`:'assets/room/room_basic1.webp';
 const CARD_COLORS=[['焦糖','#ff9a6b'],['玫瑰奶茶','#f48fb1'],['霧藍','#64b5f6'],['抹茶拿鐵','#5fbf95'],['芋頭','#9b8cff'],['可可','#b98d62']];
 // v3.00：身分證、便條紙改成奶茶暖棕色系。存的顏色碼不變（睡窩圖、舊資料都靠它），只有畫出來時換成新顏色
 const CC_SHOW={'#ff9a6b':'#e3ad7e','#f48fb1':'#dfa39d','#64b5f6':'#a7bccb','#5fbf95':'#b0c49a','#9b8cff':'#bcadd4','#b98d62':'#b38b6a'},ccShow=c=>CC_SHOW[String(c||'').toLowerCase()]||c;

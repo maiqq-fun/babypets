@@ -5,7 +5,7 @@ await pg.evaluate(()=>localStorage.setItem('mhd_admin','x'));await pg.waitForTim
 for(let i=0;i<4;i++){await pg.evaluate(()=>{try{closeModal()}catch(e){}});await pg.waitForTimeout(300)}
 const id=await pg.evaluate(()=>DB.houses.find(h=>isParkH(h)).id);await pg.evaluate(id=>openHome(id),id);await pg.waitForTimeout(2500);
 for(let i=0;i<3;i++){await pg.evaluate(()=>{try{closeModal()}catch(e){}});await pg.waitForTimeout(300)}
-await pg.screenshot({path:o+'/p0.png'});await pg.evaluate(()=>{try{closeModal()}catch(e){}document.querySelector('#pk2b').click()});await pg.waitForTimeout(2500);await pg.screenshot({path:o+'/p1.png'});
+await pg.screenshot({path:o+'/p0.png'});await pg.evaluate(()=>{try{closeModal()}catch(e){}parkOpen()});await pg.waitForTimeout(2500);await pg.screenshot({path:o+'/p1.png'});
 await pg.evaluate(()=>{const s=document.querySelector('#pk2 .pk2v');s.scrollLeft=0});await pg.waitForTimeout(500);await pg.screenshot({path:o+'/p2.png'});
 await pg.evaluate(()=>{const s=document.querySelector('#pk2 .pk2v');s.scrollLeft=9999});await pg.waitForTimeout(500);await pg.screenshot({path:o+'/p3.png'});
 await pg.evaluate(()=>{document.querySelector('#pk2 [data-a="ed"]').click();document.querySelector('#pk2 [data-a="add"]').click()});await pg.waitForTimeout(800);await pg.screenshot({path:o+'/p4.png'});

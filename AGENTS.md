@@ -41,12 +41,11 @@
   - js/blindbox.js：盲盒店
   - js/decor-shop.js：毛宅裝潢（毛二街裝潢專櫃）
   - js/center-apply.js：島民中心：擴建申請、都更、訂製裝潢、島主審核
-  - js/park.js：毛毛公園＋旅客
+  - js/park.js：旅客、NPC 家、公園入口 parkOpen（載入 js/park2.js）、parkRefresh（遛遛後重畫公園毛孩）；後端的公園「家」（id park）只用來記遛去的毛孩
   - js/quests.js：旅客委託
-  - js/park-map.js：毛毛公園大地圖・找東西
-  - js/park2.js：新公園試做版（只有島主看得到，舊公園裡的「新公園（島主）」鈕才載入，不在 index.html）；素材 assets/park2/（tools/park2/prep.py 從 PARK_ASSETS 切；幸運草大圖 bake_clover.py；草地／水 grid.py）；放毛孩測試（貓自己跳上跳下貓跳台、點貓跳台叫貓、狗在草地）、撿垃圾框（拖到垃圾桶／回收桶、失物送服務處）、點玩具（球滾、飛盤飛、狗去追）、錦鯉各方向游
+  - js/park2.js：毛毛公園（v9.64 舊公園拔掉、給大家；小島點公園 parkOpen 才載入，不在 index.html）；毛孩＝遛來公園的（guestsOf）＋打工的環保小尖兵（workersAt）；旅客＝guestPlan 的公園旅客 8～10 位（點了 guestTalk 聊天送禮、接委託，沒有詐騙）；公園的委託失物／迷路旅客（quests）；上面那排：回小島、遛遛、徵才（島主多佈置、測試寶箱）；測試 tools/mhtest/park-swap.js（含開關 20 次、長時間待著的記憶體）；素材 assets/park2/（tools/park2/prep.py 從 PARK_ASSETS 切；幸運草大圖 bake_clover.py；草地／水 grid.py）；貓自己跳上跳下貓跳台、點貓跳台叫貓、狗在草地、撿垃圾框（拖到垃圾桶／回收桶、失物送服務處）、點玩具（球滾、飛盤飛、狗去追）、錦鯉各方向游
   - js/park2-dig.js：新公園的小畫面「幸運草地」（翻 12 叢）「蘑菇林」（採菇進籃子）（點公園的幸運草、蘑菇才載入）；素材 assets/park2/dig/（tools/park2/prep_dig.py 從 PARK_ASSETS/clover、mushroom、lost、lawn 切；草地設施切到 assets/park2/lw_*）；測試 tools/mhtest/park2play.js
-  - js/park2-play.js（一開始就載入，在 park-map.js 後面）：新公園玩法的規則和存檔 PKP：公園狀態（後端 pkState）、蘑菇田／籃子（DB.game.pkm、pkb）、菜叔麻煩任務（vq2，inn-farm.js vegSheet 用）、撿垃圾獎勵、Lily 收失物＋失物招領處（後端 pkLost）、找幸運草旅客、寶箱（後端 pkChest）、四葉草（後端 pkFour）；誰有新公園看 PKP.on（現在只有島主）
+  - js/park2-play.js（一開始就載入，在 quests.js 後面）：新公園玩法的規則和存檔 PKP：公園狀態（後端 pkState）、蘑菇田／籃子（DB.game.pkm、pkb）、菜叔麻煩任務（vq2，inn-farm.js vegSheet 用）、撿垃圾獎勵、Lily 收失物＋失物招領處（後端 pkLost）、找幸運草旅客、寶箱（後端 pkChest）、四葉草（後端 pkFour）
   - js/thief.js：玩具小偷、寵物監視器、扒手和詐騙集團
   - js/items.js：玩具與家具目錄（新玩具、民宿用品、分類、新品）
   - js/petjob.js：毛孩打工
@@ -71,7 +70,7 @@
 - isle5.js：新版小島地圖。升級／降級豪宅、新島民換位置看 moveIn（測試 tools/mhtest/isle-move.js）。
 - dance/index.html：現行舞池尋寶 iframe；舊稱練舞室，仍使用 danceAPI，不可因名稱刪除。danceTop 亦有其他遊戲共用。
 - backend/backend.gs：Apps Script 後端；玩家存檔相容性優先。
-- assets/：正式素材，包含動態組合路徑與舊玩家持有物。v9.17 起分資料夾：介面圖示 assets/icon/、物品 assets/item/<物品ID>.webp、盲盒 assets/bb/<系列>_<編號>.webp、配件 assets/acc/（js/visual-assets.js accImg）、NPC assets/npc/（npcSrc）；v9.20 起（保留原檔名、只加資料夾）：展示 assets/show/（show_、wsh_、wfr_、wcb_）、房間 room/、旅客 guest/、獎盃 tro/、委託 quest/（q_）、音效 sfx/、音樂 bgm/、農田 farm/（crop_、seed_、plot_）、公園 park/（an_、park_）、聖誕 xmas/（xm_、xmd_、xo_、xs_、xg_、xf_、xt_）、遊樂場 arcade/（arc_、arcade_、arcic_、pb_、card_、dance_、kuji_、token、各機台圖）。v9.22：店面 center/ shop2/ shop/、寵物 pet/、對話 story/、身分證 idcard/、便條 letter/、小偷 thief/、特效 fx/、家裡 home/、介面 ui/；最外層只留 app_icon、favicon、apple-touch-icon、share_preview。舞池 dance/index.html 用 AS+'資料夾/檔名'，其他分類搬家進度見 CLAUDE.md 交代清單第 6 段。
+- assets/：正式素材，包含動態組合路徑與舊玩家持有物。v9.17 起分資料夾：介面圖示 assets/icon/、物品 assets/item/<物品ID>.webp、盲盒 assets/bb/<系列>_<編號>.webp、配件 assets/acc/（js/visual-assets.js accImg）、NPC assets/npc/（npcSrc）；v9.20 起（保留原檔名、只加資料夾）：展示 assets/show/（show_、wsh_、wfr_、wcb_）、房間 room/、旅客 guest/、獎盃 tro/、委託 quest/（q_）、音效 sfx/、音樂 bgm/、農田 farm/（crop_、seed_、plot_）、新公園 park2/、聖誕 xmas/（xm_、xmd_、xo_、xs_、xg_、xf_、xt_）、遊樂場 arcade/（arc_、arcade_、arcic_、pb_、card_、dance_、kuji_、token、各機台圖）。v9.22：店面 center/ shop2/ shop/、寵物 pet/、對話 story/、身分證 idcard/、便條 letter/、小偷 thief/、特效 fx/、家裡 home/、介面 ui/；最外層只留 app_icon、favicon、apple-touch-icon、share_preview。舞池 dance/index.html 用 AS+'資料夾/檔名'，其他分類搬家進度見 CLAUDE.md 交代清單第 6 段。
 - tools/：素材原稿、生成腳本及開發工具；mockback.js、seed.js、mhtest/（h.js 共用開頁）、patch.py。
 - 原稿還原用 python tools/source_archive.py 組名，組名見 --help。淺層副本及測試圖共用說明見 docs/MAINTENANCE_PHASE2.md。
 - docs/歷史紀錄.md：按需求查閱，不必整份載入。

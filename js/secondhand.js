@@ -1,8 +1,8 @@
 // 毛很多｜毛二街：二手店、收購、出清籃、公仔寄賣
 // 從 index.html 拆出來（大掃除第 5 段）；跟其他 js/ 檔共用全域變數，載入順序看 index.html
 // ================= 🛍️ 毛二街（二手店・v1.56） =================
-function canEdit(hid){return isFamily(hid)||(hid===PARK_ID&&!!adminPw())}
-function hcred(){const h=home&&house(home.id);return isParkH(h)?{playerId:DB.me&&DB.me.id,houseId:PARK_ID,pw:'',adminPw:adminPw()}:cred()}
+function canEdit(hid){return isFamily(hid)}
+function hcred(){return cred()}
 // 12/20 島主：展示櫃、層板、相框、壁櫃一般家的展示間也能用，不標「豪宅限定」
 const mhoTag=id=>(ITEMS[id]||{}).mho&&!SHOWF.test(id)?'<div class="mhonly">豪宅限定</div>':'';
 function shopBase(t,id){if(t==='acc')return (ACC[id]||{}).p||0;if(t==='cab')return (SHOW_CABS[id]||{}).p||0;if(t==='w')return (wDef(id)||{}).p||0;const it=ITEMS[id];if(!it)return 0;if(it.mho&&window.MH&&MH.price)return +MH.price(id)||300;return it.price>0?it.price:LIMIT_BASE}   // v4.81：豪宅限定家具照豪宅的價錢算

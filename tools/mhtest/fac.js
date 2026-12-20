@@ -43,7 +43,7 @@ for(const pl of Object.keys(open)){await E(open[pl]);await W(1200);await cl();aw
  if(pl!=='arcade'){await E(pl=>npcSheet(pl),pl);await W(200);await E(()=>document.querySelector('[data-np="0"]').click());await W(200);await E(()=>{document.querySelector('#npn').value='測試名字';document.querySelector('#npok').click()});await W(700);ok(pl+' 員工改名字',await E(()=>[...document.querySelectorAll('.centerv .snm')].some(x=>x.textContent==='測試名字')));await cl()}
  await E(()=>(document.querySelector('#cback')||document.querySelector('[data-back]')).click());await W(400);ok(pl+' 離開後還原',await E(()=>home===null&&HPW===848&&!FACP&&!document.querySelector('.centerv')))}
 // 公園按鈕、一般家還正常
-await E(()=>openHome('park'));await W(1200);await cl();await E(()=>document.querySelector('#fpwalk').click());await W(300);ok('公園遛遛按鈕有反應',await E(()=>!!document.querySelector('#sheet [data-w]')));await cl();await shot('f_park');
-await E(()=>{document.querySelector('#back').click();openHome('h2')});await W(2000);await cl();ok('回一般家正常',await E(()=>home.id==='h2'&&!document.querySelector('.centerv')&&home.pets.every(r=>r.el)),await E(()=>[home.id,home.pets.length]));await shot('f_friend2');
+await E(()=>openHome('park'));await W(2500);await cl();await E(()=>document.querySelector('#pk2 [data-a="walk"]').click());await W(300);ok('公園遛遛按鈕有反應',await E(()=>!!document.querySelector('#sheet [data-w]')));await cl();await shot('f_park');
+await E(()=>{PK2.close();openHome('h2')});await W(2000);await cl();ok('回一般家正常',await E(()=>home.id==='h2'&&!document.querySelector('.centerv')&&home.pets.every(r=>r.el)),await E(()=>[home.id,home.pets.length]));await shot('f_friend2');
 ok('沒有錯誤',!errs.length,[...new Set(errs)].slice(0,5))}finally{T.forEach(f=>{try{fs.unlinkSync(f)}catch(e){}});await br.close()}
 console.log(bad?bad+' 項沒過':'全部通過')})().catch(e=>{console.error(e);process.exit(1)});
