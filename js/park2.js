@@ -5,7 +5,8 @@
 // 素材：tools/park2/prep.py 從 PARK_ASSETS 切；幸運草大圖 tools/park2/bake_clover.py；狗能跑的草地、魚能游的水 tools/park2/grid.py（GRID／WATER）。
 // 測試毛孩：島主選自己家的毛孩放進來（localStorage mhd_pk2p）；貓自己跳上跳下貓跳台（SEATS）、點貓跳台草地上的貓會陸續跳上來；其他在草地走；點玩具：球滾、飛盤飛、骨頭繩結，最近的狗會跑過去。
 // 貓跳台照路線一格一格跳（EDGE：樹樁階梯→吊橋／吊床→平台），貓在台上、地上一樣大；蝴蝶有時飛去噴水池停（FSPOT）；點幸運草、蘑菇打開小畫面（js/park2-dig.js）。
-// 撿垃圾：點垃圾放進下面的框（BAG，只在這次進公園有效），拖到垃圾桶／回收桶；有時撿到失物（FOUND）拿去服務處。
+// 撿垃圾：點垃圾放進下面的框（BAG，只在這次進公園有效），拖到垃圾桶／回收桶（丟對給少少經驗和錢）；有時撿到失物（PKP.LOST 16 樣）交給 Lily。
+// 第 10 批：草地設施（DEF7）、能翻找的（P.srch）、旅客坐野餐墊＋野餐忘了東西（PQ）、Lily 收失物、寶箱、找幸運草的旅客（dyn）；規則在 js/park2-play.js
 (function(){
 const W=1160,H=1355,A='assets/park2/',KEY='mhd_pk2';
 // 素材表：名字、圖、預設寬
@@ -20,7 +21,12 @@ const P={
   bottle:{n:'寶特瓶',w:16},can:{n:'鋁罐',w:18},paper:{n:'紙團',w:18},peel:{n:'香蕉皮',w:22},
   clover_tl:{n:'幸運草（左上大片）',w:206,flat:1},clover_tr:{n:'幸運草（右上大片）',w:436,flat:1},
   patch0:{n:'草堆 1',w:60},patch1:{n:'草堆 2',w:50},patch2:{n:'草堆 3',w:50},three:{n:'三葉草',w:14},four:{n:'四葉草',w:14},
-  z6_67:{n:'網球',w:22,it:1},z6_69:{n:'紅色飛盤',w:34,it:1},z6_70:{n:'繩結',w:40,it:1},z6_71:{n:'骨頭',w:38,it:1}
+  z6_67:{n:'網球',w:22,it:1},z6_69:{n:'紅色飛盤',w:34,it:1},z6_70:{n:'繩結',w:40,it:1},z6_71:{n:'骨頭',w:38,it:1},
+  // 第 10 批草地設施（PARK_ASSETS/lawn，tools/park2/prep_dig.py 切）；srch＝可以翻找、flat＝貼地（野餐墊）
+  lw_b0:{n:'大老樹（鞦韆）',w:270,srch:'樹洞'},lw_b1:{n:'涼亭',w:140},lw_b2:{n:'工具小木屋',w:110},lw_b3:{n:'繡球花圃',w:130,srch:'繡球花叢'},lw_b4:{n:'鬱金香花圃',w:120,srch:'鬱金香花叢'},lw_b5:{n:'布隧道',w:170,srch:'布隧道'},
+  lw_s0:{n:'狗狗跳圈',w:70},lw_s1:{n:'狗狗平衡木',w:90},lw_s2:{n:'狗狗繞桿',w:96},lw_s3:{n:'狗狗跨欄',w:80},lw_s4:{n:'紅白野餐墊',w:130,flat:1,mat:1},lw_s5:{n:'藍白野餐墊',w:130,flat:1,mat:1},
+  lw_s6:{n:'野餐籃',w:52,srch:'野餐籃'},lw_s7:{n:'野餐點心盤',w:44},lw_s8:{n:'木頭長椅',w:90},lw_s9:{n:'鳥屋',w:34},lw_s10:{n:'小鳥水盆',w:40},lw_s11:{n:'手推車',w:72,srch:'手推車'},
+  lw_s12:{n:'石頭堆',w:70},lw_s13:{n:'木頭圍籬',w:70},lw_s14:{n:'小風車',w:32},lw_s15:{n:'落葉堆',w:64,srch:'落葉堆'}
 };
 // 走路圖先載好，才不會走第一步時卡在站姿（看起來像飄）
 [1,2,3,4].forEach(i=>{new Image().src=A+'staff_walk'+i+'.webp';new Image().src='assets/shop2/npc_veg_walk'+i+'.webp'});
@@ -29,14 +35,18 @@ const DEF1=[['office',270,396,314],['sign',447,333,44],['lost',310,401,52],['lam
 // 第 5 版（12/19 島主：幸運草位置可以 → 合成兩張大圖當地面，tools/park2/bake_clover.py；之後點了換頁面玩）
 const DEF5=[['clover_tl',142,235,206],['clover_tr',941,239,436]];
 // 第 6 版（12/20 島主：還沒放的素材放上）：咖啡色香菇（紅蘑菇堆裡、樹樁旁）、寶箱（藏在右下大樹後）、小樹叢、樹下掉的蘋果橘子、立牌旁的藏寶圖
-const DEF6=[['mush2',288,138,20],['mush2',312,168,16],['mush2',258,1222,24],['mush2',277,1214,18],['mush2',232,1219,16],['chest',1012,1072,34],['bush',95,700,50],['bush',1110,700,46,1],['bush',640,1320,50],['fapple',786,182,14],['fapple',834,190,13],['fapple',830,1272,14],['forange',904,236,14],['forange',952,242,13],['tmap',478,346,24]];
-const DEF=[[DEF1,1],[DEF5,5],[DEF6,6]].flatMap(([L,v])=>L.map(([k,x,y,w,f])=>({k,x,y,w:w||P[k].w,v,...(f?{f:1}:{})})));
-const DV=6;  // 預設位置的版本：島主手機存的是舊版時，新加的東西自動補進去
-const DROP={5:k=>/^(patch|three|four)/.test(k)};  // 那一版拿掉的東西（第 5 版：一叢一叢的幸運草換成大圖）
+const DEF6=[['mush2',288,138,20],['mush2',312,168,16],['mush2',258,1222,24],['mush2',277,1214,18],['mush2',232,1219,16],['bush',95,700,50],['bush',1110,700,46,1],['bush',640,1320,50],['fapple',786,182,14],['fapple',834,190,13],['fapple',830,1272,14],['forange',904,236,14],['forange',952,242,13],['tmap',478,346,24]];
+// 第 7 版（12/20 第 10 批）：草地設施＝下面大草地：大老樹＋鞦韆、野餐墊 2 塊（旅客會坐）、狗狗運動場（隧道、跳圈、繞桿、跨欄、平衡木）、工具小木屋、手推車、落葉堆；左邊圓草地：繡球花圃、鳥屋、水盆；右邊：涼亭、鬱金香花圃；寶箱改成有時才出現（PKP 寶箱）
+const DEF7=[['lw_b0',560,1010,270],['lw_s4',700,1150,130],['lw_s5',520,1190,130],['lw_s6',790,1120,52],['lw_s7',700,1125,44],['lw_b5',900,900,170],['lw_s0',1010,960,70],['lw_s2',780,930,96],['lw_s3',880,1010,80],['lw_s1',760,840,90],
+  ['lw_s15',445,1255,64],['lw_s11',365,1255,72],['lw_b2',600,1300,110],['lw_s8',440,1120,90],['lw_b3',215,675,130],['lw_s9',140,620,34],['lw_s10',395,690,40],['lw_b1',990,620,140],['lw_b4',820,700,120],['lw_s14',70,1080,32],['lw_s12',70,880,70],['lw_s13',1070,860,70],['lw_s13',1070,800,70]];
+const DEF=[[DEF1,1],[DEF5,5],[DEF6,6],[DEF7,7]].flatMap(([L,v])=>L.map(([k,x,y,w,f])=>({k,x,y,w:w||P[k].w,v,...(f?{f:1}:{})})));
+const DV=7;  // 預設位置的版本：島主手機存的是舊版時，新加的東西自動補進去
+const DROP={5:k=>/^(patch|three|four)/.test(k),7:k=>k==='chest'};  // 那一版拿掉的東西（第 5 版：一叢一叢的幸運草換成大圖）
 const GRID={"G":16,"cols":73,"g":["0","0000000000000000002","0000000000000000028","0000000000000000002","0e00000300000000000","0480100000000000000","00201f0000003f87000","003c3f0000003f86000","00fe3f0000003ffe000","00fffe0000007fff000","007ffc0000007fff802","00fffc00000067ffe1e","01e3fc00000001ffc0e","0181fe00000001ffc08","00008000000000e0000","0000002000000000000","0","00087f0000000000000","0008ffc000000000000","0010fff800000000000","0031fff800000000000","0021fff804000000000","0083fff004000000000","000ffff000800000000","061ffff8081c2000000","083ffffc1c184000000","007ffffe1c784000000","01ffffff1ff86000000","00ffe07e1ffc0000000","007e00001ff00000000","0078000030000000000","00601f800000fc00000","0040fff00000ffc0000","0083fff800007fe0000","0087fff000003fe0000","0007fff000003fe0000","0007fff000001ff0400","0003fff000001ffff00","0001ff3000003ffff06","0000701800007ffff86","0000006000003ffff84","0000000000000ffff00","00000003c00e00ffc00","0003c00fffff0000000","0007ffffffffc000000","000ffffffffffc000c0","003ffffffffffffe040","007fffffffffffff830","007fffffffffffffe10","007ffffffffffffff00","0c7ffffffffffffff80","087ffffffffffffff80","00fffffffffffffffc0","00fffffffffffffffe0","01fffffffffffffffe0","03fffffffffffffffe0","03ffffffffffffffff0","07ffffffffffffffff0","07ffffffffffffffff0","07ffffffffffffffff0","07ffffffffffffffff0","03ffffffffffffffff0","03ffffffffffffffff0","03fffffffffffffffe0","01fffffffffffffffe0","00fffffffffffffffe0","007ffffffffffffffc0","003ffffffffffffffc0","087ffffffffffffff80","0d3ffffffffffffff80","003ffffffffffffff00","007fffffffffffffe00","003fffffffffffffe00","001fffffffffffffc00","001fffffffffffff818","0001fffffffffffe000","0000fffffffffffc000","00007fffffffffe0000","00001fffffffff80000","000003fffffff000000","0000007ffffe0000000","0","0000000000000020000","00000e0000003c2000a","0"]},WATER=[[640,50],[650,50],[640,60],[630,70],[640,70],[620,80],[630,80],[640,80],[620,90],[630,90],[640,90],[590,140],[600,140],[610,140],[580,150],[590,150],[600,150],[610,150],[580,160],[590,160],[600,160],[610,160],[580,170],[590,170],[600,170],[610,170],[540,210],[530,220],[520,230],[930,330],[940,330],[950,330],[960,330],[970,330],[880,340],[890,340],[900,340],[910,340],[920,340],[930,340],[940,340],[950,340],[960,340],[970,340],[870,350],[880,350],[890,350],[900,350],[910,350],[920,350],[930,350],[940,350],[950,350],[960,350],[970,350],[980,350],[720,360],[860,360],[870,360],[880,360],[890,360],[900,360],[910,360],[920,360],[930,360],[940,360],[950,360],[960,360],[970,360],[980,360],[990,360],[1000,360],[1010,360],[860,370],[870,370],[900,370],[910,370],[920,370],[930,370],[940,370],[950,370],[960,370],[970,370],[980,370],[990,370],[1000,370],[1010,370],[1020,370],[850,380],[860,380],[920,380],[930,380],[940,380],[950,380],[960,380],[970,380],[980,380],[990,380],[1000,380],[1010,380],[1020,380],[1030,380],[1040,380],[1050,380],[1060,380],[1070,380],[1080,380],[1090,380],[930,390],[940,390],[950,390],[960,390],[970,390],[980,390],[990,390],[1000,390],[1010,390],[1020,390],[1030,390],[1040,390],[1050,390],[1060,390],[1070,390],[1080,390],[1090,390],[940,400],[950,400],[960,400],[970,400],[980,400],[990,400],[1000,400],[1010,400],[1020,400],[1030,400],[1040,400],[1050,400],[1060,400],[1070,400],[1080,400],[1090,400],[950,410],[960,410],[970,410],[980,410],[990,410],[1000,410],[1010,410],[1020,410],[1030,410],[1040,410],[1050,410],[1060,410],[1070,410],[1080,410],[950,420],[960,420],[990,420],[1000,420],[1010,420],[1020,420],[1030,420],[1040,420],[1050,420],[1060,420],[1070,420],[940,430],[950,430],[1000,430],[1010,430],[1040,430],[1050,430],[1060,430],[1050,440],[1050,450],[1050,470]];
 // 貓跳台九個貓位：[中心 x, 底 y, 寬]（佔貓跳台圖的比例；tools/park2/info.json tower_seats），第 2、6 個是睡覺位
 const SEATS=[[0.2895,0.3497,0.0805],[0.6201,0.294,0.1186],[0.1271,0.5331,0.0855],[0.4548,0.5,0.0975],[0.7415,0.5009,0.084],[0.435,0.7051,0.1017],[0.8722,0.7439,0.0953],[0.2549,0.9036,0.1172],[0.6617,0.7892,0.0777]],SEAT_SLEEP=[1,5];
-const CSS=`#pk2{position:fixed;inset:0;z-index:9000;background:#9fd27a;-webkit-user-select:none;user-select:none}
+const CSS=`body:has(#pk2) #modal{z-index:99999}
+#pk2{position:fixed;inset:0;z-index:9000;background:#9fd27a;-webkit-user-select:none;user-select:none}
 #pk2 .pk2v{position:absolute;inset:0;z-index:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #pk2 .pk2i{position:relative;margin:auto}#pk2 .pk2map{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .pk2o{position:absolute;transform:translate(-50%,-100%);border:0;padding:0;background:none;-webkit-tap-highlight-color:transparent}
@@ -52,7 +62,7 @@ const CSS=`#pk2{position:fixed;inset:0;z-index:9000;background:#9fd27a;-webkit-u
 .pk2fris{animation:pk2fr 1.2s cubic-bezier(.2,.6,.4,1)}@keyframes pk2fr{0%{transform:none}20%{transform:translateY(-140%) rotate(-7deg) scale(1.1)}55%{transform:translateY(-190%) rotate(5deg) scale(1.12)}85%{transform:translateY(-80%) rotate(-3deg)}100%{transform:none}}
 #pk2 .pk2bag{position:absolute;left:10px;right:76px;bottom:calc(env(safe-area-inset-bottom) + 14px);height:60px;background:rgba(255,249,239,.95);border:3px solid #c9a27a;border-radius:16px;display:flex;align-items:center;gap:6px;padding:0 8px;z-index:3;overflow-x:auto;box-shadow:0 3px 10px rgba(0,0,0,.2)}#pk2.ed .pk2bag{display:none}
 #pk2 .pk2bag span{font-size:12px;color:#9a7a5a}#pk2 .pk2bag button{flex:0 0 44px;height:44px;border:2px solid transparent;border-radius:10px;background:#f3e6d3;padding:3px;touch-action:none}#pk2 .pk2bag button.on{border-color:#ff8fab;background:#ffe3ea}#pk2 .pk2bag img{width:100%;height:100%;object-fit:contain;pointer-events:none}
-#pk2 .pk2gh{position:absolute;width:52px;transform:translate(-50%,-60%);pointer-events:none;z-index:5;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}.pk2bin .pk2in{animation:pk2bn .5s}@keyframes pk2bn{30%{transform:scale(1.15,.9)}60%{transform:scale(.95,1.08)}}
+#pk2 .pk2gh{position:absolute;width:52px;transform:translate(-50%,-60%);pointer-events:none;z-index:5;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}.pk2bin .pk2in{animation:pk2bn .5s}@keyframes pk2bn{30%{transform:scale(1.15,.9)}60%{transform:scale(.95,1.08)}}.pk2sh{animation:pk2sh .45s}@keyframes pk2sh{20%{transform:rotate(-3deg)}40%{transform:rotate(3deg)}60%{transform:rotate(-2deg)}80%{transform:rotate(1deg)}}
 .pk2roll{transition:transform 1.3s ease-out}
 #pk2 .pk2pp{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 60px);max-height:50%;overflow:auto;background:#fff9ef;border-radius:16px;padding:10px;z-index:3;box-shadow:0 4px 14px rgba(0,0,0,.25);display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 #pk2 .pk2pp button{border:2px solid transparent;background:#f3e6d3;border-radius:10px;padding:4px;font-size:11px;color:#5a3d22}#pk2 .pk2pp button.on{border-color:#ff8fab;background:#ffe3ea}#pk2 .pk2pp img{width:100%;aspect-ratio:1;object-fit:contain}
@@ -88,21 +98,22 @@ function draw(){I.querySelectorAll('.pk2o').forEach(e=>e.remove());clearInterval
   L.forEach((o,i)=>{if(!ed&&PICKED.has(i))return;const el=document.createElement('button');el.className='pk2o noic '+o.k+(o.f?' f':'')+(ed&&i===sel?' sel':'');el.dataset.i=i;el.setAttribute('aria-label',P[o.k].n);
     el.innerHTML='<div class="pk2in">'+inner(o)+'</div>'+(o.k==='veg'?'<span class="nm">菜叔</span>':'');place(el,o);I.appendChild(el);
     el.onpointerdown=e=>{if(ed)drag(e,el,i)};el.onclick=e=>{e.stopPropagation();if(!ed)tap(o,el)}});
-  pets();guests();clearInterval(tm2);clearInterval(tm3);if(!ed){tm=setInterval(wander,4000);tm2=setInterval(tick,1000);tm3=setInterval(steps,110)}}
+  pets();guests();dyn();clearInterval(tm2);clearInterval(tm3);if(!ed){tm=setInterval(wander,4000);tm2=setInterval(tick,1000);tm3=setInterval(steps,110)}}
 // 平常模式：點東西
 function tap(o,el){if(BSEL>=0&&/^(trash|recycle|office|lost)$/.test(o.k)&&dropOn(BSEL,el))return;if(typeof sfx==='function')sfx('tap');
   if(o.k==='cart')return vegSheet('crop');
   if(o.k==='veg')return vegMenu(el);
-  if(o.k==='office'||o.k==='lost')return lily('wave','歡迎來到毛毛公園！我是 Lily');
+  if(o.k==='office'||o.k==='lost')return lilyMenu();
+  if(P[o.k].srch)return search(o,el);
   if(o.k==='bench')return sayOn(el,'坐一下休息～');
   if(/^clover_/.test(o.k))return digOpen('clover');
   if(o.k==='mush'||o.k==='mush2')return digOpen('mush');
-  if(o.k==='chest')return sayOn(el,'寶箱鎖住了…好像要找到鑰匙');if(o.k==='tmap')return sayOn(el,'一張藏寶圖！上面畫了一個叉叉…');if(o.k==='fapple'||o.k==='forange')return sayOn(el,'從樹上掉下來的'+(o.k==='fapple'?'蘋果':'橘子'));
+  if(o.k==='tmap')return sayOn(el,'藏寶圖：寶箱有時候會出現在公園的角落，要有鑰匙才打得開');if(o.k==='fapple'||o.k==='forange')return sayOn(el,'從樹上掉下來的'+(o.k==='fapple'?'蘋果':'橘子'));
   if(TR[o.k])return pickUp(o,el);
   if(o.k==='tower')return callCats(el);
   if(o.k==='z6_67')return toyGo(o,el,'roll');if(o.k==='z6_69')return toyGo(o,el,'fly');if(o.k==='z6_70'||o.k==='z6_71')return toyGo(o,el,'chew')}
 // 幸運草地、蘑菇林小畫面（js/park2-dig.js，用到才載入）
-let digLd=0;function digOpen(k){if(window.PK2DIG)return PK2DIG.open(k);if(digLd)return;digLd=1;const sc=document.createElement('script');sc.src='js/park2-dig.js?v=950';sc.onload=()=>PK2DIG.open(k);sc.onerror=()=>{digLd=0;sc.remove();toast('載不出來，再試一次')};document.body.appendChild(sc)}
+let digLd=0;function digOpen(k){if(window.PK2DIG)return PK2DIG.open(k);if(digLd)return;digLd=1;const sc=document.createElement('script');sc.src='js/park2-dig.js?v=961';sc.onload=()=>PK2DIG.open(k);sc.onerror=()=>{digLd=0;sc.remove();toast('載不出來，再試一次')};document.body.appendChild(sc)}
 function vegMenu(el){V.querySelector('.pk2m')&&V.querySelector('.pk2m').remove();const m=document.createElement('div');m.className='pk2m noic';
   m.innerHTML='<button data-t="seed">買種子</button><button data-t="crop">賣菜</button><button data-t="quest">今日任務</button>';
   const r=el.getBoundingClientRect(),R=V.getBoundingClientRect();Object.assign(m.style,{left:(r.left+r.width/2-R.left)+'px',top:(r.top-R.top)+'px'});
@@ -186,13 +197,13 @@ function plzPt(){for(let t=0;t<30;t++){const a=Math.random()*Math.PI*2,r=.5+Math
 const inFtn=(x,y)=>L.some(o=>o.k==='fountain'&&Math.abs(x-o.x)<o.w*.64&&y>o.y-o.w*.95&&y<o.y+16),pathOk=(a,b,c,d)=>[.2,.4,.6,.8].every(k=>!inFtn(a+(c-a)*k,b+(d-b)*k));
 function guests(){if(!ed&&GST.length){GST.forEach(q=>{if(!q.el.isConnected)I.appendChild(q.el)});return}GST.forEach(q=>{clearTimeout(q.t);clearInterval(q.wt);q.el.remove()});GST=[];if(ed||typeof RG==='undefined')return;
   RG.filter(g=>g.r).sort(()=>Math.random()-.5).slice(0,4+rnd(2)).forEach(g=>{const st=plzPt();if(!st)return;const el=document.createElement('button');el.className='pk2pet pk2gst noic';el.innerHTML='<div class="pj"><img alt="" src="'+g.img+'"></div>';
-    const q={g,el,x:st[0],y:st[1],w:42,rest:Date.now()+rnd(5000)};el.onclick=e=>{e.stopPropagation();if(typeof sfx==='function')sfx('pop');sayOn(el,g.n+'：'+['你好～','今天天氣真好','這座噴水池好可愛','來散散步','你家毛孩好可愛'][rnd(5)])};
-    for(let i=1;i<5;i++)new Image().src=npcSrc(g.r,'walk'+i);I.appendChild(el);petPos(q);GST.push(q)})}
+    const q={g,el,x:st[0],y:st[1],w:42,rest:Date.now()+rnd(5000)};el._q=q;el.onclick=e=>{e.stopPropagation();gstTap(q)};
+    for(let i=1;i<5;i++)new Image().src=npcSrc(g.r,'walk'+i);I.appendChild(el);petPos(q);GST.push(q)});sitGuests()}
 function gstGo(q){let t=null;for(let n=0;n<8&&!t;n++){const c=Math.random()<.75?plzPt():grassNear(q.x,q.y,120);if(c&&pathOk(q.x,q.y,c[0],c[1]))t=c}if(!t){q.rest=Date.now()+2000;return}const d=Math.hypot(t[0]-q.x,t[1]-q.y);if(d<20){q.rest=Date.now()+2000;return}
   const dur=d/28,im=q.el.querySelector('img');q.busy=1;q.el.classList.toggle('fl',t[0]<q.x);q.el.style.transition='left '+dur+'s linear,top '+dur+'s linear';q.x=t[0];q.y=t[1];petPos(q);
   let f=0;clearInterval(q.wt);q.wt=setInterval(()=>{f=f%4+1;im.src=npcSrc(q.g.r,'walk'+f)},166);
   q.t=setTimeout(()=>{clearInterval(q.wt);im.src=q.g.img;q.busy=0;q.rest=Date.now()+3000+rnd(7000)},dur*1000)}
-function gstTick(now){GST.forEach(q=>{if(!q.busy&&now>=(q.rest||0))gstGo(q)})}
+function gstTick(now){GST.forEach(q=>{if(!q.busy&&!q.sit&&now>=(q.rest||0))gstGo(q)})}
 // 毛孩走路：跟家裡一樣「站、走」兩張輪流＋一跳一跳（跑的時候比較快）
 function petGo(q,x,y,sp,then){const d=Math.hypot(x-q.x,y-q.y),dur=Math.max(.4,d/sp);q.busy=1;q.wk=1;q.fast=sp>=60;q.rk=null;q.el.classList.toggle('fl',x<q.x);q.el.classList.add('wk');q.el.classList.toggle('fast',q.fast);petImg(q,'walk');
   q.el.style.transition='left '+dur+'s linear,top '+dur+'s linear';q.x=x;q.y=y;petPos(q);clearTimeout(q.t);q.t=setTimeout(()=>{q.busy=0;q.wk=0;q.el.classList.remove('wk','fast');q.i0=Date.now();rest(q,3000,5000);petImg(q,'stand');then&&then()},dur*1000)}
@@ -218,27 +229,29 @@ function toyGo(o,el,how){if(el._busy)return;const cx=el._x??o.x,cy=el._y??o.y,do
     el._x=t[0];el._y=t[1];Object.assign(el.style,{left:t[0]/W*100+'%',top:t[1]/H*100+'%',zIndex:Math.round(t[1])});setTimeout(()=>{el._busy=0;inn.classList.remove('pk2fris')},dur*1000)}
   if(!near)return;setTimeout(()=>petGo(near,t[0]+(near.x<t[0]?-18:18),t[1]+4,90,()=>{petImg(near,how==='chew'?'play':'happy');rest(near,3500,0);sayOn(near.el,how==='fly'?'接到了！':how==='roll'?'追到球了！':'好好咬～')}),how==='fly'?300:150)}
 // ---------- 撿垃圾：點地上的垃圾 → 放進下面的框；自己拖（或點選再點桶子）丟進垃圾桶／回收桶；撿到別人掉的東西拿去服務處 ----------
-const TR={bottle:['寶特瓶','rec'],can:['鋁罐','rec'],paper:['紙團','gen'],peel:['香蕉皮','gen']},FOUND={found_letter:'一封信',found_chest:'小寶盒',found_coin:'肉球金幣'};
+const TR={bottle:['寶特瓶','rec'],can:['鋁罐','rec'],paper:['紙團','gen'],peel:['香蕉皮','gen']},TRK=Object.keys(TR);
+const lostOne=()=>{const x=PKP.LOST[rnd(PKP.LOST.length)];return {k:x.k,n:x.n,t:'lost',img:PKP.lostImg(x.k)}};
 let BAG=[],BSEL=-1;const PICKED=new Set();
-function bag(){const b=V&&V.querySelector('.pk2bag');if(!b)return;b.innerHTML=BAG.length?BAG.map((t,i)=>'<button data-b="'+i+'" class="'+(i===BSEL?'on':'')+'"><img src="'+A+t.k+'.webp" alt="'+t.n+'"></button>').join(''):'<span>點地上的垃圾撿起來</span>';
+function bag(){const b=V&&V.querySelector('.pk2bag');if(!b)return;b.innerHTML=BAG.length?BAG.map((t,i)=>'<button data-b="'+i+'" class="'+(i===BSEL?'on':'')+'"><img src="'+(t.img||A+t.k+'.webp')+'" alt="'+t.n+'"></button>').join(''):'<span>點地上的垃圾撿起來</span>';
   b.querySelectorAll('button').forEach(x=>x.onpointerdown=e=>bagDrag(e,+x.dataset.b))}
 function pickUp(o,el){if(typeof sfx==='function')sfx('pop');PICKED.add(+el.dataset.i);el.style.transition='transform .3s,opacity .3s';el.style.opacity='0';el.style.transform='translate(-50%,-160%) scale(1.4)';setTimeout(()=>el.remove(),300);
-  BAG.push({k:o.k,n:TR[o.k][0],t:TR[o.k][1]});if(Math.random()<.3){const ks=Object.keys(FOUND),k=ks[rnd(ks.length)];BAG.push({k,n:FOUND[k],t:'lost'});toast('咦？草裡還撿到'+FOUND[k]+'，拿去服務處吧')}bag()}
+  BAG.push({k:o.k,n:TR[o.k][0],t:TR[o.k][1]});if(Math.random()<.15){const L=lostOne();BAG.push(L);toast('咦？草裡還撿到'+L.n+'，拿去服務處給 Lily')}bag()}
 function dropOn(i,el){const t=BAG[i],k=L[+el.dataset.i].k;if(!t)return false;
+  if(t.t==='pq'){sayOn(el,'這是'+t.n+'，直接拿去還他吧');return false}
   if(k==='trash'||k==='recycle'){if(t.t==='lost'){sayOn(el,'這是別人掉的，拿去服務處吧');return false}
-    if((t.t==='rec')!==(k==='recycle')){sayOn(el,t.t==='rec'?t.n+'可以回收，丟回收桶喔':t.n+'不能回收，丟垃圾桶喔');return false}sayOn(el,'丟對了！'+t.n)}
-  else if(k==='office'||k==='lost'){if(t.t!=='lost'){sayOn(el,'垃圾請丟垃圾桶或回收桶喔');return false}lily('get','謝謝你送來'+t.n+'！我會幫忙找失主')}
+    if((t.t==='rec')!==(k==='recycle')){sayOn(el,t.t==='rec'?t.n+'可以回收，丟回收桶喔':t.n+'不能回收，丟垃圾桶喔');return false}const pay=PKP.trashPay();sayOn(el,'丟對了！'+t.n+(pay?'（+2 經驗、🪙5）':''))}
+  else if(k==='office'||k==='lost'){if(t.t!=='lost'){sayOn(el,'垃圾請丟垃圾桶或回收桶喔');return false}lilyGot(t)}
   else return false;
-  if(typeof sfx==='function')sfx('coin');el.classList.remove('pk2bin');void el.offsetWidth;el.classList.add('pk2bin');BAG.splice(i,1);BSEL=-1;bag();return true}
+  if(typeof sfx==='function')sfx('pop');el.classList.remove('pk2bin');void el.offsetWidth;el.classList.add('pk2bin');BAG.splice(i,1);BSEL=-1;bag();return true}
 // 從框裡拖出來：手指靠近畫面邊邊，地圖會自己慢慢捲過去
 function bagDrag(e,i){e.preventDefault();e.stopPropagation();const x0=e.clientX,y0=e.clientY;let g=null,vx=0,vy=0,raf=0;
   const loop=()=>{if(vx||vy){S.scrollLeft+=vx;S.scrollTop+=vy}raf=requestAnimationFrame(loop)};
-  const mv=ev=>{if(!g&&Math.hypot(ev.clientX-x0,ev.clientY-y0)<8)return;if(!g){g=document.createElement('img');g.className='pk2gh';g.src=A+BAG[i].k+'.webp';V.appendChild(g);raf=requestAnimationFrame(loop)}
+  const mv=ev=>{if(!g&&Math.hypot(ev.clientX-x0,ev.clientY-y0)<8)return;if(!g){g=document.createElement('img');g.className='pk2gh';g.src=BAG[i].img||A+BAG[i].k+'.webp';V.appendChild(g);raf=requestAnimationFrame(loop)}
     const R=V.getBoundingClientRect(),x=ev.clientX-R.left,y=ev.clientY-R.top;Object.assign(g.style,{left:x+'px',top:y+'px'});const E=50,bb=V.querySelector('.pk2bag').getBoundingClientRect().top-R.top;
     vx=x<E?-8:x>R.width-E?8:0;vy=y<E+60?-8:(y>bb-E&&y<bb)?8:0};
   const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);cancelAnimationFrame(raf);
     if(!g){BSEL=BSEL===i?-1:i;bag();if(BSEL>=0)toast('把'+BAG[i].n+'拖到桶子上，或滑到桶子那邊點一下');return}g.remove();
-    const t=document.elementFromPoint(ev.clientX,ev.clientY),o=t&&t.closest('.pk2o');if(!o||!dropOn(i,o))toast('要拖到垃圾桶、回收桶或服務處上面喔')};
+    const t=document.elementFromPoint(ev.clientX,ev.clientY),gq=t&&t.closest('.pk2gst');if(gq&&gq._q)return gstGive(gq._q,i);const o=t&&t.closest('.pk2o');if(!o||!dropOn(i,o))toast('要拖到垃圾桶、回收桶或服務處上面喔')};
   addEventListener('pointermove',mv);addEventListener('pointerup',up)}
 // 蝴蝶有時飛去噴水池停一下（12/20 島主）：停的位置＝噴水池圖的比例（肉球頂、池邊、兩邊的花），最多同時 2 隻
 const FSPOT=[[.5,.13],[.13,.66],[.87,.67],[.2,.52],[.8,.52],[.32,.36],[.68,.36]];
@@ -250,6 +263,43 @@ function bflyGo(el,s){const o=L[+el.dataset.i],F=L.find(o=>o.k==='fountain');if(
   if(s){const m=getComputedStyle(ft).transform;ft.style.animation='none';ft.style.transform=m==='none'?'':m;void ft.offsetWidth;ft.style.transition='transform 1s';ft.style.transform='none'}
   el._busy=1;el._at=s;el._land=0;el._cx=x;el._cy=y;el.style.transition='left '+dur+'s ease-in-out,top '+dur+'s ease-in-out';Object.assign(el.style,{left:x/W*100+'%',top:y/H*100+'%',zIndex:9000});
   setTimeout(()=>{if(!el.isConnected)return;el._busy=0;if(s){el.style.zIndex=Math.round(F.y)+1;wg.style.animationDuration='1.4s';el._land=Date.now()+7000+rnd(8000)}else{el.style.zIndex=Math.round(o.y);ft.style.transition='';ft.style.transform='';ft.style.animation='';wg.style.animationDuration=''}},dur*1000)}
+// ---------- 第 10 批：草地設施翻找、Lily 收失物、旅客坐野餐墊＋野餐忘了東西、寶箱、找幸運草的旅客（規則、存檔在 js/park2-play.js PKP）----------
+const snd=k=>{if(typeof sfx==='function')sfx(k)};
+// 頭上的小選單（菜叔、Lily 共用）
+function menuAt(anc,L){V.querySelector('.pk2m')&&V.querySelector('.pk2m').remove();const m=document.createElement('div');m.className='pk2m noic';m.innerHTML=L.map((x,i)=>'<button data-m="'+i+'">'+x[0]+'</button>').join('');
+  const r=anc.getBoundingClientRect(),R=V.getBoundingClientRect();Object.assign(m.style,{left:(r.left+r.width/2-R.left)+'px',top:(r.top-R.top)+'px'});
+  m.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();m.remove();L[+b.dataset.m][1]()});V.appendChild(m);setTimeout(()=>m.isConnected&&m.remove(),6000)}
+function lilyMenu(){const o=I.querySelector('.pk2o.office'),tg=o&&o.querySelector('.stt .nm');if(!tg)return;const li=BAG.findIndex(t=>t.t==='lost');
+  menuAt(tg,(li>=0?[['交給 Lily',()=>{const t=BAG[li];BAG.splice(li,1);BSEL=-1;bag();lilyGot(t)}]]:[]).concat([['看失物招領',()=>PKP.lostView()],['打招呼',()=>lily('wave',['歡迎來到毛毛公園！我是 Lily','撿到別人掉的東西可以交給我喔','草地上的花叢、落葉堆有時候藏著東西～','今天天氣真好！'][rnd(4)])]]))}
+async function lilyGot(t){lily('get','謝謝你送來'+t.n+'！');const r=await PKP.lilyTake(t.k);if(!V)return;
+  setTimeout(()=>{if(!V)return;if(!r.gift)return lily('wave',r.say);snd('gift');openModal('<div style="text-align:center"><img src="'+A+'staff_wave.webp" alt="" style="height:110px"><h3>Lily</h3><p class="lead">'+esc(r.say)+'</p>'+itemIcon(r.gift,'big')+'<p class="lead">得到 <b>'+esc(ITEMS[r.gift].name)+'</b>，放進背包了</p></div><div class="row2"><button data-close>謝謝 Lily</button></div>')},1300)}
+// 翻找（樹洞、花叢、落葉堆、野餐籃、布隧道、手推車）：大多沒東西或垃圾，偶爾失物；同一個地方 30 分鐘翻一次；野餐旅客忘的東西藏在其中一個
+const SRT={};
+function search(o,el){const i=+el.dataset.i,now=Date.now(),inn=el.querySelector('.pk2in'),nm=P[o.k].srch;inn.classList.remove('pk2sh');void inn.offsetWidth;inn.classList.add('pk2sh');snd('pat');
+  if(PQ&&!PQ.found&&PQ.spot===i){PQ.found=1;BAG.push({k:PQ.k,n:PQ.g.n+'的'+PQ.n,t:'pq',img:PKP.lostImg(PQ.k)});bag();snd('coin');return sayOn(el,'在'+nm+'找到 '+PQ.g.n+' 的'+PQ.n+'了！拿去還他')}
+  if(now-(SRT[i]||0)<30*60e3)return sayOn(el,'剛剛翻過'+nm+'了，晚點再來');SRT[i]=now;const r=Math.random();
+  if(r<.5)return sayOn(el,['翻了翻'+nm+'…什麼都沒有','只有一些葉子','空空的','沒東西，換個地方找找'][rnd(4)]);
+  if(r<.82){const k=TRK[rnd(TRK.length)];BAG.push({k,n:TR[k][0],t:TR[k][1]});bag();snd('pop');return sayOn(el,'翻到'+TR[k][0]+'，丟到'+(TR[k][1]==='rec'?'回收桶':'垃圾桶')+'吧')}
+  const L=lostOne();BAG.push(L);bag();snd('pop');sayOn(el,'咦？'+nm+'裡有別人掉的'+L.n+'，拿去給 Lily')}
+// 旅客坐野餐墊；其中一位野餐忘了東西（PQ），藏在某個可以翻的地方，找到拿去還他（拖到他身上或點他）
+let PQ=null;const PICNIC=['lo_0','lo_2','lo_3','lo_4','lo_7','lo_9','lo_10','lo_11','lo_12'];
+function sitGuests(){const mats=L.map((o,i)=>[o,i]).filter(([o])=>P[o.k].mat);GST.forEach(q=>q.sit=null);
+  mats.forEach(([m])=>{if(Math.random()>.7)return;const q=GST.find(x=>!x.sit);if(!q)return;q.sit=m;q.busy=1;clearTimeout(q.t);clearInterval(q.wt);q.el.style.transition='none';q.x=m.x+(Math.random()-.5)*36;q.y=m.y-12;petPos(q);q.el.classList.toggle('fl',Math.random()<.5);q.el.querySelector('img').src=npcSrc(q.g.r,'sitc')});
+  const sp=L.map((o,i)=>i).filter(i=>P[L[i].k].srch),S=GST.filter(q=>q.sit);PQ=null;
+  if(S.length&&sp.length&&Math.random()<.6){const q=S[rnd(S.length)],k=PICNIC[rnd(PICNIC.length)];PQ={q,g:q.g,k,n:PKP.lostName(k),spot:sp[rnd(sp.length)]};setTimeout(()=>V&&PQ&&!PQ.found&&sayOn(q.el,'咦？我的'+PQ.n+'呢…'),2500)}}
+function gstTap(q){if(PQ&&PQ.q===q&&!PQ.done){const i=BAG.findIndex(t=>t.t==='pq');if(i>=0)return gstGive(q,i);return sayOn(q.el,q.g.n+'：剛剛去野餐，'+PQ.n+'好像忘了拿…可以幫我找找嗎？可能在野餐籃、落葉堆、花叢那邊')}
+  if(PQ&&PQ.q===q&&PQ.done)return sayOn(q.el,q.g.n+'：謝謝你幫我找到'+PQ.n+'！');
+  snd('pop');sayOn(q.el,q.g.n+'：'+(q.sit?['野餐好開心～','這裡風好舒服','要不要一起吃三明治？','今天天氣真適合野餐']:['你好～','今天天氣真好','這座噴水池好可愛','來散散步','你家毛孩好可愛'])[rnd(q.sit?4:5)])}
+function gstGive(q,i){const t=BAG[i];if(!t||t.t!=='pq'||!PQ||PQ.q!==q){sayOn(q.el,q.g.n+'：這不是我的耶');return}BAG.splice(i,1);BSEL=-1;bag();PQ.done=1;
+  const c=60+rnd(41),gf=DB.game.gf=DB.game.gf&&typeof DB.game.gf==='object'?DB.game.gf:{};gf[q.g.i]=(+gf[q.g.i]||0)+1;grant(3,c);sayOn(q.el,q.g.n+'：我的'+PQ.n+'！太謝謝你了～這個給你（🪙'+c+'）')}
+// 寶箱（一週 2 次、放 48 小時，出現在公園某個角落）、找幸運草的旅客（一週 2～3 次、在幸運草地旁邊待 3 小時）：照後端 pkState 畫
+const CHEST_AT=[[1012,1072],[75,705],[395,165],[1105,655],[165,1290],[1080,1300]],CG_AT=[700,300];
+async function dyn(s){s=s||await PKP.state();if(!V||ed)return;I.querySelectorAll('.pk2dyn').forEach(e=>e.remove());
+  if(s.chest&&!s.chest.open){const c=s.chest,[x,y]=CHEST_AT[c.spot%CHEST_AT.length],el=document.createElement('button');el.className='pk2o pk2dyn noic';el.innerHTML='<div class="pk2in"><img src="'+A+'chest.webp" alt="寶箱"></div>';place(el,{k:'chest',x,y,w:40});I.appendChild(el);
+    el.onclick=async e=>{e.stopPropagation();if(el._b)return;el._b=1;const r=await PKP.chestOpen(c);el._b=0;if(r.no)return sayOn(el,r.no);snd('levelup');el.querySelector('img').src='assets/park2/dig/mu_j11.webp';el.style.width=60/W*100+'%';
+      sayOn(el,r.test?'（測試）寶箱打開了！正式的會拿到 6000～10000 金幣':'打開寶箱！拿到 '+r.amt+' 金幣');setTimeout(()=>el.remove(),4000)}}
+  const g=s.cg&&PKP.cgGuest(s.cg);if(g){const el=document.createElement('button');el.className='pk2pet pk2dyn noic';el.innerHTML='<div class="pj"><img alt="" src="'+g.img+'"></div>';Object.assign(el.style,{left:CG_AT[0]/W*100+'%',top:CG_AT[1]/H*100+'%',width:42/W*100+'%',zIndex:CG_AT[1]});I.appendChild(el);
+    el.onclick=e=>{e.stopPropagation();snd('pop');PKP.cgTalk(s.cg)};if(DB.game.pkcg!==s.cg.id)setTimeout(()=>el.isConnected&&sayOn(el,'有沒有人看到四葉幸運草？'),1500)}}
 function tick(){if(ed||!V)return;const now=Date.now();fishTick(now);petTick(now);gstTick(now);bflyTick(now)}
 function petPick(){const old=V.querySelector('.pk2pp');if(old){old.remove();return draw()}const L2=myPets();if(!L2.length)return toast('你家還沒有毛孩');let ids=pick();
   const p=document.createElement('div');p.className='pk2pp noic';p.innerHTML=L2.map(q=>'<button data-id="'+q.id+'" class="'+(ids.includes(q.id)?'on':'')+'"><img src="'+petHead(q)+'" alt="">'+q.name+'</button>').join('')+'<button data-ok="1">好了</button>';
@@ -281,16 +331,18 @@ function pinch(){let p=null;const d=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0]
 function open(){close();if(!document.getElementById('pk2css')){const st=document.createElement('style');st.id='pk2css';st.textContent=CSS;document.head.appendChild(st)}
   L=load();ed=false;sel=-1;V=document.createElement('div');V.id='pk2';V.className='noic';
   V.innerHTML='<div class="pk2v"><div class="pk2i"><img class="pk2map" src="'+A+'map.webp" alt="" draggable="false"></div></div>'+
-   '<div class="pk2top"><button class="pb" data-a="close">回舊公園</button><button class="pb" data-a="ed">佈置</button><button class="pb" data-a="pets">放毛孩</button></div>'+
+   '<div class="pk2top"><button class="pb" data-a="close">回舊公園</button><button class="pb" data-a="ed">佈置</button><button class="pb" data-a="pets">放毛孩</button><button class="pb" data-a="test">測試寶箱</button></div>'+
    '<div class="pk2bag noic"></div><div class="pk2zm"><button class="pb" data-z="1.25" aria-label="放大">＋</button><button class="pb" data-z="0.8" aria-label="縮小">－</button></div>'+
    '<div class="pk2tool">'+[['add','＋素材'],['big','放大'],['small','縮小'],['flip','翻面'],['dup','複製一個'],['del','刪除'],['reset','全部恢復'],['copy','複製位置']].map(([a,t])=>'<button class="pb" data-a="'+a+'">'+t+'</button>').join('')+'</div>';
   document.body.appendChild(V);S=V.querySelector('.pk2v');I=V.querySelector('.pk2i');
-  V.querySelector('[data-a="close"]').onclick=close;V.querySelector('[data-a="pets"]').onclick=e=>{e.stopPropagation();petPick()};
+  V.querySelector('[data-a="close"]').onclick=close;V.querySelector('[data-a="test"]').onclick=e=>{e.stopPropagation();dyn(PKP.test());toast('（只有這支手機）寶箱、找幸運草的旅客出現了')};V.querySelector('[data-a="pets"]').onclick=e=>{e.stopPropagation();petPick()};
   V.querySelector('[data-a="ed"]').onclick=e=>{ed=!ed;sel=-1;V.classList.toggle('ed',ed);e.target.textContent=ed?'佈置好了':'佈置';const p=V.querySelector('.pk2pal');p&&p.remove();draw()};
   V.querySelectorAll('.pk2tool button').forEach(b=>b.onclick=e=>{e.stopPropagation();act(b.dataset.a)});
   V.querySelectorAll('.pk2zm button').forEach(b=>b.onclick=()=>zoom(z*+b.dataset.z,S.clientWidth/2,S.clientHeight/2));
   S.onclick=()=>{if(ed){sel=-1;I.querySelectorAll('.pk2o.sel').forEach(x=>x.classList.remove('sel'))}};
   z=Math.max(zmin(),Math.min(2,3.56*S.clientWidth/W));size();S.scrollLeft=578*z-S.clientWidth/2;S.scrollTop=560*z-S.clientHeight/2;pinch();draw();bag()}
-function close(){BAG=[];BSEL=-1;PICKED.clear();clearInterval(tm);clearInterval(tm2);clearInterval(tm3);PETS.forEach(q=>clearTimeout(q.t));PETS=[];GST.forEach(q=>{clearTimeout(q.t);clearInterval(q.wt)});GST=[];const v=document.getElementById('pk2');if(v)v.remove();V=null}
-window.PK2={open,close};
+function close(){BAG=[];BSEL=-1;PQ=null;PICKED.clear();clearInterval(tm);clearInterval(tm2);clearInterval(tm3);PETS.forEach(q=>clearTimeout(q.t));PETS=[];GST.forEach(q=>{clearTimeout(q.t);clearInterval(q.wt)});GST=[];const v=document.getElementById('pk2');if(v)v.remove();V=null}
+// 幸運草地翻到的垃圾放進這個框
+function bagPush(t){BAG.push(t);bag()}
+window.PK2={open,close,bagPush};
 })();

@@ -84,6 +84,9 @@ const EXPN={floor2:'民宿',farm:'農田',show:'展示間',inn2:'第二間民宿
 const exp2N=h=>(h&&+h.inn2?1:0)+(h&&h.show&&typeof h.show==='object'&&h.show.b?1:0);
 const SHOW3_COST=9000;const expCostOf=(k,h)=>k==='show3'?SHOW3_COST:k==='show'?SHOW_COST:(k==='inn2'||k==='show2')?[3000,6000][Math.min(1,exp2N(h||myHouse()))]:EXP_COST;   // v3.10：第二間，第 1 次加蓋 3000、第 2 次 6000
 const CROP={tomato:{n:'小番茄',seed:'seed_tomato',item:'c_tomato'},pumpkin:{n:'南瓜',seed:'seed_pumpkin',item:'c_pumpkin'},apple:{n:'金蘋果',seed:'seed_apple',item:'c_apple'},blueberry:{n:'藍莓',seed:'seed_blueberry',item:'c_blueberry'},corn:{n:'玉米',seed:'seed_corn',item:'c_corn'},swpot:{n:'地瓜',seed:'seed_swpot',item:'c_swpot'},watermelon:{n:'西瓜',seed:'seed_watermelon',item:'c_watermelon'},banana:{n:'香蕉',seed:'seed_banana',item:'c_banana'}};
+// 第 10 批（12/20）新公園撿到的：四葉幸運草（可以送人、交給找幸運草的旅客）、寶箱鑰匙（一人一把、不能送）、金香菇（發光的稀有菇，菜叔收 🪙2000）
+Object.assign(ITEMS,{pk_four:{name:'四葉幸運草',emo:'🎁',kind:'park',price:0,img:'assets/park2/dig/cl_i0.webp'},pk_key:{name:'寶箱鑰匙',emo:'🔑',kind:'park',price:0,img:'assets/park2/dig/cl_i7.webp',nogift:1},
+  pk_gold:{name:'金香菇',emo:'🎁',kind:'crop',price:2000,img:'assets/park2/dig/mu_i3.webp'}});
 Object.assign(ITEMS,{
   seed_tomato:{name:'小番茄種子',emo:'🌱',kind:'seed',price:30,crop:'tomato'},     // v2.22：利潤 +50（長得快）
   seed_pumpkin:{name:'南瓜種子',emo:'🌱',kind:'seed',price:50,crop:'pumpkin'},    // +70

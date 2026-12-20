@@ -10,6 +10,7 @@
 - 小島日夜切換看 isle5.js 的 changeSky、refreshMap。豪宅下緣拖放看 mansion.js 的 itemDown、selPos，避床看 bedBounds、aroundBeds、floorPetZ。
 - js/daily.js：簽到 CI、ciState、checkinSheet 和每日任務 dmToday、dmTick、dmHTML。主程式前同步載入，執行時使用 index.html 的 DB、台灣日期、獎勵和視窗函式。
 - index.html：農田與民宿用 sceneInterval，切換房間看 roomGo。商店分頁看 shopSheet、stopShopPaging，關閉或換頁時解除捲動監聽。測試索引見 docs/MAINTENANCE_PHASE3.md。
+- 進別人家（home.js openHome）只抓那一家：homeFetch → 後端 getHome（舊後端沒有就整島 sync）。
 - index.html：只剩畫面骨架、`APP_VER` 版本號（自動更新會讀它）和載入順序。樣式在 style.css（放根目錄，圖片路徑才不會變）。
 - 主程式（v9.16 大掃除第 5 段從 index.html 拆出，內容未改）：照下面順序載入、共用全域變數。本檔其他段落寫「index.html 的某函式」的，現在都在這些檔裡，用 `grep -n 'function 名字' js/*.js` 找。載入當下就跑的程式只能用前面檔或同檔的東西；boot.js 最後載入才開始畫小島和同步。
   - js/core.js：省電節拍、常數、本機資料、連線、試做模式、載入、共用小工具
@@ -44,7 +45,8 @@
   - js/quests.js：旅客委託
   - js/park-map.js：毛毛公園大地圖・找東西
   - js/park2.js：新公園試做版（只有島主看得到，舊公園裡的「新公園（島主）」鈕才載入，不在 index.html）；素材 assets/park2/（tools/park2/prep.py 從 PARK_ASSETS 切；幸運草大圖 bake_clover.py；草地／水 grid.py）；放毛孩測試（貓自己跳上跳下貓跳台、點貓跳台叫貓、狗在草地）、撿垃圾框（拖到垃圾桶／回收桶、失物送服務處）、點玩具（球滾、飛盤飛、狗去追）、錦鯉各方向游
-  - js/park2-dig.js：新公園的小畫面「幸運草地」「蘑菇林」（點公園的幸運草、蘑菇才載入）；素材 assets/park2/dig/（tools/park2/prep_dig.py 從 PARK_ASSETS/clover、mushroom 切）；測試 tools/mhtest/park2dig.js
+  - js/park2-dig.js：新公園的小畫面「幸運草地」（翻 12 叢）「蘑菇林」（採菇進籃子）（點公園的幸運草、蘑菇才載入）；素材 assets/park2/dig/（tools/park2/prep_dig.py 從 PARK_ASSETS/clover、mushroom、lost、lawn 切；草地設施切到 assets/park2/lw_*）；測試 tools/mhtest/park2play.js
+  - js/park2-play.js（一開始就載入，在 park-map.js 後面）：新公園玩法的規則和存檔 PKP：公園狀態（後端 pkState）、蘑菇田／籃子（DB.game.pkm、pkb）、菜叔麻煩任務（vq2，inn-farm.js vegSheet 用）、撿垃圾獎勵、Lily 收失物＋失物招領處（後端 pkLost）、找幸運草旅客、寶箱（後端 pkChest）、四葉草（後端 pkFour）；誰有新公園看 PKP.on（現在只有島主）
   - js/thief.js：玩具小偷、寵物監視器、扒手和詐騙集團
   - js/items.js：玩具與家具目錄（新玩具、民宿用品、分類、新品）
   - js/petjob.js：毛孩打工

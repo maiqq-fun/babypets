@@ -109,7 +109,7 @@ let shopTab='p';const SC={p:'treat',h:'new'};
 // v3.43：玩具一千多樣，一次全畫手機會卡 → 先畫 SHOP_PG 樣，往下滑再一批批加；圖片 lazy；買東西用事件委派
 const SHOP_PG=45;let SHOPL=[];
 function shopCard(id,it,coins){const p=uPrice(id),f=it.mho?uInfo(id):{},n=f.show?f.n:bag()[id];return `<div class="si${f.lock?' lkd':''}">${itemIcon(id,'big')}<div class="sn">${SHOWF.test(id)?String(it.name).replace(/^(展示櫃|層板|相框|壁櫃)・/,''):it.name}</div>
-      ${it.mho?`<div class="sf"><i class="lkt">${SHOWF.test(id)?'展示間・豪宅':'豪宅限定'}</i></div>`:it.fav&&it.fav.length?`<div class="sf">${it.fav.join('、')}最愛</div>`:it.bday?'<div class="sf">今天有毛孩生日限定</div>':'<div class="sf">&nbsp;</div>'}
+      ${it.mho?`<div class="sf"><i class="lkt">${SHOWF.test(id)?'展示間用':'豪宅限定'}</i></div>`:it.fav&&it.fav.length?`<div class="sf">${it.fav.join('、')}最愛</div>`:it.bday?'<div class="sf">今天有毛孩生日限定</div>':'<div class="sf">&nbsp;</div>'}
       <button data-buy="${id}" class="${f.lock?'lk':''}" ${f.lock||coins>=p?'':'disabled'}>${f.lock?'<img class="lki" src="assets/icon/lock.webp?v=622" alt="">':'🪙 '}${p}</button><small>${n?`${f.show?'展示間':'背包裡'}有 ${n}`:''}</small></div>`}
 function shopMore(S){const m=S.querySelector('.shmore'),G=S.querySelector('#shopg');if(!m||!G)return;const n=+m.dataset.n,c=(DB.game&&DB.game.coins)||0;
   G.insertAdjacentHTML('beforeend',SHOPL.slice(n,n+SHOP_PG).map(([id,it])=>shopCard(id,it,c)).join(''));m.dataset.n=n+SHOP_PG;if(n+SHOP_PG>=SHOPL.length)m.remove()}
