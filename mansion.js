@@ -341,6 +341,7 @@ function close(){
   if(M)releaseScene();
   $m('#mhv')?.remove();
   M=null;
+  for(const k in TEX)delete TEX[k];   // v9.60：離開豪宅放掉牆地板材質圖（原本一直留在 iPhone 記憶體）
 }
 // v8.48：手指滑動畫面時，放開那一下不算「點」（iPhone 滑動時手指跟著畫面停在同一隻毛孩上，會被當成摸摸頭一直拿金幣）
 function tapGuard(){const v=$m('#mhv');if(!v||v._tg)return;v._tg=1;let P=null;const sv=()=>{const w=$m('#mhview');return w?[w.scrollLeft,w.scrollTop]:[0,0]};
@@ -1920,7 +1921,7 @@ function sampleRoom(){
 
 // v9.52：在小島閒著時，先把常去的豪宅用到的牆地板和家具圖抓進手機（一張一張慢慢抓，不跟眼前的畫面搶網路）
 const MPF_H=new Set(),MPF_Q=[];let mpfBusy=0;
-function mpfNext(){if(mpfBusy||!MPF_Q.length)return;if(M||document.hidden){setTimeout(mpfNext,3000);return}mpfBusy=1;const k=MPF_Q.shift(),done=()=>{mpfBusy=0;setTimeout(mpfNext,60)};if(k.startsWith('t:'))tex(k.slice(2)).then(done);else{const im=new Image();im.onload=im.onerror=done;im.src=img(k.slice(2))}}
+function mpfNext(){if(mpfBusy||!MPF_Q.length)return;if(M||document.hidden||(typeof gameBusy==='function'&&gameBusy())){setTimeout(mpfNext,3000);return}mpfBusy=1;const k=MPF_Q.shift(),done=()=>{mpfBusy=0;setTimeout(mpfNext,60)};warmUrl(img(k.slice(2))).then(done)}
 function mhPrefetch(hid){if(MPF_H.has(hid))return;const h=houseRaw(hid);if(!on(h))return;MPF_H.add(hid);let Fs;try{Fs=load(h)}catch(e){return}const S=new Set();
   Fs.forEach(F=>{try{if(PMEM.has(pcKey(F)))return}catch(e){}F.r.forEach(z=>[z.w||DEF.w,z.f||DEF.f,z.c||DEF.c,wbOf(z),z.wb,z.u==='farm'?z.bg||DEF.bg:'',isBalC(z)?balKey(z.w):''].forEach(k=>{if(k)S.add('t:'+k)}))});
   Fs.forEach(F=>F.it.forEach(t=>{if(t&&t.k)S.add('i:'+t.k)}));S.forEach(k=>{if(!MPF_Q.includes(k))MPF_Q.push(k)});mpfNext()}
