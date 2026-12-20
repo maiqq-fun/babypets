@@ -12,8 +12,8 @@ if(ONLINE){
   try{applyRooms()}catch(e){}
   if(DB.fromCache)renderIsland();else busy(true);if(!DB.fromCache)conBar(true);
   sync(!!DB.fromCache).finally(()=>{busy(false);updGuestBar();if(DB.synced&&!DB.me&&!isGuest())hgThen(onboarding)});
-  setInterval(()=>{if(document.visibilityState==='visible'&&$('#modal').classList.contains('hidden'))sync(true)},45000);
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync(true)});
+  setInterval(()=>{if(document.visibilityState==='visible'&&$('#modal').classList.contains('hidden')&&!gameBusy())sync(true)},45000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!gameBusy())sync(true)});
 }else if(!DB.me)setTimeout(()=>hgThen(onboarding),400);
 else setTimeout(dailyLogin,800);
 // 狀態列按鈕（hud.js）：要等小島畫好才加，排在小島按鈕列後面
@@ -26,12 +26,15 @@ function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
   if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
   if($('#admv').classList.contains('on'))return;   // v8.29：島主後台開著不要自動更新重開（會被踢出後台）
+  if(gameBusy()){UPD_WAIT=1;return}   // v9.60：玩遊戲時不重開（分數會不見），遊戲關掉再檢查
   fetch('./index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
     const m=t.match(/const APP_VER='([^']+)'/);if(!m||m[1]===APP_VER)return;
     try{if(sessionStorage.getItem('mhd_upd')===m[1])return;sessionStorage.setItem('mhd_upd',m[1])}catch(e){}
+    if(gameBusy()){UPD_WAIT=1;return}
     location.replace(location.pathname+'?v='+encodeURIComponent(m[1]));
   }).catch(()=>{})}
 setTimeout(checkUpdate,2000);
+let UPD_WAIT=0;setInterval(()=>{if(gameBusy())return;if(RR_WAIT)rerender();if(UPD_WAIT){UPD_WAIT=0;checkUpdate()}},4000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 // v6.72：一般房子也能右滑回小島（手指從左往右滑，跟毛二街、豪宅一樣）。在房子裡點東西、摸毛孩、拖佈置時不觸發
 (()=>{let sx=0,sy=0,st=0,on=false;

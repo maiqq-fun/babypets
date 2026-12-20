@@ -215,7 +215,10 @@ async function sync(quiet){
 let syncFail=0;
 // 還沒連上小島時，左上顯示「連線中…」，不要顯示「參觀中／還沒有家」
 function conBar(on){let b=$('#conbar');if(!b){b=document.createElement('div');b.id='conbar';b.className='noic';b.textContent='🔄 正在連上小島…';$('#icol').appendChild(b)}b.style.display=on?'':'none';updGuestBar()}
+// v9.60（舞池閃退）：玩遊戲時（舞池尋寶、玩個毛各遊戲）背後不重畫小島和家，等遊戲關掉再補畫，省 iPhone 記憶體
+const gameBusy=()=>!!document.querySelector('.arcov,.tmov,#dancev');let RR_WAIT=0;
 function rerender(){
+  if(gameBusy()){RR_WAIT=1;tickerShow();updBell();return}RR_WAIT=0;
   if(home&&home.fac){facSync();tickerShow();updBell();return}
   if(home&&house(home.id)){setHname(house(home.id));$('#roombg').src=roomImg(house(home.id).room);const ids=petsOf(home.id).map(p=>p.id).join();if(ids!==home.pets.map(r=>r.id).join())openHome(home.id,true);else renderHome()}
   else if(home){$('#back').click()}
