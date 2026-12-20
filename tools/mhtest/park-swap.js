@@ -9,7 +9,10 @@ ok('舊公園的程式不見了',await E(()=>typeof pkOn==='undefined'&&typeof P
 // 1 小島點公園（isle5 的 gate）
 await E(()=>{const g=I5&&I5.items?I5.items().find(o=>o.id==='f_gate'):null;g&&g.go?g.go():parkOpen()});await W(3000);
 ok('新公園打開了',await E(()=>!!document.querySelector('#pk2 .pk2map')));
-ok('上面按鈕：回小島、遛遛、徵才（一般玩家沒有佈置）',await E(()=>[...document.querySelectorAll('#pk2 .pk2top .pb')].map(b=>b.dataset.a).join(',')));
+ok('上面只有「小島」、右邊選單：遛遛、徵才（一般玩家沒有佈置）',await E(()=>[...document.querySelectorAll('#pk2 .pk2top [data-a]')].map(b=>b.dataset.a).join()==='close'&&[...document.querySelectorAll('#pk2 .pk2rm [data-a]')].map(b=>b.dataset.a).join()==='fold,walk,job'));
+ok('下面有狀態列、委託板、回我家',await E(()=>{const f=document.querySelector('#pk2 .pk2fb');return !!(f&&f.querySelector('.hud').innerHTML&&f.querySelector('.pk2qb')&&f.querySelector('.gohome'))}));
+await E(()=>document.querySelector('#pk2 [data-a="fold"]').click());await W(200);ok('右邊選單收得起來',await E(()=>getComputedStyle(document.querySelector('#pk2 [data-a="walk"]')).display==='none'));
+await E(()=>document.querySelector('#pk2 [data-a="fold"]').click());await W(200);
 ok('沒有下雪、沒有尋寶清單',await E(()=>!document.querySelector('#pksnow,#pkui,#pkv')));
 const gn=await E(()=>document.querySelectorAll('#pk2 .pk2gst').length);ok('旅客 8～10 位',gn>=8&&gn<=10,gn);
 await pg.screenshot({path:out+'/park_open.png'});
@@ -47,5 +50,10 @@ await E(()=>parkOpen());await W(2000);const n0=await E(()=>document.querySelecto
 await W(LONG*1000);const n1=await E(()=>document.querySelectorAll('*').length),h1=await heap();
 ok('待 '+LONG+' 秒畫面元素沒有一直變多',n1-n0<80,[n0,n1]);ok('待 '+LONG+' 秒記憶體正常（< 20MB 增加）',h1-h0<20e6,Math.round((h1-h0)/1e6)+'MB');
 await pg.screenshot({path:out+'/park_long.png'});
+// 9 野餐忘東西的旅客：整點換一批旅客時要留著（v9.65 阿光找不到）
+await E(()=>PK2.close());await E(()=>{window.__r=Math.random;Math.random=()=>.1;parkOpen()});await W(3000);await E(()=>{Math.random=window.__r});
+let who=-1;const gs=await E(()=>document.querySelectorAll('#pk2 .pk2gst').length);for(let i=0;i<gs&&who<0;i++){await E(i=>[...document.querySelectorAll('#pk2 .pk2gst')][i].click(),i);await W(300);if(await E(()=>/忘了拿/.test(document.querySelector('#pk2').textContent)))who=i;await cl()}
+ok('有野餐忘東西的旅客',who>=0);if(who>=0){await E(i=>[...document.querySelectorAll('#pk2 .pk2gst')][i].dataset.t='pq',who);await pg.clock.fastForward('01:00:00');await W(6500);
+  ok('過了整點換一批旅客，他還在',await E(()=>!!document.querySelector('#pk2 .pk2gst[data-t="pq"]')));ok('旅客還是 8～10 位',await E(()=>{const n=document.querySelectorAll('#pk2 .pk2gst').length;return n>=8&&n<=10}))}
 ok('沒有錯誤',!errs.length,[...new Set(errs)].slice(0,6));
 await br.close();process.exit(bad?1:0)})();
