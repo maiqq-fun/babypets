@@ -100,7 +100,7 @@ function place(el,o){Object.assign(el.style,{left:o.x/W*100+'%',top:o.y/H*100+'%
 function draw(){I.querySelectorAll('.pk2o').forEach(e=>e.remove());clearInterval(tm);
   if(ed)PICKED.clear();
   L.forEach((o,i)=>{if(!ed&&PICKED.has(i))return;const el=document.createElement('button');el.className='pk2o noic '+o.k+(o.f?' f':'')+(ed&&i===sel?' sel':'');el.dataset.i=i;el.setAttribute('aria-label',P[o.k].n);
-    el.innerHTML='<div class="pk2in">'+inner(o)+'</div>'+(o.k==='veg'?'<span class="nm">菜叔</span>':'');place(el,o);I.appendChild(el);
+    el.innerHTML='<div class="pk2in">'+inner(o)+'</div>'+(o.k==='veg'?'<span class="nm">菜叔</span>':'');place(el,!ed&&TR[o.k]?Object.assign({},o,trPos(i)):o);I.appendChild(el);
     el.onpointerdown=e=>{if(ed)drag(e,el,i)};el.onclick=e=>{e.stopPropagation();if(ed)return;if(!TR[o.k]){const u=document.elementsFromPoint(e.clientX,e.clientY).find(x=>x!==el&&x.classList&&x.classList.contains('pk2o')&&L[+x.dataset.i]&&TR[L[+x.dataset.i].k]);if(u)return tap(L[+u.dataset.i],u)}tap(o,el)}});   // v9.62：垃圾被樹、長椅蓋住也撿得到
   pets();guests();quests();dyn();clearInterval(tm2);clearInterval(tm3);if(!ed){tm=setInterval(wander,4000);tm2=setInterval(tick,1000);tm3=setInterval(steps,110)}}
 // 平常模式：點東西
@@ -250,6 +250,7 @@ function toyGo(o,el,how){if(el._busy)return;const cx=el._x??o.x,cy=el._y??o.y,do
 const TR={bottle:['寶特瓶','rec'],can:['鋁罐','rec'],paper:['紙團','gen'],peel:['香蕉皮','gen']},TRK=Object.keys(TR);
 const lostOne=()=>{const x=PKP.LOST[rnd(PKP.LOST.length)];return {k:x.k,n:x.n,t:'lost',img:PKP.lostImg(x.k)}};
 let BAG=[],BSEL=-1;const PICKED=new Set();
+let TRP={};function trPos(i){if(TRP[i])return TRP[i];for(let n=0;n<300;n++){const x=40+Math.random()*(W-80),y=60+Math.random()*(H-120);if(onGrass(x,y)&&!inFtn(x,y)&&!inBlk(x,y))return TRP[i]={x:Math.round(x),y:Math.round(y)}}return TRP[i]={}}   // v9.65：垃圾每次進公園隨機掉在草地上（佈置模式還是看原本的位置）
 function bag(){const b=V&&V.querySelector('.pk2bag');if(!b)return;b.innerHTML=BAG.length?BAG.map((t,i)=>'<button data-b="'+i+'" class="'+(i===BSEL?'on':'')+'"><img src="'+(t.img||A+t.k+'.webp')+'" alt="'+t.n+'"></button>').join(''):'<span>點地上的垃圾撿起來</span>';
   b.querySelectorAll('button').forEach(x=>x.onpointerdown=e=>bagDrag(e,+x.dataset.b))}
 function pickUp(o,el){if(typeof sfx==='function')sfx('pop');PICKED.add(+el.dataset.i);el.style.transition='transform .3s,opacity .3s';el.style.opacity='0';el.style.transform='translate(-50%,-160%) scale(1.4)';setTimeout(()=>el.remove(),300);
@@ -375,7 +376,7 @@ function open(){close();if(!document.getElementById('pk2css')){const st=document
 function rm(){const m=V&&V.querySelector('.pk2rm');if(!m)return;const f=FT.fold&&!ed,t=m.querySelector('.ftog');m.classList.toggle('fold',f);t.innerHTML='<img src="assets/icon/tri_d.webp?v=622" alt="">'+(f?'<span>展開</span>':'');t.setAttribute('aria-label',f?'展開按鈕':'收起按鈕')}
 function qb(){if(!V)return;const b=V.querySelector('.pk2qb'),ok=!!(DB.me&&myHouse()&&DB.game),L=ok&&DB.game.qd&&DB.game.qd.d===todayTW()?qD().L:[],n=b.querySelector('.badge'),j=V.querySelector('.pk2rm .jdot'),c=jobOpen('park').length;   // 委託板、徵才的紅點（跟家裡 qQuick 一樣）
   b.style.display=ok?'':'none';n.textContent=L.length||'';n.style.display=L.length?'':'none';n.classList.toggle('qok',L.some(qRdy));j.textContent=c||'';j.style.display=c?'':'none'}
-function close(){BAG=[];BSEL=-1;PQ=null;PICKED.clear();clearInterval(tm);clearInterval(tm2);clearInterval(tm3);PETS.forEach(q=>clearTimeout(q.t));PETS=[];GST.forEach(q=>{clearTimeout(q.t);clearInterval(q.wt)});GST=[];const v=document.getElementById('pk2');if(v)v.remove();V=null}
+function close(){BAG=[];BSEL=-1;PQ=null;PICKED.clear();TRP={};clearInterval(tm);clearInterval(tm2);clearInterval(tm3);PETS.forEach(q=>clearTimeout(q.t));PETS=[];GST.forEach(q=>{clearTimeout(q.t);clearInterval(q.wt)});GST=[];const v=document.getElementById('pk2');if(v)v.remove();V=null}
 // 幸運草地翻到的垃圾放進這個框
 function bagPush(t){BAG.push(t);bag()}
 window.PK2={open,close,bagPush,on:()=>!!V,pets};
