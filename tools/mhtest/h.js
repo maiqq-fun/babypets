@@ -17,11 +17,11 @@ module.exports=async function(opts={}){
   const pg=await ctx.newPage();pg.on('pageerror',e=>console.log('PAGEERR',e.message));
   await ctx.route('**/*',async rt=>{const u=rt.request().url();
     if(u.includes('script.google.com')){let r;try{r=B.__api(rt.request().postData()||'{}')}catch(e){r={ok:false,error:String(e)}}return rt.fulfill({status:200,contentType:'application/json',body:JSON.stringify(r)})}
-    if(u.startsWith('http://t/')){const f=path.join(R,decodeURIComponent(u.slice(9).split('?')[0])||'index.html');if(fs.existsSync(f)&&fs.statSync(f).isFile())return rt.fulfill({path:f});return rt.fulfill({status:404,body:''})}
+    if(/^https?:\/\/t\//.test(u)){const f=path.join(R,decodeURIComponent(u.replace(/^https?:\/\/t\//,'').split('?')[0])||'index.html');if(fs.existsSync(f)&&fs.statSync(f).isFile())return rt.fulfill({path:f});return rt.fulfill({status:404,body:''})}
     return rt.abort()});
   await pg.addInitScript((GAME)=>{if(!localStorage.getItem('maohenduo_online_v1'))localStorage.setItem('maohenduo_online_v1',JSON.stringify({me:{id:'p1',nick:'阿麥',houseId:'h1',pw:'1234',code:'MH-AAAA',pin:'1111'},game:GAME}))},p1.game);
   if(opts.beforeLoad)await opts.beforeLoad(pg);
-  await pg.goto('http://t/index.html');await pg.waitForTimeout(1500);
+  await pg.goto((opts.https?'https':'http')+'://t/index.html');await pg.waitForTimeout(1500);
   // 登入 p1
   await pg.evaluate(()=>{const p=JSON.parse(localStorage.getItem('maohenduo_proto_v4')||'null');});
   return {B,br,pg,ctx};
