@@ -64,7 +64,8 @@
 - js/visual-assets.js：主程式前同步載入的共用素材路徑、物種及色票。roomImg、noteBg 呼叫時依賴 index.html 的 customRoom、CARDS、ncShow。
 - mansion.js：豪宅、家具與場景生命週期。地板合款見 floorKey、mergeTileOwnership、styleOwned。f2_30 已併入 f2_17，勿重新上架。
 - 切換住宅先看 mansion.js 的 releaseScene、petsSync，普通住宅與店員看 index.html 的 openHome、facStart、facEnd、releaseShopStaff。NPC 動作檔案檢查用 python tools/check_npc.py。
-- sw.js：把 assets/ 圖片聲音和有 ?v= 的 js、css 存在玩家手機（boot.js 註冊；超過 2 小時在背後換新）。改了圖片又想馬上生效，要把 sw.js 的 C 改名（例如 mhd-v2），舊的會整批清掉。
+- sw.js：把 assets/ 圖片聲音和有 ?v= 的 js、css 存在玩家手機（boot.js 註冊；超過 2 小時在背後換新）。改了圖片又想馬上生效，要把 sw.js 的 C 改名（例如 mhd-v2），舊的會整批清掉（mhd-paint 除外）。
+- 豪宅牆地板快取（v9.52）：mansion.js paint 畫好的圖存在記憶體和 Cache「mhd-paint」（最多 40 間，localStorage mhd_pc 記順序），鑰匙＝格子設定＋貼圖網址＋PCV；**改了 paint 的畫法要把 PCV +1**，不然玩家會看到舊的。小島閒著時 home.js homePrefetch 先抓自己家和最近去過的家（mhd_rv）的圖。
 - isle5.js：新版小島地圖。升級／降級豪宅、新島民換位置看 moveIn（測試 tools/mhtest/isle-move.js）。
 - dance/index.html：現行舞池尋寶 iframe；舊稱練舞室，仍使用 danceAPI，不可因名稱刪除。danceTop 亦有其他遊戲共用。
 - backend/backend.gs：Apps Script 後端；玩家存檔相容性優先。

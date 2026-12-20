@@ -5,7 +5,7 @@
 const C = 'mhd-v1', AGE = 2 * 3600e3;
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil((async () => {
-  for (const k of await caches.keys()) if (k !== C) await caches.delete(k);
+  for (const k of await caches.keys()) if (k !== C && k !== 'mhd-paint') await caches.delete(k);   // mhd-paint：豪宅畫好的牆地板（mansion.js 自己管）
   await self.clients.claim();
 })()));
 const stamp = r => { const h = new Headers(r.headers); h.set('x-mhd-at', String(Date.now())); return r.blob().then(b => new Response(b, { status: r.status, statusText: r.statusText, headers: h })); };

@@ -118,7 +118,7 @@ function giftVisible(g,h){if(g.admin&&CLAIMED['g:'+g.id+':'+(DB.me&&DB.me.id)])r
 function openHome(hid,keep){
   if(hid===SHOP_ID||FACH[hid])return home&&home.id===hid?facSync():hid===SHOP_ID?openShop2():undefined;   // v8.17：毛二街是公共區域，不是「家」的畫面
   if(home&&home.fac){facEnd();document.querySelectorAll('.centerv').forEach(x=>x.remove());cEls=[]}
-  const h=house(hid);if(!h)return;
+  const h=house(hid);if(!h)return;hRecent(hid);
   if(XTMV&&XTMV.hid!==hid)xtTipOff();
   if(placing&&(!home||home.id!==hid||!canEdit(hid))){placing=null;$('#home').classList.remove('placing');if($('#gcancel'))$('#gcancel').remove()}
   $('#island').classList.add('hidden');$('#home').classList.remove('hidden');
@@ -165,6 +165,14 @@ function renderFoot2(){
   $('#nightdim').classList.toggle('on',isNight());
 }
 // v9.48（島主 12/20：豪宅居民看到舊家）：豪宅的家不畫一般家的地板和房間圖；網路慢、豪宅程式還沒下載好時先蓋「豪宅準備中」，好了自動打開
+// v9.52（島主 12/20：點進每個家都要等）：記住最近去過的家；在小島閒著時，先把自己家和最近去過的家要用的圖抓進手機，點進去就不用等下載
+function hRecent(hid){try{let L=JSON.parse(localStorage.getItem('mhd_rv')||'[]');L=[hid].concat(L.filter(x=>x!==hid)).slice(0,6);localStorage.setItem('mhd_rv',JSON.stringify(L))}catch(e){}}
+const HPF=new Set();let hpfT=0;
+function homePrefetchSoon(){clearTimeout(hpfT);hpfT=setTimeout(homePrefetch,2500)}
+function homePrefetch(){const c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||'')))return;if(document.hidden||$('#island').classList.contains('hidden'))return;
+  let L=[];try{L=JSON.parse(localStorage.getItem('mhd_rv')||'[]')}catch(e){}if(DB.me&&DB.me.houseId)L=[DB.me.houseId].concat(L);
+  [...new Set(L)].slice(0,6).forEach(hid=>{const h=house(hid);if(!h||isParkH(h))return;if(isMhH(h)){if(window.MH&&MH.prefetch)MH.prefetch(hid);return}if(HPF.has(hid))return;HPF.add(hid);
+    const U=[roomImg(h.room)].concat((h.toys||[]).map(t=>typeof itemSrc==='function'?itemSrc(t.item):'').filter(Boolean));let i=0;const nx=()=>{if(i>=U.length)return;const im=new Image();im.onload=im.onerror=()=>setTimeout(nx,60);im.src=U[i++]};nx()})}
 const isMhH=h=>!!(h&&h.mh&&typeof h.mh==='object'&&Array.isArray(h.mh.r));
 function mhWait(on){let w=document.getElementById('mhwait');if(!on){if(w)w.remove();return}if(w)return;w=document.createElement('div');w.id='mhwait';w.innerHTML='<div class="mhw1">豪宅準備中…</div><button class="mhw2">回小島</button>';w.querySelector('.mhw2').onclick=()=>{mhWait(false);$('#back').click()};document.body.appendChild(w)}
 function renderHome(){
