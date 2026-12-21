@@ -1,5 +1,8 @@
 // 毛很多｜第一次打開、新手圖卡、登入與加入毛很多、蓋房子
 // 從 index.html 拆出來（大掃除第 5 段）；跟其他 js/ 檔共用全域變數，載入順序看 index.html
+// 家庭鑰匙碼：轉大寫、只留英文數字；6 碼、英文數字都要有（跟後端 normKey_／keyOk_ 一樣）。v9.80 補回（之前少了，改鑰匙碼按儲存沒反應）
+const normKey=k=>String(k||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+const keyValid=k=>/^[A-Z0-9]{6}$/.test(k)&&/[A-Z]/.test(k)&&/[0-9]/.test(k);
 // ================= 第一次打開 =================
 let PENDING_INVITE='';
 const isGuest=()=>{try{return localStorage.getItem('mhd_guest')==='1'}catch(e){return false}};
