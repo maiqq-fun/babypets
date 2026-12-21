@@ -90,5 +90,5 @@ function jobPayCheck(){const mine=myHouse();if(!ONLINE||!mine||!isFamily(mine.id
 function jobFine(B,k){const x=B[k];if(!x)return closeModal();const p=pet(x.petId)||{name:'毛孩'},g=DB.game,amt=Math.min(+x.brk.amt||0,Math.max(0,g.coins||0));
   openModal(`<div style="text-align:center"><div class="giftopen">💢</div><h3>糟糕！${esc(p.name)}闖禍了</h3><p class="lead">${esc(p.name)}在${JOB_PLACE[x.place]}打工的時候，<br>${qAfterWalk(x)?'昨天玩到沒睡飽，':''}不小心打翻了${esc(x.brk.what||'店裡的東西')}……<br>店長說要賠償 <b>🪙${amt}</b></p></div><div class="row2"><button class="primary" id="jfp">賠償 🪙${amt}</button></div>`,true);
   $('#jfp').onclick=()=>{g.coins=Math.max(0,(g.coins||0)-amt);save();updHud();sfx('tap');toast(`賠了 🪙${amt}，下次小心點喔`);jobFine(B,k+1)}}
-// 店的「📋 徵才」按鈕（公園的在 js/park2.js 上面那排）
+// 店的「📋 徵才」按鈕（公園的在 js/park2.js 右邊大圓鈕）
 function jobBtn(place){if(!ONLINE)return;const n=jobOpen(place).length;$('#famtools').insertAdjacentHTML('beforeend',`<button class="act" id="fjob">📇 徵才${n?`<i class="jdot">${n}</i>`:''}</button>`);$('#fjob').onclick=()=>jobBoard(place)}

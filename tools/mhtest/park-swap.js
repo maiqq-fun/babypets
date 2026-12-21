@@ -9,10 +9,8 @@ ok('舊公園的程式不見了',await E(()=>typeof pkOn==='undefined'&&typeof P
 // 1 小島點公園（isle5 的 gate）
 await E(()=>{const g=I5&&I5.items?I5.items().find(o=>o.id==='f_gate'):null;g&&g.go?g.go():parkOpen()});await W(3000);
 ok('新公園打開了',await E(()=>!!document.querySelector('#pk2 .pk2map')));
-ok('上面只有「小島」、右邊選單：遛遛、徵才（一般玩家沒有佈置）',await E(()=>[...document.querySelectorAll('#pk2 .pk2top [data-a]')].map(b=>b.dataset.a).join()==='close'&&[...document.querySelectorAll('#pk2 .pk2rm [data-a]')].map(b=>b.dataset.a).join()==='fold,walk,job'));
+ok('上面只有「小島」、右邊選單：遛遛、徵才（一般玩家沒有佈置）',await E(()=>[...document.querySelectorAll('#pk2 .pk2top [data-a]')].map(b=>b.dataset.a).join()==='close'&&[...document.querySelectorAll('#pk2 .pk2rm [data-a]')].map(b=>b.dataset.a).join()==='walk,job'));
 ok('下面有狀態列、委託板、回我家',await E(()=>{const f=document.querySelector('#pk2 .pk2fb');return !!(f&&f.querySelector('.hud').innerHTML&&f.querySelector('.pk2qb')&&f.querySelector('.gohome'))}));
-await E(()=>document.querySelector('#pk2 [data-a="fold"]').click());await W(200);ok('右邊選單收得起來',await E(()=>getComputedStyle(document.querySelector('#pk2 [data-a="walk"]')).display==='none'));
-await E(()=>document.querySelector('#pk2 [data-a="fold"]').click());await W(200);
 ok('沒有下雪、沒有尋寶清單',await E(()=>!document.querySelector('#pksnow,#pkui,#pkv')));
 const gn=await E(()=>document.querySelectorAll('#pk2 .pk2gst').length);ok('旅客 8～10 位',gn>=8&&gn<=10,gn);
 await pg.screenshot({path:out+'/park_open.png'});

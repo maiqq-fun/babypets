@@ -1462,6 +1462,7 @@ button:disabled.act,.row2 button:disabled{opacity:.55}
 .hud .xpw,.hud .cn{background:linear-gradient(#fffaf1,#f8ecd6);border-radius:999px;box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 3px 0 #ddc39c,0 5px 7px rgba(90,60,40,.14);padding:4px 10px 5px 18px}
 .hud .xpw{background:linear-gradient(#fde6ee,#f8c6d6);box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 3px 0 #e392ad,0 5px 7px rgba(90,60,40,.14);margin-left:-20px;padding-left:22px;min-width:70px!important}
 .hud .xpl{color:#88304e!important;font-weight:800;font-size:10.5px}
+.hud .xpw{flex:none;padding-right:12px}.hud .cn{flex:none}.fbot .hrow .hud,#homewrap .hrow .hud{flex:none!important}@media(max-width:370px){.hud .cn{font-size:12px!important;padding:6px 8px 7px 6px!important;gap:2px!important}.hud .cn img{width:15px!important;height:15px!important}.hud .xpw{padding-right:8px!important}}   /* v9.69：經驗數字變大（1241 / 1480）不擠出粉紅框 */
 .hud .xpb{background:rgba(255,255,255,.75)!important;height:6px}
 .hud .cn{background:linear-gradient(#fff3cc,#ffe393);box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 3px 0 #e8bf4f,0 5px 7px rgba(90,60,40,.14);padding:6px 12px 7px 8px;color:#6b4a35!important;font-weight:800}
 .hud .cn b{font-weight:800!important}
