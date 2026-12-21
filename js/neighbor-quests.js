@@ -58,7 +58,7 @@ function qHereText(q,h,n,it){
 }
 function qNeighborStep(q){
   const h=house(q.hid).name,n=pet(q.pid)?.name,it=ITEMS[q.item]?.name;
-  if(q.t==='feed')return !q.bought||!bag()[q.item]?`毛毛商店 → 零食 → 買${it}（🪙${uPrice(q.item)}）`:`去「${h}」餵${n}吃${it}`;
+  if(q.t==='feed')return !bag()[q.item]?`毛毛商店 → 零食 → 買${it}（🪙${uPrice(q.item)}）`:`去「${h}」餵${n}吃${it}`;
   if(q.t==='walk')return `去「${h}」用遛遛帶${n}出門`;
   if(q.t==='visit')return `去「${h}」摸摸${n}`;
   return `到「${h}」用送禮送出${it}`;
@@ -96,7 +96,7 @@ function qAction(t,hid,pid,item){
   const none=()=>{};
   if(!DB.me||DB.game?.qd?.d!==todayTW())return none;
   const who=DB.me.id,q=qD().L.find(x=>x.t===t&&!x.st&&x.hid===hid&&x.pid===pid&&x.item===item);
-  if(!q||t==='feed'&&!q.bought)return none;
+  if(!q)return none;   // v9.71 島主：背包本來就有指定零食，直接餵也算（不用接了委託才買）
   const n=pet(pid)?.name,h=house(hid).name;
   const report=t==='walk'?(q.here?`${n}來「${h}」找${pet(q.friend).name}玩了，牠們玩得好開心。記得提醒${n}早點回家喔！`:`${n}已經先去「${h}」找${pet(q.friend).name}玩了。你再去找牠們，記得提醒${n}早點回家喔！`):
     t==='feed'?`${n}把${ITEMS[item].name}吃光了！`:t==='visit'?`摸到${n}了，牠好開心！`:`我把${ITEMS[item].name}送到「${h}」了！`;

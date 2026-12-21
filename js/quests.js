@@ -138,7 +138,7 @@ function qCard(q,fresh){const A=qG(q.g),lf=qLeft(q);openModal(`<div class="qcard
   <div class="qwant"><img src="${qPic(q)}" alt="">${q.t==='want'&&q.need&&q.need.length>1?q.need.slice(1).map(([id])=>`<img src="${ITEMS[id].img||`assets/item/${id}.webp`}" alt="">`).join(''):''}</div>
   ${lf?`<p class="lead qtime">⏰ ${Math.ceil(lf/HOUR)} 小時內要喔！</p>`:''}<p class="lead" style="text-align:center">${fresh?`「${esc(A.n)}」的委託收進委託板了`:esc(qState(q))}</p>${q.st===0?`<p class="lead" style="text-align:center">${qTgWhere(q)}</p>`:''}
   ${q.mode==='doll'&&!qRdy(q)?`<div class="row2"><button id="qDoll">毛毛商店・買${esc(ITEMS[q.need[0][0]].name)} 🪙${uPrice(q.need[0][0])}</button></div>`:''}
-  ${!q.st&&q.item&&(!bag()[q.item]||q.t==='feed'&&!q.bought)?'<div class="row2"><button id="qShop">去毛毛商店買零食</button></div>':''}
+  ${!q.st&&q.item&&!bag()[q.item]?'<div class="row2"><button id="qShop">去毛毛商店買零食</button></div>':''}
   ${!fresh&&q.st===0&&(q.loc||q.t==='run'||q.hid||q.cry)?`<div class="row2">${q.loc?'<button id="qhint">🔍 給我一點提示</button>':''}<button id="qquit">放棄這個委託</button></div>`:''}
   <div class="row2"><button data-close class="primary">${fresh?'交給我吧！':'好'}</button></div>`);
   if($('#qDoll'))$('#qDoll').onclick=()=>{

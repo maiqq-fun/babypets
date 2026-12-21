@@ -1965,8 +1965,8 @@ body:has(#admv.on) .modal{z-index:100000}body:has(#admv.on) .cfm{z-index:100001}
 :is(.famtools,.ctools,#mhv .rmenu) .act small{font-size:10px!important}
 :is(.famtools,.ctools,#mhv .rmenu,#mhv .lcol,.leftcol) .ftog{padding:2px 8px!important;font-size:11px!important}
 :is(.famtools,.ctools,#mhv .rmenu,#mhv .lcol,.leftcol) .ftog img{width:13px!important;height:13px!important}
-.ph1{width:23px!important;height:23px!important;border-width:2px!important}
-.ph1 i{font-size:10px;right:-5px}
+.ph1{width:38px!important;height:38px!important;border-width:2.5px!important}   /* v9.71 島主：23 太小，放大 */
+.ph1 i{font-size:13px;right:-6px}
 .visits{font-size:11px!important;padding:2px 18px 2px 8px!important}
 /* v8.54 家裡／豪宅／店裡上排（小島鈕、名字、相機）縮小（島主 12/17） */
 #homewrap .top.hbar,.centerv .chead,#mhv .mtop{height:50px!important;min-height:50px!important}
