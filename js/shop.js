@@ -59,7 +59,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 const bagList=kind=>Object.entries(bag()).filter(([id,n])=>n>0&&ITEMS[id]&&(!kind||ITEMS[id].kind===kind));
 // v7.09：零食每個玩家每隻毛孩每天 3 個（後端 v123 p.treatBy＝{d:日期,m:{玩家id:個數}}）；NPC 毛孩本來就是每個玩家各自一份
 function treatsToday(p){const d=todayTW();if(NPET[p.id])return p.treatDay===d?(+p.treatN||0):0;const tb=p.treatBy;return tb&&tb.d===d&&DB.me?(+(tb.m||{})[DB.me.id]||0):0}
-function treatMine(p){const d=todayTW();p.treatN=(p.treatDay===d?(+p.treatN||0):0)+1;p.treatDay=d;if(NPET[p.id]||!DB.me)return;const tb=p.treatBy&&p.treatBy.d===d?p.treatBy:{d,m:{}};tb.m=tb.m||{};tb.m[DB.me.id]=(+tb.m[DB.me.id]||0)+1;p.treatBy=tb}
+function treatMine(p){tdAdd('snack',1);const d=todayTW();p.treatN=(p.treatDay===d?(+p.treatN||0):0)+1;p.treatDay=d;if(NPET[p.id]||!DB.me)return;const tb=p.treatBy&&p.treatBy.d===d?p.treatBy:{d,m:{}};tb.m=tb.m||{};tb.m[DB.me.id]=(+tb.m[DB.me.id]||0)+1;p.treatBy=tb}
 // v7.09：💗 跟毛孩的感情（每個玩家 × 每隻毛孩，存 DB.game.pl＝{毛孩id:點數}；今天每隻加了多少 DB.game.plD＝{d,m}）
 // 摸摸 +1（30 秒算一次）、零食 +2（最愛 +3）、餵飯 +2、洗澡 +3；每隻每天最多 PL_DAY；升級送金幣 PL_RW
 const PL_LV=[5,15,35,60,100],PL_DAY=10,PL_RW=[100,200,300,500,1000],PL_NM=['剛認識','點頭之交','朋友','好朋友','好麻吉','最愛的人'];

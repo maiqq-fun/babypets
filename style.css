@@ -2024,7 +2024,7 @@ body.idle #isle5v *,body.idle #wx,body.idle #wx *{animation-play-state:paused!im
 .mday button>img:first-child{width:30px;height:30px;object-fit:contain}
 .mday .mok{position:absolute;top:5px;right:6px;width:20px;height:20px}
 .mday button.ok span{color:var(--soft)}
-.tdrec{display:flex;justify-content:space-around;gap:6px;background:var(--c-card,#fff);box-shadow:var(--sh-1);border-radius:var(--r-m,16px);padding:10px 8px;margin:0 0 10px;font-size:13px;color:var(--soft)}
+.tdrec{display:grid;grid-template-columns:1fr 1fr;justify-items:start;gap:8px 6px;background:var(--c-card,#fff);box-shadow:var(--sh-1);border-radius:var(--r-m,16px);padding:10px 8px;margin:0 0 10px;font-size:13px;color:var(--soft)}
 .tdrec span{display:flex;align-items:center;gap:4px;white-space:nowrap}.tdrec img{width:22px;height:22px;object-fit:contain}.tdrec b{color:var(--c-ink,#5a4030);font-size:16px}
 
 /* v9.30 升級與獎勵、看毛孩感情總表 */

@@ -117,7 +117,7 @@ function missionsSheet(){
     <div class="mt tix"><small>抽卡券</small><b>${g.tickets} 張</b><button id="draw" ${g.tickets&&h?'':'disabled'}>開卡包</button></div>
   </div>
   ${h?'':'<div class="hint" style="text-align:center;margin:-4px 0 10px">有家之後才能開卡包，券會先幫你存著</div>'}
-  <div class="mday">${[['mci','calendar','簽到',((g.ci||{}).last)===todayTW()],['mveg','vegsell','菜叔蔬果任務',!!vqGet().done],['marc','claw','玩個毛挑戰',!!acGet().done]].map(([id,ic,t,ok])=>`<button id="${id}" class="noic${ok?' ok':''}"><img src="assets/icon/${ic}.webp?v=622" alt=""><span>${t}</span>${ok?'<img class="mok" src="assets/icon/check.webp?v=622" alt="">':''}</button>`).join('')}</div>
+  <div class="mday">${[['mci','calendar','簽到',((g.ci||{}).last)===todayTW()],['mveg','vegsell','菜叔蔬果任務',!!(PKP.hard()||vqGet()).done],['marc','claw','玩個毛挑戰',!!acGet().done]].map(([id,ic,t,ok])=>`<button id="${id}" class="noic${ok?' ok':''}"><img src="assets/icon/${ic}.webp?v=622" alt=""><span>${t}</span>${ok?'<img class="mok" src="assets/icon/check.webp?v=622" alt="">':''}</button>`).join('')}</div>
   ${h?'':'<div class="row2"><button id="mbuild">🏠 蓋我的家</button><button id="mjoin">🔑 加入家人的家</button></div>'}
   ${adminPw()?'<div class="row2"><button id="madmin">👑 島主後台'+(DB.amail?' <b class="mbadge">📮 '+DB.amail+'</b>':'')+'</button></div>':''}
   <div class="sec"><h4>⚙️ 設定</h4>
@@ -145,7 +145,7 @@ function missionsSheet(){
   $('#minv').onclick=async()=>{const u=inviteUrl();try{await navigator.clipboard.writeText(u);toast('邀請連結已複製，貼到 LINE 給朋友吧 🔗')}catch(e){toast(u)}};
   $('#msave').onclick=async()=>{const n=$('#mn').value.trim();if(!n)return toast('暱稱不能空白');
     try{await call('savePlayer',{player:{id:DB.me.id,nick:n,game:DB.game}})}catch(e){toast(e.message);return}DB.me.nick=n;save();closeModal();toast('暱稱改好了')};
-  $('#mveg').onclick=()=>vegSheet('quest');$('#marc').onclick=acSheet;
+  $('#mveg').onclick=()=>{vegSheet('quest');MBACK=missionsSheet};$('#marc').onclick=()=>{acSheet();MBACK=missionsSheet};   // v9.70：從個人頁點開的，關掉回個人頁
   if($('#mbuild'))$('#mbuild').onclick=()=>{closeModal();autoHome()};
   if($('#mjoin'))$('#mjoin').onclick=()=>ONLINE?keyJoinFlow():joinFlow();
 }
