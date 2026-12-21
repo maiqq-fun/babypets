@@ -128,7 +128,7 @@ function openHome(hid,keep){
   const h=house(hid);if(!h)return;hRecent(hid);
   if(XTMV&&XTMV.hid!==hid)xtTipOff();
   if(placing&&(!home||home.id!==hid||!canEdit(hid))){placing=null;$('#home').classList.remove('placing');if($('#gcancel'))$('#gcancel').remove()}
-  $('#island').classList.add('hidden');$('#home').classList.remove('hidden');
+  hpfQueue=[];$('#island').classList.add('hidden');$('#home').classList.remove('hidden');
   setHname(h);useRoom(h);if(!isMhH(h)){$('#roombg').src=roomImg(h.room);$('#hback').style.backgroundImage=`url(${roomImg(h.room)})`}if(!ONLINE)spawnPoops(h);
   const prev=home&&home.id===hid?home.pets:[];
   const plist=petsOf(hid).filter(p=>(!outAt(p.id)||outAt(p.id).id===hid)&&!up2(p)).concat(guestsOf(hid).map(g=>pet(g.petId)).filter(p=>p.houseId!==hid&&!jobNow(p.id))).concat(workersAt(hid).map(w=>pet(w.petId)).filter(p=>p&&p.houseId!==hid));
@@ -174,12 +174,36 @@ function renderFoot2(){
 // v9.48（島主 12/20：豪宅居民看到舊家）：豪宅的家不畫一般家的地板和房間圖；網路慢、豪宅程式還沒下載好時先蓋「豪宅準備中」，好了自動打開
 // v9.52（島主 12/20：點進每個家都要等）：記住最近去過的家；在小島閒著時，先把自己家和最近去過的家要用的圖抓進手機，點進去就不用等下載
 function hRecent(hid){try{let L=JSON.parse(localStorage.getItem('mhd_rv')||'[]');L=[hid].concat(L.filter(x=>x!==hid)).slice(0,6);localStorage.setItem('mhd_rv',JSON.stringify(L))}catch(e){}}
-const HPF=new Set();let hpfT=0;
+const HPF=new Set();
+let hpfT=0,hpfBusy=false,hpfQueue=[];
 function homePrefetchSoon(){clearTimeout(hpfT);hpfT=setTimeout(homePrefetch,2500)}
-function homePrefetch(){const c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||'')))return;if(document.hidden||$('#island').classList.contains('hidden'))return;if(gameBusy())return homePrefetchSoon();
-  let L=[];try{L=JSON.parse(localStorage.getItem('mhd_rv')||'[]')}catch(e){}if(DB.me&&DB.me.houseId)L=[DB.me.houseId].concat(L);
-  [...new Set(L)].slice(0,6).forEach(hid=>{const h=house(hid);if(!h||isParkH(h))return;if(isMhH(h)){if(window.MH&&MH.prefetch)MH.prefetch(hid);return}if(HPF.has(hid))return;HPF.add(hid);
-    const U=[roomImg(h.room)].concat((h.toys||[]).map(t=>typeof itemSrc==='function'?itemSrc(t.item):'').filter(Boolean));let i=0;const nx=()=>{if(i>=U.length)return;warmUrl(U[i++]).then(()=>setTimeout(nx,60))};nx()})}
+function homePrefetch(){
+  const c=navigator.connection;
+  if(c&&(c.saveData||/2g/.test(c.effectiveType||'')))return;
+  if(document.hidden||$('#island').classList.contains('hidden'))return;
+  if(gameBusy())return homePrefetchSoon();
+  let L=[];try{L=JSON.parse(localStorage.getItem('mhd_rv')||'[]')}catch(e){}
+  if(DB.me&&DB.me.houseId)L=[DB.me.houseId].concat(L);
+  const urls=new Set();
+  for(const hid of [...new Set(L)].slice(0,6)){
+    const h=house(hid);
+    if(!h||isParkH(h))continue;
+    if(isMhH(h)){if(window.MH&&MH.prefetch)MH.prefetch(hid);continue}
+    urls.add(roomImg(h.room));
+    if(typeof itemSrc==='function')for(const t of h.toys||[])urls.add(itemSrc(t.item));
+  }
+  hpfQueue=[...urls].filter(u=>u&&!HPF.has(u));
+  homeWarmNext();
+}
+function homeWarmNext(){
+  if(hpfBusy||!hpfQueue.length||document.hidden||$('#island').classList.contains('hidden'))return;
+  if(gameBusy())return homePrefetchSoon();
+  const u=hpfQueue.shift();
+  hpfBusy=true;
+  if(HPF.size>=512)HPF.delete(HPF.values().next().value);
+  HPF.add(u);
+  warmUrl(u).finally(()=>setTimeout(()=>{hpfBusy=false;homeWarmNext()},60));
+}
 // v9.60：先抓圖只放進手機快取（不解成圖片放在記憶體），點進去時直接從快取拿
 function warmUrl(u){try{return fetch(u).then(r=>r.blob()).then(()=>0,()=>0)}catch(e){return Promise.resolve(0)}}
 const isMhH=h=>!!(h&&h.mh&&typeof h.mh==='object'&&Array.isArray(h.mh.r));
@@ -204,7 +228,7 @@ function renderHome(){
   if(window.MH){if(MH.on(houseRaw(home.id)))MH.open(home.id);else MH.close()}   // v4.00：🏰 豪宅蓋在原本的家上面
   else if(isMhH(houseRaw(home.id)))mhWait(true);
 }
-$('#back').onclick=()=>{mhWait(false);if(window.MH)MH.close();cancelAnimationFrame(raf);xtTipOff();home?.pets?.forEach(hTpEnd);home=null;placing=null;$('#home').classList.remove('placing');if($('#gcancel'))$('#gcancel').remove();if(ONLINE){sync(true);pingWhere()}$('#home').classList.add('hidden');$('#island').classList.remove('hidden');renderIsland();renderFoot();window.scrollTo(0,0)};
+$('#back').onclick=()=>{mhWait(false);if(window.MH)MH.close();cancelAnimationFrame(raf);xtTipOff();home?.pets?.forEach(hTpEnd);home=null;$('#floor').replaceChildren();placing=null;$('#home').classList.remove('placing');if($('#gcancel'))$('#gcancel').remove();if(ONLINE){sync(true);pingWhere()}$('#home').classList.add('hidden');$('#island').classList.remove('hidden');renderIsland();renderFoot();window.scrollTo(0,0)};
 // ---------- 留言板 ----------
 // v2.74：右邊那排按鈕上面加一個三角形，可以整排收起來看完整的便條（平常是開著的，換一個家就再打開）
 const FT={get fold(){try{return localStorage.getItem('mhd_ft')==='1'}catch(e){return false}},set fold(on){try{localStorage.setItem('mhd_ft',on?'1':'0')}catch(e){}},hid:null};   // v4.35：右邊選單收起來會記住（換家、豪宅都一樣）
