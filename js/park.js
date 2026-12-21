@@ -3,7 +3,7 @@
 // ================= 🌳 毛毛公園＋旅客（v1.70） =================
 // 公園在後端是特別的「家」（id park，記遛去的毛孩）；畫面是新公園 js/park2.js（v9.64 起舊公園拔掉，用到才載入）。沒住民宿的旅客在公園散步、去島民家晃、或出去旅行
 const GIFT_DAY=10,GIFT_P=1,PARK_ID='park',PARK_GUESTS=8;
-let pk2Ld=0;function parkOpen(){if(window.PK2)return PK2.open();if(pk2Ld)return;pk2Ld=1;const sc=document.createElement('script');sc.src='js/park2.js?v=969';sc.onload=()=>PK2.open();sc.onerror=()=>{pk2Ld=0;sc.remove();toast('公園載不出來，再試一次')};document.body.appendChild(sc)}
+let pk2Ld=0;function parkOpen(){if(window.PK2)return PK2.open();if(pk2Ld)return;pk2Ld=1;const sc=document.createElement('script');sc.src='js/park2.js?v=972';sc.onload=()=>PK2.open();sc.onerror=()=>{pk2Ld=0;sc.remove();toast('公園載不出來，再試一次')};document.body.appendChild(sc)}
 const parkRefresh=()=>{if(window.PK2&&PK2.on())PK2.pets()};   // 遛遛、帶回家之後重畫公園的毛孩
 const isParkH=h=>!!(h&&(h.kind==='park'||h.id===PARK_ID)),isSpecialH=h=>isShopH(h)||isParkH(h);
 GUESTS.push(...[['alpaca','外星人 Bobo'],['otter','河豚師傅'],['fox','燈泡哥'],['sloth','名媛 Vivian'],['dog','貝斯手阿翔'],['penguin','女僕咪咪'],['horse','MC 阿傑'],['sheep','太空人陳大明'],['monkey','打工仔小胖'],['cow','刺青雄哥'],['lion','郵差伯伯'],['zebra','王課長']].map(([k,n])=>({img:`assets/guest/guest_${k}.webp`,n})));
