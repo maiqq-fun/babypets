@@ -23,6 +23,8 @@ t=Image.open('PARK_ASSETS/mushroom/mush_rotten.png').convert('RGBA');t=t.crop(t.
 os.remove(O+'mu_j10.webp')
 # 失物 16 樣（lo_0～15）、失物招領櫃背景
 print(cut('PARK_ASSETS/lost/lost_items.png',4,4,'lo_',150))
+# v9.72 補充失物 16 樣（GPT lost_items2.png）→ lo_16～31
+for i,s in enumerate(cut('PARK_ASSETS/lost/lost_items2.png',4,4,'lx_',150)):os.replace(O+'lx_'+str(i)+'.webp',O+'lo_'+str(16+i)+'.webp')
 Image.open('PARK_ASSETS/lost/lost_bg.png').convert('RGB').resize((720,1280),Image.LANCZOS).save(O+'lo_bg.webp',quality=80,method=6)
 # 草地設施：大的 lw_b0～5、小的 lw_s0～15 放 assets/park2/（公園地圖上用）
 O2='assets/park2/'

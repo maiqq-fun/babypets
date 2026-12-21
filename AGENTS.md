@@ -46,7 +46,7 @@
   - js/inn-argument.js：民宿／豪宅旅客吵架（現場演、四句對話＋碎念音效 assets/sfx/murmur/、送布丁／悄悄離開；豪宅由 mansion.js gArgue 接進來；企劃 docs/inn-argument/README.md）
   - js/park2.js：毛毛公園（v9.64 舊公園拔掉、給大家；小島點公園 parkOpen 才載入，不在 index.html）；毛孩＝遛來公園的（guestsOf）＋打工的環保小尖兵（workersAt）；旅客＝guestPlan 的公園旅客 8～10 位（點了 guestTalk 聊天送禮、接委託，沒有詐騙）；公園的委託失物／迷路旅客（quests）；上面那排：回小島、遛遛、徵才（島主多佈置、測試寶箱）；測試 tools/mhtest/park-swap.js（含開關 20 次、長時間待著的記憶體）；素材 assets/park2/（tools/park2/prep.py 從 PARK_ASSETS 切；幸運草大圖 bake_clover.py；草地／水 grid.py）；貓自己跳上跳下貓跳台、點貓跳台叫貓、狗在草地、撿垃圾框（拖到垃圾桶／回收桶、失物送服務處）、點玩具（球滾、飛盤飛、狗去追）、錦鯉各方向游
   - js/park2-dig.js：新公園的小畫面「幸運草地」（翻 12 叢）「蘑菇林」（採菇進籃子）（點公園的幸運草、蘑菇才載入）；素材 assets/park2/dig/（tools/park2/prep_dig.py 從 PARK_ASSETS/clover、mushroom、lost、lawn 切；草地設施切到 assets/park2/lw_*）；測試 tools/mhtest/park2play.js
-  - js/park2-play.js（一開始就載入，在 quests.js 後面）：新公園玩法的規則和存檔 PKP：公園狀態（後端 pkState）、蘑菇田／籃子（DB.game.pkm、pkb）、菜叔麻煩任務（vq2，inn-farm.js vegSheet 用）、撿垃圾獎勵、Lily 收失物＋失物招領處（後端 pkLost）、找幸運草旅客、寶箱（後端 pkChest）、四葉草（後端 pkFour）
+  - js/park2-play.js（一開始就載入，在 quests.js 後面）：新公園玩法的規則和存檔 PKP：公園狀態（後端 pkState）、蘑菇田／籃子（DB.game.pkm、pkb）、菜叔麻煩任務（vq2，inn-farm.js vegSheet 用）、撿垃圾獎勵、Lily 收失物＋失物招領處（後端 pkLost）、找幸運草旅客、寶箱（後端 pkChest）、四葉草（後端 pkFour）；v9.72 失物 32 種（lo_0～31）、櫃子同一種疊一格 ×N、旅客認領（後端 pkClaim、DB.game.pklc 一天 3 次）
   - js/thief.js：玩具小偷、寵物監視器、扒手和詐騙集團
   - js/items.js：玩具與家具目錄（新玩具、民宿用品、分類、新品）
   - js/petjob.js：毛孩打工
