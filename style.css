@@ -1299,11 +1299,10 @@ body:has(.arcov) .modal{z-index:100000}   /* v2.36：遊戲畫面裡買代幣，
 .copov button{margin-top:14px;font-size:16px;padding:10px 26px;border:0;border-radius:999px;background:#ffd23f;color:#5a3a10;font-weight:700}
 @keyframes coppop{0%{transform:scale(.3)}100%{transform:scale(1)}}
 
-/* v3.32：島民中心改成跟毛二街一樣：房間滿版、按鈕排在右邊（可以收起來） */
+/* v3.32：島民中心改成跟毛二街一樣：房間滿版、按鈕排在右邊（v9.82 一直開著） */
 #centerv .cwrap{flex:none;width:auto}
 #centerv .cstage{height:auto;width:min(100vw,520px,calc((100dvh - 62px - 56px) * 848 / 1264))}
 #centerv .ctools{top:12px!important;right:10px}
-#centerv .ctools .ftog{align-self:flex-end}#centerv .ctools.fold .act:not(.ftog){display:none}.ctools .ftog{padding:3px 10px;display:flex;align-items:center;gap:4px;font-size:12px}.ctools .ftog img{width:16px;height:16px;transform:rotate(180deg);transition:transform .2s}.ctools.fold .ftog img{transform:none}
 #centerv .ctools .act{display:flex;align-items:center;gap:4px;white-space:nowrap}
 /* v3.31 旅客委託 */
 .qcard{display:flex;gap:10px;align-items:flex-end;margin:4px 0 8px}.qcard .qnpc{width:96px;flex:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.15))}
@@ -1441,7 +1440,7 @@ button:disabled.act,.row2 button:disabled{opacity:.55}
 /* v6.14：按鈕底色跟圖示用對比色（同色會看不清楚）；上排圓鈕圖示縮小不切邊 */
 #sndI,#sndH{--t:#fff3cc;--m:#ffe393;--e:#e8bf4f}#musI,#musH{--t:#e1f3ef;--m:#bfe5dc;--e:#86c7b7}#bell{--t:#e1ecfb;--m:#c0d6f5;--e:#8aa9da}#me{--t:#ffe1d6;--m:#ffc0a8;--e:#e88b6c}#rankb{--t:#efe5fa;--m:#dbc9f3;--e:#ac93d7}
 #feed,#mhFeed{--t:#e1ecfb;--m:#c0d6f5;--e:#8aa9da}#addnote{--t:#fde6ee;--m:#f8c6d6;--e:#e392ad}#giftbtn{--t:#fff3cc;--m:#ffe393;--e:#e8bf4f}#bagA{--t:#e1f3ef;--m:#bfe5dc;--e:#86c7b7}
-#arcv .ctools{top:12px!important;right:10px}#arcv .ctools .ftog{align-self:flex-end}#arcv .ctools.fold .act:not(.ftog){display:none}#arcv .ctools .act{display:flex;align-items:center;gap:4px;white-space:nowrap}#arcv .ctools .act.kA,#arcv .ctools .act.kB{font-size:14px}
+#arcv .ctools{top:12px!important;right:10px}#arcv .ctools .act{display:flex;align-items:center;gap:4px;white-space:nowrap}#arcv .ctools .act.kA,#arcv .ctools .act.kB{font-size:14px}
 .arcm .lbl{--t:#e6efff!important;--m:#c9dbff!important;--e:#8ea8e6!important;color:#3e5596!important;font-weight:700!important;-webkit-text-stroke:.035em currentColor}
 .arcm.ed{outline:2px dashed rgba(120,150,230,.7);outline-offset:2px;touch-action:none}.arcm.ed.sel{outline:3px solid #ff9f6b}.acbox .vqtop img{border-radius:10px}
 #famtools .act.kA{--t:#ffe1d6;--m:#ffc0a8;--e:#e88b6c}#famtools .act.kB{--t:#efe5fa;--m:#dbc9f3;--e:#ac93d7}#famtools .act.kC{--t:#e1f3ef;--m:#bfe5dc;--e:#86c7b7}#famtools .act.kD{--t:#fff3cc;--m:#ffe393;--e:#e8bf4f}#ftfarm,#mhv .act.fb{--t:#ffe1d6;--m:#ffc0a8;--e:#e88b6c}#ftup,#mhv .act.ib,.act.ib{--t:#e1f3ef;--m:#bfe5dc;--e:#86c7b7}#mhLt{--t:#efe5fa;--m:#dbc9f3;--e:#ac93d7}
@@ -1892,7 +1891,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 /* v8.16 公共空間統一：右側選單固定在畫面右上、下面 遛遛／佈置＋等級金幣那一條 */
 .centerv.fac>.cbtns{display:none!important}
 .centerv>#ctools.ctools{position:absolute;top:70px!important;right:max(10px,calc(50% - 250px))!important;z-index:40}
-.centerv>.ctools .ftog{align-self:flex-end}.centerv>.ctools.fold .act:not(.ftog){display:none}.centerv>.ctools .act{display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:14px}
+.centerv>.ctools .act{display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:14px}
 .ctools .act.kA{--t:#ffe1d6;--m:#ffc0a8;--e:#e88b6c}.ctools .act.kB{--t:#efe5fa;--m:#dbc9f3;--e:#ac93d7}.ctools .act.kC{--t:#e1f3ef;--m:#bfe5dc;--e:#86c7b7}.ctools .act.kD{--t:#fff3cc;--m:#ffe393;--e:#e8bf4f}.ctools .act.kE{--t:#e1ecfb;--m:#c0d6f5;--e:#8aa9da}.ctools .act.kF{--t:#ffe3ea;--m:#f7c0cf;--e:#e08aa3}
 .pbk{display:flex;flex-direction:column;gap:12px;margin:6px 0}.pbf{background:#fffaf0;border-radius:16px;padding:10px 10px 6px;box-shadow:0 2px 8px rgba(120,80,40,.08)}.pbh{display:flex;flex-direction:column;gap:2px;margin:0 4px 6px}.pbh b{font-size:16px}.pbh small{color:#a58a73;font-size:12px}
 .pbg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.pbp{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;padding:2px;cursor:pointer}.pbi{width:100%;aspect-ratio:1;display:flex;align-items:flex-end;justify-content:center}.pbi img{max-width:92%;max-height:100%;object-fit:contain}.pbn{font-size:13px;color:#79583f;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
