@@ -2024,7 +2024,7 @@ body.idle #isle5v *,body.idle #wx,body.idle #wx *{animation-play-state:paused!im
 .mday button>img:first-child{width:30px;height:30px;object-fit:contain}
 .mday .mok{position:absolute;top:5px;right:6px;width:20px;height:20px}
 .mday button.ok span{color:var(--soft)}
-.tdrec{display:flex;justify-content:space-around;gap:6px;background:var(--c-card,#fff);box-shadow:var(--sh-1);border-radius:var(--r-m,16px);padding:10px 8px;margin:0 0 10px;font-size:13px;color:var(--soft)}
+.tdrec{display:grid;grid-template-columns:1fr 1fr;justify-items:start;gap:8px 6px;background:var(--c-card,#fff);box-shadow:var(--sh-1);border-radius:var(--r-m,16px);padding:10px 8px;margin:0 0 10px;font-size:13px;color:var(--soft)}
 .tdrec span{display:flex;align-items:center;gap:4px;white-space:nowrap}.tdrec img{width:22px;height:22px;object-fit:contain}.tdrec b{color:var(--c-ink,#5a4030);font-size:16px}
 
 /* v9.30 升級與獎勵、看毛孩感情總表 */
@@ -2073,4 +2073,13 @@ body.idle #isle5v *,body.idle #wx,body.idle #wx *{animation-play-state:paused!im
 .qamenu .qapb small{font-weight:400;opacity:.85}
 .qamenu .qapb em{font-style:normal;font-size:12px;white-space:nowrap}
 .qamenu .qano{text-align:center;font-size:12px;color:#a05a3a}
-@media (prefers-reduced-motion:reduce){.walker.qarg>img:first-child,.walker>img.qamad{animation:none}}
+/* v9.70 豪宅旅客吵架（mansion.js gArgue）：一樣生氣小跳、頭上怒氣；翻面用 --fx 才不會被跳的動畫蓋掉 */
+#mhv .mguest.flip{--fx:-1}
+#mhv .mguest.qarg>img:first-child{animation:qahop .62s ease-in-out infinite}
+#mhv .mguest.qarg.qb>img:first-child{animation-delay:-.31s}
+#mhv .mguest>img.qamad{position:absolute;right:-8%;top:-2%;width:auto!important;height:14%!important;transform:none;pointer-events:none;animation:qamad .62s ease-in-out infinite}
+#mhv .mguest>img.qapud{position:absolute;left:50%;top:44%;width:auto!important;height:14%!important;transform:translateX(-50%);pointer-events:none;animation:qapud .35s ease-out}
+#mhv .mguest>img.qaheart{position:absolute;left:50%;top:-12%;width:auto!important;height:13%!important;transform:translateX(-50%);pointer-events:none;animation:qaheart 1.6s ease-out forwards}
+#mhv .mguest.qarg .gsay{font-weight:700}
+#mhv .qamenu{z-index:6000}
+@media (prefers-reduced-motion:reduce){.walker.qarg>img:first-child,.walker>img.qamad,#mhv .mguest.qarg>img:first-child,#mhv .mguest>img.qamad{animation:none}}

@@ -29,9 +29,9 @@ function dmTick(k){if(!DB.me)return;if(k==='treatFav')k='treat';const st=dmState
   st.p[k]=(st.p[k]||0)+1;if(st.p[k]>=m.n){st.done[k]=true;setTimeout(()=>{const cc=capCoins(DM_RW.c);toast(`📋 任務完成：${m.t}！+${DM_RW.x} 💗${cc?` +${cc} 🪙`:''}`);grant(DM_RW.x,cc)},500);
     if(!st.all&&L.every(x=>st.done[x.k])){st.all=true;DB.game.tickets=(DB.game.tickets||0)+1;setTimeout(()=>{toast('🎉 今日任務全部完成！送你 1 張抽卡券 🎟️');sfx('levelup');updTix()},2200)}}
   save()}
-// v9.30 今天的紀錄（個人頁今日任務下面）：鏟了幾坨便便、撿錢袋撿了多少金幣；每天（台灣日期）重算
-function tdStat(){const g=DB.game,d=todayTW();if(!g.td||g.td.d!==d)g.td={d,poop:0,coin:0};return g.td}
-function tdAdd(k,n){if(!DB.me||!DB.game||!(+n))return;tdStat()[k]+=+n;save()}
-function tdHTML(){const t=tdStat();return `<div class="tdrec noic"><span><img src="assets/icon/broom.webp?v=622" alt="">今天鏟了 <b>${t.poop}</b> 坨便便</span><span><img src="assets/ui/money_bag.webp" alt="">撿了 <b>${t.coin}</b> 金幣</span></div>`}
+// v9.30 今天的紀錄（個人頁今日任務下面）：鏟了幾坨便便、撿錢袋撿了多少金幣；v9.70 加洗澡（bathCall）、餵零食（treatMine）次數；每天（台灣日期）重算
+function tdStat(){const g=DB.game,d=todayTW();if(!g.td||g.td.d!==d)g.td={d,poop:0,coin:0,bath:0,snack:0};return g.td}
+function tdAdd(k,n){if(!DB.me||!DB.game||!(+n))return;const t=tdStat();t[k]=(+t[k]||0)+(+n);save()}
+function tdHTML(){const t=tdStat();return `<div class="tdrec noic"><span><img src="assets/icon/broom.webp?v=622" alt="">今天鏟了 <b>${t.poop}</b> 坨便便</span><span><img src="assets/ui/money_bag.webp" alt="">撿了 <b>${t.coin}</b> 金幣</span><span><img src="assets/icon/bath.webp?v=622" alt="">幫毛孩洗了 <b>${t.bath||0}</b> 次澡</span><span><img src="assets/icon/snack.webp?v=622" alt="">餵了 <b>${t.snack||0}</b> 次零食</span></div>`}
 function dmHTML(){const st=dmState(),L=dmToday(),n=L.filter(x=>st.done[x.k]).length;
   return `<div class="dm"><h4>📋 今日任務<small>${n} / 3・每個 +${DM_RW.c} 🪙</small></h4>${L.map(m=>{const p=Math.min(m.n,st.p[m.k]||0),ok=st.done[m.k];return `<div class="dmi ${ok?'done':''}"><span class="ok"><i class="cbx${ok?' on':''}"></i></span><span class="t">${m.t}<small>${p} / ${m.n}</small></span><span class="pb"><i style="width:${p/m.n*100}%"></i></span></div>`}).join('')}<div class="all">${st.all?'🎉 今天全部完成了，明天會有新任務':'3 個全部完成再送 1 張抽卡券 🎟️'}</div></div>`}

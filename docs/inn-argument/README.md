@@ -1,6 +1,6 @@
 # 毛很多｜民宿遊客吵架事件修改計畫
 
-> v9.68 已照這份做好（js/inn-argument.js）。遊戲只放了用到的 10 段分句在 assets/sfx/murmur/；下面的音檔連結指向 docs/inn-argument-audio 分支，main 上沒有。
+> v9.68 已照這份做好（js/inn-argument.js）；v9.70 豪宅旅客聊天擲到吵架也照這套現場演（mansion.js gArgue）。遊戲只放了用到的 10 段分句在 assets/sfx/murmur/；下面的音檔連結指向 docs/inn-argument-audio 分支，main 上沒有。
 
 本資料夾供 Claude 在最新工作版本上實作。保留現有進度，只取用需要的音檔。以此處的兩條結局為準，尤其是「悄悄離開」時玩家仍留在房間。
 

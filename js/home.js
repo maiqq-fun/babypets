@@ -51,7 +51,7 @@ function dirtLook(c,p){if(!c)return;const d=p&&dirtOf(p),f=p&&!d&&freshOf(p),key
 // 浴缸上的泡泡
 function bathFoam(el,on){if(!el)return;if(on){if(typeof sfxAt==='function')sfxAt('bath',el);el.querySelectorAll('.bfoam').forEach(e=>e.remove());const s=document.createElement('span');s.className='bfoam noic';s.innerHTML=`<img class="fm" src="${BA}bub_1.webp" alt=""><img class="fm2" src="${BA}bub_2.webp" alt=""><img class="br" src="${BA}bub_row.webp" alt=""><img class="spl" src="${BA}splash.webp" alt="">`;el.appendChild(s)}else el.querySelectorAll('.bfoam').forEach(e=>{e.classList.add('out');setTimeout(()=>e.remove(),500)})}
 
-async function bathCall(p,dry){if(!DB.me)return;const live=()=>(DB.pets||[]).find(x=>x.id===p.id)||p;p=live();const now=Date.now(),b0=p.bathAt;plAdd(p,3);p.bathAt=now;PEND.bath[p.id]={v:now,t:now};
+async function bathCall(p,dry){if(!DB.me)return;tdAdd('bath',1);const live=()=>(DB.pets||[]).find(x=>x.id===p.id)||p;p=live();const now=Date.now(),b0=p.bathAt;plAdd(p,3);p.bathAt=now;PEND.bath[p.id]={v:now,t:now};
   const give=c=>{DB.game.coins=(DB.game.coins||0)+c;save();typeof updTix==='function'&&updTix()};
   // v4.88：乾洗不用等小島：馬上香香、馬上拿 🪙200，小島在背景慢慢存（沒存到再重試一次；還是不行才收回）
   if(dry){give(200);rewardPop(0,200);toast(`${p.name} 乾洗得香香的！拿到 🪙200`)}
