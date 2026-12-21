@@ -89,16 +89,17 @@ async function mansionPhoto(view){
           }
           if(im){
             const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;
-            const k=Math.max(w/iw,h/ih),dw=cover?iw*k:w,dh=cover?ih*k:h;
+            const k=Math.max(w/iw,h/ih),z=w/(el.offsetWidth||w),bs=bg&&/^(-?[\d.]+)px (-?[\d.]+)px$/.exec(cs.backgroundSize),bp=bs&&/^(-?[\d.]+)px (-?[\d.]+)px$/.exec(cs.backgroundPosition);let dw=cover?iw*k:w,dh=cover?ih*k:h,ox=(w-dw)/2,oy=(h-dh)/2;
+            if(bs){dw=bs[1]*z;dh=bs[2]*z;ox=bp?bp[1]*z:0;oy=bp?bp[2]*z:0}   // v9.76：背景有指定大小、位置的（旅客睡床蓋的那塊被子）照遊戲畫面畫，不要整張塞進框裡
             if(mk){
               const tmp=document.createElement('canvas');
               tmp.width=Math.ceil(w*s);tmp.height=Math.ceil(h*s);
               const t=tmp.getContext('2d');t.scale(tmp.width/w,tmp.height/h);
-              t.drawImage(im,(w-dw)/2,(h-dh)/2,dw,dh);t.globalCompositeOperation='destination-in';
+              t.drawImage(im,ox,oy,dw,dh);t.globalCompositeOperation='destination-in';
               t.drawImage(mk,0,0,w,h);g.drawImage(tmp,x,y,w,h)
             }else{
               g.beginPath();g.rect(x,y,w,h);g.clip();
-              g.drawImage(im,x+(w-dw)/2,y+(h-dh)/2,dw,dh)
+              g.drawImage(im,x+ox,y+oy,dw,dh)
             }
           }
           if(text){g.font=font;g.fillStyle=color;g.textBaseline='middle';g.textAlign='center';g.fillText(text,x+w/2,y+h/2,w)}
