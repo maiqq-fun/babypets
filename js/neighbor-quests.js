@@ -75,7 +75,10 @@ function qAnswer(q){
   if(q.mode==='doll')return '跟原來那隻一模一樣！今晚終於可以抱著牠睡了，謝謝你。';
   if(q.cry&&q.t==='find')return '原來他在等我……謝謝你，我這就去找他！';
   if(q.cry&&q.it==='phone')return '找到了！我先打個電話回家，免得大家擔心。';
+  if(q.mode==='four')return '哇，真的有四片葉子！我一定會好好珍惜，謝謝你。';
+  if(q.mode==='mush')return '好新鮮的菇！今天可以好好煮一頓了，謝謝你。';
   switch(q.t){
+    case 'pklo':return `就是這個${PKP.lostName(q.k)}！謝謝你，也幫我跟 Lily 說聲謝謝。`;
     case 'walk':if(q.here)return qLine(q,'太好了！我會看著牠們玩，一定提醒牠早點回家！','好的！蛋糕一吃完，我就提醒牠回家。','好的！拍完合照我就提醒牠早點回家。');
       return qLine(q,'好的！我這就過去，一定提醒牠早點回家！','好的！蛋糕一吃完，我就提醒牠回家。','好的！拍完合照我就提醒牠早點回家。');
     case 'find':return '難怪我等不到人！我這就去找他。';

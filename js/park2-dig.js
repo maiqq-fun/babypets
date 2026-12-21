@@ -44,10 +44,10 @@ const TRASH=[['bottle','寶特瓶','rec'],['can','鋁罐','rec'],['paper','紙�
 function roll(S){const r=Math.random()*100;
   if(r<3)return S.four>0?'four':'three';if(r<4)return bag().pk_key>0?'three':'key';if(r<12)return Math.random()<.5?'bug':'acorn';if(r<30)return 'trash';return 'three'}
 async function clover(){const c=SC.clover,S=await PKP.state(),g=DB.game,now=Date.now();if(!V||K!=='clover')return;if(!g.pkc||typeof g.pkc!=='object')g.pkc={};
-  const P=spots(c,12);let left=0;
+  const P=spots(c,12);let left=0;const tl=()=>tip(left?c.hint+'（還有 '+left+' 叢沒翻）':'都翻過了，30 分鐘後草會長回來');   // v9.82：每翻一叢就更新數字
   P.forEach((o,i)=>{const at=+g.pkc[i]||0,old=now-at<REGROW;if(!old)left++;
-    cover(o,A+c.cv+o.k+'.webp',()=>{g.pkc[i]=Date.now();save();reveal(o,roll(S))},old)});
-  tip(left?c.hint+'（還有 '+left+' 叢沒翻）':'都翻過了，30 分鐘後草會長回來');
+    cover(o,A+c.cv+o.k+'.webp',()=>{g.pkc[i]=Date.now();save();left--;tl();reveal(o,roll(S))},old)});
+  tl();
   if(!S.four)setTimeout(()=>V&&K==='clover'&&say('今天的四葉草已經被大家找光了，明天再來'),600)}
 function reveal(o,t){const x=o.x,y=o.y+o.w*.08,I=(...a)=>{const e=img(...a);e.style.zIndex=3000;return e};let e;   // v9.74：翻出來的東西放在所有草叢上面，不會被別叢草擋住點不到
  
@@ -73,7 +73,7 @@ function bk(bump){const b=PKP.basket(),n=PKP.bTotal(b),rt=PKP.rotten(b);let e=V.
 function bkPanel(){const old=V.querySelector('.dpan');if(old)return old.remove();const b=PKP.basket(),n=PKP.bTotal(b),rt=PKP.rotten(b),q=PKP.hard(),p=document.createElement('div');p.className='dpan noic';
   const hl=PKP.bLeft(b),need=c=>q&&!q.done&&q.m[c]?'／要 '+q.m[c]:'';
   p.innerHTML=rt?'<b>籃子裡的菇爛掉了…</b><p>放太久（超過 3 天）沒交給菜叔。點「倒掉」再重新採吧。</p><div class="row"><button class="pb" data-d="all">倒掉</button><button class="pb" data-d="x">關閉</button></div>'
-    :n?'<b>籃子裡有 '+n+' 朵菇</b>・還有 '+Math.max(1,Math.ceil(hl/36e5))+' 小時會爛掉（交給菜叔就不會）<div class="dg">'+Object.keys(b.m).map(c=>'<button data-d="'+c+'"><img src="'+PKP.muImg(c)+'" alt="">'+PKP.muName(c)+' ×'+b.m[c]+need(c)+'<br>丟一朵</button>').join('')+'</div>'+(q&&!q.done?'<p>今天菜叔有麻煩任務，去菜叔那邊交</p>':'')+'<div class="row"><button class="pb" data-d="x">關閉</button></div>'
+    :n?'<b>籃子裡有 '+n+' 朵菇</b>・還有 '+Math.max(1,Math.ceil(hl/36e5))+' 小時會爛掉（交給菜叔就不會）<div class="dg">'+Object.keys(b.m).map(c=>'<button data-d="'+c+'"><img src="'+PKP.muImg(c)+'" alt="">'+PKP.muName(c)+' ×'+b.m[c]+need(c)+'<br>丟一朵</button>').join('')+'</div>'+(q&&!q.done?'<p>今天菜叔有麻煩任務，去菜叔那邊交</p>':'')+qMushL().map(x=>'<p>'+esc(qG(x.g).n)+'拜託你採：'+qMushTxt(x)+'</p>').join('')+'<div class="row"><button class="pb" data-d="x">關閉</button></div>'
     :'<b>籃子是空的</b><p>點地上的菇採進來。籃子一有菇就開始算 3 天，3 天內要交給菜叔，不然會爛掉。</p><div class="row"><button class="pb" data-d="x">關閉</button></div>';
   p.querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>{const d=x.dataset.d;if(d==='x')return p.remove();if(d==='all'){PKP.bDump();snd('tap');say('倒掉了，籃子乾淨了');p.remove();return bk()}PKP.bTake(d,1);snd('tap');p.remove();bk();bkPanel()});V.appendChild(p)}
 function open(k){close();if(!SC[k])return;K=k;if(!document.getElementById('pk2dcss')){const s=document.createElement('style');s.id='pk2dcss';s.textContent=CSS;document.head.appendChild(s)}

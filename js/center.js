@@ -51,8 +51,6 @@ function openShopScene(k){const c=PSC[k];if(!c)return;sfx&&sfx('tap');let v=$('#
   facUI(v,c.pl,c.btns());$('#cback').onclick=closeCenter;
   setTimeout(()=>{if(!el.isConnected)return;el.dataset.wave='1';const im=el.querySelector('img');im.src=s0.img2||s0.img;psBub(el,c.staff.hi);setTimeout(()=>{delete el.dataset.wave;if(im.isConnected)im.src=me().img},2600)},400)}
 function psBub(el,t){el.querySelectorAll('.say').forEach(x=>x.remove());const b=document.createElement('div');b.className='say';b.textContent=t;el.appendChild(b);setTimeout(()=>{b.classList.add('out');setTimeout(()=>b.remove(),400)},4000)}
-function ctTog(){const ft=$('#ctools');if(!ft)return;const CT_FOLD=FT.fold;let t=ft.querySelector('.ftog');if(!t){t=document.createElement('button');t.className='act ftog noic';t.onclick=e=>{e.stopPropagation();FT.fold=!FT.fold;ctTog()};ft.prepend(t)}
-  ft.classList.toggle('fold',CT_FOLD);t.innerHTML=`<img src="assets/icon/tri_d.webp?v=622" alt="">${CT_FOLD?'<span>展開</span>':''}`;t.setAttribute('aria-label',CT_FOLD?'展開按鈕':'收起按鈕')}
 function closeCenter(){facEnd();FDE=null;const v=$('#centerv');if(v)v.remove();cEls=[];renderIsland()}
 function renderCenterStaff(){const st=$('#cstage');if(!st)return;st.querySelectorAll('.staff,.counter').forEach(x=>x.remove());cEls=[];
   centerStaff().forEach((s,i)=>{const P=CSTAFF_POS[i]||CSTAFF_POS[0],el=document.createElement('button');el.className='staff noic';el.setAttribute('aria-label','工讀生 '+s.name);if(s.wk)el.dataset.wk=s.wk;el.dataset.stand=s.img||CENTER_STAFF0[0].img;

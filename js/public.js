@@ -77,7 +77,7 @@ function facUI(v,pl,btns){if(window.MH)MH.close();v.classList.add('fac');v.datas
   btns.filter(Boolean).forEach(([k,id,html,fn])=>{const b=document.createElement('button');b.className='act '+k;b.id=id;b.innerHTML=html;b.onclick=e=>{e.stopPropagation();fn()};ct.appendChild(b)});
   if(ONLINE){const n=jobOpen(pl).length,b=document.createElement('button');b.className='act jobbtn kD';b.innerHTML=`📇 徵才${n?`<i class="jdot">${n}</i>`:''}`;b.onclick=()=>jobBoard(pl);ct.appendChild(b)}
   if(adminPw()&&NPC0[pl]){const b=document.createElement('button');b.className='act kE';b.id='facnpc';b.innerHTML='⚙️ NPC 設定';b.onclick=e=>{e.stopPropagation();npcAdmin(facHid(pl))};ct.appendChild(b)}
-  v.appendChild(ct);ctTog();if(FDE&&FDE.pl===pl)ct.style.display='none';
+  v.appendChild(ct);if(FDE&&FDE.pl===pl)ct.style.display='none';
   if(!v.querySelector('.fbot')){const fb=document.createElement('div');fb.className='fbot';v.appendChild(fb)}
   facBot(v,pl);facStart(v,pl);return ct}
 function facBot(v,pl){const fb=v.querySelector('.fbot');if(!fb)return;const ad=!!adminPw(),c=FACS[pl];fb.classList.toggle('ed',!!(FDE&&FDE.pl===pl));

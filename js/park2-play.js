@@ -17,7 +17,7 @@ function test(){TEST={chest:{id:'test',spot:rnd(6),until:Date.now()+H,open:''},c
 const MC=[['red','紅',16,'mu_i0'],['white','白',14,'mu_j5'],['brown','咖啡',14,'mu_i1'],['green','綠',12,'mu_j0'],['blue','藍',10,'mu_j1'],['orange','橘',10,'mu_j2'],['pink','粉',8,'mu_j3'],['purple','紫',8,'mu_i4'],['yellow','金黃',8,'mu_j4']];
 const MCI=Object.fromEntries(MC.map(c=>[c[0],c])),RARE=['pink','purple','yellow'],GROW=90*60e3,SLOTS=10,ROT=3*DAY;
 const muImg=c=>'assets/park2/dig/'+(c==='gold'?'mu_i3':MCI[c][3])+'.webp',muName=c=>c==='gold'?'金香菇':MCI[c][1]+'蘑菇';
-function rollColor(){const miss=hardMiss();if(miss.length&&Math.random()<.5)return miss[rnd(miss.length)];if(Math.random()<.01)return 'gold';let r=Math.random()*100;for(const c of MC)if((r-=c[2])<0)return c[0];return 'red'}
+function rollColor(){const miss=hardMiss().concat(qMushMiss());if(miss.length&&Math.random()<.5)return miss[rnd(miss.length)];if(Math.random()<.01)return 'gold';let r=Math.random()*100;for(const c of MC)if((r-=c[2])<0)return c[0];return 'red'}
 function field(){const g=DB.game,now=Date.now();let f=g.pkm;if(!f||!Array.isArray(f.s)||f.s.length!==SLOTS)f=g.pkm={s:Array(SLOTS).fill(''),t:now-GROW*SLOTS};
   let ch=0;while(now-f.t>=GROW){const e=f.s.map((c,i)=>c?-1:i).filter(i=>i>=0);if(!e.length){f.t=now;break}f.s[e[rnd(e.length)]]=rollColor();f.t+=GROW;ch=1}if(ch)save();return f}
 const nextGrow=()=>{const f=field();return f.s.every(Boolean)?0:Math.max(0,f.t+GROW-Date.now())};
@@ -75,16 +75,20 @@ function lcLeft(){const g=DB.game,d=twDay();if(!g.pklc||g.pklc.d!==d)g.pklc={d,n
 function lostGroups(lost){const G=[];(lost||[]).forEach(x=>{let o=G.find(y=>y.k===x.k);if(!o){o={k:x.k,n:[]};G.push(o)}if(o.n.indexOf(x.n)<0)o.n.push(x.n);o.c=(o.c||0)+1});return G.slice(0,20)}
 async function claim(k){if(TEST||!ONLINE){if(ST)ST.lost=(ST.lost||[]).filter((x,i,a)=>i!==a.map(y=>y.k).lastIndexOf(k));return {ok:1}}
   try{const r=await api('pkClaim',Object.assign(cred(),{k}));if(ST&&r&&r.lost)ST.lost=r.lost;return {ok:1}}catch(e){return {no:/不認識的動作/.test(e&&e.message||'')?'失物招領處還在整理，晚點再來':e.message}}}
-async function lostView(lc){const s=await state(true),G=lostGroups(s.lost);
+// v9.82 旅客委託「去失物招領找東西」（quests.js t:'pklo'）：櫃子裡多放一個只有自己看得到的，點了就拿到（不動全島櫃子）
+async function lostView(lc){const s=await state(true),G=lostGroups(s.lost),QL=qLostL();
+  QL.forEach(q=>{const o=lc&&!lc.got&&lc.k===q.k?null:G.find(x=>x.k===q.k&&!x.q);if(o)return o.c++;if(G.length>=20)G.pop();G.splice(Math.floor(srng(q.id)()*(G.length+1)),0,{k:q.k,n:[],c:1,q:1})});
   const v=document.createElement('div');v.id='pklost';v.className='noic';
-  const top=lc&&!lc.got?`<div class="plq">幫${esc(lc.who)}找<b>${esc(lostName(lc.k))}</b>，找到點一下就還給他</div>`:'';
+  const ln=(lc&&!lc.got?[`<div data-l="lc">幫${esc(lc.who)}找<b>${esc(lostName(lc.k))}</b>，找到點一下就還給他</div>`]:[]).concat(QL.map(q=>`<div data-l="${q.id}">幫${esc(qG(q.g).n)}找<b>${esc(lostName(q.k))}</b>（委託），找到點一下帶走</div>`)),top=ln.length?`<div class="plq">${ln.join('')}</div>`:'';
   v.innerHTML=`<div class="pls">${G.map((x,i)=>`<div class="plo" data-i="${i}" style="left:${LCX[i%4]/10.8}%;top:${LCY[Math.floor(i/4)]/19.2}%"><img src="${lostImg(x.k)}" alt="${esc(lostName(x.k))}">${x.c>1?`<b>×${x.c}</b>`:''}</div>`).join('')}</div><div class="plbar"><button class="pb" data-x="1">回公園</button><b>失物招領處</b><span></span></div>${top}${G.length?'':'<p class="ple">現在沒有失物，大家都很小心～</p>'}`;
   document.body.appendChild(v);const S=v.querySelector('.pls'),fit=()=>{const k=Math.max(innerWidth/1080,innerHeight/1920);Object.assign(S.style,{width:1080*k+'px',height:1920*k+'px',left:(innerWidth-1080*k)/2+'px',top:(innerHeight-1920*k)/2+'px'})};fit();addEventListener('resize',fit);
-  let busy=0;S.querySelectorAll('.plo').forEach(e=>e.onclick=async()=>{const x=G[+e.dataset.i],nm=lostName(x.k);
+  const offL=l=>{v.querySelector(`.plq [data-l="${l}"]`)?.remove();const p=v.querySelector('.plq');if(p&&!p.children.length)p.remove()},less=(e,x)=>{x.c--;if(x.c<=0)return e.remove();const b=e.querySelector('b');if(b){if(x.c>1)b.textContent='×'+x.c;else b.remove()}};
+  let busy=0;S.querySelectorAll('.plo').forEach(e=>e.onclick=async()=>{const x=G[+e.dataset.i],nm=lostName(x.k),lcHit=lc&&!lc.got&&x.k===lc.k&&!x.q,tq=!lcHit&&qLostL().find(q=>q.k===x.k);
+    if(tq){tq.st=1;tq.report='我在失物招領處找到'+nm+'了！';save();qQuick();offL(tq.id);less(e,x);if(typeof sfx==='function')sfx('ssr');return toast('找到'+nm+'了！回去還給「'+qG(tq.g).n+'」吧')}
     if(!lc||lc.got||x.k!==lc.k)return toast(nm+(x.c>1?' ×'+x.c:'')+'：'+x.n.slice(0,3).join('、')+(x.n.length>3?' 等人':'')+' 撿到的');
     if(busy)return;if(lcLeft()<=0)return toast('今天已經幫 '+LC_DAY+' 位旅客找回東西了，明天再來');busy=1;const r=await claim(x.k);busy=0;
     if(!r.ok)return toast(r.no||'沒拿到，再試一次');lc.got=1;DB.game.pklc.n++;save();if(typeof sfx==='function')sfx('coin');
-    const c=100+rnd(101);grant(10,c);v.querySelector('.plq')?.remove();x.c--;if(x.c>0){const b=e.querySelector('b');if(b)b.textContent=x.c>1?'×'+x.c:'';if(x.c<2&&b)b.remove()}else e.remove();
+    const c=100+rnd(101);grant(10,c);offL('lc');less(e,x);
     toast('找到了！把'+nm+'還給'+lc.who+'（🪙'+c+'）');if(lc.done)lc.done(c)});
   v.querySelector('[data-x]').onclick=()=>{removeEventListener('resize',fit);v.remove()}}
 // ---------- 找幸運草的旅客：要 1 片（v9.62 島主），玩家自己選 🪙3600 或一件 3000 以上的家具（隨機 3 件挑 1） ----------
@@ -104,4 +108,4 @@ async function chestOpen(c){if(!c)return {no:'寶箱不見了'};if(c.open)return
   bagAdd('pk_key',-1);grant(30,r.amt);if(ST&&ST.chest)ST.chest.open=DB.me.nick;return {amt:r.amt}}
 // 四葉草：全島一天 8 片（後端搶）
 async function four(){if(TEST||!ONLINE){bagAdd('pk_four',1);return {ok:1}}try{const r=await api('pkFour',cred());if(ST)ST.four=r.left;bagAdd('pk_four',1);return {ok:1}}catch(e){if(ST)ST.four=0;return {no:e.message}}}
-return {state,view,test,srng,twDay,hardDay,MC,muImg,muName,field,nextGrow,pick,basket,bTotal,rotten,bLeft,bTake,bDump,hard,hardHTML,hardDo,vqMush,trashPay,LOST,lostImg,lostName,lilyTake,lostView,lcLeft,cgGuest,cgTalk,chestOpen,four}})();
+return {bHas:m=>{const b=basket();return !rotten(b)&&Object.keys(m).every(c=>(+b.m[c]||0)>=m[c])},state,view,test,srng,twDay,hardDay,MC,muImg,muName,field,nextGrow,pick,basket,bTotal,rotten,bLeft,bTake,bDump,hard,hardHTML,hardDo,vqMush,trashPay,LOST,lostImg,lostName,lilyTake,lostView,lcLeft,cgGuest,cgTalk,chestOpen,four}})();
