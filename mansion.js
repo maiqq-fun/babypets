@@ -1932,13 +1932,13 @@ function mhPrefetch(hid){if(MPF_H.has(hid))return;const h=houseRaw(hid);if(!on(h
   Fs.forEach(F=>F.it.forEach(t=>{if(t&&t.k)S.add('i:'+t.k)}));S.forEach(k=>{if(!MPF_Q.includes(k))MPF_Q.push(k)});mpfNext()}
 window.MH={prefetch:mhPrefetch,_pc:{clear:()=>PMEM.clear(),repaint:fi=>paint(fi,null,1)},sampleRoom,cvBase,_M:()=>M,_chat:q=>gChatTry(q),_tap:t=>tapItem(t),LTS,styleList:kd=>(SKD[kd]||(()=>[]))(),styleThumb:sThumb,stylePrice:decoPrice,styleOwned,styleBuy,xtBg:()=>{if(!M)return null;for(const F of M.F){const t=F.it.find(q=>isXt(q.k));if(t&&F.bgUrl){const W=parseFloat(F.bg.style.width)||1;return {url:F.bgUrl,fx:t.x/W}}}return null},xmMenu:()=>{try{if(M)menu()}catch(e){}},npcEdit:()=>{if(!M||!M.npcR)return;M.npcEd=1;setEdit(true)},npcHome,npcWk,NPC_TH,SUB:MH_SUB,nbNotes,nbLay,nbBox,board:()=>{try{if(M&&M.F&&M.F[0])board()}catch(e){}},subKeys,add3,has3:h=>on(h)&&((PEND[h.id]||h).mh.r||[]).length>=3,F3C:MH_F3C,walkIn,pop:mhPop,snap,on,spName,sweepAnim,farmFx,open,close,refresh,keep,comfortN,innCount,upSheet,upMiss,downSheet,LV:MH_LV,COST:MH_COST,get cur(){return M},price,nm,img,D,szOf,mountOf,ar};
 // 💰 v8.74 通膨改價（12/18 島主：直接改）：照東西在畫面上的大小（寬，100＝一格的 1/7.5）×分類算，平均約 4 倍、不會比原本便宜。
-// 小物 100～800、中型 150～4000、大型 600～15000；豪宅限定 ×1.3；鋼琴冰箱洗衣機爵士鼓 ≥2500、貓跳台 ≥3000、三角鋼琴 8000；遙控器梳子蠟燭馬克杯 ≤150。
+// 小物 100～800、中型 150～4000、大型 600～15000；豪宅限定 ×1.3；鋼琴冰箱洗衣機爵士鼓 ≥2500（v9.78：只認「洗衣機／乾衣機」，洗衣籃不算）、貓跳台 ≥3000、三角鋼琴 8000；遙控器梳子蠟燭馬克杯 ≤150。
 // 不改：零食種子肥料噴霧、聖誕掛飾、榮譽獎品、限定、配件、裝潢費、擴建、升級豪宅
 function repriceAll(){const BIG=/^(sofa|bed|furn|table|tub|onsen|kitch|appl|store|cab|gym)$/,LOW={rug:.35,win:.3,door:.35,nb:.3,wa:.5,frame:.5},rnd=x=>{const q=x<1000?10:x<5000?50:100;return Math.round(x/q)*q};
   Object.keys(ITEMS).forEach(id=>{const it=ITEMS[id];if(!it||it.kind!=='toy'||it.off||it.limited||it.honor||NP[id])return;const old=it.mho?price0(id):+it.price;if(!(old>0))return;
     const w=(it.mho?(D.SZ[id]||(+it.sz||1)*100):(D.SZ[id]||(+it.sz||1)*70))/100,c=it.cat||'';let p=700*w*w*(/^wsh_/.test(id)?.2:BIG.test(c)?1:LOW[c]||.6);
     p=Math.min(w<1?800:w<1.8?4000:15000,Math.max(w<1?100:w<1.8?150:600,p));const n=it.name||'';
-    if(/鋼琴|冰箱|洗衣|爵士鼓|大型電玩|街機|貓跳台/.test(n))p=Math.max(p,/貓跳台/.test(n)?3000:/三角鋼琴/.test(n)?8000:2500);if(/遙控器|梳|蠟燭|馬克杯/.test(n))p=Math.min(p,150);
+    if(/鋼琴|冰箱|洗衣機|乾衣機|爵士鼓|大型電玩|街機|貓跳台/.test(n))p=Math.max(p,/貓跳台/.test(n)?3000:/三角鋼琴/.test(n)?8000:2500);if(/遙控器|梳|蠟燭|馬克杯/.test(n))p=Math.min(p,150);
     if(it.mho)p*=1.3;NP[id]=rnd(Math.max(old,Math.min(p,15000)));if(!it.mho)it.price=NP[id];
     if(typeof CAT0!=='undefined'&&CAT0[id]&&+CAT0[id].p>0)CAT0[id].p=Math.max(+CAT0[id].p,it.mho?rnd(NP[id]/1.3):NP[id])});   // applyCats 每次會把價錢還原成 CAT0.p，所以這裡也要改
   // 舊展示間的櫃子、層板、相框、壁櫃（一般房子也買得到）跟著一樣的價錢
