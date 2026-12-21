@@ -242,6 +242,7 @@ function idleAct(q,now){const r=Math.random();
   const t=grassNear(q.x,q.y,160);if(t)petGo(q,t[0],t[1],30);else rest(q,2000,0)}
 // ---------- 玩具：球會滾、飛盤平平飛出去、骨頭繩結；最近的狗會跑過去 ----------
 function toyGo(o,el,how){if(el._busy)return;const cx=el._x??o.x,cy=el._y??o.y,dogs=PETS.filter(q=>!isCat(q.p)&&q.seat==null),R=how==='fly'?300:how==='roll'?130:0;let t=R?grassNear(cx,cy,R,60):[cx,cy];if(!t)return sayOn(el,'這裡沒地方丟');
+  try{sfx(how==='fly'?'flip':how==='roll'?'sqz':'click')}catch(e){}if(!R){const inn=el.querySelector('.pk2in');if(inn&&inn.animate)inn.animate([{translate:'0 0',rotate:'0deg'},{translate:'0 -22%',rotate:'-10deg'},{translate:'0 0',rotate:'8deg'},{translate:'0 -8%',rotate:'0deg'},{translate:'0 0',rotate:'0deg'}],{duration:600})}   // v9.79：公園玩具點了有聲音，骨頭繩結跳一下
   const near=dogs.sort((a,b)=>Math.hypot(a.x-t[0],a.y-t[1])-Math.hypot(b.x-t[0],b.y-t[1]))[0];
   if(R){el._busy=1;const dur=how==='fly'?1.2:1.3,inn=el.querySelector('.pk2in');el.style.transition='left '+dur+'s '+(how==='fly'?'cubic-bezier(.2,.6,.4,1)':'ease-out')+',top '+dur+'s '+(how==='fly'?'cubic-bezier(.2,.6,.4,1)':'ease-out');
     if(how==='fly'){inn.classList.remove('pk2fris');void inn.offsetWidth;inn.classList.add('pk2fris')}else{inn.classList.add('pk2roll');el._rot=(el._rot||0)+(t[0]>cx?1:-1)*Math.hypot(t[0]-cx,t[1]-cy)/(o.w*3.14)*360;inn.style.transform='rotate('+el._rot+'deg)'}
