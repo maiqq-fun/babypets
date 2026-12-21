@@ -117,6 +117,21 @@ let SHOP_ONE=false,SHCB='';
 // 一般家：鎖著的（豪宅限定）排最後；豪宅的家混在一起看
 function shopList(sec,c){if(c==='treat'||sec==='x'){const bd=uBd(),kd=sec==='x'?'xdeco':'treat';return Object.entries(ITEMS).filter(([id,it])=>it.kind===kd&&!it.limited&&!it.off&&(!it.bday||bd))}
   const L=uKeys(sec,c).map(id=>[id,ITEMS[id]]);if(isMH(myHouse()))return L;const sh=hasShow(myHouse()),lk=([id,it])=>it.mho&&!(sh&&SHOWF.test(id));return L.filter(x=>!lk(x)).concat(L.filter(lk))}
+// v9.74：背包分類（島主 12/21）：大分類可收起，每一類都有圖示；家具類下面再分細項小按鈕（跟商店同一套分類）
+const BAG_G=[['snack','零食','snack'],['pet','毛孩用品','dog'],['shop','生活百貨','shop'],['door','門窗樓梯','door'],['xmas','聖誕節','xmas'],['farm','農田','harvest'],['park','毛毛公園','clover'],['souv','旅客紀念品','souvenir'],['fig','盲盒公仔','figure']];
+const BAG_FARM=[['seed','種子','farm'],['crop','蔬果','harvest']];let BAGSUB={};
+function bagGrp(id){const it=ITEMS[id]||{},k=it.kind;if(k==='treat')return 'snack';if(k==='fig')return 'fig';if(k==='park')return 'park';if(k==='seed'||k==='crop')return 'farm';if(k==='xdeco'||it.cat==='xmas')return 'xmas';if(it.honor)return 'souv';
+  const u=ucGet(it.cat);return k==='care'||(u&&u.s==='p')?'pet':u&&u.s==='s'?'door':'shop'}
+function bagSub(id,g){const it=ITEMS[id]||{};if(g==='farm')return it.kind==='crop'?'crop':'seed';if(g==='pet'||g==='shop'||g==='door')return it.kind==='care'?'groom':(ucGet(it.cat)?it.cat:'');return ''}
+function bagBody(L){let FD={};try{FD=JSON.parse(localStorage.getItem('mhd_bagfold')||'{}')}catch(e){}const cn=A=>A.reduce((a,[,n])=>a+n,0),G={};L.forEach(e=>(G[bagGrp(e[0])]=G[bagGrp(e[0])]||[]).push(e));
+  const grid=A=>`<div class="shopgrid">${A.map(([id,n])=>`<div class="si">${mkBtn(id)}${itemIcon(id,'big')}<div class="sn">${ITEMS[id].name}</div><div class="sf">× ${n}</div></div>`).join('')}</div>`;
+  return BAG_G.map(([k,t,ic])=>{let A=G[k];if(!A)return '';const subs=(k==='farm'?BAG_FARM:k==='pet'||k==='shop'||k==='door'?UC.map(x=>[x.k,x.n,x.ic]):[]).filter(([s])=>A.some(([id])=>bagSub(id,k)===s));
+    if(subs.length<2)BAGSUB[k]='';const cur=BAGSUB[k]||'',B=cur?A.filter(([id])=>bagSub(id,k)===cur):A;
+    if(subs.length>1)A=A.slice().sort((x,y)=>subs.findIndex(s=>s[0]===bagSub(x[0],k))-subs.findIndex(s=>s[0]===bagSub(y[0],k)));
+    const chips=subs.length>1?`<div class="tcats bgsub${subs.length>6?' tc2':''}"><button class="${cur?'':'on'}" data-bsub="${k}|">全部</button>${subs.map(([s,n,i])=>`<button class="${cur===s?'on':''}" data-bsub="${k}|${s}">${ucImg(i)}${esc(n)}</button>`).join('')}</div>`:'';
+    const show=cur?B:A;
+    return `<button class="dcsec shfold bgsec${FD[k]?' off':''}" data-bfold="${k}"><span>${ucImg(ic)}${t}<em>${A.length} 款・${cn(A)} 個</em></span><i><img src="assets/icon/tri_d.webp?v=622" alt="">${FD[k]?'展開':'收起'}</i></button><div class="shfb${FD[k]?' off':''}" data-bfb="${k}">${chips}${grid(show)}</div>`}).join('')+
+    `<div class="hint">零食：在別人家點毛孩 →「🍤 零食」。玩具：自己家點「佈置」擺出來，或在朋友家點「🎁 送禮」</div>`}
 function shopSheet(tab,one){
   if(!DB.me)return onboarding();if(tab==='seed')return vegSheet('seed');
   if(tab==='treat'||tab==='pet'){shopTab='p';if(tab==='treat'||!SC.p)SC.p='treat'}else if(tab==='toy')shopTab='h';else if(tab==='xdeco')shopTab='x';else if(tab)shopTab=tab;SHOP_ONE=!!one;SHCB='';
@@ -128,7 +143,7 @@ function shopSheet(tab,one){
     const list=shopList(sec,c);SHOPL=list;
     SHCB=sec==='x'?'':toyCatBar(c,'data-tc',sec,sec==='p'?[['treat','零食','snack'],['acc','服飾','closet']]:[]);body=`<div class="shopgrid" id="shopg">${list.slice(0,SHOP_PG).map(([id,it])=>shopCard(id,it,coins)).join('')}</div>${list.length?'':'<div class="locked">這一類目前沒有東西</div>'}${list.length>SHOP_PG?`<div class="shmore" data-n="${SHOP_PG}">往下滑看更多（共 ${list.length} 樣）</div>`:''}
       <div class="hint">${sec==='x'?'聖誕樹的掛飾、燈串彩帶、樹頂，買了到一樓點聖誕樹「佈置聖誕樹」掛上去。收樹的時候掛飾會換成一個隨機盲盒公仔':c==='treat'?`零食可以去任何人家餵毛孩，每隻毛孩一天最多吃 ${TREAT_MAX} 個；也可以包成禮物送人`:isMH(myHouse())?'買了放進背包，到豪宅按「佈置」→「加東西」→「背包」拿出來擺':'買了放進背包，在家按「佈置」擺出來，也可以送給朋友。有鎖頭的要升級成豪宅才能用'}</div>`}
-  if(shopTab==='bag'){const L=bagList(),SB=starEv()&&starG().n&&!starDone()?`<div class="sbbag"><img src="assets/story/sb_happy.webp" alt=""><div><b>⭐ 星寶 × ${starG().n}</b><small>毛球的好朋友，不能送也不能賣・集滿 ${STAR_GOAL} 次去找毛球</small></div></div>`:'';let FD={};try{FD=JSON.parse(localStorage.getItem('mhd_bagfold')||'{}')}catch(e){}const grid=A=>`<div class="shopgrid">${A.map(([id,n])=>`<div class="si">${mkBtn(id)}${itemIcon(id,'big')}<div class="sn">${ITEMS[id].name}</div><div class="sf">× ${n}</div></div>`).join('')}</div>`,FG=L.filter(([id])=>ITEMS[id].kind==='fig'),IT=L.filter(([id])=>ITEMS[id].kind!=='fig'),cn=A=>A.reduce((a,[,n])=>a+n,0),sec=(k,t,A)=>A.length?`<button class="dcsec shfold bgsec${FD[k]?' off':''}" data-bfold="${k}"><span>${t}<em>${A.length} 款・${cn(A)} 個</em></span><i><img src="assets/icon/tri_d.webp?v=622" alt="">${FD[k]?'展開':'收起'}</i></button><div class="shfb${FD[k]?' off':''}" data-bfb="${k}">${grid(A)}</div>`:'';body=SB+(L.length?`${sec('item','🛍 商品',IT)}${sec('fig','公仔',FG)}<div class="hint">零食：在別人家點毛孩 →「🍤 零食」。玩具：自己家點「佈置」擺出來，或在朋友家點「🎁 送禮」</div>`:(SB?'':'<div class="locked">背包是空的，買點東西吧</div>'))}
+  if(shopTab==='bag'){const L=bagList(),SB=starEv()&&starG().n&&!starDone()?`<div class="sbbag"><img src="assets/story/sb_happy.webp" alt=""><div><b>⭐ 星寶 × ${starG().n}</b><small>毛球的好朋友，不能送也不能賣・集滿 ${STAR_GOAL} 次去找毛球</small></div></div>`:'';body=SB+(L.length?bagBody(L):(SB?'':'<div class="locked">背包是空的，買點東西吧</div>'))}
   // v8.16：毛毛商店右邊的分類按鈕＝只開那一類（上面一張大圖，跟菜叔一樣的格式），家裡的「商店」照舊有分頁
   const hero=shopTab==='x'?'assets/icon/xmas.webp?v=622':`assets/icon/${{p:'dog',h:'shop',bag:'bag'}[shopTab]}.webp?v=622`,T1={p:'毛孩專區',h:'生活百貨',x:'聖誕樹掛飾',bag:'背包'};
   openModal(`${SHOP_ONE?`<div style="text-align:center"><img src="${hero}" alt="" style="width:72px;max-height:80px;object-fit:contain"><h3>${T1[shopTab]}</h3><p class="lead">我的金幣：<b class="coinv">🪙 ${coins}</b></p></div>${SHCB?`<div class="shtop">${SHCB}</div>`:''}`:`<h3>🏪 毛毛商店</h3><p class="lead">我的金幣：<b class="coinv">🪙 ${coins}</b></p>
@@ -136,6 +151,7 @@ function shopSheet(tab,one){
     <div class="row2" style="margin-top:12px"><button data-close>關閉</button></div>`);
   const S=$('#sheet');
   S.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>shopSheet(b.dataset.tab));S.querySelectorAll('[data-tc]').forEach(b=>b.onclick=()=>{if(b.dataset.tc==='acc')return shopCloset(SHOP_ONE);SC[shopTab]=b.dataset.tc;shopSheet(shopTab,SHOP_ONE);S.scrollTop=0});
+  S.querySelectorAll('[data-bsub]').forEach(b=>b.onclick=()=>{const [g,s]=b.dataset.bsub.split('|'),y=S.scrollTop;BAGSUB[g]=s;sfx('tap');shopSheet('bag',SHOP_ONE);$('#sheet').scrollTop=y});
   {const o=S.querySelector('.shtop .tcats .on');if(o){const t=o.parentNode,r=o.getBoundingClientRect(),q=t.getBoundingClientRect();if(r.left<q.left||r.right>q.right)t.scrollLeft+=r.left-q.left-q.width/2+r.width/2}}
   const more=S.querySelector('.shmore');
   if(more){
