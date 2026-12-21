@@ -731,7 +731,7 @@ z8_24:{name:'彩點骨頭玩具',emo:'🧸',kind:'toy',price:30,sz:0.75,cat:'toy
 // v3.46：分類重新整理（島主說好亂）：燈都放「燈具」、家電拆成廚房／3C 影音／生活家電、寵物用品裡的玩具搬去玩具、收納盒和毛毯去生活雜貨
 {const K=/冰箱|微波|氣炸|咖啡|烤麵包|吐司|電子鍋|快煮|熱水壺|果汁|攪拌|燉鍋|電磁爐|鬆餅|蒸籠|榨汁|爆米花機|飲水機|手沖|摩卡|磨豆|茶壺|麵包機|小烤箱|販賣機/,TE=/電視|電玩|唱片機|唱盤|音響|電腦|筆電|拍立得|相機|收音機|耳機|遊戲機|喇叭|投影|手機|電話|遙控|對講|VR|留聲|印表|夾娃娃|DJ/,PT=/玩具|逗貓|麻花繩|刺刺球|小鼠|咬咬|飛盤|網球|扭蛋機/;
   for(const id in ITEMS){const it=ITEMS[id];if(it.kind!=='toy')continue;const n=String(it.name||''),c=it.cat||'toy';if(c==='xmas')continue;let c2=c;
-    if(n.includes('燈')&&['deco','furn','appl','toy'].includes(c))c2='lamp';else if((c==='appl'||c==='hobby')&&TE.test(n))c2='tech';else if(c==='appl'&&K.test(n))c2='kitch';
+    if(n.includes('燈')&&!/化妝台/.test(n)&&['deco','furn','appl','toy'].includes(c))c2='lamp';else if((c==='appl'||c==='hobby')&&TE.test(n))c2='tech';else if(c==='appl'&&K.test(n))c2='kitch';
     else if(c==='pet'&&PT.test(n))c2='toy';else if(c==='deco'&&/收納|毛毯捲/.test(n))c2='daily';else if(c==='deco'&&n.includes('溫濕度'))c2='appl';else if(n==='消防栓')c2='deco';
     if(c2!==c)it.cat=c2}}
 {const A={roam:'z5_52 xm_b45 e_vacuum m_vacuum z5_51',train:'xm_b42',roll:'ball yarn z6_67 p_knot b_rattan c_bellball c_furball c_cageball z3_62',tumble:'z3_61',rock:'xm_a24 xm_b40 b_ringswing b_flower',bob:'xm_b55',wob:'z1_06',float:'xm_b43'};
@@ -795,7 +795,7 @@ function catFix3(id){const it=ITEMS[id];if(!it||(it.kind!=='toy'&&it.kind!=='car
 function catFix2(id){const it=ITEMS[id];if(!it||it.kind!=='toy'||it.cat==='xmas')return;const n=String(it.name||'');let c=it.cat||'toy';
   if(/^(bwf_|bww_|bwd_)/.test(id)||(/碗|飲水機|餵食器|食盆|水盆/.test(n)&&!/洗碗/.test(n)&&(c==='pet'||/貓|狗|寵物|毛孩/.test(n)))){it.cat='bowl';return}
   if(id==='cushion'){it.cat='pbed';return}
-  if(n.includes('燈')&&!/床$|燈芯絨|鏡/.test(n)&&['deco','furn','appl','toy','bed'].includes(c)){it.cat='lamp';return}
+  if(n.includes('燈')&&!/床$|燈芯絨|鏡|化妝台/.test(n)&&['deco','furn','appl','toy','bed'].includes(c)){it.cat='lamp';return}
   if((/窩|貓床|狗床|睡墊|寵物床|貓耳小床|睡床|沙發床|狗屋|貓屋/.test(n)||(/帳篷/.test(n)&&['furn','pet','toy'].includes(c)))&&!/展示櫃/.test(n)){it.cat='pbed';return}
   if(c==='lamp'&&/床$/.test(n)){it.cat='bed';return}
   if((it.flat||/地毯|地墊|踏墊/.test(n))&&!/毛毯/.test(n)){it.cat='rug';return}
