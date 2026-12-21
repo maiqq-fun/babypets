@@ -9,7 +9,7 @@ const SC={clover:{n:'幸運草地',bg:'cl_bg',cv:'cl_c',cn:12,cw:300,area:[170,3
   mush:{n:'蘑菇林',bg:'mu_bg',cv:'mu_l',cn:12,cw:230,area:[170,760,910,1620],gap:280,seed:11,hint:'撥開落葉，採蘑菇放進籃子'}};
 const CSS=`#pk2d{position:fixed;inset:0;z-index:9500;background:#000;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none}
 #pk2d .dst{position:absolute;z-index:0;background-size:100% 100%}#pk2d .dst img{position:absolute;transform:translate(-50%,-50%);-webkit-user-drag:none}
-#pk2d .dcv{transition:left .38s cubic-bezier(.2,.7,.3,1),top .38s cubic-bezier(.2,.7,.3,1),transform .38s cubic-bezier(.2,.7,.3,1),opacity .4s;filter:drop-shadow(0 6px 5px rgba(0,0,0,.22))}#pk2d .dcv.old{opacity:.55}
+#pk2d .dcv{transition:transform .38s cubic-bezier(.2,.7,.3,1),opacity .4s;filter:drop-shadow(0 6px 5px rgba(0,0,0,.22));will-change:transform}#pk2d .dcv.old{opacity:.55}
 #pk2d .dit{z-index:1;filter:drop-shadow(0 4px 3px rgba(0,0,0,.25));transition:opacity .35s,transform .35s}#pk2d .dit.dpop{animation:pk2dp .5s}@keyframes pk2dp{35%{transform:translate(-50%,-62%) scale(1.18)}70%{transform:translate(-50%,-48%) scale(.95)}}
 #pk2d .dit.gone{opacity:0;transform:translate(-50%,-120%) scale(1.3)}#pk2d .dit.run{transition:left 1.2s ease-in,top 1.2s ease-in,opacity 1.2s;opacity:0}
 #pk2d .dit.glow{filter:drop-shadow(0 0 14px #ffe27a) drop-shadow(0 0 6px #fff3b0)}#pk2d .dhole{z-index:1;opacity:.9}
@@ -34,7 +34,7 @@ function tip(t){const e=V&&V.querySelector('.dtip');if(e){e.textContent=t;e.styl
 function img(src,cls,x,y,w,z){const e=document.createElement('img');e.className=cls;e.draggable=false;e.src=src;e.alt='';Object.assign(e.style,{left:pct(x,1080),top:pct(y,1920),width:pct(w,1080)});if(z!=null)e.style.zIndex=z;ST.appendChild(e);return e}
 // 草叢／落葉：手指撥開（點一下也會被推開）
 function cover(o,src,onOpen,old){const e=img(src,'dcv'+(old?' old':''),o.x,o.y,o.w,2+Math.round(o.y));o.dx=0;o.dy=0;o.r=o.rot;o.open=!!old;
-  const put=()=>Object.assign(e.style,{left:pct(o.x+o.dx,1080),top:pct(o.y+o.dy,1920),transform:'translate(-50%,-50%) rotate('+o.r+'deg)'+(o.f?' scaleX(-1)':'')});
+  const put=()=>{const k=(ST.offsetWidth||1080)/1080;e.style.transform='translate(calc(-50% + '+(o.dx*k).toFixed(1)+'px),calc(-50% + '+(o.dy*k).toFixed(1)+'px)) rotate('+o.r+'deg)'+(o.f?' scaleX(-1)':'')};   // v9.74：用 transform 移動，手機比較順
   if(old){o.dx=(o.x<540?-1:1)*o.w*.55;o.dy=o.w*.15;put()}else put();
   let s=null;e.onpointerdown=ev=>{s={x:ev.clientX,y:ev.clientY}};
   e.onpointerup=ev=>{if(!s)return;let dx=ev.clientX-s.x,dy=ev.clientY-s.y;s=null;const d=Math.hypot(dx,dy);if(d<12){const a=Math.random()*Math.PI*2;dx=Math.cos(a);dy=Math.sin(a)}else{dx/=d;dy/=d}
@@ -49,13 +49,14 @@ async function clover(){const c=SC.clover,S=await PKP.state(),g=DB.game,now=Date
     cover(o,A+c.cv+o.k+'.webp',()=>{g.pkc[i]=Date.now();save();reveal(o,roll(S))},old)});
   tip(left?c.hint+'（還有 '+left+' 叢沒翻）':'都翻過了，30 分鐘後草會長回來');
   if(!S.four)setTimeout(()=>V&&K==='clover'&&say('今天的四葉草已經被大家找光了，明天再來'),600)}
-function reveal(o,t){const x=o.x,y=o.y+o.w*.08;let e;
-  if(t==='three'){e=img(A+'cl_i3.webp','dit',x,y,110);e.onpointerup=ev=>{ev.stopPropagation();snd('pop');e.classList.add('gone');setTimeout(()=>e.remove(),350)};return}
-  if(t==='bug'||t==='acorn'){e=img(A+(t==='bug'?'cl_i4':'cl_i5')+'.webp','dit',x,y,t==='bug'?90:80);e.onpointerup=ev=>{ev.stopPropagation();snd('pop');say(t==='bug'?'瓢蟲慢慢爬走了～':'小橡實滾走了');e.classList.add('run');e.style.left=pct(x+(Math.random()<.5?-1:1)*400,1080);e.style.top=pct(y+(Math.random()-.5)*200,1920);setTimeout(()=>e.remove(),1200)};return}
-  if(t==='trash'){const T=TRASH[rnd(4)];e=img('assets/park2/'+T[0]+'.webp','dit',x,y,100);e.onpointerup=ev=>{ev.stopPropagation();snd('pop');e.classList.add('gone');setTimeout(()=>e.remove(),350);if(window.PK2)PK2.bagPush({k:T[0],n:T[1],t:T[2]});say('撿起'+T[1]+'，回公園丟到'+(T[2]==='rec'?'回收桶':'垃圾桶'))};return}
-  if(t==='key'){e=img(A+'cl_i7.webp','dit dpop',x,y,100);e.onpointerup=ev=>{ev.stopPropagation();if(bag().pk_key>0)return;snd('coin');bagAdd('pk_key',1);e.classList.add('gone');setTimeout(()=>e.remove(),350);say('撿到寶箱鑰匙！公園的角落有時候會出現寶箱')};return}
-  if(t==='four'){e=img(A+'cl_i'+rnd(3)+'.webp','dit dpop glow',x,y,120);let busy=0;e.onpointerup=async ev=>{ev.stopPropagation();if(busy)return;busy=1;const r=await PKP.four();
-    if(r.ok){snd('levelup');e.classList.add('gone');setTimeout(()=>e.remove(),350);say('找到四葉幸運草！收進背包了')}else{say(r.no||'被別人搶先了');e.src=A+'cl_i3.webp';e.classList.remove('glow');busy=0}}}}
+function reveal(o,t){const x=o.x,y=o.y+o.w*.08,I=(...a)=>{const e=img(...a);e.style.zIndex=3000;return e};let e;   // v9.74：翻出來的東西放在所有草叢上面，不會被別叢草擋住點不到
+ 
+  if(t==='three'){e=I(A+'cl_i3.webp','dit',x,y,110);e.onpointerup=ev=>{ev.stopPropagation();snd('pop');e.classList.add('gone');setTimeout(()=>e.remove(),350)};return}
+  if(t==='bug'||t==='acorn'){e=I(A+(t==='bug'?'cl_i4':'cl_i5')+'.webp','dit',x,y,t==='bug'?90:80);e.onpointerup=ev=>{ev.stopPropagation();snd('pop');say(t==='bug'?'瓢蟲慢慢爬走了～':'小橡實滾走了');e.classList.add('run');e.style.left=pct(x+(Math.random()<.5?-1:1)*400,1080);e.style.top=pct(y+(Math.random()-.5)*200,1920);setTimeout(()=>e.remove(),1200)};return}
+  if(t==='trash'){const T=TRASH[rnd(4)];e=I('assets/park2/'+T[0]+'.webp','dit',x,y,100);e.onpointerup=ev=>{ev.stopPropagation();snd('pop');e.classList.add('gone');setTimeout(()=>e.remove(),350);if(window.PK2)PK2.bagPush({k:T[0],n:T[1],t:T[2]});say('撿起'+T[1]+'，回公園丟到'+(T[2]==='rec'?'回收桶':'垃圾桶'))};return}
+  if(t==='key'){e=I(A+'cl_i7.webp','dit dpop',x,y,100);e.onpointerup=ev=>{ev.stopPropagation();if(bag().pk_key>0)return;snd('coin');bagAdd('pk_key',1);e.classList.add('gone');setTimeout(()=>e.remove(),350);say('撿到寶箱鑰匙！公園的角落有時候會出現寶箱')};return}
+  if(t==='four'){e=I(A+'cl_i'+rnd(3)+'.webp','dit dpop glow',x,y,120);let busy=0;e.onpointerup=ev=>{ev.stopPropagation();if(busy)return;busy=1;snd('levelup');e.classList.add('gone');say('找到四葉幸運草！');   // v9.74：先拿起來，後端在背後確認，不用等
+    PKP.four().then(r=>{if(r.ok){say('四葉幸運草收進背包了');e.remove()}else{say(r.no||'被別人搶先了');e.src=A+'cl_i3.webp';e.classList.remove('glow','gone')}})}}}
 // ---------- 蘑菇林 ----------
 function mush(){const c=SC.mush,f=PKP.field(),P=spots(c,10);
   P.forEach((o,i)=>{const col=f.s[i];

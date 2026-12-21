@@ -2085,3 +2085,4 @@ body.idle #isle5v *,body.idle #wx,body.idle #wx *{animation-play-state:paused!im
 #mhv .mguest.qarg .gsay{font-weight:700}
 #mhv .qamenu{z-index:6000}
 @media (prefers-reduced-motion:reduce){.walker.qarg>img:first-child,.walker>img.qamad,#mhv .mguest.qarg>img:first-child,#mhv .mguest>img.qamad{animation:none}}
+.bgsec .mic{width:24px;height:24px;object-fit:contain}.bgsub{margin-top:2px}
