@@ -131,7 +131,7 @@ function questTalk(g,where,el){if(!DB.me||!myHouse())return false;const D=qD(),m
   const rq=D.L.find(q=>q.t==='run'&&q.st===0&&qTgOf(q).includes(g.i));if(rq){qRunGive(rq,g,el);return true}
   const ready=mine.find(q=>q.st===1);if(ready){qDone(ready,el);return true}
   const w=mine.find(q=>q.t==='want');if(w){qGive(w,el);return true}
-  if(mine.length){const m=mine[0];sayOn(el,m.hid?qNeighborStep(m):m.t==='run'?'送到了嗎？':m.t==='find'?`有${qG(m.tg).n}的消息嗎？`:`有看到我的${qLName(m)}嗎？`);return true}
+  if(mine.length){sfx('tap');qCard(mine[0]);return true}   // v9.81：島主 12/21：點有委託的旅客先跳出委託卡（有劇情），不直接冒提示
   if(!qCool()&&D.L.filter(q=>q.src==='h').length<Q_HID_MAX&&D.L.length<Q_ALL_MAX&&Date.now()-(+D.ht||0)>Q_HID_GAP&&Math.random()<Q_HID_P&&!qBusy().has(g.i)){const q=qNew('h',g.i);if(!q)return false;if(q.hid&&where!=='park'&&qHereHid()===q.hid)q.here=1;D.L.push(q);D.mh++;D.ht=Date.now();save();sfx('tap');qCard(q,true);return true}
   return false}
 function qCard(q,fresh){const A=qG(q.g),lf=qLeft(q);openModal(`<div class="qcard"><img class="qnpc" src="${A.img}" alt=""><div class="mqbub">${esc(qText(q))}</div></div>
