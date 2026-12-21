@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v141
+ * 毛很多 babypets 後端・整理版 v142
+ * v142：🔎 公園失物招領可以被旅客認領（前端 v9.72）：新動作 pkClaim {k}，從全島櫃子拿掉一個（最早交來的那個）；每人一天最多還 3 次（存 meta pk2lost.cl）
  * v141：🌳 舊公園拔掉（前端 v9.64）：公園這個「家」只用來記遛去的毛孩，島主不能再擺舊公園的玩具（famHouse_）、park_ 把舊公園擺的玩具清掉；🪩 舞池尋寶排行、跑馬燈單位「個」改「分」
  * v140：🏡 進別人家只抓那一家（getHome，不用整島 getState）；🌳 新公園：四葉草全島一天 8 片（pkFour＋跑馬燈）、寶箱一週 2 次放 48 小時（pkChest，先開先拿 6000～10000＋跑馬燈）、找幸運草旅客一週 2～3 次待 3 小時、失物招領處全島共用（pkLost）；pkState 看公園現在的狀態
  * v139：🧹 外島整根拔掉：試算表已經沒有地號 100～199 的家（島主 12/19 看過），拿掉把家排進小島的 place3_、wake3_、free3_、mhSt3_、r3_，存檔欄位 r3、outFrom 不再當數字讀
@@ -3797,5 +3798,15 @@ Object.assign(ACTIONS, {
     const m = meta_('pk2lost'), L = pkLost_();
     L.unshift({ k: k, n: me.nick, at: Date.now() }); m.list = L.slice(0, PK_LOST_MAX_); put_('meta', m);
     return { lost: m.list };
+  },
+  pkClaim(req) {
+    const me = resident_(req), k = String(req.k || '').replace(/[^a-z0-9_]/g, '').slice(0, 20), d = twDay_();
+    const m = meta_('pk2lost'), L = pkLost_(), i = L.map(x => x.k).lastIndexOf(k);
+    if (i < 0) throw new Error('這個已經被領走了');
+    const cl = m.cl && m.cl.d === d ? m.cl : { d: d };
+    if ((+cl[me.id] || 0) >= 3) throw new Error('今天已經幫 3 位旅客找回東西了，明天再來');
+    cl[me.id] = (+cl[me.id] || 0) + 1; m.cl = cl;
+    L.splice(i, 1); m.list = L; put_('meta', m);
+    return { lost: m.list.slice(0, PK_LOST_MAX_) };
   },
 });
