@@ -10,7 +10,7 @@ const dayIdx=d=>Math.floor(Date.parse(d)/DAY),dow=d=>(new Date(Date.parse(d)).ge
 // ---------- 公園狀態（後端）：今天還剩幾片四葉草、寶箱、找幸運草旅客、失物招領處 ----------
 let ST=null,STAT=0,TEST=null;
 async function state(force){if(!force&&ST&&Date.now()-STAT<60e3)return view();if(ONLINE)try{ST=await api('pkState',cred());STAT=Date.now()}catch(e){}return view()}
-function view(){const s=Object.assign({four:8,chest:null,cg:null,lost:[]},ST||{});if(TEST){if(TEST.chest)s.chest=TEST.chest;if(TEST.cg)s.cg=TEST.cg}const now=Date.now();if(s.chest&&now>s.chest.until)s.chest=null;if(s.cg&&now>s.cg.until)s.cg=null;return s}
+function view(){const s=Object.assign({four:8,chest:null,cg:null,lost:[]},ST||{});if(TEST){if(TEST.chest)s.chest=TEST.chest;if(TEST.cg)s.cg=TEST.cg}const now=Date.now();if(s.chest&&now>s.chest.until)s.chest=null;if(s.cg&&now>s.cg.until)s.cg=null;s.lost=(s.lost||[]).filter(x=>LOST.some(y=>y.k===x.k));return s}   // v9.97 櫃子裡不是失物的（之前誤交的鋁罐）不顯示、旅客也不會來找
 // 島主測試：寶箱、找幸運草旅客馬上出現（只在這支手機、開寶箱不給錢）
 function test(){TEST={chest:{id:'test',spot:rnd(6),until:Date.now()+H,open:''},cg:{id:'test'+Date.now(),until:Date.now()+H}};return view()}
 // ---------- 蘑菇田：每人 10 格，採掉的每 90 分鐘長一朵 ----------

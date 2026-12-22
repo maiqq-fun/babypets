@@ -295,8 +295,8 @@ const snd=k=>{if(typeof sfx==='function')sfx(k)};
 function menuAt(anc,L){V.querySelector('.pk2m')&&V.querySelector('.pk2m').remove();const m=document.createElement('div');m.className='pk2m noic';m.innerHTML=L.map((x,i)=>'<button data-m="'+i+'">'+x[0]+'</button>').join('');
   const r=anc.getBoundingClientRect(),R=V.getBoundingClientRect();Object.assign(m.style,{left:(r.left+r.width/2-R.left)+'px',top:(r.top-R.top)+'px'});
   m.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();m.remove();L[+b.dataset.m][1]()});V.appendChild(m);setTimeout(()=>m.isConnected&&m.remove(),6000)}
-function lilyMenu(){const o=I.querySelector('.pk2o.office'),tg=o&&o.querySelector('.stt .nm');if(!tg)return;const li=BAG.findIndex(t=>t.t==='lost');
-  menuAt(tg,(li>=0?[['交給 Lily',()=>{const t=BAG[li];BAG.splice(li,1);BSEL=-1;bag();lilyGot(t)}]]:[]).concat([['看失物招領',()=>PKP.lostView(LC&&!LC.got?{k:LC.k,who:LC.who,done:lcDone}:null,!!(PQ&&!PQ.done))],['打招呼',()=>lily('wave',['歡迎來到毛毛公園！我是 Lily','撿到別人掉的東西可以交給我喔','草地上的花叢、落葉堆有時候藏著東西～','今天天氣真好！'][rnd(4)])]]))}
+function lilyMenu(){const o=I.querySelector('.pk2o.office'),tg=o&&o.querySelector('.stt .nm');if(!tg)return;const t=BAG.find(t=>t.t==='lost');   // v9.97 記東西本身、不記第幾格：選單開著時框裡變了，會把後面的垃圾交出去（失物招領處出現沒圖的「鋁罐」）
+  menuAt(tg,(t?[['交給 Lily',()=>{const i=BAG.indexOf(t);if(i<0)return;BAG.splice(i,1);BSEL=-1;bag();lilyGot(t)}]]:[]).concat([['看失物招領',()=>PKP.lostView(LC&&!LC.got?{k:LC.k,who:LC.who,done:lcDone}:null,!!(PQ&&!PQ.done))],['打招呼',()=>lily('wave',['歡迎來到毛毛公園！我是 Lily','撿到別人掉的東西可以交給我喔','草地上的花叢、落葉堆有時候藏著東西～','今天天氣真好！'][rnd(4)])]]))}
 async function lilyGot(t){lily('get','謝謝你送來'+t.n+'！');const r=await PKP.lilyTake(t.k);if(!V)return;
   setTimeout(()=>{if(!V)return;if(!r.gift)return lily('wave',r.say);snd('gift');openModal('<div style="text-align:center"><img src="'+A+'staff_wave.webp" alt="" style="height:110px"><h3>Lily</h3><p class="lead">'+esc(r.say)+'</p>'+itemIcon(r.gift,'big')+'<p class="lead">得到 <b>'+esc(ITEMS[r.gift].name)+'</b>，放進背包了</p></div><div class="row2"><button data-close>謝謝 Lily</button></div>')},1300)}
 // 翻找（樹洞、花叢、落葉堆、野餐籃、布隧道、手推車）：大多沒東西或垃圾，偶爾失物；同一個地方 30 分鐘翻一次；野餐旅客忘的東西藏在其中一個
