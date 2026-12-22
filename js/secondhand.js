@@ -70,28 +70,27 @@ function clrSheet(){if(!needMe())return;const s=house(SHOP_ID);if(!s)return toas
     if(x.t==='acc'){const hid=myHouse().id,hh=house(hid);hh.acc=[...new Set([...(hh.acc||[]),x.item])];const a=APEND[hid]||(APEND[hid]={ids:[],t:0});a.ids=[...new Set(a.ids.concat([x.item]))];a.t=Date.now()}else if(x.t==='cab'||x.t==='w')showStore(myHouse().id,x,1);else bagAdd(x.item,1);
     save();updTix();toast(`出清撿到寶！${nm} 只要 🪙${pr}`);clrSheet();shopBuyBg(x,pr,nm,1)})}
 // ================= 🏷️ v3.57：毛二街公仔寄賣（shop.cons，後端 v83） =================
-// 賣家自己定價 🪙200～3000，賣掉才進帳（寄信附金幣）；v3.92 起不限數量；放滿三週毛二街會問要賣斷給店家 🪙100 還是退回背包；毛二街自己每天也寄賣 3 隻（pid:'shop'）
-const CONS_PER=1e9,CONS_OLD=21*86400000,CONS_SHOP_P=100,CONS_MIN=200,CONS_MAX=3000;
-let CONSV={tab:'all',sort:'new'},CONS_ASKED=false;
+// 賣家自己定價 🪙200～3000，賣掉才進帳（寄信附金幣）；v3.92 起不限數量；放多久都一直寄賣，直到賣掉或自己收回（v9.90 島主：店家不再問要不要賣斷）；毛二街自己每天也寄賣 3 隻（pid:'shop'）
+const CONS_PER=1e9,CONS_SHOP_P=100,CONS_MIN=200,CONS_MAX=3000;
+let CONSV={tab:'all',sort:'new'};
 const consL=()=>{const s=house(SHOP_ID);return s&&Array.isArray(s.cons)?s.cons.filter(x=>x&&x.id&&ITEMS[x.item]):[]};
 const consNm=id=>(ITEMS[id]&&ITEMS[id].name)||'公仔';
-const consOld=x=>Date.now()-(+x.at||0)>=CONS_OLD;
 function consSet(L){const s=house(SHOP_ID);if(s)s.cons=L}
 function consSheet(tab,sort){if(!needMe())return;const s=house(SHOP_ID);if(!s)return toast('毛二街還在裝潢中');if(tab)CONSV.tab=tab;if(sort)CONSV.sort=sort;
   const me=DB.me.id,g=DB.game,coins=g.coins||0,L=consL(),mine=L.filter(x=>x.pid===me);
-  const shopL=L.filter(x=>x.pid==='shop');if(!['all','mine','shop'].includes(CONSV.tab))CONSV.tab='all';
-  let V=CONSV.tab==='all'?L:CONSV.tab==='mine'?mine:shopL;
+  const shopL=L.filter(x=>x.pid==='shop'),resL=L.filter(x=>x.pid!==me&&x.pid!=='shop');if(!['all','mine','res','shop'].includes(CONSV.tab))CONSV.tab='all';
+  let V=CONSV.tab==='all'?L:CONSV.tab==='mine'?mine:CONSV.tab==='res'?resL:shopL;
   V=V.slice().sort(CONSV.sort==='lo'?(a,b)=>a.p-b.p||b.at-a.at:CONSV.sort==='hi'?(a,b)=>b.p-a.p||b.at-a.at:(a,b)=>(+b.at||0)-(+a.at||0));
-  const tabs=`<div class="tcats">${[['all',`全部 ${L.length}`],['mine',`我的 ${mine.length}`],['shop',`毛二街 ${shopL.length}`]].map(([k,n])=>`<button data-ct="${esc(k)}" class="${k===CONSV.tab?'on':''}">${esc(n)}</button>`).join('')}</div>`;
+  const tabs=`<div class="tcats">${[['all',`全部 ${L.length}`],['mine',`我的 ${mine.length}`],['res',`居民的 ${resL.length}`],['shop',`毛二街 ${shopL.length}`]].map(([k,n])=>`<button data-ct="${esc(k)}" class="${k===CONSV.tab?'on':''}">${esc(n)}</button>`).join('')}</div>`;
   const sorts=`<div class="csort">${[['new','最新'],['lo','價錢低→高'],['hi','價錢高→低']].map(([k,n])=>`<button data-cs="${k}" class="${k===CONSV.sort?'on':''}">${n}</button>`).join('')}</div>`;
   const mh=myHouse(),FS=bbFamSet(),haveN=id=>(bag()[id]||0)+(mh?xcShowN(mh,id):0);
-  const card=x=>{const own=x.pid===me,old=own&&consOld(x),hn=own?0:haveN(x.item);
-    return `<div class="si${old?' cold':''}">${itemIcon(x.item)}<div class="sn">${esc(consNm(x.item))}</div><div class="sf">${own?(old?'放三週了':'我寄賣的'):x.pid==='shop'?'毛二街寄賣':'玩家寄賣'}</div>${own?'':`<div class="chave ${hn?'y':FS.has(x.item)?'f':'n'}">${hn?`你有 ${hn} 隻`:FS.has(x.item)?'家人有':'你還沒有'}</div>`}${own?`<div class="cbt"><button data-cp="${x.id}">🪙 ${x.p}・改價</button><button data-cb2="${x.id}">收回</button><button data-cshop="${x.id}">賣給店家 🪙${CONS_SHOP_P}</button></div>`:`<button data-cbuy="${x.id}" ${coins>=x.p?'':'disabled'}>🪙 ${x.p}</button>`}</div>`};
+  const card=x=>{const own=x.pid===me,hn=own?0:haveN(x.item);
+    return `<div class="si">${itemIcon(x.item)}<div class="sn">${esc(consNm(x.item))}</div><div class="sf">${own?'我寄賣的':x.pid==='shop'?'毛二街寄賣':'玩家寄賣'}</div>${own?'':`<div class="chave ${hn?'y':FS.has(x.item)?'f':'n'}">${hn?`你有 ${hn} 隻`:FS.has(x.item)?'家人有':'你還沒有'}</div>`}${own?`<div class="cbt"><button data-cp="${x.id}">🪙 ${x.p}・改價</button><button data-cb2="${x.id}">收回</button><button data-cshop="${x.id}">賣給店家 🪙${CONS_SHOP_P}</button></div>`:`<button data-cbuy="${x.id}" ${coins>=x.p?'':'disabled'}>🪙 ${x.p}</button>`}</div>`};
   openModal(`<div id="conssh"><h3 class="mh3"><img class="mic" src="assets/icon/tag.webp?v=622" alt="" style="width:34px;height:34px">公仔寄賣</h3>
     <p class="lead" style="text-align:center">大家把多的公仔放在這裡賣，價錢賣家自己定<br><small>我的金幣：<b class="coinv">🪙 ${coins}</b>・賣掉的錢會寄信給賣家</small></p>
     <div class="row2" style="margin-bottom:8px"><button class="primary" id="consadd">＋ 我要寄賣${mine.length?`（已寄賣 ${mine.length} 隻）`:''}</button></div>
     ${tabs}${sorts}
-    ${V.length?`<div class="shopgrid consg">${V.map(card).join('')}</div>`:`<div class="locked">${CONSV.tab==='mine'?'你還沒有寄賣的公仔':CONSV.tab==='shop'?'毛二街今天沒有寄賣公仔':'現在沒有人寄賣公仔'}</div>`}
+    ${V.length?`<div class="shopgrid consg">${V.map(card).join('')}</div>`:`<div class="locked">${CONSV.tab==='mine'?'你還沒有寄賣的公仔':CONSV.tab==='res'?'現在沒有其他居民寄賣公仔':CONSV.tab==='shop'?'毛二街今天沒有寄賣公仔':'現在沒有人寄賣公仔'}</div>`}
     <div class="row2" style="margin-top:12px"><button data-close>關閉</button></div></div>`);
   const S=$('#sheet');
   S.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>consSheet(b.dataset.ct));
@@ -141,22 +140,16 @@ async function consBuy(id){const x=consL().find(y=>y.id===id),g=DB.game;if(!x)re
     try{await call('consBuy',Object.assign(cred(),{id,p:x.p,name:nm}));g.coins=Math.max(0,(g.coins||0)-x.p);bagAdd(x.item,1);consSet(consL().filter(y=>y.id!==id));save();updTix&&updTix();sfx('coin');toast(`買到「${nm}」了，放進背包囉`);consSheet()}
     catch(er){toast(er.message);sync(true).then(()=>consSheet()).catch(()=>{})}}}
 function consPrice(id){const x=consL().find(y=>y.id===id);if(!x)return consSheet();
-  openModal(`<div style="text-align:center">${itemIcon(x.item)}<h3>${esc(consNm(x.item))}</h3><p class="lead">改成多少？（改價後重新算三週）</p><div class="cpall" style="justify-content:center"><span>🪙</span>${consPriceSel('cpp2',x.p)}</div></div><div class="row2" style="margin-top:12px"><button id="cpb">返回</button><button class="primary" id="cpo">改好了</button></div>`);
+  openModal(`<div style="text-align:center">${itemIcon(x.item)}<h3>${esc(consNm(x.item))}</h3><p class="lead">改成多少？</p><div class="cpall" style="justify-content:center"><span>🪙</span>${consPriceSel('cpp2',x.p)}</div></div><div class="row2" style="margin-top:12px"><button id="cpb">返回</button><button class="primary" id="cpo">改好了</button></div>`);
   $('#cpb').onclick=()=>consSheet();$('#cpo').onclick=()=>{const p=consPOk($('#cpp2').value);if(!p)return toast(`價錢要打 ${CONS_MIN}～${CONS_MAX}`);consEdit(id,'price',p)}}
 async function consEdit(id,op,p){const x=consL().find(y=>y.id===id);if(!x)return consSheet();
   try{const r=await call('consEdit',Object.assign(cred(),{id,op,p}));
-    if(op==='back'||op==='shop'){consSet(consL().filter(y=>y.id!==id));if(op==='back'){bagAdd(x.item,1);toast(`「${consNm(x.item)}」收回背包了`)}else{DB.game.coins=(DB.game.coins||0)+(+r.p||CONS_SHOP_P);save();updTix&&updTix();sfx('coin');toast(`賣給毛二街，拿到 🪙${r.p||CONS_SHOP_P}`)}}
-    else{x.at=Date.now();if(op==='price'){x.p=+r.p;toast(`改成 🪙${x.p} 了`)}else toast('好，再放兩週看看')}
+    if(op==='back'){consSet(consL().filter(y=>y.id!==id));bagAdd(x.item,1);toast(`「${consNm(x.item)}」收回背包了`)}else{x.at=Date.now();x.p=+r.p;toast(`改成 🪙${x.p} 了`)}
     consSheet()}catch(er){toast(er.message);sync(true).then(()=>consSheet()).catch(()=>{})}}
-// v4.47：自己寄賣的隨時可以賣給店家（放滿三週的走後端 shop；還沒滿的先收回再在前端給錢，後端不用改）
-async function consShopNow(id){const x=consL().find(y=>y.id===id);if(!x)return consSheet();if(consOld(x))return consEdit(id,'shop');
+// v4.47：自己寄賣的隨時可以賣給店家（先收回，再在前端給錢）
+async function consShopNow(id){const x=consL().find(y=>y.id===id);if(!x)return consSheet();
   if(!confirm(`「${consNm(x.item)}」用 🪙${CONS_SHOP_P} 賣給毛二街？`))return;
   try{await call('consEdit',Object.assign(cred(),{id,op:'back'}));consSet(consL().filter(y=>y.id!==id));DB.game.coins=(DB.game.coins||0)+CONS_SHOP_P;savePush();updTix&&updTix();sfx('coin');toast(`賣給毛二街，拿到 🪙${CONS_SHOP_P}`);consSheet()}catch(er){toast(er.message);sync(true).then(()=>consSheet()).catch(()=>{})}}
-// 進毛二街時：放滿三週的寄賣，店家問一下（一次開遊戲問一次）
-function consAsk(){if(CONS_ASKED||!DB.me)return;const old=consL().filter(x=>x.pid===DB.me.id&&consOld(x));if(!old.length)return;CONS_ASKED=true;const x=old[0];
-  openModal(`<div style="text-align:center">${itemIcon(x.item)}<h3>「${esc(consNm(x.item))}」放三週了</h3><p class="lead">店長：這隻寄賣 🪙${x.p} 放三個禮拜還沒人買耶～<br>要用 🪙${CONS_SHOP_P} 賣斷給我們，還是退回你的背包？${old.length>1?`<br><small>還有 ${old.length-1} 隻也放滿三週了，下次進來再問你</small>`:''}</p></div>
-    <div class="row2"><button id="cnback">退回背包</button><button class="primary" id="cnshop">🪙${CONS_SHOP_P} 賣斷給店家</button></div>`);
-  $('#cnback').onclick=()=>consEdit(x.id,'back');$('#cnshop').onclick=()=>consEdit(x.id,'shop')}
 function tradeSheet(tab,sub){if(sub==='crop'&&tab!=='buy')return vegSheet('crop');if(!needMe())return;if(tab)tradeTab=tab;if(sub)sellSub=sub;const s=house(SHOP_ID);if(!s)return toast('毛二街還在裝潢中');
   const g=DB.game,coins=g.coins||0,mh=myHouse(),own=mh?accOwn(mh.id):new Set();let body='';
   if(tradeTab==='buy'){const L=(Array.isArray(s.stock)?s.stock:[]).filter(x=>x&&!(S2BUY[x.id]&&Date.now()-S2BUY[x.id]<12e4)&&(x.t==='acc'?ACC[x.item]:x.t==='cab'?SHOW_CABS[x.item]:x.t==='w'?wDef(x.item):ITEMS[x.item])).slice().sort((a,b)=>(+b.at||0)-(+a.at||0));

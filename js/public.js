@@ -196,7 +196,7 @@ function openShop2(){const s=house(SHOP_ID);if(!s)return toast('毛二街還在�
   document.body.appendChild(v);cEls=[];
   const im=(u,t)=>`<img class="mic" src="${u}" alt="">${t}`;
   facUI(v,'shop',[['kA','fsbuy','🛍️ 二手選物',()=>tradeSheet('buy')],['kA','fsclr',im('assets/home/clr_basket_full.webp','特價出清'),clrSheet],['kB','fsbb','🎁 抽盲盒',bbShop],['kB','fsxc','🔄 公仔交換',()=>xcSheet()],['kB','fscons',im('assets/icon/tag.webp?v=622','公仔寄賣'),()=>consSheet()],['kC','fsveg',im('assets/icon/vegsell.webp','賣菜'),()=>vegSheet('crop')]]);
-  $('#cback').onclick=closeCenter;xcSync();setTimeout(consAsk,1200);setTimeout(shopRestockMaybe,500);setTimeout(wantRollMaybe,900);
+  $('#cback').onclick=closeCenter;xcSync();setTimeout(shopRestockMaybe,500);setTimeout(wantRollMaybe,900);
   if(DB.me){const L=s.visits&&s.visits.day===todayTW()?s.visits.list:[];s.visits={day:todayTW(),list:L.filter(x=>x.id!==DB.me.id).concat({id:DB.me.id,nick:DB.me.nick,at:Date.now()})};call('visit',{playerId:DB.me.id,houseId:SHOP_ID},true).catch(()=>{});visitReward(SHOP_ID)}
   if(ONLINE){sync(true);pingWhere()}}
 function releaseShopStaff(){
