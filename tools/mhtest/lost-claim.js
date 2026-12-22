@@ -15,16 +15,16 @@ await E(()=>{const o=document.querySelector('#pk2 .pk2o.office');o.click()});awa
 await E(()=>{const b=[...document.querySelectorAll('#pk2 .pk2m button')].find(b=>/看失物招領/.test(b.textContent));b.click()});await W(1500);
 let s=await E(()=>({slots:[...document.querySelectorAll('#pklost .plo')].map(e=>[e.querySelector('img').getAttribute('src').match(/lo_\d+/)[0],e.querySelector('b')?.textContent||'']),q:document.querySelector('#pklost .plq')?.textContent}));
 ok(s.slots.length===4&&s.slots.find(x=>x[0]==='lo_0')[1]==='×3'&&s.slots.find(x=>x[0]==='lo_20')[1]==='×2','同一種疊一格 '+JSON.stringify(s.slots));
-ok(/幫.+找/.test(s.q||''),'上面寫要幫誰找什麼：'+s.q);
+ok(!/失物招領|服務處|Lily/.test(say),'旅客沒有講去哪裡找');ok(s.q==='Lily：你什麼東西遺失了呢？','Lily 只問、不講要找什麼：'+s.q);
 if(out)await pg.screenshot({path:out+'/lost1.png'});
-const want=await E(()=>{const t=document.querySelector('#pklost .plq b').textContent;return PKP.LOST.find(x=>x.n===t).k});
+const want=await E(t=>PKP.LOST.find(x=>t.includes('我的'+x.n+'不見了')).k,say);
 const c0=await E(()=>DB.game.coins);
 // 先點錯的
 await E(w=>{const e=[...document.querySelectorAll('#pklost .plo')].find(e=>!e.querySelector('img').src.includes(w+'.webp'));e&&e.click()},want);await W(300);
-ok(await E(()=>!!document.querySelector('#pklost .plq')),'點錯的只顯示誰撿的、不會還');
+ok(await E(c=>DB.game.coins===c&&!(DB.game.pklc&&DB.game.pklc.n)&&!/撿到的/.test(document.querySelector('#toast')?.textContent||''),c0),'點錯沒反應');
 await E(w=>[...document.querySelectorAll('#pklost .plo')].find(e=>e.querySelector('img').src.includes(w+'.webp')).click(),want);await W(800);
-s=await E(()=>({q:!!document.querySelector('#pklost .plq'),coins:DB.game.coins,n:DB.game.pklc&&DB.game.pklc.n}));
-ok(!s.q&&s.coins-c0>=100&&s.coins-c0<=200&&s.n===1,'點對的：還給他、拿 100～200 金幣 '+JSON.stringify([s.coins-c0,s.n]));
+s=await E(()=>({coins:DB.game.coins,n:DB.game.pklc&&DB.game.pklc.n}));
+ok(s.coins-c0>=100&&s.coins-c0<=200&&s.n===1,'點對的：還給他、拿 100～200 金幣 '+JSON.stringify([s.coins-c0,s.n]));
 const left=JSON.parse(JSON.stringify(B.__api(JSON.stringify({action:'pkState',playerId:'p1'})))).data.lost.filter(x=>x.k===want).length;
 const before={lo_0:3,lo_5:1,lo_20:2,lo_31:1}[want];ok(left===before-1,'全島櫃子少一個 '+want+'：'+before+'→'+left);
 if(out)await pg.screenshot({path:out+'/lost2.png'});

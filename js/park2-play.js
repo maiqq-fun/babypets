@@ -68,7 +68,7 @@ async function lilyTake(k){if(ONLINE)try{const r=await api('pkLost',Object.assig
     g.pkLily=w;bagAdd(it,1);save();return {say:GIFT_SAY[rnd(GIFT_SAY.length)].replace(/\{島民\}/g,who),gift:it}}}
   return {say:THANK[rnd(THANK.length)]}}
 // 失物招領處（Lily 的「看失物招領」）：大格櫃背景＋櫃子裡的東西；v9.72 同一種疊在一格寫 ×N（最新交來的種類放最上面）
-// 有旅客在找東西（lc＝{k,who,done}）：上面寫「幫誰找什麼」，點到那一樣就還給他（後端 pkClaim 把一個從全島櫃子拿掉）
+// 有旅客在找東西（lc＝{k,who,done}）：點到那一樣就還給他（後端 pkClaim 把一個從全島櫃子拿掉）。v9.92 島主：Lily 只問掉了什麼，不寫要找哪一樣；有東西要找時點錯沒反應（seek＝要找的在草地那邊，也一樣沒反應）；沒有要找東西時點了看誰撿的
 // 櫃子 4×5 格（背景圖 1080×1920 的座標）：每格中間 x、層板 y
 const LCX=[183,424,659,895],LCY=[705,932,1148,1364,1586],LC_DAY=3;
 function lcLeft(){const g=DB.game,d=twDay();if(!g.pklc||g.pklc.d!==d)g.pklc={d,n:0};return LC_DAY-g.pklc.n}
@@ -76,19 +76,18 @@ function lostGroups(lost){const G=[];(lost||[]).forEach(x=>{let o=G.find(y=>y.k=
 async function claim(k){if(TEST||!ONLINE){if(ST)ST.lost=(ST.lost||[]).filter((x,i,a)=>i!==a.map(y=>y.k).lastIndexOf(k));return {ok:1}}
   try{const r=await api('pkClaim',Object.assign(cred(),{k}));if(ST&&r&&r.lost)ST.lost=r.lost;return {ok:1}}catch(e){return {no:/不認識的動作/.test(e&&e.message||'')?'失物招領處還在整理，晚點再來':e.message}}}
 // v9.82 旅客委託「去失物招領找東西」（quests.js t:'pklo'）：櫃子裡多放一個只有自己看得到的，點了就拿到（不動全島櫃子）
-async function lostView(lc){const s=await state(true),G=lostGroups(s.lost),QL=qLostL();
+async function lostView(lc,seek){const s=await state(true),G=lostGroups(s.lost),QL=qLostL();
   QL.forEach(q=>{const o=lc&&!lc.got&&lc.k===q.k?null:G.find(x=>x.k===q.k&&!x.q);if(o)return o.c++;if(G.length>=20)G.pop();G.splice(Math.floor(srng(q.id)()*(G.length+1)),0,{k:q.k,n:[],c:1,q:1})});
   const v=document.createElement('div');v.id='pklost';v.className='noic';
-  const ln=(lc&&!lc.got?[`<div data-l="lc">幫${esc(lc.who)}找<b>${esc(lostName(lc.k))}</b>，找到點一下就還給他</div>`]:[]).concat(QL.map(q=>`<div data-l="${q.id}">幫${esc(qG(q.g).n)}找<b>${esc(lostName(q.k))}</b>（委託），找到點一下帶走</div>`)),top=ln.length?`<div class="plq">${ln.join('')}</div>`:'';
-  v.innerHTML=`<div class="pls">${G.map((x,i)=>`<div class="plo" data-i="${i}" style="left:${LCX[i%4]/10.8}%;top:${LCY[Math.floor(i/4)]/19.2}%"><img src="${lostImg(x.k)}" alt="${esc(lostName(x.k))}">${x.c>1?`<b>×${x.c}</b>`:''}</div>`).join('')}</div><div class="plbar"><button class="pb" data-x="1">回公園</button><b>失物招領處</b><span></span></div>${top}${G.length?'':'<p class="ple">現在沒有失物，大家都很小心～</p>'}`;
+  v.innerHTML=`<div class="pls">${G.map((x,i)=>`<div class="plo" data-i="${i}" style="left:${LCX[i%4]/10.8}%;top:${LCY[Math.floor(i/4)]/19.2}%"><img src="${lostImg(x.k)}" alt="${esc(lostName(x.k))}">${x.c>1?`<b>×${x.c}</b>`:''}</div>`).join('')}</div><div class="plbar"><button class="pb" data-x="1">回公園</button><b>失物招領處</b><span></span></div><div class="plq">Lily：你什麼東西遺失了呢？</div>${G.length?'':'<p class="ple">現在沒有失物，大家都很小心～</p>'}`;
   document.body.appendChild(v);const S=v.querySelector('.pls'),fit=()=>{const k=Math.max(innerWidth/1080,innerHeight/1920);Object.assign(S.style,{width:1080*k+'px',height:1920*k+'px',left:(innerWidth-1080*k)/2+'px',top:(innerHeight-1920*k)/2+'px'})};fit();addEventListener('resize',fit);
-  const offL=l=>{v.querySelector(`.plq [data-l="${l}"]`)?.remove();const p=v.querySelector('.plq');if(p&&!p.children.length)p.remove()},less=(e,x)=>{x.c--;if(x.c<=0)return e.remove();const b=e.querySelector('b');if(b){if(x.c>1)b.textContent='×'+x.c;else b.remove()}};
+  const less=(e,x)=>{x.c--;if(x.c<=0)return e.remove();const b=e.querySelector('b');if(b){if(x.c>1)b.textContent='×'+x.c;else b.remove()}};
   let busy=0;S.querySelectorAll('.plo').forEach(e=>e.onclick=async()=>{const x=G[+e.dataset.i],nm=lostName(x.k),lcHit=lc&&!lc.got&&x.k===lc.k&&!x.q,tq=!lcHit&&qLostL().find(q=>q.k===x.k);
-    if(tq){tq.st=1;tq.report='我在失物招領處找到'+nm+'了！';save();qQuick();offL(tq.id);less(e,x);if(typeof sfx==='function')sfx('ssr');return toast('找到'+nm+'了！回去還給「'+qG(tq.g).n+'」吧')}
-    if(!lc||lc.got||x.k!==lc.k)return toast(nm+(x.c>1?' ×'+x.c:'')+'：'+x.n.slice(0,3).join('、')+(x.n.length>3?' 等人':'')+' 撿到的');
+    if(tq){tq.st=1;tq.report='我在失物招領處找到'+nm+'了！';save();qQuick();less(e,x);if(typeof sfx==='function')sfx('ssr');return toast('找到'+nm+'了！回去還給「'+qG(tq.g).n+'」吧')}
+    if(!lc||lc.got||x.k!==lc.k)return seek||lc&&!lc.got||qLostL().length?0:toast(nm+(x.c>1?' ×'+x.c:'')+'：'+x.n.slice(0,3).join('、')+(x.n.length>3?' 等人':'')+' 撿到的');
     if(busy)return;if(lcLeft()<=0)return toast('今天已經幫 '+LC_DAY+' 位旅客找回東西了，明天再來');busy=1;const r=await claim(x.k);busy=0;
     if(!r.ok)return toast(r.no||'沒拿到，再試一次');lc.got=1;DB.game.pklc.n++;save();if(typeof sfx==='function')sfx('coin');
-    const c=100+rnd(101);grant(10,c);offL('lc');less(e,x);
+    const c=100+rnd(101);grant(10,c);less(e,x);
     toast('找到了！把'+nm+'還給'+lc.who+'（🪙'+c+'）');if(lc.done)lc.done(c)});
   v.querySelector('[data-x]').onclick=()=>{removeEventListener('resize',fit);v.remove()}}
 // ---------- 找幸運草的旅客：要 1 片（v9.62 島主），玩家自己選 🪙3600 或一件 3000 以上的家具（隨機 3 件挑 1） ----------

@@ -2049,7 +2049,7 @@ body.idle #isle5v *,body.idle #wx,body.idle #wx *{animation-play-state:paused!im
 #pklost{position:fixed;inset:0;z-index:9600;overflow:hidden;background:#3a2a1a}
 #pklost .pls{position:absolute;background:url(assets/park2/dig/lo_bg.webp) 0 0/100% 100%}#pklost .plo{position:absolute;width:15.5%;height:10.5%;transform:translate(-50%,-100%);cursor:pointer}#pklost .plo img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 4px 3px rgba(0,0,0,.3))}
 #pklost .plo b{position:absolute;right:-6%;bottom:2%;min-width:26px;padding:1px 6px;border-radius:999px;background:#ff8a65;color:#fff;font-size:13px;font-weight:800;text-align:center;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}   /* v9.72 同一種疊一格 ×N */
-#pklost .plq{position:absolute;left:14px;right:14px;top:calc(env(safe-area-inset-top) + 62px);background:rgba(255,249,239,.95);border:2px solid #7ec8f0;border-radius:14px;padding:8px 12px;text-align:center;color:#5a3d22;font-size:14px}#pklost .plq b{color:#2f7fb0;margin:0 2px}
+#pklost .plq{position:absolute;left:14px;right:14px;top:calc(env(safe-area-inset-top) + 62px);background:rgba(255,249,239,.95);border:2px solid #7ec8f0;border-radius:14px;padding:8px 12px;text-align:center;color:#5a3d22;font-size:14px}
 #pklost .plbar{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);display:flex;align-items:center;gap:8px}
 #pklost .plbar b{flex:1;text-align:center;color:#fff;font-size:17px;text-shadow:0 1px 4px rgba(0,0,0,.6)}#pklost .plbar span{width:70px}
 #pklost button.pb{border:0;border-radius:14px;background:#fff9ef;color:#5a3d22;font-weight:700;font-size:14px;padding:8px 12px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
