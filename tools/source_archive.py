@@ -19,7 +19,6 @@ TREES = {
     "mole": "7dcd2fb87fd96b22191c1c1461add6e798540f47",
     "npcpet": "f8e4542c12840d7b3b40e4657959a73691fb95f7",
     "pusher": "3bd91aa245008f84ba49c8ef047a72317d5df591",
-    "spa": "bc0c311ff149c67d84639cd6d0aa6f159087fa29",
     "tidy": "897b54afd52f74681c48b1b14c6c535a6777e950",
     "ui6": "99d0c3c66767749e2bb9a4c15356aebd3902daf3",
 }
