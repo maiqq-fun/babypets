@@ -73,15 +73,21 @@ const bg = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1), bgMat); bg.renderOrde
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ color: '#3a2412', opacity: 0.34 })); floor.receiveShadow = true; floor.renderOrder = -1; scene.add(floor);
 const ripple = (x, y, s = 1) => { RIP[ripN++ % 8].set(x, y, 0, s); };
 
+// iPad 從主畫面打開時，系統給的高度會少掉上面時間列那一段（下面露出一條），用螢幕真正的大小補滿；分割畫面不補
+let VW = innerWidth, VH = innerHeight;
+function full() {
+  VW = innerWidth; VH = innerHeight; if (navigator.standalone) { const a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height), sw = VW > VH ? b : a, sh = VW > VH ? a : b; if (Math.abs(VW - sw) < 2 && sh > VH && sh - VH < 70) VH = sh; }
+  document.documentElement.style.setProperty('--h', VH + 'px');
+}
 function resize() {
-  const w = innerWidth, h = innerHeight, short = Math.min(w, h) < 600 ? 7.5 : 10;
+  full(); const w = VW, h = VH, short = Math.min(w, h) < 600 ? 7.5 : 10;
   R.setPixelRatio(pr); R.setSize(w, h, false);
   const s = short / Math.min(w, h); W = w * s / 2; H = h * s / 2;
   cam.aspect = w / h; cam.position.z = H / Math.tan(cam.fov / 2 * Math.PI / 180); cam.updateProjectionMatrix();
   const por = h > w, bw = por ? H : W, bh = por ? W : H, k = Math.max(bw * 2 / 1.5, bh * 2) * 1.04; bg.scale.setScalar(k); bg.rotation.z = por ? Math.PI / 2 : 0;
   const c = sun.shadow.camera, q = Math.hypot(W, H) + 2; c.left = c.bottom = -q; c.right = c.top = q; c.near = 1; c.far = 40; c.updateProjectionMatrix();
 }
-addEventListener('resize', resize);
+full(); addEventListener('resize', () => { resize(); setTimeout(resize, 400); });
 
 /* ---------- 素材 ---------- */
 const TX = {}, load = (n) => new THREE.TextureLoader().loadAsync(`img/${n}.webp`).then(t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; TX[n] = t; });
@@ -395,7 +401,7 @@ function fx(dt) {
 
 /* ---------- 貓掌 ---------- */
 const ray = new THREE.Vector3();
-function at(e) { ray.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2, 0.5).unproject(cam).sub(cam.position); const k = (0.4 - cam.position.z) / ray.z; return [ray.x * k, ray.y * k]; }
+function at(e) { ray.set(e.clientX / VW * 2 - 1, 1 - e.clientY / VH * 2, 0.5).unproject(cam).sub(cam.position); const k = (0.4 - cam.position.z) / ray.z; return [ray.x * k, ray.y * k]; }
 function paw(e, slide) {
   if (!run.on) return; const [x, y] = at(e); let got = false;
   for (const t of run.toys) if (t.state === 'run' && t.hit(x, y)) { t.state = 'sq'; t.sq = 0; got = true; }
@@ -414,7 +420,7 @@ document.addEventListener('visibilitychange', () => { music(); if (!document.hid
 function deck() { run.toys.forEach(t => t.kill()); run.toys = []; for (let i = 0; i < +set.count; i++) run.toys.push(make(i)); }
 function make(i, not) { const k = set.toy === 'mix' ? (not ? pick(RUG.filter(x => x !== not)) : RUG[(i + (Math.random() * 4 | 0)) % 4]) : set.toy; return new KIND[k](); }
 function start() {
-  audioOn(); tapped = true; run.pond = set.toy === 'fish'; bgMat.uniforms.map.value = TX[run.pond ? 'bg_pond' : 'bg_rug']; bgMat.uniforms.water.value = run.pond ? 1 : 0; floor.position.z = run.pond ? -1.1 : 0; floor.material.color.set(run.pond ? '#04324d' : '#3a2412');
+  audioOn(); tapped = true; run.pond = set.toy === 'fish'; bgMat.uniforms.map.value = TX[run.pond ? 'bg_pond' : 'bg_rug']; bgMat.uniforms.water.value = run.pond ? 1 : 0; document.documentElement.style.backgroundColor = run.pond ? '#1a9cc9' : ''; floor.position.z = run.pond ? -1.1 : 0; floor.material.color.set(run.pond ? '#04324d' : '#3a2412');
   Object.assign(run, { on: true, t: 0, n: 0, wind: 1, len: +set.mins * 60 }); resize(); deck(); $('menu').hidden = $('end').hidden = true; $('exit').hidden = false; awake(); music(); last = 0; requestAnimationFrame(loop);
 }
 function finish() {
