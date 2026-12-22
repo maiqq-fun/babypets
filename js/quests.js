@@ -125,6 +125,8 @@ function qQuick(){const ok=!!(DB.me&&myHouse()&&DB.game),L=ok&&DB.game.qd&&DB.ga
   [['#qbI','#qbIn'],['#qbH','#qbHn'],['.fqb','.fqb .badge']].forEach(([b,n])=>{const B=$(b),N=$(n);if(!B)return;B.style.display=ok?'':'none';N.textContent=L.length||'';N.style.display=L.length?'':'none';N.classList.toggle('qok',r)})}
 function qMark(el,gi){if(el)el._gi=gi;if(!el||!DB.me||!DB.game||!DB.game.qd||DB.game.qd.d!==todayTW())return;const L=qD().L.filter(q=>q.g===gi),T=qD().L.some(q=>qTgOf(q).includes(gi)),c=L.length||T?'qmark noic'+(L.some(qRdy)?' rdy':''):'',o=el.querySelector('.qmark');if(o&&o.className===c)return;if(o)o.remove();if(!c)return;
   const m=document.createElement('span');m.className=c;m.textContent='!';el.appendChild(m)}
+// 這位旅客身上有沒有委託的事（發委託的、要找的、要收禮的）
+const qBiz=gi=>qToday().some(q=>q.g===gi||q.t==='find'&&!q.st&&q.tg===gi||qTgOf(q).includes(gi));
 function qHideT(g){if(!DB.game||!DB.game.qd||DB.game.qd.d!==todayTW())return false;const L=qD().L;return L.some(q=>q.t==='find'&&q.st===0&&q.tg===g.i)&&!L.some(q=>q.g===g.i)}
 function qGiverFirst(L){if(!DB.game||!DB.game.qd||DB.game.qd.d!==todayTW())return L;const S=new Set(qD().L.map(q=>q.g));return L.filter(g=>S.has(g.i)).concat(L.filter(g=>!S.has(g.i)))}
 function qWhere(gi){const P=guestPlan();for(const k in P.inn){if((P.inn[k]||[]).some(g=>g.i===gi)){const id=k.replace('#3',''),h=house(id);if(h)return `${h.name}的${innName(h,k.endsWith('#3')?1:0)}`}}
@@ -148,9 +150,10 @@ function questTalk(g,where,el){if(!DB.me||!myHouse())return false;const D=qD(),m
   const lt=D.L.find(q=>q.t==='find'&&q.st===0&&q.tg===g.i);if(lt){lt.st=1;save();sfx('ssr');sayOn(el,qWaiting(lt));toast(`找到「${g.n}」了，回去跟「${qG(lt.g).n}」說一聲吧`);return true}
   const rq=D.L.find(q=>q.t==='run'&&q.st===0&&qTgOf(q).includes(g.i));if(rq){qRunGive(rq,g,el);return true}
   const ready=mine.find(q=>q.st===1);if(ready){qDone(ready,el);return true}
-  const w=mine.find(q=>q.t==='want');if(w){qGive(w,el);return true}
-  if(mine.length){sfx('tap');qCard(mine[0]);return true}   // v9.81：島主 12/21：點有委託的旅客先跳出委託卡（有劇情），不直接冒提示
-  if(!qCool()&&D.L.filter(q=>q.src==='h').length<Q_HID_MAX&&D.L.length<Q_ALL_MAX&&Date.now()-(+D.ht||0)>Q_HID_GAP&&Math.random()<Q_HID_P&&!qBusy().has(g.i)){const q=qNew('h',g.i);if(!q)return false;if(q.hid&&where!=='park'&&qHereHid()===q.hid)q.here=1;D.L.push(q);D.mh++;D.ht=Date.now();save();sfx('tap');qCard(q,true);return true}
+  // v9.88（島主：同一個人兩個委託）：做好的先交；都還沒好就一張一張看
+  const show=i=>{const q=mine[i];q.t==='want'?qGive(q,el):qCard(q);if(mine.length<2)return;const R=[...$('#sheet').querySelectorAll('.row2')].pop();if(!R)return;const d=document.createElement('div');d.className='row2';d.innerHTML=`<button id="qNx">看他的另一個委託（${i+1}／${mine.length}）</button>`;R.before(d);d.firstElementChild.onclick=()=>show((i+1)%mine.length)};
+  if(mine.length){sfx('tap');show(Math.max(0,mine.findIndex(qRdy)));return true}   // v9.81：島主 12/21：點有委託的旅客先跳出委託卡（有劇情），不直接冒提示
+  if(!qCool()&&D.L.filter(q=>q.src==='h').length<Q_HID_MAX&&D.L.length<Q_ALL_MAX&&Date.now()-(+D.ht||0)>Q_HID_GAP&&Math.random()<Q_HID_P&&!qBusy().has(g.i)){const q=qNew('h',g.i);if(!q)return false;D.L.push(q);D.mh++;D.ht=Date.now();save();sfx('tap');qCard(q,true);return true}
   return false}
 function qCard(q,fresh){const A=qG(q.g),lf=qLeft(q);openModal(`<div class="qcard"><img class="qnpc" src="${A.img}" alt=""><div class="mqbub">${esc(qText(q))}</div></div>
   <div class="qwant"><img src="${qPic(q)}" alt="">${q.t==='want'&&q.need&&q.need.length>1?q.need.slice(1).map(([id])=>`<img src="${ITEMS[id].img||`assets/item/${id}.webp`}" alt="">`).join(''):q.mode==='mush'?Object.keys(q.m).slice(1).map(c=>`<img src="${PKP.muImg(c)}" alt="">`).join(''):''}</div>
@@ -196,10 +199,11 @@ function qDone(q,el){const D=qD(),g=DB.game;if(!D.L.includes(q))return;D.L=D.L.f
   if(el)sayOn(el,qPick(['真的幫了大忙，謝謝。','謝謝你，改天請你吃飯。','還好有你在。']));
   const A=qG(q.g),gift=up?qGift(q.g,up):'',dry=!up&&Math.random()<.2?(bagAdd(DRY_ID,1),`<div class="qgift">${itemIcon(DRY_ID,'big')}<p>「${esc(A.n)}」還多送你 1 罐${esc(ITEMS[DRY_ID].name)}<br><small>放進背包了</small></p></div>`):'';
   const report=qReport(q),answer=qAnswer(q);
-  setTimeout(()=>openModal(`${report?`<p class="lead">我：「${esc(report)}」</p>`:''}
+  setTimeout(()=>{openModal(`${report?`<p class="lead">我：「${esc(report)}」</p>`:''}
     <div class="qcard"><img class="qnpc" src="${A.img}" alt=""><div class="mqbub">${esc(answer)}</div></div>
     <p class="lead" style="text-align:center">謝禮 🪙${rw}・${esc(A.n)}的好感 💗 ${qHearts(q.g)}</p>${gift}${dry}
-    <div class="row2"><button data-close class="primary">收下謝禮</button></div>`),500)}
+    <div class="row2">${D.L.some(x=>x.g===q.g&&qRdy(x))?'<button class="primary" id="qMore">收下謝禮，再交下一個</button>':'<button data-close class="primary">收下謝禮</button>'}</div>`);
+    const b=$('#qMore');if(b)b.onclick=()=>{closeModal();questTalk(A,'',el)}},500)}
 function qHearts(gi){const n=+((DB.game.gf||{})[gi])||0,lv=Q_LV.filter(t=>n>=t).length;return '♥'.repeat(lv)+(lv<5?'<span class="qh0">'+'♡'.repeat(5-lv)+'</span>':'')}
 // 好感升級的謝禮：1 明信片、2 小禮物、3 感謝狀、4 🪙1000、5 旅客公仔
 function qGift(gi,lv){const A=qG(gi);let id='',txt='';

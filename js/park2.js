@@ -314,8 +314,12 @@ async function lcPick(f){if(!V||ed||(LC&&LC.q.el.isConnected))return;LC=null;if(
   const C=GST.filter(q=>!(PQ&&PQ.q===q)&&q.el.isConnected);if(!C.length)return;const q=C[rnd(C.length)],k=ks[rnd(ks.length)];LC={q,k,who:q.g.n};
   const m=document.createElement('i');m.className='lcm';m.textContent='？';q.el.appendChild(m);setTimeout(()=>V&&LC&&LC.q===q&&!LC.got&&sayOn(q.el,'咦？我的'+PKP.lostName(k)+'呢…'),4000)}
 function lcDone(){if(!LC)return;LC.got=1;LC.q.el.querySelector('.lcm')?.remove();const gf=DB.game.gf=DB.game.gf&&typeof DB.game.gf==='object'?DB.game.gf:{};gf[LC.q.g.i]=(+gf[LC.q.g.i]||0)+1;save()}
-function gstTap(q){if(LC&&LC.q===q){const nm=PKP.lostName(LC.k);return sayOn(q.el,q.g.n+(LC.got?'：謝謝你幫我找回'+nm+'！':'：我的'+nm+'不見了…聽說服務處 Lily 那邊有失物招領，可以幫我去找找嗎？'))}if(PQ&&PQ.q===q&&!PQ.done){const i=BAG.findIndex(t=>t.t==='pq');if(i>=0)return gstGive(q,i);return sayOn(q.el,q.g.n+'：剛剛去野餐，'+PQ.n+'好像忘了拿…可以幫我找找嗎？可能在野餐籃、落葉堆、花叢那邊')}
-  if(PQ&&PQ.q===q&&PQ.done)return sayOn(q.el,q.g.n+'：謝謝你幫我找到'+PQ.n+'！');
+// v9.88：掉東西／野餐忘東西的旅客身上也有委託 → 委託做好了先交；還沒好就輪流講；東西還他之後可以照常聊天、交委託（以前一直說謝謝，要離開公園才能交）
+function gstTap(q){const lc=LC&&LC.q===q,pq=PQ&&PQ.q===q,nm=lc&&PKP.lostName(LC.k),biz=qBiz(q.g.i);
+  if(pq&&!PQ.done){const i=BAG.findIndex(t=>t.t==='pq');if(i>=0)return gstGive(q,i)}
+  const t=lc&&!LC.got?'：我的'+nm+'不見了…聽說服務處 Lily 那邊有失物招領，可以幫我去找找嗎？':pq&&!PQ.done?'：剛剛去野餐，'+PQ.n+'好像忘了拿…可以幫我找找嗎？可能在野餐籃、落葉堆、花叢那邊':'';
+  if(t&&!qToday().some(x=>x.g===q.g.i&&qRdy(x))&&(!biz||(q._alt=!q._alt)))return sayOn(q.el,q.g.n+t);
+  if(!t&&!biz){if(lc&&!LC.th){LC.th=1;return sayOn(q.el,q.g.n+'：謝謝你幫我找回'+nm+'！')}if(pq&&!PQ.th){PQ.th=1;return sayOn(q.el,q.g.n+'：謝謝你幫我找到'+PQ.n+'！')}}
   guestTalk(q.g,'park',q.el);setTimeout(()=>{if(q.el.isConnected)qMark(q.el,q.g.i)},400)}   // v9.64：跟家裡的旅客一樣聊天、每天送小禮物、接／交委託
 function gstGive(q,i){const t=BAG[i];if(!t||t.t!=='pq'||!PQ||PQ.q!==q){sayOn(q.el,q.g.n+'：這不是我的耶');return}BAG.splice(i,1);BSEL=-1;bag();PQ.done=1;
   const c=60+rnd(41),gf=DB.game.gf=DB.game.gf&&typeof DB.game.gf==='object'?DB.game.gf:{};gf[q.g.i]=(+gf[q.g.i]||0)+1;grant(3,c);sayOn(q.el,q.g.n+'：我的'+PQ.n+'！太謝謝你了～這個給你（🪙'+c+'）')}
