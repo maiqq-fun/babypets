@@ -36,7 +36,7 @@ function toyKind(id){const it=ITEMS[id]||{},n=it.name||'';if(TP_X.test(id))retur
   if(/果汁機|攪拌機|調理機/.test(n))return 'blend';
   if(/飲水機/.test(n))return 'pour';
   if(/風扇|電扇|循環扇/.test(n))return 'fan';
-  if(/電視/.test(n)&&!/寵物窩/.test(n)&&!/^(tb_06|hr_)/.test(id)||id==='hr_11')return 'tv';
+  if(/電視/.test(n)&&!/寵物窩/.test(n)&&!/^(tb_06|hr_|hs_06)/.test(id)||id==='hr_11')return 'tv';
   if(/遊戲機|電玩|掌機|街機|電競/.test(n))return 'game';
   if(/電腦|筆電|平板/.test(n))return 'pc';
   if(/洗手台|水槽|流理台|洗臉/.test(n))return 'sink';
