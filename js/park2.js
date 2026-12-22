@@ -5,7 +5,7 @@
 // 素材：tools/park2/prep.py 從 PARK_ASSETS 切；幸運草大圖 tools/park2/bake_clover.py；狗能跑的草地、魚能游的水 tools/park2/grid.py（GRID／WATER）。
 // 毛孩：遛來公園的（大家的，guestsOf）＋在公園打工的環保小尖兵（workersAt）；貓自己跳上跳下貓跳台（SEATS）、點貓跳台草地上的貓會陸續跳上來；其他在草地走。旅客照 guestPlan 的公園旅客，點了跟家裡一樣聊天、送小禮物、接委託
 // 貓跳台照路線一格一格跳（EDGE：樹樁階梯→吊橋／吊床→平台），貓在台上、地上一樣大；蝴蝶有時飛去噴水池停（FSPOT）；點幸運草、蘑菇打開小畫面（js/park2-dig.js）。
-// 撿垃圾：點垃圾放進下面的框（BAG，只在這次進公園有效），拖到垃圾桶／回收桶（丟對給少少經驗和錢）；有時撿到失物（PKP.LOST 32 樣）交給 Lily；旅客偶爾來認領（LC）。
+// 撿垃圾：點垃圾放進下面的框（BAG；v9.95 存在玩家存檔 DB.game.pkbag，離開公園也還在），拖到垃圾桶／回收桶（丟對給少少經驗和錢）；有時撿到失物（PKP.LOST 32 樣）交給 Lily；旅客偶爾來認領（LC）。
 // 第 10 批：草地設施（DEF7）、能翻找的（P.srch）、旅客坐野餐墊＋野餐忘了東西（PQ）、Lily 收失物、寶箱、找幸運草的旅客（dyn）；規則在 js/park2-play.js
 (function(){
 const W=1160,H=1355,A='assets/park2/',KEY='mhd_pk2';
@@ -213,7 +213,8 @@ function gstList(){const P=guestPlan(),seen=new Set(),ok=g=>g&&g.r&&!seen.has(g.
   if(L.length<n){const busy=new Set([].concat(...Object.values(P.inn),Object.values(P.visit)).map(g=>g&&g.i));RG.filter(g=>!busy.has(g.i)).sort(()=>Math.random()-.5).forEach(g=>{if(L.length<n&&ok(g))L.push(g)})}
   return L.slice(0,n)}
 function guests(force){if(!force&&!ed&&GST.length){GST.forEach(q=>{if(!q.el.isConnected)I.appendChild(q.el)});return}const K=!ed&&PQ&&!PQ.done&&PQ.q.el.isConnected?PQ.q:null;GST.forEach(q=>{if(q===K)return;clearTimeout(q.t);clearInterval(q.wt);q.el.remove()});GST=K?[K]:[];GSIG=gKey();if(ed)return;   // v9.65：換一批旅客時，等你還東西的那位留著
-  gstList().filter(g=>!K||g.i!==K.g.i).slice(0,K?9:10).forEach(g=>{const st=plzPt();if(!st)return;const el=document.createElement('button');el.className='pk2pet pk2gst noic';el.innerHTML='<div class="pj"><img alt="" src="'+g.img+'"></div>';
+  const w=!K&&BAG.find(t=>t.t==='pq'),wg=w&&RG.find(g=>g.i===w.g);   // 上次撿了他的東西還沒還 → 他一定在
+  (wg?[wg]:[]).concat(gstList().filter(g=>!(K&&g.i===K.g.i||g===wg))).slice(0,K?9:10).forEach(g=>{const st=plzPt();if(!st)return;const el=document.createElement('button');el.className='pk2pet pk2gst noic';el.innerHTML='<div class="pj"><img alt="" src="'+g.img+'"></div>';
     const q={g,el,x:st[0],y:st[1],w:42,rest:Date.now()+rnd(5000)};el._q=q;qMark(el,g.i);el.onclick=e=>{e.stopPropagation();gstTap(q)};
     for(let i=1;i<5;i++)new Image().src=npcSrc(g.r,'walk'+i);I.appendChild(el);petPos(q);GST.push(q)});sitGuests();lcPick()}
 function gstGo(q){let t=null;for(let n=0;n<8&&!t;n++){const c=Math.random()<.75?plzPt():grassNear(q.x,q.y,120);if(c&&pathOk(q.x,q.y,c[0],c[1]))t=c}if(!t){q.rest=Date.now()+2000;return}const d=Math.hypot(t[0]-q.x,t[1]-q.y);if(d<20){q.rest=Date.now()+2000;return}
@@ -253,9 +254,13 @@ const TR={bottle:['寶特瓶','rec'],can:['鋁罐','rec'],paper:['紙團','gen']
 const lostOne=()=>{const x=PKP.LOST[rnd(PKP.LOST.length)];return {k:x.k,n:x.n,t:'lost',img:PKP.lostImg(x.k)}};
 let BAG=[],BSEL=-1;const PICKED=new Set();
 let TRP={};function trPos(i){if(TRP[i])return TRP[i];for(let n=0;n<300;n++){const x=40+Math.random()*(W-80),y=60+Math.random()*(H-120);if(onGrass(x,y)&&!inFtn(x,y)&&!inBlk(x,y))return TRP[i]={x:Math.round(x),y:Math.round(y)}}return TRP[i]={}}   // v9.65：垃圾每次進公園隨機掉在草地上（佈置模式還是看原本的位置）
-function bag(){const b=V&&V.querySelector('.pk2bag');if(!b)return;b.innerHTML=BAG.length?BAG.map((t,i)=>'<button data-b="'+i+'" class="'+(i===BSEL?'on':'')+'"><img src="'+(t.img||A+t.k+'.webp')+'" alt="'+t.n+'"></button>').join(''):'<span>點地上的垃圾撿起來</span>';
+// v9.95 島主：離開公園再進來，框裡的東西還在 → 存 DB.game.pkbag（[種類,類別,旅客]），一變就存；旅客忘的東西（pq）連那位旅客一起記著，下次進來他還坐在野餐墊上等（sitGuests）
+const BMAX=40;
+function bagKeep(){const a=BAG.map(t=>t.t==='pq'?[t.k,'pq',t.g]:[t.k,t.t]);if(JSON.stringify(a)===JSON.stringify(DB.game.pkbag||[]))return;if(a.length)DB.game.pkbag=a;else delete DB.game.pkbag;save()}
+function bagLoad(){const a=Array.isArray(DB.game.pkbag)?DB.game.pkbag:[],LO=k=>PKP.LOST.some(x=>x.k===k);return a.map(([k,t,g])=>{if(TR[k])return {k,n:TR[k][0],t:TR[k][1]};if(!LO(k))return null;const o={k,n:PKP.lostName(k),t:'lost',img:PKP.lostImg(k)};if(t!=='pq')return o;const G=RG.find(x=>x.i===g);return G?Object.assign(o,{n:G.n+'的'+o.n,t:'pq',g}):null}).filter(Boolean)}
+function bag(){const b=V&&V.querySelector('.pk2bag');if(!b)return;bagKeep();b.innerHTML=BAG.length?BAG.map((t,i)=>'<button data-b="'+i+'" class="'+(i===BSEL?'on':'')+'"><img src="'+(t.img||A+t.k+'.webp')+'" alt="'+t.n+'"></button>').join(''):'<span>點地上的垃圾撿起來</span>';
   b.querySelectorAll('button').forEach(x=>x.onpointerdown=e=>bagDrag(e,+x.dataset.b))}
-function pickUp(o,el){if(typeof sfx==='function')sfx('pop');PICKED.add(+el.dataset.i);el.style.transition='transform .3s,opacity .3s';el.style.opacity='0';el.style.transform='translate(-50%,-160%) scale(1.4)';setTimeout(()=>el.remove(),300);
+function pickUp(o,el){if(BAG.length>=BMAX)return toast('框裡放滿了，先拿去丟掉吧');if(typeof sfx==='function')sfx('pop');PICKED.add(+el.dataset.i);el.style.transition='transform .3s,opacity .3s';el.style.opacity='0';el.style.transform='translate(-50%,-160%) scale(1.4)';setTimeout(()=>el.remove(),300);
   BAG.push({k:o.k,n:TR[o.k][0],t:TR[o.k][1]});if(Math.random()<.15){const L=lostOne();BAG.push(L);toast('咦？草裡還撿到'+L.n+'，拿去服務處給 Lily')}bag()}
 function dropOn(i,el){const t=BAG[i],k=L[+el.dataset.i].k;if(!t)return false;
   if(t.t==='pq'){sayOn(el,'這是'+t.n+'，直接拿去還他吧');return false}
@@ -296,24 +301,30 @@ async function lilyGot(t){lily('get','謝謝你送來'+t.n+'！');const r=await 
   setTimeout(()=>{if(!V)return;if(!r.gift)return lily('wave',r.say);snd('gift');openModal('<div style="text-align:center"><img src="'+A+'staff_wave.webp" alt="" style="height:110px"><h3>Lily</h3><p class="lead">'+esc(r.say)+'</p>'+itemIcon(r.gift,'big')+'<p class="lead">得到 <b>'+esc(ITEMS[r.gift].name)+'</b>，放進背包了</p></div><div class="row2"><button data-close>謝謝 Lily</button></div>')},1300)}
 // 翻找（樹洞、花叢、落葉堆、野餐籃、布隧道、手推車）：大多沒東西或垃圾，偶爾失物；同一個地方 30 分鐘翻一次；野餐旅客忘的東西藏在其中一個
 const SRT={};
+const corSpot=q=>{const sp=L.map((o,i)=>i).filter(i=>P[L[i].k].srch);return sp.length?sp[Math.floor(PKP.srng('cor|'+q.id)()*sp.length)]:-1};   // v9.95 委託板的失物有時藏在公園角落（quests.js q.cor），位置固定跟著那個委託
 function search(o,el){const i=+el.dataset.i,now=Date.now(),inn=el.querySelector('.pk2in'),nm=P[o.k].srch;inn.classList.remove('pk2sh');void inn.offsetWidth;inn.classList.add('pk2sh');snd('pat');
-  if(PQ&&!PQ.found&&PQ.spot===i){PQ.found=1;BAG.push({k:PQ.k,n:PQ.g.n+'的'+PQ.n,t:'pq',img:PKP.lostImg(PQ.k)});bag();snd('coin');const gq=PQ.q;if(gq.el.isConnected)setTimeout(()=>V&&gq.el.isConnected&&sayOn(gq.el,'我在野餐墊這邊！'),1600);return sayOn(el,'在'+nm+'找到 '+PQ.g.n+' 的'+PQ.n+'了！'+PQ.g.n+'坐在野餐墊上，點他還給他')}
+  if(PQ&&!PQ.found&&PQ.spot===i){PQ.found=1;BAG.push({k:PQ.k,n:PQ.g.n+'的'+PQ.n,t:'pq',g:PQ.g.i,img:PKP.lostImg(PQ.k)});bag();snd('coin');const gq=PQ.q;if(gq.el.isConnected)setTimeout(()=>V&&gq.el.isConnected&&sayOn(gq.el,'我在野餐墊這邊！'),1600);return sayOn(el,'在'+nm+'找到 '+PQ.g.n+' 的'+PQ.n+'了！'+PQ.g.n+'坐在野餐墊上，點他還給他')}
+  const cq=qCorL().find(q=>corSpot(q)===i);if(cq){cq.st=1;cq.report='我在公園的'+nm+'裡找到'+PKP.lostName(cq.k)+'了！';save();qQuick();qb();snd('ssr');return sayOn(el,'在'+nm+'找到'+PKP.lostName(cq.k)+'了！回去還給「'+qG(cq.g).n+'」吧')}
   if(now-(SRT[i]||0)<30*60e3)return sayOn(el,'剛剛翻過'+nm+'了，晚點再來');SRT[i]=now;const r=Math.random();
   if(r<.5)return sayOn(el,['翻了翻'+nm+'…什麼都沒有','只有一些葉子','空空的','沒東西，換個地方找找'][rnd(4)]);
   if(r<.82){const k=TRK[rnd(TRK.length)];BAG.push({k,n:TR[k][0],t:TR[k][1]});bag();snd('pop');return sayOn(el,'翻到'+TR[k][0]+'，丟到'+(TR[k][1]==='rec'?'回收桶':'垃圾桶')+'吧')}
   const L=lostOne();BAG.push(L);bag();snd('pop');sayOn(el,'咦？'+nm+'裡有別人掉的'+L.n+'，拿去給 Lily')}
 // 旅客坐野餐墊；其中一位野餐忘了東西（PQ），藏在某個可以翻的地方，找到拿去還他（拖到他身上或點他）
 let PQ=null;const PICNIC=['lo_0','lo_2','lo_3','lo_4','lo_7','lo_9','lo_10','lo_11','lo_12','lo_16','lo_17','lo_21','lo_27','lo_29'];
-function sitGuests(){const mats=L.map((o,i)=>[o,i]).filter(([o])=>P[o.k].mat),K=PQ&&!PQ.done?PQ.q:null;GST.forEach(q=>{if(q!==K)q.sit=null});
-  mats.forEach(([m])=>{if(Math.random()>.7)return;const q=GST.find(x=>!x.sit);if(!q)return;q.sit=m;q.busy=1;clearTimeout(q.t);clearInterval(q.wt);q.el.style.transition='none';q.x=m.x+(Math.random()-.5)*36;q.y=m.y-12;petPos(q);q.el.classList.toggle('fl',Math.random()<.5);q.el.querySelector('img').src=npcSrc(q.g.r,'sitc')});
-  const sp=L.map((o,i)=>i).filter(i=>P[L[i].k].srch),S=GST.filter(q=>q.sit);if(K)return;PQ=null;
-  if(S.length&&sp.length&&Math.random()<.6){const q=S[rnd(S.length)],k=PICNIC[rnd(PICNIC.length)];PQ={q,g:q.g,k,n:PKP.lostName(k),spot:sp[rnd(sp.length)]};setTimeout(()=>{if(V&&PQ&&!PQ.found){PQ.said=1;sayOn(q.el,'咦？我的'+PQ.n+'呢…')}},2500);
+const lcMark=q=>{if(q.el.querySelector('.lcm'))return;const m=document.createElement('i');m.className='lcm';m.textContent='？';q.el.appendChild(m)};   // 頭上「？」：東西在服務處（LC）或在草地（PQ）都有，看不出差別
+const sitOn=(q,m)=>{q.sit=m;q.busy=1;clearTimeout(q.t);clearInterval(q.wt);q.el.style.transition='none';q.x=m.x+(Math.random()-.5)*36;q.y=m.y-12;petPos(q);q.el.classList.toggle('fl',Math.random()<.5);q.el.querySelector('img').src=npcSrc(q.g.r,'sitc')};
+function sitGuests(){const mats=L.map((o,i)=>[o,i]).filter(([o])=>P[o.k].mat);if(PQ&&!PQ.done&&!GST.includes(PQ.q))PQ=null;
+  if(!PQ||PQ.done){const t=BAG.find(t=>t.t==='pq'),q=t&&GST.find(q=>q.g.i===t.g);if(q){PQ={q,g:q.g,k:t.k,n:PKP.lostName(t.k),spot:-1,found:1,said:1};if(mats.length)sitOn(q,mats[0][0]);lcMark(q)}}
+  const K=PQ&&!PQ.done?PQ.q:null;GST.forEach(q=>{if(q!==K)q.sit=null});
+  mats.forEach(([m])=>{if(K&&K.sit===m||Math.random()>.7)return;const q=GST.find(x=>!x.sit);if(q)sitOn(q,m)});
+  const sp=L.map((o,i)=>i).filter(i=>P[L[i].k].srch),S=GST.filter(q=>q.sit&&!(LC&&LC.q===q));if(K)return;PQ=null;
+  if(S.length&&sp.length&&Math.random()<.6){const q=S[rnd(S.length)],k=PICNIC[rnd(PICNIC.length)];PQ={q,g:q.g,k,n:PKP.lostName(k),spot:sp[rnd(sp.length)]};lcMark(q);setTimeout(()=>{if(V&&PQ&&!PQ.found){PQ.said=1;sayOn(q.el,'咦？我的'+PQ.n+'呢…')}},2500);
     const p=PQ;PKP.state().then(s=>{const H=new Set((s.lost||[]).map(x=>x.k).concat(LC?LC.k:[])),F=PICNIC.filter(x=>!H.has(x));if(PQ===p&&!p.said&&!p.found&&H.has(p.k)&&F.length){p.k=F[rnd(F.length)];p.n=PKP.lostName(p.k)}}).catch(()=>{})}}   // 藏在草地的不要跟服務處櫃子裡的同一種，不然看到了卻不能拿
-// v9.72 旅客來認領失物（LC）：一次進公園最多一位、頭上「？」；他掉的東西一定是失物招領櫃裡現在有的；去 Lily 那邊「看失物招領」找出來還他（一天 3 次）
+// v9.72 旅客來認領失物（LC）：一次進公園最多一位；他掉的東西一定是失物招領櫃裡現在有的；去 Lily 那邊「看失物招領」找出來還他（一天 3 次）
 let LC=null;
 async function lcPick(f){if(!V||ed||(LC&&LC.q.el.isConnected))return;LC=null;if(PKP.lcLeft()<=0||!f&&Math.random()>.5)return;const s=await PKP.state(),ks=[...new Set((s.lost||[]).map(x=>x.k))];if(!V||!ks.length||LC)return;
   const C=GST.filter(q=>!(PQ&&PQ.q===q)&&q.el.isConnected);if(!C.length)return;const q=C[rnd(C.length)],k=ks[rnd(ks.length)];LC={q,k,who:q.g.n};
-  const m=document.createElement('i');m.className='lcm';m.textContent='？';q.el.appendChild(m);setTimeout(()=>V&&LC&&LC.q===q&&!LC.got&&sayOn(q.el,'咦？我的'+PKP.lostName(k)+'呢…'),4000)}
+  lcMark(q);setTimeout(()=>V&&LC&&LC.q===q&&!LC.got&&sayOn(q.el,'咦？我的'+PKP.lostName(k)+'呢…'),4000)}
 function lcDone(){if(!LC)return;LC.got=1;LC.q.el.querySelector('.lcm')?.remove();const gf=DB.game.gf=DB.game.gf&&typeof DB.game.gf==='object'?DB.game.gf:{};gf[LC.q.g.i]=(+gf[LC.q.g.i]||0)+1;save()}
 // v9.88：掉東西／野餐忘東西的旅客身上也有委託 → 委託做好了先交；還沒好就輪流講；東西還他之後可以照常聊天、交委託（以前一直說謝謝，要離開公園才能交）
 function gstTap(q){const lc=LC&&LC.q===q,pq=PQ&&PQ.q===q,nm=lc&&PKP.lostName(LC.k),biz=qBiz(q.g.i);
@@ -322,7 +333,7 @@ function gstTap(q){const lc=LC&&LC.q===q,pq=PQ&&PQ.q===q,nm=lc&&PKP.lostName(LC.
   if(t&&!qToday().some(x=>x.g===q.g.i&&qRdy(x))&&(!biz||(q._alt=!q._alt)))return sayOn(q.el,q.g.n+t);
   if(!t&&!biz){if(lc&&!LC.th){LC.th=1;return sayOn(q.el,q.g.n+'：謝謝你幫我找回'+nm+'！')}if(pq&&!PQ.th){PQ.th=1;return sayOn(q.el,q.g.n+'：謝謝你幫我找到'+PQ.n+'！')}}
   guestTalk(q.g,'park',q.el);setTimeout(()=>{if(q.el.isConnected)qMark(q.el,q.g.i)},400)}   // v9.64：跟家裡的旅客一樣聊天、每天送小禮物、接／交委託
-function gstGive(q,i){const t=BAG[i];if(!t||t.t!=='pq'||!PQ||PQ.q!==q){sayOn(q.el,q.g.n+'：這不是我的耶');return}BAG.splice(i,1);BSEL=-1;bag();PQ.done=1;
+function gstGive(q,i){const t=BAG[i];if(!t||t.t!=='pq'||!PQ||PQ.q!==q){sayOn(q.el,q.g.n+'：這不是我的耶');return}BAG.splice(i,1);BSEL=-1;bag();PQ.done=1;q.el.querySelector('.lcm')?.remove();
   const c=60+rnd(41),gf=DB.game.gf=DB.game.gf&&typeof DB.game.gf==='object'?DB.game.gf:{};gf[q.g.i]=(+gf[q.g.i]||0)+1;grant(3,c);sayOn(q.el,q.g.n+'：我的'+PQ.n+'！太謝謝你了～這個給你（🪙'+c+'）')}
 // 寶箱（一週 2 次、放 48 小時，出現在公園某個角落）、找幸運草的旅客（一週 2～3 次、在幸運草地旁邊待 3 小時）：照後端 pkState 畫
 const CHEST_AT=[[1012,1072],[75,705],[395,165],[1105,655],[165,1290],[1080,1300]],CG_AT=[700,300];
@@ -385,7 +396,7 @@ function open(){close();if(!document.getElementById('pk2css')){const st=document
   V.querySelectorAll('.pk2tool button').forEach(b=>b.onclick=e=>{e.stopPropagation();act(b.dataset.a)});
   V.querySelectorAll('.pk2zm button').forEach(b=>b.onclick=()=>zoom(z*+b.dataset.z,S.clientWidth/2,S.clientHeight/2));
   S.onclick=()=>{if(ed){sel=-1;I.querySelectorAll('.pk2o.sel').forEach(x=>x.classList.remove('sel'))}};
-  z=Math.max(zmin(),Math.min(2,3.56*S.clientWidth/W));size();S.scrollLeft=578*z-S.clientWidth/2;S.scrollTop=560*z-S.clientHeight/2;pinch();draw();bag()}
+  z=Math.max(zmin(),Math.min(2,3.56*S.clientWidth/W));size();S.scrollLeft=578*z-S.clientWidth/2;S.scrollTop=560*z-S.clientHeight/2;pinch();BAG=bagLoad();draw();bag()}
 function qb(){if(!V)return;const b=V.querySelector('.pk2qb'),ok=!!(DB.me&&myHouse()&&DB.game),L=ok&&DB.game.qd&&DB.game.qd.d===todayTW()?qD().L:[],n=b.querySelector('.badge'),j=V.querySelector('.pk2rm .jdot'),c=jobOpen('park').length;   // 委託板、徵才的紅點（跟家裡 qQuick 一樣）
   b.style.display=ok?'':'none';n.textContent=L.length||'';n.style.display=L.length?'':'none';n.classList.toggle('qok',L.some(qRdy));j.textContent=c||'';j.style.display=c?'':'none'}
 function close(){LC=null;BAG=[];BSEL=-1;PQ=null;PICKED.clear();TRP={};clearInterval(tm);clearInterval(tm2);clearInterval(tm3);PETS.forEach(q=>clearTimeout(q.t));PETS=[];GST.forEach(q=>{clearTimeout(q.t);clearInterval(q.wt)});GST=[];const v=document.getElementById('pk2');if(v)v.remove();V=null}

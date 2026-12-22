@@ -53,11 +53,11 @@ function qFriends(gi,others){
 }
 // ---------- v9.82 結合公園的委託（島主 12/21；q.pk）：mush 要蘑菇林的菇（放籃子）、pklo 去 Lily 的失物招領找東西、four 要四葉幸運草 ----------
 function qPark(){const L=qD().L,has=k=>L.some(q=>q.pk===k),K=[];if(!has('mush'))K.push('mush','mush','mush');if(!has('lo'))K.push('lo','lo','lo');if(!has('four'))K.push('four');if(!K.length)return null;const k=qPick(K);
-  if(k==='lo')return {t:'pklo',pk:'lo',k:qPick(PKP.LOST).k,rw:qRw()};
+  if(k==='lo')return {t:'pklo',pk:'lo',k:qPick(PKP.LOST).k,rw:qRw(),...(Math.random()<.3?{cor:1}:{})};   // cor：v9.95 有三成藏在公園角落（能翻的地方，park2.js corSpot），其他在服務處
   if(k==='four')return {t:'want',pk:'four',mode:'four',need:[['pk_four',1]],rw:3000};
   const C=['red','white','brown','green','blue','orange'].sort(()=>Math.random()-.5).slice(0,1+Math.floor(Math.random()*2)),m={};let n=0;C.forEach(c=>{m[c]=1+Math.floor(Math.random()*2);n+=m[c]});
   return {t:'want',pk:'mush',mode:'mush',m,rw:qRw()+n*50}}
-const qToday=()=>DB.me&&DB.game&&DB.game.qd&&DB.game.qd.d===todayTW()?qD().L:[],qLostL=()=>qToday().filter(q=>q.t==='pklo'&&!q.st),qMushL=()=>qToday().filter(q=>q.mode==='mush');
+const qToday=()=>DB.me&&DB.game&&DB.game.qd&&DB.game.qd.d===todayTW()?qD().L:[],qLostL=()=>qToday().filter(q=>q.t==='pklo'&&!q.st),qCorL=()=>qLostL().filter(q=>q.cor),qMushL=()=>qToday().filter(q=>q.mode==='mush');
 const qMushTxt=q=>Object.keys(q.m).map(c=>q.m[c]+' 朵'+PKP.muName(c)).join('、');
 function qMushMiss(){const b=PKP.basket(),f=(DB.game.pkm||{}).s||[];return [].concat(...qMushL().map(q=>Object.keys(q.m).filter(c=>(+b.m[c]||0)+f.filter(x=>x===c).length<q.m[c])))}   // 蘑菇田長菇時會補委託缺的顏色
 function qParkText(q){if(q.t==='pklo'){const n=PKP.lostName(q.k);return q.st?qReport(q):qLine(q,`上次去毛毛公園玩，回來才發現${n}不見了。可以幫我找找嗎？`,`我的${n}不見了……最後一次看到是在毛毛公園，可以幫我找找嗎？`,`在公園野餐完，${n}就不見了！可以幫我找找嗎？`)}

@@ -76,7 +76,7 @@ function lostGroups(lost){const G=[];(lost||[]).forEach(x=>{let o=G.find(y=>y.k=
 async function claim(k){if(TEST||!ONLINE){if(ST)ST.lost=(ST.lost||[]).filter((x,i,a)=>i!==a.map(y=>y.k).lastIndexOf(k));return {ok:1}}
   try{const r=await api('pkClaim',Object.assign(cred(),{k}));if(ST&&r&&r.lost)ST.lost=r.lost;return {ok:1}}catch(e){return {no:/不認識的動作/.test(e&&e.message||'')?'失物招領處還在整理，晚點再來':e.message}}}
 // v9.82 旅客委託「去失物招領找東西」（quests.js t:'pklo'）：櫃子裡多放一個只有自己看得到的，點了就拿到（不動全島櫃子）
-async function lostView(lc,seek){const s=await state(true),G=lostGroups(s.lost),QL=qLostL();
+async function lostView(lc,seek){const s=await state(true),G=lostGroups(s.lost),QL=qLostL().filter(q=>!q.cor);
   QL.forEach(q=>{const o=lc&&!lc.got&&lc.k===q.k?null:G.find(x=>x.k===q.k&&!x.q);if(o)return o.c++;if(G.length>=20)G.pop();G.splice(Math.floor(srng(q.id)()*(G.length+1)),0,{k:q.k,n:[],c:1,q:1})});
   const v=document.createElement('div');v.id='pklost';v.className='noic';
   v.innerHTML=`<div class="pls">${G.map((x,i)=>`<div class="plo" data-i="${i}" style="left:${LCX[i%4]/10.8}%;top:${LCY[Math.floor(i/4)]/19.2}%"><img src="${lostImg(x.k)}" alt="${esc(lostName(x.k))}">${x.c>1?`<b>×${x.c}</b>`:''}</div>`).join('')}</div><div class="plbar"><button class="pb" data-x="1">回公園</button><b>失物招領處</b><span></span></div><div class="plq">Lily：你什麼東西遺失了呢？</div>${G.length?'':'<p class="ple">現在沒有失物，大家都很小心～</p>'}`;

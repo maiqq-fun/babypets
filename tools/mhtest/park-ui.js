@@ -4,7 +4,7 @@ const H=require('./h.js'),fs=require('fs');(async()=>{const out=process.argv[2]|
 const VW=+(process.argv[3]||0);const {br,pg}=await H({dpr:2,...(VW?{vp:{width:VW,height:700}}:{}),pre:S=>{const g=S.players.p1.game;g.lv=70;g.xp=1241;g.coins=101729}});
 const E=(f,a)=>pg.evaluate(f,a),W=t=>pg.waitForTimeout(t);let bad=0;const ok=(n,v,x)=>{if(!v)bad++;console.log((v?'✅ ':'❌ ')+n+(x!==undefined?' '+JSON.stringify(x):''))};
 await H.ready(pg);await E(()=>{DB.game.lv=70;DB.game.xp=1241;DB.game.coins=101729;parkOpen()});await W(3000);await E(()=>{try{closeModal()}catch(e){};updHud()});await W(800);
-ok("右邊只有遛遛、徵才（沒有收起鈕）",await E(()=>[...document.querySelectorAll("#pk2 .pk2rm [data-a]")].map(b=>b.dataset.a).join()==="walk,job"));
+ok("右邊只有遛遛、徵才、商店（沒有收起鈕）",await E(()=>[...document.querySelectorAll("#pk2 .pk2rm [data-a]")].map(b=>b.dataset.a).join()==="walk,job,shop"));
 const r=await E(()=>{const R=s=>{const e=document.querySelector(s);if(!e)return null;const b=e.getBoundingClientRect();return [b.left,b.top,b.width,b.height].map(Math.round)};return {walk:R('#pk2 [data-a="walk"]'),job:R('#pk2 [data-a="job"]'),bot:R('#pk2 .pk2fb .sndb'),hud:R('#pk2 .pk2fb .hud'),xpw:R('#pk2 .pk2fb .hud .xpw'),xpl:R('#pk2 .pk2fb .hud .xpl')}});
 console.log(JSON.stringify(r));
 ok('遛遛比下面圓鈕大',r.walk&&r.bot&&r.walk[2]>r.bot[2]);
