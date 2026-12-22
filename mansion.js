@@ -285,7 +285,7 @@ function css(){if($m('#mhcss'))return;const s=document.createElement('style');s.
 #mhv.edit .mzm{pointer-events:none}
 #mhv.edit .mzm button{pointer-events:auto}
 #mhv.edit:not(.sh) .mzm{bottom:auto!important;top:48%;align-items:center}
-#mhv .it.als{outline:3px solid #5bb56a;outline-offset:2px;border-radius:8px}#mhv .seltool .alt{flex:1 0 100%;text-align:center;font-size:12.5px;color:#7a5638}#mhv .seltool button.ok{background:#5bb56a}#mhv .seltool button{border:0;border-radius:12px;padding:7px 10px;font-size:12px;background:#ff8a3d;color:#fff}#mhv .seltool button.del{background:#c9a27a}
+#mhv .it.als{outline:3px solid #5bb56a;outline-offset:2px;border-radius:8px}#mhv .seltool .alt{flex:1 0 100%;display:flex;align-items:center;gap:6px;font-size:13px;color:#7a5638}#mhv .seltool .alt span{flex:1;padding-left:4px}#mhv .seltool .alg{flex:1 0 100%;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}#mhv .seltool .alg button{background:#fff;color:#7a5638;box-shadow:inset 0 0 0 1.5px #f0d9bd;padding:5px 0 4px;font-size:11.5px}#mhv .seltool .alg svg{display:block;width:22px;height:22px;margin:0 auto 2px;fill:#ff8a3d}#mhv .seltool button.mv{background:#c9a27a}#mhv .seltool button.ok{background:#5bb56a}#mhv .seltool button{border:0;border-radius:12px;padding:7px 10px;font-size:12px;background:#ff8a3d;color:#fff}#mhv .seltool button.del{background:#c9a27a}
 #mhv .paybar{position:absolute;left:8px;right:8px;top:68px;z-index:41;display:none;align-items:center;gap:8px;background:#fff3c4;border:2px solid #f0c44c;border-radius:14px;padding:6px 10px;font-size:14px}#mhv .paybar.on{display:flex}#mhv .paybar span{flex:1}#mhv .paybar button{border:0;border-radius:12px;background:#5bb56a;color:#fff;padding:6px 14px}#mhv .paybar button.cx{background:#c9a27a}
 #mhv.sh .seltool{bottom:308px}#mhv.sh .paybar{display:none}
 #mhv .mtabs.pal{flex-direction:column;align-items:stretch;gap:6px;overflow:visible}#mhv .msheet.pal{height:330px}#mhv .mseg{display:flex;gap:4px;background:#f3dcc0;border-radius:14px;padding:3px}#mhv .mseg button{flex:1;border:0;border-radius:11px;padding:6px 4px;font-size:13px;background:transparent;color:#6b4630}#mhv .mseg button.on{background:#fff;color:#c55a1a;box-shadow:0 1px 3px rgba(0,0,0,.15)}
@@ -678,7 +678,7 @@ function itemDown(e,t){if(M.al&&!alCan(t))return;if(!M.edit||!famM()){if(t.ld||i
   addEventListener('pointermove',mv);addEventListener('pointerup',up)}
 function selPos(){const st=$m('#mhSel'),b=$m('#mhBar'),v=$m('#mhv');if(!st)return;
   // Keep controls off the lower floor when selecting or dropping furniture.
-  st.classList.toggle('above',!!(M.sel&&M.sel.y>H*.65));
+  st.classList.toggle('above',!!(M.sel&&M.sel.y>H*.65)!==!!(M.al&&M.al.flip));
   if(!b||!v||v.classList.contains('sh')){st.style.bottom='';return}const r=b.getBoundingClientRect();st.style.bottom=r.height?Math.max(72,v.getBoundingClientRect().bottom-r.top+8)+'px':''}
 function select(t){alEnd();if(M.sel&&M.sel.el)M.sel.el.classList.remove('sel');M.sel=t;if(t&&t.el)t.el.classList.add('sel');const st=$m('#mhSel');if(!st)return;if(!t||!M.edit){st.classList.remove('on');return}
   const fam=famOf(t.k);st.innerHTML=[['sm','縮小'],['bg','放大'],['fw','蓋到前面'],['bk','躲到後面'],flatOf(t.k)?['tu','躺平一點']:null,flatOf(t.k)?['td','立起來一點']:null,['fp','翻面'],(fam&&fam.length>1&&t.np)||isStair(t.k)||/^nb_/.test(t.k)?['sw','換款式']:null,/^wn_/.test(t.k)?['vw','換風景']:null,/^wn_/.test(t.k)?['va','調整風景']:null,isPh(t.k)||isWfr(t.k)?['ph','換照片']:null,isXt(t.k)?['xt','佈置聖誕樹']:null,isNeon(t.k)?['nt','換款式']:null,SWP(t.k)?['sw2','換款式']:null,isCab(t.k)?['cf','放公仔']:null,alCan(t)?['al','對齊']:null,(fixed(t.k)&&!isNeon(t.k)&&!/^nb_/.test(t.k))||t.ld?(t.np?['del','不要了']:null):['del',t.np?'不要了':'收起來']].filter(Boolean).map(([a,n])=>`<button data-a="${a}" class="${a==='del'?'del':''}">${n}</button>`).join('');st.classList.add('on');selPos();
@@ -689,18 +689,32 @@ function select(t){alEnd();if(M.sel&&M.sel.el)M.sel.el.classList.remove('sel');M
     else if(a==='va')return vwAdj(s);else if(a==='ph')return photoPick(s);else if(a==='xt')return xtMenu2();else if(a==='nt')return neonStyle(s);else if(a==='sw2')return swapPick(s);else if(a==='cf')return cabEdit(s);
     else if(a==='sw'){if(isStair(s.k))return palOpen('st');if(/^nb_/.test(s.k))return palOpen('nb');const f=famOf(s.k);const nk=f[(f.indexOf(s.k)+1)%f.length];if(isStair(s.k)){const own=(M.own.st||[]),pr=decoPrice('st',nk);if(pr&&!own.includes(nk)){return stairBuy(s,nk)}}s.k=nk;if(s.np)s.np=price(nk);drawItem(s);if(isStair(s.k))stairSync(s.fl);pay()}
     else if(a==='del')return removeItem(s);posItem(s)}}
-// ---------- 展示間自由對齊（v10.02，島主 12/22）：選一樣 → 「對齊」→ 自己點要一起排的（再點取消）→ 水平對齊、等距；只動選到的，沒有固定位置；選取中也能直接拖 ----------
+// ---------- 展示間自由對齊（v10.02，島主 12/22）：選一樣 → 「對齊」→ 自己點要一起排的（再點取消、也能直接拖）→ 靠左／置中／靠右、靠上／置中／靠下、等距、一樣大；只動選到的，沒有固定位置 ----------
 const alSp=t=>spaceOf(M.F[t.fl],roomAt(M.F[t.fl],t.x)),alCan=t=>!t.o&&!t.ld&&!isStair(t.k)&&!flatOf(t.k)&&(alSp(t)||{}).u==='show';
+const alSvg=(...r)=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+r.map(([x,y,w,h],i)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1" opacity="${i||r.length<3?1:.55}"/>`).join('')+'</svg>';
+const ALB=[['l','靠左',[2,2,2,20],[6,5,14,5],[6,14,9,5]],['cx','水平置中',[11,2,2,20],[4,5,16,5],[7,14,10,5]],['r','靠右',[20,2,2,20],[4,5,14,5],[9,14,9,5]],['ex','左右等距',[2,4,4,16],[10,4,4,16],[18,4,4,16]],
+  ['t','靠上',[2,2,20,2],[5,6,5,14],[14,6,5,9]],['cy','垂直置中',[2,11,20,2],[5,4,5,16],[14,7,5,10]],['b','靠下',[2,20,20,2],[5,4,5,14],[14,9,5,9]],['ey','上下等距',[4,2,16,4],[4,10,16,4],[4,18,16,4]]].map(([a,n,...r])=>[a,n,alSvg(...r)]);
 function alOpen(ref,L){select(ref);M.al={ref,set:new Set(L||[ref])};$m('#mhv').classList.add('al');alBar()}
 function alEnd(){if(!M.al)return;M.al.set.forEach(t=>t.el&&t.el.classList.remove('als'));M.al=null;$m('#mhv').classList.remove('al')}
-function alTap(t){if(Date.now()-(M.al.dt||0)<400)return;while(t.o)t=t.o;const A=M.al,has=A.set.has(t);if(!has&&!alCan(t))return toast('這個不能一起對齊');if(!has&&A.set.size&&mountOf(t.k)!==mountOf(A.ref.k))return toast('地上的和牆上的要分開對齊');
-  if(has){A.set.delete(t);t.el.classList.remove('als')}else A.set.add(t);A.even=0;alBar()}
+function alTap(t){if(Date.now()-(M.al.dt||0)<400)return;while(t.o)t=t.o;const A=M.al;if(A.set.has(t)){A.set.delete(t);t.el.classList.remove('als')}else if(alCan(t))A.set.add(t);else return toast('這個不能一起對齊');A.even=0;alBar()}
 function alBar(){const A=M.al,st=$m('#mhSel');if(A.set.size&&!A.set.has(A.ref)){A.ref.el.classList.remove('sel');A.ref=M.sel=[...A.set][0];A.ref.el.classList.add('sel')}A.set.forEach(t=>t.el.classList.add('als'));const n=A.set.size;
-  st.innerHTML=`<div class="alt">${n<2?'點其他東西，選要一起排的':`選了 <b>${n}</b> 個，再點一下可以取消`}</div>`+[['y','水平對齊'],['even','等距'],['ok','完成']].map(([a,n])=>`<button data-l="${a}" class="${a}">${n}</button>`).join('');st.classList.add('on');selPos();
+  st.innerHTML=`<div class="alt"><span>${n<2?'點其他東西一起選':`選了 <b>${n}</b> 個`}</span><button data-l="mv" class="mv">移開</button><button data-l="size">一樣大</button><button data-l="ok" class="ok">完成</button></div><div class="alg noic">${ALB.map(([a,n,i])=>`<button data-l="${a}">${i}${n}</button>`).join('')}</div>`;st.classList.add('on');selPos();
   st.onclick=e=>{const b=e.target.closest('button');if(b&&M.al)alDo(b.dataset.l)}}
-function alDo(a){const A=M.al;if(a==='ok')return select(null);const L=[...A.set].sort((p,q)=>p.x-q.x),n=L.length;if(n<2)return toast('先點其他東西，選 2 個以上');if(a==='even'&&n<3)return toast('等距要選 3 個以上');uMark();
-  if(a==='y')L.forEach(t=>{t.y=A.ref.y});else A.even=1;
-  if(A.even){const w=L.map(itemW),l=L[0].x-w[0]/2,r=L[n-1].x+w[n-1]/2,g=(r-l-w.reduce((p,q)=>p+q,0))/(n-1);let x=l;L.forEach((t,i)=>{t.x=x+w[i]/2;x+=w[i]+g});if(g<0)toast('太擠了會疊到，把最旁邊的拉開一點再按等距')}   // 最左、最右不動，中間的平均分
+// 上下的框：牆上的 y 是中間、天花板的是上緣、地上的是底（地上越後面越小，所以多算幾次才會準）
+const alTop=t=>{const m=mountOf(t.k);return m==='w'?t.y-hOf(t)/2:m==='c'?t.y:t.y-hOf(t)};
+function alY(t,f,v){const m=mountOf(t.k);if(m==='b')return;const lo=m==='c'?0:m==='w'?CH+40:Y0,hi=m==='c'?CH-40:m==='w'?FY-40:H;for(let i=0;i<8;i++)t.y=Math.max(lo,Math.min(hi,t.y+v-alTop(t)-hOf(t)*f))}
+function alDo(a){const A=M.al;if(a==='ok')return select(null);if(a==='mv'){A.flip=!A.flip;return selPos()}const L=[...A.set],n=L.length,F=M.F[A.ref.fl];if(n<2)return toast('先點其他東西，選 2 個以上');
+  const eq=a==='ex'||a==='ey',ver=['t','cy','b','ey'].includes(a);if(eq&&n<3)return toast('等距要選 3 個以上');
+  if(ver&&L.some(t=>mountOf(t.k)!==mountOf(A.ref.k)))return toast('牆上和地上的一起選時，只能左右對齊');
+  uMark();L.forEach(t=>{t.s=Math.round((t.s||1)*10)/10});   // 存檔只記到小數一位，先照存檔的大小排，重開才不會跑掉
+  const lf=t=>t.x-itemW(t)/2,rt=t=>t.x+itemW(t)/2,mn=f=>Math.min(...L.map(f)),mx=f=>Math.max(...L.map(f)),x0=mn(lf),x1=mx(rt),y0=mn(alTop),y1=mx(t=>alTop(t)+hOf(t));
+  const spread=(Q,size,start,end,set)=>{const w=Q.map(size),g=(end-start-w.reduce((p,q)=>p+q,0))/(n-1);let p=start;Q.forEach((t,i)=>{set(t,p,w[i]);p+=w[i]+g});return g},
+    evenX=()=>{const Q=L.slice().sort((p,q)=>p.x-q.x);if(spread(Q,itemW,lf(Q[0]),rt(Q[n-1]),(t,p,w)=>{t.x=p+w/2})<0)toast('太擠會疊到，把最旁邊的拉開一點再按一次')};
+  if(a==='l')L.forEach(t=>{t.x=x0+itemW(t)/2});else if(a==='r')L.forEach(t=>{t.x=x1-itemW(t)/2});else if(a==='cx')L.forEach(t=>{t.x=(x0+x1)/2});
+  else if(a==='t')L.forEach(t=>alY(t,0,y0));else if(a==='cy')L.forEach(t=>alY(t,.5,(y0+y1)/2));else if(a==='b')L.forEach(t=>alY(t,1,y1));
+  else if(a==='ey'){const Q=L.slice().sort((p,q)=>p.y-q.y);if(mountOf(A.ref.k)==='w'){if(spread(Q,hOf,alTop(Q[0]),alTop(Q[n-1])+hOf(Q[n-1]),(t,p)=>alY(t,0,p))<0)toast('太擠會疊到，把最上面或最下面的拉開一點再按一次')}else{const p=Q[0].y,d=(Q[n-1].y-p)/(n-1);Q.forEach((t,i)=>{t.y=p+d*i})}}
+  else if(a==='size'){const h=hOf(A.ref);L.forEach(t=>{const o=t.s||1;t.s=Math.max(.4,Math.min(2.5,Math.round(o*h/hOf(t)*10)/10));const f=t.s/o;F.it.forEach(q=>{if(q.o===t){if(q.dx)q.dx*=f;if(q.dy)q.dy*=f}})})}
+  A.even=a==='ex'||A.even&&(ver||a==='size');if(A.even)evenX();   // 左右等距過的，上下移動或改大小後再幫忙分一次
   L.forEach(posItem);deco(A.ref.fl);selPos()}
 function famOf(k){if(isStair(k))return D.STAIRS;for(const g of D.GROUPS){if(g[1].includes(k)&&['門','窗戶','壁燈','地毯','佈告欄'].includes(g[0]))return g[1]}return null}
 function stairBuy(s,nk){const pr=decoPrice('st',nk),g=DB.game;openModal(`<h3>換樓梯</h3><p class="lead">換成這款樓梯要 🪙${pr}（買過的款式之後換回來免費）<br>我的金幣：🪙${g.coins||0}</p><div style="text-align:center"><img src="${img(nk)}" style="width:160px" alt=""></div><div class="row2"><button data-close>先不要</button><button class="primary" id="mhSB" ${(g.coins||0)>=pr?'':'disabled'}>🪙${pr} 換</button></div>`);
