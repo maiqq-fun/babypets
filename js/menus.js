@@ -41,7 +41,12 @@ function bagSheet(c){if(!needMe())return;if(c)BAGC=c;const C=[['all','全部'],[
 const membersOf=hid=>(DB.players||[]).filter(p=>p.houseId===hid);
 const MAX_MEMBERS=5;
 // ================= 動態 =================
-const aboutMe=t=>{const h=myHouse();if(!h||!DB.me)return false;if(t.startsWith(DB.me.nick+' '))return false;return t.includes(h.name)||petsOf(h.id).some(p=>t.includes(p.name))};
+const aboutMe=t=>{const h=myHouse();if(!h||!DB.me)return false;if(t.startsWith(DB.me.nick+' '))return false;const mine=[h.name,...petsOf(h.id).map(p=>p.name)].filter(Boolean);
+  // v10.00（島主 12/22：別人家的事跑進我的通知）：「洗了香香澡」不是我家的香香、「布丁卡車」不是我家的布丁 → 句子裡固定的字、零食和商品名先拿掉，剩下的從左到右認「最長的名字」，認到的是我家的才算
+  if(!mine.some(n=>t.includes(n))||/賣給毛二街|在毛二街撿到便宜|盲盒店上新貨|抽到了隱藏版|集滿了「|交換了公仔/.test(t))return false;
+  t=t.replace(/ 洗了香香澡/,' ').replace(/( 請 .+) 吃了 .*$/,'$1 ');
+  const all=[...new Set([...mine,...DB.pets.map(p=>p.name),...(DB.houses||[]).map(x=>x.name),...(DB.players||[]).map(x=>x.nick)])].filter(Boolean).sort((a,b)=>b.length-a.length);
+  for(let i=0;i<t.length;){const n=all.find(x=>t.startsWith(x,i));if(!n){i++;continue}if(mine.includes(n))return true;i+=n.length}return false};
 // v1.48：島上動態不洗版（小事合併、跑馬燈只放有看頭的事）
 const FEED_MINOR=[[/^(\S+) 幫 (.+) 清了大便/,'poop'],[/^(\S+) 餵了 (.+) 🍖/,'feed'],[/^(\S+) 在 (.+) 餵了飯/,'feed'],[/^(\S+) 請 (.+) 吃了 /,'treat'],[/^(\S+) 在 (.+) 撿到 (\d+) 金幣/,'coin'],[/^(\S+) 在 (.+) 貼了便利貼/,'note'],[/^(\S+) 帶 (.+) 去 (.+) 玩/,'walk'],[/^(\S+) 量了體重/,'weight'],[/^💰 (\S+) 把 (.+) 賣給毛二街/,'sell']];
 function feedKind(t){for(const [re,k] of FEED_MINOR){const m=re.exec(t);if(m)return {k,a:m[1],tgt:m[2]||'',amt:k==='coin'?+m[3]||0:0}}return null}
@@ -135,7 +140,8 @@ $('#bell').onclick=()=>{
     <div class="sec"><h4>🏠 你家的新鮮事<span>最近 3 天</span></h4>${it.length?it.map(f=>`<div class="frow${f.isNew?' mine':''}" data-bf="${esc(f.at+':'+f.t)}"${f.hid?` data-bh="${f.hid}"`:''} style="cursor:pointer"><span>${f.isNew?'<b class="dot"></b>':''}${esc(f.t)}</span><span class="ago">${ago(f.at)}</span></div>`).join(''):'<div class="locked">還沒有新鮮事</div>'}</div>
     <div class="row2" style="margin-top:14px">${myHouse()?'<button id="bhome">🏠 回我家</button>':''}<button data-close>關閉</button></div>`);
   if($('#bhome'))$('#bhome').onclick=()=>{closeModal();openHome(myHouse().id)};$('#sheet').querySelectorAll('[data-bn]').forEach(r=>r.onclick=()=>{bGone('n:'+r.dataset.bn);r.remove();updBell();const h=myHouse();if(r.dataset.bgo==='home'&&h){closeModal();goHomeNow(h.id)}});
-  $('#sheet').querySelectorAll('[data-bf]').forEach(r=>r.onclick=()=>{bGone('f:'+r.dataset.bf);r.remove();updBell();const hid=r.dataset.bh||(myHouse()||{}).id;if(!hid)return;closeModal();goHomeNow(hid);if(r.dataset.bh)setTimeout(()=>{if(typeof noteBook==='function')noteBook()},700)});   // v9.58：點了就消失、直接跳過去（新鮮事都在你家，沒寫哪一家就回自己家）if($('#bmail'))$('#bmail').onclick=()=>mailAdminSheet();
+  $('#sheet').querySelectorAll('[data-bf]').forEach(r=>r.onclick=()=>{bGone('f:'+r.dataset.bf);r.remove();updBell();const hid=r.dataset.bh||(myHouse()||{}).id;if(!hid)return;closeModal();goHomeNow(hid);if(r.dataset.bh)setTimeout(()=>{if(typeof noteBook==='function')noteBook()},700)});   // v9.58：點了就消失、直接跳過去（新鮮事都在你家，沒寫哪一家就回自己家）
+  if($('#bmail'))$('#bmail').onclick=()=>mailAdminSheet();
   bindLetters(()=>$('#bell').click());
   updBell();
 };
