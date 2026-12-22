@@ -7,7 +7,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1] / 'assets' / 'npc'
 SLOTS = ('angry trouble bed1 walk1 walk2 walk3 walk4 pet2 f_angry '
          'f_wow stand f_worry f_sad cry sitc worry f_happy').split()
-SAME = {'r31_pet2.webp'}   # 跟坐姿一樣，遊戲用 NPC_SAME 指過去（js/visual-assets.js）
+SAME = {'r31_pet2.webp', 'r12_walk1.webp'}   # 遊戲用 NPC_SAME 指到別張（js/visual-assets.js）
 
 
 def audit():
