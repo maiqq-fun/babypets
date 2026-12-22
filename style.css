@@ -497,6 +497,9 @@ html,body,button,.island,.imap,.logo{touch-action:manipulation}
 .say{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);background:#fffaf0;color:#5a4030;border:1.5px solid var(--wood);border-radius:14px;padding:5px 10px;font-size:clamp(11px,3.2cqw,14px);line-height:1.35;white-space:nowrap;max-width:none;box-shadow:0 2px 0 rgba(0,0,0,.1);pointer-events:none;animation:sayin .35s cubic-bezier(.3,1.6,.5,1);z-index:5}
 .say::after{content:'';position:absolute;left:50%;top:100%;transform:translateX(-50%);border:7px solid transparent;border-top-color:var(--wood)}
 .say::before{content:'';position:absolute;left:50%;top:calc(100% - 2px);transform:translateX(-50%);border:6px solid transparent;border-top-color:#fffaf0;z-index:1}
+/* v9.87 公園講話字太長：自動分行（靠近畫面邊邊會往裡面移 --sx，尖角還是指著人） */
+#pk2 .say{white-space:normal;width:max-content;max-width:min(58vw,230px);text-align:center;text-wrap:balance;margin-left:var(--sx,0px)}
+#pk2 .say::after,#pk2 .say::before{left:calc(50% - var(--ax,0px))}
 .say.out{opacity:0;transition:opacity .4s}
 @keyframes sayin{from{transform:translateX(-50%) scale(.4);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
 .wx{position:absolute;inset:0;pointer-events:none;z-index:2600;overflow:hidden}
