@@ -291,7 +291,7 @@ function menuAt(anc,L){V.querySelector('.pk2m')&&V.querySelector('.pk2m').remove
   const r=anc.getBoundingClientRect(),R=V.getBoundingClientRect();Object.assign(m.style,{left:(r.left+r.width/2-R.left)+'px',top:(r.top-R.top)+'px'});
   m.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();m.remove();L[+b.dataset.m][1]()});V.appendChild(m);setTimeout(()=>m.isConnected&&m.remove(),6000)}
 function lilyMenu(){const o=I.querySelector('.pk2o.office'),tg=o&&o.querySelector('.stt .nm');if(!tg)return;const li=BAG.findIndex(t=>t.t==='lost');
-  menuAt(tg,(li>=0?[['交給 Lily',()=>{const t=BAG[li];BAG.splice(li,1);BSEL=-1;bag();lilyGot(t)}]]:[]).concat([['看失物招領',()=>PKP.lostView(LC&&!LC.got?{k:LC.k,who:LC.who,done:lcDone}:null)],['打招呼',()=>lily('wave',['歡迎來到毛毛公園！我是 Lily','撿到別人掉的東西可以交給我喔','草地上的花叢、落葉堆有時候藏著東西～','今天天氣真好！'][rnd(4)])]]))}
+  menuAt(tg,(li>=0?[['交給 Lily',()=>{const t=BAG[li];BAG.splice(li,1);BSEL=-1;bag();lilyGot(t)}]]:[]).concat([['看失物招領',()=>PKP.lostView(LC&&!LC.got?{k:LC.k,who:LC.who,done:lcDone}:null,!!(PQ&&!PQ.done))],['打招呼',()=>lily('wave',['歡迎來到毛毛公園！我是 Lily','撿到別人掉的東西可以交給我喔','草地上的花叢、落葉堆有時候藏著東西～','今天天氣真好！'][rnd(4)])]]))}
 async function lilyGot(t){lily('get','謝謝你送來'+t.n+'！');const r=await PKP.lilyTake(t.k);if(!V)return;
   setTimeout(()=>{if(!V)return;if(!r.gift)return lily('wave',r.say);snd('gift');openModal('<div style="text-align:center"><img src="'+A+'staff_wave.webp" alt="" style="height:110px"><h3>Lily</h3><p class="lead">'+esc(r.say)+'</p>'+itemIcon(r.gift,'big')+'<p class="lead">得到 <b>'+esc(ITEMS[r.gift].name)+'</b>，放進背包了</p></div><div class="row2"><button data-close>謝謝 Lily</button></div>')},1300)}
 // 翻找（樹洞、花叢、落葉堆、野餐籃、布隧道、手推車）：大多沒東西或垃圾，偶爾失物；同一個地方 30 分鐘翻一次；野餐旅客忘的東西藏在其中一個
@@ -307,7 +307,8 @@ let PQ=null;const PICNIC=['lo_0','lo_2','lo_3','lo_4','lo_7','lo_9','lo_10','lo_
 function sitGuests(){const mats=L.map((o,i)=>[o,i]).filter(([o])=>P[o.k].mat),K=PQ&&!PQ.done?PQ.q:null;GST.forEach(q=>{if(q!==K)q.sit=null});
   mats.forEach(([m])=>{if(Math.random()>.7)return;const q=GST.find(x=>!x.sit);if(!q)return;q.sit=m;q.busy=1;clearTimeout(q.t);clearInterval(q.wt);q.el.style.transition='none';q.x=m.x+(Math.random()-.5)*36;q.y=m.y-12;petPos(q);q.el.classList.toggle('fl',Math.random()<.5);q.el.querySelector('img').src=npcSrc(q.g.r,'sitc')});
   const sp=L.map((o,i)=>i).filter(i=>P[L[i].k].srch),S=GST.filter(q=>q.sit);if(K)return;PQ=null;
-  if(S.length&&sp.length&&Math.random()<.6){const q=S[rnd(S.length)],k=PICNIC[rnd(PICNIC.length)];PQ={q,g:q.g,k,n:PKP.lostName(k),spot:sp[rnd(sp.length)]};setTimeout(()=>V&&PQ&&!PQ.found&&sayOn(q.el,'咦？我的'+PQ.n+'呢…'),2500)}}
+  if(S.length&&sp.length&&Math.random()<.6){const q=S[rnd(S.length)],k=PICNIC[rnd(PICNIC.length)];PQ={q,g:q.g,k,n:PKP.lostName(k),spot:sp[rnd(sp.length)]};setTimeout(()=>{if(V&&PQ&&!PQ.found){PQ.said=1;sayOn(q.el,'咦？我的'+PQ.n+'呢…')}},2500);
+    const p=PQ;PKP.state().then(s=>{const H=new Set((s.lost||[]).map(x=>x.k).concat(LC?LC.k:[])),F=PICNIC.filter(x=>!H.has(x));if(PQ===p&&!p.said&&!p.found&&H.has(p.k)&&F.length){p.k=F[rnd(F.length)];p.n=PKP.lostName(p.k)}}).catch(()=>{})}}   // 藏在草地的不要跟服務處櫃子裡的同一種，不然看到了卻不能拿
 // v9.72 旅客來認領失物（LC）：一次進公園最多一位、頭上「？」；他掉的東西一定是失物招領櫃裡現在有的；去 Lily 那邊「看失物招領」找出來還他（一天 3 次）
 let LC=null;
 async function lcPick(f){if(!V||ed||(LC&&LC.q.el.isConnected))return;LC=null;if(PKP.lcLeft()<=0||!f&&Math.random()>.5)return;const s=await PKP.state(),ks=[...new Set((s.lost||[]).map(x=>x.k))];if(!V||!ks.length||LC)return;
@@ -317,7 +318,7 @@ function lcDone(){if(!LC)return;LC.got=1;LC.q.el.querySelector('.lcm')?.remove()
 // v9.88：掉東西／野餐忘東西的旅客身上也有委託 → 委託做好了先交；還沒好就輪流講；東西還他之後可以照常聊天、交委託（以前一直說謝謝，要離開公園才能交）
 function gstTap(q){const lc=LC&&LC.q===q,pq=PQ&&PQ.q===q,nm=lc&&PKP.lostName(LC.k),biz=qBiz(q.g.i);
   if(pq&&!PQ.done){const i=BAG.findIndex(t=>t.t==='pq');if(i>=0)return gstGive(q,i)}
-  const t=lc&&!LC.got?'：我的'+nm+'不見了…聽說服務處 Lily 那邊有失物招領，可以幫我去找找嗎？':pq&&!PQ.done?'：剛剛去野餐，'+PQ.n+'好像忘了拿…可以幫我找找嗎？可能在野餐籃、落葉堆、花叢那邊':'';
+  if(pq)PQ.said=1;const ln=lc&&!LC.got?nm:pq&&!PQ.done?PQ.n:'',t=ln&&'：我的'+ln+'不見了…可以幫我找找嗎？';   // v9.92 島主：在草地還是在服務處都只說不見了，讓玩家自己找
   if(t&&!qToday().some(x=>x.g===q.g.i&&qRdy(x))&&(!biz||(q._alt=!q._alt)))return sayOn(q.el,q.g.n+t);
   if(!t&&!biz){if(lc&&!LC.th){LC.th=1;return sayOn(q.el,q.g.n+'：謝謝你幫我找回'+nm+'！')}if(pq&&!PQ.th){PQ.th=1;return sayOn(q.el,q.g.n+'：謝謝你幫我找到'+PQ.n+'！')}}
   guestTalk(q.g,'park',q.el);setTimeout(()=>{if(q.el.isConnected)qMark(q.el,q.g.i)},400)}   // v9.64：跟家裡的旅客一樣聊天、每天送小禮物、接／交委託

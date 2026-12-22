@@ -60,10 +60,10 @@ function qPark(){const L=qD().L,has=k=>L.some(q=>q.pk===k),K=[];if(!has('mush'))
 const qToday=()=>DB.me&&DB.game&&DB.game.qd&&DB.game.qd.d===todayTW()?qD().L:[],qLostL=()=>qToday().filter(q=>q.t==='pklo'&&!q.st),qMushL=()=>qToday().filter(q=>q.mode==='mush');
 const qMushTxt=q=>Object.keys(q.m).map(c=>q.m[c]+' 朵'+PKP.muName(c)).join('、');
 function qMushMiss(){const b=PKP.basket(),f=(DB.game.pkm||{}).s||[];return [].concat(...qMushL().map(q=>Object.keys(q.m).filter(c=>(+b.m[c]||0)+f.filter(x=>x===c).length<q.m[c])))}   // 蘑菇田長菇時會補委託缺的顏色
-function qParkText(q){if(q.t==='pklo'){const n=PKP.lostName(q.k);return q.st?qReport(q):qLine(q,`上次去毛毛公園玩，${n}好像掉在那邊了。聽說撿到的東西都會送到 Lily 那裡，可以幫我去看看嗎？`,`我的${n}不見了……公園服務處的 Lily 說有人撿到類似的，可以幫我去失物招領處找找嗎？`,`在公園野餐完，回來才發現${n}不見了！可以幫我去問問 Lily 嗎？`)}
+function qParkText(q){if(q.t==='pklo'){const n=PKP.lostName(q.k);return q.st?qReport(q):qLine(q,`上次去毛毛公園玩，回來才發現${n}不見了。可以幫我找找嗎？`,`我的${n}不見了……最後一次看到是在毛毛公園，可以幫我找找嗎？`,`在公園野餐完，${n}就不見了！可以幫我找找嗎？`)}
   if(q.mode==='four')return qLine(q,'聽說找到四葉幸運草，願望就會實現。可以幫我去毛毛公園的幸運草地找 1 片嗎？','我想把四葉幸運草做成書籤送給朋友，在公園找了好久都沒找到……你可以幫我找 1 片嗎？','明天有一件很重要的事，好想帶一片四葉幸運草在身上。可以幫我找嗎？');
   return qLine(q,'晚上想煮蘑菇濃湯，','想做蘑菇披薩請大家吃，','毛毛公園蘑菇林的菇好香，一直忘不了……')+`可以幫我採 ${qMushTxt(q)}嗎？`}
-function qParkStep(q){const a=qG(q.g).n;if(q.st===1||qRdy(q))return `回去找「${a}」交給他`;return q.t==='pklo'?'去毛毛公園找 Lily，點「看失物招領」':q.mode==='four'?'去毛毛公園的幸運草地找四葉幸運草':'去毛毛公園的蘑菇林採：'+Object.keys(q.m).map(c=>`${PKP.muName(c)} ${Math.min(+PKP.basket().m[c]||0,q.m[c])}／${q.m[c]}`).join('、')}
+function qParkStep(q){const a=qG(q.g).n;if(q.st===1||qRdy(q))return `回去找「${a}」交給他`;return q.t==='pklo'?'可能在毛毛公園的角落，或是公園服務處':q.mode==='four'?'去毛毛公園的幸運草地找四葉幸運草':'去毛毛公園的蘑菇林採：'+Object.keys(q.m).map(c=>`${PKP.muName(c)} ${Math.min(+PKP.basket().m[c]||0,q.m[c])}／${q.m[c]}`).join('、')}
 const qParkBtn=q=>q.pk&&!q.st&&!qRdy(q)&&!(window.PK2&&PK2.on())?'<div class="row2"><button id="qPkGo">去毛毛公園</button></div>':'';
 function qParkGo(){const b=$('#qPkGo');if(b)b.onclick=()=>{closeModal();{const a=$('#arcv .chead button');if(a)a.click()}if($('#centerv'))closeCenter();if(home&&!home.fac)$('#back').click();parkOpen()}}
 function qNew(src,gi){

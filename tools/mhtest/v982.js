@@ -19,9 +19,9 @@ await E(()=>document.querySelector('#pk2 [data-a="shop"]').click());await W(700)
 ok(await E(()=>{const r=$('#sheet').getBoundingClientRect(),e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !$('#modal').classList.contains('hidden')&&$('#sheet').contains(e)}),'公園點商店：商店開在最上面');await shot('shop');await E(()=>closeModal());
 // 失物招領
 await E(()=>PKP.lostView(null));await W(1200);await shot('lost');
-ok(await E(()=>/水|項|手|找/.test($('#pklost .plq')?.textContent||'')),'上面寫委託：'+await E(()=>$('#pklost .plq')?.textContent));
+ok(await E(()=>$('#pklost .plq')?.textContent)==='Lily：你什麼東西遺失了呢？','Lily 只問、不講要找什麼');ok(await E(()=>{const q=qD().L.find(q=>q.pk==='lo'),t=qText(q);return /不見/.test(t)&&!/Lily|招領|服務處/.test(t)&&/角落.*服務處/.test(qState(q))}),'委託板：只說不見了，提示角落或服務處：'+await E(()=>qText(qD().L.find(q=>q.pk==='lo'))));
 await E(()=>[...document.querySelectorAll('#pklost .plo')].find(e=>e.querySelector('img').src.includes('lo_5.webp')).click());await W(300);
-ok(await E(()=>qD().L.find(q=>q.pk==='lo').st===1&&!$('#pklost .plq')&&![...document.querySelectorAll('#pklost .plo')].some(e=>e.querySelector('img').src.includes('lo_5.webp'))),'點到就拿走');
+ok(await E(()=>qD().L.find(q=>q.pk==='lo').st===1&&![...document.querySelectorAll('#pklost .plo')].some(e=>e.querySelector('img').src.includes('lo_5.webp'))),'點到就拿走');
 await E(()=>document.querySelector('#pklost [data-x]').click());await E(()=>{window.C0=DB.game.coins;questTalk(RG[1],'park',null)});await W(900);ok(await E(()=>DB.game.coins-C0===200),'還給旅客拿謝禮：'+await E(()=>$('#sheet').innerText.slice(0,60).replace(/\n/g,' ')));await E(()=>closeModal());
 // 幸運草地
 await E(()=>{DB.game.pkc={};document.querySelector('#pk2').dispatchEvent(new Event('x'))});
