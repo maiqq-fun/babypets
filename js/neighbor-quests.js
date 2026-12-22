@@ -36,12 +36,13 @@ function qNeighbor(t){
   }
   return q;
 }
-// v9.44（島主 12/20）：旅客就在那一家開口（q.here）→「帶來這邊」，不在 →「去某某家」，對白分開
+// v9.44、v9.88（島主）：旅客現在就在那一家 →「帶來這邊」，不在 →「去某某家」。看他現在人在哪（委託板、公園接的也一樣），不是看接委託的時候
+function qAt(gi,hid){const P=guestPlan();return P.visit[hid]?.i===gi||[hid,hid+'#3'].some(k=>(P.inn[k]||[]).some(g=>g.i===gi))}
 function qHereHid(){return home&&!home.fac&&!$('#home').classList.contains('hidden')?home.id:null}
 function qNeighborText(q){
   if(q.st)return qReport(q);
   const h=house(q.hid).name,n=pet(q.pid)?.name,it=ITEMS[q.item]?.name;
-  if(q.here)return qHereText(q,h,n,it);
+  if(qAt(q.g,q.hid))return (qHereHid()===q.hid?'':`我現在在「${h}」。`)+qHereText(q,h,n,it);
   if(q.t==='feed')return qLine(q,`上次去「${h}」，${n}一直跟著我。`,`「${h}」的${n}今天乖乖讓我拍照，想給牠一點獎勵。`,`上次在「${h}」打開零食袋，${n}的耳朵立刻豎起來了！`)+`幫我去毛毛商店買一份${it}餵牠好嗎？我付錢！`;
   if(q.t==='walk'){
     const friend=pet(q.friend).name;
@@ -79,11 +80,11 @@ function qAnswer(q){
   if(q.mode==='mush')return '好新鮮的菇！今天可以好好煮一頓了，謝謝你。';
   switch(q.t){
     case 'pklo':return `就是這個${PKP.lostName(q.k)}！謝謝你，也幫我跟 Lily 說聲謝謝。`;
-    case 'walk':if(q.here)return qLine(q,'太好了！我會看著牠們玩，一定提醒牠早點回家！','好的！蛋糕一吃完，我就提醒牠回家。','好的！拍完合照我就提醒牠早點回家。');
+    case 'walk':if(qAt(q.g,q.hid))return qLine(q,'太好了！我會看著牠們玩，一定提醒牠早點回家！','好的！蛋糕一吃完，我就提醒牠回家。','好的！拍完合照我就提醒牠早點回家。');
       return qLine(q,'好的！我這就過去，一定提醒牠早點回家！','好的！蛋糕一吃完，我就提醒牠回家。','好的！拍完合照我就提醒牠早點回家。');
     case 'find':return '難怪我等不到人！我這就去找他。';
-    case 'feed':return q.here?'吃光啦？下次我再帶一份來！':'吃光啦？下次我再帶一份去！';
-    case 'visit':return q.here?'牠好像不怕我了！謝謝你。':'那我就放心了，下次換我去陪牠。';
+    case 'feed':return qAt(q.g,q.hid)?'吃光啦？下次我再帶一份來！':'吃光啦？下次我再帶一份去！';
+    case 'visit':return qAt(q.g,q.hid)?'牠好像不怕我了！謝謝你。':'那我就放心了，下次換我去陪牠。';
     case 'gift':case 'run':return '謝謝你幫我送到！';
     case 'lost':return `就是這個${qLName(q)}！謝謝你幫我找回來。`;
     default:return '就是這個，謝謝你。';
@@ -94,14 +95,16 @@ function qPurchase(id){
   const q=qD().L.find(x=>!x.st&&(x.t==='feed'&&x.item===id||x.mode==='doll'&&x.need[0][0]===id));
   if(q){q.bought=true;save();qQuick();toast(qState(q))}
 }
-// 操作當下鎖定委託，網路成功後只更新同一張，避免遲來的回應誤解新任務。
+// 操作當下鎖定委託，只更新同一張，避免遲來的回應誤解新任務。
+// v9.88（島主：遛遛來了也不能交，要跳出去再進來）：不等小島回應，做了馬上算完成；qActDo 回傳「沒成功時退回去」的函式。
+function qActDo(...a){return qAction(...a)()||(()=>{})}
 function qAction(t,hid,pid,item){
   const none=()=>{};
   if(!DB.me||DB.game?.qd?.d!==todayTW())return none;
   const who=DB.me.id,q=qD().L.find(x=>x.t===t&&!x.st&&x.hid===hid&&x.pid===pid&&x.item===item);
   if(!q)return none;   // v9.71 島主：背包本來就有指定零食，直接餵也算（不用接了委託才買）
   const n=pet(pid)?.name,h=house(hid).name;
-  const report=t==='walk'?(q.here?`${n}來「${h}」找${pet(q.friend).name}玩了，牠們玩得好開心。記得提醒${n}早點回家喔！`:`${n}已經先去「${h}」找${pet(q.friend).name}玩了。你再去找牠們，記得提醒${n}早點回家喔！`):
+  const report=t==='walk'?(qAt(q.g,hid)?`${n}來「${h}」找${pet(q.friend).name}玩了，牠們玩得好開心。記得提醒${n}早點回家喔！`:`${n}已經先去「${h}」找${pet(q.friend).name}玩了。你再去找牠們，記得提醒${n}早點回家喔！`):
     t==='feed'?`${n}把${ITEMS[item].name}吃光了！`:t==='visit'?`摸到${n}了，牠好開心！`:`我把${ITEMS[item].name}送到「${h}」了！`;
   return ()=>{
     if(DB.me?.id!==who||DB.game?.qd?.d!==todayTW())return;
@@ -115,7 +118,8 @@ function qAction(t,hid,pid,item){
         DB.game.qOutings=(DB.game.qOutings||[]).filter(o=>o.day>=todayTW()&&!(o.day===day&&o.pid===pid)).concat({pid,day});
       }
     }
-    save();qQuick();toast(`完成了！回去找${qG(x.g).n}吧。`);
+    save();qQuick();setTimeout(()=>{if(x.st&&qD().L.includes(x))toast(`完成了！回去找${qG(x.g).n}吧。`)},1700);   // 等「來玩了」那句先講完
+    return ()=>{if(DB.me?.id!==who||x.st!==1||!qD().L.includes(x))return;x.st=0;delete x.report;if(t==='walk')DB.game.qOutings=(DB.game.qOutings||[]).filter(o=>!(o.pid===pid&&o.day===dsAdd(todayTW(),1)));save();qQuick()};
   };
 }
 function qAfterWalk(x){

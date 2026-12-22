@@ -13,7 +13,7 @@ function treatPicker(r,p){
     bagAdd(id,-1);treatMine(p);plAdd(p,fav?3:2);
     r.state='happy';r.until=performance.now()+2200;fx(it.emo,r.x,r.y-150*petScale(r.y));setTimeout(()=>fx(fav?'💖':'❤️',r.x+20,r.y-190*petScale(r.y)),350);if(fav)setTimeout(()=>{startAnim(r,'jump')},800);
     toast(fav?`是 ${p.name} 最愛的${it.name}！💖`:`${p.name} 吃了${it.name} 💕`);sfx('eat');setTimeout(()=>petSay(r,fav?'fav':'treat'),900);reward(fav?'treatFav':'treat');
-    call('treat',{playerId:DB.me.id,petId:p.id,item:id,name:it.emo+it.name},true).then(qAction('feed',home?.id,p.id,id),e=>toast(e.message));
+    const un=qActDo('feed',home?.id,p.id,id);call('treat',{playerId:DB.me.id,petId:p.id,item:id,name:it.emo+it.name},true).catch(e=>{un();toast(e.message)});
     if(ONLINE)feedPush(`${DB.me.nick} 請 ${p.name} 吃了 ${it.emo}${it.name}`);
   });
 }
@@ -37,7 +37,7 @@ function giftForm(){
     if((h.gifts||[]).length>=8){$('#gerr').textContent='他們家還有很多禮物沒拆，晚點再送吧';return}
     const msg=$('#gm').value.trim(),it0=pick;let g;
     if(ONLINE){g={id:'tmp'+uid(),from:DB.me.nick,fromId:DB.me.id,item:it0,kind:(ITEMS[it0]||{}).kind,msg,at:Date.now(),x:Math.round(FLOOR.x0+60+Math.random()*(FLOOR.x1-FLOOR.x0-120)),y:Math.round(FLOOR.y0+40+Math.random()*150)};
-      call('sendGift',{playerId:DB.me.id,houseId:h.id,item:it0,kind:(ITEMS[it0]||{}).kind,msg},true).then(r=>{if(r&&r.id)Object.assign(g,r)}).then(qAction('gift',h.id,undefined,it0),e=>{h.gifts=(h.gifts||[]).filter(x=>x!==g);bagAdd(it0,1);renderFloor();toast('禮物沒送出去：'+e.message)})}
+      const un=qActDo('gift',h.id,undefined,it0);call('sendGift',{playerId:DB.me.id,houseId:h.id,item:it0,kind:(ITEMS[it0]||{}).kind,msg},true).then(r=>{if(r&&r.id)Object.assign(g,r)}).catch(e=>{un();h.gifts=(h.gifts||[]).filter(x=>x!==g);bagAdd(it0,1);renderFloor();toast('禮物沒送出去：'+e.message)})}
     else{try{g=await call('sendGift',{playerId:DB.me.id,houseId:h.id,item:it0,kind:(ITEMS[it0]||{}).kind,msg})}catch(e){$('#gerr').textContent=e.message;return}}
     bagAdd(pick,-1);(h.gifts=h.gifts||[]).push(g);closeModal();renderFloor();reward('gift');if(!ONLINE)qAction('gift',h.id,undefined,it0)();
     toast(`禮物送出了 🎁 等 ${h.name} 的家人來拆`);if(ONLINE)feedPush(`${DB.me.nick} 送了 ${h.name} 一份禮物 🎁`)};

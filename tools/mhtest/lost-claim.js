@@ -31,6 +31,8 @@ if(out)await pg.screenshot({path:out+'/lost2.png'});
 await E(()=>document.querySelector('#pklost [data-x]').click());await W(300);
 await E(()=>document.querySelector('#pk2 .pk2gst .say, #pk2 .pk2gst')&&[...document.querySelectorAll('#pk2 .pk2gst')].find(e=>e._q&&e._q.g.n)&&0);
 ok(await E(()=>!document.querySelector('#pk2 .pk2gst .lcm')),'還完頭上的？不見');
+// v9.88 還完之後，他身上完成的委託可以直接交（不用離開公園）
+{const r=await E(async w=>{document.querySelector('#pklost')?.remove();try{closeModal()}catch(e){}const el=[...document.querySelectorAll('#pk2 .pk2gst')].find(e=>e._q&&e._q.g.n===w);if(!el)return '找不到人';const o=DB.houses.find(h=>h.id!==DB.me.houseId&&petsOf(h.id).length),p=petsOf(o.id)[0];qD().L=[{id:'tq',g:el._q.g.i,src:'h',t:'visit',hid:o.id,pid:p.id,st:1,report:'摸到了',scene:0,rw:100,at:1}];el.click();await new Promise(k=>setTimeout(k,900));const t=document.querySelector('#sheet').textContent;closeModal();return t},lc);ok(/謝禮/.test(r),'東西還他之後，可以直接交委託：'+r.slice(0,40))}
 // 後端一天 3 次
 for(let i=0;i<4;i++)B.__api(JSON.stringify({action:'pkLost',playerId:'p2',k:'lo_0'}));let e3='';for(let i=0;i<3;i++){const r=B.__api(JSON.stringify({action:'pkClaim',playerId:'p1',k:'lo_0'}));if(!r.ok)e3=r.error}
 ok(/3 位/.test(e3),'後端一天最多 3 次：'+e3);
