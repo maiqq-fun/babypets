@@ -12,6 +12,7 @@ const CC_SHOW={'#ff9a6b':'#e3ad7e','#f48fb1':'#dfa39d','#64b5f6':'#a7bccb','#5fb
 const NOTE_IMG={'#ffe98a':0,'#ffc7d4':1,'#bfe3ff':2,'#c9f0c0':3,'#ffd6a8':4},noteBg=c=>{const i=NOTE_IMG[String(c||'').toLowerCase()];return i==null?`background:${ncShow(c)}`:`background:url(assets/letter/note_${i}.webp) center/100% 100% no-repeat`};
 const accImg=id=>`assets/acc/${id}.webp`;
 // NPC 居民圖 assets/npc/<編號>_<動作>.webp（動作：stand sitc walk1～4 pet2 bed1 cry angry worry trouble f_*）。跟別的動作一模一樣的圖不另存，寫在 NPC_SAME
-const NPC_SAME={r31_pet2:'r31_sitc',r12_walk1:'r12_walk3'};
+const NPC_SAME={r31_pet2:'r31_sitc'};
 const NPC_REDRAW=new Set('r01 r12 r13 r24 r28 r33 r37 r44 r45 r56 r58 r65 r69'.split(' '));
-function npcSrc(r,k){const n=r+'_'+k;return 'assets/npc/'+(NPC_SAME[n]||n)+'.webp'+(r==='r12'?'?v=985':NPC_REDRAW.has(r)?'?v=redraw13a':'')}
+NPC_REDRAW.forEach(r=>NPC_SAME[r+'_walk1']=r+'_walk3');   // v9.86：重畫的這幾位第 1 格走路頭太大（走路忽大忽小），跟第 3 格共用
+function npcSrc(r,k){const n=r+'_'+k;return 'assets/npc/'+(NPC_SAME[n]||n)+'.webp'+(NPC_REDRAW.has(r)&&/^walk[13]$/.test(k)?'?v=986':NPC_REDRAW.has(r)?'?v=redraw13a':'')}
