@@ -8,40 +8,35 @@ const pick = a => a[Math.random() * a.length | 0];
 /* ---------- 選單 ---------- */
 const TOYS = [['tie', '髮圈'], ['yarn', '毛線'], ['ribbon', '彩帶'], ['mouse', '老鼠'], ['fish', '錦鯉'], ['mix', '輪流玩']];
 const OPTS = [['speed', '速度', [['0.6', '慢'], ['1', '普通'], ['1.45', '快']]], ['count', '幾個', [['1', '1'], ['2', '2'], ['3', '3']]],
-  ['mins', '時間', [['3', '3 分'], ['5', '5 分'], ['10', '10 分']]], ['sound', '聲音', [['1', '開'], ['0', '關']]]];
-const set = { toy: 'tie', speed: '1', count: '1', mins: '5', sound: '1' };
+  ['mins', '時間', [['3', '3 分'], ['5', '5 分'], ['10', '10 分']]], ['sound', '音效', [['1', '開'], ['0', '關']]], ['music', '音樂', [['1', '開'], ['0', '關']]]];
+const set = { toy: 'tie', speed: '1', count: '1', mins: '5', sound: '1', music: '1' };
 try { Object.assign(set, JSON.parse(localStorage.getItem('cat_set') || '{}')); } catch (e) {}
 const radio = (n, v, inner) => `<label><input type="radio" name="${n}" id="${n}-${v.replace('.', '_')}" value="${v}"${set[n] === v ? ' checked' : ''}>${inner}</label>`;
 $('toys').insertAdjacentHTML('beforeend', TOYS.map(([k, t]) => radio('toy', k, `<img src="img/ic_${k}.webp" alt="" width="92" height="92">${t}`)).join(''));
 $('opts').innerHTML = OPTS.map(([n, t, l]) => `<fieldset><i>${t}</i><div>${l.map(([v, s]) => radio(n, v, s)).join('')}</div></fieldset>`).join('');
-$('card').addEventListener('change', e => { set[e.target.name] = e.target.value; try { localStorage.setItem('cat_set', JSON.stringify(set)); } catch (x) {} });
+$('card').addEventListener('change', e => { set[e.target.name] = e.target.value; try { localStorage.setItem('cat_set', JSON.stringify(set)); } catch (x) {} music(); });
 
-/* ---------- 聲音（程式直接合成，不用檔案） ---------- */
-let ac = null, noiseBuf = null;
+/* ---------- 聲音（檔案在 snd/，從遊戲挑來的，tools/cat/snd.sh 剪好、壓低音量） ---------- */
+let ac = null; const RAW = {}, BUF = {};
+for (const n of ['pop', 'win', 'tie', 'boing', 'yarn', 'ribbon', 'mouse', 'fish', 'splash', 'end', 'purr']) fetch(`snd/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b) { RAW[n] = b; decode(n); } }).catch(() => {});
+function decode(n) { if (!ac || !RAW[n]) return; const b = RAW[n]; delete RAW[n]; ac.decodeAudioData(b, d => { BUF[n] = d; }, () => {}); }
 function audioOn() {
   if (set.sound !== '1') return;
-  try {
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
-    if (!noiseBuf) { noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
-  } catch (e) { ac = null; }
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); Object.keys(RAW).forEach(decode); } catch (e) { ac = null; }
 }
-function env(vol, dur, at) { const g = ac.createGain(), t = ac.currentTime + at; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); g.connect(ac.destination); return g; }
-function tone(f0, f1, dur, vol, at = 0) {
-  if (!ac || set.sound !== '1') return;
-  const o = ac.createOscillator(), t = ac.currentTime + at; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); o.connect(env(vol, dur, at)); o.start(t); o.stop(t + dur + 0.02);
+const soon = {};
+function snd(n, gap = 0.12, pitch = 0) { // 同一種聲音太密就不疊
+  if (!ac || !BUF[n] || set.sound !== '1' || ac.currentTime < (soon[n] || 0)) return;
+  soon[n] = ac.currentTime + gap; const s = ac.createBufferSource(); s.buffer = BUF[n]; s.playbackRate.value = 1 + rnd(-pitch, pitch); s.connect(ac.destination); s.start();
 }
-function hiss(freq, dur, vol) {
-  if (!ac || set.sound !== '1') return;
-  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), t = ac.currentTime; s.buffer = noiseBuf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 1.2; s.connect(f); f.connect(env(vol, dur, 0)); s.start(t, Math.random() * 0.5, dur + 0.02);
+const SND = { tie() { snd('tie', 0.12, 0.12); }, yarn() { snd('yarn', 1.2, 0.1); }, ribbon() { snd('ribbon', 0.5, 0.15); }, mouse() { snd('mouse', 1.5, 0.12); }, fish() { snd('fish', 1.2, 0.15); } };
+// 背景音樂：選單一首、玩的時候一首，要先點過畫面才能出聲
+const bgm = new Audio(); bgm.loop = true; bgm.preload = 'none'; let tapped = false;
+function music() {
+  const want = `snd/bgm_${run.on ? 'play' : 'menu'}.mp3`; if (set.music !== '1' || !tapped || document.hidden) { bgm.pause(); return; }
+  if (bgm.dataset.n !== want) { bgm.dataset.n = want; bgm.src = want; } if (bgm.paused) bgm.play().catch(() => {});
 }
-const SND = {
-  pop(k) { tone(240, 880, 0.1, 0.45); [1700, 2100, 2600].forEach((f, i) => tone(f, f * 1.02, 0.16, 0.035, 0.07 + i * 0.05)); if (k === 'fish') hiss(900, 0.3, 0.25); },
-  tie() { tone(190, 120, 0.07, 0.16); },
-  yarn() { hiss(2600, 0.14, 0.05); },
-  ribbon() { hiss(5200, 0.18, 0.06); },
-  mouse() { const f = rnd(2900, 3600); tone(f, f * 1.25, 0.07, 0.05); if (Math.random() < 0.6) tone(f * 1.1, f * 0.9, 0.08, 0.04, 0.11); },
-  fish() { tone(420, 760, 0.08, 0.1); },
-};
+addEventListener('click', () => { tapped = true; music(); });
 
 /* ---------- 場景 ---------- */
 let R;
@@ -377,7 +372,7 @@ function makeFx() {
 const oldest = a => a.reduce((x, y) => y.t / (y.T || 1) > x.t / (x.T || 1) ? y : x);
 function ring(x, y, col, size, T) { const r = oldest(rings); r.t = 0; r.T = T; r.s = size; r.m.position.set(x, y, 0.06); r.m.material.color.set(col); r.m.visible = true; }
 function burst(kind, x, y, spots) {
-  SND.pop(kind); run.n++;
+  snd('pop', 0.05, 0.1); snd('win', 0.3, 0.05); if (kind === 'tie') snd('boing', 0.3, 0.1); if (kind === 'fish') snd('splash', 0.5, 0.1); run.n++;
   const f = oldest(flash); f.t = 0; f.T = 0.6; f.m.position.set(x, y, 1.2); f.m.rotation.z = rnd(0, TAU); f.m.visible = true;
   ring(x, y, kind === 'fish' ? '#dff6ff' : '#ffb400', 2.3, 0.5); if (kind === 'fish') { ripple(x, y, 1); setTimeout(() => ripple(x, y, 0.7), 180); }
   const set = BIT[kind], N = 28;
@@ -415,15 +410,15 @@ for (const n of ['contextmenu', 'gesturestart', 'dblclick', 'selectstart']) docu
 
 /* ---------- 開始、結束 ---------- */
 let lock = null; const awake = async () => { try { lock = await navigator.wakeLock.request('screen'); } catch (e) {} };
-document.addEventListener('visibilitychange', () => { if (!document.hidden && run.on) { awake(); if (ac) ac.resume(); } });
+document.addEventListener('visibilitychange', () => { music(); if (!document.hidden && run.on) { awake(); if (ac) ac.resume(); } });
 function deck() { run.toys.forEach(t => t.kill()); run.toys = []; for (let i = 0; i < +set.count; i++) run.toys.push(make(i)); }
 function make(i, not) { const k = set.toy === 'mix' ? (not ? pick(RUG.filter(x => x !== not)) : RUG[(i + (Math.random() * 4 | 0)) % 4]) : set.toy; return new KIND[k](); }
 function start() {
-  audioOn(); run.pond = set.toy === 'fish'; bgMat.uniforms.map.value = TX[run.pond ? 'bg_pond' : 'bg_rug']; bgMat.uniforms.water.value = run.pond ? 1 : 0; floor.position.z = run.pond ? -1.1 : 0; floor.material.color.set(run.pond ? '#04324d' : '#3a2412');
-  Object.assign(run, { on: true, t: 0, n: 0, wind: 1, len: +set.mins * 60 }); resize(); deck(); $('menu').hidden = $('end').hidden = true; $('exit').hidden = false; awake(); last = 0; requestAnimationFrame(loop);
+  audioOn(); tapped = true; run.pond = set.toy === 'fish'; bgMat.uniforms.map.value = TX[run.pond ? 'bg_pond' : 'bg_rug']; bgMat.uniforms.water.value = run.pond ? 1 : 0; floor.position.z = run.pond ? -1.1 : 0; floor.material.color.set(run.pond ? '#04324d' : '#3a2412');
+  Object.assign(run, { on: true, t: 0, n: 0, wind: 1, len: +set.mins * 60 }); resize(); deck(); $('menu').hidden = $('end').hidden = true; $('exit').hidden = false; awake(); music(); last = 0; requestAnimationFrame(loop);
 }
 function finish() {
-  if (!run.on) return; run.on = false; $('exit').hidden = true; $('n').textContent = run.n; $('endic').src = `img/ic_${set.toy}.webp`; $('end').hidden = false; if (lock) { lock.release().catch(() => {}); lock = null; }
+  if (!run.on) return; run.on = false; music(); snd('end'); setTimeout(() => { if (!run.on) snd('purr', 4); }, 700); $('exit').hidden = true; $('n').textContent = run.n; $('endic').src = `img/ic_${set.toy}.webp`; $('end').hidden = false; if (lock) { lock.release().catch(() => {}); lock = null; }
 }
 function hold(el, ms, cb) { // 按住才算，貓拍一下不會誤觸
   let t0 = 0; const stop = () => { t0 = 0; el.style.setProperty('--p', 0); };
@@ -448,4 +443,4 @@ function loop(now) {
   R.render(scene, cam); requestAnimationFrame(loop);
 }
 Promise.all(['bg_rug', 'bg_pond', 'mouse', 'fish', 'bits', 'ic_mix'].map(load)).then(() => { makeFx(); $('go').disabled = false; $('go').textContent = '開始'; }, () => { $('go').textContent = '圖片沒載到，請重新整理'; });
-window.CAT = { run, set, bits, cam };
+window.CAT = { run, set, bits, cam, bgm, BUF };
