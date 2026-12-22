@@ -285,7 +285,7 @@ function css(){if($m('#mhcss'))return;const s=document.createElement('style');s.
 #mhv.edit .mzm{pointer-events:none}
 #mhv.edit .mzm button{pointer-events:auto}
 #mhv.edit:not(.sh) .mzm{bottom:auto!important;top:48%;align-items:center}
-#mhv .seltool button{border:0;border-radius:12px;padding:7px 10px;font-size:12px;background:#ff8a3d;color:#fff}#mhv .seltool button.del{background:#c9a27a}
+#mhv .it.als{outline:3px solid #5bb56a;outline-offset:2px;border-radius:8px}#mhv .seltool .alt{flex:1 0 100%;text-align:center;font-size:12.5px;color:#7a5638}#mhv .seltool button.ok{background:#5bb56a}#mhv .seltool button{border:0;border-radius:12px;padding:7px 10px;font-size:12px;background:#ff8a3d;color:#fff}#mhv .seltool button.del{background:#c9a27a}
 #mhv .paybar{position:absolute;left:8px;right:8px;top:68px;z-index:41;display:none;align-items:center;gap:8px;background:#fff3c4;border:2px solid #f0c44c;border-radius:14px;padding:6px 10px;font-size:14px}#mhv .paybar.on{display:flex}#mhv .paybar span{flex:1}#mhv .paybar button{border:0;border-radius:12px;background:#5bb56a;color:#fff;padding:6px 14px}#mhv .paybar button.cx{background:#c9a27a}
 #mhv.sh .seltool{bottom:308px}#mhv.sh .paybar{display:none}
 #mhv .mtabs.pal{flex-direction:column;align-items:stretch;gap:6px;overflow:visible}#mhv .msheet.pal{height:330px}#mhv .mseg{display:flex;gap:4px;background:#f3dcc0;border-radius:14px;padding:3px}#mhv .mseg button{flex:1;border:0;border-radius:11px;padding:6px 4px;font-size:13px;background:transparent;color:#6b4630}#mhv .mseg button.on{background:#fff;color:#c55a1a;box-shadow:0 1px 3px rgba(0,0,0,.15)}
@@ -499,7 +499,7 @@ function zMove(s,dir){const F=M.F[s.fl];if(!s.el)return;const r0=s.el.getBoundin
   if(st&&dir<0&&z<-20)z=0;else if(st&&!z)z=dir>0?.1:-.1;s.z=Math.max(-20,Math.min(20,z));
   if(dir>0?zOf(s)<=zOf(q):zOf(s)>=zOf(q)){s.z=old;return toast(dir>0?'不能再往前了':'不能再往後了')}
   toast(dir>0?`蓋到「${nm(q.k)}」前面了`:`躲到「${nm(q.k)}」後面了`)}
-function drawItem(t){const F=M.F[t.fl];if(!t.el){t.el=document.createElement('div');t.el.className='it'+(flatOf(t.k)?' flat':'');F.div.appendChild(t.el);t.el.onpointerdown=e=>itemDown(e,t);t.el.onclick=e=>{if(relTap(t))tapItem(t,e)}}
+function drawItem(t){const F=M.F[t.fl];if(!t.el){t.el=document.createElement('div');t.el.className='it'+(flatOf(t.k)?' flat':'');F.div.appendChild(t.el);t.el.onpointerdown=e=>itemDown(e,t);t.el.onclick=e=>{if(M.al)return alTap(t);if(relTap(t))tapItem(t,e)}}
   const key=t.k+'|'+(isBowl(t.k)?(bwFull(t)?'F':'E'):'')+'|'+(t.ph||'')+'|'+(t.v||1)+'|'+(t.cf?t.cf.join():'')+'|'+(isXt(t.k)?xtSig():'')+(t.nt||'')+(t.nc||'');if(isXt(t.k))t.el.style.display=xtOn(houseRaw(M.hid))?'':'none';if(t.el._k!==key){t.el.innerHTML=itemHTML(t);t.el._k=key;if(t.ph&&(isPh(t.k)||isWfr(t.k)))phRetry(t);{const an=(ITEMS[t.k]||{}).an;t.el.className=t.el.className.replace(/ ?an-\w+/g,'')+(an&&!flatOf(t.k)?' an-'+an:'')}
     const im=t.el.querySelector('img');if(im&&!D.AR[t.k]&&!isCab(t.k)&&!isWsh(t.k)&&!NAT[t.k])im.onload=()=>{if(im.naturalWidth){NAT[t.k]=im.naturalWidth/im.naturalHeight;M&&M.F.forEach(Fl=>Fl.it.forEach(q=>{if(q.k===t.k)posItem(q)}))}};
     }
@@ -657,13 +657,13 @@ function stairTap(e,t){
 }
 // v9.98：展示間裡的東西、會跳視窗的（展示櫃、照片、相框、佈告欄）等放開才算點（onclick，滑動由 tapGuard 擋掉），手指一碰就反應會在滑動時一直跳
 function relTap(t){if(t.ld||isStair(t.k))return false;if(isCab(t.k)||isPh(t.k)||isWfr(t.k)||/^nb_/.test(t.k))return true;const F=M&&M.F[t.fl];return !!F&&(spaceOf(F,roomAt(F,t.x))||{}).u==='show'}
-function itemDown(e,t){if(!M.edit||!famM()){if(t.ld||isStair(t.k))return stairTap(e,t);if(relTap(t))return;tapItem(t,e);return}
+function itemDown(e,t){if(M.al&&!alCan(t))return;if(!M.edit||!famM()){if(t.ld||isStair(t.k))return stairTap(e,t);if(relTap(t))return;tapItem(t,e);return}
   if(flatOf(t.k)){const o=nearItem(t,e.clientX,e.clientY);if(o)return itemDown(e,o);if(M.sel!==t){e.preventDefault();e.stopPropagation();select(t);toast('選到地毯了；要移動地毯就再按住拖');return}}
-  const u0=usnap();e.preventDefault();e.stopPropagation();select(t);const F=M.F[t.fl],sx=e.clientX,sy=e.clientY,ox=t.x,oy=t.y,mt=mountOf(t.k),wasOn=t.o;let raf=0,lx=sx,ly=sy,moved=false;
+  const u0=usnap();e.preventDefault();e.stopPropagation();if(!M.al)select(t);const F=M.F[t.fl],sx=e.clientX,sy=e.clientY,ox=t.x,oy=t.y,mt=mountOf(t.k),wasOn=t.o;let raf=0,lx=sx,ly=sy,moved=false;
   const apply=()=>{raf=0;const dx=(lx-sx)/M.scale,dy=(ly-sy)/M.scale;if(!moved&&Math.hypot(dx,dy)<4)return;if(!moved){moved=true;t.o=null;t.tr=null}
     let x=Math.max(40,Math.min(W(F)-40,ox+dx)),y=oy+dy;y=mt==='c'?Math.max(0,Math.min(CH-40,y)):mt==='b'?FY+2:mt==='w'?Math.max(CH+40,Math.min(FY-40,y)):Math.max(CH+60,Math.min(H,y));t.x=x;t.y=y;posItem(t)};
   const mv=ev=>{lx=ev.clientX;ly=ev.clientY;if(!raf)raf=requestAnimationFrame(apply)};
-  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);if(raf){cancelAnimationFrame(raf);apply()}if(!moved){if(wasOn)t.o=wasOn;return}uMark(u0);
+  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);if(raf){cancelAnimationFrame(raf);apply()}if(!moved){if(wasOn)t.o=wasOn;return}uMark(u0);if(M.al){M.al.dt=Date.now();M.al.even=0;setTimeout(()=>{if(M&&M.al&&t.o&&M.al.set.delete(t)){t.el.classList.remove('als');alBar()}},0)}
     const ri=roomAt(F,t.x),rm=F.r[ri];
     if(isStair(t.k)&&!t.o){const s0=spaces(F)[0];if(ri>s0.b){toast(t.ld?`樓梯口只能放在這層的第一個空間（${s0.n}）`:`樓梯只能放在這層的第一個空間（${s0.n}）`);t.x=ox;t.y=oy;posItem(t);deco(t.fl);return}if(M.F[t.fl+1]||t.ld)setTimeout(()=>toast(t.ld?'樓梯口移動了，這一層會跟著對齊下面的樓梯':'樓梯移動了，上面那層會跟著對齊'),50)}
     if(rm.u==='farm'&&!PERCH[t.k]&&!t.ld){toast('農田只能種東西，家具放回去囉');t.x=ox;t.y=oy;t.o=wasOn;posItem(t);return}
@@ -680,15 +680,28 @@ function selPos(){const st=$m('#mhSel'),b=$m('#mhBar'),v=$m('#mhv');if(!st)retur
   // Keep controls off the lower floor when selecting or dropping furniture.
   st.classList.toggle('above',!!(M.sel&&M.sel.y>H*.65));
   if(!b||!v||v.classList.contains('sh')){st.style.bottom='';return}const r=b.getBoundingClientRect();st.style.bottom=r.height?Math.max(72,v.getBoundingClientRect().bottom-r.top+8)+'px':''}
-function select(t){if(M.sel&&M.sel.el)M.sel.el.classList.remove('sel');M.sel=t;if(t&&t.el)t.el.classList.add('sel');const st=$m('#mhSel');if(!st)return;if(!t||!M.edit){st.classList.remove('on');return}
-  const fam=famOf(t.k);st.innerHTML=[['sm','縮小'],['bg','放大'],['fw','蓋到前面'],['bk','躲到後面'],flatOf(t.k)?['tu','躺平一點']:null,flatOf(t.k)?['td','立起來一點']:null,['fp','翻面'],(fam&&fam.length>1&&t.np)||isStair(t.k)||/^nb_/.test(t.k)?['sw','換款式']:null,/^wn_/.test(t.k)?['vw','換風景']:null,/^wn_/.test(t.k)?['va','調整風景']:null,isPh(t.k)||isWfr(t.k)?['ph','換照片']:null,isXt(t.k)?['xt','佈置聖誕樹']:null,isNeon(t.k)?['nt','換款式']:null,SWP(t.k)?['sw2','換款式']:null,isCab(t.k)?['cf','放公仔']:null,(fixed(t.k)&&!isNeon(t.k)&&!/^nb_/.test(t.k))||t.ld?(t.np?['del','不要了']:null):['del',t.np?'不要了':'收起來']].filter(Boolean).map(([a,n])=>`<button data-a="${a}" class="${a==='del'?'del':''}">${n}</button>`).join('');st.classList.add('on');selPos();
-  st.onclick=e=>{const b=e.target.closest('button');if(!b||!M.sel)return;const s=M.sel,a=b.dataset.a;if(a!=='ph'&&a!=='xt')uMark();
+function select(t){alEnd();if(M.sel&&M.sel.el)M.sel.el.classList.remove('sel');M.sel=t;if(t&&t.el)t.el.classList.add('sel');const st=$m('#mhSel');if(!st)return;if(!t||!M.edit){st.classList.remove('on');return}
+  const fam=famOf(t.k);st.innerHTML=[['sm','縮小'],['bg','放大'],['fw','蓋到前面'],['bk','躲到後面'],flatOf(t.k)?['tu','躺平一點']:null,flatOf(t.k)?['td','立起來一點']:null,['fp','翻面'],(fam&&fam.length>1&&t.np)||isStair(t.k)||/^nb_/.test(t.k)?['sw','換款式']:null,/^wn_/.test(t.k)?['vw','換風景']:null,/^wn_/.test(t.k)?['va','調整風景']:null,isPh(t.k)||isWfr(t.k)?['ph','換照片']:null,isXt(t.k)?['xt','佈置聖誕樹']:null,isNeon(t.k)?['nt','換款式']:null,SWP(t.k)?['sw2','換款式']:null,isCab(t.k)?['cf','放公仔']:null,alCan(t)?['al','對齊']:null,(fixed(t.k)&&!isNeon(t.k)&&!/^nb_/.test(t.k))||t.ld?(t.np?['del','不要了']:null):['del',t.np?'不要了':'收起來']].filter(Boolean).map(([a,n])=>`<button data-a="${a}" class="${a==='del'?'del':''}">${n}</button>`).join('');st.classList.add('on');selPos();
+  st.onclick=e=>{const b=e.target.closest('button');if(!b||!M.sel)return;const s=M.sel,a=b.dataset.a;if(a==='al')return alOpen(s);if(a!=='ph'&&a!=='xt')uMark();
     if(a==='sm'||a==='bg'){const o0=s.s||1;s.s=a==='sm'?Math.max(.4,o0/1.15):Math.min(2.5,o0*1.15);const f=s.s/o0;M.F[s.fl].it.forEach(q=>{if(q.o===s){if(q.dx)q.dx*=f;if(q.dy)q.dy*=f}})}else if(a==='fw')zMove(s,1);else if(a==='bk')zMove(s,-1);
     else if(a==='tu')s.tp=Math.min(72,(s.tp||0)+8);else if(a==='td')s.tp=Math.max(0,(s.tp||0)-8);else if(a==='fp')s.fp=s.fp?0:1;
     else if(a==='vw'){s.v=(s.v||1)%VIEWN.length+1;drawItem(s);toast(VIEWN[s.v-1])}
     else if(a==='va')return vwAdj(s);else if(a==='ph')return photoPick(s);else if(a==='xt')return xtMenu2();else if(a==='nt')return neonStyle(s);else if(a==='sw2')return swapPick(s);else if(a==='cf')return cabEdit(s);
     else if(a==='sw'){if(isStair(s.k))return palOpen('st');if(/^nb_/.test(s.k))return palOpen('nb');const f=famOf(s.k);const nk=f[(f.indexOf(s.k)+1)%f.length];if(isStair(s.k)){const own=(M.own.st||[]),pr=decoPrice('st',nk);if(pr&&!own.includes(nk)){return stairBuy(s,nk)}}s.k=nk;if(s.np)s.np=price(nk);drawItem(s);if(isStair(s.k))stairSync(s.fl);pay()}
     else if(a==='del')return removeItem(s);posItem(s)}}
+// ---------- 展示間自由對齊（v10.02，島主 12/22）：選一樣 → 「對齊」→ 自己點要一起排的（再點取消）→ 水平對齊、等距；只動選到的，沒有固定位置；選取中也能直接拖 ----------
+const alSp=t=>spaceOf(M.F[t.fl],roomAt(M.F[t.fl],t.x)),alCan=t=>!t.o&&!t.ld&&!isStair(t.k)&&!flatOf(t.k)&&(alSp(t)||{}).u==='show';
+function alOpen(ref,L){select(ref);M.al={ref,set:new Set(L||[ref])};$m('#mhv').classList.add('al');alBar()}
+function alEnd(){if(!M.al)return;M.al.set.forEach(t=>t.el&&t.el.classList.remove('als'));M.al=null;$m('#mhv').classList.remove('al')}
+function alTap(t){if(Date.now()-(M.al.dt||0)<400)return;while(t.o)t=t.o;const A=M.al,has=A.set.has(t);if(!has&&!alCan(t))return toast('這個不能一起對齊');if(!has&&A.set.size&&mountOf(t.k)!==mountOf(A.ref.k))return toast('地上的和牆上的要分開對齊');
+  if(has){A.set.delete(t);t.el.classList.remove('als')}else A.set.add(t);A.even=0;alBar()}
+function alBar(){const A=M.al,st=$m('#mhSel');if(A.set.size&&!A.set.has(A.ref)){A.ref.el.classList.remove('sel');A.ref=M.sel=[...A.set][0];A.ref.el.classList.add('sel')}A.set.forEach(t=>t.el.classList.add('als'));const n=A.set.size;
+  st.innerHTML=`<div class="alt">${n<2?'點其他東西，選要一起排的':`選了 <b>${n}</b> 個，再點一下可以取消`}</div>`+[['y','水平對齊'],['even','等距'],['ok','完成']].map(([a,n])=>`<button data-l="${a}" class="${a}">${n}</button>`).join('');st.classList.add('on');selPos();
+  st.onclick=e=>{const b=e.target.closest('button');if(b&&M.al)alDo(b.dataset.l)}}
+function alDo(a){const A=M.al;if(a==='ok')return select(null);const L=[...A.set].sort((p,q)=>p.x-q.x),n=L.length;if(n<2)return toast('先點其他東西，選 2 個以上');if(a==='even'&&n<3)return toast('等距要選 3 個以上');uMark();
+  if(a==='y')L.forEach(t=>{t.y=A.ref.y});else A.even=1;
+  if(A.even){const w=L.map(itemW),l=L[0].x-w[0]/2,r=L[n-1].x+w[n-1]/2,g=(r-l-w.reduce((p,q)=>p+q,0))/(n-1);let x=l;L.forEach((t,i)=>{t.x=x+w[i]/2;x+=w[i]+g});if(g<0)toast('太擠了會疊到，把最旁邊的拉開一點再按等距')}   // 最左、最右不動，中間的平均分
+  L.forEach(posItem);deco(A.ref.fl);selPos()}
 function famOf(k){if(isStair(k))return D.STAIRS;for(const g of D.GROUPS){if(g[1].includes(k)&&['門','窗戶','壁燈','地毯','佈告欄'].includes(g[0]))return g[1]}return null}
 function stairBuy(s,nk){const pr=decoPrice('st',nk),g=DB.game;openModal(`<h3>換樓梯</h3><p class="lead">換成這款樓梯要 🪙${pr}（買過的款式之後換回來免費）<br>我的金幣：🪙${g.coins||0}</p><div style="text-align:center"><img src="${img(nk)}" style="width:160px" alt=""></div><div class="row2"><button data-close>先不要</button><button class="primary" id="mhSB" ${(g.coins||0)>=pr?'':'disabled'}>🪙${pr} 換</button></div>`);
   $m('#mhSB').onclick=()=>{g.coins-=pr;save();sfx&&sfx('coin');(M.own.st=M.own.st||[]).push(nk);s.k=nk;drawItem(s);stairSync(s.fl);closeModal();saveSoon();toast('樓梯換好了')}}
@@ -767,11 +780,11 @@ function usnap(){return JSON.stringify({it:M.F.map(F=>F.it.map(t=>Object.assign(
 function uBtn(){const b=$m('#mhUndo');if(b)b.classList.toggle('dis',!UST.length)}
 function uMark(s){if(!M||!M.edit)return;try{s=s||usnap()}catch(e){return}if(UST[UST.length-1]===s)return;UST.push(s);if(UST.length>40)UST.shift();uBtn()}
 function uReset(){UST=[];uBtn()}
-function undo(){if(!M||!M.edit)return;const cur=usnap();let s=UST.pop();while(s===cur&&UST.length)s=UST.pop();if(!s||s===cur){uBtn();return toast('沒有可以返回的步驟了')}const o=JSON.parse(s);
+function undo(){if(!M||!M.edit)return;const cur=usnap();let s=UST.pop();while(s===cur&&UST.length)s=UST.pop();if(!s||s===cur){uBtn();return toast('沒有可以返回的步驟了')}const o=JSON.parse(s),al=M.al&&{r:M.al.ref.i,s:[...M.al.set].map(t=>t.i)};
   select(null);M.F.forEach((F,fi)=>{F.it.forEach(t=>{if(t.el)t.el.remove();if(t.gl)t.gl.remove()});if(JSON.stringify(F.r)!==JSON.stringify(o.r[fi]))F.r=o.r[fi];
     const raw=o.it[fi].map(x=>Object.assign({},x,{fl:fi,cf:Array.isArray(x.cf)?x.cf.slice():undefined})),by={};raw.forEach(t=>{if(!t.np)delete t.np;if(!t.pk)delete t.pk;if(!t.cf)delete t.cf;by[t.i]=t});raw.forEach(t=>{if(t.o&&by[t.o]&&by[t.o]!==t)t.o=by[t.o];else delete t.o});F.it=raw});
   const b=bagM();Object.keys(b).forEach(k=>delete b[k]);Object.assign(b,o.bag);DB.game.neons=o.ne;if(typeof save==='function')save();
-  M.np=tried().length?1:0;M.F.forEach((F,fi)=>{fixLanding(fi);F.it.forEach(drawItem);deco(fi)});board();pay();saveSoon();uBtn();if($m('#mhSheet.pal.on'))palRe();toast('回到上一步了')}
+  M.np=tried().length?1:0;M.F.forEach((F,fi)=>{fixLanding(fi);F.it.forEach(drawItem);deco(fi)});board();pay();saveSoon();uBtn();if($m('#mhSheet.pal.on'))palRe();if(al){const L=M.F[M.cur].it,t=L.find(q=>q.i===al.r);if(t)alOpen(t,L.filter(q=>al.s.includes(q.i)))}toast('回到上一步了')}
 // 點到地毯時：旁邊有別的東西就改抓那個；地毯要先選起來（再按住）才會被拖走
 function nearItem(t,cx,cy){const F=M.F[t.fl],P=24;let best=null;F.it.forEach(q=>{if(q===t||!q.el||flatOf(q.k)||q.ld)return;const r=q.el.getBoundingClientRect();if(!r.width||cx<r.left-P||cx>r.right+P||cy<r.top-P||cy>r.bottom+P)return;if(!best||zOf(q)>zOf(best))best=q});return best}
 function palOpen(sub){if(!M.edit)setEdit(true);if(!M.edit)return;if(sub){PT=(ucGet(sub)||{s:'s'}).s;PC[PT]=ucGet(sub)?sub:'st'}PADD={};const sp0=$m('#mhSheet.pal.on')?null:curSp();sheetOpen('<h3>加東西</h3><button class="ok" id="mhPC">收起</button>');$m('#mhPC').onclick=sheetClose;palDraw();palSwipe();if(M.zpal==null){M.zpal=M.Z;M.Z=1}shH();fit(1);if(sp0){const v=$m('#mhview');v.scrollLeft=Math.max(0,(sp0.a+sp0.b+1)/2*RW*M.scale-v.clientWidth/2)}}
@@ -1564,7 +1577,7 @@ v0.addEventListener('touchmove',e=>{if(!SW||!M||M.edit||M.drag)return;const t=e.
 // v6.70：跟 iPhone 返回一樣，手指往右拖畫面跟著滑；放開超過一半或滑夠快就回小島，不然彈回來
 v0.addEventListener('touchend',e=>{if(M&&M.drag){SW=null;return}const s=SW;SW=null;const mv=$m('#mhv');const t=e.changedTouches[0];const dxr=s?t.clientX-s.x:0;const fastR=s&&Date.now()-s.t<450&&dxr>40;const goR=!!mv&&!!mv.style.transform&&(dxr>innerWidth*.4||fastR);if(goR){if(mv){mv.style.transition='none';mv.style.transform=''}swBg(0);const b=$m('#back');if(b)b.click();return}if(mv&&mv.style.transform){mv.style.transition='transform .2s ease';mv.style.transform='';setTimeout(()=>swBg(0),220)}if(!s||!M||M.edit)return;const dx=t.clientX-s.x,dy=t.clientY-s.y;if(Date.now()-s.t>900||Math.abs(dy)>80)return;const isF=typeof isFamily==='function'&&isFamily(M.hid);const atL=v0.scrollLeft<=4&&M.cur===0;const atR=v0.scrollLeft>=v0.scrollWidth-v0.clientWidth-4;const ok=atL&&dx>40;if(!ok)return;const b=document.getElementById('back');if(b)b.click()},{passive:true})}
   $m('#mhworld').addEventListener('pointerdown',e=>{const f=e.target.closest('.flr');if(f&&!M.edit){const fi=M.F.findIndex(F=>F.div===f);if(fi>=0&&fi!==M.cur){M.cur=fi;top()}}},true);
-  $m('#mhworld').addEventListener('pointerdown',e=>{if(M.edit&&!e.target.closest('.it')){select(null);if($m('#mhSheet.pal.on')){const v=$m('#mhview'),x0=e.clientX,y0=e.clientY,s0=v.scrollLeft,t0=Date.now(),up=u=>{document.removeEventListener('pointerup',up,true);document.removeEventListener('pointercancel',up,true);if(u.type==='pointerup'&&Math.abs(u.clientX-x0)<8&&Math.abs(u.clientY-y0)<8&&Math.abs(v.scrollLeft-s0)<4&&Date.now()-t0<450&&$m('#mhSheet.pal.on'))sheetClose()};document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true)}}});
+  $m('#mhworld').addEventListener('pointerdown',e=>{if(M.edit&&!M.al&&!e.target.closest('.it')){select(null);if($m('#mhSheet.pal.on')){const v=$m('#mhview'),x0=e.clientX,y0=e.clientY,s0=v.scrollLeft,t0=Date.now(),up=u=>{document.removeEventListener('pointerup',up,true);document.removeEventListener('pointercancel',up,true);if(u.type==='pointerup'&&Math.abs(u.clientX-x0)<8&&Math.abs(u.clientY-y0)<8&&Math.abs(v.scrollLeft-s0)<4&&Date.now()-t0<450&&$m('#mhSheet.pal.on'))sheetClose()};document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true)}}});
   $m('#mhview').addEventListener('click',e=>{if(!$m('#mhv.mdeco'))return;const L=loc(e.clientX,e.clientY),x=L.x,y=L.y;if(L.fi!==M.cur){M.cur=L.fi}const F=M.F[M.cur],i=Math.floor(x/RW);if(i<0||i>=F.r.length||y<0)return;
     if(F.r[i].u!=='farm'){const bh=wbH(F.r[i]);RTAB=y<CH?'c':y<FY-bh?'w':y<FY+2&&bh?'wb':'f'}else if(!['bg','pl','rm'].includes(RTAB))RTAB='bg';const same=spaceOf(F,i).a===spaceOf(F,RSU).a;RSU=i;roomSheet(M.cur,i,same?1:0)});
   addEventListener('resize',()=>{if(M)fit(1)})}
