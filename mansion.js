@@ -499,7 +499,7 @@ function zMove(s,dir){const F=M.F[s.fl];if(!s.el)return;const r0=s.el.getBoundin
   if(st&&dir<0&&z<-20)z=0;else if(st&&!z)z=dir>0?.1:-.1;s.z=Math.max(-20,Math.min(20,z));
   if(dir>0?zOf(s)<=zOf(q):zOf(s)>=zOf(q)){s.z=old;return toast(dir>0?'不能再往前了':'不能再往後了')}
   toast(dir>0?`蓋到「${nm(q.k)}」前面了`:`躲到「${nm(q.k)}」後面了`)}
-function drawItem(t){const F=M.F[t.fl];if(!t.el){t.el=document.createElement('div');t.el.className='it'+(flatOf(t.k)?' flat':'');F.div.appendChild(t.el);t.el.onpointerdown=e=>itemDown(e,t)}
+function drawItem(t){const F=M.F[t.fl];if(!t.el){t.el=document.createElement('div');t.el.className='it'+(flatOf(t.k)?' flat':'');F.div.appendChild(t.el);t.el.onpointerdown=e=>itemDown(e,t);if(isCab(t.k))t.el.onclick=e=>tapItem(t,e)}
   const key=t.k+'|'+(isBowl(t.k)?(bwFull(t)?'F':'E'):'')+'|'+(t.ph||'')+'|'+(t.v||1)+'|'+(t.cf?t.cf.join():'')+'|'+(isXt(t.k)?xtSig():'')+(t.nt||'')+(t.nc||'');if(isXt(t.k))t.el.style.display=xtOn(houseRaw(M.hid))?'':'none';if(t.el._k!==key){t.el.innerHTML=itemHTML(t);t.el._k=key;if(t.ph&&(isPh(t.k)||isWfr(t.k)))phRetry(t);{const an=(ITEMS[t.k]||{}).an;t.el.className=t.el.className.replace(/ ?an-\w+/g,'')+(an&&!flatOf(t.k)?' an-'+an:'')}
     const im=t.el.querySelector('img');if(im&&!D.AR[t.k]&&!isCab(t.k)&&!isWsh(t.k)&&!NAT[t.k])im.onload=()=>{if(im.naturalWidth){NAT[t.k]=im.naturalWidth/im.naturalHeight;M&&M.F.forEach(Fl=>Fl.it.forEach(q=>{if(q.k===t.k)posItem(q)}))}};
     }
@@ -655,7 +655,7 @@ function stairTap(e,t){
   document.addEventListener('pointermove',track,true);
   for(const type of ['pointerup','pointercancel','pointerdown'])document.addEventListener(type,done,true)
 }
-function itemDown(e,t){if(!M.edit||!famM()){if(t.ld||isStair(t.k))return stairTap(e,t);tapItem(t,e);return}
+function itemDown(e,t){if(!M.edit||!famM()){if(t.ld||isStair(t.k))return stairTap(e,t);if(isCab(t.k))return;tapItem(t,e);return}   // v9.96：展示櫃等放開才算點（onclick，滑動由 tapGuard 擋掉），手指一碰就開會在滑動時一直跳
   if(flatOf(t.k)){const o=nearItem(t,e.clientX,e.clientY);if(o)return itemDown(e,o);if(M.sel!==t){e.preventDefault();e.stopPropagation();select(t);toast('選到地毯了；要移動地毯就再按住拖');return}}
   const u0=usnap();e.preventDefault();e.stopPropagation();select(t);const F=M.F[t.fl],sx=e.clientX,sy=e.clientY,ox=t.x,oy=t.y,mt=mountOf(t.k),wasOn=t.o;let raf=0,lx=sx,ly=sy,moved=false;
   const apply=()=>{raf=0;const dx=(lx-sx)/M.scale,dy=(ly-sy)/M.scale;if(!moved&&Math.hypot(dx,dy)<4)return;if(!moved){moved=true;t.o=null;t.tr=null}
