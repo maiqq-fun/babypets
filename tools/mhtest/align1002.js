@@ -1,0 +1,32 @@
+// v10.02：展示間對齊工具（真的點按鈕）。用法：node tools/mhtest/align1002.js [截圖資料夾]
+const H=require('./h.js'),O=process.argv[2];(async()=>{let bad=0;const ok=(c,m)=>{if(!c)bad++;console.log((c?'✅ ':'❌ ')+m)},errs=[];
+ const cf=['bb1_01','bb1_02','bb1_03'];
+ const {br,pg,B}=await H({dpr:O?2:1,pre:S=>{const h=S.houses.h1;h.mi1=[['c1','cab_basic_white',1600,985,.6],['c2','cab_basic_pink',1800,1012,.55],['c3','cab_basic_wood',1960,970,.65],['c4','cab_basic_black',2170,1000,.6]].map(([i,k,x,y,s])=>({i,k,x,y,s,cf})).concat([{i:'p1',k:'wfr_wood',x:1750,y:360},{i:'p2',k:'wfr_wood',x:1990,y:440,s:.7},{i:'p3',k:'wfr_wood',x:2130,y:300,s:.5},{i:'out',k:'cab_wood',x:2600,y:1000}])}});
+ pg.on('pageerror',e=>errs.push(e.message));await H.ready(pg);const W=t=>pg.waitForTimeout(t);
+ await pg.evaluate(()=>document.querySelector('#mhPad [data-d=u]').click());await W(700);
+ const S=()=>pg.evaluate(()=>{const M=MH._M(),k=M.scale,o={};M.F[1].it.forEach(t=>{const r=t.el.getBoundingClientRect();o[t.i]={y:Math.round(t.y*10)/10,x:t.x,l:r.left/k,r:r.right/k,h:r.height/k,als:t.el.classList.contains('als')}});return o});
+ const gaps=s=>{const L=['c1','c2','c3','c4'].map(i=>s[i]).sort((a,b)=>a.x-b.x);return L.slice(1).map((b,i)=>Math.round((b.l-L[i].r)*10)/10)},same=(A,e)=>Math.max(...A)-Math.min(...A)<=e;
+ const btn=async t=>{await pg.tap(`#mhSel button:has-text("${t}")`);await W(350)},shot=n=>O&&pg.screenshot({path:`${O}/${n}.png`});
+ const center=i=>pg.evaluate(i=>{const v=document.querySelector('#mhview'),b=MH._M().F[1].it.find(t=>t.i===i).el.getBoundingClientRect();v.scrollLeft+=b.left+b.width/2-195},i);
+ const tapIt=async i=>{const p=await pg.evaluate(i=>{const e=MH._M().F[1].it.find(t=>t.i===i).el,b=e.getBoundingClientRect();for(const fy of [.9,.7,.5,.3])for(const fx of [.5,.2,.8]){const x=b.left+b.width*fx,y=b.top+b.height*fy,q=document.elementFromPoint(x,y);if(x>5&&x<385&&q&&q.closest('.it')===e)return {x,y}}},i);if(!p)throw Error('點不到 '+i);await pg.touchscreen.tap(p.x,p.y);await W(350)};
+ await pg.evaluate(()=>{document.querySelector('#giftbtn').click()});await W(600);
+ await pg.evaluate(()=>{const v=document.querySelector('#mhview'),k=MH._M().scale;v.scrollLeft=1870*k-195});await W(900);await shot('1_before');const C=['c1','c2','c3','c4'];
+ await tapIt('c2');await btn('對齊');let s=await S();ok(s.c2.als&&!s.c1.als&&!s.c3.als,'一開始只選自己點的那個，不會自動多選');const s0=s;
+ await tapIt('c1');await tapIt('c3');s=await S();ok(C.slice(0,3).every(i=>s[i].als)&&!s.c4.als,'點其他櫃子加選 '+C.concat('p1').map(i=>+s[i].als));
+ await btn('靠下');s=await S();ok(C.slice(0,3).every(i=>Math.abs(s[i].y-s0.c2.y)<.2&&s[i].x===s0[i].x)&&s.c4.y===s0.c4.y,'靠下：選的 3 個跟最下面那個同一條線、左右沒動；沒選的 c4 不動');
+ await center('c4');await W(300);await tapIt('c4');await btn('靠下');const b4=await S();await btn('左右等距');s=await S();ok(same(gaps(s),.5)&&Math.abs(s.c1.x-b4.c1.x)<.5&&Math.abs(s.c4.x-b4.c4.x)<.5,'等距 '+gaps(b4)+' → '+gaps(s)+'，最左最右不動');
+ await center('c2');await W(300);await shot('2_done');
+ const d=await pg.evaluate(()=>{const b=MH._M().F[1].it.find(t=>t.i==='c3').el.getBoundingClientRect();return {x:b.left+b.width/2,y:b.top+b.height/2}});await pg.mouse.move(d.x,d.y);await pg.mouse.down();await pg.mouse.move(d.x+15,d.y-8,{steps:4});await pg.mouse.up();await W(500);let q=await S();
+ ok(Math.abs(q.c3.x-s.c3.x)>5&&C.every(i=>q[i].als),'選取中可以直接拖，拖完選的還在');await btn('靠下');await btn('左右等距');q=await S();ok(same(gaps(q),.5)&&same(C.map(i=>q[i].y),.2),'拖完再按一次又整齊了 '+gaps(q));for(let i=0;i<3;i++){await pg.tap('#mhUndo');await W(500)}await pg.tap('#mhUndo');await W(600);const u=await S();ok(Math.abs(u.c2.x-b4.c2.x)<1&&C.every(i=>u[i].als),'上一步：退回來、選的還在');await btn('左右等距');
+ const x0=await pg.evaluate(()=>document.querySelector('#mhview').scrollLeft);await tapIt('c2');s=await S();ok(!s.c2.als&&s.c3.als,'再點一下取消選取');
+ await btn('完成');ok(await pg.evaluate(()=>!document.querySelector('.it.als,#mhv.al,#mhSel.on')),'完成後工具收起來');
+ // 牆上的相框：每一種都按；最後相框對到櫃子正上方
+ await center('p2');await W(300);await tapIt('p2');await btn('對齊');await tapIt('p1');await tapIt('p3');const P=['p1','p2','p3'],R=async(b,f,m,n)=>{await btn(b);const s=await S();ok(same(P.map(i=>f(s[i])),n||1),m+' '+P.map(i=>Math.round(f(s[i]))));await pg.tap('#mhUndo');await W(450)};
+ await shot('3_wall');const top=o=>o.y-o.h/2,bot=o=>o.y+o.h/2;
+ await R('靠左',o=>o.l,'靠左');await R('水平置中',o=>(o.l+o.r)/2,'水平置中');await R('靠右',o=>o.r,'靠右');await R('靠上',top,'靠上');await R('垂直置中',o=>o.y,'垂直置中');await R('靠下',bot,'靠下');await R('一樣大',o=>o.h,'一樣大',12);
+ const gp=(s,a,b)=>{const L=P.map(i=>s[i]).sort((x,y)=>a(x)-a(y));return L.slice(1).map((q,i)=>Math.round((a(q)-b(L[i]))*10)/10)};
+ await btn('上下等距');s=await S();ok(same(gp(s,top,bot),1),'上下等距 '+gp(s,top,bot));await btn('垂直置中');await btn('左右等距');s=await S();ok(same(gp(s,o=>o.l,o=>o.r),1),'左右等距 '+gp(s,o=>o.l,o=>o.r));await shot('4_wall_done');
+ await btn('完成');await center('p1');await W(300);await tapIt('p1');await btn('對齊');await btn('移開');await shot('5_mix');await tapIt('c2');await btn('靠上');s=await S();const c0=s;ok(Math.abs(s.p1.y-s.c2.y)>200,'牆上＋地上按上下對齊：不動、有提示');await btn('水平置中');s=await S();ok(Math.abs(s.p1.x-s.c2.x)<1,'相框對到櫃子正上方');await btn('完成');
+ const f=await S();await pg.evaluate(()=>document.querySelector('#mhDone').click());await W(4000);
+ const V=i=>B.STORE.houses.h1.mi1.find(t=>t.i===i);ok(C.every(i=>Math.abs(V(i).x-f[i].x)<=1&&V(i).y===Math.round(f[i].y)),'有存到小島');
+ ok(!errs.length,'0 錯誤 '+errs.slice(0,2));await br.close();process.exit(bad?1:0)})().catch(e=>{console.error(e);process.exit(1)});
