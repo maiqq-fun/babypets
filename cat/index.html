@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>逗貓樂園</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="平板放地上，給貓咪拍的逗貓網站：髮圈、毛線、彩帶、老鼠、錦鯉。">
+<meta name="theme-color" content="#f3e4cf">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="逗貓樂園">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="img/appicon.png">
+<link rel="icon" href="img/appicon.png">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<canvas id="cv"></canvas>
+<button id="exit" class="hold" hidden><span>按住<br>離開</span></button>
+
+<main id="menu">
+  <form id="card">
+    <h1>逗貓樂園</h1>
+    <fieldset id="toys"><legend>今天玩什麼</legend></fieldset>
+    <div id="opts"></div>
+    <button id="go" disabled>準備中…</button>
+    <p class="warn">玩的時候請陪在旁邊。真的髮圈、毛線和彩帶，貓吞下去會塞住腸子，玩完要收好。</p>
+    <details>
+      <summary>怎麼防止貓滑出去（iPad）</summary>
+      <ol>
+        <li>用 Safari 打開這一頁，按「分享」→「加入主畫面」，以後從主畫面打開就是全螢幕。</li>
+        <li>到「設定」→「輔助使用」→「引導使用模式」，打開它，並設一個密碼。</li>
+        <li>回到逗貓樂園，連按三下頂端按鈕（有主畫面按鈕的 iPad 按主畫面按鈕），再按「開始」。</li>
+        <li>玩完再連按三下，輸入密碼就能離開。</li>
+      </ol>
+    </details>
+  </form>
+</main>
+
+<section id="end" hidden>
+  <div>
+    <img id="endic" alt="" width="140" height="140">
+    <h2>抓到 <b id="n">0</b> 次</h2>
+    <p>現在給牠一點零食，讓牠覺得真的抓到獵物了。</p>
+    <button id="again" class="hold"><span>按住再玩一次</span></button>
+    <button id="back" class="hold"><span>按住換玩具</span></button>
+  </div>
+</section>
+<script type="module" src="game.js?v=1"></script>
+</body>
+</html>
