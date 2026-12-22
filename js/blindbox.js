@@ -62,7 +62,7 @@ function bbShopRender(){const v=$('#bbv');if(!v)return;const g=DB.game;
   v.innerHTML=`<div class="bbh"><b>🎁 MAIMINE 盲盒店<small>一盒 🪙${BB_PRICE}・每個系列 ${BB_PITY} 盒內必出隱藏版</small><small class="bblg"><i class="on"></i>你的<i class="fam"></i>只有家人有（含展示間）</small></b><span class="bbc">🪙 ${(g.coins||0).toLocaleString()}</span><button class="x">關閉</button></div>
   <div class="bbl">${bbOn().map(S=>{const n=bbIdx(S).filter(i=>bbMine(S.id,i)).length;return `<div class="bbcard" style="background:${S.c}"><img class="bx" src="${bbBox(S.id)}" alt=""><div class="inf">${S.en?`<span class="en">${esc(S.en)}</span>`:''}<b>${esc(S.n)}</b>
     <div class="tz">${S.t.map(i=>`<img src="${bbImg(S.id,i)}" alt="" onerror="imgRetry(this)">`).join('')}</div>
-    <div class="dx">${bbIdx(S).map(i=>`<i class="${bbMine(S.id,i)?'on':bbFam(S.id,i)?'fam':''}"></i>`).join('')}<span class="mr">${n?`收集 ${n}/${bbIdx(S).length}`:`＋${bbIdx(S).length-3} 款等你發現`}</span></div></div>
+    <div class="dx">${bbIdx(S).map(i=>`<i class="${bbMine(S.id,i)?'on':bbFam(S.id,i)?'fam':''}"></i>`).join('')}<span class="mr">收集 ${n}/${bbIdx(S).length}</span></div></div>
     <button class="buy" data-bb="${S.id}">抽一盒<small>🪙${BB_PRICE}</small></button></div>`}).join('')}</div>`;
   v.querySelector('.x').onclick=()=>v.remove();v.querySelectorAll('[data-bb]').forEach(b=>b.onclick=()=>bbDraw(+b.dataset.bb))}
 let bbBusy=false;
