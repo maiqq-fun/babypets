@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v143
+ * 毛很多 babypets 後端・整理版 v144
+ * v144：🗄️ 基本款公仔櫃 4 色（前端 v9.99）：SHOW_CABS_、SHOW_CAB_N_ 加 basic_white／black／wood／pink；🔎 失物招領 pkLost 只收真的失物（lo_0～lo_31），櫃子裡之前混進的垃圾（鋁罐）自動不算；🧹 拔掉 consEdit 的 shop（前端 v9.90 起沒在用）
  * v143：🎁 盲盒 10 個新系列（49～58，每系列 10 隻、2 隻隱藏版，前端 v9.83）：BB_SERIES_ 加資料，抽法、機率、保底都沒變
  * v142：🔎 公園失物招領可以被旅客認領（前端 v9.72）：新動作 pkClaim {k}，從全島櫃子拿掉一個（最早交來的那個）；每人一天最多還 3 次（存 meta pk2lost.cl）
  * v141：🌳 舊公園拔掉（前端 v9.64）：公園這個「家」只用來記遛去的毛孩，島主不能再擺舊公園的玩具（famHouse_）、park_ 把舊公園擺的玩具清掉；🪩 舞池尋寶排行、跑馬燈單位「個」改「分」
@@ -872,7 +873,7 @@ function shop_() {
 }
 // v132：舊的店長、店員資料清掉一次
 function shopMgrOff_() { const s = get_('houses', SHOP_ID_); if (!s || (!s.mgr && !s.staff)) return; s.mgr = ''; s.staff = ''; s.room = 'shop2'; put_('houses', s); }
-const CONS_MIN_ = 200,CONS_MAX_ = 3000,CONS_STEP_ = 1,CONS_OLD_ = 21 * 86400000,CONS_SHOP_P_ = 100;
+const CONS_MIN_ = 200,CONS_MAX_ = 3000,CONS_STEP_ = 1;
 function consL_(s) { return Array.isArray(s.cons) ? s.cons.filter(x => x && x.id) : []; }
 function consPriceOk_(p) { if (!(p >= CONS_MIN_ && p <= CONS_MAX_ && p % CONS_STEP_ === 0)) throw new Error('價錢要在 🪙200～3000 之間'); }
 function shopItemOk_(t, item) { return (t === 'acc' || t === 'item') && /^[a-z0-9_]{1,20}$/i.test(String(item || '')); }
@@ -1609,7 +1610,7 @@ const ACTIONS = {
     notify_([x.pid], 'letter', `🏷️ 你寄賣的「${nm}」賣掉了！`);
     return { item: x.item, p: x.p };
   },
-  consEdit(req) {   // op：back 收回／price 改價／keep 繼續放／shop 放超過兩週賣給店家 🪙100
+  consEdit(req) {   // op：back 收回／price 改價／keep 繼續放
     const me = resident_(req), s = shop_(), L = consL_(s), x = L.find(y => y.id === String(req.id || '')), op = String(req.op || '');
     if (!x) throw new Error('這隻已經賣掉或收回了');
     if (x.pid !== me.id) throw new Error('這不是你寄賣的');
@@ -1617,7 +1618,6 @@ const ACTIONS = {
     if (op === 'back') s.cons = L.filter(y => y.id !== x.id);
     else if (op === 'price') { const p = Math.floor(Number(req.p)); consPriceOk_(p); x.p = p; x.at = Date.now(); s.cons = L; out.p = p; }
     else if (op === 'keep') { x.at = Date.now(); s.cons = L; }
-    else if (op === 'shop') { if (Date.now() - Number(x.at) < CONS_OLD_) throw new Error('放滿三週才能賣斷給毛二街'); s.cons = L.filter(y => y.id !== x.id); out.p = CONS_SHOP_P_; }
     else throw new Error('不知道要做什麼');
     put_('houses', s);
     return out;
@@ -2584,9 +2584,9 @@ function testPush() {
 const SHOW_ROOMS_ = { basic: 0, lilac: 800, mint: 800, steel: 1500, space: 1500, pink: 2000, stone: 1500, latte: 800, ufo: 1500, moonblue: 1500, sunny: 800, holo5: 2000, drip5: 1500, bluecafe5: 1500, gingham5: 1000, retro5: 1500, bowpink5: 1500, popart5: 1500, pastel5: 1500, mcm5: 2000, mintdot5: 1500, skydot5: 1500 };   // v57：全部 2000 以內（粉紅公主 3000 → 2000）
 // v57：櫃子降價（500→300、800→600、1500→1000、3000→2000），買過的人寄信補差價（econFix_）
 const SHOW_CABS_OLD_ = { wood: 500, plain: 800, butter: 800, sky: 800, peach: 800, lilac: 800, steel: 1500, cat: 1500, princess: 1500, noir: 3000, pearl: 3000 , star2: 1500, bow2: 1500, catlilac2: 1500, cloud2: 1500, royal2: 3000, angel2: 3000, catshop2: 3000, garden2: 3000, blackcat2: 1500, space2: 3000, bat2: 1500, game2: 1500};
-const SHOW_CABS_ = { wood: 300, plain: 600, butter: 600, sky: 600, peach: 600, lilac: 600, steel: 1000, cat: 1000, princess: 1000, noir: 2000, pearl: 2000 , star2: 1000, bow2: 1000, catlilac2: 1000, cloud2: 1000, royal2: 2000, angel2: 2000, catshop2: 2000, garden2: 2000, blackcat2: 1000, space2: 2000, bat2: 1000, game2: 1000, robocat4: 1500, moonstage4: 2000, whale4: 1500, carousel4: 2000, planet4: 1000, cake4: 1000, logcat4: 1000, pearl4: 1000, torii4: 1500, witch4: 1500, snow4: 1500, tiki4: 1500, castle4: 1500, candy4: 1500, rainbow4: 1500, steam4: 2000, garage4: 1000, astro4: 2000, gamer4: 1500, camp4: 1500, band4: 2000, street4: 1500, lab4: 1500, study4: 2000};
+const SHOW_CABS_ = { wood: 300, plain: 600, butter: 600, sky: 600, peach: 600, lilac: 600, steel: 1000, cat: 1000, princess: 1000, noir: 2000, pearl: 2000 , star2: 1000, bow2: 1000, catlilac2: 1000, cloud2: 1000, royal2: 2000, angel2: 2000, catshop2: 2000, garden2: 2000, blackcat2: 1000, space2: 2000, bat2: 1000, game2: 1000, robocat4: 1500, moonstage4: 2000, whale4: 1500, carousel4: 2000, planet4: 1000, cake4: 1000, logcat4: 1000, pearl4: 1000, torii4: 1500, witch4: 1500, snow4: 1500, tiki4: 1500, castle4: 1500, candy4: 1500, rainbow4: 1500, steam4: 2000, garage4: 1000, astro4: 2000, gamer4: 1500, camp4: 1500, band4: 2000, street4: 1500, lab4: 1500, study4: 2000, basic_white: 600, basic_black: 600, basic_wood: 600, basic_pink: 600};
 const SHOW_ROOM_N_ = { basic: '溫馨木地板', lilac: '薰衣草', mint: '薄荷條紋', steel: '工業風', space: '星空宇宙', pink: '粉紅公主', stone: '奶茶石屋', latte: '拿鐵格紋', ufo: '紫色太空喵', moonblue: '藍色月光', sunny: '奶油黃小舖', holo5: '夢幻鐳射', drip5: '紫綠奶油', bluecafe5: '藍格咖啡', gingham5: '格子窗簾', retro5: '復古花朵', bowpink5: '粉紅蝴蝶結', popart5: '普普色塊', pastel5: '粉彩花毯', mcm5: '復古唱片行', mintdot5: '薄荷點點', skydot5: '天空雲朵' };
-const SHOW_CAB_N_ = { wood: '木頭腳掌', plain: '簡約原木', butter: '奶油黃', sky: '天空藍', peach: '蜜桃粉', lilac: '薰衣草紫', steel: '不鏽鋼', cat: '貓咪薄荷', princess: '公主蝴蝶結', noir: '黑金星球', pearl: '珍珠白金' , star2: '星星薄荷', bow2: '粉紅蝴蝶結', catlilac2: '紫色貓耳', cloud2: '天空雲朵', royal2: '皇家粉金', angel2: '天使雲朵', catshop2: '貓咪小舖', garden2: '花園小屋', blackcat2: '黑貓', space2: '太空艙', bat2: '蝙蝠骷髏', game2: '遊戲機', robocat4: '機械貓', moonstage4: '月亮舞台', whale4: '鯨魚海洋', carousel4: '旋轉木馬', planet4: '星球太空', cake4: '草莓蛋糕', logcat4: '森林貓窩', pearl4: '貝殼珍珠', torii4: '和風神社', witch4: '魔法學院', snow4: '冰雪北極熊', tiki4: '夏日海灘', castle4: '萬聖城堡', candy4: '糖果屋', rainbow4: '彩虹雲朵', steam4: '蒸氣齒輪', garage4: '工具車庫', astro4: '太空貓', gamer4: '電競玩家', camp4: '露營小屋', band4: '搖滾樂團', street4: '街頭滑板', lab4: '實驗室', study4: '星象書房'};
+const SHOW_CAB_N_ = { wood: '木頭腳掌', plain: '簡約原木', butter: '奶油黃', sky: '天空藍', peach: '蜜桃粉', lilac: '薰衣草紫', steel: '不鏽鋼', cat: '貓咪薄荷', princess: '公主蝴蝶結', noir: '黑金星球', pearl: '珍珠白金' , star2: '星星薄荷', bow2: '粉紅蝴蝶結', catlilac2: '紫色貓耳', cloud2: '天空雲朵', royal2: '皇家粉金', angel2: '天使雲朵', catshop2: '貓咪小舖', garden2: '花園小屋', blackcat2: '黑貓', space2: '太空艙', bat2: '蝙蝠骷髏', game2: '遊戲機', robocat4: '機械貓', moonstage4: '月亮舞台', whale4: '鯨魚海洋', carousel4: '旋轉木馬', planet4: '星球太空', cake4: '草莓蛋糕', logcat4: '森林貓窩', pearl4: '貝殼珍珠', torii4: '和風神社', witch4: '魔法學院', snow4: '冰雪北極熊', tiki4: '夏日海灘', castle4: '萬聖城堡', candy4: '糖果屋', rainbow4: '彩虹雲朵', steam4: '蒸氣齒輪', garage4: '工具車庫', astro4: '太空貓', gamer4: '電競玩家', camp4: '露營小屋', band4: '搖滾樂團', street4: '街頭滑板', lab4: '實驗室', study4: '星象書房', basic_white: '基本款・白色', basic_black: '基本款・黑色', basic_wood: '基本款・原木', basic_pink: '基本款・粉紅'};
 // v60：櫃子 3 → 5 個。it 的位置：0～2 原本的櫃子、3～4 層板、5 壁櫃、6～7 新的兩個櫃子（櫃子位置 3、4）
 const SHOW_N_ = 20, SHOW_POS_ = 6, SHOW_CAB_MAX_ = 30, SHOW_IT_ = 13;
 const shN_ = s => s.wm === 's3' ? 6 : s.wm === 's2' ? 4 : 2, shIt_ = k => k < 2 ? 3 + k : 6 + k, itSh_ = p => p === 3 || p === 4 ? p - 3 : p >= 8 && p <= 11 ? p - 6 : -1;   // v84
@@ -3750,7 +3750,8 @@ function pkNow_(now) {
   return { pk: pk, chest: chest ? { id: chest.id, spot: chest.spot, until: +chest.id + PK_CHEST_LIFE_, open: op[chest.id] ? op[chest.id].n : '' } : null, cg: cg ? { id: cg.id, until: +cg.id + PK_CG_LIFE_ } : null };
 }
 function pkFourLeft_(pk) { return pk.day === twDay_() ? Math.max(0, PK_FOUR_DAY_ - (Number(pk.four) || 0)) : PK_FOUR_DAY_; }
-const pkLost_ = () => { const m = meta_('pk2lost'); return Array.isArray(m.list) ? m.list : []; };
+const PK_LOST_K_ = /^lo_([0-9]|[12][0-9]|3[01])$/;   // 失物 32 種（前端 js/park2-play.js LOST）
+const pkLost_ = () => { const m = meta_('pk2lost'); return (Array.isArray(m.list) ? m.list : []).filter(x => x && PK_LOST_K_.test(x.k)); };
 Object.assign(LOCK_FREE_, { getHome: 1, pkState: 1 });
 Object.assign(ACTIONS, {
   getHome(req) {
@@ -3795,7 +3796,7 @@ Object.assign(ACTIONS, {
   // 失物交給 Lily：放進全島的失物招領處
   pkLost(req) {
     const me = resident_(req), k = String(req.k || '').replace(/[^a-z0-9_]/g, '').slice(0, 20);
-    if (!k) throw new Error('沒有這個東西');
+    if (!PK_LOST_K_.test(k)) throw new Error('這不是失物');
     const m = meta_('pk2lost'), L = pkLost_();
     L.unshift({ k: k, n: me.nick, at: Date.now() }); m.list = L.slice(0, PK_LOST_MAX_); put_('meta', m);
     return { lost: m.list };
