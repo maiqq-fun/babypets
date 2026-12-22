@@ -40,7 +40,13 @@ mcm5:{n:'復古唱片行',p:2000,f:1073,nw:1},
 mintdot5:{n:'薄荷點點',p:1500,f:1090,nw:1},
 skydot5:{n:'天空雲朵',p:1500,f:1113,nw:1}};   // v3.18：島主做的 11 款展示間裝潢   // v2.22 新背景
 // a：寬÷高；x：可以放東西的左右範圍（%）；y：4 層層板的高度（%，東西站在這條線上）
+// v9.99 基本款公仔櫃（一排 5 隻、4 層，4 色同一個形狀，圖 1100×1236）：bs＝框細、沒有門，公仔放滿格子（也沒有前面的玻璃圖 show_cabfg_）
+const CAB_BASIC={a:1100/1236,x:[3.6,96.4],y:[23.5,46.3,69.1,91.9],t:[3.4,26.2,49,71.8],bs:1,nw:2};
 const SHOW_CABS={
+  basic_white:{n:'基本款・白色',p:600,...CAB_BASIC},
+  basic_black:{n:'基本款・黑色',p:600,...CAB_BASIC},
+  basic_wood:{n:'基本款・原木',p:600,...CAB_BASIC},
+  basic_pink:{n:'基本款・粉紅',p:600,...CAB_BASIC},
   wood:{n:'木頭腳掌',p:300,a:800/1153,x:[9,91],y:[34,51,67.4,85],t:[19,38,55,72],xr:[[11,89],[11.1,89],[10.9,89],[11,89]]},
   plain:{n:'簡約原木',p:600,a:420/513,x:[9,91],y:[32.2,48.9,66.1,84.2],t:[18.5,37.5,54,70.5],xr:[[10.7,89],[10.8,89],[10.8,89.3],[10.8,89.2]],v:2},
   butter:{n:'奶油黃',p:600,a:482/542,x:[11,89],y:[36.5,53,69.5,84],t:[23,39.5,56,73],xr:[[13.1,87],[12.9,87.2],[13.1,87.2],[12.9,84.3]]},
@@ -162,10 +168,10 @@ function showStore(hid,x,d){const h=house(hid);if(!h||!hasShow(h))return;const s
 const itemSrc=id=>{const it=ITEMS[id]||{};return it.img||`assets/item/${id}.webp`};
 // 一個櫃子（房間裡的小櫃子和近看的大櫃子共用）
 function cabHTML(cid,items,big,can,sel){const C=SHOW_CABS[cid];if(!C)return '';let h='';
-  for(let r=0;r<SHOW_ROWS;r++){const [x0,x1]=C.xr?C.xr[r]:C.x,cw=(x1-x0)/SHOW_COLS,yb=C.y[r],top=C.t?C.t[r]:r?C.y[r-1]:Math.max(5,yb-(C.y[1]-C.y[0])),hh=(yb-top)*(C.t?.92:.86);
+  for(let r=0;r<SHOW_ROWS;r++){const [x0,x1]=C.xr?C.xr[r]:C.x,cw=(x1-x0)/SHOW_COLS,yb=C.y[r],top=C.t?C.t[r]:r?C.y[r-1]:Math.max(5,yb-(C.y[1]-C.y[0])),hh=(yb-top)*(C.bs?.96:C.t?.92:.86);
     for(let c=0;c<SHOW_COLS;c++){const i=r*SHOW_COLS+c,it=items[i];if(!big&&!it)continue;
       h+=`<${big?'button':'span'} class="shs${it?'':' empty'}${can?' can':''}${sel===i?' sel':''}" data-i="${i}" style="left:${x0+cw*c}%;width:${cw}%;top:${yb-hh}%;height:${hh}%">${it?`<img src="${itemSrc(it)}" alt="" onerror="this.outerHTML='<b>${(ITEMS[it]||{}).emo||'❓'}</b>'">`:''}</${big?'button':'span'}>`}}
-  return `<div class="cabv${big?' cabbig':''}" style="--a:${C.a}"><img class="cabimg" src="${showCabImg(cid)}" alt="">${h}<img class="cabfg" src="assets/show/show_cabfg_${cid}.webp?v=${C.v||1}" alt="" onerror="this.remove()"></div>`}
+  return `<div class="cabv${big?' cabbig':''}${C.bs?' bs':''}" style="--a:${C.a}"><img class="cabimg" src="${showCabImg(cid)}" alt="">${h}${C.bs?'':`<img class="cabfg" src="assets/show/show_cabfg_${cid}.webp?v=${C.v||1}" alt="" onerror="this.remove()">`}</div>`}
 let SHV=null;
 function openShow(hid,b){b=+b||0;const h=houseRaw(hid);if(!hasShow(h))return;h.show=showNorm(h.show);if((b===1&&!h.show.b)||(b===2&&!h.show.c))return;sfx&&sfx('tap');ALTV=b?{hid,k:b===2?'sh3':'sh2'}:null;
   sceneOpen('shv',esc(h.name),'🗄️ '+esc(showName(h,b)),showRoomImg((b===2?h.show.c:b?h.show.b:h.show).room),'<img class="mic" src="assets/icon/down.webp?v=622" alt="">一樓');SHV={hid,edit:false,b};renderShow();roomNav('shv',hid,b===2?'sh3':b?'sh2':'sh')}   // v2.26：先用客人的角度欣賞，按「佈置」才編輯
