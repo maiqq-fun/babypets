@@ -32,7 +32,8 @@ self.addEventListener('fetch', e => {
   if (!asset && !code) return;
   if (!pruned) { pruned = 1; e.waitUntil(prune().catch(() => {})); }
   e.respondWith((async () => {
-    const c = await caches.open(C), hit = await c.match(req);
+    let c, hit;
+    try { c = await caches.open(C); hit = await c.match(req); } catch (x) { return fetch(req); }   // v10.05：手機的暫存壞掉或滿了，直接從網路拿
     if (hit) {
       if (Date.now() - (+hit.headers.get('x-mhd-at') || 0) > AGE) e.waitUntil(grab(req, c).catch(() => {}));
       return hit;
