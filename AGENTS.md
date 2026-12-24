@@ -50,6 +50,7 @@
   - js/thief.js：玩具小偷、寵物監視器、扒手和詐騙集團
   - js/items.js：玩具與家具目錄（新玩具、民宿用品、分類、新品）
   - js/petjob.js：毛孩打工
+  - js/npc-grant.js：島主授權玩家佈置 NPC 家（名單、取消、還原）；玩家走 npcSaveDeco → 後端 npcDeco
   - js/img-retry.js：圖片下載失敗自動再抓
   - js/icons.js：圖示：自動把 emoji 換成素材（ICMAP）
   - js/toy-play.js：撿錢、點玩具會動、毛孩自己玩玩具、會動的玩具特效
