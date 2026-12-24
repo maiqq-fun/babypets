@@ -1,5 +1,6 @@
 /*
- * 毛很多 babypets 後端・整理版 v144
+ * 毛很多 babypets 後端・整理版 v145
+ * v145：🏠 島主可以授權玩家佈置 NPC 家（前端 v10.07）：adminNpcGrant（指定某一間、可取消）、npcDeco（被授權的人存佈置）、adminNpcInfo（名單、誰改的）、adminNpcBack（還原成上一位改之前的樣子）；存 meta 'npcgrant'、'npcprev'；兩個人同時改同一間會擋下來
  * v144：🗄️ 基本款公仔櫃 4 色（前端 v9.99）：SHOW_CABS_、SHOW_CAB_N_ 加 basic_white／black／wood／pink；🔎 失物招領 pkLost 只收真的失物（lo_0～lo_31），櫃子裡之前混進的垃圾（鋁罐）自動不算；🧹 拔掉 consEdit 的 shop（前端 v9.90 起沒在用）
  * v143：🎁 盲盒 10 個新系列（49～58，每系列 10 隻、2 隻隱藏版，前端 v9.83）：BB_SERIES_ 加資料，抽法、機率、保底都沒變
  * v142：🔎 公園失物招領可以被旅客認領（前端 v9.72）：新動作 pkClaim {k}，從全島櫃子拿掉一個（最早交來的那個）；每人一天最多還 3 次（存 meta pk2lost.cl）
@@ -182,7 +183,7 @@ const SHOP_ID_ = 'shop2', SHOP_SLOT_ = 6, SHOP_STOCK_MAX_ = 40;
 // ================= 入口 =================
 function setup() { SHEET_NAMES.forEach(sh_); uploadsFolder_(); Logger.log('設定完成！資料試算表：' + ss_().getUrl()); }
 function doGet() { return ContentService.createTextOutput('毛很多 API OK'); }
-const LOCK_FREE_ = { adminLogin: 1, adminMailList: 1, getCatalog: 1, famMembers: 1, noteWatch: 1 };   // v61：noteWatch 只讀便利貼，不排隊
+const LOCK_FREE_ = { adminLogin: 1, adminMailList: 1, adminNpcInfo: 1, getCatalog: 1, famMembers: 1, noteWatch: 1 };   // v61：noteWatch 只讀便利貼，不排隊
 function doPost(e) {
   const lock = LockService.getScriptLock();
   let out, got = false;
@@ -289,7 +290,7 @@ function stateView_(req, now) {
     center: centerView_(),
     rooms: roomsView_(),
     roompos: (get_('meta', 'roompos') || {}).pos || {},
-    npc: npcView_(),
+    npc: npcView_(), npcMy: me && me.houseId ? npcMy_(me.id) : [],
     shopLay: shopLayView_(),
     isle5: isle5View_(req),
     facg: facView_(),
@@ -415,6 +416,20 @@ function facStaffView_() { const m = get_('meta', 'facstaff'), o = m && m.p && t
 function isle5View_(req) { const m = get_('meta', 'isle5'); if (!m || !m.v || typeof m.v !== 'object') return null; return Number((req || {}).i5at) === Number(m.at) ? { at: Number(m.at) } : { at: Number(m.at), v: m.v }; }
 function shopLayView_() { const m = get_('meta', 'shoplay'); return m && Array.isArray(m.v) ? m.v : null; }
 function npcView_() { const m = get_('meta', 'npc') || {}, o = {}; Object.keys(m).forEach(k => { if (/^(s\d+|f_[a-z]+)$/.test(k) && m[k] && typeof m[k] === 'object') o[k] = m[k]; }); return o; }   // v115
+// v145：授權玩家佈置 NPC 家。meta npcgrant＝{g:{s200:[玩家 id]},log:{s200:{id,nick,at}}}；meta npcprev＝每間一欄 {d,nick,at}（d:null＝那時候是每週自動換）
+function npcG_() { const m = meta_('npcgrant'); ['g', 'log'].forEach(k => { if (!m[k] || typeof m[k] !== 'object' || Array.isArray(m[k])) m[k] = {}; }); return m; }
+function npcMy_(pid) { const g = npcG_().g; return Object.keys(g).filter(k => Array.isArray(g[k]) && g[k].indexOf(pid) >= 0).map(k => Number(k.slice(1))); }
+function npcInfo_() { const m = npcG_(), pv = get_('meta', 'npcprev') || {}, prev = {}; Object.keys(pv).forEach(k => { if (/^s\d+$/.test(k) && pv[k] && typeof pv[k] === 'object') prev[k] = { nick: pv[k].nick || '', at: Number(pv[k].at) || 0, auto: pv[k].d ? 0 : 1 }; }); return { g: m.g, log: m.log, prev: prev }; }
+// 換佈置（d:null＝每週自動換）。同一個人 12 小時內連續存，備份留的是他動手之前的樣子
+function npcSet_(slot, d, who, was) {
+  const k = 's' + slot, m = meta_('npc'), o = m[k] && typeof m[k] === 'object' ? m[k] : {}, now = Date.now(), G = npcG_(), last = G.log[k];
+  if (was !== undefined && (Number(was) || 0) !== (Number(o.d && o.d.at) || 0)) throw new Error('這間剛剛有別人改過，先離開再進來看看');
+  if (d) { d.at = now; if (JSON.stringify(d).length > 45000) throw new Error('東西太多了，收一些再存'); }
+  if (!last || last.id !== who.id || now - (Number(last.at) || 0) > 12 * 3600000) { const p = meta_('npcprev'); p[k] = { d: o.d || null, nick: last ? last.nick : '', at: now }; put_('meta', p); }
+  if (d) o.d = d; else delete o.d;
+  m[k] = Object.keys(o).length ? o : null; put_('meta', m);
+  G.log[k] = { id: who.id, nick: who.nick, at: now }; put_('meta', G);
+}
 // ⭐ 星寶活動：島主按開始後兩週（星寶出現的時間、躲在哪家，前端照同一套公式各自算）
 // 公告：過期就不回傳
 function noticeView_(isl) { const n = isl && isl.notice; if (!n || !n.t) return null; if (Number(n.until) && Date.now() > Number(n.until)) return null; return n; }
@@ -1835,8 +1850,7 @@ const ACTIONS = {
     const fac = ['shop', 'center', 'pshop', 'deco'].indexOf(String(req.slot)) >= 0 ? String(req.slot) : '', slot = Number(req.slot); if (!fac && !is3_(slot)) throw new Error('位置不對');
     const m = meta_('npc'), k = fac ? 'f_' + fac : 's' + slot, o = m[k] && typeof m[k] === 'object' ? m[k] : {};
     if (req.d !== undefined && !fac) {
-      if (req.d === null) delete o.d;
-      else { const d = req.d && typeof req.d === 'object' ? { mh: req.d.mh, mi0: req.d.mi0, mi1: req.d.mi1 } : null; if (!d || !d.mh || !Array.isArray(d.mh.r) || !Array.isArray(d.mi0) || !Array.isArray(d.mi1)) throw new Error('佈置資料不對'); if (JSON.stringify(d).length > 45000) throw new Error('東西太多了，收一些再存'); o.d = d; }
+      { const d = req.d === null ? null : req.d && typeof req.d === 'object' ? { mh: req.d.mh, mi0: req.d.mi0, mi1: req.d.mi1 } : null; if (req.d !== null && (!d || !d.mh || !Array.isArray(d.mh.r) || !Array.isArray(d.mi0) || !Array.isArray(d.mi1))) throw new Error('佈置資料不對'); npcSet_(slot, d, { id: 'admin', nick: '島主' }, req.was); if (req.p === undefined) return { npc: npcView_() }; }
     }
     if (req.p !== undefined) {
       if (req.p === null) delete o.p;
@@ -1844,6 +1858,37 @@ const ACTIONS = {
     }
     m[k] = Object.keys(o).length ? o : null; put_('meta', m);
     return { npc: npcView_() };
+  },
+  npcDeco(req) {   // v145：被島主授權的玩家佈置 NPC 家（只能改佈置，不能換毛孩）
+    const h = mustFam_(req), p = mustPlayer_(req.playerId), slot = Number(req.slot);
+    if (p.houseId !== h.id) throw new Error('找不到你的玩家資料，請重新整理');
+    if (!is3_(slot) || npcMy_(p.id).indexOf(slot) < 0) throw new Error('島主沒有授權你佈置這一間');
+    const d = req.d && typeof req.d === 'object' ? req.d : {}, R = d.mh && Array.isArray(d.mh.r) ? d.mh.r : [];
+    const r = R.slice(0, 2).map(L => (Array.isArray(L) ? L : []).slice(0, MH_CELLS_).map(mhCell_));
+    if (r.length < 2 || !r[0].length || !r[1].length || !Array.isArray(d.mi0) || !Array.isArray(d.mi1)) throw new Error('佈置資料不對');
+    npcSet_(slot, { mh: { st: 0, rev: 1, r: r, own: {}, inn: {} }, mi0: mhItems_(d.mi0), mi1: mhItems_(d.mi1) }, { id: p.id, nick: p.nick }, Number(req.was) || 0);
+    return { npc: npcView_() };
+  },
+  adminNpcInfo(req) { isAdmin_(req); return npcInfo_(); },
+  adminNpcGrant(req) {   // on:1 授權、on:0 取消
+    isAdmin_(req);
+    const slot = Number(req.slot), pid = String(req.pid || ''), k = 's' + slot; if (!is3_(slot)) throw new Error('位置不對');
+    const m = npcG_(), L = (Array.isArray(m.g[k]) ? m.g[k] : []).filter(x => x !== pid);
+    if (req.on) { const p = get_('players', pid); if (!p || !p.houseId) throw new Error('這位玩家還沒有家，不能授權'); L.push(pid); }
+    if (L.length) m.g[k] = L; else delete m.g[k];
+    put_('meta', m);
+    return npcInfo_();
+  },
+  adminNpcBack(req) {   // 還原成上一位改之前的樣子（再按一次可以換回來）
+    isAdmin_(req);
+    const slot = Number(req.slot), k = 's' + slot, p = is3_(slot) && get_('meta', 'npcprev'), v = p && p[k];
+    if (!v || typeof v !== 'object') throw new Error('這間還沒有可以還原的佈置');
+    const m = meta_('npc'), o = m[k] && typeof m[k] === 'object' ? m[k] : {}, G = npcG_(), last = G.log[k], now = Date.now();
+    p[k] = { d: o.d || null, nick: last ? last.nick : '', at: now }; put_('meta', p);
+    if (v.d) { o.d = v.d; o.d.at = now; } else delete o.d;
+    m[k] = Object.keys(o).length ? o : null; put_('meta', m);
+    G.log[k] = { id: 'back', nick: '島主還原', at: now }; put_('meta', G);
+    return Object.assign(npcInfo_(), { npc: npcView_() });
   },
   adminRoomPos(req) {
     isAdmin_(req);
