@@ -3,7 +3,7 @@
 島主（使用者）不寫程式、用繁體中文溝通。回覆用簡單的白話中文，少用術語；說明改了什麼、要不要更新後端、怎麼確認。
 
 ## 目前狀態
-- ⏳ 等待中（12/24）：**v10.07 授權玩家佈置 NPC 家**，前端在分支 claude/sharp-darwin-lygsz2，等島主部署後端 v145 才合併（js/npc-grant.js；測試 tools/mhtest/npcgrant1007.js）
+- ✅ 12/24：v10.07 上線＋後端 v145（島主授權玩家佈置 NPC 家：後台「NPC 家佈置授權」、玩家右邊選單「佈置這間」；js/npc-grant.js；測試 tools/mhtest/npcgrant1007.js）
 - ✅ 12/24：v10.06 上線（手機停在舊版不會自己更新 → 忙完再檢查、每 10 分鐘看一次、沒成功 2 分鐘後再試，佈置中不重開；boot.js checkUpdate／updBusy；測試 tools/mhtest/autoupd1006.js）
 - ✅ 12/24：v10.05 上線（圖片下載失敗自動再抓 js/img-retry.js；櫃子圖沒下載到時公仔還看得到 style.css .cabv；手機暫存壞掉直接走網路 sw.js；測試 tools/mhtest/imgretry.js、cabload1005.js）
 - ✅ 12/24：v10.04 上線（菜叔今日任務的「＋」變超大圖示蓋住字；style.css .vqtop>img、inn-farm.js vqBody）
@@ -13,10 +13,6 @@
 - ✅ 12/22：v10.00 上線（通知「你家的新鮮事」列到別人家的事：洗了「香香」澡、「布丁」卡車被當成我家毛孩 → menus.js aboutMe 改認最長的名字；通知裡「寫信給島主」按了沒反應（v9.58 起被註解吃掉）修好；測試 tools/mhtest/bellmine.js）
 - ✅ 12/22：v9.99 上線＋後端 v144（基本款公仔櫃 4 色 basic_white／black／wood／pink，公仔放大約 1.5 倍、2050；showroom.js CAB_BASIC（bs）、style.css .cabv.bs；後端 pkLost 只收真的失物；測試 tools/mhtest/basiccab999.js）
 - ✅ 12/22：v9.98 上線（寫實家具 55 件換成 GPT 可愛版（mansion.js LSV）、水龍頭出水位置重對（toy-play.js TP_TAP）；展示間裡的東西、任何地方的照片／相框／佈告欄，滑動時不會反應、放開點一下才會（mansion.js relTap）；空佈告欄的「＋」按了有反應；測試 tools/mhtest/show-swipe998.js）
-- ✅ 12/22：v9.97 上線（失物招領處有一格圖掛掉：是被誤交的「鋁罐」→ 垃圾不會再交給 Lily、櫃子裡不是失物的不顯示；park2.js lilyMenu、park2-play.js view；測試 tools/mhtest/lost997.js）
-- ✅ 12/22：v9.96 上線（豪宅展示間滑動時碰到展示櫃不會跳出來，放開、真的點一下才開；mansion.js drawItem／itemDown；測試 tools/mhtest/cab-swipe.js）
-- ✅ 12/22：v9.95 上線（公園框裡的東西離開再進來還在（DB.game.pkbag，不用後端）；「？」東西在服務處、草地都有；委託板的失物三成藏在公園角落（q.cor）；park2.js、quests.js；測試 tools/mhtest/parkbag995.js）
-- ✅ 12/22：v9.94 上線（能放東西的收納架 sh4～sh7 共 30 款降價，跟展示櫃一樣 2050；mansion.js repriceAll）
 
 以 main 的 APP_VER 為準。**交接區/**：島主、GPT、Claude 互傳檔案的暫放處（一件事一個資料夾，用完刪掉，看 交接區/README.md）。先讀 AGENTS.md 索引及 docs/MAINTENANCE_PHASE5.md 與 MAINTENANCE_PHASE4.md 的待辦，依需要再查歷史紀錄。
 
@@ -181,7 +177,7 @@
   - [x] 12/23 島主（截圖 IMG_0950）：iPad 從主畫面打開，下面露出一條 → game.js full() 用螢幕真正大小補滿
 - [x]（v10.04）12/24 島主（截圖 IMG_1312）：菜叔今日任務被大大的「+」蓋住看不到
 - [x]（v10.05）12/24 島主（截圖 IMG_1313、1314）：客廳兩個圖變問號、展示間櫃子跟公仔全部不見 → 真正原因是手機停在 v9.91 以前的舊版，不認識新櫃子和新家具（v10.06 修自動更新）；v10.05 另外加了圖片自動再抓
-- [ ] 12/24 島主：授權玩家佈置 NPC 家（照建議定案：指定某幾間、有效到島主取消、沒有獎勵；家具免費不扣背包、不能換毛孩、記錄誰改的、保留上一版可還原；要改後端）
+- [x]（v10.07＋後端 v145）12/24 島主：授權玩家佈置 NPC 家（照建議定案：指定某幾間、有效到島主取消、沒有獎勵；家具免費不扣背包、不能換毛孩、記錄誰改的、保留上一版可還原；要改後端）
 - [x] 12/24 島主（截圖 IMG_1315）：「我的收藏」跟「展示間」放一起 → v9.91 就改好了，島主看到的是舊版
 - [x] 12/21 島主問有沒有暫時交接區 → 開了 交接區/（README 有用法）
 - 做完的、舊的清單都在 docs/歷史紀錄.md
