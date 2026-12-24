@@ -3,6 +3,7 @@
 島主（使用者）不寫程式、用繁體中文溝通。回覆用簡單的白話中文，少用術語；說明改了什麼、要不要更新後端、怎麼確認。
 
 ## 目前狀態
+- ✅ 12/24：v10.08 上線（NPC 家佈置：按「裝潢」會偷存一次＋關掉免費模式 → 之後收費、一直說有別人改過；改成全部弄好才存、都免費、真的撞到才問用誰的；mansion.js npcSave／npcBack；測試 tools/mhtest/npcdeco1008.js）
 - ✅ 12/24：v10.07 上線＋後端 v145（島主授權玩家佈置 NPC 家：後台「NPC 家佈置授權」、玩家右邊選單「佈置這間」；js/npc-grant.js；測試 tools/mhtest/npcgrant1007.js）
 - ✅ 12/24：v10.06 上線（手機停在舊版不會自己更新 → 忙完再檢查、每 10 分鐘看一次、沒成功 2 分鐘後再試，佈置中不重開；boot.js checkUpdate／updBusy；測試 tools/mhtest/autoupd1006.js）
 - ✅ 12/24：v10.05 上線（圖片下載失敗自動再抓 js/img-retry.js；櫃子圖沒下載到時公仔還看得到 style.css .cabv；手機暫存壞掉直接走網路 sw.js；測試 tools/mhtest/imgretry.js、cabload1005.js）
@@ -12,7 +13,6 @@
 - ✅ 12/22：v10.01 上線（豪宅貓跳台 23 座每一格的位子照圖重新對過（ct_05 第一格浮起來）、貓洞睡覺位置修 7 處（雪地貓跳台沒有洞，拿掉）；mansion.js TREES／TCAVE；貓抓板查過沒問題；測試 tools/mhtest/treeseat.js）
 - ✅ 12/22：v10.00 上線（通知「你家的新鮮事」列到別人家的事：洗了「香香」澡、「布丁」卡車被當成我家毛孩 → menus.js aboutMe 改認最長的名字；通知裡「寫信給島主」按了沒反應（v9.58 起被註解吃掉）修好；測試 tools/mhtest/bellmine.js）
 - ✅ 12/22：v9.99 上線＋後端 v144（基本款公仔櫃 4 色 basic_white／black／wood／pink，公仔放大約 1.5 倍、2050；showroom.js CAB_BASIC（bs）、style.css .cabv.bs；後端 pkLost 只收真的失物；測試 tools/mhtest/basiccab999.js）
-- ✅ 12/22：v9.98 上線（寫實家具 55 件換成 GPT 可愛版（mansion.js LSV）、水龍頭出水位置重對（toy-play.js TP_TAP）；展示間裡的東西、任何地方的照片／相框／佈告欄，滑動時不會反應、放開點一下才會（mansion.js relTap）；空佈告欄的「＋」按了有反應；測試 tools/mhtest/show-swipe998.js）
 
 以 main 的 APP_VER 為準。**交接區/**：島主、GPT、Claude 互傳檔案的暫放處（一件事一個資料夾，用完刪掉，看 交接區/README.md）。先讀 AGENTS.md 索引及 docs/MAINTENANCE_PHASE5.md 與 MAINTENANCE_PHASE4.md 的待辦，依需要再查歷史紀錄。
 
@@ -178,6 +178,7 @@
 - [x]（v10.04）12/24 島主（截圖 IMG_1312）：菜叔今日任務被大大的「+」蓋住看不到
 - [x]（v10.05）12/24 島主（截圖 IMG_1313、1314）：客廳兩個圖變問號、展示間櫃子跟公仔全部不見 → 真正原因是手機停在 v9.91 以前的舊版，不認識新櫃子和新家具（v10.06 修自動更新）；v10.05 另外加了圖片自動再抓
 - [x]（v10.07＋後端 v145）12/24 島主：授權玩家佈置 NPC 家（照建議定案：指定某幾間、有效到島主取消、沒有獎勵；家具免費不扣背包、不能換毛孩、記錄誰改的、保留上一版可還原；要改後端）
+- [x]（v10.08）12/24 島主（截圖 IMG_1319）：佈置 NPC 家一直說「剛剛有別人改過」存不到、天花板地板門會收費
 - [x] 12/24 島主（截圖 IMG_1315）：「我的收藏」跟「展示間」放一起 → v9.91 就改好了，島主看到的是舊版
 - [x] 12/21 島主問有沒有暫時交接區 → 開了 交接區/（README 有用法）
 - 做完的、舊的清單都在 docs/歷史紀錄.md
