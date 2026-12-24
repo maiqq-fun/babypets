@@ -22,19 +22,19 @@ else setTimeout(dailyLogin,800);
   [a,b].forEach(x=>x.onclick=()=>{if(DB.me)missionsSheet()});updHud()})();
 
 // ================= 自動更新：發現新版本就重新載入 =================
+// v10.06（12/24 島主：展示間櫃子、公仔全部不見、家具變問號）：手機停在舊版，不認識新的櫃子和家具。以前重開一次沒拿到新版就不再試、開著彈窗時也直接放棄 → 忙完會再檢查、每 10 分鐘也看一次、沒更新成功隔 2 分鐘再試
+// 忙＝填表單、島主後台、玩遊戲、正在佈置（重開會不見）
+const updBusy=()=>!$('#modal').classList.contains('hidden')||$('#admv').classList.contains('on')||gameBusy()||!!document.querySelector('#mhv.edit,#home.edit,.placing,#isle5v.ed')||typeof FDE!=='undefined'&&!!FDE;
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol)||!API_URL)return;
-  if(!$('#modal').classList.contains('hidden'))return; // 正在填表單時不打斷
-  if($('#admv').classList.contains('on'))return;   // v8.29：島主後台開著不要自動更新重開（會被踢出後台）
-  if(gameBusy()){UPD_WAIT=1;return}   // v9.60：玩遊戲時不重開（分數會不見），遊戲關掉再檢查
+  if(updBusy()){UPD_WAIT=1;return}
   fetch('./index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
     const m=t.match(/const APP_VER='([^']+)'/);if(!m||m[1]===APP_VER)return;
-    try{if(sessionStorage.getItem('mhd_upd')===m[1])return;sessionStorage.setItem('mhd_upd',m[1])}catch(e){}
-    if(gameBusy()){UPD_WAIT=1;return}
-    location.replace(location.pathname+'?v='+encodeURIComponent(m[1]));
+    try{const [v,at]=(sessionStorage.getItem('mhd_upd')||'').split('|');if(v===m[1]&&Date.now()-(+at||0)<12e4)return;if(updBusy()){UPD_WAIT=1;return}sessionStorage.setItem('mhd_upd',m[1]+'|'+Date.now())}catch(e){return}
+    location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+'&t='+Date.now().toString(36));
   }).catch(()=>{})}
 setTimeout(checkUpdate,2000);
-let UPD_WAIT=0;setInterval(()=>{if(gameBusy())return;if(RR_WAIT)rerender();if(UPD_WAIT){UPD_WAIT=0;checkUpdate()}},4000);
+let UPD_WAIT=0;setInterval(()=>{if(document.visibilityState==='visible')checkUpdate()},6e5);setInterval(()=>{if(gameBusy())return;if(RR_WAIT)rerender();if(UPD_WAIT&&!updBusy()){UPD_WAIT=0;checkUpdate()}},4000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 // v6.72：一般房子也能右滑回小島（手指從左往右滑，跟毛二街、豪宅一樣）。在房子裡點東西、摸毛孩、拖佈置時不觸發
 (()=>{let sx=0,sy=0,st=0,on=false;
