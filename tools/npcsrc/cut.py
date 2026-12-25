@@ -55,6 +55,13 @@ for key,src in sys.argv[1:] and [r for r in R if r[0] in sys.argv[1:]] or R:
   b=np.array(out['bed1']).astype(int);h=b.shape[0];t=b[int(h*.8):];k=t[...,1]-np.maximum(t[...,0],t[...,2]);t[...,3][k>6]=0;b[int(h*.8):]=t
   out['bed1']=Image.fromarray(b.astype(np.uint8))   # 睡頭最下緣的綠邊
   for n in list(out):out[n]=despark(out[n])
+  if key=='r31':   # 丸子身上沒有綠色：頭髮邊緣沾到的綠幕顏色壓掉；嘴邊的黃色小記號拿掉
+    for n in list(out):
+      a=np.array(out[n]).astype(int);r,g,b=a[...,0].copy(),a[...,1].copy(),a[...,2].copy()
+      if n=='pet2':a[ndimage.binary_dilation((r>190)&(g>175)&(b<95),iterations=2)&(b<150)&(g>150),3]=0
+      m=np.maximum(r,b);a[...,1]=np.minimum(g,m)
+      e=(g>r*.96)&(b<r*.86)&(np.maximum(r,g)>80);h=np.maximum(r,g)   # 黃綠色的髮尾 → 她的奶茶髮色
+      a[...,0]=np.where(e,h,a[...,0]);a[...,1]=np.where(e,h*.88,a[...,1]);a[...,2]=np.where(e,np.maximum(b,h*.77),a[...,2]);out[n]=Image.fromarray(a.astype(np.uint8))
   for n,p in out.items():p.save(O+key+'_'+n+'.webp',quality=82,method=6)
   META[key]={k:hs[k] for k in ['walk1','sitc','pet2','cry','angry','worry','trouble']}
   print(key,st,{k:out[k].size for k in ['stand','walk1','bed1','pet2']})
