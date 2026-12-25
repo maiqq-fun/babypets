@@ -74,7 +74,7 @@ def apply(L):
   v=round(float(re.search(r"APP_VER='v([\d.]+)'",open('index.html',encoding='utf-8').read())[1])+.01,2);n=str(round(v*100))
   if m:js=js.replace(m[0],f"'{' '.join(left)}'.split(' ').forEach(r=>NPC_SAME[r+'_walk1']=r+'_walk3');   // 還沒重畫走路的：第 1 格跟第 3 格共用\n" if left else '')
   open(VA,'w',encoding='utf-8').write(js);sub(VA,r"/\^walk(\[13\]\$)?/\.test\(k\)\?'\?v=\d+'",f"/^walk/.test(k)?'?v={n}'")
-  sub('tools/check_npc.py',r"SAME = [^#\n]*#",("SAME = {'r31_pet2.webp'}"+(" | {f'r{i:02}_walk1.webp' for i in ("+', '.join(str(int(x[1:])) for x in left)+",)}" if left else '')+'   #').replace('\\',r'\\'))
+  sub('tools/check_npc.py',r"SAME = [^#\n]*#",("SAME = set()"+(" | {f'r{i:02}_walk1.webp' for i in ("+', '.join(str(int(x[1:])) for x in left)+",)}" if left else '')+'   #').replace('\\',r'\\'))
   sub('index.html',r"APP_VER='v[\d.]+'",f"APP_VER='v{v:.2f}'")
   for f in('visual-assets','park'):sub('index.html',rf'js/{f}\.js\?v=\w+',f'js/{f}.js?v={n}')
   print(f'上架好了：v{v:.2f}，還沒重畫的：',' '.join(left) or '沒有了')

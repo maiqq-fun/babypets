@@ -1,0 +1,20 @@
+// v10.09：樓梯新圖（30 張讀得到、比例對、點了會換樓、玻璃也點得到）＋丸子（r31）睡覺露出睡臉、摸毛孩用蹲摸圖。node tools/mhtest/stair1009.js [截圖資料夾]
+const H=require('./h.js'),out=process.argv[2];let bad=0;const ok=(n,v,x)=>{if(!v)bad++;console.log(v?'過':'✗ 沒過',n,x??'')};
+(async()=>{const {br,pg}=await H({dpr:2,pre:S=>{const h=S.houses.h1;h.mi0=[{i:'s1',k:'st_glass1',x:300,y:1000}];h.mi0.push({i:'bz',k:'bd_19',x:900,y:1040});h.mi1.push({i:'ld',k:'st_glass2',x:230,y:1110,ld:1})}});
+pg.on('response',r=>{if(r.status()>=400&&/assets/.test(r.url())){bad++;console.log('✗ 缺圖',r.url())}});await H.ready(pg);
+const L=await pg.evaluate(async()=>{const D=[];for(const n of 'cream sage peach candy cloudy wavy sakura glass loft dream nook forest tile book sky'.split(' '))for(const p of '12'){const k='st_'+n+p,im=new Image();im.src='assets/mh/'+k+'.webp?v=1009';try{await im.decode()}catch(e){}D.push([k,im.naturalWidth,im.naturalWidth/im.naturalHeight])}return D});
+ok('30 張 960 寬',L.length===30&&L.every(x=>x[1]===960));
+const st=await pg.evaluate(()=>{const t=MH._M().F[0].it.find(t=>/^st_/.test(t.k)),im=t.el.querySelector('img'),r=im.getBoundingClientRect();return {src:im.getAttribute('src'),ar:r.width/r.height,nat:im.naturalWidth/im.naturalHeight}});
+ok('遊戲用新圖、沒變形',/st_glass1.*v=1009/.test(st.src)&&Math.abs(st.ar-st.nat)<.01,JSON.stringify(st));
+const shot=n=>out&&pg.screenshot({path:out+'/'+n+'.png'});await shot('a_up');
+// 丸子睡覺：跟遊戲一樣走 npcTick
+const z=await pg.evaluate(async()=>{const M=MH._M();const g=GUESTS.find(g=>g.r==='r31');const P0=guestPlan;window.guestPlan=()=>{const P=P0();P.visit=P.visit||{};P.visit.h1=g;return P};MH._M().guests.forEach(q=>q.el.remove());openHome('h1');await new Promise(r=>setTimeout(r,2500));
+ const q=MH._M().guests.find(q=>q.g.r==='r31');if(!q)return null;const t=MH._M().F[0].it.find(t=>t.k==='bd_19');q.path=null;q.fl=0;q.on=t;q.slp=1;q.slv='bed1';q.wait=60;q.el.classList.add('zz');const v=document.getElementById('mhview');await new Promise(r=>setTimeout(r,900));const b=t.el.getBoundingClientRect();v.scrollLeft+=b.left+b.width/2-195;await new Promise(r=>setTimeout(r,900));const im=q.el.querySelector('img');return {src:im.getAttribute('src'),ar:im.naturalWidth/im.naturalHeight,ov:!!q.ov,pet:npcSrc('r31','pet2')}});
+ok('丸子睡臉、有蓋被',z&&/r31_bed1.*1009/.test(z.src)&&z.ar>.95&&z.ov,JSON.stringify(z));ok('摸毛孩用蹲摸圖',z&&/r31_pet2/.test(z.pet));await shot('b_sleep');
+const o=await pg.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),M=MH._M();M.guests.forEach(q=>{q.wait=0;q.el.remove();if(q.ov)q.ov.remove()});M.guests=[];M.npcR='r31';await w(400);const n=M.npc,t=M.F[0].it.find(t=>t.k==='bd_19');n.then=null;n.st='sleep';n.on=t;n.slv='bed1';n.wait=60;n.el.classList.add('zz');await w(600);const a=!!n.ov;n.wait=0;await w(300);return {a,b:!n.ov&&!document.querySelector('.gbk')}});
+ok('屋主睡覺蓋被、起床被子收掉',o.a&&o.b,JSON.stringify(o));await pg.evaluate(async()=>{MH._M().npcR='';await new Promise(r=>setTimeout(r,300))});
+// 點樓梯的玻璃 → 上樓
+const p=await pg.evaluate(async()=>{const t=MH._M().F[0].it.find(t=>/^st_/.test(t.k)),v=document.getElementById('mhview');let b=t.el.querySelector('img').getBoundingClientRect();v.scrollLeft+=b.left+b.width/2-195;await new Promise(r=>setTimeout(r,500));const im=t.el.querySelector('img');b=im.getBoundingClientRect();const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height).data;for(let Y=200;Y<c.height*.7;Y+=3)for(let X=200;X<c.width*.8;X+=3){const A=d[(Y*c.width+X)*4+3];if(A>62&&A<90)return [b.left+X/c.width*b.width,b.top+Y/c.height*b.height]}return null});
+if(p)await pg.touchscreen.tap(p[0],p[1]);await pg.waitForTimeout(1800);const cur=await pg.evaluate(()=>MH._M().cur);ok('點玻璃會上樓',p&&cur===1,cur);
+await pg.evaluate(()=>{const t=MH._M().F[1].it.find(t=>t.ld),v=document.getElementById('mhview'),b=t.el.getBoundingClientRect();v.scrollLeft+=b.left+b.width/2-195});await pg.waitForTimeout(900);await shot('c_down');
+console.log(bad?'有 '+bad+' 項沒過':'全部通過');await br.close()})();
