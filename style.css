@@ -831,44 +831,10 @@ img{-webkit-user-drag:none}
 .cstage.placing .toy,.cstage.placing .f2hint,.cstage.placing .rentjar{pointer-events:none}
 .si s{color:#b0a090}
 @media (prefers-reduced-motion:reduce){.staff>img{animation:none}}
-/* ⭐ 星寶活動 */
-.sbstar{position:absolute;width:12%;transform:translate(-50%,-100%);border:0;background:none;padding:0;cursor:pointer;animation:sbbob 1.6s ease-in-out infinite}
-.sbstar img{display:block;width:100%;pointer-events:none;filter:drop-shadow(0 0 8px rgba(255,225,90,.95)) drop-shadow(0 4px 3px rgba(60,35,15,.25))}
-.sbstar.picked{animation:sbgone .7s ease-in forwards;pointer-events:none}
 @keyframes sbbob{0%,100%{translate:0 0}50%{translate:0 -6px}}
-@keyframes sbgone{to{transform:translate(-50%,-160%) scale(.3) rotate(200deg);opacity:0}}
-.mqnpc{position:absolute;width:21%;transform:translate(-50%,-100%);border:0;background:none;padding:0;cursor:pointer}
-.mqnpc>img{display:block;width:100%;transform-origin:50% 100%;animation:breathe 3s ease-in-out infinite;filter:drop-shadow(0 4px 3px rgba(60,35,15,.25));pointer-events:none}
-.mqnpc .snm{position:absolute;left:50%;top:-1.4em;transform:translateX(-50%);font-size:clamp(10px,2.6cqw,13px);background:rgba(255,250,238,.92);border:1.5px solid #e2a63b;color:#8a5a12;border-radius:999px;padding:0 8px;white-space:nowrap;pointer-events:none}
-.placing .sbstar,.placing .mqnpc{pointer-events:none}
-.sbbtn{display:flex;align-items:center;justify-content:center;padding:0;animation:sbbob 2.2s ease-in-out infinite}
-.sbbtn img{width:80%;height:80%;object-fit:contain}
-.sbprog{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:8px auto;max-width:260px}
-.sbprog img{width:40px;opacity:.22;filter:grayscale(1)}
-.sbprog img.on{opacity:1;filter:none}
-.sbbag{display:flex;align-items:center;gap:10px;background:#fff7d6;border:2px solid #f3cf62;border-radius:14px;padding:8px 12px;margin-bottom:10px;text-align:left}
-.sbbag img{width:48px}.sbbag small{display:block;color:#8a6a2a;font-size:12px}
-.mqd{display:flex;flex-direction:column;align-items:center;gap:6px}
-.mqd>img{width:150px;animation:breathe 3s ease-in-out infinite;transform-origin:50% 100%}
 .mqbub{position:relative;background:#fff;border:2px solid #f0d9a8;border-radius:16px;padding:12px 14px;line-height:1.6;font-size:15px;text-align:center;width:100%}
 .mqbub:before{content:'';position:absolute;top:-9px;left:50%;margin-left:-8px;border:8px solid transparent;border-top:0;border-bottom-color:#f0d9a8}
-.mqbub .sbprog img{width:30px}.mqleft{display:block;color:#999;margin-top:4px}
-.reunion .ru-stage{position:relative;width:min(80vw,340px);height:min(80vw,340px)}
-.ru-stage img{position:absolute;left:50%;bottom:0;transform:translateX(-50%);transition:all 1s cubic-bezier(.3,1.4,.5,1)}
-.ru-mq{width:62%}
-.ru-sb{width:34%;left:120%!important;bottom:85%!important;opacity:0;filter:drop-shadow(0 0 14px #ffe36b)}
-.ru-both{width:100%;opacity:0;transform:translateX(-50%) scale(.8)!important}
-.reunion.fly .ru-sb{left:24%!important;bottom:30%!important;opacity:1}
-.reunion.hug .ru-mq,.reunion.hug .ru-sb{opacity:0}
-.reunion.hug .ru-both{opacity:1;transform:translateX(-50%) scale(1)!important}
-.reunion.bye .ru-both{transform:translate(-50%,-140%) scale(.4)!important;opacity:0;transition:all 1.6s ease-in}
-.ru-bub{background:#fff;color:var(--ink);border-radius:16px;padding:12px 16px;width:min(86vw,360px);min-height:3.4em;line-height:1.6;text-align:center;font-size:15px;position:relative;z-index:2}
-.ru-bub.in{animation:pop2 .35s ease-out}
 @keyframes pop2{from{transform:scale(.9);opacity:.3}to{transform:none;opacity:1}}
-.ru-card{display:flex;align-items:center;gap:10px;text-align:left}
-.ru-card img{width:70px;border-radius:10px;box-shadow:0 0 0 3px #f3cf62,0 0 16px #ffe36b}
-.ru-bub small{display:block;color:#999;font-size:12px;margin-top:4px}
-.reunion .gbtns{position:relative;z-index:2}
 /* 🏛️ 島民中心 */
 .centerv{position:fixed;inset:0;z-index:3500;background:#3b2a20;display:flex;flex-direction:column;align-items:center}
 .chead{width:100%;max-width:560px;display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 10px) 12px 8px;box-sizing:border-box}
@@ -991,8 +957,6 @@ img{-webkit-user-drag:none}
 .walker .wbody{position:relative;display:block;height:100%;transform-origin:50% 100%;animation:sbreathe 3.4s ease-in-out infinite;filter:drop-shadow(0 4px 3px rgba(60,35,15,.25));pointer-events:none}
 .walker .wbody>img{display:block;height:100%;width:auto}
 .walker.walking .wbody{animation:swalk .55s ease-in-out infinite}
-/* v1.82 星寶按鈕的數字被圓框切掉（.circle 有 overflow:hidden） */
-.sbbtn{overflow:visible}.sbbtn .badge{top:-4px;right:-4px;z-index:3}
 /* v1.81 連線中 */
 #conbar{position:absolute;left:50%;transform:translateX(-50%);top:calc(min(40vw,210px)*.6 + 70px);z-index:30;background:rgba(255,250,236,.95);color:#7a5a40;border:2px solid #e8d2ae;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;box-shadow:0 3px 8px rgba(0,0,0,.12);pointer-events:none;white-space:nowrap}
 /* v1.77 民宿布告欄 MAIMINE */

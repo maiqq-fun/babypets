@@ -32,7 +32,7 @@ function a3Mask(o){
 function decoStore(){openShopScene('deco')}
 // v9.12 島主：只有新小島（舊小島、外島都拿掉了）
 function i5Sync(){if(document.getElementById('dancev'))return;if(window.I5&&I5.on())I5.redraw();else i5Open()}
-let i5Ld=0;function i5Open(){if(window.I5)return I5.open();if(i5Ld)return;i5Ld=1;const sc=document.createElement('script');sc.src='isle5.js?v=977';sc.onload=()=>{if(!document.getElementById('dancev'))I5.open()};sc.onerror=()=>{i5Ld=0;sc.remove();toast('小島載不出來，再試一次')};document.body.appendChild(sc)}
+let i5Ld=0;function i5Open(){if(window.I5)return I5.open();if(i5Ld)return;i5Ld=1;const sc=document.createElement('script');sc.src='isle5.js?v=1011';sc.onload=()=>{if(!document.getElementById('dancev'))I5.open()};sc.onerror=()=>{i5Ld=0;sc.remove();toast('小島載不出來，再試一次')};document.body.appendChild(sc)}
 function renderIsland(){if(typeof isHomeUpd==='function')setTimeout(isHomeUpd,0);
   document.querySelectorAll('#bar button').forEach(b=>b.classList.toggle('on',b.dataset.p===mode));
   renderMe();updTix();if(typeof updBell==='function')updBell();updOnline();i5Sync();if(typeof homePrefetchSoon==='function')homePrefetchSoon();
