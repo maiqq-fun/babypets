@@ -190,10 +190,10 @@ function feedNow(only){
   if(!eat.length&&!nap.length&&!remote.length){if(!full.length)return toast(awayMsg||'現在沒有毛孩要吃飯');
     return toast((only?`${full[0]} 還飽飽的，晚點再餵`:full.length===cand.length?'大家都吃飽飽了～':`${full.join('、')} 還飽飽的`)+(awayMsg?'；'+awayMsg:''))}
   const now=Date.now(),day=todayTW(),fed=eat.concat(nap);
-  if(eat.length){home.bowl={empty:false};renderFloor();
+  if(eat.length){const bw=home.bowl={empty:false};renderFloor();
     eat.forEach((r,i)=>{const p=pet(r.id);if(r.hs<0.995||isHungry(p)){r.revive=true;r.keepS=r.hs||1}r.tx=BOWL.x+(i%2?75:-75)*(1+Math.floor(i/2));r.ty=BOWL.y-10;r.state='walk';r.goal='eat';r.fast=false;r.anim=null});
-    setTimeout(()=>{if(home&&home.bowl){home.bowl.empty=true;renderFloor()}},4200);
-    setTimeout(()=>{if(home){home.bowl=null;renderFloor()}},7000)}
+    setTimeout(()=>{bw.empty=true;if(home&&home.bowl===bw)renderFloor()},4200);
+    setTimeout(()=>{if(home&&home.bowl===bw){home.bowl=null;renderFloor()}},7000)}
   nap.forEach(r=>napBowl(r));
   remote.forEach(p=>fed.push({id:p.id,remote:1}));
   fed.forEach(r=>{const p=pet(r.id);plAdd(p,2);p.lastFed=now;p.meals=(p.mealDay===day?(+p.meals||0):0)+1;p.mealDay=day;FED[p.id]={t:Date.now(),v:now,m:p.meals,d:day}});

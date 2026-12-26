@@ -3,6 +3,7 @@
 島主（使用者）不寫程式、用繁體中文溝通。回覆用簡單的白話中文，少用術語；說明改了什麼、要不要更新後端、怎麼確認。
 
 ## 目前狀態
+- ✅ 12/26：v10.12 上線（一般家餵飯碗一下就不見、毛孩跳針：有客人／毛孩出門／在二樓時，每次同步都以為毛孩有變而重開家 → home.js homePets 共用一份名單、碗保留到吃完；測試 tools/mhtest/feed1012.js）
 - ✅ 12/26：v10.11 上線（星寶活動整根拔掉，封存在分支 archive/starbao-20261226；「星星探險屋」房間、展示間徽章圖 sb_happy 留著；測試 tools/mhtest/star1011.js）
 - ✅ 12/26：v10.10 上線（①聖誕音樂、下雪、豆豆活動整根拔掉，封存在分支 archive/xmas2026-20261226；聖誕豆豆公仔、徽章圖、大聖誕樹留著 ②徵才一下已投、一下又可以應徵：較早送出的同步晚回來蓋掉新資料 → petjob.js JOBP／jobKeep；測試 tools/mhtest/job1010.js）
 - ✅ 12/25：v10.09 上線（①豪宅樓梯 30 張換 GPT 高清圖，960 寬、玻璃款程式補半透明玻璃，tools/stairs/cut.py ②丸子 r31 以前切圖切錯格：睡覺站在床上、摸毛孩變坐著 → 重切、綠邊清掉，tools/npcsrc/cut.py ③屋主睡覺也蓋被子，mansion.js npcTick 用 gOv；測試 tools/mhtest/stair1009.js）
@@ -12,7 +13,6 @@
 - ✅ 12/24：v10.05 上線（圖片下載失敗自動再抓 js/img-retry.js；櫃子圖沒下載到時公仔還看得到 style.css .cabv；手機暫存壞掉直接走網路 sw.js；測試 tools/mhtest/imgretry.js、cabload1005.js）
 - ✅ 12/24：v10.04 上線（菜叔今日任務的「＋」變超大圖示蓋住字；style.css .vqtop>img、inn-farm.js vqBody）
 - ✅ 12/22：v10.03 上線（居民點播第一批 20 件上架：hs_、wn_x58、wa_71、wdx_89、pend_21～22；原圖透明度壞掉、tools/new1003/cut.py 救回來；測試 tools/mhtest/items1003.js）
-- ✅ 12/22：v10.02 上線（①豪宅展示間自由對齊工具：點一樣 →「對齊」→ 自己點要一起排的，靠左／水平置中／靠右／左右等距、靠上／垂直置中／靠下／上下等距、一樣大、移開；mansion.js alOpen／alDo，測試 tools/mhtest/align1002.js ②居民點播 24 件上架 hr_01～24＋百葉窗 wn_x57；切圖 tools/new1002/cut.py，測試 tools/mhtest/items1002.js；沒畫電視的電視櫃點了不再跳電視畫面）
 
 以 main 的 APP_VER 為準。**交接區/**：島主、GPT、Claude 互傳檔案的暫放處（一件事一個資料夾，用完刪掉，看 交接區/README.md）。先讀 AGENTS.md 索引及 docs/MAINTENANCE_PHASE5.md 與 MAINTENANCE_PHASE4.md 的待辦，依需要再查歷史紀錄。
 
@@ -184,6 +184,7 @@
 - [x] 12/24 島主（截圖 IMG_1315）：「我的收藏」跟「展示間」放一起 → v9.91 就改好了，島主看到的是舊版
 - [x]（v10.10）12/26 島主：聖誕節結束，音樂換回原本的、關掉下雪、用不到的功能封存；徵才應徵狀態沒有即時更新
 - [x]（v10.11）12/26 島主：找星寶也封存
+- [x]（v10.12）12/26 島主：餵飯會跳針、放飯一秒碗就不見、再按一次說吃飽了
 - [ ] 12/26 島主問：還有什麼玩家看不到但沒封存 → 查好了、等島主說要不要拔：①一番賞殘留（畫面早就沒了，但每次同步後端還在開箱、傳資料；js/core.js DB.kuji＋後端 kuji*，要改後端）②試做模式 core.js LOCAL（沒有後端時的假後端 12 KB，ONLINE 永遠是 true）③永遠藏著的按鈕 #notebook、#bagH、.foot ④跑不到的程式：arcade.js 和 mansion.js 的 if(0)、petjob.js jobBtn、style.css .bar2 .lvbox .lvt .qop .qops。下架商品 28 件（520 KB）可能有人擁有，先不動
 - [ ] 聖誕收尾（不用提醒島主做，Claude 找時間做）：①1/1 以後拔掉大聖誕樹（js/xmas-tree.js 佈置／收樹／商店掛飾；**紀念照 xtm 要留**，玩家會擺家裡）②下次改後端時順便拔 adminXmas、xmasGive、xmasNote、xmasClaim、adminStar、starClaim、starNote、loginPin ③小島上島主自己擺的聖誕裝飾還在，島主自己收或叫 Claude 收
 - [x] 12/21 島主問有沒有暫時交接區 → 開了 交接區/（README 有用法）

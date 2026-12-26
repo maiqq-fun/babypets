@@ -121,6 +121,9 @@ let HF=0;async function homeFetch(hid){const n=++HF;let d;try{d=await api('getHo
   const P=d.pets||[];P.forEach(p=>{const j=DB.pets.findIndex(x=>x.id===p.id);if(j>=0)DB.pets[j]=p;else DB.pets.push(p)});DB.pets=DB.pets.filter(p=>p.houseId!==hid||P.some(x=>x.id===p.id));
   if(Array.isArray(d.notes))DB.notes=(DB.notes||[]).filter(x=>x.houseId!==hid).concat(d.notes);if(Array.isArray(d.drops))DB.drops=(DB.drops||[]).filter(x=>x.houseId!==hid).concat(d.drops.filter(x=>!PICKED.has(x.id)));
   DB.owned[hid]=Array.isArray(H.owned)?H.owned:[];keepPending();rerender()}
+// v10.12：現在該出現在這個家畫面上的毛孩（openHome 和同步重畫都用這份，才不會每次同步都以為有變、把家重開）；碗還在的時候，正在吃的不會突然跑上二樓
+function homePets(hid){const eating=home&&home.id===hid&&home.bowl?home.pets.map(r=>r.id):[];
+  return petsOf(hid).filter(p=>(!outAt(p.id)||outAt(p.id).id===hid)&&(eating.includes(p.id)||!up2(p))).concat(guestsOf(hid).map(g=>pet(g.petId)).filter(p=>p.houseId!==hid&&!jobNow(p.id))).concat(workersAt(hid).map(w=>pet(w.petId)).filter(p=>p&&p.houseId!==hid))}
 function openHome(hid,keep){
   if(hid===PARK_ID)return parkOpen();   // v9.64：公園換成新公園（js/park2.js），不再用家的畫面
   if(hid===SHOP_ID||FACH[hid])return home&&home.id===hid?facSync():hid===SHOP_ID?openShop2():undefined;   // v8.17：毛二街是公共區域，不是「家」的畫面
@@ -130,15 +133,15 @@ function openHome(hid,keep){
   if(placing&&(!home||home.id!==hid||!canEdit(hid))){placing=null;$('#home').classList.remove('placing');if($('#gcancel'))$('#gcancel').remove()}
   hpfQueue=[];$('#island').classList.add('hidden');$('#home').classList.remove('hidden');
   setHname(h);useRoom(h);if(!isMhH(h)){$('#roombg').src=roomImg(h.room);$('#hback').style.backgroundImage=`url(${roomImg(h.room)})`}if(!ONLINE)spawnPoops(h);
-  const prev=home&&home.id===hid?home.pets:[];
-  const plist=petsOf(hid).filter(p=>(!outAt(p.id)||outAt(p.id).id===hid)&&!up2(p)).concat(guestsOf(hid).map(g=>pet(g.petId)).filter(p=>p.houseId!==hid&&!jobNow(p.id))).concat(workersAt(hid).map(w=>pet(w.petId)).filter(p=>p&&p.houseId!==hid));
+  const prev=home&&home.id===hid?home.pets:[],bowl=home&&home.id===hid&&home.bowl||null;
+  const plist=homePets(hid);
   // Release only pets that leave. A same-house sync reuses active pets.
   if(home){
     const staying=home.id===hid?new Set(plist.map(p=>p.id)):null;
     home.pets.forEach(r=>{if(!staying?.has(r.id))hTpEnd(r)});
   }
   home={id:hid,pets:plist.map((p,i)=>{const o=prev.find(q=>q.id===p.id);
-    return Object.assign(o?Object.assign(o,{el:null,tentEl:null}):{id:p.id,x:220+(i%3)*200,y:900+(i%2)*120,tx:0,ty:0,state:'idle',until:performance.now()+500+i*600,facing:1,hop:0,anim:null,welcome:!keep},{guest:p.houseId!==hid})}),bowl:null};
+    return Object.assign(o?Object.assign(o,{el:null,tentEl:null}):{id:p.id,x:220+(i%3)*200,y:900+(i%2)*120,tx:0,ty:0,state:'idle',until:performance.now()+500+i*600,facing:1,hop:0,anim:null,welcome:!keep},{guest:p.houseId!==hid})}),bowl};
   if(!keep&&home.pets.length){home.pets.forEach((r,i)=>{r.tx=300+i*120;r.ty=1110;r.state='walk';r.goal='welcome'})}
   renderHome();cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(tick);
   if(!keep&&DB.me&&h.npc)visitReward(hid);
