@@ -185,6 +185,7 @@
 - [x]（v10.10）12/26 島主：聖誕節結束，音樂換回原本的、關掉下雪、用不到的功能封存；徵才應徵狀態沒有即時更新
 - [x]（v10.11）12/26 島主：找星寶也封存
 - [x]（v10.12）12/26 島主：餵飯會跳針、放飯一秒碗就不見、再按一次說吃飽了
+- [ ] 12/26 島主問：豪宅右邊選單讓玩家自己選要不要加其他空間（客廳、臥室…），預設的（農田、民宿、展示間、我的收藏、格局圖）一定在 → 已回計畫，等島主 OK（mansion.js menu）
 - [ ] 12/26 島主問：還有什麼玩家看不到但沒封存 → 查好了、等島主說要不要拔：①一番賞殘留（畫面早就沒了，但每次同步後端還在開箱、傳資料；js/core.js DB.kuji＋後端 kuji*，要改後端）②試做模式 core.js LOCAL（沒有後端時的假後端 12 KB，ONLINE 永遠是 true）③永遠藏著的按鈕 #notebook、#bagH、.foot ④跑不到的程式：arcade.js 和 mansion.js 的 if(0)、petjob.js jobBtn、style.css .bar2 .lvbox .lvt .qop .qops。下架商品 28 件（520 KB）可能有人擁有，先不動
 - [ ] 聖誕收尾（不用提醒島主做，Claude 找時間做）：①1/1 以後拔掉大聖誕樹（js/xmas-tree.js 佈置／收樹／商店掛飾；**紀念照 xtm 要留**，玩家會擺家裡）②下次改後端時順便拔 adminXmas、xmasGive、xmasNote、xmasClaim、adminStar、starClaim、starNote、loginPin ③小島上島主自己擺的聖誕裝飾還在，島主自己收或叫 Claude 收
 - [x] 12/21 島主問有沒有暫時交接區 → 開了 交接區/（README 有用法）
