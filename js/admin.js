@@ -59,7 +59,6 @@ function adminRender(d){
     <div class="row2"><select id="ali"><option value="">（不附道具）</option>${its}</select><input id="aln" type="number" min="0" placeholder="數量" style="max-width:80px"></div>
     <div class="row2"><select id="alr"></select></div><p class="lead" id="alrh" style="margin:0"></p>
     <div class="row2"><button id="alsend">寄出</button></div></div>
-  ${adminXmasSec(d)}
   <div class="sec adm"><h4>🏠 NPC 家佈置授權</h4><p class="lead">選玩家，讓他佈置指定的 NPC 家；可以隨時取消、還原</p><div class="row2"><button id="anpg">設定授權</button></div></div>
   <div class="sec adm"><h4>🏠 家的管理</h4><div class="row2"><select id="ahh">${hs}</select></div>
     <p class="lead" id="ahkey" style="font-size:13px"></p><div class="row2"><input id="ahp" maxlength="6" autocapitalize="characters" placeholder="新的家庭鑰匙碼（6 碼英數）"><button id="ahpb">改鑰匙碼</button></div>
@@ -69,7 +68,7 @@ function adminRender(d){
   ${adminGiftStatus()}
   <div class="row2"><button id="aout">登出島主</button><button data-close class="primary">關閉</button></div>`);
   const S=$('#admsh'),ok=m=>{toast(m);sync(true)};
-  adminXmasBind();adminUploadBind(d);
+  adminUploadBind(d);
   $('#anpg').onclick=()=>npcGrantSheet();$('#amail').onclick=adminMailSheet;$('#abbcat').onclick=()=>bbCatalog();
   call('adminMailList',{adminPw:adminPw(),playerId:DB.me&&DB.me.id},true).then(L=>{if(!Array.isArray(L)||!$('#amail'))return;const un=L.filter(m=>!m.read);if(!un.length)return;
     const bd=document.createElement('span');bd.className='ubadge';bd.textContent=un.length>99?'99+':un.length;$('#amail').appendChild(bd);

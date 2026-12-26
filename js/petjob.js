@@ -19,6 +19,11 @@ const dsAdd=(ds,k)=>new Date(Date.parse(ds+'T00:00:00Z')+k*864e5).toISOString().
 const dsDiff=(a,b)=>Math.round((Date.parse(a+'T00:00:00Z')-Date.parse(b+'T00:00:00Z'))/864e5);
 const shiftAt=(ds,slot,end)=>Date.parse(ds+'T00:00:00Z')-8*HOUR+JOB_SLOTS[slot][end?1:0]*HOUR;
 const jobsD=()=>DB.jobs&&Array.isArray(DB.jobs.posts)?DB.jobs:{posts:[],roster:[]};
+// v10.10：剛投／剛收回的履歷先記著；比較早送出的同步晚回來（帶舊資料）時補回去，不然會一下已投、一下又可以應徵
+const JOBP={};
+function jobPut(postId,app,on){JOBP[postId+'|'+app.petId]={postId,app,on,t:Date.now()};jobFix(JOBP[postId+'|'+app.petId])}
+function jobFix(o){const P=(jobsD().posts||[]).find(x=>x.id===o.postId);if(!P)return;P.apps=(P.apps||[]).filter(a=>a.petId!==o.app.petId);if(o.on)P.apps.push(o.app)}
+function jobKeep(t0){for(const k in JOBP){if(t0>JOBP[k].t+30e3)delete JOBP[k];else jobFix(JOBP[k])}}
 const jobPlaceOf=hid=>FACH[hid]?FACH[hid].fac:hid===SHOP_ID?'shop':hid===PARK_ID?'park':hid==='arcade'||hid==='center'||hid==='pshop'||hid==='deco'?hid:'';
 const slotTxt=s=>`${JOB_SLOT_NAME[s]} ${JOB_SLOTS[s][0]}:00～${JOB_SLOTS[s][1]}:00`;
 const mdTxt=ds=>ds.slice(5).replace('-','/').replace(/^0/,'');
@@ -60,8 +65,8 @@ function jobBoard(place){if(!ONLINE)return toast('連線版才有打工喔');con
     ${ps.length?`<h4 style="margin:14px 0 4px">🐾 我家的毛孩</h4><div class="plist">${st}</div>`:''}
     <div class="row2" style="margin-top:12px"><button data-close>關閉</button></div>`);
   $('#sheet').querySelectorAll('[data-ja]').forEach(b=>b.onclick=()=>jobApplyForm(b.dataset.ja,place));
-  $('#sheet').querySelectorAll('[data-jc]').forEach(b=>b.onclick=async e=>{if(!armBtn(e.target,'確定收回？'))return;const P=(jobsD().posts||[]).find(x=>x.id===b.dataset.jc);
-    try{await call('jobCancel',Object.assign(cred(),{postId:b.dataset.jc,petId:b.dataset.jp}));if(P)P.apps=(P.apps||[]).filter(a=>a.petId!==b.dataset.jp);toast('履歷收回來了');jobBoard(place)}catch(err){toast(err.message)}})}
+  $('#sheet').querySelectorAll('[data-jc]').forEach(b=>b.onclick=async e=>{if(!armBtn(e.target,'確定收回？'))return;
+    try{await call('jobCancel',Object.assign(cred(),{postId:b.dataset.jc,petId:b.dataset.jp}));jobPut(b.dataset.jc,{petId:b.dataset.jp},0);toast('履歷收回來了');jobBoard(place)}catch(err){toast(err.message)}})}
 function jobApplyForm(postId,place){const P=(jobsD().posts||[]).find(x=>x.id===postId),mine=myHouse();if(!P||!mine)return;const ps=petsOf(mine.id);let pick=null;
   openModal(`<h3>✉️ 投履歷：${JOB_PLACE[place]}${JOB_WORK[place]}</h3><p class="lead">${esc(jobWhenTxt(P))}</p>
     <div class="shopgrid">${ps.map(p=>{const s=petJobStatus(p),here=(P.apps||[]).some(a=>a.petId===p.id);return `<button class="si pick" data-jpk="${p.id}" ${s.ok&&!here?'':'disabled'}><span class="ii big"><img src="${petHead(p)}" alt="" style="border-radius:50%"></span><div class="sn">${esc(p.name)}</div><div class="sf">${here?'已經投了':esc(s.t)}</div></button>`}).join('')}</div>
@@ -70,9 +75,9 @@ function jobApplyForm(postId,place){const P=(jobsD().posts||[]).find(x=>x.id===p
   $('#sheet').querySelectorAll('[data-jpk]').forEach(b=>b.onclick=()=>{pick=b.dataset.jpk;$('#sheet').querySelectorAll('[data-jpk]').forEach(x=>x.classList.toggle('on',x===b));$('#jsend').disabled=false});
   $('#jsend').onclick=async()=>{if(!pick)return;const p=pet(pick),msg=$('#jmsg').value.trim().slice(0,20);
     try{const r=await call('jobApply',Object.assign(cred(),{postId,petId:pick,msg}));
-      (P.apps=P.apps||[]).push({petId:pick,houseId:mine.id,msg});closeModal();sfx('gift');
+      jobPut(postId,{petId:pick,houseId:mine.id,msg},1);closeModal();sfx('gift');
       if(r&&r.hired){toast(`⚡ 搶到了！${p.name} ${r.when} 上班`);sync(true)}else toast(`${p.name} 的履歷送出了！明天早上公布結果 ✉️`)}
-    catch(e){toast(e.message);if(/慢了一步|撕掉/.test(e.message))sync(true)}}}
+    catch(e){toast(e.message);if(/慢了一步|撕掉|已經/.test(e.message))sync(true)}}}
 // 💰 下班領薪水：同一個家的家人誰先打開誰領（存進他的金幣）
 let jobPayAt=0;
 function jobPayCheck(){const mine=myHouse();if(!ONLINE||!mine||!isFamily(mine.id)||Date.now()-jobPayAt<60000)return;if(!$('#modal').classList.contains('hidden')){clearTimeout(jobPayCheck.t);jobPayCheck.t=setTimeout(jobPayCheck,6000);return}const now=Date.now();

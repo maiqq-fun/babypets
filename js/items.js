@@ -1,6 +1,7 @@
 // 毛很多｜玩具與家具目錄（新玩具、民宿用品、分類、新品）
 // 從 index.html 拆出來（大掃除第 5 段）；跟其他 js/ 檔共用全域變數，載入順序看 index.html
 // ================= 🧸 v2.33 新玩具 85 個＋玩具分類（玩具、寵物用品、家電、家具、擺飾）=================
+ITEMS.xm_fig={name:'聖誕豆豆（限定）',emo:'🦌',kind:'fig',price:0,img:'assets/xmas/xm_fig.webp',limited:1};   // 2026 聖誕活動送的，活動拔掉了，有人擁有所以留著
 Object.assign(ITEMS,{e_micro:{name:'微波爐',emo:'🏠',kind:'toy',price:120,sz:1.3,cat:'appl'},
   e_fryer:{name:'氣炸鍋',emo:'🏠',kind:'toy',price:110,sz:1.2,cat:'appl'},
   e_coffee:{name:'咖啡機',emo:'🏠',kind:'toy',price:130,sz:1.25,cat:'appl'},

@@ -32,7 +32,7 @@ function starHint(s){const sp=starSpot(),back='<div class="row2"><button id="mqb
 // 毛球每 30 分鐘換一家（每人看到的不一樣）
 function mqSpot(){if(!starCan())return null;const L=starHouses();if(!L.length)return null;const sl=Math.floor(Date.now()/MQ_EVERY),k=DB.me.id+'mq'+sl;let i=Math.floor(hash01(k)*L.length);
   const sp=starSpot();if(sp&&L[i]===sp.hid&&L.length>1)i=(i+1)%L.length;return {hid:L[i],x:Math.round(FLOOR.x1-90-hash01(k+'x')*120),y:Math.round(FLOOR.y0+40+hash01(k+'y')*60)}}
-const starSig=()=>{const a=starSpot(),b=mqSpot();return (a?a.hid+a.w.id:'')+'|'+(b?b.hid:'')+'|'+xmSig()};
+const starSig=()=>{const a=starSpot(),b=mqSpot();return (a?a.hid+a.w.id:'')+'|'+(b?b.hid:'')};
 let lastStarSig='';
 function renderStar(f,h){lastStarSig=starSig();
   const sp=starSpot();if(sp&&sp.hid===h.id){const el=document.createElement('button');el.className='sbstar noic';el.setAttribute('aria-label','星寶');el.innerHTML='<img src="assets/story/sb_wow.webp" alt="">';
@@ -91,7 +91,7 @@ function reunion(){if(document.querySelector('.reunion'))return;const s=starG(),
     ()=>{ov.classList.add('bye');btn.disabled=true;setTimeout(()=>{ov.remove();updStarBtn();if(home&&!$('#home').classList.contains('hidden'))renderFloor()},1700)}];
   btn.onclick=()=>{step++;const f=S[step];if(f)f()};S[0]()}
 // ---------- 小島上的活動按鈕 ----------
-function updStarBtn(){updXmBtn();const r=$('#irow2');if(!r)return;let b=$('#sbbtn');
+function updStarBtn(){const r=$('#irow2');if(!r)return;let b=$('#sbbtn');
   if(!b){b=document.createElement('button');b.id='sbbtn';b.className='circle sbbtn noic';b.setAttribute('aria-label','星寶活動');b.innerHTML='<img src="assets/story/sb_happy.webp" alt=""><span class="badge" id="sbn"></span>';b.onclick=starSheet;r.insertBefore(b,r.children[1]||null)}
   const E=starEv(),show=!!(E&&E.on&&DB.me&&myHouse()&&!starDone());b.style.display=show?'':'none';if(show){const n=starG().n;$('#sbn').textContent=n>=STAR_GOAL?'!':n;$('#sbn').style.display='flex'}}
 function starSheet(){const E=starEv();if(!E)return;const s=starToday(),n=s.n;sfx('tap');

@@ -16,7 +16,7 @@
   - js/core.js：省電節拍、常數、本機資料、連線、試做模式、載入、共用小工具
   - js/wardrobe.js：衣櫃配件打扮、排行榜、上線名單、推播通知
   - js/admin-upload.js：島主上傳與後台：背景、房間、商品、盲盒、NPC 店員、背景編輯、島主禮物
-  - js/island.js：小島畫面、小島聖誕佈置
+  - js/island.js：小島畫面
   - js/login.js：第一次打開、新手圖卡、登入與加入毛很多、蓋房子
   - js/home.js：一般的家：毛孩狀態、洗澡、肚子餓、開門、留言板、地板、動作
   - js/home-pets.js：一般的家的毛孩互動與表情
@@ -33,7 +33,6 @@
   - js/public.js：公共區域（島民中心、毛二街、毛毛商店、毛宅裝潢）：便便錢袋、選單、島主佈置、員工 NPC、毛二街新店裝
   - js/inn-farm.js：民宿、民宿牆面、農田
   - js/showroom.js：展示間
-  - js/xmas-deer.js：小麋鹿豆豆的聖誕禮物
   - js/trade.js：公仔交換
   - js/showwall.js：展示間牆面
   - js/arcade.js：玩個毛：大廳、珠珠台、娃娃機、推金幣、彈珠台、打地鼠
