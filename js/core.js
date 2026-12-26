@@ -220,7 +220,7 @@ const gameBusy=()=>!!document.querySelector('.arcov,.tmov,#dancev');let RR_WAIT=
 function rerender(){
   if(gameBusy()){RR_WAIT=1;tickerShow();updBell();return}RR_WAIT=0;
   if(home&&home.fac){facSync();tickerShow();updBell();return}
-  if(home&&house(home.id)){setHname(house(home.id));$('#roombg').src=roomImg(house(home.id).room);const ids=petsOf(home.id).map(p=>p.id).join();if(ids!==home.pets.map(r=>r.id).join())openHome(home.id,true);else renderHome()}
+  if(home&&house(home.id)){setHname(house(home.id));$('#roombg').src=roomImg(house(home.id).room);const ids=homePets(home.id).map(p=>p.id).join();if(ids!==home.pets.map(r=>r.id).join())openHome(home.id,true);else renderHome()}
   else if(home){$('#back').click()}
   else renderIsland();
   tickerShow();updBell();
