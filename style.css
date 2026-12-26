@@ -506,10 +506,8 @@ html,body,button,.island,.imap,.logo{touch-action:manipulation}
 .wx.rain{background:linear-gradient(rgba(60,80,110,.18),rgba(60,80,110,.08))}
 .wx.rain i{position:absolute;top:-10%;width:1.5px;height:18px;background:linear-gradient(rgba(255,255,255,0),rgba(220,235,255,.75));transform:rotate(12deg);animation:rainf linear infinite}
 @keyframes rainf{to{transform:translate(-90px,115vh) rotate(12deg)}}
-.skl{position:absolute;left:calc(-1*var(--w));top:calc(-1*var(--h));width:calc(100% + 2*var(--w));height:calc(100% + var(--h));will-change:transform;animation:skf linear infinite}.skl.sn{animation-name:skf}.skl.rn{animation-name:skr}
-@keyframes skf{from{transform:translate3d(0,0,0)}to{transform:translate3d(calc(-1*var(--w)),var(--h),0)}}@keyframes skr{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,var(--h),0)}}
-.wx.snow i{position:absolute;top:-5%;border-radius:50%;background:#fff;opacity:.9;box-shadow:0 0 4px rgba(255,255,255,.8);animation:snowf linear infinite}
-@keyframes snowf{0%{transform:translate(0,0)}50%{transform:translate(var(--dx),55vh)}100%{transform:translate(0,110vh)}}
+.skl{position:absolute;left:calc(-1*var(--w));top:calc(-1*var(--h));width:calc(100% + 2*var(--w));height:calc(100% + var(--h));will-change:transform;animation:skr linear infinite}
+@keyframes skr{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,var(--h),0)}}
 @media (prefers-reduced-motion:reduce){.wx i{animation:none;display:none}}
 #sheet textarea#pa{width:100%;box-sizing:border-box;font:inherit;font-size:16px;border:1.5px solid #e6d3bd;border-radius:12px;padding:8px 10px;resize:none;line-height:1.5}
 
@@ -1096,29 +1094,6 @@ img{-webkit-user-drag:none}
 #icol .topright{gap:6px!important;flex-wrap:nowrap;min-width:0}
 #icol .topright .circle{width:clamp(34px,calc((100vw - 34vw - 62px) / 5),46px)!important;height:clamp(34px,calc((100vw - 34vw - 62px) / 5),46px)!important;font-size:clamp(15px,4.6vw,20px)!important}
 #icol .topright .circle .badge{transform:scale(.9);transform-origin:top right}
-
-/* ===== 🎄 豆豆的聖誕禮物 ===== */
-.xmgift{position:absolute;width:11%;transform:translate(-50%,-100%);border:0;background:none;padding:0;cursor:pointer;animation:sbbob 1.6s ease-in-out infinite}
-.xmgift img{display:block;width:100%;pointer-events:none;filter:drop-shadow(0 0 8px rgba(255,230,140,.9)) drop-shadow(0 4px 3px rgba(60,35,15,.25))}
-.xmgift.y img{filter:drop-shadow(0 0 14px rgba(255,214,90,1)) drop-shadow(0 4px 3px rgba(60,35,15,.25))}
-.xmgift.picked{animation:sbgone .7s ease-in forwards;pointer-events:none}
-.ddnpc{position:absolute;width:20%;transform:translate(-50%,-100%);border:0;background:none;padding:0;cursor:pointer}
-.ddnpc>img{display:block;width:100%;transform-origin:50% 100%;animation:breathe 3s ease-in-out infinite;filter:drop-shadow(0 4px 3px rgba(60,35,15,.25));pointer-events:none}
-.ddnpc .snm{position:absolute;left:50%;top:-1.4em;transform:translateX(-50%);font-size:clamp(10px,2.6cqw,13px);background:rgba(255,250,238,.92);border:1.5px solid #c0473b;color:#9a2e24;border-radius:999px;padding:0 8px;white-space:nowrap;pointer-events:none}
-.placing .xmgift,.placing .ddnpc{pointer-events:none}
-.xmtag{background:#fffaf0;border:2px dashed #c9a27a;border-radius:14px;padding:10px 12px;margin:8px 0;text-align:left;font-size:14px;line-height:1.5}
-.xmtag small{display:block;color:var(--soft);font-size:12px;margin-top:4px}
-.xmhand{display:flex;flex-direction:column;gap:8px;margin:8px 0}
-.xmhand button{display:flex;gap:10px;align-items:center;text-align:left;border:2px solid var(--wood);border-radius:14px;background:#fffaf0;padding:8px 10px;font-size:13px;line-height:1.45}
-.xmhand button img{width:44px;flex:none}
-.xmprog{display:flex;justify-content:center;gap:14px;margin:8px 0;font-weight:800}
-.xmprog span{display:flex;align-items:center;gap:4px}.xmprog img{width:30px}
-.xmbar{height:10px;border-radius:6px;background:#f0e2cc;overflow:hidden;margin:4px 0}.xmbar i{display:block;height:100%;background:linear-gradient(90deg,#e05a4f,#f2c14e)}
-.xmend .sl{position:absolute;width:min(70vw,300px);left:-80vw;top:30%;animation:xmfly 4.5s ease-in-out forwards}
-@keyframes xmfly{0%{left:-80vw;transform:translateY(40px) rotate(4deg)}50%{transform:translateY(-30px) rotate(-3deg)}100%{left:110vw;transform:translateY(-80px) rotate(-6deg)}}
-.xmrain{position:fixed;top:-60px;width:38px;z-index:99996;pointer-events:none;animation:xmfall linear forwards}
-@keyframes xmfall{to{transform:translateY(115vh) rotate(260deg)}}
-.xmend .who{height:min(200px,24vh)}
 
 /* ===== 🔄 公仔交換 ===== */
 .xcrow{display:flex;align-items:center;gap:8px;border:2px solid var(--wood);border-radius:16px;background:#fffaf0;padding:8px 10px;margin:8px 0}
@@ -2014,7 +1989,7 @@ body:has(#admv.on) .modal{z-index:100000}body:has(#admv.on) .cfm{z-index:100001}
 .ci7 .amt{font-size:14px;font-weight:800;line-height:1.05;color:var(--c-ink,#5a4030);white-space:nowrap;font-variant-numeric:tabular-nums}
 .ci7 .amt i{display:block;font-style:normal;font-size:10px;font-weight:400;color:var(--c-soft)}
 .ci7 .bon{font-size:10px;line-height:1.2;min-height:12px;white-space:nowrap;color:var(--d-berry,#c0587a);font-weight:700;letter-spacing:-.3px}
-/* v9.25 新小島也看得到雪（.wx 蓋在新小島上面、按鈕下面）；島主佈置小島開清單時先不下 */
+/* v9.25 新小島也看得到雨（.wx 蓋在新小島上面、按鈕下面）；島主佈置小島開清單時先不下 */
 #island:has(#isle5v.pal) .wx{display:none}
 /* v9.28 小島右下角回家鈕（位置由 js/nav.js isHomeUpd 量家裡那排算好） */
 #isHome{position:fixed;z-index:3000;padding:0;display:flex;align-items:center;justify-content:center}

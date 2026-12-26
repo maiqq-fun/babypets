@@ -1,4 +1,4 @@
-// 毛很多｜小島畫面、小島聖誕佈置
+// 毛很多｜小島畫面
 // 從 index.html 拆出來（大掃除第 5 段）；跟其他 js/ 檔共用全域變數，載入順序看 index.html
 // ================= 小島 =================
 let mode='auto';
@@ -33,8 +33,6 @@ function decoStore(){openShopScene('deco')}
 // v9.12 島主：只有新小島（舊小島、外島都拿掉了）
 function i5Sync(){if(document.getElementById('dancev'))return;if(window.I5&&I5.on())I5.redraw();else i5Open()}
 let i5Ld=0;function i5Open(){if(window.I5)return I5.open();if(i5Ld)return;i5Ld=1;const sc=document.createElement('script');sc.src='isle5.js?v=977';sc.onload=()=>{if(!document.getElementById('dancev'))I5.open()};sc.onerror=()=>{i5Ld=0;sc.remove();toast('小島載不出來，再試一次')};document.body.appendChild(sc)}
-// ================= 🎄 v3.68 聖誕佈置（台灣時間 12 月整個月）=================
-const XMS=()=>{if(window.XMS_FORCE!=null)return !!window.XMS_FORCE;const d=new Date(Date.now()+8*3600e3);return d.getUTCMonth()===11};
 function renderIsland(){if(typeof isHomeUpd==='function')setTimeout(isHomeUpd,0);
   document.querySelectorAll('#bar button').forEach(b=>b.classList.toggle('on',b.dataset.p===mode));
   renderMe();updTix();if(typeof updBell==='function')updBell();updOnline();i5Sync();if(typeof homePrefetchSoon==='function')homePrefetchSoon();

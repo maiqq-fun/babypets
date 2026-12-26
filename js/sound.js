@@ -35,16 +35,16 @@ updSndBtns();
 
 
 // ================= 🎵 背景音樂（v2.03）=================
-// 整個 App 只有一個 <audio>，在小島、各家之間切換不會重新播放；活動開始才放活動音樂
+// 整個 App 只有一個 <audio>，在小島、各家之間切換不會重新播放
 // 瀏覽器規定要使用者先點一下畫面才能出聲，所以第一次點擊時才開始播
-// 平常：三首隨機輪播（播完換下一首，不會連續同一首）；聖誕活動期間：聖誕歌一直重複
-const BGM={normal:['assets/bgm/bgm_n1.mp3','assets/bgm/bgm_n2.mp3','assets/bgm/bgm_n3.mp3'],xmas:['assets/bgm/bgm_xmas.mp3'],
+// 平常：三首隨機輪播（播完換下一首，不會連續同一首）
+const BGM={normal:['assets/bgm/bgm_n1.mp3','assets/bgm/bgm_n2.mp3','assets/bgm/bgm_n3.mp3'],
   arcade:['assets/bgm/bgm_ga1.mp3','assets/bgm/bgm_ga2.mp3','assets/bgm/bgm_ga3.mp3'],g_mole:['assets/bgm/bgm_gm.mp3'],g_tidy:['assets/bgm/bgm_gt.mp3'],g_pusher:['assets/bgm/bgm_gp.mp3'],g_pinball:['assets/bgm/bgm_gb.mp3'],g_catch:['assets/bgm/bgm_gc.mp3']};
 // v7.01：玩個毛大廳、各遊戲有自己的音樂（arcBgm 看畫面上開著哪個遊戲 .arcov[data-bgm]／#arcv）
 function arcBgm(){const o=[...document.querySelectorAll('.arcov[data-bgm]')].pop();if(o&&BGM['g_'+o.dataset.bgm])return 'g_'+o.dataset.bgm;return document.getElementById('arcv')?'arcade':''}let bgmList='',bgmCur='';
 let musOn=avPref('mus');
 const bgm=new Audio();bgm.loop=false;bgm.preload='none';bgm.volume=.45;let bgmUnlocked=false,bgmFade=0;
-function bgmWant(){if(typeof DANCE_ON!=='undefined'&&DANCE_ON)return '';const A=arcBgm();if(A)return A;const E=typeof xmEv==='function'&&xmEv();return (E&&E.on||XMS())&&BGM.xmas.length?'xmas':BGM.normal.length?'normal':''}
+function bgmWant(){if(typeof DANCE_ON!=='undefined'&&DANCE_ON)return '';const A=arcBgm();if(A)return A;return 'normal'}
 function bgmNext(){const L=BGM[bgmList]||[];if(!L.length)return '';const C=L.length>1?L.filter(x=>x!==bgmCur):L;return C[Math.floor(Math.random()*C.length)]}
 bgm.addEventListener('ended',()=>{bgmCur=bgmNext();bgm.src=bgmCur;bgm.play().catch(()=>{})});
 function bgmSync(){const want=bgmWant();document.querySelectorAll('.musb').forEach(b=>b.classList.toggle('nobgm',!want));
@@ -56,6 +56,6 @@ document.querySelectorAll('.musb').forEach(b=>b.onclick=e=>{e.stopPropagation();
 ['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{if(bgmUnlocked)return;bgmUnlocked=true;bgmSync()},{once:true,capture:true,passive:true}));
 document.addEventListener('visibilitychange',bgmSync);
 setInterval(bgmSync,30000);
-{let bt=0;new MutationObserver(()=>{clearTimeout(bt);bt=setTimeout(()=>{if(bgmList!==bgmWant())bgmSync()},150)}).observe(document.body,{childList:true})}   // 活動開始或結束時自動換音樂
+{let bt=0;new MutationObserver(()=>{clearTimeout(bt);bt=setTimeout(()=>{if(bgmList!==bgmWant())bgmSync()},150)}).observe(document.body,{childList:true})}   // 開關遊戲時自動換音樂
 updMusBtns();
 

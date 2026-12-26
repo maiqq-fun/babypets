@@ -214,7 +214,6 @@ function renderHome(){
   $('#famtools').innerHTML=isFamily(h.id)?`<button class="act" id="ft1">＋ 毛孩</button><button class="act" id="ft2">⚙️ 家</button>`:(DB.me&&!DB.me.houseId?`<button class="act" id="ft3">🔑 我是家人</button>`:'');
   if(hasF2(h)||hasFarm(h)||hasShow(h)){$('#famtools').insertAdjacentHTML('beforeend',(hasFarm(h)?'<button class="act" id="ftfarm"><img class="mic" src="assets/icon/farm.webp?v=622" alt="">農田</button>':'')+(hasF2(h)?`<button class="act ib" id="ftup"><img class="mic" src="assets/icon/inn.webp?v=622" alt="">${esc(innName(h))}</button>`:'')+(hasF2(h)&&+h.inn2?`<button class="act ib" id="ftup2"><img class="mic" src="assets/icon/inn.webp?v=622" alt="">${esc(innName(h,1))}</button>`:'')+(hasShow(h)?`<button class="act sb" id="ftshow">🗄️ ${esc(showName(h))}</button>`:'')+(hasShow(h)&&h.show.b?`<button class="act sb" id="ftshow2">🗄️ ${esc(showName(h,1))}</button>`:'')+(hasShow(h)&&h.show.c?`<button class="act sb" id="ftshow3">🗄️ ${esc(showName(h,2))}</button>`:''));
     if($('#ftup'))$('#ftup').onclick=()=>openFloor2(h.id);if($('#ftup2'))$('#ftup2').onclick=()=>openFloor2(h.id,1);if($('#ftfarm'))$('#ftfarm').onclick=()=>openFarm(h.id);if($('#ftshow'))$('#ftshow').onclick=()=>openShow(h.id);if($('#ftshow2'))$('#ftshow2').onclick=()=>openShow(h.id,1);if($('#ftshow3'))$('#ftshow3').onclick=()=>openShow(h.id,2)}
-  if(xmCan()&&!isFamily(h.id)&&!isSpecialH(h)&&xmG().hand.length){$('#famtools').insertAdjacentHTML('beforeend','<button class="act" id="ftxm">🎁 送禮</button>');$('#ftxm').onclick=()=>xmGiveSheet(h.id)}
   if($('#ft1'))$('#ft1').onclick=()=>petForm(h.id);
   if($('#ft2'))$('#ft2').onclick=()=>houseSettings(h.id);
   if($('#ft3'))$('#ft3').onclick=()=>joinFlow(h.id);
@@ -344,7 +343,7 @@ function renderFloor(){if(home&&home.fac)return facMess();if(home&&isMhH(houseRa
     Object.assign(te.style,hp(sp.x-tw/2,sp.y-tw*0.98),{width:(tw/RW*100)+'%',zIndex:Math.round(sp.y)});
     te.onclick=e=>{e.stopPropagation();sleepMenu(r,p)};
     r.tentEl=te;r.tent=sp;f.appendChild(te);r.sleep=undefined;petLook(r);placePet(r)});
-  renderStar(f,h);renderXmas(f,h);
+  renderStar(f,h);
   if(!isSpecialH(h))renderGuestsOnFloor(f,h);
   if(!isSpecialH(h)){camHang(f,h,1);thiefDraw(f,h,1,FLOOR);scamDraw(f,h,1,FLOOR)}
   questDraw(f,h,1,FLOOR);
