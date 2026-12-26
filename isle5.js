@@ -445,7 +445,7 @@ function redraw(){
 // v9.60（iPhone 記憶體）：背後同步時，島上的東西、位置、名字、時段都沒變就不整張拆掉重畫，沿用畫好的（只更新徵才牌）
 let LSIG='';const sigOf=p=>JSON.stringify([p,ED,SEL,T,IT.map(o=>[Object.entries(o).filter(([k,v])=>k!=='src'&&(v==null||typeof v!=='object'&&typeof v!=='function')),o.link&&[o.link.name,o.link.kind,o.link.npc,(SV[o.link.id]||{}).st]])]);
 function refreshMap(images){const w=V.querySelector('.i5w'),sl=w.scrollLeft,st=w.scrollTop;if(!ED){if(!UP)load();const prev=IT;build();const p=PER||period();if(LSIG&&prev.length===IT.length&&prev.every(o=>o.el&&o.el.isConnected)&&sigOf(p)===LSIG){IT.forEach((o,i)=>{o.el=prev[i].el;o.src=prev[i].src});jobHints()}else draw(images);lay()}w.scrollLeft=sl;w.scrollTop=st}
-/* v9.12：小島上某間房子／店的位置（星寶提示用）：{x,y,W 小島總寬}；id＝房子 id 或 f_sh01（毛毛商店）、f_gate（公園） */
+/* 測試用：小島上某間房子／店的位置 {x,y,W 小島總寬}；id＝房子 id 或 f_sh01（毛毛商店）、f_gate（公園） */
 function pos(id){try{if(!IT.length){load();build()}}catch(e){return null}const o=IT.find(q=>q.id===id);return o?{x:tx(o.t)+o.x,y:o.y,W:T.length*LW}:null}
 window.I5={open,close,redraw,pos,on:()=>!!(V&&V.isConnected),_z:z=>setZ(z),_s:()=>sc()};
 })();

@@ -227,7 +227,7 @@ function onlineSheet(){const L=(DB.online||[]).slice();if(DB.me&&myHouse()&&!L.s
     <div class="row2"><button data-close>關閉</button></div>`)}
 function updOnline(){let r=$('#irow2');if(!r){r=document.createElement('div');r.id='irow2';r.className='irow2';r.innerHTML=`<button class="circle rankb noic" id="rankb" aria-label="排行榜"><img src="assets/icon/rank.webp?v=622" alt="" onerror="this.replaceWith('🏆')"></button><button class="circle rankb qquick noic" id="qbI" aria-label="委託板"><img src="assets/icon/tasks.webp?v=622" alt=""><span class="badge" id="qbIn"></span></button><button class="onpill noic" id="onpill"></button>`;$('#icol').appendChild(r);
     $('#rankb').onclick=()=>{sfx&&sfx('tap');rankSheet()};$('#qbI').onclick=()=>questBoard();qQuick();$('#onpill').onclick=onlineSheet}
-  const n=ONSET().size,pl=$('#onpill');pl.style.display=ONLINE&&n?'':'none';pl.innerHTML=`<i class="ondot on"></i>${n} 人在島上`;updStarBtn();updAdminBadge()}
+  const n=ONSET().size,pl=$('#onpill');pl.style.display=ONLINE&&n?'':'none';pl.innerHTML=`<i class="ondot on"></i>${n} 人在島上`;updAdminBadge()}
 // ---------- 🔑 改轉移碼 ----------
 // ---------- 🔔 推播通知（OneSignal） ----------
 const OS_APP='d95f593b-a072-4dd2-a00c-a057b8467137',OS_ON=ONLINE&&/github\.io$/.test(location.hostname);let osLogged='';

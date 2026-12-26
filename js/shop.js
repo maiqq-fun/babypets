@@ -143,7 +143,7 @@ function shopSheet(tab,one){
     const list=shopList(sec,c);SHOPL=list;
     SHCB=sec==='x'?'':toyCatBar(c,'data-tc',sec,sec==='p'?[['treat','零食','snack'],['acc','服飾','closet']]:[]);body=`<div class="shopgrid" id="shopg">${list.slice(0,SHOP_PG).map(([id,it])=>shopCard(id,it,coins)).join('')}</div>${list.length?'':'<div class="locked">這一類目前沒有東西</div>'}${list.length>SHOP_PG?`<div class="shmore" data-n="${SHOP_PG}">往下滑看更多（共 ${list.length} 樣）</div>`:''}
       <div class="hint">${sec==='x'?'聖誕樹的掛飾、燈串彩帶、樹頂，買了到一樓點聖誕樹「佈置聖誕樹」掛上去。收樹的時候掛飾會換成一個隨機盲盒公仔':c==='treat'?`零食可以去任何人家餵毛孩，每隻毛孩一天最多吃 ${TREAT_MAX} 個；也可以包成禮物送人`:isMH(myHouse())?'買了放進背包，到豪宅按「佈置」→「加東西」→「背包」拿出來擺':'買了放進背包，在家按「佈置」擺出來，也可以送給朋友。有鎖頭的要升級成豪宅才能用'}</div>`}
-  if(shopTab==='bag'){const L=bagList(),SB=starEv()&&starG().n&&!starDone()?`<div class="sbbag"><img src="assets/story/sb_happy.webp" alt=""><div><b>⭐ 星寶 × ${starG().n}</b><small>毛球的好朋友，不能送也不能賣・集滿 ${STAR_GOAL} 次去找毛球</small></div></div>`:'';body=SB+(L.length?bagBody(L):(SB?'':'<div class="locked">背包是空的，買點東西吧</div>'))}
+  if(shopTab==='bag'){const L=bagList();body=L.length?bagBody(L):'<div class="locked">背包是空的，買點東西吧</div>'}
   // v8.16：毛毛商店右邊的分類按鈕＝只開那一類（上面一張大圖，跟菜叔一樣的格式），家裡的「商店」照舊有分頁
   const hero=shopTab==='x'?'assets/icon/xmas.webp?v=622':`assets/icon/${{p:'dog',h:'shop',bag:'bag'}[shopTab]}.webp?v=622`,T1={p:'毛孩專區',h:'生活百貨',x:'聖誕樹掛飾',bag:'背包'};
   openModal(`${SHOP_ONE?`<div style="text-align:center"><img src="${hero}" alt="" style="width:72px;max-height:80px;object-fit:contain"><h3>${T1[shopTab]}</h3><p class="lead">我的金幣：<b class="coinv">🪙 ${coins}</b></p></div>${SHCB?`<div class="shtop">${SHCB}</div>`:''}`:`<h3>🏪 毛毛商店</h3><p class="lead">我的金幣：<b class="coinv">🪙 ${coins}</b></p>

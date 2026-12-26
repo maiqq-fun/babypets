@@ -28,7 +28,6 @@
   - js/snack-gift.js：餵零食、送禮、地上的玩具、地板範圍、家具網格、掃把、愛心值
   - js/gacha.js：限定玩具、抽卡與等級、睡覺選單、遛遛
   - js/secondhand.js：毛二街：二手店、收購、出清籃、公仔寄賣
-  - js/starbao.js：星寶活動
   - js/center.js：島民中心、擴建（民宿＋農田）
   - js/public.js：公共區域（島民中心、毛二街、毛毛商店、毛宅裝潢）：便便錢袋、選單、島主佈置、員工 NPC、毛二街新店裝
   - js/inn-farm.js：民宿、民宿牆面、農田

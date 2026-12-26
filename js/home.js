@@ -343,7 +343,6 @@ function renderFloor(){if(home&&home.fac)return facMess();if(home&&isMhH(houseRa
     Object.assign(te.style,hp(sp.x-tw/2,sp.y-tw*0.98),{width:(tw/RW*100)+'%',zIndex:Math.round(sp.y)});
     te.onclick=e=>{e.stopPropagation();sleepMenu(r,p)};
     r.tentEl=te;r.tent=sp;f.appendChild(te);r.sleep=undefined;petLook(r);placePet(r)});
-  renderStar(f,h);
   if(!isSpecialH(h))renderGuestsOnFloor(f,h);
   if(!isSpecialH(h)){camHang(f,h,1);thiefDraw(f,h,1,FLOOR);scamDraw(f,h,1,FLOOR)}
   questDraw(f,h,1,FLOOR);
