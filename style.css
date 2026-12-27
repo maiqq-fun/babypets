@@ -2028,3 +2028,7 @@ body.idle #isle5v *,body.idle #wx,body.idle #wx *{animation-play-state:paused!im
 #mhv .qamenu{z-index:6000}
 @media (prefers-reduced-motion:reduce){.walker.qarg>img:first-child,.walker>img.qamad,#mhv .mguest.qarg>img:first-child,#mhv .mguest>img.qamad{animation:none}}
 .bgsec .mic{width:24px;height:24px;object-fit:contain}.bgsub{margin-top:2px}
+/* v10.13 豪宅右邊選單自訂空間 */
+.rmxl .frow{width:100%;background:none;border-left:0;border-right:0;border-top:0;align-items:center;text-align:left}.rmxl .frow:last-child{border-bottom:0}
+.rmxl .flq{font-style:normal;font-size:12px;color:#a08670;min-width:20px}.rmxl .frow>span{display:flex;align-items:center;gap:4px}.rmxl .mic{width:26px;height:26px;object-fit:contain}.rmxl .ck{width:24px;height:24px;opacity:.15;filter:grayscale(1)}.rmxl .on .ck{opacity:1;filter:none}
+#mhv .rmenu{max-height:calc(100% - 250px);overflow-y:auto;scrollbar-width:none;touch-action:pan-y}#mhv .rmenu::-webkit-scrollbar{display:none}#mhv .rmenu>*{flex:none}
