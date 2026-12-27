@@ -34,6 +34,8 @@
 5. 換帳號接手（島主有兩個 Claude 帳號輪流用，不會同時用）：開工先看下面「目前狀態」最上面有沒有「⏳ 等待中」的工作（例如前端在某個分支等後端部署），有就先接回來；做到一半要停時，先把進度推上 GitHub 並寫進「目前狀態」。
 6. 測試環境（每次工作環境都是新的，暫存區的東西不會留下來）：Playwright＋`tools/mockback.js` 的寫法放在 `tools/mhtest/`（h.js 開一個有豪宅的家、iPhone 13 大小）。
 
+7. **做素材（寫 GPT 指令、檢查、切圖、上架）先用 skill `.claude/skills/maohenduo-assets/`**；規格或工具有改，skill 也要跟著改。
+
 ## 檢查與測試
 - 語法：`for f in js/*.js mansion.js isle5.js; do node --check $f || echo 壞了 $f; done`
 - js/ 的檔照 index.html 的順序一個一個載入、共用全域變數：載入當下就會跑的程式（不是包在函式裡的）只能用到前面檔案或同一個檔已經定義的東西。新增檔案要加進 index.html 和 AGENTS.md 目錄
@@ -186,7 +188,7 @@
 - [x]（v10.11）12/26 島主：找星寶也封存
 - [x]（v10.12）12/26 島主：餵飯會跳針、放飯一秒碗就不見、再按一次說吃飽了
 - [x]（v10.13～10.14）12/26 島主：豪宅右邊選單讓玩家自己加其他空間；農田移到格局圖上面、展示間和收藏移到最上面；展示間在一樓就往下移、收藏跟著展示間
-- [ ] 12/27 島主：建立「毛很多素材」skill（旅客、寵物、家具、盲盒公仔、NPC 店員）→ 放 .claude/skills/
+- [x] 12/27 島主：建立「毛很多素材」skill（旅客、寵物、家具、盲盒公仔、NPC 店員）→ .claude/skills/maohenduo-assets/
 - [ ] 12/26 島主問：還有什麼玩家看不到但沒封存 → 查好了、等島主說要不要拔：①一番賞殘留（畫面早就沒了，但每次同步後端還在開箱、傳資料；js/core.js DB.kuji＋後端 kuji*，要改後端）②試做模式 core.js LOCAL（沒有後端時的假後端 12 KB，ONLINE 永遠是 true）③永遠藏著的按鈕 #notebook、#bagH、.foot ④跑不到的程式：arcade.js 和 mansion.js 的 if(0)、petjob.js jobBtn、style.css .bar2 .lvbox .lvt .qop .qops。下架商品 28 件（520 KB）可能有人擁有，先不動
 - [ ] 聖誕收尾（不用提醒島主做，Claude 找時間做）：①1/1 以後拔掉大聖誕樹（js/xmas-tree.js 佈置／收樹／商店掛飾；**紀念照 xtm 要留**，玩家會擺家裡）②下次改後端時順便拔 adminXmas、xmasGive、xmasNote、xmasClaim、adminStar、starClaim、starNote、loginPin ③小島上島主自己擺的聖誕裝飾還在，島主自己收或叫 Claude 收
 - [x] 12/21 島主問有沒有暫時交接區 → 開了 交接區/（README 有用法）
