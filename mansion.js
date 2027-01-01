@@ -1993,16 +1993,23 @@ function mhPrefetch(hid){if(MPF_H.has(hid))return;const h=houseRaw(hid);if(!on(h
 window.MH={prefetch:mhPrefetch,_pc:{clear:()=>PMEM.clear(),repaint:fi=>paint(fi,null,1)},sampleRoom,cvBase,_M:()=>M,_chat:q=>gChatTry(q),_tap:t=>tapItem(t),LTS,styleList:kd=>(SKD[kd]||(()=>[]))(),styleThumb:sThumb,stylePrice:decoPrice,styleOwned,styleBuy,xtBg:()=>{if(!M)return null;for(const F of M.F){const t=F.it.find(q=>isXt(q.k));if(t&&F.bgUrl){const W=parseFloat(F.bg.style.width)||1;return {url:F.bgUrl,fx:t.x/W}}}return null},npcEdit:()=>{if(!M||!M.npcR)return;const c=npcCfg(houseRaw(M.hid).npc.slot);M.npcAt=+(c&&c.d&&c.d.at)||0;M.npcEd=1;setEdit(true)},npcHome,npcWk,NPC_TH,SUB:MH_SUB,nbNotes,nbLay,nbBox,board:()=>{try{if(M&&M.F&&M.F[0])board()}catch(e){}},subKeys,add3,has3:h=>on(h)&&((PEND[h.id]||h).mh.r||[]).length>=3,F3C:MH_F3C,walkIn,pop:mhPop,snap,on,spName,sweepAnim,farmFx,open,close,refresh,keep,comfortN,innCount,upSheet,upMiss,downSheet,LV:MH_LV,COST:MH_COST,get cur(){return M},price,nm,img,D,szOf,mountOf,ar};
 // 💰 v8.74 通膨改價（12/18 島主：直接改）：照東西在畫面上的大小（寬，100＝一格的 1/7.5）×分類算，平均約 4 倍、不會比原本便宜。
 // 小物 100～800、中型 150～4000、大型 600～15000；豪宅限定 ×1.3；鋼琴冰箱洗衣機爵士鼓 ≥2500（v9.78：只認「洗衣機／乾衣機」，洗衣籃不算）、能放東西的收納架 sh4～7 跟展示櫃一樣 2050（v9.94）、貓跳台 ≥3000、三角鋼琴 8000；遙控器梳子蠟燭馬克杯 ≤150。
+// v10.15：下架的也先算好新價（以前跳過，重新上架就變回舊價）
 // 不改：零食種子肥料噴霧、聖誕掛飾、榮譽獎品、限定、配件、裝潢費、擴建、升級豪宅
+// v10.15 同一種東西同一個價（1/1 島主：冷氣有的 400 有的 2050，整理一下）：[分類, 名字或代號, 價錢]，由上往下先對到的算；改價只要改這裡
+const KINDP=[['appl',/冷氣$/,2050],['appl kitch',/冰箱|洗衣機|烘衣機|乾衣機/,2500],['appl',/風扇/,450],['appl',/空氣清淨機|除濕機|吸塵器|掃地機|掛燙機/,500],['appl',/加濕器/,350],['appl',/暖爐|電暖器/,450],['appl',/吹風機|離子夾|電捲棒/,280],
+  ['kitch',/^ka_03$|微波爐|烤箱/,600],['kitch',/氣炸鍋|咖啡機|攪拌機/,500],['kitch',/電子鍋|電鍋|燉鍋|電磁爐|鬆餅機|蒸籠/,450],['kitch',/麵包機|吐司機|果汁機|榨汁機/,400],['kitch',/壺$|磨豆機/,300],['kitch',/飲水機/,550],
+  ['tech',/^(hr_11|hs_07|t_cattv)$/,770],['tech',/電視$/,300],['tech',/唱片機|唱盤|留聲機|筆電/,300],['tech',/收音機|喇叭|音響$/,200],['tech',/相機|拍立得|耳機/,170],['tech',/遊戲機|電話/,130],
+  ['lamp',/^(sc2_|sconce_)/,500],['lamp',/^lp_|^mp_09$|^lamp_(floor|mush)$/,600],['lamp',/^pend_(12|17|19|crystal)$/,1950],['lamp',/^pend_/,1250],['furn',/^mr_|^u[bc]_06$/,1200],['clk',/^clk_|^z7_4[01]$/,390],['door',/^door_/,1500],['wfurn',/^wsh_/,1250]];
+const kindP=(id,it)=>{const c=it.cat||'',k=KINDP.find(r=>r[0].split(' ').includes(c)&&(r[1].test(id)||r[1].test(it.name||'')));return k?k[2]:0};
 function repriceAll(){const BIG=/^(sofa|bed|furn|table|tub|onsen|kitch|appl|store|cab|gym)$/,LOW={rug:.35,win:.3,door:.35,nb:.3,wa:.5,frame:.5},rnd=x=>{const q=x<1000?10:x<5000?50:100;return Math.round(x/q)*q};
-  Object.keys(ITEMS).forEach(id=>{const it=ITEMS[id];if(!it||it.kind!=='toy'||it.off||it.limited||it.honor||NP[id])return;const old=it.mho?price0(id):+it.price;if(!(old>0))return;
+  Object.keys(ITEMS).forEach(id=>{const it=ITEMS[id];if(!it||it.kind!=='toy'||it.limited||it.honor||NP[id])return;const old=it.mho?price0(id):+it.price;if(!(old>0))return;
     const w=(it.mho?(D.SZ[id]||(+it.sz||1)*100):(D.SZ[id]||(+it.sz||1)*70))/100,c=it.cat||'';let p=700*w*w*(/^wsh_/.test(id)?.2:BIG.test(c)?1:LOW[c]||.6);
     p=Math.min(w<1?800:w<1.8?4000:15000,Math.max(w<1?100:w<1.8?150:600,p));const n=it.name||'';
     if(/鋼琴|冰箱|洗衣機|乾衣機|爵士鼓|大型電玩|街機|貓跳台/.test(n))p=Math.max(p,/貓跳台/.test(n)?3000:/三角鋼琴/.test(n)?8000:2500);if(/遙控器|梳|蠟燭|馬克杯/.test(n))p=Math.min(p,150);
-    if(it.mho)p*=1.3;NP[id]=rnd(Math.max(old,Math.min(p,15000)));if(/^sh[4-7]_/.test(id))NP[id]=2050;if(!it.mho)it.price=NP[id];
-    if(typeof CAT0!=='undefined'&&CAT0[id]&&+CAT0[id].p>0)CAT0[id].p=Math.max(+CAT0[id].p,it.mho?rnd(NP[id]/1.3):NP[id])});   // applyCats 每次會把價錢還原成 CAT0.p，所以這裡也要改
+    if(it.mho)p*=1.3;NP[id]=rnd(Math.max(old,Math.min(p,15000)));if(/^sh[4-7]_/.test(id))NP[id]=2050;const kp=kindP(id,it);if(kp)NP[id]=kp;if(!it.mho)it.price=NP[id];
+    if(typeof CAT0!=='undefined'&&CAT0[id]&&+CAT0[id].p>0)CAT0[id].p=kp||Math.max(+CAT0[id].p,it.mho?rnd(NP[id]/1.3):NP[id])});   // applyCats 每次會把價錢還原成 CAT0.p，所以這裡也要改
   // 舊展示間的櫃子、層板、相框、壁櫃（一般房子也買得到）跟著一樣的價錢
-  [[SHOW_CABS,'cab_'],[typeof WSH!=='undefined'?WSH:{},'wsh_'],[typeof WFR!=='undefined'?WFR:{},'wfr_'],[typeof WCB!=='undefined'?WCB:{},'wcb_']].forEach(([T,pre])=>Object.keys(T).forEach(k=>{const v=NP[pre+k];if(v&&T[k]&&v>(+T[k].p||0))T[k].p=v}))}
+  [[SHOW_CABS,'cab_'],[typeof WSH!=='undefined'?WSH:{},'wsh_'],[typeof WFR!=='undefined'?WFR:{},'wfr_'],[typeof WCB!=='undefined'?WCB:{},'wcb_']].forEach(([T,pre])=>Object.keys(T).forEach(k=>{const v=NP[pre+k];if(v&&T[k]&&(pre==='wsh_'||v>(+T[k].p||0)))T[k].p=v}))}
 window.MH.NP=NP;
 if(typeof DB!=='undefined'){ucBuild(DB.catDefs);applyCats(DB.cats||{})}
 try{repriceAll()}catch(e){console.warn('reprice',e)}   // 分類整理好（applyCats）之後才算

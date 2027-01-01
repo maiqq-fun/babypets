@@ -3,6 +3,8 @@
 島主（使用者）不寫程式、用繁體中文溝通。回覆用簡單的白話中文，少用術語；說明改了什麼、要不要更新後端、怎麼確認。
 
 ## 目前狀態
+- ✅ 1/1：v10.15 上線（同一種東西同一個價，改價看 mansion.js KINDP；下架的也先算新價，重新上架不會變回舊價；測試 tools/mhtest/price1015.js）
+- ⏳ 等 GPT：交接區/正面重畫與新品/（重畫 148 件改正面＋拿掉植物、新品 34 件）
 - ✅ 12/27：v10.13～10.14 上線（豪宅右邊選單：照樓層由高到低，同層 展示間＋我的收藏→民宿→自己加的，最後 農田→格局圖→自訂；「自訂」勾選其他空間，只有自己在自己家看得到，存 DB.game.rmx；mansion.js rmx*；測試 tools/mhtest/menu1013.js）
 - ✅ 12/26：v10.12 上線（一般家餵飯碗一下就不見、毛孩跳針：有客人／毛孩出門／在二樓時，每次同步都以為毛孩有變而重開家 → home.js homePets 共用一份名單、碗保留到吃完；測試 tools/mhtest/feed1012.js）
 - ✅ 12/26：v10.11 上線（星寶活動整根拔掉，封存在分支 archive/starbao-20261226；「星星探險屋」房間、展示間徽章圖 sb_happy 留著；測試 tools/mhtest/star1011.js）
@@ -11,8 +13,6 @@
 - ✅ 12/24：v10.08 上線（NPC 家佈置：按「裝潢」會偷存一次＋關掉免費模式 → 之後收費、一直說有別人改過；改成全部弄好才存、都免費、真的撞到才問用誰的；mansion.js npcSave／npcBack；測試 tools/mhtest/npcdeco1008.js）
 - ✅ 12/24：v10.07 上線＋後端 v145（島主授權玩家佈置 NPC 家：後台「NPC 家佈置授權」、玩家右邊選單「佈置這間」；js/npc-grant.js；測試 tools/mhtest/npcgrant1007.js）
 - ✅ 12/24：v10.06 上線（手機停在舊版不會自己更新 → 忙完再檢查、每 10 分鐘看一次、沒成功 2 分鐘後再試，佈置中不重開；boot.js checkUpdate／updBusy；測試 tools/mhtest/autoupd1006.js）
-- ✅ 12/24：v10.05 上線（圖片下載失敗自動再抓 js/img-retry.js；櫃子圖沒下載到時公仔還看得到 style.css .cabv；手機暫存壞掉直接走網路 sw.js；測試 tools/mhtest/imgretry.js、cabload1005.js）
-- ✅ 12/24：v10.04 上線（菜叔今日任務的「＋」變超大圖示蓋住字；style.css .vqtop>img、inn-farm.js vqBody）
 
 以 main 的 APP_VER 為準。**交接區/**：島主、GPT、Claude 互傳檔案的暫放處（一件事一個資料夾，用完刪掉，看 交接區/README.md）。先讀 AGENTS.md 索引及 docs/MAINTENANCE_PHASE5.md 與 MAINTENANCE_PHASE4.md 的待辦，依需要再查歷史紀錄。
 
@@ -191,6 +191,8 @@
 - [x] 12/27 島主：建立「毛很多素材」skill（旅客、寵物、家具、盲盒公仔、NPC 店員）→ .claude/skills/maohenduo-assets/
 - [ ] 12/26 島主問：還有什麼玩家看不到但沒封存 → 查好了、等島主說要不要拔：①一番賞殘留（畫面早就沒了，但每次同步後端還在開箱、傳資料；js/core.js DB.kuji＋後端 kuji*，要改後端）②試做模式 core.js LOCAL（沒有後端時的假後端 12 KB，ONLINE 永遠是 true）③永遠藏著的按鈕 #notebook、#bagH、.foot ④跑不到的程式：arcade.js 和 mansion.js 的 if(0)、petjob.js jobBtn、style.css .bar2 .lvbox .lvt .qop .qops。下架商品 28 件（520 KB）可能有人擁有，先不動
 - [ ] 聖誕收尾（不用提醒島主做，Claude 找時間做）：①1/1 以後拔掉大聖誕樹（js/xmas-tree.js 佈置／收樹／商店掛飾；**紀念照 xtm 要留**，玩家會擺家裡）②下次改後端時順便拔 adminXmas、xmasGive、xmasNote、xmasClaim、adminStar、starClaim、starNote、loginPin ③小島上島主自己擺的聖誕裝飾還在，島主自己收或叫 Claude 收
+- [x]（v10.15）1/1 島主（截圖 IMG_1784）：冷氣有的 400 有的 2050，價格整理一下直接改
+- [ ] 1/1 島主（截圖 IMG_1785～1788）：壁燈、掛牆櫃子架子、全身鏡、電器不是正面的請 GPT 重畫成正面，重畫的都不要植物；另外多畫門 12、時鐘 12、橫式簡約掛牆相框 10 → 指令和原圖在 交接區/正面重畫與新品/，等 GPT 傳 完成圖/。上架注意：轉正後寬高會變，要改 D.AR、D.SZ（高度維持原本）、D.LIGHT 和 toy-play.js 動畫位置；ub_06、uc_06、wdx_17、wdx_27、wdx_29、wdx_49、mr_18 名字有「盆栽／藤蔓／綠葉／轉角」要改名；新門要 D.GROUPS，相框要量挖空位置和 _h
 - [x] 12/21 島主問有沒有暫時交接區 → 開了 交接區/（README 有用法）
 - 做完的、舊的清單都在 docs/歷史紀錄.md
 - 📖 島主的空間叫法（12/16 定，以後照這樣叫）：**公共區域**＝島民中心、毛二街、毛毛商店、毛宅裝潢、毛毛公園；**店／店家／店面**＝前四個（不含公園）；**舊店裝（一般房子版）**＝島民中心、毛毛商店、毛宅裝潢；**新店裝（豪宅版）**＝毛二街；公園是另外的特殊場地。員工全部是 NPC（像菜叔）。公共區域都由島主一個人佈置。
